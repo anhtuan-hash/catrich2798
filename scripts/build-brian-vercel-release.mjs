@@ -13,6 +13,7 @@ const checks=[
   ['node',['scripts/test-egress-signed-requests.mjs']],
   ['node',['scripts/test-egress-image-derivative.mjs']],
   ['node',['scripts/test-egress-font-delivery.mjs']],
+  ['node',['scripts/test-egress-derivative-reuse.mjs']],
   ['node',['scripts/prepare-egress-fonts.mjs']],
   ['node',['scripts/test-egress-media-delivery.mjs']],
   ['node',['scripts/test-verified-asset-summary.mjs']],

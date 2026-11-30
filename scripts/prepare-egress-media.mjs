@@ -1,3 +1,4 @@
+import { reuseDerivative } from './egressDerivativeReuse.mjs';
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile, readFile, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -12,6 +13,12 @@ await manifest();
 const host=String(process.env.VERCEL_PROJECT_PRODUCTION_URL||'');
 if(String(process.env.VITE_SUPABASE_URL||'').replace(/\/$/,'')!==project || (host && !['esl-brian.vercel.app','esl-pek.vercel.app','catrich2798-abc-721c.vercel.app'].includes(host))) {
   console.log('[egress-media] Skip: independent deployment.');process.exit(0);
+}
+const previous={url:'/egress-media/69e02a7f11b2f4406ce5ff882fe9f221a93c27fb0328c63063a8c9ed392a91a5.webp',originalBytes:1762027,optimizedBytes:1242638};
+if(await reuseDerivative(previous)){
+  assets[url]=previous;await manifest();
+  console.log('[egress-media] REUSED verified derivative; no Supabase source download');
+  console.log('[egress-media] Optimized assets: 1/1 (reused)');process.exit(0);
 }
 const dir=await mkdtemp(join(tmpdir(),'brian-media-'));
 const run=(args,env=process.env)=>spawnSync('python3',args,{env,timeout:45000,stdio:'pipe',encoding:'utf8'});

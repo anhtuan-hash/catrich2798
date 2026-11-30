@@ -1,3 +1,4 @@
+import { reuseDerivative } from './egressDerivativeReuse.mjs';
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile, readFile, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -7,8 +8,8 @@ import { spawnSync } from 'node:child_process';
 const project='https://xpkbgqdlfonsinriggmj.supabase.co';
 const base=project+'/storage/v1/object/public/brian-global-fonts/';
 const sources=[
-  {path:'regions/navigation/1787938980034-PlaywriteES-VariableFont_wght.ttf', bytes:337548, md5:'ac8a3f2b3a77b72391dc696f1fb0739b'},
-  {path:'regions/newswire/1790043463976-PlaywriteBEWALGuides-Regular.ttf', bytes:126624, md5:'eb9ba45f2351c34b9aba487db9ce5762'},
+  {path:'regions/navigation/1787938980034-PlaywriteES-VariableFont_wght.ttf', bytes:337548, md5:'ac8a3f2b3a77b72391dc696f1fb0739b', previous:{url:'/egress-fonts/b614c815e248da80b7f571e1edb10d3ba2516c6a2b07a67b4cb6ac7dfb99f3f4.woff2',originalBytes:337548,optimizedBytes:111860}},
+  {path:'regions/newswire/1790043463976-PlaywriteBEWALGuides-Regular.ttf', bytes:126624, md5:'eb9ba45f2351c34b9aba487db9ce5762', previous:{url:'/egress-fonts/926be93d7821de0add7240ba5822a21a407735234d379e0cae50bbfbbfa41942.woff2',originalBytes:126624,optimizedBytes:53644}},
 ];
 const manifest='src/utils/generatedEgressFonts.js';
 const outputs={};
@@ -23,6 +24,13 @@ if (productionHost && !['esl-brian.vercel.app','esl-pek.vercel.app','catrich2798
   console.log('[egress-font] Skip: independent deployment.');
   process.exit(0);
 }
+for(const item of sources) {
+  if(await reuseDerivative(item.previous)) {
+    outputs[item.md5]=item.previous;
+    console.log('[egress-font] REUSED verified derivative '+item.md5+'; no Supabase source download');
+  }
+}
+if(Object.keys(outputs).length===sources.length){await saveManifest();console.log('[egress-font] Optimized assets: '+sources.length+'/'+sources.length+' (reused)');process.exit(0);}
 const dir=await mkdtemp(join(tmpdir(),'brian-font-'));
 const python='python3';
 const py=(args,env=process.env,timeout=45000)=>spawnSync(python,args,{env,timeout,stdio:'pipe',encoding:'utf8'});
@@ -39,6 +47,7 @@ try {
   if(check.status===0) {
     await mkdir('public/egress-fonts',{recursive:true});
     for(const item of sources) {
+      if(outputs[item.md5])continue;
       try {
         const response=await fetch(base+item.path,{signal:AbortSignal.timeout(12000),redirect:'error'});
         if(!response.ok)throw Error('HTTP '+response.status);
