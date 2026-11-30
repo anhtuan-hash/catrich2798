@@ -11,6 +11,8 @@ const checks=[
   ['node',['scripts/test-egress-shared-font.mjs']],
   ['node',['scripts/test-egress-cross-tab.mjs']],
   ['node',['scripts/test-egress-signed-requests.mjs']],
+  ['node',['scripts/test-egress-image-derivative.mjs']],
+  ['node',['scripts/test-lesson-check-hero-compact.mjs']],
   ['node',['scripts/test-vercel-hobby-function-budget.mjs']],
   ['node',['scripts/test-client-error-telemetry.mjs']],
   ['node',['scripts/test-report-proofreading.mjs']],

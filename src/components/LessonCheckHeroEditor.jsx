@@ -1,3 +1,5 @@
+import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
+import { isOptimizableHeroUrl } from '../utils/heroImageDerivative.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -5,7 +7,7 @@ import {
 } from 'lucide-react';
 import {
   DEFAULT_LESSON_CHECK_HERO, normalizeLessonCheckHero, publishLessonCheckHero,
-  saveLessonCheckHeroDraft, uploadLessonCheckHeroMedia,
+  saveLessonCheckHeroDraft, uploadLessonCheckHeroMedia, optimizeLessonCheckHeroImage,
 } from '../utils/lessonCheckHeroCms.js';
 import './LessonCheckHeroEditor.css';
 
@@ -79,9 +81,21 @@ export default function LessonCheckHeroEditor({
     setBusy('upload');setMessage(null);
     try {
       const result=await uploadLessonCheckHeroMedia(file,currentUser);
-      setConfig((old) => ({...old,...result,opacity:100}));
+      setConfig((old) => ({...old,...result,originalBackgroundUrl:'',opacity:100}));
       setMessage({type:'success',text:vi?'Đã tải ảnh nền riêng của Kiểm tra. Nhấn Công bố để áp dụng.':'Uploaded to the Assessment-only media bucket. Publish to apply.'});
     }catch(error){setMessage({type:'error',text:error?.message||(vi?'Không tải được ảnh.':'Could not upload media.')});}
+    finally{setBusy('');}
+  };
+  const optimize = async () => {
+    if(busy)return;
+    setBusy('optimize');setMessage(null);
+    try {
+      const result=await optimizeLessonCheckHeroImage(config,currentUser);
+      if(!result.optimized){setMessage({type:'success',text:vi?'Giữ ảnh gốc: không tạo được bản nhẹ hơn ít nhất 20%.':'Original retained: no safe candidate at least 20% smaller.'});return;}
+      setConfig(old=>({...old,backgroundUrl:result.backgroundUrl,originalBackgroundUrl:result.originalBackgroundUrl}));
+      const savedPercent=Math.round(100*(1-result.outputBytes/result.originalBytes));
+      setMessage({type:'success',text:vi?'Bản WebP nhẹ hơn '+savedPercent+'%. Kiểm tra ảnh trước khi công bố.':'WebP is '+savedPercent+'% smaller. Review before publishing.'});
+    }catch(error){setMessage({type:'error',text:error?.message||'Optimization unavailable'});}
     finally{setBusy('');}
   };
   const commit = async (publish) => {
@@ -123,7 +137,7 @@ export default function LessonCheckHeroEditor({
             {hasMedia ? config.backgroundType==='video'
               ? <video src={config.backgroundUrl} autoPlay loop muted playsInline
                   style={{objectFit:config.backgroundFit,objectPosition:config.positionX+'% '+config.positionY+'%',opacity:config.opacity/100}}/>
-              : <img src={config.backgroundUrl} alt="" style={{objectFit:config.backgroundFit,
+              : <img src={config.backgroundUrl} alt="" onError={event=>{if(config.originalBackgroundUrl && event.currentTarget.src!==config.originalBackgroundUrl)event.currentTarget.src=config.originalBackgroundUrl;}} style={{objectFit:config.backgroundFit,
                   objectPosition:config.positionX+'% '+config.positionY+'%',opacity:config.opacity/100}}/>
               : <span><Image size={29}/>{vi?'Đang dùng nền mặc định':'Using default background'}</span>}
             <div className="lch-editor-stage-wash" style={{opacity:config.leftProtection/100}}/>
@@ -145,9 +159,17 @@ export default function LessonCheckHeroEditor({
             <input type="url" value={config.backgroundUrl} placeholder="https://..."
               onChange={(event) => {
                 const url=event.target.value;
-                setConfig((old) => ({...old,backgroundUrl:url,
+                setConfig((old) => ({...old,backgroundUrl:url,originalBackgroundUrl:'',
                   backgroundType:url?(old.backgroundType==='none'?'image':old.backgroundType):'none'}));
               }}/></label>
+          {mainSiteModulesDisabled && config.backgroundType==='image' && !config.originalBackgroundUrl && isOptimizableHeroUrl(config.backgroundUrl) &&
+            <button type="button" className="lch-editor-upload" disabled={Boolean(busy)} onClick={optimize}>
+              <ImagePlus size={18}/><span>{busy==='optimize'?(vi?'Đang tối ưu…':'Optimizing…'):(vi?'Tạo bản WebP nhẹ hơn (giữ ảnh gốc)':'Create smaller WebP (keep original)')}</span>
+            </button>}
+          {mainSiteModulesDisabled && config.originalBackgroundUrl && <button type="button" className="lch-editor-reset-image" disabled={Boolean(busy)}
+            onClick={()=>setConfig(old=>({...old,backgroundUrl:old.originalBackgroundUrl,originalBackgroundUrl:''}))}>
+            <RotateCcw size={16}/>{vi?'Khôi phục ảnh gốc':'Restore original image'}
+          </button>}
           <div className="lch-editor-two">
             <label className="lch-field"><span>{vi?'Định dạng':'Media type'}</span>
               <select value={config.backgroundType} onChange={(event)=>set('backgroundType',event.target.value)}>
@@ -168,7 +190,7 @@ export default function LessonCheckHeroEditor({
             <span>{vi?'Hiển thị robot minh họa khi sử dụng nền tùy chỉnh':'Show robot artwork over custom background'}</span>
           </label>
           <button type="button" className="lch-editor-reset-image" disabled={Boolean(busy)}
-            onClick={() => setConfig((old)=>({...old,backgroundUrl:'',backgroundType:'none',showMascot:true}))}>
+            onClick={() => setConfig((old)=>({...old,backgroundUrl:'',originalBackgroundUrl:'',backgroundType:'none',showMascot:true}))}>
             <RotateCcw size={16}/>{vi?'Xóa nền tùy chỉnh':'Remove custom background'}
           </button>
         </section>

@@ -1464,6 +1464,7 @@ export default function LessonCheckStudio({ language = 'vi', currentUser }) {
             ? <video src={activeHero.backgroundUrl} autoPlay muted loop playsInline preload="metadata"
               style={{objectFit:activeHero.backgroundFit,objectPosition:activeHero.positionX+'% '+activeHero.positionY+'%',opacity:activeHero.opacity/100}}/>
             : <img src={activeHero.backgroundUrl} alt="" decoding="async"
+              onError={event=>{if(activeHero.originalBackgroundUrl && event.currentTarget.src!==activeHero.originalBackgroundUrl)event.currentTarget.src=activeHero.originalBackgroundUrl;}}
               style={{objectFit:activeHero.backgroundFit,objectPosition:activeHero.positionX+'% '+activeHero.positionY+'%',opacity:activeHero.opacity/100}}/>}
         </div>}
         <div className="lch-hero-protection" aria-hidden="true"/>

@@ -1,3 +1,4 @@
+import { isOptimizableHeroUrl, makeHeroWebp } from './heroImageDerivative.js';
 import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
 import { isSupabaseConfigured, supabase } from './supabase.js';
 
@@ -20,6 +21,7 @@ const safeNumber = (value, fallback, min, max) => {
 };
 export const DEFAULT_LESSON_CHECK_HERO = Object.freeze({
   backgroundUrl: '',
+  originalBackgroundUrl: '',
   backgroundType: 'none',
   backgroundFit: 'cover',
   positionX: 50,
@@ -43,6 +45,8 @@ export function normalizeLessonCheckHero(input) {
   const backgroundUrl = validUrl(raw.backgroundUrl);
   return {
     backgroundUrl,
+    ...(mainSiteModulesDisabled && raw.backgroundType === 'image' && backgroundUrl
+      && isOptimizableHeroUrl(raw.originalBackgroundUrl) ? { originalBackgroundUrl: validUrl(raw.originalBackgroundUrl) } : {}),
     backgroundType: backgroundUrl && TYPES.has(raw.backgroundType) ? raw.backgroundType : 'none',
     backgroundFit: ['cover','contain'].includes(raw.backgroundFit) ? raw.backgroundFit : d.backgroundFit,
     positionX: safeNumber(raw.positionX,d.positionX,0,100),
@@ -118,4 +122,25 @@ export async function uploadLessonCheckHeroMedia(file,user) {
     backgroundType:file.type.startsWith('video/')?'video':file.type==='image/gif'?'gif':'image',
     showMascot:false,
   };
+}
+
+export async function optimizeLessonCheckHeroImage(config,user) {
+  requireEditor(user);
+  const original=config?.originalBackgroundUrl || config?.backgroundUrl;
+  if(!mainSiteModulesDisabled || config?.backgroundType!=='image' || !isOptimizableHeroUrl(original))
+    throw new Error('Chỉ tối ưu ảnh JPG/PNG tĩnh trong kho Hero Kiểm tra của website chính.');
+  const response=await fetch(original,{credentials:'omit'});
+  if(!response.ok)throw new Error('Không đọc được ảnh gốc.');
+  const source=await response.blob();
+  if(source.size>MAX_BYTES)throw new Error('Ảnh gốc quá lớn.');
+  const result=await makeHeroWebp(source);
+  if(!result)return {optimized:false};
+  const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,9)+'-optimized.webp';
+  const storage=supabase.storage.from(MEDIA_BUCKET);
+  const {error}=await storage.upload(path,result.blob,{contentType:'image/webp',cacheControl:'31536000',upsert:false});
+  if(error)throw error;
+  const {data}=storage.getPublicUrl(path);
+  if(!data?.publicUrl)throw new Error('Không tạo được URL ảnh tối ưu.');
+  return {optimized:true,backgroundUrl:data.publicUrl,originalBackgroundUrl:original,
+    originalBytes:result.originalBytes,outputBytes:result.outputBytes};
 }
