@@ -93,7 +93,8 @@ function injectFontFace(config) {
     document.head.appendChild(style);
   }
   const format = formatForExtension(config.format) || config.format || 'woff2';
-  style.textContent = `@font-face{font-family:'${FAMILY_NAME}';src:url("${cssUrl(config.url)}") format("${cssUrl(format)}");font-style:normal;font-weight:100 900;font-display:swap;}`;
+  const css = `@font-face{font-family:'${FAMILY_NAME}';src:url("${cssUrl(config.url)}") format("${cssUrl(format)}");font-style:normal;font-weight:100 900;font-display:swap;}`;
+  if (!mainSiteModulesDisabled || style.textContent !== css) style.textContent = css;
 }
 
 export function applyGlobalCustomFont(config, { persist = true, source = 'custom' } = {}) {

@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { regionalFontSources } from '../src/utils/egressFontSources.js';
+const base = 'https://xpkbgqdlfonsinriggmj.supabase.co/storage/v1/object/public/brian-global-fonts/';
+const nav = {url:base+'regions/navigation/1787938980034-PlaywriteES-VariableFont_wght.ttf'};
+const title = {url:base+'regions/pageTitle/1788059691905-PlaywriteES-VariableFont_wght.ttf'};
+const news = {url:base+'regions/newswire/1790043463976-PlaywriteBEWALGuides-Regular.ttf'};
+const section = {url:base+'regions/sectionHeading/1790043444526-PlaywriteVN-VariableFont_wght.ttf'};
+assert.deepEqual(regionalFontSources(title,[nav,title],true),[nav.url,title.url]);
+assert.deepEqual(regionalFontSources(section,[news,section],true),[news.url,section.url]);
+assert.deepEqual(regionalFontSources(title,[title],true),[title.url]);
+assert.deepEqual(regionalFontSources(title,[nav,title],false),[title.url]);
+assert.deepEqual(regionalFontSources({url:'blob:preview'},[nav,title],true),['blob:preview']);
+assert.deepEqual(regionalFontSources(title,[news,title],true),[title.url]);
+console.log('Egress font source tests PASS');

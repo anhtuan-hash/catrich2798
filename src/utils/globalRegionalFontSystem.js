@@ -1,3 +1,4 @@
+import { regionalFontSources } from './egressFontSources.js';
 import { scheduleEgressBootstrap } from './egressBootstrap.js';
 import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
 import { getRuntimeClient, subscribeTable } from '../services/runtime/core.js';
@@ -351,7 +352,7 @@ export function getRegionalFontFamily(regionId, value) {
   return definitionFor(preset)?.family || 'var(--bes-global-font-family)';
 }
 
-function injectRegionalCustomFontFace(regionId, config) {
+function injectRegionalCustomFontFace(regionId, config, activeConfigs) {
   if (typeof document === 'undefined' || !config?.url) return;
   const safe = safeRegionId(regionId);
   if (!safe) return;
@@ -364,17 +365,20 @@ function injectRegionalCustomFontFace(regionId, config) {
   }
   const family = getRegionalCustomFontFamily(safe);
   const format = formatForExtension(config.format);
-  style.textContent = `@font-face{font-family:'${family}';src:url("${cssUrl(config.url)}") format("${cssUrl(format)}");font-style:normal;font-weight:100 900;font-display:swap;}`;
+  const sources = regionalFontSources(config, activeConfigs).map(url => `url("${cssUrl(url)}") format("${cssUrl(format)}")`).join(", ");
+  const css = `@font-face{font-family:'${family}';src:${sources};font-style:normal;font-weight:100 900;font-display:swap;}`;
+  if (!mainSiteModulesDisabled || style.textContent !== css) style.textContent = css;
 }
 
 function syncRegionalCustomAssets(settings) {
   if (typeof document === 'undefined') return;
   const required = new Set();
+  const activeConfigs = GLOBAL_FONT_REGIONS.map(region => settings[region.id]).filter(value => value?.preset === 'custom' && value?.url);
   GLOBAL_FONT_REGIONS.forEach((region) => {
     const value = settings[region.id];
     if (value?.preset === 'custom' && value?.url) {
       required.add(region.id);
-      injectRegionalCustomFontFace(region.id, value);
+      injectRegionalCustomFontFace(region.id, value, activeConfigs);
     }
   });
   document.querySelectorAll(`style[id^="${CUSTOM_STYLE_PREFIX}"]`).forEach((style) => {

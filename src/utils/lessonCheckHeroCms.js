@@ -1,3 +1,4 @@
+import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
 import { isSupabaseConfigured, supabase } from './supabase.js';
 
 // Independent from homepageHeroCms / dashboardHeroCms by design.
@@ -107,7 +108,7 @@ export async function uploadLessonCheckHeroMedia(file,user) {
   }[file.type];
   const filename = user.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,9) + '.' + extension;
   const {error} = await supabase.storage.from(MEDIA_BUCKET).upload(filename,file,{
-    contentType:file.type,cacheControl:'3600',upsert:false,
+    contentType:file.type,cacheControl:mainSiteModulesDisabled ? '31536000' : '3600',upsert:false,
   });
   if(error) throw error;
   const {data} = supabase.storage.from(MEDIA_BUCKET).getPublicUrl(filename);
