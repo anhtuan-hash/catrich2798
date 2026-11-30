@@ -1,3 +1,4 @@
+import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { callAI, extractJson } from '../utils/gemini.js';
 import { readDocxTextFromBuffer, readPdfTextFromBuffer } from '../utils/documentParsers.js';
@@ -6,6 +7,7 @@ import { isDepartmentLeaderRole } from '../utils/roles.js';
 import { isSupabaseConfigured, supabase } from '../utils/supabase.js';
 import {
   fetchResourceCategoryOverview,
+  invalidateResourceRefresh,
   getAccessToken,
   loadResourceLibrary,
   RESOURCE_EVENT,
@@ -216,8 +218,8 @@ export default function ResourceLibrary({ language = 'vi', currentUser, hasApiKe
     }
   }, [language]);
 
-  const refreshLibrary = useCallback(async () => {
-    let syncResult = await syncResourcesFromCloud().catch((error) => ({ ok: false, reason: error.message }));
+  const refreshLibrary = useCallback(async ({force=false}={}) => {
+    let syncResult = await syncResourcesFromCloud({force}).catch((error) => ({ ok: false, reason: error.message }));
     let currentStore = loadResourceLibrary();
 
     // Repair historical uploads that reached Google Drive/localStorage but never
@@ -240,7 +242,7 @@ export default function ResourceLibrary({ language = 'vi', currentUser, hasApiKe
               else draft.items.unshift(repaired.item);
             }
           });
-          syncResult = await syncResourcesFromCloud().catch((error) => ({ ok: false, reason: error.message }));
+          syncResult = await syncResourcesFromCloud({force:mainSiteModulesDisabled}).catch((error) => ({ ok: false, reason: error.message }));
           currentStore = loadResourceLibrary();
           setDriveMessage((current) => current || `Đã sửa đồng bộ ${repairResult.repairedItems.length} tài liệu cũ để giáo viên có thể nhìn thấy.`);
         }
@@ -263,7 +265,7 @@ export default function ResourceLibrary({ language = 'vi', currentUser, hasApiKe
   useEffect(() => {
     const refreshLocal = () => setStore(loadResourceLibrary());
     window.addEventListener(RESOURCE_EVENT, refreshLocal);
-    refreshLibrary();
+    refreshLibrary({force:mainSiteModulesDisabled});
 
     const params = new URLSearchParams(window.location.hash.split('?')[1] || '');
     const requestedCategory = params.get('category');
@@ -279,15 +281,23 @@ export default function ResourceLibrary({ language = 'vi', currentUser, hasApiKe
     if (params.get('drive') === 'error') setDriveMessage(`Google Drive chưa kết nối: ${params.get('message') || 'Lỗi không xác định'}`);
 
     let channel = null;
+    let refreshTimer=null;
+    const onCloudChange=()=>{
+      if(!mainSiteModulesDisabled){refreshLibrary();return;}
+      invalidateResourceRefresh();
+      window.clearTimeout(refreshTimer);
+      refreshTimer=window.setTimeout(()=>refreshLibrary(),250);
+    };
     if (supabase) {
       channel = supabase
         .channel('resource-library-v10-81-3')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'resource_items' }, () => { refreshLibrary(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'resource_items' }, onCloudChange)
         .subscribe();
     }
 
     return () => {
       window.removeEventListener(RESOURCE_EVENT, refreshLocal);
+      window.clearTimeout(refreshTimer);
       if (channel && supabase) supabase.removeChannel(channel);
     };
   }, [refreshLibrary]);

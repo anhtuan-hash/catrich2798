@@ -1,4 +1,6 @@
-import { supabase, isSupabaseConfigured } from './supabase.js';
+import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
+import { createResourceRefreshCoordinator } from './resourceRefreshCoordinator.js';
+import { supabase, isSupabaseConfigured, invalidateSupabaseReadCacheForTable } from './supabase.js';
 import { RESOURCE_CATEGORY_FALLBACK, normaliseResourceCategory } from '../features/resource-library/resourceCategories.js';
 
 const KEY = 'bes-resource-library-v10-81';
@@ -46,6 +48,43 @@ const RESOURCE_LIST_COLUMNS = [
 let resourceSyncPromise = null;
 let lastResourceSyncAt = 0;
 const RESOURCE_SYNC_BURST_WINDOW_MS = 2000;
+const scopedRefresh=createResourceRefreshCoordinator({ttl:RESOURCE_SYNC_BURST_WINDOW_MS});
+let lastSessionToken=null;
+if(mainSiteModulesDisabled && supabase) {
+  supabase.auth.onAuthStateChange((event,session)=>{
+    const token=session?.access_token||null;
+    if(event==='SIGNED_OUT'||token!==lastSessionToken){scopedRefresh.invalidate();lastSessionToken=token;}
+  });
+}
+export function invalidateResourceRefresh(){
+  if(!mainSiteModulesDisabled)return;
+  scopedRefresh.invalidate();
+  invalidateSupabaseReadCacheForTable('resource_items');
+  invalidateSupabaseReadCacheForTable('resource_category_overview');
+}
+function applyCloudSnapshot(cloudItems){
+  updateResourceLibrary(store=>{
+    const driveIds=new Set(cloudItems.map(item=>item.driveFileId).filter(Boolean));
+    const checksums=new Set(cloudItems.map(item=>item.checksum).filter(Boolean));
+    const localOnly=store.items.filter(item=>!item.cloudId
+      && !(item.driveFileId && driveIds.has(item.driveFileId))
+      && !(item.checksum && checksums.has(item.checksum)));
+    store.items=[...cloudItems,...localOnly];
+  });
+}
+async function syncScopedResources(){
+  const {data}=await supabase.auth.getSession();
+  const scope=data?.session?.access_token;
+  return scopedRefresh.run(scope,async()=>{
+    const {data:rows,error}=await supabase.from('resource_items').select(RESOURCE_LIST_COLUMNS)
+      .is('deleted_at',null).order('created_at',{ascending:false});
+    if(error)return {ok:false,reason:error.message};
+    const {data:latest}=await supabase.auth.getSession();
+    if(latest?.session?.access_token!==scope)return {ok:false,reason:'Phiên đăng nhập đã thay đổi'};
+    const items=(rows||[]).map(fromCloudRow);
+    return {ok:true,count:items.length,rows:items};
+  },result=>applyCloudSnapshot(result.rows));
+}
 
 const seedCategories = RESOURCE_CATEGORY_FALLBACK.map((category) => ({
   id: category.slug,
@@ -143,8 +182,9 @@ export function resourceId(prefix = 'res') {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-export async function syncResourcesFromCloud() {
+export async function syncResourcesFromCloud({force=false}={}) {
   if (!isSupabaseConfigured || !supabase) return { ok: false, reason: 'Supabase chưa cấu hình' };
+  if(mainSiteModulesDisabled){if(force)invalidateResourceRefresh();return syncScopedResources();}
   if (resourceSyncPromise) return resourceSyncPromise;
 
   const local = loadResourceLibrary();
