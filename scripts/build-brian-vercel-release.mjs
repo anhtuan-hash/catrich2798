@@ -9,6 +9,7 @@ const checks=[
   ['node',['scripts/test-egress-runtime.mjs']],
   ['node',['scripts/test-egress-guardian.mjs']],
   ['node',['scripts/test-egress-shared-font.mjs']],
+  ['node',['scripts/test-egress-cross-tab.mjs']],
   ['node',['scripts/test-vercel-hobby-function-budget.mjs']],
   ['node',['scripts/test-client-error-telemetry.mjs']],
   ['node',['scripts/test-report-proofreading.mjs']],

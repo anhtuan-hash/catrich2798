@@ -1,3 +1,4 @@
+import { invalidationMessage, receiveInvalidation, publicWeeklyReadTtl } from './egressCrossTab.js';
 import { createEgressCounters } from './egressCounters.js';
 import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
 import { createClient } from '@supabase/supabase-js';
@@ -166,6 +167,7 @@ const PRESENTATION_CONFIG_TABLES = new Set([
 function getHeavyReadTtl(url) {
   // Only low-risk presentation reads; never extend auth/gradebook caches.
   if (mainSiteModulesDisabled && PRESENTATION_CONFIG_TABLES.has(restTablePath(url))) return 5000;
+  if (mainSiteModulesDisabled && publicWeeklyReadTtl(url)) return publicWeeklyReadTtl(url);
   return HEAVY_READ_TTL.find(([path]) => url.includes(path))?.[1] || 0;
 }
 
@@ -237,6 +239,21 @@ export function invalidateSupabaseReadCacheForTable(table) {
   const tablePath = normalizeTablePath(table);
   if (!tablePath) return;
   clearReadCache((key) => key.includes(tablePath));
+}
+
+// Invalidation only: never transmit cached responses or credentials across tabs.
+let egressInvalidationChannel = null;
+if (mainSiteModulesDisabled && typeof window !== 'undefined' && typeof BroadcastChannel === 'function') {
+  try {
+    egressInvalidationChannel = new BroadcastChannel('brian-egress-invalidation-v1');
+    egressInvalidationChannel.onmessage = event => receiveInvalidation(event.data, invalidateSupabaseReadCacheForTable);
+  } catch { /* ordinary local cache still works */ }
+}
+function broadcastMutation(table) {
+  const message = invalidationMessage(table);
+  if (message) {
+    try { egressInvalidationChannel?.postMessage(message); } catch { /* optional */ }
+  }
 }
 
 function restTablePath(url) {
@@ -373,12 +390,17 @@ async function egressAwareFetch(input, init) {
   // to be downloaded again even when their own data had not changed.
   if (isRestRequest && method !== 'GET' && method !== 'HEAD') {
     clearReadCacheForMutation(originalRequest.url);
-    if (isWeeklyPracticeMutation(originalRequest)) return runWeeklyPracticeMutation(originalRequest);
-    const response = await fetchWithUsageLimitRetry(originalRequest);
+    const response = isWeeklyPracticeMutation(originalRequest)
+      ? await runWeeklyPracticeMutation(originalRequest)
+      : await fetchWithUsageLimitRetry(originalRequest);
     // A read started during a successful presentation write may still hold
     // the previous row. Invalidate it again after the write completes.
-    if (mainSiteModulesDisabled && response.ok && PRESENTATION_CONFIG_TABLES.has(restTablePath(originalRequest.url))) {
-      clearReadCacheForMutation(originalRequest.url);
+    if (mainSiteModulesDisabled && response.ok) {
+      const table = restTablePath(originalRequest.url);
+      if (invalidationMessage(table)) {
+        clearReadCacheForMutation(originalRequest.url);
+        broadcastMutation(table);
+      }
     }
     return response;
   }
@@ -435,6 +457,16 @@ export const supabase = isSupabaseConfigured
       },
     })
   : null;
+
+// Existing caches are keyed by authorization; also release them on account changes.
+if (mainSiteModulesDisabled && supabase) {
+  let previousUserId = null;
+  supabase.auth.onAuthStateChange((event, session) => {
+    const next = session?.user?.id || null;
+    if (event === 'SIGNED_OUT' || previousUserId !== next) clearReadCache();
+    previousUserId = next;
+  });
+}
 
 export function getSupabaseStatus() {
   return {

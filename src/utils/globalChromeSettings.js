@@ -1,3 +1,4 @@
+import { newerChromeSnapshot } from './egressCrossTab.js';
 import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
 import { useEffect, useState } from 'react';
 import { getRuntimeClient, subscribeTable } from '../services/runtime/core.js';
@@ -114,9 +115,16 @@ export function useGlobalChromeSettings(user) {
     };
     const onStorage = (event) => {
       if (event.key !== STORAGE_KEY) return;
-      current = readCache();
+      const next = readCache();
+      if (mainSiteModulesDisabled && newerChromeSnapshot(current, next)) {
+        current = next;
+        handleUpdate({ detail: current });
+        // Realtime and the existing periodic reconciliation remain authoritative.
+        return;
+      }
+      if (!mainSiteModulesDisabled) current = next;
       handleUpdate({ detail: current });
-      reload();
+      reload(true);
     };
     const onFocus = () => reload();
     const onVisibility = () => { if (!document.hidden) reload(); };
