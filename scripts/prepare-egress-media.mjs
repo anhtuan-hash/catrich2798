@@ -43,9 +43,9 @@ try {
   const out=await readFile(output);
   if(out.length>=bytes.length*.8)throw Error('Lossless candidate saves less than 20%');
   await mkdir('public/egress-media',{recursive:true});
-  const file=md5+'.webp';await writeFile('public/egress-media/'+file,out);
+  const file=createHash('sha256').update(out).digest('hex')+'.webp';await writeFile('public/egress-media/'+file,out);
   assets[url]={url:'/egress-media/'+file,originalBytes:bytes.length,optimizedBytes:out.length};
-  console.log('[egress-media] VERIFIED pixel-identical '+bytes.length+' -> '+out.length+' bytes');
+  console.log('[egress-media] VERIFIED pixel-identical '+bytes.length+' -> '+out.length+' bytes; output '+file);
 } catch(e){console.log('[egress-media] Fallback: '+e.message);}
 finally{await manifest();await rm(dir,{recursive:true,force:true});}
 console.log('[egress-media] Optimized assets: '+Object.keys(assets).length+'/1');

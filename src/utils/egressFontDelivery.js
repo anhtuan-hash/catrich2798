@@ -12,6 +12,6 @@ export function regionalFontDelivery(config, activeConfigs, format, optimized=ma
   const original=regionalFontSources(config,activeConfigs,optimized).map(url=>({url,format}));
   if(!optimized || format!=='truetype')return original;
   const id=ids.get(config?.url), asset=assets[id];
-  return asset?.url==='/egress-fonts/'+id+'.woff2' && id
+  return id && typeof asset?.url==='string' && /^\/egress-fonts\/[a-f0-9]{64}\.woff2$/.test(asset.url)
     ? [{url:asset.url,format:'woff2'},...original] : original;
 }

@@ -1,3 +1,6 @@
+import { optimizedFontAssets } from '../../utils/generatedEgressFonts.js';
+import { optimizedMediaAssets } from '../../utils/generatedEgressMedia.js';
+import { summarizeVerifiedAssets } from '../../utils/verifiedAssetSummary.js';
 import React, { useEffect, useState } from 'react';
 import { getEgressDiagnostics } from '../../utils/supabase.js';
 import { summarizeDirectStorageMedia, summarizeEgressSession } from '../../utils/egressSessionSummary.js';
@@ -5,9 +8,9 @@ import './EgressGuardianPanel.css';
 
 const usageUrl = 'https://supabase.com/dashboard/org/rsxupvbrpaofoxrwbbwz/usage';
 function snapshot() {
-  return summarizeEgressSession(getEgressDiagnostics(), summarizeDirectStorageMedia(
+  return {...summarizeEgressSession(getEgressDiagnostics(), summarizeDirectStorageMedia(
     typeof performance !== 'undefined' ? performance.getEntriesByType?.('resource') || [] : []
-  ));
+  )), verifiedAssets:summarizeVerifiedAssets(optimizedFontAssets,optimizedMediaAssets)};
 }
 function formatBytes(value, language) {
   return new Intl.NumberFormat(language === 'vi' ? 'vi-VN' : 'en-US', { maximumFractionDigits: 2 }).format(Number(value || 0) / 1000000) + ' MB';
@@ -53,6 +56,9 @@ export default function EgressGuardianPanel({ language = 'vi' }) {
       {data.rateLimitObserved ? (vi ? 'Đã ghi nhận HTTP 429 trong phiên này. Kiểm tra Usage và Logs trước khi thay đổi cấu hình.' : 'HTTP 429 observed in this session. Check Usage and Logs before changing settings.') : (vi ? 'Chưa ghi nhận HTTP 429 trong phiên này.' : 'No HTTP 429 observed in this session.')}
     </div>
     <div className="beg-metrics">{metrics.map(([label,value]) => <div className="beg-metric" key={label}><span>{label}</span><strong>{value ?? '—'}</strong></div>)}</div>
+    <h3>{vi?'Tài nguyên đã xác minh trong bản build':'Build-verified assets'}</h3>
+    <div className="beg-metrics">{Object.entries(data.verifiedAssets).filter(([key])=>key==='fonts'||key==='media').map(([key,stat])=><div className="beg-metric" key={key}><span>{key==='fonts'?'WOFF2':'WebP Lossless'} · {stat.count} {vi?'tài nguyên':'assets'}</span><strong>{stat.savedPercent===null?'—':stat.savedPercent+'%'}</strong><span>{formatBytes(stat.originalBytes,language)} → {formatBytes(stat.optimizedBytes,language)}</span></div>)}</div>
+    <p className="beg-note">{vi?'Tỷ lệ trên là mức giảm kích thước file đã kiểm chứng, không phải mức giảm quota hay hóa đơn.':'These are verified file-size savings, not quota or billing reductions.'}</p>
     <p className="beg-note">{vi ? 'Số liệu SDK và media trực tiếp được hiển thị riêng; dữ liệu Resource Timing có thể thiếu do cache hoặc CORS. Không cộng các số này thành hóa đơn, không đại diện cho toàn bộ dự án hay quota còn lại.' : 'SDK and direct media are reported separately; resource timing can be incomplete due to cache or CORS. These are not billing totals or remaining project quota.'}</p>
   </section>;
 }

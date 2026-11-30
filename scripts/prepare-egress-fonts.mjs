@@ -49,7 +49,7 @@ try {
         const code=[
           'from fontTools.ttLib import TTFont',
           'import sys',
-          'a=TTFont(sys.argv[1])',
+          'a=TTFont(sys.argv[1], recalcTimestamp=False)',
           'glyphs=a.getGlyphOrder()',
           'cmap=a.getBestCmap()',
           'axes=[(x.axisTag,x.minValue,x.defaultValue,x.maxValue) for x in a["fvar"].axes] if "fvar" in a else []',
@@ -64,10 +64,10 @@ try {
         if(converted.status!==0)throw Error('Font validation failed');
         const bytes=await readFile(output);
         if(bytes.subarray(0,4).toString()!=='wOF2'||bytes.length>=original.length*.9)throw Error('No worthwhile smaller derivative');
-        const name=item.md5+'.woff2';
+        const name=createHash('sha256').update(bytes).digest('hex')+'.woff2';
         await writeFile('public/egress-fonts/'+name,bytes);
         outputs[item.md5]={url:'/egress-fonts/'+name,originalBytes:original.length,optimizedBytes:bytes.length};
-        console.log('[egress-font] VERIFIED '+item.md5+' '+original.length+' -> '+bytes.length+' bytes');
+        console.log('[egress-font] VERIFIED '+item.md5+' '+original.length+' -> '+bytes.length+' bytes; output '+name);
       } catch(error) {console.log('[egress-font] Fallback '+item.md5+': '+error.message);}
     }
   }

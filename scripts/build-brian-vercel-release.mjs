@@ -15,6 +15,7 @@ const checks=[
   ['node',['scripts/test-egress-font-delivery.mjs']],
   ['node',['scripts/prepare-egress-fonts.mjs']],
   ['node',['scripts/test-egress-media-delivery.mjs']],
+  ['node',['scripts/test-verified-asset-summary.mjs']],
   ['node',['scripts/prepare-egress-media.mjs']],
   ['node',['scripts/test-lesson-check-hero-compact.mjs']],
   ['node',['scripts/test-vercel-hobby-function-budget.mjs']],
