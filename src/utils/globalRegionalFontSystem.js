@@ -1,5 +1,5 @@
 import { readSharedFontSettings } from './sharedFontSettings.js';
-import { regionalFontSources } from './egressFontSources.js';
+import { regionalFontDelivery } from './egressFontDelivery.js';
 import { scheduleEgressBootstrap } from './egressBootstrap.js';
 import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
 import { getRuntimeClient, subscribeTable } from '../services/runtime/core.js';
@@ -366,7 +366,7 @@ function injectRegionalCustomFontFace(regionId, config, activeConfigs) {
   }
   const family = getRegionalCustomFontFamily(safe);
   const format = formatForExtension(config.format);
-  const sources = regionalFontSources(config, activeConfigs).map(url => `url("${cssUrl(url)}") format("${cssUrl(format)}")`).join(", ");
+  const sources = regionalFontDelivery(config, activeConfigs, format).map(source => `url("${cssUrl(source.url)}") format("${cssUrl(source.format)}")`).join(", ");
   const css = `@font-face{font-family:'${family}';src:${sources};font-style:normal;font-weight:100 900;font-display:swap;}`;
   if (!mainSiteModulesDisabled || style.textContent !== css) style.textContent = css;
 }

@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { regionalFontDelivery } from '../src/utils/egressFontDelivery.js';
+const base='https://xpkbgqdlfonsinriggmj.supabase.co/storage/v1/object/public/brian-global-fonts/';
+const nav={url:base+'regions/navigation/1787938980034-PlaywriteES-VariableFont_wght.ttf'};
+const title={url:base+'regions/pageTitle/1788059691905-PlaywriteES-VariableFont_wght.ttf'};
+const id='ac8a3f2b3a77b72391dc696f1fb0739b';
+const local='/egress-fonts/'+id+'.woff2';
+const assets={[id]:{url:local}};
+assert.deepEqual(regionalFontDelivery(title,[nav,title],'truetype',true,assets),[{url:local,format:'woff2'},{url:nav.url,format:'truetype'},{url:title.url,format:'truetype'}]);
+assert.deepEqual(regionalFontDelivery(nav,[nav],'truetype',false,assets),[{url:nav.url,format:'truetype'}]);
+assert.deepEqual(regionalFontDelivery(nav,[nav],'truetype',true,{}),[{url:nav.url,format:'truetype'}]);
+assert.deepEqual(regionalFontDelivery({url:'blob:preview'},[],'truetype',true,assets),[{url:'blob:preview',format:'truetype'}]);
+console.log('Egress font delivery tests PASS (verified derivative preference, original fallback, standalone compatibility)');
