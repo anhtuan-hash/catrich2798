@@ -1,3 +1,5 @@
+import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
+import { createMissingRpcCooldown } from './missingRpcCooldown.js';
 import { getRuntimeClient } from '../services/runtime/core.js';
 import {
   getCurrentHomeroomWorkspaceId,
@@ -30,6 +32,7 @@ function calendarWindow(now = new Date()) {
     end: new Date(now.getFullYear(), now.getMonth() + DASHBOARD_MONTHS_AHEAD, 1) };
 }
 const WORK_DASHBOARD_RPC = 'bes_dashboard_work_hub_v2';
+const compactRpcCooldown=createMissingRpcCooldown();
 const WORK_DASHBOARD_COLUMNS = [
   'id',
   'title',
@@ -299,13 +302,15 @@ async function loadWork(user, now = new Date()) {
   if (client && user?.id) {
     try {
       const { start: rangeStart, end: rangeEnd } = calendarWindow(now);
-      const compactResult = await client.rpc(WORK_DASHBOARD_RPC, {
+      const probeCompactRpc=!mainSiteModulesDisabled || compactRpcCooldown.shouldProbe();
+      const compactResult = probeCompactRpc ? await client.rpc(WORK_DASHBOARD_RPC, {
         p_range_start: rangeStart.toISOString(),
         p_range_end: rangeEnd.toISOString(),
         p_recent_limit: WORK_DASHBOARD_MAX_ITEMS,
         p_upcoming_limit: WORK_DASHBOARD_MAX_ITEMS,
-      });
-      if (!compactResult.error) {
+      }) : null;
+      if(mainSiteModulesDisabled && probeCompactRpc)compactRpcCooldown.observe(compactResult?.error);
+      if (compactResult && !compactResult.error) {
         const rows = dashboardRpcRows(compactResult.data);
         return {
           items: mergeWorkItems(localItems, rows),
