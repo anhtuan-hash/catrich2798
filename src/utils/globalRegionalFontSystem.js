@@ -1,3 +1,4 @@
+import { readSharedFontSettings } from './sharedFontSettings.js';
 import { regionalFontSources } from './egressFontSources.js';
 import { scheduleEgressBootstrap } from './egressBootstrap.js';
 import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
@@ -578,11 +579,7 @@ export async function loadRegionalFontSettingsFromServer({ silent = true } = {})
   }
 
   try {
-    const { data, error } = await client
-      .from(SETTINGS_TABLE)
-      .select('*')
-      .eq('id', true)
-      .maybeSingle();
+    const { data, error } = await readSharedFontSettings(client, '*');
     if (error) {
       if (!silent) console.warn('[RegionalFontSystem] server load failed', error);
       const settings = applyRegionalFontSettings(readStoredSettings(), { persist: false, source: 'cache' });

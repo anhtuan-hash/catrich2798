@@ -160,7 +160,7 @@ const HEAVY_READ_TTL = [
 
 const PRESENTATION_CONFIG_TABLES = new Set([
   'bes_navigation_theme_settings', 'brian_global_font_settings',
-  'brian_global_motion_settings'
+  'brian_global_motion_settings', 'lesson_check_hero_public'
 ]);
 
 function getHeavyReadTtl(url) {
@@ -374,7 +374,13 @@ async function egressAwareFetch(input, init) {
   if (isRestRequest && method !== 'GET' && method !== 'HEAD') {
     clearReadCacheForMutation(originalRequest.url);
     if (isWeeklyPracticeMutation(originalRequest)) return runWeeklyPracticeMutation(originalRequest);
-    return fetchWithUsageLimitRetry(originalRequest);
+    const response = await fetchWithUsageLimitRetry(originalRequest);
+    // A read started during a successful presentation write may still hold
+    // the previous row. Invalidate it again after the write completes.
+    if (mainSiteModulesDisabled && response.ok && PRESENTATION_CONFIG_TABLES.has(restTablePath(originalRequest.url))) {
+      clearReadCacheForMutation(originalRequest.url);
+    }
+    return response;
   }
 
   if (isWeeklyPracticeMutation(originalRequest)) return runWeeklyPracticeMutation(originalRequest);

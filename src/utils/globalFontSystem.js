@@ -1,3 +1,4 @@
+import { readSharedFontSettings } from './sharedFontSettings.js';
 import { scheduleEgressBootstrap } from './egressBootstrap.js';
 import { getRuntimeClient, subscribeTable } from '../services/runtime/core.js';
 
@@ -376,11 +377,7 @@ export async function loadGlobalFontPresetFromServer({ silent = true } = {}) {
   if (!client) return { ok: false, unavailable: true, preset: getGlobalFontPreset() };
 
   try {
-    const { data, error } = await client
-      .from(SETTINGS_TABLE)
-      .select('font_preset,updated_at')
-      .eq('id', true)
-      .maybeSingle();
+    const { data, error } = await readSharedFontSettings(client, 'font_preset,updated_at');
 
     if (error) {
       if (!silent && !isMissingTableError(error)) console.warn('[FontSystem] server load failed', error);

@@ -1,3 +1,4 @@
+import { readSharedFontSettings } from './sharedFontSettings.js';
 import { scheduleEgressBootstrap } from './egressBootstrap.js';
 import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
 import { getRuntimeClient, subscribeTable } from '../services/runtime/core.js';
@@ -161,11 +162,7 @@ export async function loadGlobalCustomFontSettings({ silent = true, apply = true
   }
 
   try {
-    const { data, error } = await client
-      .from(SETTINGS_TABLE)
-      .select('font_preset,custom_font_name,custom_font_url,custom_font_path,custom_font_format,custom_font_size,updated_at')
-      .eq('id', true)
-      .maybeSingle();
+    const { data, error } = await readSharedFontSettings(client, 'font_preset,custom_font_name,custom_font_url,custom_font_path,custom_font_format,custom_font_size,updated_at');
     if (error) {
       if (!silent && !isMissingSchema(error)) console.warn('[CustomFont] load failed', error);
       return { ok: false, unavailable: isMissingSchema(error), error, config: readStoredConfig() };
