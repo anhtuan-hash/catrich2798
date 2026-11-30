@@ -1,3 +1,5 @@
+import { scheduleEgressBootstrap } from './egressBootstrap.js';
+import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
 import { getRuntimeClient, subscribeTable } from '../services/runtime/core.js';
 
 const SETTINGS_TABLE = 'brian_global_font_settings';
@@ -229,7 +231,7 @@ export async function saveGlobalCustomFont(file, displayName = '', currentUser =
   const path = `global/${timestamp}-${safeName(displayName || file.name)}.${extension}`;
   const contentType = file.type || mimeForExtension(extension);
   const { error: uploadError } = await client.storage.from(BUCKET).upload(path, file, {
-    cacheControl: '3600',
+    cacheControl: mainSiteModulesDisabled ? '31536000' : '3600',
     contentType,
     upsert: false,
   });
@@ -313,8 +315,9 @@ export function installGlobalCustomFontRuntime() {
   const run = async () => {
     const result = await loadGlobalCustomFontSettings({ silent: true, apply: true });
     if (result.ok) installRealtime();
+    return result.ok && Boolean(result.preset);
   };
-  [0, 900, 2800, 8000].forEach((delay) => retryTimers.push(window.setTimeout(run, delay)));
+  scheduleEgressBootstrap(run, retryTimers);
 }
 
 export { BUCKET as GLOBAL_CUSTOM_FONT_BUCKET, FAMILY_NAME as GLOBAL_CUSTOM_FONT_FAMILY };

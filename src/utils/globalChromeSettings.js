@@ -1,3 +1,4 @@
+import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
 import { useEffect, useState } from 'react';
 import { getRuntimeClient, subscribeTable } from '../services/runtime/core.js';
 
@@ -22,6 +23,7 @@ function readCache() {
 
 let current = readCache();
 let pendingLoad = null;
+let lastSuccessfulLoadAt = 0;
 
 export function getGlobalChromeSettings() {
   return { ...current };
@@ -64,6 +66,7 @@ export async function loadGlobalChromeSettings() {
         .from(TABLE).select('show_action_dock,show_newswire,updated_at').eq('id', true).maybeSingle();
       if (error) return { ok: false, message: error.message, settings: getGlobalChromeSettings() };
       if (!data) return { ok: false, message: 'Global display settings are missing.', settings: getGlobalChromeSettings() };
+      lastSuccessfulLoadAt = Date.now();
       return { ok: true, settings: publish(fromRow(data)) };
     } catch (error) {
       return { ok: false, message: error?.message || 'Could not load display settings.', settings: getGlobalChromeSettings() };
@@ -104,7 +107,11 @@ export function useGlobalChromeSettings(user) {
     const handleUpdate = (event) => {
       if (alive) setSettings({ ...(event?.detail || getGlobalChromeSettings()) });
     };
-    const reload = () => { if (alive) loadGlobalChromeSettings().catch(() => {}); };
+    const reload = (force = false) => {
+      if (!alive) return;
+      if (mainSiteModulesDisabled && !force && Date.now() - lastSuccessfulLoadAt < 15000) return;
+      loadGlobalChromeSettings().catch(() => {});
+    };
     const onStorage = (event) => {
       if (event.key !== STORAGE_KEY) return;
       current = readCache();
@@ -119,7 +126,7 @@ export function useGlobalChromeSettings(user) {
     window.addEventListener('online', onFocus);
     document.addEventListener('visibilitychange', onVisibility);
     handleUpdate();
-    reload();
+    reload(true);
     const unsubscribe = subscribeTable({
       key: 'global-chrome-visibility',
       table: TABLE,
@@ -128,7 +135,7 @@ export function useGlobalChromeSettings(user) {
         if (row && typeof row.show_action_dock === 'boolean' && typeof row.show_newswire === 'boolean') {
           publish(fromRow(row));
         } else {
-          reload();
+          reload(true);
         }
       },
     });

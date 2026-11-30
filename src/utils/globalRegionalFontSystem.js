@@ -1,3 +1,5 @@
+import { scheduleEgressBootstrap } from './egressBootstrap.js';
+import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
 import { getRuntimeClient, subscribeTable } from '../services/runtime/core.js';
 import { GLOBAL_FONT_PRESETS } from './globalFontSystem.js';
 import { GLOBAL_CUSTOM_FONT_BUCKET, validateGlobalCustomFont } from './globalCustomFont.js';
@@ -509,7 +511,7 @@ export async function uploadRegionalCustomFont(regionId, file, displayName = '',
   const name = String(displayName || file.name.replace(/\.[^.]+$/, '') || 'Font cá nhân').trim();
   const path = `regions/${safe}/${Date.now()}-${safeName(name || file.name)}.${ext}`;
   const { error: uploadError } = await client.storage.from(GLOBAL_CUSTOM_FONT_BUCKET).upload(path, file, {
-    cacheControl: '3600',
+    cacheControl: mainSiteModulesDisabled ? '31536000' : '3600',
     contentType: file.type || undefined,
     upsert: false,
   });
@@ -677,8 +679,9 @@ export function installRegionalFontSystem() {
   const run = async () => {
     const result = await loadRegionalFontSettingsFromServer();
     if (result.ok) installRealtimeSync();
+    return result.ok && result.schemaReady;
   };
-  [0, 900, 2800, 8000].forEach((delay) => retryTimers.push(window.setTimeout(run, delay)));
+  scheduleEgressBootstrap(run, retryTimers);
 }
 
 export {

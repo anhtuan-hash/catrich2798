@@ -155,7 +155,14 @@ const HEAVY_READ_TTL = [
   ['/rest/v1/system_roles', 30 * 60 * 1000],
 ];
 
+const PRESENTATION_CONFIG_TABLES = new Set([
+  'bes_navigation_theme_settings', 'brian_global_font_settings',
+  'brian_global_motion_settings'
+]);
+
 function getHeavyReadTtl(url) {
+  // Only low-risk presentation reads; never extend auth/gradebook caches.
+  if (mainSiteModulesDisabled && PRESENTATION_CONFIG_TABLES.has(restTablePath(url))) return 5000;
   return HEAVY_READ_TTL.find(([path]) => url.includes(path))?.[1] || 0;
 }
 
@@ -199,6 +206,10 @@ function cacheKeyFor(request) {
   const authorization = request.headers.get('authorization') || '';
   const acceptProfile = request.headers.get('accept-profile') || '';
   const range = request.headers.get('range') || '';
+  if (mainSiteModulesDisabled) {
+    const representation = ['accept', 'prefer', 'range-unit', 'apikey'].map(name => request.headers.get(name) || '');
+    return JSON.stringify([request.url, authorization, acceptProfile, range, ...representation]);
+  }
   return `${request.url}|${authorization}|${acceptProfile}|${range}`;
 }
 

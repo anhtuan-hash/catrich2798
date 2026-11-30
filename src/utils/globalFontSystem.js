@@ -1,3 +1,4 @@
+import { scheduleEgressBootstrap } from './egressBootstrap.js';
 import { getRuntimeClient, subscribeTable } from '../services/runtime/core.js';
 
 const STORAGE_KEY = 'bes-global-font-preset-v1';
@@ -481,10 +482,9 @@ function scheduleRuntimeSync() {
   const run = async () => {
     const result = await loadGlobalFontPresetFromServer();
     if (result.ok) installRealtimeSync();
+    return result.ok && !result.empty;
   };
-  [0, 900, 2800, 8000].forEach((delay) => {
-    retryTimers.push(window.setTimeout(run, delay));
-  });
+  scheduleEgressBootstrap(run, retryTimers);
 }
 
 export function installGlobalFontSystem() {

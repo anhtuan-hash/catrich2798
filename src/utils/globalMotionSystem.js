@@ -1,3 +1,4 @@
+import { scheduleEgressBootstrap } from './egressBootstrap.js';
 import { normalizeEventPopupMotion } from '../features/events/utils/eventPopupMotion.mjs';
 import { getRuntimeClient, subscribeTable } from '../services/runtime/core.js';
 
@@ -704,8 +705,9 @@ function scheduleRuntimeSync() {
   const run = async () => {
     const result = await loadGlobalMotionConfigFromServer();
     if (result.ok) installRealtimeSync();
+    return result.ok && !result.empty;
   };
-  [0, 900, 2800, 8000].forEach((delay) => runtimeRetryTimers.push(window.setTimeout(run, delay)));
+  scheduleEgressBootstrap(run, runtimeRetryTimers);
 }
 
 function syncReducedMotionDataset() {
