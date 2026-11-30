@@ -3,8 +3,16 @@
   "buildCommand": "node scripts/build-brian-vercel-release.mjs",
   "outputDirectory": "dist",
   "redirects": [
-    { "source": "/museum-lesson-guide.html", "destination": "/#/tool/immersive-gallery", "permanent": false },
-    { "source": "/museum-lesson-worksheet.html", "destination": "/#/tool/immersive-gallery", "permanent": false }
+    {
+      "source": "/museum-lesson-guide.html",
+      "destination": "/#/tool/immersive-gallery",
+      "permanent": false
+    },
+    {
+      "source": "/museum-lesson-worksheet.html",
+      "destination": "/#/tool/immersive-gallery",
+      "permanent": false
+    }
   ],
   "rewrites": [
     {
@@ -237,6 +245,32 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/egress-fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        },
+        {
+          "key": "Content-Type",
+          "value": "font/woff2"
+        }
+      ]
+    },
+    {
+      "source": "/egress-media/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        },
+        {
+          "key": "Content-Type",
+          "value": "image/webp"
         }
       ]
     },

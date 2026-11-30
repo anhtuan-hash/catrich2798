@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { heroDisplaySource } from '../src/utils/egressMediaDelivery.js';
+const original='https://example.com/a.png', derivative='/egress-media/46855dccdaffcf98e67417c39f701b04.webp';
+const config={backgroundUrl:original,backgroundType:'image'},assets={[original]:{url:derivative}};
+assert.equal(heroDisplaySource(config,true,assets),derivative);
+assert.equal(heroDisplaySource(config,false,assets),original);
+assert.equal(heroDisplaySource(config,true,{}),original);
+assert.equal(heroDisplaySource({...config,backgroundType:'video'},true,assets),original);
+assert.equal(heroDisplaySource(config,true,{[original]:{url:'https://example.org/b.webp'}}),original);
+console.log('Egress media delivery tests PASS (original fallback, scope, static source)');

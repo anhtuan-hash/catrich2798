@@ -1,3 +1,4 @@
+import { heroDisplaySource } from '../utils/egressMediaDelivery.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -1463,8 +1464,8 @@ export default function LessonCheckStudio({ language = 'vi', currentUser }) {
           {activeHero.backgroundType==='video'
             ? <video src={activeHero.backgroundUrl} autoPlay muted loop playsInline preload="metadata"
               style={{objectFit:activeHero.backgroundFit,objectPosition:activeHero.positionX+'% '+activeHero.positionY+'%',opacity:activeHero.opacity/100}}/>
-            : <img src={activeHero.backgroundUrl} alt="" decoding="async"
-              onError={event=>{if(activeHero.originalBackgroundUrl && event.currentTarget.src!==activeHero.originalBackgroundUrl)event.currentTarget.src=activeHero.originalBackgroundUrl;}}
+            : <img key={activeHero.backgroundUrl} src={heroDisplaySource(activeHero)} alt="" decoding="async"
+              onError={event=>{const el=event.currentTarget;const original=activeHero.backgroundUrl;const fallback=activeHero.originalBackgroundUrl;const resolved=url=>new URL(url,window.location.href).href;if(original && el.src!==resolved(original) && el.src===resolved(heroDisplaySource(activeHero)))el.src=original;else if(fallback && el.src!==resolved(fallback))el.src=fallback;}}
               style={{objectFit:activeHero.backgroundFit,objectPosition:activeHero.positionX+'% '+activeHero.positionY+'%',opacity:activeHero.opacity/100}}/>}
         </div>}
         <div className="lch-hero-protection" aria-hidden="true"/>
