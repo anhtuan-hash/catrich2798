@@ -1,3 +1,4 @@
+import { createEgressCounters } from './egressCounters.js';
 import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
 import { createClient } from '@supabase/supabase-js';
 import { RUNTIME_CORE_VERSION } from '../config/version.js';
@@ -10,6 +11,8 @@ export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 
 const nativeFetch = typeof globalThis.fetch === 'function' ? globalThis.fetch.bind(globalThis) : null;
 const readCache = new Map();
+const egressCounters = createEgressCounters();
+export function getEgressDiagnostics() { return egressCounters.snapshot(); }
 const inFlightReads = new Map();
 const MAX_CACHE_ENTRIES = 240;
 const SUPABASE_RETRY_DELAYS = [1800, 4200, 8500, 15000];
@@ -321,7 +324,9 @@ function retryDelayFor(response, attempt) {
 
 async function fetchWithUsageLimitRetry(request) {
   for (let attempt = 0; attempt <= SUPABASE_RETRY_DELAYS.length; attempt += 1) {
+    if (mainSiteModulesDisabled) egressCounters.increment('networkRequests');
     const response = await nativeFetch(request.clone());
+    if (mainSiteModulesDisabled) egressCounters.response(response);
     const limited = await isUsageLimitResponse(response);
     if (!limited || attempt >= SUPABASE_RETRY_DELAYS.length) return response;
     await wait(retryDelayFor(response, attempt));
@@ -356,6 +361,7 @@ async function egressAwareFetch(input, init) {
     const disabledStorage = /^\/storage\/v1\/(?:object|render\/image)\/(?:public\/|sign\/|authenticated\/)?(?:brian-slideshows|brian-slideshow-html|brian-gallery-private|museum-artwork-private)(?:\/|$)/.test(path);
     const disabledRest = /^\/rest\/v1\/(?:rpc\/)?(?:bes_slideshow(?:_|$)|(?:bes_|brian_)?(?:museum|gallery)_)/.test(path);
     if (url.hostname === 'xpkbgqdlfonsinriggmj.supabase.co' && (disabledStorage || disabledRest)) {
+      egressCounters.increment('blockedRequests');
       return new Response(JSON.stringify({ code: 'MODULE_DISABLED', message: 'Slideshow and museum are disabled on this site' }), { status: 410, headers: { 'Content-Type': 'application/json' } });
     }
   }
@@ -380,10 +386,12 @@ async function egressAwareFetch(input, init) {
   const key = cacheKeyFor(request);
   const cached = readCache.get(key);
   if (cached && Date.now() - cached.storedAt < ttl) {
+    if (mainSiteModulesDisabled) egressCounters.increment('cacheHits');
     return cached.response.clone();
   }
   if (cached) readCache.delete(key);
 
+  if (mainSiteModulesDisabled && inFlightReads.has(key)) egressCounters.increment('coalescedReads');
   if (!inFlightReads.has(key)) {
     const token = { invalidated: false };
     let pending;

@@ -1,8 +1,11 @@
+import { mainSiteModulesDisabled } from '../../data/mainSiteModulePolicy.js';
+import { createSharedRealtimePool } from './sharedRealtimePool.js';
 import {
   isSupabaseConfigured,
   supabase,
   getSupabaseStatus,
   invalidateSupabaseReadCacheForTable,
+  getEgressDiagnostics,
 } from '../../utils/supabase.js';
 import { resolveSystemRole } from '../../utils/roles.js';
 import { RUNTIME_CORE_VERSION } from '../../config/version.js';
@@ -13,6 +16,13 @@ installClientErrorTelemetry({ appVersion: RUNTIME_CORE_VERSION });
 
 const listeners = new Set();
 const channels = new Map();
+const fontPool = createSharedRealtimePool({
+  open: (signature, callback, serial) => supabase.channel('bes-runtime-font-shared-' + serial)
+    .on('postgres_changes', JSON.parse(signature), callback).subscribe(),
+  close: channel => { try { supabase.removeChannel(channel); } catch { /* ignore */ } },
+  onEvent: () => invalidateSupabaseReadCacheForTable('brian_global_font_settings'),
+  onError: error => console.warn('[RuntimeCore] realtime callback failed', error),
+});
 const assignedRoleCache = new Map();
 const assignedRolePromises = new Map();
 const ASSIGNED_ROLE_CACHE_MAX_AGE = 30 * 60 * 1000;
@@ -193,6 +203,9 @@ export async function runtimeRpc(name, args = {}) {
 
 export function subscribeTable({ key, table, event = '*', schema = 'public', filter = '', onChange }) {
   if (!supabase || !key || !table) return () => {};
+  if (mainSiteModulesDisabled && table === 'brian_global_font_settings' && schema === 'public' && event === '*' && !filter) {
+    return fontPool.subscribe(JSON.stringify({event, schema, table}), key, onChange);
+  }
   const existing = channels.get(key);
   if (existing) {
     try { supabase.removeChannel(existing); } catch { /* ignore */ }
@@ -230,7 +243,8 @@ export async function diagnoseRuntime() {
     role: state.role,
     profileRole: state.profile?.role || '',
     assignedRole: state.systemRole || '',
-    realtimeChannels: channels.size,
+    realtimeChannels: channels.size + fontPool.size,
+    ...(mainSiteModulesDisabled ? { egress: getEgressDiagnostics() } : {}),
     lastError: state.lastError,
     checkedAt: new Date().toISOString(),
   };
@@ -258,6 +272,7 @@ if (typeof window !== 'undefined') {
     boot: bootRuntimeCore,
     state: getRuntimeState,
     diagnose: diagnoseRuntime,
+    ...(mainSiteModulesDisabled ? { egress: getEgressDiagnostics } : {}),
     client: () => supabase,
     rpc: runtimeRpc,
   };

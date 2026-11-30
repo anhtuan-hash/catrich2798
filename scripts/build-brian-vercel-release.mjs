@@ -6,6 +6,7 @@ import {resolve} from 'node:path';
 const checks=[
   ['node',['scripts/test-egress-bootstrap.mjs']],
   ['node',['scripts/test-egress-font-sources.mjs']],
+  ['node',['scripts/test-egress-runtime.mjs']],
   ['node',['scripts/test-vercel-hobby-function-budget.mjs']],
   ['node',['scripts/test-client-error-telemetry.mjs']],
   ['node',['scripts/test-report-proofreading.mjs']],
