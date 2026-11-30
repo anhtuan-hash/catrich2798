@@ -1,3 +1,5 @@
+import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
+import EgressGuardianPanel from '../components/admin/EgressGuardianPanel.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { getUsers, isAuthConfigured, repairCurrentAdminDatabaseRole, syncMissingProfilesFromAuth, updateUserApproval, updateUserPermissions, updateUserRole } from '../utils/auth.js';
 import GalleryAdminToggle from '../features/immersive-gallery/GalleryAdminToggle.jsx';
@@ -22,6 +24,7 @@ const ADMIN_V41_NAV = [
   { id: 'requests', icon: '◎', labelVi: 'Yêu cầu truy cập', label: 'Access requests' },
   { id: 'permissions', icon: '🛡', labelVi: 'Phân quyền', label: 'Permissions' },
   { id: 'accounts', icon: '👤', labelVi: 'Tài khoản hệ thống', label: 'System accounts' },
+  ...(mainSiteModulesDisabled ? [{ id: 'egress', icon: '▥', labelVi: 'Egress Guardian', label: 'Egress Guardian' }] : []),
   { id: 'security', icon: '◔', labelVi: 'Nhật ký & bảo mật', label: 'Security & logs' },
   { id: 'config', icon: '⚙', labelVi: 'Cấu hình hệ thống', label: 'System config' },
   { id: 'reports', icon: '▥', labelVi: 'Báo cáo & thống kê', label: 'Reports & analytics' },
@@ -34,6 +37,7 @@ function goToAdminSection(id) {
     requests: '#admin-v41-requests',
     permissions: '#admin-v41-permissions',
     accounts: '#admin-v41-accounts',
+    egress: '#admin-egress-guardian',
     security: '#admin-v41-security',
     config: '#admin-global-motion',
     reports: '#admin-v41-security',
@@ -392,6 +396,7 @@ export default function AdminPage({ language, currentUser }) {
           />
 
           <GalleryAdminToggle currentUser={currentUser} language={language} />
+          {mainSiteModulesDisabled && <EgressGuardianPanel language={language} />}
           <section className="admin-v41-summary-strip">
             <SummaryCard
               tone="blue"

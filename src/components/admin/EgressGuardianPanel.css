@@ -1,0 +1,13 @@
+.beg-panel{padding:20px;scroll-margin-top:90px;margin-block:16px;min-width:0}
+.beg-header{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.beg-kicker{font-size:10px;font-weight:800;letter-spacing:.12em;color:inherit}
+.beg-header h2{font-size:clamp(23px,3vw,34px);line-height:1.15;margin:5px 0}
+.beg-header p,.beg-note{font-size:12px;line-height:1.55;opacity:.8;margin:6px 0}
+.beg-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.beg-actions a{font-size:12px;text-decoration:underline}
+.beg-status{border-left:3px solid #16803d;padding:9px 12px;margin-block:12px;font-size:13px;background:rgba(22,128,61,.07)}
+.beg-warn{border-color:#b45309;background:rgba(180,83,9,.1)}
+.beg-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+.beg-metric{border:1px solid rgba(128,128,128,.3);padding:12px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.beg-metric span{font-size:11px;line-height:1.4}
+.beg-metric strong{font-size:22px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
