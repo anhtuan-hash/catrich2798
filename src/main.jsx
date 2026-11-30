@@ -35,7 +35,8 @@ import PermissionRequestButton from './components/PermissionRequestButton.jsx';
 import { initializeAuthSession, logoutUser, subscribeToAuthChanges } from './utils/auth.js';
 import { getActiveAiConfig, getAiConfigs, getAiProvider, getProviderSummary, setAiStorageUser } from './utils/aiProviders.js';
 import { getFirstAllowedRoute, getRoutePermissionId, getPermissionItem, hasRouteAccess } from './utils/permissions.js';
-import { isRetiredPath } from './data/retiredApps.js';
+import { mainSiteModulesDisabled, isMainSiteDisabledPath } from './data/mainSiteModulePolicy.js';
+import { useGalleryFlag } from './features/immersive-gallery/useGalleryFlag.js';
 import { applyPerformanceAttributes, getStoredPerformanceMode, resolvePerformanceMode } from './utils/performanceProfile.js';
 import { setLibraryStorageUser } from './utils/library.js';
 import { recordAppUsage } from './utils/appUsage.js';
@@ -103,9 +104,11 @@ const ResourceLibrary = lazy(() => import('./pages/ResourceLibrary.jsx'));
 const NewsReader = lazy(() => import('./pages/NewsReader.jsx'));
 const QAHealthCheck = lazy(() => import('./pages/QAHealthCheck.jsx'));
 const AuthPage = lazy(() => import('./pages/AuthPage.jsx'));
+const GalleryCreatorGuestPage = lazy(() => import('./features/immersive-gallery/v3/MuseumLabStudent.jsx'));
 const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
 const SupabaseSetup = lazy(() => import('./pages/SupabaseSetup.jsx'));
 const HomeroomWorkspace = lazy(() => import('./pages/HomeroomWorkspace.jsx'));
+const AttendanceWorkspace = lazy(() => import('./pages/AttendanceWorkspace.jsx'));
 const HomeroomPortal = lazy(() => import('./pages/HomeroomPortal.jsx'));
 const StatusMenuBar = lazy(() => import('./components/StatusMenuBar.jsx'));
 const GlobalCommandPalette = lazy(() => import('./components/GlobalCommandPalette.jsx'));
@@ -158,11 +161,12 @@ function onLegacyContestPath() {
 // and never rewrite #/tool/immersive-gallery into that path again.
 function restoreGalleryHash() {
   if (!onLegacyContestPath()) return;
+  if (mainSiteModulesDisabled) { window.history.replaceState(null, '', '/#/apps'); return; }
   const fromHash = window.location.hash.includes('?')
     ? window.location.hash.slice(window.location.hash.indexOf('?'))
     : '';
   const fromSearch = window.location.search && window.location.search !== '?' ? window.location.search : '';
-  window.history.replaceState(null, '', '/#/apps');
+  window.history.replaceState(null, '', '/#/tool/immersive-gallery' + (fromHash || fromSearch));
 }
 
 function getInitialRoute() {
@@ -171,8 +175,8 @@ function getInitialRoute() {
   const cleanHash = window.location.hash.replace('#/', '').replace('#', '').trim();
   if (href.includes('type=recovery') || href.includes('recovery=1')) return 'login';
   const routeOnly = cleanHash.split('?')[0].split('&')[0];
-  if (isRetiredPath(routeOnly)) {
-    window.history.replaceState(null, '', '#/apps');
+  if (isMainSiteDisabledPath(routeOnly) || isMainSiteDisabledPath(window.location.pathname)) {
+    window.history.replaceState(null, '', '/#/apps');
     return 'apps';
   }
   if (routeOnly === 'work-hub') {
@@ -242,7 +246,7 @@ function App() {
   const [aiProvider, setAiProviderState] = useState(() => getAiProvider());
   const [providerConfigs, setProviderConfigs] = useState(() => getAiConfigs());
   const [currentUser, setCurrentUser] = useState(null);
-  const galleryEnabled = false; // Museum moved to its independent deployment.
+  const galleryEnabled = useGalleryFlag(mainSiteModulesDisabled ? null : currentUser);
   const chromeSettings = useGlobalChromeSettings(currentUser);
   const [authReady, setAuthReady] = useState(false);
   const [guestHomeNotice, setGuestHomeNotice] = useState(false);
@@ -394,8 +398,8 @@ function App() {
 
   const requiresAuth = currentRoute === 'tool' || !PUBLIC_ROUTES.has(currentRoute);
   const guestPreviewAllowed = !currentUser && isGuestPreviewRoute(currentRoute, selectedTool);
-  const publicMuseum = false;
-  const museumLink = false;
+  const publicMuseum = !currentUser && selectedTool?.slug === 'immersive-gallery';
+  const museumLink = selectedTool?.slug === 'immersive-gallery';
   const canAccessRoute = visibilityReady && !temporarilyHidden && (!requiresAuth || hasRouteAccess(
     currentRoute === 'attendance' ? withAttendanceReadOnlyAccess(currentUser) : currentUser,
     currentRoute,
@@ -658,6 +662,7 @@ function App() {
           <div className="bqa-content-safe-frame" data-quick-access-safe-frame={quickAccessEnabled ? 'true' : 'false'}>
           <Suspense fallback={<RouteFallback language={language} />}>
             {currentRoute === 'home' && (!currentUser || visibilityReady) && <Home {...context} />}
+            {currentRoute === 'gallery-create' && <GalleryCreatorGuestPage />}
             {authReady && guestPreviewAllowed && currentRoute !== 'home' && <GuestPreview route={currentRoute} language={language} />}
             {currentRoute === 'home' && currentUser && !visibilityReady ? <div className="windows-loader-wrap"><div className="windows-loader-card">{language === 'vi' ? 'Đang đồng bộ danh sách ứng dụng…' : 'Syncing app visibility…'}</div></div> : null}
             {requiresAuth && currentUser && !canAccessRoute && visibilityReady && !museumLink && <AccessDenied language={language} currentUser={currentUser} route={currentRoute} selectedTool={selectedTool} temporarilyHidden={temporarilyHidden} />}
@@ -670,6 +675,7 @@ function App() {
             {canAccessRoute && currentRoute === 'news' && currentUser && <NewsReader {...context} />}
             {canAccessRoute && currentRoute === 'tools' && currentUser && <SpecialTools tools={accessibleTools} {...context} />}
             {canAccessRoute && currentRoute === 'homeroom' && currentUser && <HomeroomWorkspace {...context} />}
+            {canAccessRoute && currentRoute === 'attendance' && currentUser && <AttendanceWorkspace {...context} />}
             {currentRoute === 'homeroom-portal' && <HomeroomPortal {...context} />}
             {currentRoute === 'classroom-join' && <ClassroomJoin />}
             {currentRoute === 'board-live' && <BoardLiveJoin />}

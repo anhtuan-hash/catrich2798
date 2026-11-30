@@ -17,7 +17,7 @@ const nav = read('src/components/GlobalGuestNavigationHub.jsx');
 const shell = read('src/components/GlobalFlatNavigation.jsx');
 const spec = read('docs/BRIAN_PUBLIC_PREVIEW_MODE.md');
 
-assert.deepEqual([...GUEST_PREVIEW_ROUTES], ['home', 'apps', 'dashboard']);
+assert.deepEqual([...GUEST_PREVIEW_ROUTES], ['home', 'apps', 'dashboard', 'attendance']);
 assert.deepEqual([...GUEST_PREVIEW_TOOLS], ['lesson-check-studio']);
 assert.deepEqual([...GUEST_LOCKED_ROUTES], ['homeroom']);
 assert.deepEqual([...GUEST_LOCKED_TOOLS], ['gradebook-studio']);
@@ -34,7 +34,7 @@ assert.equal(isGuestLockedRoute('tool', { slug: 'lesson-check-studio' }), false)
 assert.match(app, /authReady && requiresAuth && !currentUser && !guestPreviewAllowed/);
 assert.match(app, /guestPreviewAllowed && currentRoute !== 'home' && <GuestPreview/);
 assert.match(app, /currentRoute === 'dashboard' && currentUser && <WorkDashboard/);
-assert.doesNotMatch(app, /currentRoute === 'attendance' && currentUser && <AttendanceWorkspace/);
+assert.match(app, /currentRoute === 'attendance' && currentUser && <AttendanceWorkspace/);
 assert.match(app, /currentRoute === 'tool' && currentUser && <ToolPage/);
 assert.match(app, /currentRoute === 'homeroom' && currentUser && <HomeroomWorkspace/);
 assert.match(app, /onClickCapture=\{guardGuestHomeInteraction\}/);
@@ -44,7 +44,7 @@ assert.match(app, /onSubmitCapture=\{guardGuestHomeInteraction\}/);
 assert.match(nav, /id: 'homeroom'[^\n]*locked: true/);
 assert.match(nav, /id: 'gradebook'[^\n]*locked: true/);
 assert.match(nav, /id: 'assessment'[^\n]*lesson-check-studio/);
-assert.doesNotMatch(nav, /id: 'attendance'[^\n]*#\/attendance/);
+assert.match(nav, /id: 'attendance'[^\n]*#\/attendance/);
 assert.match(nav, /aria-modal="true"/);
 assert.match(shell, /<GlobalGuestNavigationHub[^\n]*mobile=\{mobile\}/);
 

@@ -1,4 +1,13 @@
+import { mainSiteModulesDisabled } from './mainSiteModulePolicy.js';
 export const APPS = [
+  {
+    slug: 'immersive-gallery', icon: 'IG', tone: 'mint', group: 'Creative Learning', groupVi: 'Sáng tạo & trưng bày',
+    title: 'Pétrus Ký School System', titleVi: 'Pétrus Ký School System · Bảo tàng số',
+    desc: 'Run English STEAM lessons, create accountless group museums, review and showcase student exhibitions.',
+    descVi: 'Tạo bài học STEM/STEAM Tiếng Anh, học sinh làm bảo tàng 3D không cần tài khoản, giáo viên và TTCM duyệt.',
+    status: 'Material 3 · STEAM · Accountless', statusVi: 'Dễ dùng · Bảo tàng 3D · Không cần tài khoản học sinh',
+    api: false, featured: true, hideable: false,
+  },
   {
     slug: 'sync-doctor', icon: 'SD', tone: 'blue', group: 'Operations', groupVi: 'Vận hành & dữ liệu',
     title: 'Brian Sync Doctor', titleVi: 'Sync Doctor · Chẩn đoán đồng bộ',
@@ -127,7 +136,7 @@ export const APPS = [
     desc: 'Upload, paste, detect and normalize administrative documents.', descVi: 'Tải file/dán text, nhận diện và chuẩn hoá văn bản hành chính.',
     status: 'Manual · Offline', statusVi: 'Thủ công · Offline', api: true,
   },
-];
+].filter(item => !mainSiteModulesDisabled || item.slug !== 'immersive-gallery');
 
 // Game Hub is permanently retired. Keep the export for compatibility with
 // existing imports, but expose no applications from this registry.

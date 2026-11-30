@@ -1,3 +1,4 @@
+import { isMainSiteDisabledPath } from './mainSiteModulePolicy.js';
 const normalize = (value) => String(value || '')
   .trim()
   .toLowerCase()
@@ -7,10 +8,6 @@ const normalize = (value) => String(value || '')
 // These apps are permanently removed. Keep both the real production slugs and
 // older aliases here so stale shortcuts/bookmarks can never resurrect them.
 export const RETIRED_APP_SLUGS = Object.freeze([
-  'attendance',
-  'immersive-gallery',
-  'gallery-create',
-  'museum-lab',
   'assessment-preview',
   'shared-game-games4esl',
   'shared-game-wordwall',
@@ -38,11 +35,12 @@ const RETIRED_ROUTE_SET = new Set(RETIRED_ROUTE_IDS);
 
 export function isRetiredApp(item) {
   if (!item) return false;
+  if ([item.slug, item.id, item.route, item.href, item.target].some(isMainSiteDisabledPath)) return true;
 
   const slug = normalize(item.slug || item.id);
   const route = normalize(item.route)
-    .replace(/^route[/:]/, '')
-    .replace(/^tool[/:]/, '');
+    .replace(/^route\//, '')
+    .replace(/^tool\//, '');
 
   return RETIRED_SLUG_SET.has(slug)
     || RETIRED_ROUTE_SET.has(route)
@@ -50,10 +48,11 @@ export function isRetiredApp(item) {
 }
 
 export function isRetiredPath(path) {
-  const normalized = normalize(path).split(/[?&]/)[0];
+  if (isMainSiteDisabledPath(path)) return true;
+  const normalized = normalize(path);
   const route = normalized
-    .replace(/^route[/:]/, '')
-    .replace(/^tool[/:]/, '');
+    .replace(/^route\//, '')
+    .replace(/^tool\//, '');
 
   return RETIRED_ROUTE_SET.has(route)
     || RETIRED_SLUG_SET.has(route);

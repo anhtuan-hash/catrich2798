@@ -1,3 +1,4 @@
+import { isMainBrianHost } from '../src/data/mainSiteModulePolicy.js';
 import briefingWeather from '../serverless-handlers/_briefing-weather.js';
 import checkEmbed from '../serverless-handlers/_check-embed.js';
 import googleDriveHomeroomBackup from '../serverless-handlers/_google-drive-homeroom-backup.js';
@@ -38,7 +39,7 @@ const handlers = Object.freeze({
 
 export default async function gateway(req, res) {
   const key = String(req.query?.handler || '').trim();
-  if (['gallery-guest', 'gallery-staff', 'museum-live', 'museum-artwork'].includes(key)) {
+  if (isMainBrianHost(req.headers?.host) && ['gallery-guest', 'gallery-staff', 'museum-live', 'museum-artwork'].includes(key)) {
     res.statusCode = 410;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     return res.end(JSON.stringify({ error: 'Museum module disabled on this site' }));

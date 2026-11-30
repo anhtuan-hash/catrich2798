@@ -1,3 +1,4 @@
+import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { launchRoute } from '../utils/navigation.js';
@@ -9,6 +10,7 @@ const guestDestinations = [
   { id: 'homeroom', vi: 'Chủ nhiệm', en: 'Homeroom', target: '#/homeroom', color: '#c36589', locked: true },
   { id: 'gradebook', vi: 'Sổ điểm', en: 'Gradebook', target: '#/tool/gradebook-studio', color: '#c77550', locked: true },
   { id: 'assessment', vi: 'Kiểm tra', en: 'Assessment', target: '#/tool/lesson-check-studio', color: '#25957f' },
+  { id: 'attendance', vi: 'Điểm danh', en: 'Attendance', target: '#/attendance', color: '#35a7cb' },
 ];
 const EXCLUDED_ROUTES = ['login', 'register', 'setup', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join'];
 function LockIcon() {
@@ -55,7 +57,7 @@ export default function GlobalGuestNavigationHub({ currentUser, language = 'vi',
     if (item.locked) { setLockedItem(item); return; }
     launchRoute({ target: item.target, label: item.id.slice(0, 2).toUpperCase(), color: item.color, sourceEl: event.currentTarget });
   };
-  const tabs = guestDestinations.map((item) => {
+  const tabs = guestDestinations.filter(item => !mainSiteModulesDisabled || item.id !== 'attendance').map((item) => {
     const active = item.target === '#/' + route || (route === 'tool' && item.id === 'assessment' && selectedTool?.slug === 'lesson-check-studio');
     const label = en ? item.en : item.vi;
     return <button type="button" key={item.id} data-guest-destination={item.id}
