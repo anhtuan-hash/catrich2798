@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { createScopedInFlight } from '../src/utils/scopedInFlight.js';
+const p=createScopedInFlight(); let calls=0;
+const task=async()=>{calls++;return 'signed';};
+assert.deepEqual(await Promise.all([p.run('session-a','poster',task),p.run('session-a','poster',task)]),['signed','signed']);
+assert.equal(calls,1);
+await p.run('session-a','poster',task);assert.equal(calls,2);
+await Promise.all([p.run('session-a','poster',task),p.run('session-b','poster',task)]);assert.equal(calls,4);
+await Promise.all([p.run('session-a','poster',task),p.run('session-a','other',task)]);assert.equal(calls,6);
+await Promise.all([p.run('', 'poster',task),p.run('', 'poster',task)]);assert.equal(calls,8);
+await assert.rejects(p.run('session-a','poster',()=>{throw Error('denied');}),/denied/);
+await p.run('session-a','poster',task);assert.equal(calls,9);
+let release;
+const old=p.run('session-a','poster',()=>new Promise(resolve=>{release=resolve;}));
+await Promise.resolve();p.clear();const fresh=p.run('session-b','poster',task);release('old signed');
+await assert.rejects(old,/Session or resource changed/);
+assert.equal(await fresh,'signed');
+console.log('Egress signed request tests PASS (concurrent-only, session isolation, failure, invalidation)');

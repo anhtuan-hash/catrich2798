@@ -1,5 +1,7 @@
+import { mainSiteModulesDisabled } from '../../../data/mainSiteModulePolicy.js';
+import { createScopedInFlight } from '../../../utils/scopedInFlight.js';
 import { supabase, isSupabaseConfigured } from '../../../utils/supabase.js';
-import { getEventPosterUrl, uploadEventPoster } from './eventService.js';
+import { getEventPosterUrl, uploadEventPoster, invalidateEventPosterSigning } from './eventService.js';
 import { renderEventPosterFile } from './posterCanvasRenderer.js';
 import {
   POSTER_GROUPS, BUILTIN_POSTER_TEMPLATES, choosePosterTemplate,
@@ -9,21 +11,34 @@ import {
 const BUCKET='bes-event-assets';
 let cached=null;
 let cacheUntil=0;
+let cachedScope=null;
+const templateReads=createScopedInFlight();
 const db=()=>{if(!isSupabaseConfigured||!supabase)throw new Error('Supabase chưa được kết nối.');return supabase};
-const reset=()=>{cached=null;cacheUntil=0};
+const reset=()=>{cached=null;cacheUntil=0;cachedScope=null;templateReads.clear();};
+if(mainSiteModulesDisabled && supabase) supabase.auth.onAuthStateChange(reset);
 const throwIfError=(error)=>{if(error)throw new Error(error.message||String(error))};
 
 /** Existing private event-assets bucket; no DB schema changes, no extra backend services. */
 export async function listPosterTemplates(force=false) {
-  if(!force&&cached&&Date.now()<cacheUntil)return cached;
-  const storage=db().storage.from(BUCKET);
+  const c=db();
+  let scope=null;
+  if(mainSiteModulesDisabled) {
+    const {data,error}=await c.auth.getSession();
+    if(!error) scope=data?.session?.access_token||null;
+  }
+  if(!force&&cached&&Date.now()<cacheUntil&&(!mainSiteModulesDisabled||(scope&&scope===cachedScope)))return cached;
+  const load=async()=>{
+  const storage=c.storage.from(BUCKET);
   const batches=await Promise.all(POSTER_GROUPS.map(async (group)=>{
     const {data,error}=await storage.list('templates/'+group.id,{limit:100,offset:0});
     throwIfError(error);
     return (data||[]).map(row=>decodePosterTemplatePath('templates/'+group.id+'/'+row.name)).filter(Boolean);
   }));
   const list=[...batches.flat(),...BUILTIN_POSTER_TEMPLATES];
-  cached=list;cacheUntil=Date.now()+12000;
+  return list;
+  };
+  const list=mainSiteModulesDisabled&&!force?await templateReads.run(scope,BUCKET,load):await load();
+  if(!mainSiteModulesDisabled||scope){cached=list;cacheUntil=Date.now()+12000;cachedScope=scope;}
   return list;
 }
 export async function templateSignedUrl(template) {
@@ -51,6 +66,7 @@ export async function removePosterTemplate(template) {
   const {error}=await db().storage.from(BUCKET).remove([template.path]);
   throwIfError(error);
   reset();
+  if(mainSiteModulesDisabled) invalidateEventPosterSigning();
 }
 export async function createEventPosterFile(event,preferredId='') {
   let templates;

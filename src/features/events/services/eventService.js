@@ -1,8 +1,15 @@
+import { mainSiteModulesDisabled } from '../../../data/mainSiteModulePolicy.js';
+import { createScopedInFlight } from '../../../utils/scopedInFlight.js';
 import { supabase, isSupabaseConfigured } from '../../../utils/supabase.js';
 import { isEventPopupDue } from '../utils/eventEligibility.mjs';
 export { isEventPopupDue as shouldAutoShow } from '../utils/eventEligibility.mjs';
 
 const BUCKET = 'bes-event-assets';
+const posterSigning = createScopedInFlight();
+if (mainSiteModulesDisabled && supabase) {
+  supabase.auth.onAuthStateChange(() => posterSigning.clear());
+}
+export function invalidateEventPosterSigning() { posterSigning.clear(); }
 const fail = (error) => { if (error) throw new Error(error.message || String(error)); };
 const client = () => { if (!isSupabaseConfigured || !supabase) throw new Error('Supabase chưa được kết nối.'); return supabase; };
 export const EVENT_STATUS = Object.freeze({ draft:'draft', published:'published', cancelled:'cancelled', archived:'archived' });
@@ -81,12 +88,21 @@ export async function uploadEventPoster(eventId,file) {
   fail(error);
   const {error:updateError}=await client().from('bes_events').update({poster_path:path}).eq('id',eventId);
   fail(updateError);
+  if (mainSiteModulesDisabled) invalidateEventPosterSigning();
   return path;
 }
 export async function getEventPosterUrl(path) {
   if(!path)return '';
-  const {data,error}=await client().storage.from(BUCKET).createSignedUrl(path,3600);
-  fail(error);return data?.signedUrl||'';
+  const c = client();
+  const sign = async () => {
+    const {data,error}=await c.storage.from(BUCKET).createSignedUrl(path,3600);
+    fail(error);return data?.signedUrl||'';
+  };
+  if (!mainSiteModulesDisabled) return sign();
+  const {data,error} = await c.auth.getSession();
+  if (error || !data?.session?.user?.id || !data.session.access_token) return sign();
+  // Do not cache a completed capability; do not persist the session key.
+  return posterSigning.run(data.session.access_token, path, sign);
 }
 export async function publishEvent(id,recipientIds) {
   const ids=[...new Set((recipientIds||[]).filter(Boolean))];
