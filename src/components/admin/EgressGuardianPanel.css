@@ -11,3 +11,5 @@
 .beg-metric{border:1px solid rgba(128,128,128,.3);padding:12px;display:flex;flex-direction:column;gap:5px;min-width:0}
 .beg-metric span{font-size:11px;line-height:1.4}
 .beg-metric strong{font-size:22px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+.beg-quota{border-top:1px solid rgba(128,128,128,.3);margin-top:18px;padding-top:12px}.beg-quota-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;margin-top:12px}.beg-quota-title{font-size:15px!important}.beg-quota-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.beg-quota-field{display:flex;flex-direction:column;gap:4px;font-size:12px;margin-top:8px;min-width:0}.beg-quota-field input{box-sizing:border-box;max-width:100%;min-width:0;border:1px solid rgba(128,128,128,.5);background:transparent;color:inherit;padding:7px;border-radius:4px;font:inherit}.beg-quota progress{width:100%;height:12px;margin-top:8px;accent-color:#16803d}.beg-quota-status{font-weight:700}.beg-quota-watch,.beg-quota-warning{color:#a16207}.beg-quota-critical,.beg-quota-exceeded{color:#b91c1c}

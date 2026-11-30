@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { evaluateQuota,parseQuotaNumber,summarizeQuotaInput } from '../src/utils/egressQuota.js';
+assert.equal(parseQuotaNumber('1,5'),1.5);
+for(const value of ['',null,'-1','1e3','Infinity','abc'])assert.equal(parseQuotaNumber(value),null);
+assert.equal(evaluateQuota('0','5').status,'normal');
+assert.equal(evaluateQuota('2.5','5').status,'watch');
+assert.equal(evaluateQuota('3.5','5').status,'warning');
+assert.equal(evaluateQuota('4.5','5').status,'critical');
+assert.equal(evaluateQuota('6','5').status,'exceeded');
+assert.equal(evaluateQuota('6','5').remaining,0);
+assert.equal(evaluateQuota('1','0'),null);
+assert.equal(evaluateQuota('','5'),null);
+const report=summarizeQuotaInput({cachedUsed:'4.5',cachedLimit:'5',uncachedUsed:'1',uncachedLimit:'5',vercelUsed:'',vercelLimit:''},'December');
+assert.equal(report.cached.status,'critical');assert.equal(report.uncached.status,'normal');assert.equal(report.vercel,null);
+assert.equal(report.source,'manual-official-usage-entry');
+console.log('Egress quota tests PASS (separate quotas, thresholds, invalid input, no billing inference)');

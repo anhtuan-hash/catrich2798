@@ -1,3 +1,4 @@
+import EgressQuotaPanel from './EgressQuotaPanel.jsx';
 import { optimizedFontAssets } from '../../utils/generatedEgressFonts.js';
 import { optimizedMediaAssets } from '../../utils/generatedEgressMedia.js';
 import { summarizeVerifiedAssets } from '../../utils/verifiedAssetSummary.js';
@@ -56,6 +57,7 @@ export default function EgressGuardianPanel({ language = 'vi' }) {
       {data.rateLimitObserved ? (vi ? 'Đã ghi nhận HTTP 429 trong phiên này. Kiểm tra Usage và Logs trước khi thay đổi cấu hình.' : 'HTTP 429 observed in this session. Check Usage and Logs before changing settings.') : (vi ? 'Chưa ghi nhận HTTP 429 trong phiên này.' : 'No HTTP 429 observed in this session.')}
     </div>
     <div className="beg-metrics">{metrics.map(([label,value]) => <div className="beg-metric" key={label}><span>{label}</span><strong>{value ?? '—'}</strong></div>)}</div>
+    <EgressQuotaPanel language={language}/>
     <h3>{vi?'Tài nguyên đã xác minh trong bản build':'Build-verified assets'}</h3>
     <div className="beg-metrics">{Object.entries(data.verifiedAssets).filter(([key])=>key==='fonts'||key==='media').map(([key,stat])=><div className="beg-metric" key={key}><span>{key==='fonts'?'WOFF2':'WebP Lossless'} · {stat.count} {vi?'tài nguyên':'assets'}</span><strong>{stat.savedPercent===null?'—':stat.savedPercent+'%'}</strong><span>{formatBytes(stat.originalBytes,language)} → {formatBytes(stat.optimizedBytes,language)}</span></div>)}</div>
     <p className="beg-note">{vi?'Tỷ lệ trên là mức giảm kích thước file đã kiểm chứng, không phải mức giảm quota hay hóa đơn.':'These are verified file-size savings, not quota or billing reductions.'}</p>
