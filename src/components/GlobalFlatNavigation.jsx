@@ -30,8 +30,6 @@ import GlobalLessonCheckNavigationTab from './GlobalLessonCheckNavigationTab.jsx
 import GlobalReportsNavigationTab from './GlobalReportsNavigationTab.jsx';
 import GlobalTtcmNavigationTab from './GlobalTtcmNavigationTab.jsx';
 import GlobalTtcmMobileAdapter from './GlobalTtcmMobileAdapter.jsx';
-import GlobalAttendanceNavigationTab from './GlobalAttendanceReadOnlyNavigationTab.jsx';
-import GlobalAttendanceAdminPersistenceBridge from './GlobalAttendanceAdminPersistenceBridge.jsx';
 import GlobalDashboardFooterBridge from './GlobalDashboardFooterBridge.jsx';
 import GlobalEnglishHubBrand from './GlobalEnglishHubBrand.jsx';
 import GlobalWeeklyPracticeBridge from './GlobalWeeklyPracticeBridge.jsx';
@@ -214,8 +212,6 @@ export default function GlobalFlatNavigation(props) {
       <GlobalReportsNavigationTab {...props} />
       <GlobalTtcmNavigationTab {...props} />
       <GlobalTtcmMobileAdapter />
-      {props.route !== 'attendance' ? <GlobalAttendanceNavigationTab {...props} /> : null}
-      <GlobalAttendanceAdminPersistenceBridge {...props} />
       {!mobile ? <GlobalDashboardFooterBridge route={props.route} language={props.language} /> : null}
       {!mobile ? <GlobalEnglishHubBrand /> : null}
       <GlobalEditorialAuthorityRuntime />

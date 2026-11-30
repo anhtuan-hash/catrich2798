@@ -3,8 +3,8 @@
   "buildCommand": "node scripts/build-brian-vercel-release.mjs",
   "outputDirectory": "dist",
   "redirects": [
-    { "source": "/museum-lesson-guide.html", "destination": "/#/tool/immersive-gallery", "permanent": false },
-    { "source": "/museum-lesson-worksheet.html", "destination": "/#/tool/immersive-gallery", "permanent": false }
+    { "source": "/museum-lesson-guide.html", "destination": "/#/apps", "permanent": false },
+    { "source": "/museum-lesson-worksheet.html", "destination": "/#/apps", "permanent": false }
   ],
   "rewrites": [
     {

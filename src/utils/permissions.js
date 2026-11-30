@@ -122,7 +122,7 @@ export const ASSESSMENT_PERMISSION_GROUP = {
 };
 
 const PUBLIC_ROUTES = new Set(['home', 'resources', 'contact', 'login', 'register', 'setup', 'slideshow']);
-const RETIRED_ROUTES = new Set(['library', 'practice']);
+const RETIRED_ROUTES = new Set(['library', 'practice', 'attendance', 'gallery-create']);
 
 const SECTION_BY_SLUG = new Map([
   ...APPS.map((item) => [item.slug, 'apps']),
@@ -383,7 +383,7 @@ export function getToolSection(slug) {
 }
 
 export function hasExplicitPermissionId(user, permissionId) {
-  if (!user) return false;
+  if (!user || /^(attendance:|route:attendance$|tool:immersive-gallery$)/.test(permissionId)) return false;
   if (isAdminRole(user.role)) return true;
   const permissions = normalizePermissions(user.permissions);
   return Array.isArray(permissions.allowed) && permissions.allowed.includes(permissionId);
@@ -406,7 +406,7 @@ export function getFirstAllowedAttendanceTab(user) {
 }
 
 export function hasPermissionId(user, permissionId) {
-  if (!user) return false;
+  if (!user || /^(attendance:|route:attendance$|tool:immersive-gallery$)/.test(permissionId)) return false;
   if (isAdminRole(user.role)) return true;
   if (permissionId === ROUTE_PERMISSION_IDS['assessment-core'] && isDepartmentLeaderRole(user.role)) return true;
   if (permissionId === ROUTE_PERMISSION_IDS.attendance) return hasAnyAttendanceAccess(user);
@@ -417,7 +417,7 @@ export function hasPermissionId(user, permissionId) {
 }
 
 export function hasToolAccess(user, slug) {
-  if (!slug) return false;
+  if (!slug || slug === 'immersive-gallery') return false;
   if (!user) return false;
   if (isAdminRole(user.role)) return true;
   // Lesson Check deliberately gates the individual activities, not the app shell.
@@ -452,7 +452,7 @@ export function getRoutePermissionId(route) {
 }
 
 export function hasRouteAccess(user, route, selectedTool = null) {
-  if (RETIRED_ROUTES.has(route)) return false;
+  if (RETIRED_ROUTES.has(route) || selectedTool?.slug === 'immersive-gallery') return false;
   if (PUBLIC_ROUTES.has(route)) return true;
   if (!user) return false;
   if (isAdminRole(user.role)) return true;

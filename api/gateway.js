@@ -38,6 +38,11 @@ const handlers = Object.freeze({
 
 export default async function gateway(req, res) {
   const key = String(req.query?.handler || '').trim();
+  if (['gallery-guest', 'gallery-staff', 'museum-live', 'museum-artwork'].includes(key)) {
+    res.statusCode = 410;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    return res.end(JSON.stringify({ error: 'Museum module disabled on this site' }));
+  }
   const selected = handlers[key];
   if (!selected) {
     res.statusCode = 404;

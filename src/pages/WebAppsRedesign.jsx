@@ -24,6 +24,7 @@ import {
   saveLauncherConfigToCloud,
   subscribeLauncherConfig,
 } from '../utils/launcherPreferences.js';
+import { isRetiredApp } from '../data/retiredApps.js';
 import { HIDDEN_APPS_FOLDER, appVisibilityId } from '../data/appVisibilityRegistry.js';
 import { getHiddenAppIds } from '../utils/appVisibility.js';
 import { APP_ORDER, ROUTE_APPS, copy, defaultGroupOf, descOf, launch, shortDesc, targetFor, titleOf } from './appsDirectoryData.js';
@@ -63,6 +64,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
     const merged = [...folder, ...safeApps, ...routeApps];
     const seen = new Set();
     return merged.filter((item) => {
+      if (isRetiredApp(item)) return false;
       const key = launcherItemId(item);
       if (!key || seen.has(key)) return false;
       seen.add(key);

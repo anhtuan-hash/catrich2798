@@ -2,7 +2,7 @@
  * Anonymous browser surface. This policy grants *rendering of local demo content*
  * only: it never grants access to authenticated components, data APIs, or RLS rows.
  */
-export const GUEST_PREVIEW_ROUTES = Object.freeze(['home', 'apps', 'dashboard', 'attendance']);
+export const GUEST_PREVIEW_ROUTES = Object.freeze(['home', 'apps', 'dashboard']);
 export const GUEST_PREVIEW_TOOLS = Object.freeze(['lesson-check-studio']);
 export const GUEST_LOCKED_ROUTES = Object.freeze(['homeroom']);
 export const GUEST_LOCKED_TOOLS = Object.freeze(['gradebook-studio']);
