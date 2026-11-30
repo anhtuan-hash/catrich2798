@@ -1,3 +1,4 @@
+import { isMainSiteDisabledPath } from './mainSiteModulePolicy.js';
 import { APPS, SPECIAL_TOOLS } from './apps.js';
 import { isRetiredApp } from './retiredApps.js';
 
@@ -26,7 +27,7 @@ export const ROUTE_APP_SHORTCUTS = [
     descVi: 'Quản lý người dùng, vai trò, quyền truy cập và cấu hình hệ thống.',
     status: 'Control room', statusVi: 'Trung tâm điều khiển', adminOnly: true, hideable: false,
   },
-];
+].filter(item => !isMainSiteDisabledPath(item.route));
 
 export const HIDDEN_APPS_FOLDER = {
   slug: 'hidden-apps-vault',

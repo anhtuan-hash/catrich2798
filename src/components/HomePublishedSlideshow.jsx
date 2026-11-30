@@ -1,3 +1,4 @@
+import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Expand, Images, Maximize2, Pause, Play } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../utils/supabase.js';
@@ -41,7 +42,11 @@ function orderedGallery(albums, slides) {
  * Published-only, guest-safe homepage slideshow. Returns null (no placeholder
  * and no reserved height) if there are no published albums containing photos.
  */
-export default function HomePublishedSlideshow({ language = 'vi' }) {
+export default function HomePublishedSlideshow(props) {
+  return mainSiteModulesDisabled ? null : <ActiveHomePublishedSlideshow {...props} />;
+}
+
+function ActiveHomePublishedSlideshow({ language = 'vi' }) {
   const seasonalHome = useHalloweenHomeTheme();
   const en = language === 'en';
   const [galleries, setGalleries] = useState([]);

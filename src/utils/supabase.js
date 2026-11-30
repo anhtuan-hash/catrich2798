@@ -1,3 +1,4 @@
+import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
 import { createClient } from '@supabase/supabase-js';
 import { RUNTIME_CORE_VERSION } from '../config/version.js';
 
@@ -336,6 +337,17 @@ async function runWeeklyPracticeMutation(request) {
 async function egressAwareFetch(input, init) {
   if (!nativeFetch) throw new Error('Fetch API is unavailable.');
   const originalRequest = new Request(cloneFetchInput(input), init);
+  // Only the primary ESL Brian site and its old Supabase project are affected.
+  // Do not block any traffic from the independent museum deployment.
+  if (mainSiteModulesDisabled) {
+    const url = new URL(originalRequest.url);
+    const path = url.pathname;
+    const disabledStorage = /^\/storage\/v1\/(?:object|render\/image)\/(?:public\/|sign\/|authenticated\/)?(?:brian-slideshows|brian-slideshow-html|brian-gallery-private|museum-artwork-private)(?:\/|$)/.test(path);
+    const disabledRest = /^\/rest\/v1\/(?:rpc\/)?(?:bes_slideshow(?:_|$)|(?:bes_|brian_)?(?:museum|gallery)_)/.test(path);
+    if (url.hostname === 'xpkbgqdlfonsinriggmj.supabase.co' && (disabledStorage || disabledRest)) {
+      return new Response(JSON.stringify({ code: 'MODULE_DISABLED', message: 'Slideshow and museum are disabled on this site' }), { status: 410, headers: { 'Content-Type': 'application/json' } });
+    }
+  }
   const method = String(originalRequest.method || 'GET').toUpperCase();
   const isRestRequest = originalRequest.url.includes('/rest/v1/');
 

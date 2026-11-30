@@ -9,5 +9,5 @@ export function isMainSiteDisabledPath(path) {
   const normalized = String(path || '').trim().toLowerCase()
     .replace(/^#?\/?/, '').split(/[?&]/)[0].replace(/\/+$/, '')
     .replace(/^(?:route|tool)[/:]/, '');
-  return ['attendance', 'immersive-gallery', 'gallery-create', 'museum-lab', 'nguyen-anh-tuan-bai-du-thi-stem-steam-day-hoc-so-2026-2027'].some(key => normalized === key || normalized.startsWith(key + '/'));
+  return ['attendance', 'slideshow', 'photo-slideshow', 'immersive-gallery', 'gallery-create', 'museum-lab', 'nguyen-anh-tuan-bai-du-thi-stem-steam-day-hoc-so-2026-2027'].some(key => normalized === key || normalized.startsWith(key + '/'));
 }

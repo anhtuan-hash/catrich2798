@@ -384,7 +384,7 @@ export function getToolSection(slug) {
 }
 
 export function hasExplicitPermissionId(user, permissionId) {
-  if (mainSiteModulesDisabled && /^(attendance:|route:attendance$|tool:immersive-gallery$)/.test(permissionId)) return false;
+  if (mainSiteModulesDisabled && /^(attendance:|route:attendance$|route:slideshow$|tool:immersive-gallery$)/.test(permissionId)) return false;
   if (!user) return false;
   if (isAdminRole(user.role)) return true;
   const permissions = normalizePermissions(user.permissions);
@@ -408,7 +408,7 @@ export function getFirstAllowedAttendanceTab(user) {
 }
 
 export function hasPermissionId(user, permissionId) {
-  if (mainSiteModulesDisabled && /^(attendance:|route:attendance$|tool:immersive-gallery$)/.test(permissionId)) return false;
+  if (mainSiteModulesDisabled && /^(attendance:|route:attendance$|route:slideshow$|tool:immersive-gallery$)/.test(permissionId)) return false;
   if (!user) return false;
   if (isAdminRole(user.role)) return true;
   if (permissionId === ROUTE_PERMISSION_IDS['assessment-core'] && isDepartmentLeaderRole(user.role)) return true;
