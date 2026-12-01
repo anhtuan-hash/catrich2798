@@ -3,11 +3,16 @@ import { getRuntimeClient, subscribeTable } from '../services/runtime/core.js';
 
 const KEY = 'bes-november-home-v1';
 const TABLE = 'bes_navigation_theme_settings';
-const EMPTY = Object.freeze({ enabled: false, avatarUrl: '', verified: false, updatedAt: '' });
+const EMPTY = Object.freeze({ enabled: false, avatarUrl: '', verified: false, updatedAt: '', christmasMode: null, christmasVerified: false });
+const legacyFields = 'november_home_enabled,november_avatar_url,updated_at';
+const seasonalFields = legacyFields + ',christmas_mode';
+const validMode = mode => ['auto', 'on', 'off'].includes(mode);
+const idle = () => () => {};
+let fields = seasonalFields;
 let state = EMPTY;
 try {
   const cached = JSON.parse(localStorage.getItem(KEY) || 'null');
-  if (typeof cached?.enabled === 'boolean') state = { ...EMPTY, ...cached, verified: false };
+  if (typeof cached?.enabled === 'boolean') state = { ...EMPTY, ...cached, verified: false, christmasVerified: false };
 } catch { /* storage is optional */ }
 const listeners = new Set();
 let pending = null;
@@ -17,7 +22,14 @@ let generation = 0;
 function accept(row) {
   if (typeof row?.november_home_enabled !== 'boolean') return;
   if (Date.parse(row.updated_at) < Date.parse(state.updatedAt)) return;
-  const next = { enabled: row.november_home_enabled, avatarUrl: row.november_avatar_url || '', verified: true, updatedAt: row.updated_at || '' };
+  // Older theme RPCs return only their own fields.
+  const hasMode = validMode(row.christmas_mode);
+  const next = {
+    enabled: row.november_home_enabled, avatarUrl: row.november_avatar_url || '',
+    verified: true, updatedAt: row.updated_at || '',
+    christmasMode: hasMode ? row.christmas_mode : state.christmasMode,
+    christmasVerified: hasMode || state.christmasVerified,
+  };
   if (JSON.stringify(next) === JSON.stringify(state)) return;
   state = next;
   try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage is optional */ }
@@ -31,7 +43,12 @@ export async function loadNovemberHomeTheme() {
   const revision = generation;
   pending = (async () => {
     try {
-      const { data, error } = await client.from(TABLE).select('november_home_enabled,november_avatar_url,updated_at').eq('id', true).maybeSingle();
+      const read = columns => client.from(TABLE).select(columns).eq('id', true).maybeSingle();
+      let { data, error } = await read(fields);
+      if (fields === seasonalFields && ['42703', 'PGRST204'].includes(error?.code) && error.message?.includes('christmas_mode')) {
+        fields = legacyFields;
+        ({ data, error } = await read(fields));
+      }
       if (error) throw error;
       if (typeof data?.november_home_enabled !== 'boolean') throw new Error('Chưa có cấu hình chủ đề tháng 11.');
       if (revision === generation) accept(data);
@@ -92,4 +109,21 @@ function subscribe(listener) {
   }
   return () => { listeners.delete(listener); if (!listeners.size) { stop?.(); stop = null; } };
 }
-export function useNovemberHomeTheme() { return useSyncExternalStore(subscribe, getNovemberHomeTheme, () => EMPTY); }
+const getEmpty = () => EMPTY;
+export function useNovemberHomeTheme(active = true) {
+  return useSyncExternalStore(active ? subscribe : idle, active ? getNovemberHomeTheme : getEmpty, getEmpty);
+}
+
+export async function saveChristmasMode(mode) {
+  const client = getRuntimeClient();
+  if (!client || !validMode(mode)) return { ok: false };
+  try {
+    const { data, error } = await client.from(TABLE).update({ christmas_mode: mode })
+      .eq('id', true).select(seasonalFields).maybeSingle();
+    if (error || data?.christmas_mode !== mode) return { ok: false };
+    accept(data);
+    if (state.christmasMode !== mode) return { ok: false };
+    generation++;
+    return { ok: true };
+  } catch { return { ok: false }; }
+}

@@ -15,6 +15,8 @@ import {
   X,
 } from 'lucide-react';
 import MobileHeroAdminField from '../MobileHeroAdminField.jsx';
+import ChristmasHero from '../../features/christmas/ChristmasHero.jsx';
+import { ChristmasDisplay } from '../../features/christmas/presentation.js';
 import { useHalloweenHomeTheme } from '../../utils/halloweenHomeTheme.js';
 import { getCurrentUser, subscribeToAuthChanges } from '../../utils/auth.js';
 import { isDepartmentLeaderRole } from '../../utils/roles.js';
@@ -160,6 +162,7 @@ export default function MobileHomeView({
 }) {
   const vi = language !== 'en';
   const seasonalHome = useHalloweenHomeTheme();
+  const christmas = React.useContext(ChristmasDisplay);
   const [openGrade, setOpenGrade] = useState(null);
   const [heroEditorUser, setHeroEditorUser] = useState(null);
   const [heroEditorOpen, setHeroEditorOpen] = useState(false);
@@ -234,7 +237,13 @@ export default function MobileHomeView({
   return (
     <main className="bes-mobile-home is-premium" data-bes-mobile-home="true" aria-label={vi ? 'Trang chủ Brian English' : 'Brian English home'}>
       <div className="bes-mobile-home__premium" data-mobile-home-premium>
-        <section className="bes-mobile-home__premium-hero" data-mobile-home-hero aria-labelledby="mobile-home-premium-heading">
+        {christmas !== 'off' ? (
+          <ChristmasHero language={language} onEdit={canEditHero ? () => setHeroEditorOpen(true) : undefined}
+            actions={<>
+              <button type="button" className="is-primary" onClick={onStart}>{vi ? 'Bắt đầu ngay' : 'Get started'}</button>
+              <button type="button" onClick={onOpenApps}>{vi ? 'Ứng dụng' : 'Apps'}</button>
+            </>} />
+        ) : <section className="bes-mobile-home__premium-hero" data-mobile-home-hero aria-labelledby="mobile-home-premium-heading">
           {seasonalHome.enabled ? <div className="bes-mobile-halloween-hero">
             <span className="bes-mobile-halloween-hero__kicker">🎃 BRIAN ENGLISH • HALLOWEEN 2026</span>
             <h1><span>Happy</span><span>Halloween!</span></h1>
@@ -296,7 +305,7 @@ export default function MobileHomeView({
             aria-label={vi ? 'Xem ngay' : 'View now'}
             onClick={onOpenApps}
           />
-        </section>
+        </section>}
 
         {homeSlideshow}
         {worldExplorer}

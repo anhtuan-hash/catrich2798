@@ -27,6 +27,8 @@ import './styles/UnifiedBubbleMotion.css';
 import './styles/BrianFloatingGlow.css';
 import { APPS, SPECIAL_TOOLS, RESOURCE_ITEMS } from './data/apps.js';
 import { getAppDesignProfile } from './data/designProfiles.js';
+import { ChristmasDisplay, useChristmasDisplay } from './features/christmas/presentation.js';
+import './features/christmas/christmas.css';
 import GlobalFlatNavigation from './components/GlobalFlatNavigation.jsx';
 import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import Footer from './components/Footer.jsx';
@@ -386,6 +388,7 @@ function App() {
   const toolSlug = route.startsWith('tool/') ? route.replace('tool/', '') : '';
   const selectedTool = allTools.find((item) => item.slug === toolSlug);
   const currentRoute = ROUTES.includes(route) ? route : selectedTool ? 'tool' : 'home';
+  const christmas = useChristmasDisplay(currentRoute, selectedTool?.slug);
   const assessmentScrapbookActive = useAssessmentScrapbookActive(currentRoute, selectedTool?.slug);
   const loginScrapbookActive = loginScrapbook.useTheme(currentRoute === 'login').enabled;
   const appVisibility = useAppVisibility(currentUser);
@@ -530,12 +533,13 @@ function App() {
   }
 
   return (
-    <>
+    <ChristmasDisplay.Provider value={christmas}>
       <Suspense fallback={null}><GlobalAccessibilityAnnouncer /></Suspense>
       <GlobalLegacyI18nBridge language={language} />
       <div
         className="app-shell metro-shell metro-clean-system"
         data-route={currentRoute}
+        data-christmas={christmas !== 'off' ? 'on' : undefined}
         data-tool={selectedTool?.slug || currentRoute}
         data-login-scrapbook={loginScrapbookActive ? 'on' : undefined}
         data-assessment-scrapbook={assessmentScrapbookActive ? 'on' : undefined}
@@ -593,7 +597,7 @@ function App() {
         )}
 
         <Suspense fallback={null}>
-          <GlobalRuntimeGuard language={language} />
+          <GlobalRuntimeGuard language={language} christmasActive={christmas !== 'off'} />
         </Suspense>
         {/* The login challenge must be mounted by the active app entrypoint, not a legacy account-center component. */}
         {currentUser?.provider === 'supabase' && String(currentUser?.role || '').toLowerCase() === 'admin' && (
@@ -745,7 +749,7 @@ function App() {
         </> : null}
         {!['homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'gallery-create'].includes(currentRoute) ? <Footer language={language} loginScrapbookActive={loginScrapbookActive} route={currentRoute} assessmentScrapbookActive={assessmentScrapbookActive} currentUser={currentUser} /> : null}
       </div>
-    </>
+    </ChristmasDisplay.Provider>
   );
 }
 

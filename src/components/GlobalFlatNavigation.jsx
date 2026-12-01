@@ -4,7 +4,7 @@ import Navigation from './GlobalCompactNavigation.jsx';
 import MobileAppShell from './mobile/MobileAppShell.jsx';
 import usePresentationMode from '../hooks/usePresentationMode.js';
 import {useHalloweenHomeTheme} from '../utils/halloweenHomeTheme.js';
-import { useNovemberHomeTheme } from '../utils/novemberHomeTheme.js';
+import { usePresentedNovemberTheme } from '../features/christmas/presentation.js';
 import { useDashboardScrapbookTheme } from '../utils/dashboardScrapbookTheme.js';
 import { useAppsScrapbookScope } from '../utils/appsScrapbookTheme.js';
 import { useAttendanceScrapbookScope } from '../utils/attendanceScrapbookTheme.js';
@@ -71,7 +71,7 @@ import '../features/gradebook-scrapbook/gradebook-scrapbook.css';
 export default function GlobalFlatNavigation(props) {
   const presentation = usePresentationMode();
   const seasonalHome = useHalloweenHomeTheme();
-  const november = useNovemberHomeTheme();
+  const november = usePresentedNovemberTheme();
   const scrapbook = useDashboardScrapbookTheme();
   useAppsScrapbookScope(props.route);
   useAttendanceScrapbookScope(props.route);

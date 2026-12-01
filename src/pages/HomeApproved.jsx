@@ -11,7 +11,7 @@ import { isAppHiddenForUser } from '../utils/appVisibility.js';
 import { visibilityIdForRoute } from '../data/appVisibilityRegistry.js';
 import { isDepartmentLeaderRole } from '../utils/roles.js';
 import { listPublicWeeklyPractices } from '../utils/weeklyPractice.js';
-import { useNovemberHomeTheme } from '../utils/novemberHomeTheme.js';
+import { usePresentedNovemberTheme } from '../features/christmas/presentation.js';
 import usePresentationMode from '../hooks/usePresentationMode.js';
 import HomeHeroExperience2026 from '../components/HomeHeroExperience2026.jsx';
 import HomePublishedSlideshow from '../components/HomePublishedSlideshow.jsx';
@@ -234,7 +234,7 @@ function roleCanManagePractice(role) {
 }
 
 export default function HomeApproved({ currentUser, language = 'vi', appVisibility }) {
-  const november = useNovemberHomeTheme();
+  const november = usePresentedNovemberTheme();
   const t = TEXT[language] || TEXT.vi;
   const presentation = usePresentationMode();
   const visibilitySnapshot = appVisibility?.snapshot;

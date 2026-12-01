@@ -18,7 +18,7 @@ function currentRoute() {
   return window.location.hash.replace(/^#\/?/, '').split(/[?&]/)[0].trim() || 'home';
 }
 
-export default function GlobalRuntimeGuard({ language = 'vi' }) {
+export default function GlobalRuntimeGuard({ language = 'vi', christmasActive = false }) {
   const [online, setOnline] = useState(() => navigator.onLine);
   const [runtimeMessage, setRuntimeMessage] = useState('');
   const [route, setRoute] = useState(currentRoute);
@@ -65,7 +65,7 @@ export default function GlobalRuntimeGuard({ language = 'vi' }) {
   }, []);
 
   const showRuntimeBanner = !online || Boolean(runtimeMessage);
-  const showAtmosphere = decorationsReady && !NO_ATMOSPHERE_ROUTES.has(route);
+  const showAtmosphere = decorationsReady && !christmasActive && !NO_ATMOSPHERE_ROUTES.has(route);
   const showLoginBridge = route === 'login' || route === 'register';
   const showAdminTools = route === 'admin';
   const showAtmosphereManager = route === 'admin' || route === 'settings';

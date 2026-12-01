@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChevronUp, Globe2, Settings2 } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../../utils/supabase.js';
 import { isAdminRole } from '../../utils/roles.js';
-import { useNovemberHomeTheme } from '../../utils/novemberHomeTheme.js';
+import { usePresentedNovemberTheme } from '../../features/christmas/presentation.js';
 import './world-explorer.css';
 import WorldExplorerLearning from './WorldExplorerLearning.jsx';
 
@@ -107,7 +107,7 @@ function Reader({ article, onClose, language, panelRef, currentUser, learningEna
 }
 
 export default function WorldExplorer({ currentUser, language = 'vi' }) {
-  const november = useNovemberHomeTheme();
+  const november = usePresentedNovemberTheme();
   const vi = language !== 'en';
   const isAdmin = isAdminRole(currentUser?.role);
   const [enabled, setEnabled] = useState(true);

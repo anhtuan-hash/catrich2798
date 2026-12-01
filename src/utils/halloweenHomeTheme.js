@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getRuntimeClient, subscribeTable } from '../services/runtime/core.js';
-import { useNovemberHomeTheme } from './novemberHomeTheme.js';
+import { usePresentedNovemberTheme } from '../features/christmas/presentation.js';
 
 const TABLE = 'bes_navigation_theme_settings';
 const KEY = 'bes-halloween-home-master-v4';
@@ -70,7 +70,7 @@ export async function saveHalloweenHomeTheme(enabled){
   }catch(error){return {ok:false,error:error?.message||'Không lưu được chủ đề.'};}
 }
 export function useHalloweenHomeTheme(){
-  const november = useNovemberHomeTheme();
+  const november = usePresentedNovemberTheme();
   const [settings,setSettings]=useState(getHalloweenHomeTheme);
   useEffect(()=>{
     if(typeof window==='undefined')return undefined;
@@ -112,5 +112,5 @@ export function useHalloweenHomeTheme(){
       document.removeEventListener('visibilitychange',onVisibility);
     };
   },[]);
-  return {...settings,enabled:settings.enabled && !november.enabled};
+  return {...settings,enabled:settings.enabled && !november.enabled && !november.christmasActive};
 }

@@ -15,7 +15,8 @@ import {
 } from 'lucide-react';
 import { isDepartmentLeaderRole } from '../utils/roles.js';
 import { useHalloweenHomeTheme } from '../utils/halloweenHomeTheme.js';
-import { useNovemberHomeTheme } from '../utils/novemberHomeTheme.js';
+import ChristmasHero from '../features/christmas/ChristmasHero.jsx';
+import { usePresentedNovemberTheme } from '../features/christmas/presentation.js';
 import {
   DEFAULT_HOME_HERO_CONFIG,
   HOME_HERO_EVENT,
@@ -217,7 +218,7 @@ export default function HomeHeroExperience2026({
   const [loading, setLoading] = useState(!bootstrap.cached);
   const seasonalHome = useHalloweenHomeTheme();
   const halloweenOn = Boolean(seasonalHome.enabled);
-  const november = useNovemberHomeTheme();
+  const november = usePresentedNovemberTheme();
 
   const canEdit = isDepartmentLeaderRole(currentUser?.role);
   const activeConfig = normalizeHomeHeroConfig(previewConfig || settings.published);
@@ -306,10 +307,19 @@ export default function HomeHeroExperience2026({
   };
 
   const editorPreviewConfig = previewConfig || settings.draft || settings.published;
+  const buttons = activeConfig.buttons.map((button) =>
+    <HeroButton key={button.id} button={button} language={language} onActivate={handleButton} />);
+  const info = visibleInfoItems.length > 0 && (
+    <div className={`hero-cms__info hero-cms__info--${visibleInfoItems.length}`}>
+      {visibleInfoItems.map((item) => <HeroInfoItem key={item.id} item={item} language={language} />)}
+    </div>
+  );
 
   return (
     <>
-      <section
+      {november.christmasActive && !editorOpen ? (
+        <ChristmasHero language={language} actions={buttons} onEdit={canEdit ? () => setEditorOpen(true) : undefined}>{info}</ChristmasHero>
+      ) : <section
         className={`bha-hero hero-cms${loading ? ' is-loading' : ''}${activeConfig.animation.enabled ? ' has-animation' : ''}${activeConfig.animation.contentReveal ? ' has-reveal' : ''}${activeConfig.animation.buttonPulse ? ' has-button-pulse' : ''}${previewConfig ? ` is-preview is-preview-${previewDevice}` : ''}`}
         style={heroStyle}
         data-halloween-hero-season={halloweenOn ? 'true' : 'false'}
@@ -348,14 +358,10 @@ export default function HomeHeroExperience2026({
             {november.enabled ? <>
               <button type="button" className="hero-cms__button is-primary" onClick={onStart}><Rocket size={18} /><span>{vi ? 'Bắt đầu ngay' : 'Get started'}</span><ArrowRight size={17} /></button>
               <button type="button" className="hero-cms__button is-secondary" onClick={onGuide}><Play size={18} /><span>{vi ? 'Xem hướng dẫn' : 'View guide'}</span></button>
-            </> : activeConfig.buttons.map((button) => <HeroButton key={button.id} button={button} language={language} onActivate={handleButton} />)}
+            </> : buttons}
           </div>
 
-          {visibleInfoItems.length ? (
-            <div className={`hero-cms__info hero-cms__info--${visibleInfoItems.length}`}>
-              {visibleInfoItems.map((item) => <HeroInfoItem key={item.id} item={item} language={language} />)}
-            </div>
-          ) : null}
+          {info}
         </div>
 
         {canEdit ? (
@@ -369,7 +375,7 @@ export default function HomeHeroExperience2026({
             <ImageIcon size={22} /><span><strong>{vi ? 'Nền Hero đang để trống' : 'Hero background is empty'}</strong><small>{vi ? 'Tải ảnh, GIF hoặc video để phủ vào lớp nền.' : 'Upload an image, GIF or video as the background.'}</small></span>
           </button>
         ) : null}
-      </section>
+      </section>}
 
       <HomeHeroCmsEditor
         open={editorOpen}
