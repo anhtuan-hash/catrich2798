@@ -9,7 +9,7 @@ import './HalloweenFooterSkin.css';
 import './HalloweenFooterRefinement.css';
 import { useHalloweenFooterTheme } from '../utils/halloweenFooterTheme.js';
 import { useHalloweenHomeTheme } from '../utils/halloweenHomeTheme.js';
-import { useNovemberHomeTheme } from '../utils/novemberHomeTheme.js';
+import { usePresentedNovemberTheme } from '../features/christmas/presentation.js';
 import { useDashboardScrapbookTheme } from '../utils/dashboardScrapbookTheme.js';
 import { useAppsScrapbookTheme } from '../utils/appsScrapbookTheme.js';
 import { useAttendanceScrapbookTheme } from '../utils/attendanceScrapbookTheme.js';
@@ -247,7 +247,7 @@ export default function Footer({ language, route = '', assessmentScrapbookActive
   const isVi = language === 'vi';
   const seasonalFooter = useHalloweenFooterTheme();
   const halloweenHome = useHalloweenHomeTheme();
-  const november = useNovemberHomeTheme();
+  const november = usePresentedNovemberTheme();
   const scrapbook = useDashboardScrapbookTheme();
   const appsScrapbook = useAppsScrapbookTheme();
   const attendanceScrapbook = useAttendanceScrapbookTheme();

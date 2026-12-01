@@ -3,6 +3,8 @@ import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'rea
 import { createPortal } from 'react-dom';
 import { changeCurrentPassword } from '../utils/auth.js';
 import GlobalMotionAdminPanel from '../components/admin/GlobalMotionAdminPanel.jsx';
+import ChristmasSetting from '../features/christmas/ChristmasSetting.jsx';
+import { isChristmasSite } from '../features/christmas/presentation.js';
 import GlobalChromeSettingsPanel from '../components/admin/GlobalChromeSettingsPanel.jsx';
 import HalloweenNavbarAdminPanel from '../components/admin/HalloweenNavbarAdminPanel.jsx';
 import HalloweenFooterAdminPanel from '../components/admin/HalloweenFooterAdminPanel.jsx';
@@ -528,6 +530,9 @@ export default function Settings({
             {activeModule === 'navigation' && isDepartmentLeaderRole(currentUser?.role) && matches('hệ thống', 'system', 'toàn hệ thống', 'hiển thị', 'display', 'sidebar', 'action dock', 'tin vắn', 'newswire') ? (
               <GlobalChromeSettingsPanel currentUser={currentUser} language={language} />
             ) : null}
+            {activeModule === 'navigation' && isChristmasSite && currentUser?.approved === true && isAdminRole(currentUser.role) && matches('giáng sinh', 'giang sinh', 'noel', 'tháng 12', 'christmas', 'december', 'chủ đề', 'giao diện', 'mùa lễ', 'theme', 'seasonal', 'điều hướng', 'navigation') && (
+              <ChristmasSetting language={language} />
+            )}
             {activeModule === 'navigation' && isAdminRole(currentUser?.role) && matches('đăng nhập','login','kiểm tra','đánh giá','assessment','lesson check','ttcm','kênh chuyên môn','tổ chuyên môn','department channel','sổ điểm','gradebook','điểm danh','attendance','ứng dụng','apps','dashboard','scrapbook','20/11','tháng 11','tri ân','november','halloween','toàn trang','full home','điều hướng','navigation','footer','chân trang','giao diện','theme','nền','mùa lễ','seasonal') ? (
               <>
                 <AppsScrapbookAdminPanel currentUser={currentUser} language={language} />
