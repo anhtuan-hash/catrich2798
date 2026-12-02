@@ -1,4 +1,4 @@
-/* Seasonal decoration stays in the homepage cover, navigation, footer and admin card. */
+/* Christmas cover and its admin controls. Page surfaces live in christmas-layout.css. */
 .brian-christmas-hero {
   position: relative; isolation: isolate; grid-column: 1 / -1; display: grid; align-items: center;
   box-sizing: border-box; width: 100%; min-width: 0; min-height: clamp(22rem, 35vw, 32rem);
@@ -43,14 +43,6 @@
 .brian-christmas-hero__actions button:hover, .brian-christmas-hero__edit:hover { text-decoration: underline; }
 .brian-christmas-hero .hero-cms__info { position: static; margin-top: .8rem; }
 
-@media screen and (forced-colors: none) {
-  html body #root .app-shell[data-christmas="on"] > .bes-top-chrome :is(.brian-nav, .bes-mobile-topbar) {
-    background-color: #f8faf5 !important;
-    background-image: repeating-linear-gradient(120deg, #285d48 0 12px, #e6d6aa 12px 17px, #a43c3c 17px 25px, #f7f4e7 25px 30px) !important;
-    background-repeat: no-repeat !important; background-position: bottom !important; background-size: 100% 3px !important;
-  }
-  html body #root .app-shell[data-christmas="on"] [data-app-shell-footer="true"] { border-block-start: 3px solid #426b53 !important; }
-}
 html body .settings-launcher-portal .settings-google-card-grid > .settings-google-card.brian-christmas-setting {
   grid-column: 1 / -1; display: grid !important; grid-template-columns: minmax(115px, 31%) minmax(0,1fr);
   align-items: stretch; overflow: hidden; padding: 0 !important; border: 1px solid #cedbd1 !important;

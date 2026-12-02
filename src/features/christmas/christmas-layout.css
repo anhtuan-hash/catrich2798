@@ -1,0 +1,202 @@
+/* The seasonal layer wins over the older unlayered route skins without changing
+   the layout or controls of individual apps. Each surface uses the shared setting. */
+@layer brian-christmas {
+  @media screen and (forced-colors: none) {
+    .app-shell[data-christmas="on"] {
+      --dec-pine: #143e32;
+      --dec-forest: #0d3027;
+      --dec-berry: #872e40;
+      --dec-wine: #602133;
+      --dec-cream: #fff9e8;
+      --dec-paper: #fbf4df;
+      --dec-gold: #ddbd7a;
+      --dec-ink: #20392e;
+      --dec-bough: url('./evergreen-paper.webp');
+      --dec-stars: radial-gradient(circle at 22px 18px, #f4da9caa 0 1.2px, transparent 1.8px) 0 0 / 97px 103px,
+        radial-gradient(circle at 59px 46px, #fcf3dc82 0 .9px, transparent 1.6px) 0 0 / 119px 77px,
+        radial-gradient(circle at 17px 52px, #eed39b52 0 1.5px, transparent 2px) 0 0 / 151px 129px;
+      --dec-ribbon: repeating-linear-gradient(125deg, #923247 0 9px, #f7eac5 9px 13px, #39725a 13px 22px, #ead39c 22px 26px);
+
+      & > .bes-top-chrome :is(.brian-nav,.bes-mobile-topbar) {
+        background: var(--dec-bough) right 10% center / auto 155% no-repeat,
+          linear-gradient(110deg, #143f32, #194733 66%, #274c38) !important;
+        color: var(--dec-cream) !important;
+        border: 1px solid var(--dec-gold) !important;
+        border-bottom: 3px solid #bc9c60 !important;
+        box-shadow: 0 4px 14px #071d2340, inset 0 1px #fff0c744 !important;
+      }
+      & :is(.brian-nav__brand,.bes-mobile-brand) {
+        background: var(--dec-cream) !important;
+        color: var(--dec-pine) !important;
+        border-radius: .55rem !important;
+        box-shadow: 0 0 0 1px #c3ab72 !important;
+      }
+      & .brian-nav__brand span, & .bes-mobile-brand strong { color: var(--dec-pine) !important; }
+      & :is(.brian-nav__primary,.brian-nav__actions) { background: transparent !important; }
+      & .brian-nav__primary :is(button,[role="button"]), & .brian-nav__login,
+      & .bes-mobile-topbar :is(.bes-mobile-icon-button,.bes-mobile-avatar-button),
+      & .brian-guest-mobile-destinations button {
+        background: #f6edcf !important;
+        color: #244433 !important;
+        border-color: #ddc995 !important;
+        box-shadow: inset 0 0 0 1px #eadab7 !important;
+        text-shadow: none !important;
+      }
+      & .brian-nav__primary :is(button,[role="button"]) > :is(span,strong,b),
+      & .brian-guest-mobile-destinations button > span { color: inherit !important; }
+      & .brian-nav__primary :is(button.is-active,button[aria-current="page"],button:hover),
+      & .brian-nav__login, & .brian-guest-mobile-destinations button:is(.is-active,:hover) {
+        background: var(--dec-berry) !important;
+        color: var(--dec-cream) !important;
+        box-shadow: inset 0 0 0 1px #c9927a !important;
+      }
+      & .brian-guest-mobile-destinations { background: #1b4636 !important; border-color: #b69a5f !important; }
+      & .brian-newswire { background: var(--dec-paper) !important; color: var(--dec-ink) !important; border-color: #cfb47d !important; }
+      & .brian-newswire__identity { color: var(--dec-berry) !important; }
+
+      & > [data-app-shell-footer] {
+        background: var(--dec-stars), var(--dec-forest) !important;
+        border-block: 1px solid #be9d5c !important;
+        color: var(--dec-cream) !important;
+      }
+      & :is(.signature-footer-expanded-panel,.signature-footer-v50-main) { background: transparent !important; }
+      & .signature-footer-v50-main > section {
+        background: var(--dec-paper) !important;
+        color: var(--dec-ink) !important;
+        border: 1px solid #d1b883 !important;
+        box-shadow: none !important;
+      }
+      & .signature-footer-v50-main :is(h2,strong,li,li > span:last-child) { color: var(--dec-ink) !important; }
+      & .signature-footer-v50-main :is(.signature-footer-v50-section-label,.signature-footer-v50-star) { color: var(--dec-berry) !important; }
+      & .signature-footer-static-summary { background: var(--dec-wine) !important; border-color: #ac8c57 !important; color: var(--dec-cream) !important; }
+      & .bes-portfolio-footer-trigger { background: transparent !important; }
+      & .bes-portfolio-footer-trigger, & .bes-portfolio-footer-trigger :is(strong,span) { color: var(--dec-cream) !important; }
+      & :is(.bes-top-chrome,[data-app-shell-footer]) :is(button,a):focus-visible {
+        outline: 3px solid #cf9c38 !important; outline-offset: 2px !important;
+      }
+    }
+
+    body:has(.app-shell[data-route="home"][data-christmas="on"]) { background-color: #10382d !important; }
+    .app-shell[data-route="home"][data-christmas="on"] {
+      /* The ground repeats for the whole document, including after sections expand. */
+      min-height: 100vh;
+      background: var(--dec-stars), linear-gradient(155deg,#204c3c,#10382d 44%,#183a32 78%,#284431) !important;
+
+      & > .bes-top-chrome { background-color: transparent !important; }
+      & :is(#bes-main-content,.bha-home,.bha-top,.bes-mobile-home,.bes-mobile-home__premium) { background: transparent !important; }
+      & .bha-editorial-dateline { background: transparent !important; border-color: #dabb7a88 !important; }
+      & .bha-editorial-dateline :is(span,strong) { color: #f7e5b5 !important; }
+      & .bha-editorial-dateline i { background: #cfb77b77 !important; }
+      & .brian-christmas-hero { border: 1px solid #c5a465 !important; box-shadow: 0 7px 22px #061a184d !important; }
+
+      & :is(.we-wrap,.bha-practice,.bha-tools,.bhs-home,.bes-mobile-home__practice,.bes-mobile-home__quick-actions) {
+        background: linear-gradient(130deg,#fffaf0,#f6ecd5) !important;
+        color: var(--dec-ink) !important;
+        border: 1px solid #d7bd88 !important;
+        border-radius: 16px !important;
+        box-shadow: 0 6px 20px #081f1f35 !important;
+      }
+      & :is(.we-wrap,.bha-practice,.bha-tools,.bes-mobile-home__practice) { padding: clamp(12px,1.65vw,24px) !important; }
+      & :is(.we-masthead,.bha-practice__editorial-header,.bha-tools > header,.bes-mobile-home__premium-practice-head,.bhs-home__header) {
+        box-sizing: border-box;
+        padding: clamp(.85rem,1.7vw,1.45rem) !important;
+        margin: 0 0 .85rem !important;
+        border: 1px solid #bc996b !important;
+        border-radius: 10px !important;
+        background: var(--dec-bough) right -10px center / auto 115% no-repeat,
+          linear-gradient(103deg,#632637,#872e40 65%,#74313c) !important;
+      }
+      & :is(.we-masthead,.bha-practice__editorial-header,.bha-tools > header,.bes-mobile-home__premium-practice-head,.bhs-home__header) :is(h2,p,small,.we-kicker,.bha-practice__editorial-copy > span,.bhs-home__kicker) { color: var(--dec-cream) !important; }
+      & :is(.we-masthead,.bha-practice__editorial-header,.bha-tools > header,.bes-mobile-home__premium-practice-head,.bhs-home__header) button {
+        background: var(--dec-cream) !important; color: var(--dec-pine) !important; border: 1px solid #d6be8d !important;
+      }
+      & .we-masthead h2 span { color: #f5cc76 !important; }
+      & .we-decoration { display: none !important; }
+      & :is(.we-featured,.we-expanded-reader,.we-archive-inline,.bhs-home__story-panel,.bes-mobile-home__practice-panel,.bha-tool) {
+        background: #fffdf5 !important; color: var(--dec-ink) !important; border-color: #d3bb87 !important;
+      }
+      & :is(.we-copy h3,.we-expanded-heading h3,.we-archive-heading h3,.bha-tool strong) { color: var(--dec-pine) !important; }
+      & :is(.we-label,.we-translation,.bhs-home__story-kicker,.bha-tool-icon) { color: var(--dec-berry) !important; }
+      & .we-picture-tape { background: var(--dec-ribbon) !important; }
+      & .we-read-btn { background: var(--dec-pine) !important; color: var(--dec-cream) !important; }
+      & .bha-practice__published-count { background: #f9edcf !important; border-color: #ccb377 !important; }
+      & .bha-practice__published-count :is(strong,span,small) { color: var(--dec-pine) !important; }
+      & .bha-practice__editorial-rule { color: var(--dec-berry) !important; }
+      & :is(.bha-folio-grade,.bes-mobile-home__grade-card) {
+        --dec-grade: #286347;
+        --dec-tint: #e9f0de;
+        --accent: var(--dec-grade) !important;
+        --soft: var(--dec-tint) !important;
+        background: linear-gradient(124deg,#fffdf5 25%,var(--dec-tint)) !important;
+        border: 1px solid #c9b182 !important;
+        border-top: 4px solid var(--dec-grade) !important;
+        box-shadow: 0 2px 5px #4d39200e !important;
+        color: var(--dec-ink) !important;
+      }
+      & :is(.bha-folio-grade--11,.bes-mobile-home__grade-card.is-grade-11) { --dec-grade: #8c3346; --dec-tint: #f5e6df; }
+      & :is(.bha-folio-grade--12,.bes-mobile-home__grade-card.is-grade-12) { --dec-grade: #79581f; --dec-tint: #f7edd4; }
+      & :is(.bha-folio-grade h3,.bha-folio-grade__kicker,.bes-mobile-home__grade-number,.bes-mobile-home__grade-label) { color: var(--dec-grade) !important; }
+      & .bes-mobile-home__quick-actions { padding: .65rem !important; }
+      & .bes-mobile-home__quick-actions button { background: #fffaf0 !important; color: var(--dec-pine) !important; border-color: #d5c095 !important; }
+      & .bes-mobile-home__quick-actions button > span { background: #e3ead8 !important; color: var(--dec-pine) !important; }
+      & .bes-mobile-home__quick-actions button:nth-child(even) > span { background: #f2dfd9 !important; color: var(--dec-berry) !important; }
+      & .bes-mobile-home__motivation {
+        background: var(--dec-stars), linear-gradient(110deg,#662539,#93374e) !important;
+        color: var(--dec-cream) !important; border: 1px solid var(--dec-gold) !important;
+      }
+      & .bes-mobile-home__motivation :is(strong,span,svg) { color: var(--dec-cream) !important; }
+
+      & > [data-app-shell-footer] {
+        position: relative !important; inset: auto !important;
+        display: flex !important; flex-direction: column !important;
+        box-sizing: border-box; height: auto !important; max-height: none !important;
+        gap: 0 !important; padding: 0 !important; overflow: visible !important;
+        isolation: isolate;
+      }
+      & :is(.signature-footer-expanded-panel,.signature-footer-v50-main) {
+        height: auto !important; max-height: none !important; overflow: visible !important;
+      }
+      & .signature-footer-expanded-panel { display: block !important; }
+      & .signature-footer-v50-main {
+        width: 100% !important; display: grid !important; box-sizing: border-box;
+        grid-template-columns: minmax(0,.9fr) minmax(0,1.15fr) minmax(0,1.4fr) !important;
+        gap: clamp(10px,1.2vw,20px) !important; padding: clamp(12px,2vw,28px) !important;
+      }
+      & .signature-footer-v50-main > section {
+        box-sizing: border-box; min-width: 0 !important; height: auto !important; max-height: none !important;
+        border-radius: 9px !important; padding: clamp(12px,1.3vw,20px) !important; overflow: visible !important;
+      }
+      & .brian-christmas-signoff {
+        display: grid; place-items: center; position: relative; overflow: hidden; isolation: isolate;
+        min-height: clamp(54px,6.3vw,88px);
+        background: var(--dec-stars), linear-gradient(105deg,#592234,#852d40 52%,#62283a);
+        border-block: 1px solid var(--dec-gold); color: #fff1c6;
+      }
+      & .brian-christmas-signoff::before, & .brian-christmas-signoff::after {
+        content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: min(35%,410px);
+        background: var(--dec-bough) left center / cover no-repeat; pointer-events: none;
+      }
+      & .brian-christmas-signoff::after { inset: 0 0 0 auto; transform: scaleX(-1); }
+      & .brian-christmas-signoff span {
+        color: #ffebba !important; font: italic 600 clamp(1.12rem,2vw,1.85rem)/1.25 Georgia,serif !important;
+        padding: .45rem .8rem; text-align: center;
+      }
+      & .signature-footer-static-summary { padding-block: .6rem !important; }
+    }
+  }
+  @media screen and (max-width: 780px) and (forced-colors: none) {
+    .app-shell[data-christmas="on"] .bes-mobile-topbar {
+      background-position: 70% center, center !important; background-size: auto 140%, auto !important;
+    }
+    .app-shell[data-route="home"][data-christmas="on"] {
+      & .signature-footer-v50-main { grid-template-columns: minmax(0,1fr) !important; }
+      & :is(.we-masthead,.bha-practice__editorial-header,.bha-tools > header,.bes-mobile-home__premium-practice-head,.bhs-home__header) {
+        background-size: auto 65%, auto !important; background-position: right -32px bottom -10px, center !important;
+      }
+      & .brian-christmas-signoff::before, & .brian-christmas-signoff::after { width: 21%; }
+    }
+  }
+}
+@media print, (forced-colors: active) {
+  .brian-christmas-signoff { text-align: center; font-weight: bold; }
+}

@@ -253,6 +253,7 @@ export default function Footer({ language, route = '', assessmentScrapbookActive
   const attendanceScrapbook = useAttendanceScrapbookTheme();
   const gradebookScrapbook = useGradebookScrapbookTheme();
   const resolvedRoute = route || (typeof document !== 'undefined' ? (document.querySelector('.app-shell')?.dataset?.route || '') : '');
+  const christmasHome = november.christmasActive && resolvedRoute === 'home';
   const scrapbookActive = scrapbook.enabled && resolvedRoute === 'dashboard';
   const appsScrapbookActive = appsScrapbook.enabled && resolvedRoute === 'apps';
   const attendanceScrapbookActive = attendanceScrapbook.enabled && resolvedRoute === 'attendance';
@@ -276,6 +277,7 @@ export default function Footer({ language, route = '', assessmentScrapbookActive
       data-footer-mode="full"
       data-footer-route={resolvedRoute || undefined}
     >
+      {christmasHome && <div className="brian-christmas-signoff"><span>Teach Better Together ♡</span></div>}
       <div id="english-hub-footer-details" className="signature-footer-expanded-panel">
         <div className="signature-footer-v50-main">
           <section className="signature-footer-v50-brand" aria-label="English Hub, Pétrus Ký and Cambridge Assessment English">
@@ -332,7 +334,7 @@ export default function Footer({ language, route = '', assessmentScrapbookActive
 
       </div>
 
-      <DashboardFooterArtwork />
+      {!christmasHome && <DashboardFooterArtwork />}
 
       <div className="signature-footer-static-summary signature-footer-static-summary--attribution-only">
         <button

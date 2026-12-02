@@ -5,14 +5,14 @@ import { ornamentArtwork } from './ChristmasHero.jsx';
 
 const copy = {
   vi: {
-    title: 'Giáng sinh tháng 12', description: 'Trang chủ, thanh điều hướng và chân trang dùng chung một giao diện mùa lễ.',
+    title: 'Giáng sinh tháng 12', description: 'Phủ giao diện Giáng sinh lên toàn bộ trang chủ, từ thanh điều hướng qua các mục học tập đến chân trang.',
     group: 'Chế độ hiển thị', modes: ['Tự động', 'Bật ngay', 'Tắt'],
     calendar: 'Tự động hiển thị từ 1/12 đến hết 31/12 hằng năm theo giờ Việt Nam.',
     preview: 'Xem trước trang chủ', saving: 'Đang lưu…', saved: 'Đã lưu cho toàn trang.',
     unavailable: 'Chưa xác nhận được cài đặt từ máy chủ.', retry: 'Tải lại', failed: 'Chưa lưu được thay đổi. Vui lòng thử lại.',
   },
   en: {
-    title: 'December Christmas theme', description: 'Apply a seasonal design to the homepage, navigation and footer.',
+    title: 'December Christmas theme', description: 'Give the full homepage a Christmas design, from the navigation through the learning sections to the footer.',
     group: 'Display mode', modes: ['Automatic', 'Always on', 'Off'],
     calendar: 'Automatic runs from 1 to 31 December each year, Vietnam time.',
     preview: 'Preview homepage', saving: 'Saving…', saved: 'Saved for everyone.',
