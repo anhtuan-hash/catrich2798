@@ -29,6 +29,7 @@ import { APPS, SPECIAL_TOOLS, RESOURCE_ITEMS } from './data/apps.js';
 import { getAppDesignProfile } from './data/designProfiles.js';
 import { ChristmasDisplay, useChristmasDisplay } from './features/christmas/presentation.js';
 import './features/christmas/christmas.css';
+import './features/christmas/christmas-layout.css';
 import GlobalFlatNavigation from './components/GlobalFlatNavigation.jsx';
 import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import Footer from './components/Footer.jsx';
