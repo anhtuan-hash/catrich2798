@@ -192,7 +192,15 @@
         color: #ffebba !important; font: italic 600 clamp(1.12rem,2vw,1.85rem)/1.25 Georgia,serif !important;
         padding: .45rem .8rem; text-align: center;
       }
-      & .signature-footer-static-summary { padding-block: .6rem !important; }
+      & .signature-footer-static-summary {
+        position: relative !important; inset: auto !important; transform: none !important;
+        align-self: stretch !important; box-sizing: border-box;
+        display: flex !important; justify-content: center !important;
+        width: 100% !important; max-width: none !important; margin: 0 !important;
+        padding: .65rem 1rem !important; border-top: 1px solid #aa8a58 !important;
+        border-radius: 0 0 12px 12px !important;
+      }
+      & .bes-portfolio-footer-trigger-icon { font-family: system-ui,sans-serif !important; }
     }
   }
   @media screen and (max-width: 780px) and (forced-colors: none) {
