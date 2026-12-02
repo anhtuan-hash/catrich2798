@@ -50,6 +50,11 @@
         color: var(--dec-cream) !important;
         box-shadow: inset 0 0 0 1px #c9927a !important;
       }
+      & .bes-mobile-desktop-return {
+        background: var(--dec-pine) !important; border: 1px solid #c4ad72 !important;
+        color: var(--dec-cream) !important; border-radius: .5rem !important;
+      }
+      & .bes-top-chrome:has(.bes-mobile-shell) { background-color: var(--dec-forest) !important; }
       & .brian-guest-mobile-destinations { background: #1b4636 !important; border-color: #b69a5f !important; }
       & .brian-newswire { background: var(--dec-paper) !important; color: var(--dec-ink) !important; border-color: #cfb47d !important; }
       & .brian-newswire__identity { color: var(--dec-berry) !important; }
@@ -120,13 +125,15 @@
       & .we-picture-tape { background: var(--dec-ribbon) !important; }
       & .we-read-btn { background: var(--dec-pine) !important; color: var(--dec-cream) !important; }
       & .bha-practice__published-count { background: #f9edcf !important; border-color: #ccb377 !important; }
-      & .bha-practice__published-count :is(strong,span,small) { color: var(--dec-pine) !important; }
+      & .bha-practice__editorial-header .bha-practice__published-count > :is(strong,span,small) { color: var(--dec-pine) !important; }
       & .bha-practice__editorial-rule { color: var(--dec-berry) !important; }
       & :is(.bha-folio-grade,.bes-mobile-home__grade-card) {
         --dec-grade: #286347;
         --dec-tint: #e9f0de;
         --accent: var(--dec-grade) !important;
         --soft: var(--dec-tint) !important;
+        --grade-accent: var(--dec-grade) !important;
+        --grade-soft: var(--dec-tint) !important;
         background: linear-gradient(124deg,#fffdf5 25%,var(--dec-tint)) !important;
         border: 1px solid #c9b182 !important;
         border-top: 4px solid var(--dec-grade) !important;
@@ -143,6 +150,10 @@
       & .bes-mobile-home__motivation {
         background: var(--dec-stars), linear-gradient(110deg,#662539,#93374e) !important;
         color: var(--dec-cream) !important; border: 1px solid var(--dec-gold) !important;
+      }
+      & .bes-mobile-home__mountain i {
+        background: linear-gradient(135deg,#9aad88 0 48%,#3e6a4f 49% 100%) !important;
+        box-shadow: inset 7px 8px #e9e9ca !important;
       }
       & .bes-mobile-home__motivation :is(strong,span,svg) { color: var(--dec-cream) !important; }
 
