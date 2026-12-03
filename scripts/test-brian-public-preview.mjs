@@ -137,3 +137,19 @@ assert.match(pageStyle, /\.bwp-agenda \{max-height:none!important;overflow:visib
 assert.match(spec, /Supabase RLS/);
 
 console.log('BRIAN Public Preview: full read-only attendance studio, dotted classes, no private data reads, scroll-safe display — PASS');
+
+// Production main-site policy: only Home and authentication are accessible to guests.
+const policySource = read('src/utils/guestPreviewPolicy.js');
+const mainPolicy = await import('data:text/javascript,' + encodeURIComponent(policySource.replace("import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';", 'const mainSiteModulesDisabled = true;')));
+assert.deepEqual([...mainPolicy.GUEST_PREVIEW_ROUTES], ['home']);
+assert.deepEqual([...mainPolicy.GUEST_PREVIEW_TOOLS], []);
+for (const route of ['apps','dashboard','homeroom','attendance','resources','contact','classroom-join','homeroom-portal','qb-practice','register','setup']) assert.equal(mainPolicy.isGuestPreviewRoute(route),false);
+for (const slug of ['lesson-check-studio','gradebook-studio','immersive-gallery']) assert.equal(mainPolicy.isGuestPreviewRoute('tool',{slug}),false);
+assert.match(app,/mainGuestBlocked = mainSiteModulesDisabled && !currentUser && !\['home', 'login'\]\.includes\(route\)/);
+assert.match(app,/currentRoute = mainGuestBlocked \? 'login'/);
+assert.match(app,/if \(authReady && mainGuestBlocked\) \{\s*window\.location\.replace\('#\/login'\)/);
+assert.match(nav,/mainSiteModulesDisabled && item\.id !== 'home'\) \{ window\.location\.hash = '#\/login'/);
+const christmasLayout = read('src/features/christmas/christmas-layout.css');
+assert.match(christmasLayout,/--winter-width:var\(--bes-unified-stage-width/);
+assert.doesNotMatch(christmasLayout,/--winter-width:min\(94\.2vw,1120px\)/);
+console.log('Main-site guest-only Home and viewport Christmas layout — PASS');
