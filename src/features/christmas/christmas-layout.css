@@ -262,7 +262,7 @@
       & .bha-practice__editorial-copy h2 {font:750 clamp(15px,1.85vw,23px)/1.16 system-ui,sans-serif !important; letter-spacing:.016em !important;}
       & .bha-practice__editorial-side {display:flex !important; align-items:center; width:auto !important;}
       & .bha-practice-header-actions:empty {display:none !important;}
-      & .bha-practice__published-count {display:grid !important; grid-template-columns:1fr !important; gap:0 !important; justify-items:center; width:clamp(98px,13vw,145px) !important; min-width:0 !important; min-height:0 !important; height:auto !important; padding:3px 10px !important; border-radius:12px !important; background:#fff1cd !important;}
+      & .bha-practice__published-count {display:grid !important; grid-template-columns:1fr !important; gap:0 !important; justify-items:center !important; align-content:center !important; text-align:center !important; width:clamp(98px,13vw,145px) !important; min-width:0 !important; min-height:0 !important; height:auto !important; padding:3px 10px !important; border-radius:12px !important; background:#fff1cd !important;}
       & .bha-practice__published-count strong {font:bold 32px/.98 Georgia,serif !important; color:#821722 !important;}
       & .bha-practice__editorial-header .bha-practice__published-count :is(span,small) {color:#652021 !important; font:700 10px/1.1 system-ui,sans-serif !important;}
       & .bha-grades--folio {display:grid !important; gap:13px !important; padding:14px 5px 4px !important;}
@@ -329,11 +329,26 @@
       & .signature-footer-v50-affiliations {padding:4px !important; margin:0 !important; min-height:0 !important;}
       & .signature-footer-v50-affiliations img {height:48px !important; width:auto !important; mix-blend-mode:multiply;}
       & .signature-footer-v50-main li {min-height:0 !important; padding-block:3px !important; line-height:1.3 !important;}
+      & .signature-footer-v50-details > li {display:grid !important; grid-template-columns:20px minmax(0,1fr) !important; gap:6px !important; align-items:center !important;}
+      & .signature-footer-v50-detail-icon {width:17px !important; height:17px !important; min-height:0 !important; padding:0 !important;}
+      & .signature-footer-v50-profile h2 {margin:3px 0 !important; font-size:17px !important; line-height:1.12 !important;}
+      & .signature-footer-v50-credentials li, & .signature-footer-v50-details li {font-size:12px !important; line-height:1.3 !important;}
       & .signature-footer-v50-main ul {margin:5px 0 0 !important; gap:0 !important;}
     }
   }
   @media screen and (max-width:700px) and (forced-colors:none) {
     #root .app-shell[data-route="home"][data-christmas="on"] {
+      & .bes-mobile-home__grade-icon, & .bes-mobile-home__mountain {display:none !important;}
+      & .bes-mobile-home__grade-number {
+        display:grid !important; place-items:center !important; width:100% !important; margin:5px auto !important;
+        color:var(--dec-grade) !important; font:bold clamp(33px,10vw,50px)/1.75 Georgia,serif !important;
+        background:url('./december/laurel.webp') center/contain no-repeat !important;
+      }
+      & .bes-mobile-home__motivation {background:#711424 url('./december/sleigh.webp') center/cover no-repeat !important;}
+      & .bes-mobile-home__motivation > :is(div:first-child,span) {text-shadow:0 1px 4px #360706;}
+      & .signature-footer-v50-brand {gap:8px !important; min-height:0 !important;}
+      & .signature-footer-v50-brand > img {margin:3px auto !important; height:72px !important; width:auto !important;}
+      & .signature-footer-static-summary .bes-portfolio-footer-trigger {display:inline-flex !important; flex-wrap:wrap; justify-content:center; gap:4px; padding:7px 10px !important;}
       & .brian-christmas-hero__art {position:relative !important; height:clamp(110px,36vw,208px) !important; z-index:0 !important;}
       & .brian-christmas-hero__art img {object-position:center 40% !important;}
       & .brian-christmas-hero__art::after {display:block !important; background:linear-gradient(to top,#07372b,transparent 45%) !important;}
