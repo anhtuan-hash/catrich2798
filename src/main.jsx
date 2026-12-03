@@ -388,8 +388,10 @@ function App() {
 
   const allTools = useMemo(() => [...APPS, ...SPECIAL_TOOLS], []);
   const toolSlug = route.startsWith('tool/') ? route.replace('tool/', '') : '';
-  const selectedTool = allTools.find((item) => item.slug === toolSlug);
-  const currentRoute = ROUTES.includes(route) ? route : selectedTool ? 'tool' : 'home';
+  const mainGuestBlocked = mainSiteModulesDisabled && !currentUser && !['home', 'login'].includes(route);
+  const selectedTool = mainGuestBlocked ? undefined : allTools.find((item) => item.slug === toolSlug);
+  // Resolve the effective route before mounting any protected page, including during session hydration.
+  const currentRoute = mainGuestBlocked ? 'login' : ROUTES.includes(route) ? route : selectedTool ? 'tool' : 'home';
   const christmas = useChristmasDisplay(currentRoute, selectedTool?.slug);
   const assessmentScrapbookActive = useAssessmentScrapbookActive(currentRoute, selectedTool?.slug);
   const loginScrapbookActive = loginScrapbook.useTheme(currentRoute === 'login').enabled;
@@ -413,10 +415,14 @@ function App() {
   ));
 
   useEffect(() => {
+    if (authReady && mainGuestBlocked) {
+      window.location.replace('#/login');
+      return;
+    }
     if (authReady && requiresAuth && !currentUser && !guestPreviewAllowed && !publicMuseum) {
       window.location.hash = '#/login';
     }
-  }, [authReady, requiresAuth, currentUser, guestPreviewAllowed, publicMuseum]);
+  }, [authReady, requiresAuth, currentUser, guestPreviewAllowed, publicMuseum, mainGuestBlocked, route]);
 
   useEffect(() => {
     if (authReady && currentUser && ['login', 'register'].includes(currentRoute)) {
@@ -428,14 +434,15 @@ function App() {
 
   // Existing public Home can be scrolled but must not be operated anonymously.
   const guardGuestHomeInteraction = (event) => {
-    if (!authReady || currentUser || currentRoute !== 'home') return;
+    if (currentUser || currentRoute !== 'home' || (!authReady && !mainSiteModulesDisabled)) return;
     const node = event.target;
     if (!(node instanceof Element)) return;
     const action = node.closest('button, a, input, select, textarea, [role="button"], [contenteditable="true"]');
-    if (!action || action.closest('[data-guest-allow]')) return;
+    if (!action || (!mainSiteModulesDisabled && action.closest('[data-guest-allow]'))) return;
     if (event.type === 'keydown' && !['Enter', ' '].includes(event.key) && !action.matches('input, select, textarea, [contenteditable="true"]')) return;
     event.preventDefault();
     event.stopPropagation();
+    if (mainSiteModulesDisabled) { window.location.hash = '#/login'; return; }
     setGuestHomeNotice(true);
   };
 
@@ -711,7 +718,8 @@ function App() {
             {canAccessRoute && currentRoute === 'trash' && currentUser && <TrashCenter {...context} />}
             {currentRoute === 'contact' && <Contact {...context} />}
             {canAccessRoute && currentRoute === 'settings' && currentUser && <Settings {...context} />}
-            {currentRoute === 'login' && <AuthPage editorial={editorialLogin} scrapbookActive={loginScrapbookActive} mode="login" onLogin={(u) => { setCurrentUser(u); window.location.hash = `#/${getFirstAllowedRoute(u)}`; }} {...context} />}
+            {currentRoute === 'login' && mainGuestBlocked && !authReady && <RouteFallback language={language} />}
+            {currentRoute === 'login' && (!mainGuestBlocked || authReady) && <AuthPage editorial={editorialLogin} scrapbookActive={loginScrapbookActive} mode="login" onLogin={(u) => { setCurrentUser(u); window.location.hash = `#/${getFirstAllowedRoute(u)}`; }} {...context} />}
             {currentRoute === 'register' && <AuthPage mode="register" onLogin={(u) => { if (u) { setCurrentUser(u); window.location.hash = `#/${getFirstAllowedRoute(u)}`; } }} {...context} />}
             {canAccessRoute && currentRoute === 'admin' && currentUser && <AdminPage {...context} />}
             {currentRoute === 'setup' && <SupabaseSetup {...context} />}
