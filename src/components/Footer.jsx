@@ -277,6 +277,7 @@ export default function Footer({ language, route = '', assessmentScrapbookActive
       data-footer-mode="full"
       data-footer-route={resolvedRoute || undefined}
     >
+      {christmasHome && <div className="brian-christmas-snowbank" aria-hidden="true" />}
       {christmasHome && <div className="brian-christmas-signoff"><span>Teach Better Together ♡</span></div>}
       <div id="english-hub-footer-details" className="signature-footer-expanded-panel">
         <div className="signature-footer-v50-main">

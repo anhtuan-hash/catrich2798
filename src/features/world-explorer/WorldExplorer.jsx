@@ -171,11 +171,13 @@ export default function WorldExplorer({ currentUser, language = 'vi' }) {
   if (!enabled && !isAdmin) return null;
   if (error && !isAdmin) return null; // Keep existing homepage unchanged on backend failures.
   const featured = articles[0];
+  const holiday = november.christmasActive;
+  const illustrated = holiday && /^James Webb Space Telescope$/i.test(featured?.title_en?.trim() || '');
   return (
     <section className="we-wrap" aria-labelledby="we-heading" data-brian-world-explorer data-guest-allow="published-world-explorer">
       <div className="we-decoration we-decoration--left" aria-hidden="true">✿</div>
       <div className="we-masthead">
-        <div><span className="we-kicker"><Globe2 size={16} /> BRIAN ENGLISH · HOURLY DISCOVERY</span><h2 id="we-heading">World Explorer <span>✦</span></h2><p>{vi ? 'Mỗi giờ, một kiến thức mới về thế giới.' : 'Discover something new about our world every hour.'}</p></div>
+        <div><span className="we-kicker"><Globe2 size={16} /> {holiday && vi ? 'BRIAN ENGLISH · KHÁM PHÁ KIẾN THỨC' : 'BRIAN ENGLISH · HOURLY DISCOVERY'}</span><h2 id="we-heading">World Explorer <span>✦</span></h2><p>{vi ? 'Mỗi giờ, một kiến thức mới về thế giới.' : 'Discover something new about our world every hour.'}</p></div>
         <div className="we-masthead-actions">
           {isAdmin ? <button type="button" className="we-admin-btn" onClick={() => setAdminOpen(true)}><Settings2 size={16} /> {vi ? 'Quản lý' : 'Manage'}</button> : null}
           {articles.length > 1 ? <button type="button" className="we-archive-btn" onClick={() => setArchive((value) => !value)} aria-expanded={archive} aria-controls="we-archive-list"><BookOpen size={16} /> {vi ? 'Kho khám phá' : 'Discoveries'} <ArrowRight size={15} /></button> : null}
@@ -184,15 +186,15 @@ export default function WorldExplorer({ currentUser, language = 'vi' }) {
       {!enabled ? <p className="we-disabled">{vi ? 'World Explorer đang tắt với khách truy cập.' : 'World Explorer is hidden from visitors.'}</p> : featured ? (
         <div className="we-featured">
           {november.enabled ? <img className="november-discovery-postcard" src="/assets/home/november/discover-world-postcard.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" /> : null}
-          <div className="we-picture">
-            {featured.image_url ? <img src={featured.image_url} alt={featured.image_alt_en || featured.title_en} loading="lazy" decoding="async" /> : <div className="we-art"><Globe2 size={82} aria-hidden="true" /><span>DISCOVER THE WORLD</span></div>}
+          <div className="we-picture" data-illustrated={illustrated || undefined}>
+            {illustrated ? <img src={new URL('../christmas/december/webb.webp', import.meta.url).href} alt={vi ? 'Minh họa kính thiên văn James Webb' : 'Illustration of the James Webb Space Telescope'} /> : featured.image_url ? <img src={featured.image_url} alt={featured.image_alt_en || featured.title_en} loading="lazy" decoding="async" /> : <div className="we-art"><Globe2 size={82} aria-hidden="true" /><span>DISCOVER THE WORLD</span></div>}
             <span className="we-picture-tape" aria-hidden="true" />
             {november.enabled ? <span className="november-discovery-caption" aria-hidden="true">Explore the world<br />Grow every day</span> : null}
           </div>
           <div className="we-copy">
             <span className="we-label"><CalendarDays size={14} /> {publicationTimestamp(featured.published_at, language) || publicationDate(featured.publication_date, language)} · {CATEGORIES[featured.category]?.[vi ? 1 : 0] || 'World Culture'}</span>
-            <h3 lang="en">{featured.title_en}</h3>
-            <p className="we-translation" lang="vi">{featured.title_vi}</p>
+            <h3 lang={holiday && vi && featured.title_vi ? 'vi' : 'en'}>{holiday && vi && featured.title_vi ? featured.title_vi : featured.title_en}</h3>
+            {!holiday && <p className="we-translation" lang="vi">{featured.title_vi}</p>}
             <p className="we-teaser" lang={vi ? 'vi' : 'en'}>{vi ? featured.intro_vi : featured.intro_en}</p>
             <button type="button" ref={readButtonRef} className="we-read-btn" onClick={() => setSelected((current) => current?.id === featured.id ? null : featured)} aria-expanded={selected?.id === featured.id} aria-controls="we-expanded-story">{selected?.id === featured.id ? (vi ? 'Thu gọn bài viết' : 'Collapse story') : (vi ? 'Khám phá ngay' : 'Read discovery')} {selected?.id === featured.id ? <ChevronUp size={17} /> : <ArrowRight size={17} />}</button>
           </div>

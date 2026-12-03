@@ -220,83 +220,150 @@
   .brian-christmas-signoff { text-align: center; font-weight: bold; }
 }
 
+/* One continuous backdrop, with separate, proportional plates for the responsive sections. */
 @layer brian-christmas {
- @media screen and (forced-colors:none) {
-  .app-shell.app-shell.app-shell[data-route="home"][data-christmas="on"] {
-   & .brian-nav {background: url('./december/holly.webp') right 14% center / auto 100% no-repeat,#082c22 !important;border-radius:28px!important}
-   & .brian-nav :is(.brian-nav__brand,.brian-nav__primary button,.brian-nav__login){border-radius:22px!important}
-   & .brian-christmas-hero {min-height:0!important;aspect-ratio:961/294 !important;display:grid !important;align-items:center !important;container-type:inline-size !important}
-   & .brian-christmas-hero__art {position:absolute !important;inset:0 !important;height:100% !important;z-index:-1 !important}
-   & .brian-christmas-hero__art img {object-position:center !important;object-fit:cover !important}
-   & .brian-christmas-hero__art::after {display:none !important}
-   & .brian-christmas-hero__copy {width:45% !important;max-width:none !important;box-sizing:border-box !important;text-align:center !important;padding:1% 1% 1% 4% !important;margin:0 !important}
-   & .brian-christmas-hero__copy:has([data-lettering]) .brian-christmas-hero__month {display:none !important}
-   & #brian-christmas-title[data-lettering] {width:100% !important;aspect-ratio:372/170 !important;color:transparent!important;font-size:0!important;background:url('./december/christmas-lettering.webp') center/contain no-repeat !important}
-   & #brian-christmas-title[data-lettering] em {color:transparent!important}
-   & .brian-christmas-hero__copy > p {font-size:clamp(12px,1.35cqw,19px)!important;line-height:1.35 !important;max-width:40ch !important;margin:.25em auto .65em !important}
-   & .brian-christmas-hero__actions {justify-content:center !important}
-   & .brian-christmas-hero__actions button {border-radius:999px!important;min-height:36px!important}
-   & :is(.we-wrap,.bha-practice){padding:clamp(8px,1vw,16px)!important}
-   & .we-masthead {background:#822132 url('./december/sleigh.webp') center / 100% 100% no-repeat!important}
-   & :is(.bha-practice__editorial-header,.bes-mobile-home__premium-practice-head){background:#862335 url('./december/bells.webp') center / 100% 100% no-repeat!important}
-   & .we-copy h3,& .we-masthead h2,& .bha-folio-grade h3 {font-family:Georgia,serif!important;font-style:italic!important}
-   & .bha-practice__editorial-rule {display:none!important}
-   & .bha-folio-grade {position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;border-radius:18px!important;border-top:0!important;padding:12px 12px 32px!important;background:url('./december/parcel-snow.webp') center bottom / 100% auto no-repeat,linear-gradient(130deg,#fffbed,#f3e6d0)!important;overflow:hidden!important}
-   & .bha-folio-grade__rule {position:absolute !important;top:7px !important;inset-inline:0 !important;height:9px !important;background:var(--dec-ribbon)!important}
-   & .bha-folio-grade__masthead {position:relative !important;display:flex!important;justify-content:space-between !important;align-items:center !important}
-   & .bha-folio-grade__masthead > span {background:var(--dec-grade)!important;color:white!important;padding:5px 18px!important;border-radius:4px !important;font:italic bold 1.13rem Georgia,serif!important}
-   & .bha-folio-grade__copy {position:relative!important;inset:auto!important;width:65%!important;padding:12px 0!important}
-   & .bha-folio-grade__art {position:absolute!important;inset:56px 12px auto auto!important;width:24%!important;height:auto!important;background:transparent!important;transform:none!important}
-   & .bha-folio-grade__art > :not(b) {display:none!important}
-   & .bha-folio-grade__art b {position:static!important;font:bold clamp(36px,5vw,72px)/1 Georgia,serif!important;color:var(--dec-grade)!important}
-   & .bha-grade-schedule-browser {position:relative!important;inset:auto!important;width:100%!important;margin:auto 0 0!important;padding:5px 8px!important;background:#fffaf1!important;border-radius:9px!important}
-   & .bha-grade-schedule-scroll {height:150px!important;max-height:150px!important;overflow:auto!important}
-   & .bha-schedule-row {min-height:30px!important;padding:3px 6px!important;background:transparent!important;border:0!important;border-bottom:1px solid #d9ccb6!important}
-   & .bha-schedule-view-button {color:white!important;background:var(--dec-grade)!important;border-radius:12px!important}
-   & .brian-christmas-signoff {background:url('./december/together.webp') center / 100% 100% no-repeat!important;border:none!important}
-   & .brian-christmas-signoff::before,& .brian-christmas-signoff::after {display:none !important}
-   & > [data-app-shell-footer] {background:url('./december/snowman.webp') left bottom / auto min(24vw,280px) no-repeat,url('./december/lantern.webp') right bottom / auto min(14vw,170px) no-repeat,url('./december/snowbank.webp') center bottom / 100% auto no-repeat,var(--dec-stars),#0c3227!important;padding-bottom:clamp(24px,3vw,48px)!important}
-   & .signature-footer-v50-main {padding-inline:5%!important}
-   & .signature-footer-static-summary {width:fit-content!important;max-width:90%!important;align-self:center!important;border-radius:99px!important;border:1px solid #d6b05e!important;background:linear-gradient(#9b2836,#651725)!important}
+  @media screen and (forced-colors:none) {
+    #root .app-shell[data-route="home"][data-christmas="on"] {
+      --winter-width:min(94.2vw,1120px);
+      --paper:linear-gradient(125deg,#fffaf0,#f6eddb 76%,#efe2ca);
+      background:var(--dec-stars),radial-gradient(ellipse at 50% 30%,#074c35,#052e22 80%) !important;
+      & .brian-nav {border-radius:26px !important; background:#082d23 url('./december/holly.webp') right 13% center / auto 100% no-repeat !important;}
+      & .brian-nav :is(.brian-nav__brand,.brian-nav__primary button,.brian-nav__login) {border-radius:24px !important;}
+      & .brian-christmas-hero {display:block !important; min-height:0 !important; background:#07372b !important; border:1px solid #dcbd79 !important; container-type:inline-size;}
+      & .brian-christmas-hero__art {display:block; position:absolute !important; inset:0 !important; height:100% !important; z-index:-1 !important;}
+      & .brian-christmas-hero__art img {display:block; width:100% !important; height:100% !important; object-fit:cover !important;}
+      & .brian-christmas-hero__art::after {display:none !important;}
+      & .brian-christmas-hero__copy {box-sizing:border-box; width:49% !important; max-width:none !important; padding:3% 2% 3% 6% !important; text-align:center;}
+      & .brian-christmas-hero__copy:has([data-lettering]) {padding:18.5% 1% 2.8% 5.9% !important;}
+      & .brian-christmas-hero__copy:has([data-lettering]) .brian-christmas-hero__month {display:none !important;}
+      & #brian-christmas-title[data-lettering] {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);}
+      & .brian-christmas-hero__copy > p {font:500 clamp(12px,1.35cqw,16px)/1.36 system-ui,sans-serif !important; max-width:42ch !important; margin:0 auto .8em !important;}
+      & .brian-christmas-hero__actions {justify-content:center !important;}
+      & .brian-christmas-hero__actions button {border-radius:24px !important; min-height:35px !important; font-size:clamp(12px,1.35cqw,16px) !important; padding:7px 15px !important;}
+      & :is(.we-wrap,.bha-practice) {border:1px solid #d0af77 !important; border-radius:17px !important; padding:8px !important; background:var(--paper) !important; box-shadow:inset 0 0 0 2px #fff6e0,0 4px 12px #001b1170 !important;}
+      & .we-wrap::before, & .we-bottom, & .bha-folio-grade::after, & .bha-practice__editorial-rule {display:none !important;}
+      & :is(.we-masthead,.bha-practice__editorial-header,.bes-mobile-home__premium-practice-head) {
+        display:flex !important; align-items:center !important; justify-content:space-between !important; gap:12px !important;
+        margin:0 !important; padding:7px 3% !important; background:#751523 url('./december/sleigh.webp') center/cover no-repeat !important;
+      }
+      & :is(.bha-practice__editorial-header,.bes-mobile-home__premium-practice-head) {background-image:url('./december/bells.webp') !important;}
+      & .we-masthead h2 {font:bold italic clamp(21px,2.4vw,29px)/1.05 Georgia,serif !important; margin:3px 0 !important;}
+      & .we-masthead p, & .bha-practice__editorial-copy p {display:block !important; color:#fff9e4 !important; font:500 clamp(12px,1.3vw,15px)/1.35 system-ui,sans-serif !important; margin:3px 0 0 !important;}
+      & .we-featured {background: url('./december/woods.webp') right bottom / min(36%,340px) auto no-repeat !important; min-height:0 !important; padding:8px 5px 0 !important;}
+      & .we-picture {min-height:0 !important; padding:3px !important; transform:none !important; border-radius:16px !important; border:1px solid #c5a36a !important; overflow:hidden;}
+      & .we-picture img {width:100% !important; height:100% !important; min-height:0 !important; max-height:none !important; border-radius:12px; object-fit:cover; aspect-ratio:379/196;}
+      & .we-picture[data-illustrated] .we-picture-tape {display:none !important;}
+      & .we-copy {padding:5px !important;}
+      & .we-copy h3 {font:bold italic clamp(19px,2.2vw,27px)/1.15 Georgia,serif !important; margin:7px 0 !important;}
+      & .we-read-btn {padding:7px 18px !important; border-radius:22px !important;}
+      & .we-teaser {font:400 clamp(12px,1.25vw,15px)/1.48 system-ui,sans-serif !important; margin:0 0 10px !important;}
+      & .bha-practice__editorial-copy {max-width:58% !important;}
+      & .bha-practice__editorial-copy > span {display:none !important;}
+      & .bha-practice__editorial-copy h2 {font:750 clamp(15px,1.85vw,23px)/1.16 system-ui,sans-serif !important; letter-spacing:.016em !important;}
+      & .bha-practice__editorial-side {display:flex !important; align-items:center; width:auto !important;}
+      & .bha-practice-header-actions:empty {display:none !important;}
+      & .bha-practice__published-count {display:grid !important; grid-template-columns:1fr !important; gap:0 !important; justify-items:center !important; align-content:center !important; text-align:center !important; width:clamp(98px,13vw,145px) !important; min-width:0 !important; min-height:0 !important; height:auto !important; padding:3px 10px !important; border-radius:12px !important; background:#fff1cd !important;}
+      & .bha-practice__published-count strong {font:bold 32px/.98 Georgia,serif !important; color:#821722 !important;}
+      & .bha-practice__editorial-header .bha-practice__published-count :is(span,small) {color:#652021 !important; font:700 10px/1.1 system-ui,sans-serif !important;}
+      & .bha-grades--folio {display:grid !important; gap:13px !important; padding:14px 5px 4px !important;}
+      & .bha-folio-grade {
+        position:relative !important; display:flex !important; flex-direction:column !important; align-items:stretch !important; justify-content:flex-start !important;
+        min-width:0 !important; height:auto !important; min-height:0 !important; overflow:visible !important; padding:0 12px 20px !important;
+        background:var(--paper) !important; border:1px solid #c5a673 !important; border-radius:15px !important; box-shadow:0 2px 6px #73562e48 !important;
+      }
+      & .bha-folio-grade::before {content:'' !important; position:absolute !important; inset:auto -4px -6px !important; height:44px !important; background:url('./december/parcel-snow.webp') center bottom / 100% auto no-repeat !important; opacity:1 !important; transform:none !important; pointer-events:none; z-index:6;}
+      & .bha-folio-grade__rule {position:absolute !important; inset:5px 0 auto !important; width:100% !important; height:8px !important; background:var(--dec-ribbon) !important; border-radius:12px 12px 0 0;}
+      & .bha-folio-grade__masthead {display:flex !important; justify-content:space-between !important; align-items:center !important; position:relative; margin:0 -10px !important; padding:0 !important; min-height:40px !important; width:auto !important;}
+      & .bha-folio-grade__masthead > span {display:flex !important; align-items:center; gap:5px; padding:6px 20px 7px 12px !important; background:linear-gradient(115deg,var(--dec-grade),color-mix(in srgb,var(--dec-grade) 74%,#14200c)) !important; color:#fff9e5 !important; font:bold italic 18px/1.1 Georgia,serif !important; text-transform:none !important; letter-spacing:0 !important; clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%);}
+      & .bha-folio-grade__masthead::after {content:''; position:absolute; inset:-11px auto auto -5px; width:59%; height:24px; background:url('./december/snowcap.webp') left top / 100% 100% no-repeat; pointer-events:none;}
+      & .bha-folio-grade__masthead > small {display:block !important; margin-right:8px; font:bold 13px Georgia,serif !important;}
+      & .bha-folio-grade .bha-grade-copy {position:relative !important; inset:auto !important; display:block !important; width:62% !important; min-height:90px !important; height:auto !important; padding:5px 0 !important; margin:2px 0 5px !important;}
+      & .bha-folio-grade__kicker {display:flex !important; gap:4px; font:bold 10px/1.25 system-ui,sans-serif !important; margin:0 !important;}
+      & .bha-folio-grade .bha-grade-copy h3 {display:block !important; margin:3px 0 !important; color:var(--dec-grade) !important; font:bold italic 21px/1.12 Georgia,serif !important;}
+      & .bha-folio-grade .bha-grade-copy > small {display:block !important; min-height:0 !important; height:auto !important; margin:0 0 4px !important; font:500 12px/1.25 system-ui,sans-serif !important;}
+      & .bha-folio-grade .bha-grade-copy > button {display:inline-flex !important; position:static !important; padding:1px 0 !important; margin:0 !important; width:auto !important; min-height:24px !important; box-shadow:none !important; border:0 !important; background:transparent !important; color:var(--dec-grade) !important; text-decoration:underline; font-size:14px !important;}
+      & .bha-folio-grade__art {position:absolute !important; display:grid !important; place-items:center; inset:43px 9px auto auto !important; width:34% !important; height:auto !important; min-height:0 !important; aspect-ratio:113/97; background:url('./december/laurel.webp') center/contain no-repeat !important; opacity:1 !important; transform:none !important; border:0 !important;}
+      & .bha-folio-grade__art > :not(b) {display:none !important;}
+      & .bha-folio-grade__art b {position:static !important; transform:none !important; font:bold clamp(36px,5.6vw,62px)/1 Georgia,serif !important; color:var(--dec-grade) !important; opacity:1 !important;}
+      & .bha-grade-schedule-browser {display:block !important; width:100% !important; padding:2px 6px !important; margin:auto 0 0 !important; border:1px solid #d9c9aa !important; border-radius:9px !important; background:#fffbf4 !important;}
+      & .bha-grade-schedule-browser > header {display:flex !important; justify-content:space-between; align-items:center; height:20px;}
+      & .bha-grade-sort-button {min-height:18px !important; padding:1px 5px !important; font-size:10px !important;}
+      & .bha-grade-schedule-scroll {display:grid !important; gap:0 !important; max-height:135px !important; overflow-y:auto !important;}
+      & .bha-schedule-row {min-height:27px !important; border-radius:0 !important; padding:2px 4px !important; background:transparent !important; border:0 !important; border-bottom:1px solid #e0d3bc !important;}
+      & .bha-schedule-row strong {font:550 12px/1.3 system-ui,sans-serif !important; color:#292920 !important;}
+      & .bha-schedule-view-button {background:var(--dec-grade) !important; color:white !important; border-radius:15px !important; min-height:20px !important; height:20px !important; width:30px !important; padding:0 !important;}
+      & > [data-app-shell-footer] {background:transparent !important; width:100% !important; border:0 !important; padding:0 0 clamp(42px,5.4vw,73px) !important; margin:8px 0 0 !important;}
+      & .brian-christmas-snowbank {position:absolute !important; inset:auto 0 0; height:min(29vw,335px); z-index:12 !important; background:url('./december/snowbank.webp') center bottom / min(100%,1200px) auto no-repeat; pointer-events:none;}
+      & .brian-christmas-signoff {align-self:center; width:var(--winter-width); aspect-ratio:963/78; min-height:0 !important; border:0 !important; background:url('./december/together.webp') center/contain no-repeat !important;}
+      & .brian-christmas-signoff::before, & .brian-christmas-signoff::after {display:none !important;}
+      & .brian-christmas-signoff span {font:bold italic clamp(16px,2.5vw,30px)/1.2 Georgia,serif !important;}
+      & .signature-footer-v50-main {width:var(--winter-width) !important; margin:auto !important; padding:4px 1.6% 15px !important; gap:12px !important; grid-template-areas:none !important; grid-template-rows:auto !important;}
+      & .signature-footer-v50-main > section {position:relative !important; grid-area:auto !important; width:auto !important; background:var(--paper) !important; border-radius:13px !important; padding:12px !important;}
+      & .signature-footer-v50-profile::after {content:''; position:absolute; right:-3px; top:-10px; width:24%; aspect-ratio:77/69; pointer-events:none; background:url('./december/santa-hat.webp') center/contain no-repeat;}
+      & .signature-footer-static-summary {align-self:center !important; width:max-content !important; max-width:90% !important; padding:0 !important; z-index:14 !important; border:1px solid #d5ae64 !important; border-radius:24px !important; background:linear-gradient(#962632,#65131d) !important;}
+      & .signature-footer-static-summary .bes-portfolio-footer-trigger {padding:7px 22px !important; border:0 !important; box-shadow:none !important; background:transparent !important;}
+    }
   }
- }
- @media screen and (max-width:700px) and (forced-colors:none) {
-  .app-shell.app-shell.app-shell[data-route="home"][data-christmas="on"] {
-   & .brian-christmas-hero {aspect-ratio:auto !important;padding-top:clamp(94px,31vw,190px) !important}
-   & .brian-christmas-hero__art img {object-position:right top !important;object-fit:cover !important;height:64% !important}
-   & .brian-christmas-hero__art::after {display:block !important;background:linear-gradient(0deg,#10372e 33%,transparent 74%) !important}
-   & .brian-christmas-hero__copy {width:100% !important;padding:0 5% 16px !important}
-   & #brian-christmas-title[data-lettering] {max-width:280px !important;margin:auto !important}
-   & .brian-christmas-hero__copy > p {font-size:.9rem!important}
-   & :is(.we-masthead,.bha-practice__editorial-header,.bes-mobile-home__premium-practice-head){background-size:auto 100%!important;background-position:22% center!important}
+  @media screen and (min-width:701px) and (forced-colors:none) {
+    #root .app-shell[data-route="home"][data-christmas="on"] {
+      & .bes-top-chrome:has(.brian-nav) {width:var(--winter-width) !important; left:50% !important; right:auto !important; top:4px !important; transform:translateX(-50%) !important;}
+      & .brian-nav {grid-template-columns:auto minmax(0,1fr) auto !important; min-height:43px !important; height:auto !important; padding:3px 7px !important;}
+      & .brian-nav :is(.brian-nav__actions,.brian-nav__primary,.brian-nav__brand,.brian-nav__login,.brian-nav__primary button) {min-height:32px !important; height:auto !important;}
+      & .brian-nav__brand {width:auto !important; max-width:none !important; padding:2px 10px 2px 5px !important;}
+      & .brian-nav__brand span {display:block !important; font:bold italic clamp(11px,1.3vw,16px)/1.1 Georgia,serif !important; white-space:nowrap;}
+      & .bha-home {width:var(--winter-width) !important; max-width:none !important; margin:0 auto !important; padding:0 !important; gap:12px !important;}
+      & .bha-editorial-dateline {min-height:22px !important; height:auto !important; padding:0 5px 2px !important; margin-bottom:-5px !important;}
+      & .brian-christmas-hero {aspect-ratio:961/293;}
+      & .brian-christmas-hero:not(:has([data-lettering])) .brian-christmas-hero__art {left:44% !important;}
+      & .brian-christmas-hero:not(:has([data-lettering])) .brian-christmas-hero__art::after {display:block !important; background:linear-gradient(to right,#07372b,transparent 28%);}
+      & .we-wrap {margin:0 auto !important;}
+      & .we-masthead {min-height:clamp(68px,8vw,88px) !important; box-sizing:border-box;}
+      & .we-featured {display:grid !important; grid-template-columns:41% minmax(0,1fr) !important; align-items:center !important; gap:2.5% !important;}
+      & .we-picture {aspect-ratio:379/196;}
+      & .bha-practice__editorial-header {min-height:62px !important; flex-direction:row !important;}
+      & .bha-grades--folio {grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
+      & .bha-grades--folio > article {grid-column:auto !important;}
+      & .signature-footer-v50-main {grid-template-columns:minmax(0,.9fr) minmax(0,1.07fr) minmax(0,1.16fr) !important;}
+      & .signature-footer-v50-brand {gap:6px !important;}
+      & .signature-footer-v50-brand > img {height:76px !important; width:auto !important; max-width:92% !important; margin:0 auto !important; object-fit:contain;}
+      & .signature-footer-v50-affiliations {padding:4px !important; margin:0 !important; min-height:0 !important;}
+      & .signature-footer-v50-affiliations img {height:48px !important; width:auto !important; mix-blend-mode:multiply;}
+      & .signature-footer-v50-main li {min-height:0 !important; padding-block:3px !important; line-height:1.3 !important;}
+      & .signature-footer-v50-details > li {display:grid !important; grid-template-columns:20px minmax(0,1fr) !important; gap:6px !important; align-items:center !important;}
+      & .signature-footer-v50-detail-icon {width:17px !important; height:17px !important; min-height:0 !important; padding:0 !important;}
+      & .signature-footer-v50-profile h2 {margin:3px 0 !important; font-size:17px !important; line-height:1.12 !important;}
+      & .signature-footer-v50-credentials li, & .signature-footer-v50-details li {font-size:12px !important; line-height:1.3 !important;}
+      & .signature-footer-v50-main ul {margin:5px 0 0 !important; gap:0 !important;}
+    }
   }
- }
-}
-@layer brian-christmas {
- @media screen and (forced-colors:none) {
-  .app-shell.app-shell[data-route="home"][data-christmas="on"] {
-   & .signature-footer-v50-main > section {grid-area:auto!important;width:auto!important}
-   & .signature-footer-v50-profile {position:relative!important}
-   & .signature-footer-v50-profile::after {content:'';position:absolute;pointer-events:none;right:0;top:-8px;width:clamp(40px,6vw,77px);aspect-ratio:77/69;background:url('./december/santa-hat.webp') center/contain no-repeat}
-   & .we-picture {position:relative!important}
-   & .we-picture::after {content:'';pointer-events:none;position:absolute;inset:auto auto 0 0;width:32%;aspect-ratio:2;background:url('./december/gift.webp') left bottom/contain no-repeat}
-   & .bha-practice__editorial-header {display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:0!important}
-   & .bha-practice__editorial-copy {min-width:0!important}
-   & .bha-practice__editorial-copy > span {display:none!important}
-   & .bha-practice__editorial-copy h2 {font:bold clamp(14px,1.8vw,27px)/1.18 system-ui,sans-serif!important}
-   & .bha-practice__editorial-side {width:auto!important}
-   & .bha-practice__published-count {text-align:center!important;border-radius:10px!important}
-   & .signature-footer-static-summary .bes-portfolio-footer-trigger {box-shadow:none!important;border:0!important;background:transparent!important}
+  @media screen and (max-width:700px) and (forced-colors:none) {
+    #root .app-shell[data-route="home"][data-christmas="on"] {
+      & .bes-mobile-home__grade-icon, & .bes-mobile-home__mountain {display:none !important;}
+      & .bes-mobile-home__grade-number {
+        display:grid !important; place-items:center !important; width:100% !important; margin:5px auto !important;
+        color:var(--dec-grade) !important; font:bold clamp(33px,10vw,50px)/1.75 Georgia,serif !important;
+        background:url('./december/laurel.webp') center/contain no-repeat !important;
+      }
+      & .bes-mobile-home__motivation {background:#711424 url('./december/sleigh.webp') center/cover no-repeat !important;}
+      & .bes-mobile-home__motivation > :is(div:first-child,span) {text-shadow:0 1px 4px #360706;}
+      & .signature-footer-v50-brand {gap:8px !important; min-height:0 !important;}
+      & .signature-footer-v50-brand > img {margin:3px auto !important; height:72px !important; width:auto !important;}
+      & .signature-footer-static-summary .bes-portfolio-footer-trigger {display:inline-flex !important; flex-wrap:wrap; justify-content:center; gap:4px; padding:7px 10px !important;}
+      & .brian-christmas-hero__art {position:relative !important; height:clamp(110px,36vw,208px) !important; z-index:0 !important;}
+      & .brian-christmas-hero__art img {object-position:center 40% !important;}
+      & .brian-christmas-hero__art::after {display:block !important; background:linear-gradient(to top,#07372b,transparent 45%) !important;}
+      & .brian-christmas-hero__copy, & .brian-christmas-hero__copy:has([data-lettering]) {width:100% !important; padding:0 14px 18px !important;}
+      & #brian-christmas-title[data-lettering] {position:relative; clip-path:none; width:min(82%,300px); height:auto; aspect-ratio:376/170; margin:0 auto 5px !important; font-size:0 !important; color:transparent !important; background:url('./december/christmas-lettering.webp') center/contain no-repeat;}
+      & #brian-christmas-title[data-lettering] em {color:transparent !important;}
+      & .brian-christmas-hero__actions button {min-height:40px !important;}
+      & .we-masthead, & .bes-mobile-home__premium-practice-head {background-size:auto 100% !important; background-position:20% center !important;}
+      & .we-masthead {flex-wrap:wrap !important;}
+      & .we-featured {display:flex !important; flex-direction:column !important;}
+      & .we-picture {width:100% !important;}
+      & .signature-footer-v50-main {grid-template-columns:1fr !important;}
+      & .brian-christmas-signoff {width:96%; min-height:42px !important; background-size:100% 100% !important;}
+      & .brian-christmas-signoff span {font-size:clamp(13px,3.6vw,19px) !important;}
+      & > [data-app-shell-footer] {padding-bottom:36px !important;}
+    }
   }
- }
- @media screen and (min-width:781px) and (forced-colors:none) {
-  .app-shell.app-shell[data-route="home"][data-christmas="on"] {
-   & .brian-nav__brand {display:inline-flex!important;align-items:center!important;gap:6px!important;width:auto!important;max-width:none!important}
-   & .brian-nav__brand > span {display:inline!important;white-space:nowrap!important;font:bold italic clamp(11px,1.2vw,18px)/1.15 Georgia,serif!important}
-   & .signature-footer-v50-main {grid-template-areas:none!important;grid-template-rows:auto!important;grid-template-columns:minmax(0,.9fr) minmax(0,1.08fr) minmax(0,1.2fr)!important}
-   & .bha-top {row-gap:0!important}
-   & .bha-practice__editorial-copy {max-width:57%!important}
-   & .we-featured {display:grid!important;grid-template-columns:40% minmax(0,1fr)!important;align-items:center!important}
-  }
- }
 }
