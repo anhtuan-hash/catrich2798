@@ -6,7 +6,7 @@ import { CHRISTMAS_PREVIEW, decemberWindow, resolveChristmasDisplay } from './ca
 export const ChristmasDisplay = createContext('off');
 export const isChristmasSite = typeof window !== 'undefined' &&
   (isMainBrianHost(window.location.hostname) || import.meta.env.DEV);
-const standalone = new Set(['homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'gallery-create', 'qb-practice']);
+const standalone = new Set(['login', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'gallery-create', 'qb-practice']);
 const idle = () => () => {};
 const off = () => 'off';
 

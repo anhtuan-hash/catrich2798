@@ -11,6 +11,7 @@ import {
   requestPasswordReset,
   updatePassword,
 } from '../utils/auth.js';
+import { HueIllustration } from '../features/login-editorial/HueLogin.jsx';
 import './AuthPageGoogle.css';
 import './AuthPageTeacherFresh.css';
 
@@ -213,7 +214,7 @@ function AuthVisualPanel({ language, title, recoveryMode, isRegister, configured
   );
 }
 
-export default function AuthPage({ mode = 'login', language, onLogin, setGlobalLoading, scrapbookActive = false }) {
+export default function AuthPage({ mode = 'login', language, onLogin, setGlobalLoading, scrapbookActive = false, editorial = false }) {
   const isRegister = mode === 'register';
   const configured = isAuthConfigured();
   const [form, setForm] = useState({ name: '', school: '', email: '', password: '', confirm: '' });
@@ -419,17 +420,19 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
     onLogin?.(res.user);
   };
 
+  const formClass = (name) => (editorial ? 'hue-' : 'auth-google-') + name;
+  const vi = language === 'vi';
   return (
-    <div className="page auth-page auth-page-v51 auth-google-page" data-login-paper={scrapbookActive ? "on" : undefined}>
+    <div className={editorial ? 'hue-page' : 'page auth-page auth-page-v51 auth-google-page'} data-login-paper={scrapbookActive ? "on" : undefined}>
       {scrapbookActive && <LoginPaperMasthead language={language} />}
-      <div className="auth-aurora-field" aria-hidden="true">
+      {!editorial && <div className="auth-aurora-field" aria-hidden="true">
         <span className="auth-aurora auth-aurora-one" />
         <span className="auth-aurora auth-aurora-two" />
         <span className="auth-aurora auth-aurora-three" />
         <span className="auth-aurora-glow" />
-      </div>
-      <section className="auth-google-stage">
-        {scrapbookActive ? <LoginPaperEditorial language={language} /> : <AuthVisualPanel
+      </div>}
+      <section className={formClass('stage')}>
+        {editorial ? <HueIllustration language={language} /> : scrapbookActive ? <LoginPaperEditorial language={language} /> : <AuthVisualPanel
           language={language}
           title={title}
           recoveryMode={recoveryMode}
@@ -437,8 +440,13 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
           configured={configured}
         />}
 
-        <form className="auth-google-form" id="teacher-login-form" onSubmit={submit} aria-label={title}>
-          <header className="auth-google-form-header">
+        <form className={formClass('form')} id="teacher-login-form" onSubmit={submit} aria-label={title}>
+          {editorial ? (
+            <h1 className="hue-title">
+              {recoveryMode ? (vi ? 'Đặt lại' : 'Reset') : (vi ? 'Đăng nhập' : 'Teacher')}
+              <span>{recoveryMode ? (vi ? 'mật khẩu' : 'password') : (vi ? 'giáo viên' : 'sign in')}</span>
+            </h1>
+          ) : <header className="auth-google-form-header">
             <span className="auth-google-form-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24">
                 <path d="M17 8h-1V6a4 4 0 1 0-8 0v2H7a2 2 0 0 0-2 2v9h14v-9a2 2 0 0 0-2-2Zm-7-2a2 2 0 1 1 4 0v2h-4V6Zm7 11H7v-7h10v7Z" />
@@ -455,7 +463,7 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
               </h2>
               <p>{language === 'vi' ? 'Tiếp tục vào không gian làm việc của bạn.' : 'Continue to your teaching workspace.'}</p>
             </div>
-          </header>
+          </header>}
 
           {!configured && (
             <div className="auth-google-notice is-warning">
@@ -464,10 +472,10 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
             </div>
           )}
 
-          <div className="auth-google-fields">
+          <div className={formClass('fields')}>
             {!recoveryMode && isRegister && (
               <>
-                <label className="auth-google-field" htmlFor="auth-name">
+                <label className={formClass('field')} htmlFor="auth-name">
                   <span>{language === 'vi' ? 'Họ và tên' : 'Full name'}</span>
                   <div>
                     <i aria-hidden="true">A</i>
@@ -481,7 +489,7 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
                   </div>
                 </label>
 
-                <label className="auth-google-field" htmlFor="auth-school">
+                <label className={formClass('field')} htmlFor="auth-school">
                   <span>{language === 'vi' ? 'Trường / Trung tâm' : 'School / Center'}</span>
                   <div>
                     <i aria-hidden="true">S</i>
@@ -498,7 +506,7 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
             )}
 
             {!recoveryMode && (
-              <label className="auth-google-field" htmlFor="auth-email">
+              <label className={formClass('field')} htmlFor="auth-email">
                 <span>{isRegister ? 'Email' : (language === 'vi' ? 'Tên đăng nhập hoặc email' : 'Username or email')}</span>
                 <div>
                   <i aria-hidden="true">@</i>
@@ -512,13 +520,13 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
                     dir="ltr"
                     autoCapitalize="none"
                     spellCheck={false}
-                    aria-describedby={isRegister ? undefined : 'auth-username-hint'}
+                    aria-describedby={isRegister || editorial ? undefined : 'auth-username-hint'}
                     placeholder={isRegister
                       ? (language === 'vi' ? 'ten@truong.edu.vn' : 'name@school.edu')
-                      : (language === 'vi' ? 'Tên đăng nhập hoặc email' : 'Username or email')}
+                      : (editorial && vi ? 'Nhập tên đăng nhập hoặc email' : vi ? 'Tên đăng nhập hoặc email' : 'Username or email')}
                   />
                 </div>
-                {!isRegister && (
+                {!isRegister && !editorial && (
                   <small id="auth-username-hint" className="bes-username-login-hint">
                     {language === 'vi'
                       ? 'Tài khoản do Admin cấp chỉ cần nhập tên đăng nhập, ví dụ: gv001.'
@@ -528,8 +536,8 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
               </label>
             )}
 
-            <label className="auth-google-field" htmlFor="auth-password">
-              <span className="auth-google-label-row">
+            <label className={formClass('field')} htmlFor="auth-password">
+              <span className={formClass('label-row')}>
                 <b>{recoveryMode ? (language === 'vi' ? 'Mật khẩu mới' : 'New password') : (language === 'vi' ? 'Mật khẩu' : 'Password')}</b>
                 {!isRegister && !recoveryMode && configured && (
                   <button type="button" aria-label={language === 'vi' ? 'Quên mật khẩu?' : 'Forgot password?'} onClick={resetPassword}>{language === 'vi' ? 'Quên mật khẩu?' : 'Forgot password?'}</button>
@@ -547,7 +555,7 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
                 />
                 <button
                   type="button"
-                  className="auth-google-password-toggle"
+                  className={formClass('password-toggle')}
                   onClick={() => setShowPassword((value) => !value)}
                   aria-label={showPassword
                     ? (language === 'vi' ? 'Ẩn mật khẩu' : 'Hide password')
@@ -559,7 +567,7 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
             </label>
 
             {(isRegister || recoveryMode) && (
-              <label className="auth-google-field" htmlFor="auth-confirm">
+              <label className={formClass('field')} htmlFor="auth-confirm">
                 <span>{language === 'vi' ? 'Xác nhận mật khẩu' : 'Confirm password'}</span>
                 <div>
                   <i aria-hidden="true">✓</i>
@@ -580,12 +588,12 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
           {okMsg ? <div role="status" className="auth-message success-message auth-google-message is-success">{okMsg}</div> : null}
 
           <button
-            className="auth-google-submit"
+            className={formClass('submit')}
             type="submit"
             disabled={submitLoading || googleLoading}
             aria-busy={submitLoading}
           >
-            <span className="auth-google-submit-label">
+            <span className={formClass('submit-label')}>
               {submitLoading ? <span className="auth-google-submit-spinner" aria-hidden="true" /> : null}
               <span>
                 {submitLoading
@@ -601,19 +609,19 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
                       : (language === 'vi' ? 'Đăng nhập giáo viên' : 'Teacher sign in')}
               </span>
             </span>
-            <span className="auth-google-submit-arrow" aria-hidden="true">{submitLoading ? '…' : '→'}</span>
+            <span className={formClass('submit-arrow')} aria-hidden="true">{submitLoading ? '…' : '→'}</span>
           </button>
 
           {!recoveryMode && configured ? (
             <>
-              <div className="auth-google-divider"><span>{language === 'vi' ? 'hoặc' : 'or'}</span></div>
+              <div className={formClass('divider')}><span>{language === 'vi' ? 'hoặc' : 'or'}</span></div>
               <button
                 type="button"
-                className="auth-google-google-button"
+                className={formClass('google-button')}
                 disabled={googleLoading || submitLoading}
                 onClick={signInGoogle}
               >
-                {scrapbookActive ? <svg className="login-paper-google-mark" viewBox="0 0 24 24" aria-hidden="true">
+                {(scrapbookActive || editorial) ? <svg className="login-paper-google-mark" viewBox="0 0 24 24" aria-hidden="true">
                   <path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.39-.18-2.05H12v3.88h5.38a4.6 4.6 0 0 1-2 3.02v2.51h3.24c1.9-1.75 2.98-4.33 2.98-7.36Z" />
                   <path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.61-2.41l-3.24-2.51c-.9.6-2.04.96-3.37.96-2.6 0-4.8-1.76-5.59-4.12H3.07v2.59A10 10 0 0 0 12 22Z" />
                   <path fill="#FBBC05" d="M6.41 13.92a6 6 0 0 1 0-3.84V7.49H3.07a10 10 0 0 0 0 9.02l3.34-2.59Z" />
@@ -625,15 +633,20 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
                     : (language === 'vi' ? 'Tiếp tục với Google' : 'Continue with Google')}
                 </span>
               </button>
-              <small className="auth-google-google-note">
+              {!editorial && <small className="auth-google-google-note">
                 {language === 'vi'
                   ? 'Tài khoản mới cần được quản trị viên phê duyệt trước khi sử dụng.'
                   : 'New accounts require administrator approval before first use.'}
-              </small>
+              </small>}
             </>
           ) : null}
 
-          <button
+          {editorial ? <p className="hue-register">
+            {!recoveryMode && (vi ? 'Chưa có tài khoản? ' : 'New here? ')}
+            <a href={recoveryMode ? '#/login' : '#/register'} onClick={() => setRecoveryMode(false)}>
+              {recoveryMode ? (vi ? 'Quay lại đăng nhập' : 'Back to sign in') : (vi ? 'Tạo tài khoản' : 'Create account')}
+            </a>
+          </p> : <button
             type="button"
             className="auth-google-secondary"
             onClick={() => {
@@ -646,16 +659,16 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
               : isRegister
                 ? (language === 'vi' ? 'Đã có tài khoản? Đăng nhập' : 'Already have an account? Sign in')
                 : (language === 'vi' ? 'Chưa có tài khoản? Tạo tài khoản' : 'New here? Create account')}
-          </button>
+          </button>}
 
           {!configured && !recoveryMode && (
-            <div className="auth-google-demo-actions">
+            <div className={formClass('demo-actions')}>
               <button type="button" onClick={() => openOfflineDemo('admin')}>Demo Admin</button>
               <button type="button" onClick={() => openOfflineDemo('teacher')}>Demo Teacher</button>
             </div>
           )}
 
-          <div className="auth-google-security-note">
+          {!editorial && <div className="auth-google-security-note">
             <FeatureIcon type="shield" />
             <small>
               {configured
@@ -666,14 +679,14 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
                   ? 'Demo chỉ dùng để kiểm tra giao diện và quy trình.'
                   : 'Demo mode is for interface and workflow testing only.')}
             </small>
-          </div>
+          </div>}
         </form>
       </section>
 
-      <footer className="auth-google-page-footer">
+      {!editorial && <footer className="auth-google-page-footer">
         <span>© 2026 Brian English</span>
         <span>{language === 'vi' ? 'Không gian dạy học số dành cho giáo viên' : 'Digital teaching workspace for educators'}</span>
-      </footer>
+      </footer>}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import React from 'react';
+import { HueFooter } from '../features/login-editorial/HueLogin.jsx';
 import { createPortal } from 'react-dom';
 import './FooterCompactDisclosure.css';
 import './FooterAuthCards.css';
@@ -243,7 +244,7 @@ function DetailRow({ type, children }) {
   );
 }
 
-export default function Footer({ language, route = '', assessmentScrapbookActive = false, loginScrapbookActive = false }) {
+export default function Footer({ language, route = '', editorialLogin = false, assessmentScrapbookActive = false, loginScrapbookActive = false }) {
   const isVi = language === 'vi';
   const seasonalFooter = useHalloweenFooterTheme();
   const halloweenHome = useHalloweenHomeTheme();
@@ -269,7 +270,7 @@ export default function Footer({ language, route = '', assessmentScrapbookActive
 
   return (
     <>
-    <footer
+    {editorialLogin ? <HueFooter onPortfolio={() => setPortfolioOpen(true)} triggerRef={portfolioTriggerRef} /> : <footer
       className={`footer footer-v10 signature-footer-v75 signature-footer-v50 signature-footer-collapsible signature-footer-dashboard-global ${isVi ? 'signature-footer-v50-vi' : 'signature-footer-v50-en'}`}
       aria-label={isVi ? 'Thông tin English Hub' : 'English Hub information'}
       data-app-shell-footer="true"
@@ -356,7 +357,7 @@ export default function Footer({ language, route = '', assessmentScrapbookActive
           </>
         ) : null}
       </div>
-    </footer>
+    </footer>}
     {portfolioOpen && createPortal(
       <FooterPortfolioDialog isVi={isVi} onClose={closePortfolio} />,
       document.body,

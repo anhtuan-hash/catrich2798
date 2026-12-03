@@ -10,6 +10,8 @@ function currentRoute() {
 function decorateLoginForm(language) {
   if (currentRoute() !== 'login') return false;
 
+  // The editorial form declares username metadata directly in React.
+  if (document.querySelector('.hue-form')) return true;
   const form = document.querySelector('.auth-google-form');
   if (!form) return false;
 

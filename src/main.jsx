@@ -33,6 +33,7 @@ import './features/christmas/christmas-layout.css';
 import GlobalFlatNavigation from './components/GlobalFlatNavigation.jsx';
 import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import Footer from './components/Footer.jsx';
+import { HueMasthead } from './features/login-editorial/HueLogin.jsx';
 import GlobalLegacyI18nBridge from './components/GlobalLegacyI18nBridge.jsx';
 import PermissionRequestButton from './components/PermissionRequestButton.jsx';
 import { initializeAuthSession, logoutUser, subscribeToAuthChanges } from './utils/auth.js';
@@ -392,6 +393,7 @@ function App() {
   const christmas = useChristmasDisplay(currentRoute, selectedTool?.slug);
   const assessmentScrapbookActive = useAssessmentScrapbookActive(currentRoute, selectedTool?.slug);
   const loginScrapbookActive = loginScrapbook.useTheme(currentRoute === 'login').enabled;
+  const editorialLogin = currentRoute === 'login' && !loginScrapbookActive && (mainSiteModulesDisabled || import.meta.env.DEV);
   const appVisibility = useAppVisibility(currentUser);
   const visibilityId = visibilityIdForRoute(currentRoute, selectedTool);
   const visibilityReady = !currentUser || isAdminRole(currentUser?.role) || appVisibility.ready;
@@ -542,6 +544,7 @@ function App() {
         data-route={currentRoute}
         data-christmas={christmas !== 'off' ? 'on' : undefined}
         data-tool={selectedTool?.slug || currentRoute}
+        data-login-editorial={editorialLogin || undefined}
         data-login-scrapbook={loginScrapbookActive ? 'on' : undefined}
         data-assessment-scrapbook={assessmentScrapbookActive ? 'on' : undefined}
         data-performance={resolvedPerformance}
@@ -559,7 +562,8 @@ function App() {
         }}
       >
         {currentRoute === 'home' ? <div className="halloween-home-scene" aria-hidden="true" style={{ display: 'none' }} /> : null}
-        {!publicMuseum && !['homeroom-portal', 'classroom-join', 'board-live', 'slideshow', 'gallery-create'].includes(currentRoute) ? <div className="bes-top-chrome">
+        {editorialLogin && <HueMasthead language={language} />}
+        {!publicMuseum && !['homeroom-portal', 'classroom-join', 'board-live', 'slideshow', 'gallery-create'].includes(currentRoute) ? <div className="bes-top-chrome" id={editorialLogin ? 'hue-site-navigation' : undefined}>
           {currentRoute !== 'quest-join' && <>
             <Suspense fallback={null}>
               <StatusMenuBar route={currentRoute} {...context} />
@@ -707,7 +711,7 @@ function App() {
             {canAccessRoute && currentRoute === 'trash' && currentUser && <TrashCenter {...context} />}
             {currentRoute === 'contact' && <Contact {...context} />}
             {canAccessRoute && currentRoute === 'settings' && currentUser && <Settings {...context} />}
-            {currentRoute === 'login' && <AuthPage scrapbookActive={loginScrapbookActive} mode="login" onLogin={(u) => { setCurrentUser(u); window.location.hash = `#/${getFirstAllowedRoute(u)}`; }} {...context} />}
+            {currentRoute === 'login' && <AuthPage editorial={editorialLogin} scrapbookActive={loginScrapbookActive} mode="login" onLogin={(u) => { setCurrentUser(u); window.location.hash = `#/${getFirstAllowedRoute(u)}`; }} {...context} />}
             {currentRoute === 'register' && <AuthPage mode="register" onLogin={(u) => { if (u) { setCurrentUser(u); window.location.hash = `#/${getFirstAllowedRoute(u)}`; } }} {...context} />}
             {canAccessRoute && currentRoute === 'admin' && currentUser && <AdminPage {...context} />}
             {currentRoute === 'setup' && <SupabaseSetup {...context} />}
@@ -748,7 +752,7 @@ function App() {
             <SyncQueueIndicator currentUser={currentUser} language={language} externalLauncher />
           </Suspense>
         </> : null}
-        {!['homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'gallery-create'].includes(currentRoute) ? <Footer language={language} loginScrapbookActive={loginScrapbookActive} route={currentRoute} assessmentScrapbookActive={assessmentScrapbookActive} currentUser={currentUser} /> : null}
+        {!['homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'gallery-create'].includes(currentRoute) ? <Footer editorialLogin={editorialLogin} language={language} loginScrapbookActive={loginScrapbookActive} route={currentRoute} assessmentScrapbookActive={assessmentScrapbookActive} currentUser={currentUser} /> : null}
       </div>
     </ChristmasDisplay.Provider>
   );
