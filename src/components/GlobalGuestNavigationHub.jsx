@@ -54,10 +54,12 @@ export default function GlobalGuestNavigationHub({ currentUser, language = 'vi',
 
   const en = language === 'en';
   const go = (item, event) => {
+    if (mainSiteModulesDisabled && item.id !== 'home') { window.location.hash = '#/login'; return; }
     if (item.locked) { setLockedItem(item); return; }
     launchRoute({ target: item.target, label: item.id.slice(0, 2).toUpperCase(), color: item.color, sourceEl: event.currentTarget });
   };
-  const tabs = guestDestinations.filter(item => !mainSiteModulesDisabled || item.id !== 'attendance').map((item) => {
+  const tabs = guestDestinations.filter(item => !mainSiteModulesDisabled || item.id !== 'attendance').map((destination) => {
+    const item = mainSiteModulesDisabled ? { ...destination, locked: true } : destination;
     const active = item.target === '#/' + route || (route === 'tool' && item.id === 'assessment' && selectedTool?.slug === 'lesson-check-studio');
     const label = en ? item.en : item.vi;
     return <button type="button" key={item.id} data-guest-destination={item.id}
