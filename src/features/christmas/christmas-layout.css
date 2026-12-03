@@ -249,9 +249,10 @@
    & .bha-folio-grade__art {position:absolute!important;inset:56px 12px auto auto!important;width:24%!important;height:auto!important;background:transparent!important;transform:none!important}
    & .bha-folio-grade__art > :not(b) {display:none!important}
    & .bha-folio-grade__art b {position:static!important;font:bold clamp(36px,5vw,72px)/1 Georgia,serif!important;color:var(--dec-grade)!important}
-   & .december-week-list {list-style:none !important;margin:auto 0 0 !important;padding:5px 10px !important;background:#fffaf1 !important;border-radius:9px !important}
-   & .december-week-list button {width:100% !important;display:flex !important;align-items:center !important;justify-content:space-between !important;gap:6px !important;background:transparent !important;color:#1e2f26 !important;border:0 !important;border-bottom:1px solid #d9ccb6 !important;text-align:left !important;padding:6px 0 !important;cursor:pointer !important}
-   & .december-week-list button span:last-child {color:white !important;background:var(--dec-grade) !important;padding:1px 8px !important;border-radius:12px !important}
+   & .bha-grade-schedule-browser {position:relative!important;inset:auto!important;width:100%!important;margin:auto 0 0!important;padding:5px 8px!important;background:#fffaf1!important;border-radius:9px!important}
+   & .bha-grade-schedule-scroll {height:150px!important;max-height:150px!important;overflow:auto!important}
+   & .bha-schedule-row {min-height:30px!important;padding:3px 6px!important;background:transparent!important;border:0!important;border-bottom:1px solid #d9ccb6!important}
+   & .bha-schedule-view-button {color:white!important;background:var(--dec-grade)!important;border-radius:12px!important}
    & .brian-christmas-signoff {background:url('./december/together.webp') center / 100% 100% no-repeat!important;border:none!important}
    & .brian-christmas-signoff::before,& .brian-christmas-signoff::after {display:none !important}
    & > [data-app-shell-footer] {background:url('./december/snowman.webp') left bottom / auto min(24vw,280px) no-repeat,url('./december/lantern.webp') right bottom / auto min(14vw,170px) no-repeat,url('./december/snowbank.webp') center bottom / 100% auto no-repeat,var(--dec-stars),#0c3227!important;padding-bottom:clamp(24px,3vw,48px)!important}

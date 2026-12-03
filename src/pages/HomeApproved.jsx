@@ -204,7 +204,7 @@ function GradeArt({ grade }) {
   );
 }
 
-function GradeCard({ grade, items, t, language, christmas }) {
+function GradeCard({ grade, items, t, language }) {
   const palette = paletteForGrade(grade);
   const newestOpen = latestOpened(items);
   const lessonCount = items?.length || 0;
@@ -224,12 +224,6 @@ function GradeCard({ grade, items, t, language, christmas }) {
         </button>
       </div>
       <GradeArt grade={grade} />
-      {christmas && items.length > 0 && <ul className="december-week-list">
-        {[...items].sort((a, b) => openTimestamp(a) - openTimestamp(b)).slice(0, 5).map(item =>
-          <li key={item.id}><button type="button" onClick={() => openLegacyPractice(item, language)}>
-            <span>{item.title}</span><span aria-hidden="true">▶</span>
-          </button></li>)}
-      </ul>}
     </article>
   );
 }
@@ -357,7 +351,7 @@ export default function HomeApproved({ currentUser, language = 'vi', appVisibili
         <div className="bha-practice__editorial-rule" aria-hidden="true"><span>10</span><i /><span>11</span><i /><span>12</span></div>
         {practiceLoading ? <div className="bha-practice-state"><span />{t.loading}</div> : null}
         {!practiceLoading && practiceError ? <div className="bha-practice-state is-error">{practiceError}<button type="button" onClick={() => refreshPractice()}>{t.retry}</button></div> : null}
-        {!practiceLoading && !practiceError ? <div className="bha-grades bha-grades--folio">{[10, 11, 12].map((grade) => <GradeCard christmas={november.christmasActive} key={grade} grade={grade} items={practicesByGrade[grade]} t={t} language={language} />)}</div> : null}
+        {!practiceLoading && !practiceError ? <div className="bha-grades bha-grades--folio">{[10, 11, 12].map((grade) => <GradeCard key={grade} grade={grade} items={practicesByGrade[grade]} t={t} language={language} />)}</div> : null}
       </section>
     </div>
   );
