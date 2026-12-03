@@ -204,7 +204,7 @@ function GradeArt({ grade }) {
   );
 }
 
-function GradeCard({ grade, items, t, language }) {
+function GradeCard({ grade, items, t, language, christmas }) {
   const palette = paletteForGrade(grade);
   const newestOpen = latestOpened(items);
   const lessonCount = items?.length || 0;
@@ -224,6 +224,12 @@ function GradeCard({ grade, items, t, language }) {
         </button>
       </div>
       <GradeArt grade={grade} />
+      {christmas && items.length > 0 && <ul className="december-week-list">
+        {[...items].sort((a, b) => openTimestamp(a) - openTimestamp(b)).slice(0, 5).map(item =>
+          <li key={item.id}><button type="button" onClick={() => openLegacyPractice(item, language)}>
+            <span>{item.title}</span><span aria-hidden="true">▶</span>
+          </button></li>)}
+      </ul>}
     </article>
   );
 }
@@ -333,8 +339,8 @@ export default function HomeApproved({ currentUser, language = 'vi', appVisibili
         <header className="bha-practice__editorial-header">
           <div className="bha-practice__editorial-copy">
             <span><ClipboardClock size={17} />{t.practice}</span>
-            <h2>{t.practiceTitle}</h2>
-            <p>{t.practiceSub}</p>
+            <h2>{november.christmasActive && language !== 'en' ? 'LUYỆN TẬP TIẾNG ANH MỖI TUẦN' : t.practiceTitle}</h2>
+            <p>{november.christmasActive && language !== 'en' ? 'Củng cố kiến thức, rèn luyện kỹ năng và sẵn sàng cho các bài kiểm tra.' : t.practiceSub}</p>
           </div>
           <div className="bha-practice__editorial-side">
             <div className="bha-practice__published-count">
@@ -351,7 +357,7 @@ export default function HomeApproved({ currentUser, language = 'vi', appVisibili
         <div className="bha-practice__editorial-rule" aria-hidden="true"><span>10</span><i /><span>11</span><i /><span>12</span></div>
         {practiceLoading ? <div className="bha-practice-state"><span />{t.loading}</div> : null}
         {!practiceLoading && practiceError ? <div className="bha-practice-state is-error">{practiceError}<button type="button" onClick={() => refreshPractice()}>{t.retry}</button></div> : null}
-        {!practiceLoading && !practiceError ? <div className="bha-grades bha-grades--folio">{[10, 11, 12].map((grade) => <GradeCard key={grade} grade={grade} items={practicesByGrade[grade]} t={t} language={language} />)}</div> : null}
+        {!practiceLoading && !practiceError ? <div className="bha-grades bha-grades--folio">{[10, 11, 12].map((grade) => <GradeCard christmas={november.christmasActive} key={grade} grade={grade} items={practicesByGrade[grade]} t={t} language={language} />)}</div> : null}
       </section>
     </div>
   );
