@@ -287,11 +287,14 @@ export default function Footer({ language, route = '', hueEditorial = false, edi
       <div id="english-hub-footer-details" className="signature-footer-expanded-panel">
         <div className="signature-footer-v50-main">
           <section className="signature-footer-v50-brand" aria-label="English Hub, Pétrus Ký and Cambridge Assessment English">
-            <img
-              className="signature-footer-v50-brian-logo"
-              src="/brian-english-brand-logo.png"
-              alt="English Hub"
-            />
+            {hueFooter ? (
+              <div className="hue-editorial-footer-wordmark">
+                <img src="/brian-english-brand-mark.png" alt="" width="48" height="54" />
+                <strong>BRIAN<br />ENGLISH</strong>
+              </div>
+            ) : (
+              <img className="signature-footer-v50-brian-logo" src="/brian-english-brand-logo.png" alt="English Hub" />
+            )}
             {seasonalHome.enabled && seasonalFooter.enabled ? (
               <div className="signature-footer-h11-brand-copy">
                 <strong>BRIAN ENGLISH</strong>

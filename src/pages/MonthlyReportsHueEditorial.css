@@ -14,7 +14,7 @@ html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-h
 
 html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .btp-report-grid {
   max-width: 1360px;
-  grid-template-columns: minmax(0, 1fr) minmax(255px, 30%);
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 30%) !important;
   grid-template-areas: "lead lead" "editor side";
   gap: 15px;
   grid-template-rows: auto 1fr;
@@ -27,8 +27,8 @@ html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-h
   justify-content: center;
   min-height: clamp(218px, 26vw, 365px);
   padding: clamp(16px, 3vw, 36px);
-  border: 1px solid var(--mr18-line);
-  border-radius: 9px;
+  border: 0;
+  border-radius: 0;
   background: var(--mr18-canvas);
   box-shadow: none;
 }
@@ -38,7 +38,7 @@ html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-h
   width: auto;
   height: auto;
   border-radius: 0;
-  background: var(--brian-hue-editorial-art, url('/assets/login-editorial/ngo-mon.webp')) right bottom / contain no-repeat;
+  background: url('/assets/hue-editorial/report-citadel.webp') right bottom / contain no-repeat;
   transform: none;
   box-shadow: none;
   pointer-events: none;
@@ -141,7 +141,7 @@ html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-h
 
 @media (max-width: 830px) {
   html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .btp-report-grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) !important;
     grid-template-areas: "lead" "side" "editor";
     grid-template-rows: auto auto auto;
   }
@@ -153,3 +153,9 @@ html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-h
 }
 
 html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero :is(.mr-report-lead__note, .mr-report-lead__badge) { display: none !important; }
+
+html:not([data-theme='dark']) body:not(.theme-dark) .app-shell[data-hue-editorial='on'] .mr-report-side-guide blockquote {
+  background: url('/assets/hue-editorial/report-wave.webp') center bottom / contain no-repeat;
+  padding-bottom: 92px;
+  margin-bottom: 0;
+}

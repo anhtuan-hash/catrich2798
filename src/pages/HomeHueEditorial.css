@@ -361,3 +361,7 @@ html body #root .app-shell[data-route='home'] .bha-home--hue-editorial .bha-sche
     display: none !important;
   }
 }
+
+.bha-home--hue-editorial .hero-cms:not(.is-preview) .hero-cms__badge[data-repeats-brand='true'] {
+  display: none !important;
+}

@@ -173,3 +173,35 @@ body:has(#root .app-shell[data-hue-editorial='on'][data-quick-access-safe-mode='
     background-color: #eee4da !important;
   }
 }
+
+.hue-editorial-footer-wordmark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  padding: .65rem 0 1rem;
+}
+.hue-editorial-footer-wordmark img {
+  width: clamp(35px, 4.6vw, 56px);
+  height: auto;
+  object-fit: contain;
+}
+.hue-editorial-footer-wordmark strong {
+  font: 800 clamp(18px, 2.05vw, 28px)/.98 Arial, sans-serif;
+  letter-spacing: -.04em;
+  color: #13334d;
+}
+html[data-theme='dark'] .hue-editorial-footer-wordmark strong,
+body.theme-dark .hue-editorial-footer-wordmark strong { color: #e8f4ff; }
+
+@media (min-width: 850px) {
+  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'][data-route]:where(:not([data-dashboard-scrapbook='on'],[data-apps-scrapbook='on'],[data-gradebook-scrapbook='on'],[data-assessment-scrapbook='on'],[data-november-home='on'],[data-halloween-home-v4='on'])) > .bes-top-chrome:is([data-bes-pinned-hub='true'],[data-dashboard-static-chrome='true']) {
+    top: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--brian-hue-rule) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+}

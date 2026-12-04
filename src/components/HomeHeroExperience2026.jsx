@@ -341,7 +341,7 @@ export default function HomeHeroExperience2026({
         </> : null}
         <div className="hero-cms__content">
           {november.enabled || activeConfig.badge.enabled ? (
-            <span className="hero-cms__badge">
+            <span className="hero-cms__badge" data-repeats-brand={!activeConfig.badge.logoUrl && badgeText?.trim().toUpperCase() === 'BRIAN ENGLISH' || undefined}>
               {activeConfig.badge.logoUrl ? <img src={activeConfig.badge.logoUrl} alt="" loading="eager" decoding="async" /> : <i>B</i>}
               <strong>{november.enabled ? 'BRIAN ENGLISH' : halloweenOn ? 'BRIAN ENGLISH • HALLOWEEN 2026' : badgeText}</strong>
             </span>

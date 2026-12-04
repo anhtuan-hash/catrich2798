@@ -90,6 +90,17 @@ try {
           });
           assert.ok(peek <= 18, `Closed dock covers ${peek}px of the mobile view`);
         }
+        if (width > 800) {
+          const inactiveTab = page.locator('.brian-nav__primary > button[data-nav-key="apps"]:not(.is-active)').first();
+          if (await inactiveTab.isVisible()) {
+            const background = await inactiveTab.evaluate(el => getComputedStyle(el).backgroundImage);
+            assert.equal(background, 'none', 'Legacy pastel navigation was applied to the Huế masthead');
+          }
+          if (name === 'report') {
+            const art = await page.locator('.mr-report-lead').evaluate(el => getComputedStyle(el, '::before').backgroundImage);
+            assert.match(art, /report-citadel/, 'Monthly report illustration must match its own reference');
+          }
+        }
         assert.deepEqual(errors,[]);
         row.screenshot = resolve(out,name+'-'+width+'.png');
         await page.screenshot({path:row.screenshot,fullPage:true,animations:'disabled'});

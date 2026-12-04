@@ -417,6 +417,8 @@ export const LEGACY_SITE_EN = Object.freeze({
   "Số lượng": "Quantity",
   "Số liệu chuyên môn": "Academic data",
   "Báo cáo tháng": "Monthly report",
+  "BÁO CÁO CÔNG VIỆC": "WORK REPORT",
+  "Tổng kết · Đánh giá · Định hướng": "Review · Evaluate · Plan",
   "Báo cáo công việc tháng": "Monthly work report",
   "Báo cáo tổng hợp": "Summary report",
   "BÁO CÁO THÁNG": "MONTHLY REPORT",

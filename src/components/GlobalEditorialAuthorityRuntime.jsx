@@ -219,11 +219,19 @@ function styleRunner(runner, glow) {
   set('will-change', 'transform');
 }
 
-function inContestStudio(node) {
-  return Boolean(node?.closest?.('.app-shell[data-tool="immersive-gallery"]'));
+const themeAttributes = [
+  'data-dashboard-scrapbook', 'data-apps-scrapbook', 'data-gradebook-scrapbook',
+  'data-assessment-scrapbook', 'data-november-home', 'data-halloween-home-v4',
+];
+
+function usesOwnNavigationSurface(button) {
+  const shell = button.closest('.app-shell');
+  if (shell?.dataset.tool === 'immersive-gallery') return true;
+  return shell?.dataset.hueEditorial === 'on'
+    && !themeAttributes.some(attribute => shell.getAttribute(attribute) === 'on');
 }
 
-function clearContestNavPaint(button) {
+function clearLegacyNavPaint(button) {
   [
     'background', 'background-image', 'color', 'border-color', 'box-shadow', 'text-shadow',
     'transform', 'transition', 'position', 'overflow', 'isolation', 'transform-origin', 'will-change',
@@ -275,9 +283,9 @@ export default function GlobalEditorialAuthorityRuntime() {
         if (current) releaseBinding(config.key);
         return;
       }
-      if (inContestStudio(nextButton)) {
+      if (usesOwnNavigationSurface(nextButton)) {
         if (current) releaseBinding(config.key);
-        clearContestNavPaint(nextButton);
+        clearLegacyNavPaint(nextButton);
         return;
       }
       if (current?.button === nextButton && current.runner?.isConnected) {
@@ -430,7 +438,7 @@ export default function GlobalEditorialAuthorityRuntime() {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['data-halloween-home-v4', 'data-tool'],
+      attributeFilter: ['data-tool', 'data-hue-editorial', ...themeAttributes],
     });
 
     observer.observe(document.head, { childList: true });

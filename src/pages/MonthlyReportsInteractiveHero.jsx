@@ -12,7 +12,6 @@ import {
   Save,
   Send,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import './MonthlyReportsInteractiveHero.css';
 import './MonthlyReportsHueEditorial.css';
@@ -234,12 +233,12 @@ export default function MonthlyReportsInteractiveHero() {
   return (
     <>
       <section className="mr-report-lead" aria-label="Báo cáo công việc tháng">
-        <div className="mr-report-lead__eyebrow"><Sparkles /> BRIAN REPORTS</div>
+        <div className="mr-report-lead__eyebrow">BÁO CÁO CÔNG VIỆC</div>
         <h1>
           Báo cáo công<br />việc tháng
           {reportMonthNumber && <span> {reportMonthNumber}</span>}
         </h1>
-        <p>Tổng kết · Chia sẻ · Phát triển cùng Brian English</p>
+        <p>Tổng kết · Đánh giá · Định hướng</p>
         <div className="mr-report-lead__note" aria-hidden="true">Mỗi nỗ lực<br />đều tạo nên<br />sự thay đổi tích cực!</div>
         <div className="mr-report-lead__badge" aria-hidden="true">Better<br />Teachers<br />Brighter<br />Futures</div>
       </section>
