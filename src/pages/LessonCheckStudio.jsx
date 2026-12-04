@@ -88,6 +88,7 @@ import './LessonCheckHeroIndependent.css';
 import './LessonCheckAlignAppGutters.css';
 import './LessonCheckHeroCompact.css';
 import '../features/assessment-scrapbook/assessment-scrapbook.css';
+import './HueEditorialAssessment.css';
 
 const TYPE_OPTIONS = [
   { value: 'quiz', vi: 'Trắc nghiệm', en: 'Quiz' },
@@ -363,7 +364,7 @@ function LoadingBlock({ language }) {
   );
 }
 
-export default function LessonCheckStudio({ language = 'vi', currentUser }) {
+export default function LessonCheckStudio({ language = 'vi', currentUser, hueEditorial = false }) {
   const isVi = language === 'vi';
   const t=(text)=>assessmentText(text,language);
   const isLeader = canPublishDepartment(currentUser);
@@ -1457,7 +1458,7 @@ export default function LessonCheckStudio({ language = 'vi', currentUser }) {
   }
 
   return (
-    <div className={`lcs-page lcs-page--library ${assessmentWorkspaceView ? 'is-assessment-open' : ''}`}>
+    <div className={`lcs-page lcs-page--library ${hueEditorial ? 'lcs-page--hue-editorial' : ''} ${assessmentWorkspaceView ? 'is-assessment-open' : ''}`}>
       <header className={'lcs-arcade-head lch-hero lch-hero--compact' + (hasHeroMedia ? ' has-custom-media' : '')}
         style={{'--lch-protection':activeHero.leftProtection / 100}}>
         {hasHeroMedia && <div className="lch-hero-media" aria-hidden="true">
@@ -1469,6 +1470,7 @@ export default function LessonCheckStudio({ language = 'vi', currentUser }) {
               style={{objectFit:activeHero.backgroundFit,objectPosition:activeHero.positionX+'% '+activeHero.positionY+'%',opacity:activeHero.opacity/100}}/>}
         </div>}
         <div className="lch-hero-protection" aria-hidden="true"/>
+        {hueEditorial && !hasHeroMedia && activeHero.showMascot && <div className="lcs-hue-art" aria-hidden="true"/>}
         {(!hasHeroMedia || activeHero.showMascot) ? <img
           className="lcs-hero-art"
           src="/lesson-check-hero-mascot-minimal.svg"
@@ -1491,7 +1493,7 @@ export default function LessonCheckStudio({ language = 'vi', currentUser }) {
               <span>GLOBAL SUCCESS</span>
             </div>
             <div className="lcs-arcade-title-row">
-              <h1><span className="is-fun">Fun</span> <span className="is-for">for</span>
+              <h1><span className="is-fun">Fun</span> <span className="is-for">for</span>{' '}
                 <span className="is-assessment">Assessment</span></h1>
             </div>
             <p>{isVi ? 'Thiết kế · Tổ chức · Theo dõi kết quả' : 'Create · Deliver · Review results'}</p>

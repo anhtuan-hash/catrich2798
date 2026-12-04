@@ -118,14 +118,14 @@ export default function DashboardWorkPlanner({
           <h2>{isToday ? (vi ? 'Lịch làm việc hôm nay' : "Today's work planner") : (vi ? 'Lịch làm việc' : 'Work planner')}</h2>
           <p>{selectedLabel}</p></span>
       </div>
+      <button type="button" className="bwp-open-all" onClick={onOpenFull}>
+        {vi ? 'Xem đầy đủ' : 'Full calendar'} <ArrowRight size={17}/>
+      </button>
       <div className="bwp-stats">
         {stats.map(([key, title, Icon]) => <div className={'bwp-stat bwp-stat-' + key} key={key}>
           <span><Icon size={20}/></span><div><strong>{counts[key]}</strong><small>{title}</small></div>
         </div>)}
       </div>
-      <button type="button" className="bwp-open-all" onClick={onOpenFull}>
-        {vi ? 'Xem đầy đủ' : 'Full calendar'} <ArrowRight size={17}/>
-      </button>
     </header>
     <div className="bwp-layout">
       <aside className="bwp-sidebar" aria-label={vi ? 'Lịch chọn ngày' : 'Date picker'}>

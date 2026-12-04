@@ -152,6 +152,7 @@ export default function MobileHomeView({
   practiceLoading = false,
   practiceError = '',
   canManagePractice = false,
+  editorialHero = null,
   homeSlideshow = null,
   worldExplorer = null,
   onStart,
@@ -234,16 +235,9 @@ export default function MobileHomeView({
     },
   ];
 
-  return (
-    <main className="bes-mobile-home is-premium" data-bes-mobile-home="true" aria-label={vi ? 'Trang chủ Brian English' : 'Brian English home'}>
-      <div className="bes-mobile-home__premium" data-mobile-home-premium>
-        {christmas !== 'off' ? (
-          <ChristmasHero language={language} onEdit={canEditHero ? () => setHeroEditorOpen(true) : undefined}
-            actions={<>
-              <button type="button" className="is-primary" onClick={onStart}>{vi ? 'Bắt đầu ngay' : 'Get started'}</button>
-              <button type="button" onClick={onOpenApps}>{vi ? 'Ứng dụng' : 'Apps'}</button>
-            </>} />
-        ) : <section className="bes-mobile-home__premium-hero" data-mobile-home-hero aria-labelledby="mobile-home-premium-heading">
+  const HeroHeading = editorialHero ? 'h2' : 'h1';
+  const legacyHero = (
+    <section className="bes-mobile-home__premium-hero" data-mobile-home-hero aria-labelledby="mobile-home-premium-heading">
           {seasonalHome.enabled ? <div className="bes-mobile-halloween-hero">
             <span className="bes-mobile-halloween-hero__kicker">🎃 BRIAN ENGLISH • HALLOWEEN 2026</span>
             <h1><span>Happy</span><span>Halloween!</span></h1>
@@ -290,7 +284,7 @@ export default function MobileHomeView({
             </button>
           ) : null}
           <div className="bes-mobile-home__sr-only">
-            <h1 id="mobile-home-premium-heading">{seasonalHome.enabled ? "Happy Halloween!" : vi ? 'Học tốt hơn' : 'Learn better'}</h1>
+            <HeroHeading id="mobile-home-premium-heading">{seasonalHome.enabled ? 'Happy Halloween!' : vi ? 'Học tốt hơn' : 'Learn better'}</HeroHeading>
             <p>{vi ? 'Tiếng Anh mở ra nhiều cơ hội hơn.' : 'English opens more opportunities.'}</p>
           </div>
           <button
@@ -305,9 +299,21 @@ export default function MobileHomeView({
             aria-label={vi ? 'Xem ngay' : 'View now'}
             onClick={onOpenApps}
           />
-        </section>}
+        </section>
+  );
 
-        {homeSlideshow}
+  return (
+    <main className={`bes-mobile-home is-premium${editorialHero ? ' bes-mobile-home--hue-editorial' : ''}`} data-bes-mobile-home="true" aria-label={vi ? 'Trang chủ Brian English' : 'Brian English home'}>
+      <div className="bes-mobile-home__premium" data-mobile-home-premium>
+        {christmas !== 'off' ? (
+          <ChristmasHero language={language} onEdit={canEditHero ? () => setHeroEditorOpen(true) : undefined}
+            actions={<>
+              <button type="button" className="is-primary" onClick={onStart}>{vi ? 'Bắt đầu ngay' : 'Get started'}</button>
+              <button type="button" onClick={onOpenApps}>{vi ? 'Ứng dụng' : 'Apps'}</button>
+            </>} />
+        ) : editorialHero || legacyHero}
+
+        {!editorialHero && homeSlideshow}
         {worldExplorer}
 
         {heroEditorOpen && canEditHero ? (
@@ -441,6 +447,8 @@ export default function MobileHomeView({
           ) : null}
           <span className="bes-mobile-home__practice-count" aria-label={`${practiceItems.length} ${vi ? 'bài luyện tập' : 'practice lessons'}`}>{practiceItems.length}</span>
         </section>
+
+        {editorialHero && <div className="bes-hue-mobile-supplement">{legacyHero}{homeSlideshow}</div>}
 
         <section className="bes-mobile-home__motivation" aria-label={vi ? 'Động lực học tập' : 'Learning motivation'}>
           <div>

@@ -71,7 +71,7 @@ try {
       }
       if (table === 'lesson_check_list_activities') data=activities;
       if (table === 'lesson_check_workspace_state') data=[{favorites,recent_ids:[activities[2].id]}];
-      if (table === 'lesson_check_hero_public') data=[{published_config:{backgroundType:'image',backgroundUrl:published,showMascot:false}}];
+      if (table === 'lesson_check_hero_public' && !request.frame().url().includes('hue=default')) data=[{published_config:{backgroundType:'image',backgroundUrl:published,showMascot:false}}];
       if (table === 'bes_guest_preview_entries') {
         data=activities.map(a=>({section:'assessment',entry_id:a.id,title:a.title,grade:a.grade,unit_no:a.unit_no,tag:a.focus_area,image_url:a.thumbnail_url}));
       }
@@ -219,6 +219,24 @@ try {
   await guest.evaluate(data=>window.dispatchEvent(new CustomEvent('qa:bes_navigation_theme_settings',{detail:{new:data}})),row());
   await expect(guest.locator('.app-shell')).not.toHaveAttribute('data-assessment-scrapbook','on');
   assert.match(await publicBackground(),/assessment-fixture\.svg/);
+  for (const [width,cols] of [[888,3],[390,1],[320,1]]) {
+    const editorial=await open('hue=default&lang=vi',width);
+    const editorialGrid=editorial.locator('.lcs-arcade-grid');
+    await expect(editorial.locator('.lcs-page--hue-editorial')).toBeVisible();
+    await expect(editorial.locator('.lcs-hue-art')).toBeVisible();
+    await expect(editorialGrid.locator('.lcs-arcade-card')).toHaveCount(12);
+    assert.equal(await editorialGrid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),cols);
+    assert.ok(await editorial.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Hue Assessment has no page-level overflow at '+width);
+    if (width === 888) {
+      const top = await editorial.locator('.lcs-assessment-launchers > button').evaluateAll(buttons => buttons.map(button => Math.round(button.getBoundingClientRect().top)));
+      assert.equal(new Set(top).size, 1, 'desktop assessment actions share a single row');
+    }
+    await editorial.screenshot({path:join(screenshots,'hue-'+width+'.png'),fullPage:true});
+    await editorial.locator('.lcs5-bento-tile.is-queue').click();
+    await expect(editorial.getByRole('dialog',{name:'Hàng đợi giảng dạy'})).toBeVisible();
+    await editorial.keyboard.press('Escape');
+    await editorial.close();
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS: real Assessment library on desktop/phone, CMS restoration, switching, drafts, permissions, pagination, search and queue.');
 } finally {

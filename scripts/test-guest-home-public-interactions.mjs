@@ -20,7 +20,7 @@ assert.ok(home.includes("'#/tool/lesson-check-studio'"));
 assert.equal(isGuestLockedRoute('homeroom'),true);
 assert.equal(isGuestLockedRoute('tool',{slug:'gradebook-studio'}),true);
 
-assert.match(app, /if \(!action \|\| \(!mainSiteModulesDisabled && action\.closest\('\[data-guest-allow\]'\)\) return;/,
+assert.match(app, /if \(!action \|\| \(!mainSiteModulesDisabled && action\.closest\('\[data-guest-allow\]'\)\)\) return;/,
   'Explicit public interactions may pass only on non-main hosts');
 assert.match(app, /if \(mainSiteModulesDisabled\) \{ window\.location\.hash = '#\/login'; return; \}/,
   'All main-site guest Home actions must redirect to sign in');

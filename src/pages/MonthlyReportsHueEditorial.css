@@ -1,0 +1,155 @@
+/* Japanese Editorial · Báo cáo tháng.
+   Restyles the existing two-column report without changing its controls or scope. */
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero {
+  --mr18-ink: #252321;
+  --mr18-copy: #534d47;
+  --mr18-line: #e5dacb;
+  --mr18-paper: #fffdf8;
+  --mr18-canvas: #fbf6ec;
+  --mr18-blue: #17384f;
+  --mr18-amber: #956818;
+  --mr18-red: #a82522;
+  background: var(--mr18-canvas) !important;
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .btp-report-grid {
+  max-width: 1360px;
+  grid-template-columns: minmax(0, 1fr) minmax(255px, 30%);
+  grid-template-areas: "lead lead" "editor side";
+  gap: 15px;
+  grid-template-rows: auto 1fr;
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .mr-report-lead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: clamp(218px, 26vw, 365px);
+  padding: clamp(16px, 3vw, 36px);
+  border: 1px solid var(--mr18-line);
+  border-radius: 9px;
+  background: var(--mr18-canvas);
+  box-shadow: none;
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .mr-report-lead::before {
+  inset: 0 0 0 37%;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: var(--brian-hue-editorial-art, url('/assets/login-editorial/ngo-mon.webp')) right bottom / contain no-repeat;
+  transform: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .mr-report-lead::after {
+  inset: 0;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: linear-gradient(90deg, var(--mr18-canvas) 0%, var(--mr18-canvas) 33%, transparent 60%);
+  transform: none;
+  box-shadow: none;
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .mr-report-lead h1 {
+  max-width: 58%;
+  color: var(--mr18-ink) !important;
+  font: italic 600 clamp(38px, 5.8vw, 86px)/.96 Georgia, 'Times New Roman', serif !important;
+  letter-spacing: -.045em !important;
+  text-wrap: wrap;
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .mr-report-lead h1 span,
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .mr-report-lead__eyebrow { color: var(--mr18-red); }
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .mr-report-lead > p {
+  color: var(--mr18-copy) !important;
+  max-width: 44ch;
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .btp-report-grid :is(.mr-section, .mr-report-side-card) {
+  --section-accent: #a82522;
+  --section-soft: #f8e7dc;
+  border-radius: 8px !important;
+  border: 1px solid var(--mr18-line) !important;
+  background: var(--mr18-paper) !important;
+  box-shadow: none !important;
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .btp-report-grid .mr-section > header {
+  background: var(--mr18-paper) !important;
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .btp-report-grid .mr-section-icon {
+  background: var(--mr18-red) !important;
+  color: white !important;
+  border-color: var(--mr18-red) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero :is(.mr-section > header h2, .mr-report-side-card > h2, .mr-report-side-heading h2) {
+  color: var(--mr18-ink) !important;
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .btp-report-grid :is(.mr-field textarea, .mr-number-table input) {
+  border-color: var(--mr18-line) !important;
+  background: #fffefa !important;
+  border-radius: 5px !important;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .btp-report-grid .mr-number-table th {
+  background: #f1e6d7 !important;
+  color: var(--mr18-ink) !important;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .btp-report-grid .mr-number-table td {
+  border-color: var(--mr18-line) !important;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .mr-report-side-actions .is-preview {
+  background: var(--mr18-blue) !important;
+  color: white !important;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .mr-report-side-actions .is-submit:not(:disabled) {
+  background: var(--mr18-red) !important;
+  color: white !important;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero :is(.mr-report-month-picker, .mr-report-status-row, .mr-report-section-list button) {
+  border-color: var(--mr18-line) !important;
+  border-radius: 6px !important;
+  background: #fffdf8 !important;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .mr-report-side-progress__track > i {
+  background: var(--mr18-red) !important;
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .mr-report-sidebar {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .mr-report-side-status { grid-row: auto; }
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .btp-report-grid .mr-section-body textarea {
+  min-height: 82px !important;
+  height: 85px;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .btp-report-grid .mr-section:nth-child(3) textarea,
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .btp-report-grid .mr-section:nth-child(4) textarea {
+  min-height: 86px !important;
+  height: 92px;
+}
+
+@media (max-width: 830px) {
+  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .btp-report-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "lead" "side" "editor";
+    grid-template-rows: auto auto auto;
+  }
+}
+@media (max-width: 560px) {
+  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .mr-report-lead h1 { max-width: 76%; }
+  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .mr-report-lead::before { inset-inline-start: 27%; opacity: .52; }
+  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero .mr-report-lead > p { max-width: 24ch; }
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .btp-shell.mr-has-interactive-hero :is(.mr-report-lead__note, .mr-report-lead__badge) { display: none !important; }

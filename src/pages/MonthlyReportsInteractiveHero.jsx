@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import './MonthlyReportsInteractiveHero.css';
+import './MonthlyReportsHueEditorial.css';
 
 const EMPTY_SNAPSHOT = Object.freeze({
   ready: false,

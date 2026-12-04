@@ -1,0 +1,160 @@
+/* Settings route only. The settings modules and their portal are intentionally untouched. */
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial {
+  --sl-ink:#161713;
+  --sl-muted:#49463f;
+  --sl-line:#ded7cd;
+  --sl-paper:#fcf9f4;
+  --sl-porcelain:#fffdf9;
+  --sl-cinnabar:#a9211b;
+  font-family:var(--brian-hue-ui-font, Arial, system-ui, sans-serif);
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"]:is([data-theme="dark"], .dark) .sl2-hue-editorial {
+  --sl-ink:#f5eee4;
+  --sl-muted:#d0c7bc;
+  --sl-line:#645b4e;
+  --sl-paper:#28231e;
+  --sl-porcelain:#332c25;
+  --sl-cinnabar:#f28d7f;
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-heading {
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  align-items:flex-start;
+  min-height:clamp(227px,25vw,355px);
+  padding:clamp(22px,3.5vw,52px) clamp(12px,2vw,28px);
+  overflow:hidden;
+  background-color:var(--sl-paper);
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-heading::before {
+  content:"";
+  position:absolute;
+  inset:0 0 0 32%;
+  z-index:-1;
+  background-image:linear-gradient(90deg,var(--sl-paper),transparent 22%),var(--brian-hue-editorial-art,url('/assets/login-editorial/ngo-mon.webp'));
+  background-position:center,right center;
+  background-repeat:no-repeat;
+  background-size:100% 100%,contain;
+  pointer-events:none;
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-heading>div {
+  border-left:3px solid var(--sl-cinnabar);
+  padding-inline-start:clamp(12px,2.5vw,29px);
+  max-width:min(49%,34rem);
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-eyebrow {
+  color:var(--sl-ink);
+  font-size:clamp(10px,1.15vw,14px);
+  letter-spacing:.24em;
+  margin-block-end:10px;
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-heading h1 {
+  color:var(--sl-ink)!important;
+  font-family:var(--brian-hue-ui-font,Arial,system-ui,sans-serif)!important;
+  font-size:clamp(35px,5.4vw,76px)!important;
+  line-height:1.02!important;
+  letter-spacing:-.052em!important;
+  max-width:9ch;
+  text-wrap:balance;
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-heading p {
+  color:var(--sl-muted)!important;
+  font-size:clamp(12px,1.35vw,16px)!important;
+  margin-block-start:13px!important;
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-widgets {gap:10px;}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-widget {
+  background:var(--sl-porcelain)!important;
+  border-color:var(--sl-line)!important;
+  color:var(--sl-ink)!important;
+  border-radius:16px!important;
+  box-shadow:0 2px 5px #361b1412!important;
+  height:auto;
+  min-height:132px;
+  padding:clamp(12px,1.65vw,20px)!important;
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-profile {border-inline-start:7px solid var(--sl-cinnabar)!important;}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-avatar {border-radius:50%;color:#171510;background:#eadac6;}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-profile strong {font-size:clamp(14px,1.75vw,21px);}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-profile-hint {
+  position:static;
+  grid-column:1 / -1;
+  margin-top:12px;
+  padding:8px 0 0;
+  border-top:1px solid var(--sl-line);
+  border-radius:0;
+  background:none;
+  color:var(--sl-ink);
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-widget-caption,
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-sync>span:nth-last-child(2) {color:var(--sl-ink);}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-sync>strong {color:#266b50;font-size:clamp(15px,1.7vw,20px);}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-sync>small,
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-profile small {color:var(--sl-muted);}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-quick>div {grid-template-columns:repeat(auto-fit,minmax(49px,1fr));gap:5px;}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-quick>div button {min-height:54px;border-radius:10px!important;}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-quick>div button[data-module="appearance"] {color:#a5262b!important;background:#f9e9e6!important;}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-bar>div:first-child {
+  position:relative;padding-inline-start:clamp(16px,5vw,60px);
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-bar>div:first-child::before {
+  content:"";position:absolute;inset-block-start:16px;inset-inline-start:0;width:clamp(10px,3.6vw,42px);height:3px;background:var(--sl-cinnabar);
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-bar h2 {font-size:clamp(19px,2.3vw,30px)!important;}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-switch {
+  border-color:var(--sl-line);background:var(--sl-porcelain);border-radius:12px;
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-switch button {color:var(--sl-ink)!important;}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-switch button.on {background:#282c2c!important;color:#fff!important;}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-tile {
+  min-height:78px;
+  border:1px solid var(--sl-line);
+  background:var(--sl-porcelain);
+  border-radius:14px;
+  box-shadow:0 2px 5px #3b2b1d0b;
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-tile-open {
+  grid-template: min-content auto / 31px minmax(0,1fr);
+  align-content:start;
+  padding:13px 31px 14px 13px!important;
+  gap:4px 11px!important;
+  min-height:78px;
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-icon {grid-area:1 / 1 / span 2 / span 1;width:30px;height:31px;background:none;}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-tile strong {grid-area:1 / 2;padding:0;overflow-wrap:anywhere;}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-tile small {grid-area:2 / 2;padding:0;color:var(--sl-muted);}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-tile .sl2-arrow {bottom:auto;top:14px;right:12px;color:var(--sl-muted);width:13px;}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-tile .sl2-pin {top:auto;bottom:4px;right:4px;color:var(--sl-muted)!important;}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-tile .sl2-pin.active {color:var(--sl-cinnabar)!important;}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-tile.tone-pink {--tile-color:#a92229;}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-tile.tone-teal {--tile-color:#23694e;}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-extra {
+  background:var(--sl-porcelain);border:1px solid var(--sl-line);border-radius:14px;box-shadow:none;
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial :is(.sl2-extra,.sl2-dock)>button {
+  color:var(--sl-ink)!important;background:transparent!important;border-color:var(--sl-line)!important;
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-extra h3 svg {color:var(--sl-cinnabar);}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-dock {
+  justify-content:center;background:transparent;border-color:var(--sl-line);border-width:0 0 1px;border-radius:0;
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-dock>button[data-module="account"] {
+  background:#a9211b!important;color:#fff!important;
+}
+#root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial button:focus-visible {outline-color:var(--sl-cinnabar)!important;}
+@media (max-width:760px) {
+  #root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-heading {min-height:235px;}
+  #root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-heading::before {inset-inline-start:30%;background-size:100% 100%,auto 90%;background-position:center,left bottom;}
+  #root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-heading>div {max-width:68%;}
+}
+@media (max-width:440px) {
+  #root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-heading::before {opacity:.48;}
+  #root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-heading>div {max-width:80%;}
+  #root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-grid:not(.list) {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+/* Keep the reference's three summary panels and five tools at 1116px. */
+@media (min-width:1000px) {
+  #root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-widgets {grid-template-columns:minmax(0,1.18fr) minmax(0,.86fr) minmax(0,1.06fr);}
+  #root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-quick {grid-column:auto;}
+  #root .app-shell[data-route="settings"][data-hue-editorial="on"] .sl2-hue-editorial .sl2-grid:not(.list) {grid-template-columns:repeat(5,minmax(0,1fr));}
+}

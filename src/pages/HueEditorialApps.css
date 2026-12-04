@@ -1,0 +1,149 @@
+.editorial-apps-standard-art { display:contents; }
+
+/* Layout follows the Huế editorial Apps mockup. App cards, filters, grants
+   and launcher preferences stay native and data-driven. */
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue {
+  --app-hue-paper: #fcf7ef;
+  --app-hue-card: #fffbf5;
+  --app-hue-rule: #e7dcd0;
+  --app-hue-ink: #102238;
+  --app-hue-red: #a21d28;
+  --ed8-ink: var(--app-hue-ink);
+  --ed8-warm: var(--app-hue-red);
+  background: var(--app-hue-paper) !important;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-hero {
+  width: min(1480px, calc(100% - 48px)); min-height: 300px;
+  margin: 0 auto 16px; padding: 20px clamp(15px, 2.6vw, 44px) 22px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center; gap: 0; overflow: hidden;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-hero::before,
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-hero::after { display:none; }
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-hero-copy {
+  z-index: 3; border-left: 2px solid var(--app-hue-red); padding-left: clamp(13px, 2vw, 26px);
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-eyebrow {
+  color: var(--app-hue-ink); letter-spacing: .06em; margin: 0 0 13px;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-hero h1 {
+  font-size: clamp(39px, 5.3vw, 78px); line-height: 1.03; letter-spacing: -.049em; text-wrap: wrap;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-standard-art,
+.app-shell[data-apps-scrapbook="on"] .apps-directory--hue :is(.editorial-apps-hue-art,.is-search-toggle) { display: none !important; }
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-lede {
+  color: #302a27; font-size: clamp(13px, 1.3vw, 17px); margin: 11px 0 0;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-hero-actions { gap: 8px; margin-top: 20px; display:flex; }
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-hero-actions button {
+  min-width: 0; min-height: 39px; width: auto; padding: 6px clamp(8px, 1.1vw, 16px);
+  border-radius: 9px; border-color: var(--app-hue-rule); background: var(--app-hue-card); color: var(--app-hue-ink);
+  font-size: clamp(11px, .9vw, 13px); box-shadow: 0 2px 5px #57413912;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-hero-actions button.is-primary {
+  background: #0c233b; color: #fff; border-color: #0c233b;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-filter-chips { margin-top: 15px; gap: 6px; }
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-filter-chips button {
+  min-height: 33px; padding: 5px 10px; border-radius: 8px; border-color: var(--app-hue-rule);
+  background: var(--app-hue-card); color: var(--app-hue-ink); font-size: 11px; white-space: normal; text-align:left;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-filter-chips button.is-active,
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-filter-chips button[aria-expanded='true'] {
+  color:#741821; background:#f4d9d7; border-color:#e4babb;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-hero-side {
+  min-height: 275px; grid-template-columns: minmax(0, 1fr) minmax(145px, .67fr); gap:0;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-illustration { display:block; position:static; min-height: 0; }
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-illustration::before { display:none; }
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-hue-art {
+  position:absolute; z-index:-1; inset: -16px clamp(50px, 6vw, 95px) -7px -34%;
+  display:block; pointer-events:none;
+  background: var(--brian-hue-editorial-art, url('/assets/login-editorial/ngo-mon.webp')) center / auto 100% no-repeat;
+  mask-image:linear-gradient(90deg, transparent, #000 20% 91%, transparent);
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-stats { display:grid; grid-template-columns:minmax(0,1fr); gap: 9px; }
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-stat {
+  min-height: 61px; padding: 9px 11px; grid-template-columns: 34px minmax(0, 1fr); gap:9px;
+  border-radius: 12px; border: 1px solid #f0e7dc; background: #fffaf4f7; color: var(--app-hue-ink);
+  box-shadow: 0 5px 10px #5e44301a;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-stat-icon { width:34px; height:34px; border-radius:50%; }
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-stat-icon svg { width:17px; height:17px; }
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-stat-arrow { display:none; }
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-stat-copy strong { color:#11243b; font-size:24px; }
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-stat-copy small { color:#433a37; font-size:11px; }
+
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue[data-directory-filters='open'] > .apps-directory-toolbar {
+  display:flex !important; flex-wrap:wrap; width:min(1480px,calc(100% - 48px)); margin: 5px auto 10px;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue[data-directory-filters='open'] > .launcher-group-rail {
+  display:flex !important; flex-wrap:wrap; width:min(1480px,calc(100% - 48px)); margin: 0 auto 12px;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue #apps-directory-grid.apps-directory-list-native {
+  gap: 12px !important; grid-auto-rows: minmax(145px, auto) !important; padding: 2px 2px 9px !important;
+  margin-top: 12px !important;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue #apps-directory-grid.apps-directory-list-native > .editorial-app-card {
+  height:auto !important; min-height:145px !important; max-height:none !important;
+  background: var(--app-hue-card) !important; border:1px solid #ebe1d5 !important; border-radius: 11px !important;
+  box-shadow: 0 2px 4px #5d48331a !important; display:flex; flex-direction:column;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue #apps-directory-grid.apps-directory-list-native .editorial-app-card-main {
+  height:auto !important; min-height:145px !important; max-height:none !important;
+  flex:1; padding: 10px 12px !important; background:transparent !important; text-align:left;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue #apps-directory-grid.apps-directory-list-native .editorial-app-card-top { height:auto !important; min-height:30px !important; margin-bottom:6px !important; }
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue #apps-directory-grid.apps-directory-list-native .editorial-app-card-icon {
+  width:32px !important; height:32px !important; flex-basis:32px !important; border-radius:8px !important;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue #apps-directory-grid.apps-directory-list-native .editorial-app-card-icon svg { width:18px !important; height:18px !important; }
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue #apps-directory-grid.apps-directory-list-native .editorial-app-card-title {
+  min-height:0 !important; max-height:none !important; display:block !important; color:var(--app-hue-ink) !important;
+  font-size:13px !important; line-height:1.31 !important; overflow-wrap:anywhere;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue #apps-directory-grid.apps-directory-list-native .editorial-app-card-description {
+  min-height:0 !important; max-height:none !important; display:block !important; margin:5px 0 9px !important;
+  color:#443b36 !important; line-height:1.4 !important; overflow-wrap:anywhere;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue #apps-directory-grid.apps-directory-list-native .editorial-app-card-cta {
+  color:var(--app-hue-red) !important; min-height:0 !important; padding:0 !important;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue #apps-directory-grid.apps-directory-list-native .editorial-app-card-permission {
+  position:static !important; padding: 0 11px 9px !important; margin-top:auto;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue.is-launcher-edit-mode #apps-directory-grid.apps-directory-list-native {
+  grid-auto-rows:minmax(205px, auto) !important;
+}
+html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue :is(button, a, input, select):focus-visible {
+  outline:2px solid #a21d28; outline-offset:2px;
+}
+@media (min-width: 881px) {
+  html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue #apps-directory-grid.apps-directory-list-native { grid-template-columns:repeat(5,minmax(0,1fr)) !important; }
+}
+@media (max-width: 760px) {
+  html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-hero {
+    width:calc(100% - 24px); grid-template-columns:minmax(0,1fr); min-height:0;
+    padding:18px 0 0; margin-bottom:13px;
+  }
+  html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-hero-side {
+    min-height: 150px; grid-template-columns:minmax(0,1fr) minmax(125px,.73fr);
+    margin-top: 10px;
+  }
+  html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-hue-art { inset:0 32% 0 0; background-size:cover; background-position:right center; }
+  html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-stat { min-height:49px; padding:5px 7px; }
+  html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-stat-copy strong { font-size:19px; }
+  html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue[data-directory-filters='open'] > :is(.apps-directory-toolbar,.launcher-group-rail) { width:calc(100% - 24px); }
+}
+@media (max-width: 465px) {
+  html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-hero h1 { font-size: clamp(30px, 10vw, 45px); }
+  html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-stat-copy small { font-size:10px; }
+}
+
+@media (min-width: 365px) and (max-width: 640px) {
+  html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue #apps-directory-grid.apps-directory-list-native {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+}

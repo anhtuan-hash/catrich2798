@@ -11,6 +11,7 @@ import '../styles/apps-performance-recovery.css';
 import '../styles/apps-google-material-list-v2.css';
 import '../styles/apps-editorial-five-column-v8.css';
 import '../styles/apps-grid-5x4-scroll.css';
+import './HueEditorialApps.css';
 import { getAppDesignProfile } from '../data/designProfiles.js';
 import {
   DEFAULT_LAUNCHER_GROUPS,
@@ -31,8 +32,9 @@ import { APP_ORDER, ROUTE_APPS, copy, defaultGroupOf, descOf, launch, shortDesc,
 import { AppsDirectoryHero, GroupRail, TopMenu } from './appsDirectoryComponents.jsx';
 import AppListRow from './appsDirectoryListComponents.jsx';
 
-export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, currentUser, setLanguage, appVisibility: externalAppVisibility, publicReadonly = false }) {
+export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, currentUser, setLanguage, appVisibility: externalAppVisibility, publicReadonly = false, hueEditorial = false }) {
   const t = copy[language] || copy.vi;
+  const hueMode = hueEditorial && !publicReadonly;
   const isAdmin = currentUser?.role === 'admin';
   const appVisibility = externalAppVisibility || { snapshot: {}, hiddenIds: [] };
   const globallyHiddenIds = useMemo(() => new Set(appVisibility?.hiddenIds || getHiddenAppIds(appVisibility?.snapshot)), [appVisibility?.hiddenIds?.join('|'), appVisibility?.snapshot]);
@@ -42,6 +44,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
   const [newGroupColor, setNewGroupColor] = useState('#00A6A6');
   const [notice, setNotice] = useState('');
   const [saving, setSaving] = useState(false);
+  const [showDirectoryFilters, setShowDirectoryFilters] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [density, setDensity] = useState(() => {
     try { return localStorage.getItem('bes-launcher-density') === 'compact' ? 'compact' : 'comfortable'; } catch { return 'comfortable'; }
@@ -230,16 +233,20 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
   );
 
   return (
-    <div data-public-readonly-apps={publicReadonly ? 'true' : undefined} className={`flat-design-home flat-apps-directory apps-directory-native launcher-v10831 launcher-v1136 launcher-command-center launcher-style-radial density-${density} ${editMode ? 'is-launcher-edit-mode' : ''}`} aria-label="Creative apps directory">
+    <div data-directory-filters={showDirectoryFilters || editMode ? 'open' : undefined} data-public-readonly-apps={publicReadonly ? 'true' : undefined} className={`flat-design-home flat-apps-directory apps-directory-native ${hueMode ? 'apps-directory--hue' : ''} launcher-v10831 launcher-v1136 launcher-command-center launcher-style-radial density-${density} ${editMode ? 'is-launcher-edit-mode' : ''}`} aria-label="Creative apps directory">
       <TopMenu language={language} setLanguage={setLanguage} hasApiKey={hasApiKey} currentUser={currentUser} />
       <AppsDirectoryHero
         language={language} isAdmin={isAdmin} editMode={editMode} saving={saving} visibleItems={visibleItems}
         pinnedCount={workingConfig.pinned.length} navCount={workingConfig.nav.length} previewItems={heroPreviewItems}
-        onBrowse={() => document.getElementById('apps-directory-grid')?.scrollIntoView({ behavior: 'auto', block: 'start' })}
+        onBrowse={() => {
+          if (hueMode) { setActiveGroup('all'); setSearchQuery(''); }
+          document.getElementById('apps-directory-grid')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+        }}
+        showFilters={showDirectoryFilters || editMode} onToggleFilters={hueMode && !editMode ? () => setShowDirectoryFilters(value => !value) : undefined} hueEditorial={hueMode}
         onEdit={editMode ? cancelEdit : beginEdit} onSave={saveChanges} onReset={restoreDefaults}
       />
 
-      <section className="apps-directory-toolbar" aria-label={t.search}>
+      <section id="apps-directory-filter-panel" className="apps-directory-toolbar" aria-label={t.search}>
         <label className="apps-directory-search-box"><span aria-hidden="true">⌕</span><input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder={t.searchPlaceholder} aria-label={t.search} />{searchQuery ? <button type="button" onClick={() => setSearchQuery('')} aria-label={language === 'vi' ? 'Xóa tìm kiếm' : 'Clear search'}>×</button> : null}</label>
         <button type="button" className="apps-directory-command-button" onClick={() => window.dispatchEvent(new CustomEvent('bes-command-palette-open'))}><span>⌘</span><b>{t.command}</b><small>⌘K</small></button>
         <div className="apps-directory-density-switch" aria-label={t.density}><span>{t.density}</span><button type="button" className={density === 'comfortable' ? 'active' : ''} onClick={() => setDensity('comfortable')} title={t.comfortable}>▦</button><button type="button" className={density === 'compact' ? 'active' : ''} onClick={() => setDensity('compact')} title={t.compact}>▦▦</button></div>
