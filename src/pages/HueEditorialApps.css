@@ -147,3 +147,21 @@ html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-nat
     grid-template-columns:repeat(2,minmax(0,1fr)) !important;
   }
 }
+
+@media (min-width: 850px) and (max-width: 1100px) {
+  .app-shell[data-route="apps"][data-hue-editorial="on"]:not([data-apps-scrapbook="on"]) .apps-directory--hue .editorial-apps-hero {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    padding-inline: clamp(8px, 1.3vw, 16px);
+  }
+  .app-shell[data-route="apps"][data-hue-editorial="on"]:not([data-apps-scrapbook="on"]) .apps-directory--hue .editorial-apps-hero-actions {
+    gap: 6px;
+    align-content: start;
+  }
+  .app-shell[data-route="apps"][data-hue-editorial="on"]:not([data-apps-scrapbook="on"]) .apps-directory--hue .editorial-apps-hero-actions button {
+    gap: 5px;
+    padding: 6px 8px;
+  }
+  .app-shell[data-route="apps"][data-hue-editorial="on"]:not([data-apps-scrapbook="on"]) .apps-directory--hue .editorial-apps-hero-actions button span {
+    font-size: 11px;
+  }
+}

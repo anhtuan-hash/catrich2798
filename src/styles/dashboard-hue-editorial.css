@@ -213,3 +213,15 @@
   #root .app-shell[data-route="dashboard"][data-hue-editorial="on"] .gd-hue-editorial .bwp button,
   #root .app-shell[data-route="dashboard"][data-hue-editorial="on"] .gd-hue-editorial .dnh button {transition:none!important;}
 }
+
+/* Let the published font preference continue to win when a school selects a custom face. */
+html[data-global-font="system"] .app-shell[data-route="dashboard"][data-hue-editorial="on"] .gd-hue-editorial .editorial-hero-heading {
+  --bes-global-font-family: Georgia, "Times New Roman", serif;
+}
+@media (min-width: 850px) {
+  .app-shell[data-route="dashboard"][data-hue-editorial="on"]:not([data-dashboard-scrapbook="on"]) {
+    --dashboard-nav-width: 100%;
+    --dashboard-nav-max-width: none;
+    --dashboard-nav-margin: 0 auto;
+  }
+}

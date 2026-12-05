@@ -235,7 +235,6 @@ export default function MobileHomeView({
     },
   ];
 
-  const HeroHeading = editorialHero ? 'h2' : 'h1';
   const legacyHero = (
     <section className="bes-mobile-home__premium-hero" data-mobile-home-hero aria-labelledby="mobile-home-premium-heading">
           {seasonalHome.enabled ? <div className="bes-mobile-halloween-hero">
@@ -284,7 +283,7 @@ export default function MobileHomeView({
             </button>
           ) : null}
           <div className="bes-mobile-home__sr-only">
-            <HeroHeading id="mobile-home-premium-heading">{seasonalHome.enabled ? 'Happy Halloween!' : vi ? 'Học tốt hơn' : 'Learn better'}</HeroHeading>
+            <h1 id="mobile-home-premium-heading">{seasonalHome.enabled ? 'Happy Halloween!' : vi ? 'Học tốt hơn' : 'Learn better'}</h1>
             <p>{vi ? 'Tiếng Anh mở ra nhiều cơ hội hơn.' : 'English opens more opportunities.'}</p>
           </div>
           <button
@@ -313,7 +312,7 @@ export default function MobileHomeView({
             </>} />
         ) : editorialHero || legacyHero}
 
-        {!editorialHero && homeSlideshow}
+        {homeSlideshow}
         {worldExplorer}
 
         {heroEditorOpen && canEditHero ? (
@@ -448,7 +447,11 @@ export default function MobileHomeView({
           <span className="bes-mobile-home__practice-count" aria-label={`${practiceItems.length} ${vi ? 'bài luyện tập' : 'practice lessons'}`}>{practiceItems.length}</span>
         </section>
 
-        {editorialHero && <div className="bes-hue-mobile-supplement">{legacyHero}{homeSlideshow}</div>}
+        {editorialHero && canEditHero && (
+          <button type="button" className="bes-hue-mobile-edit" onClick={() => setHeroEditorOpen(true)}>
+            <Pencil size={15} aria-hidden="true" />{vi ? 'Chỉnh sửa Hero Mobile' : 'Edit mobile Hero'}
+          </button>
+        )}
 
         <section className="bes-mobile-home__motivation" aria-label={vi ? 'Động lực học tập' : 'Learning motivation'}>
           <div>

@@ -233,7 +233,7 @@ html body #root .app-shell[data-route='home']:has(:is(.bha-home--hue-editorial,.
 }
 .app-shell[data-route='home'] .bha-home--hue-editorial .bha-grade-schedule-scroll { scrollbar-color: color-mix(in srgb,var(--accent) 58%,white) transparent; }
 
-.bha-home-supplement,.bes-hue-mobile-supplement { display: grid; gap: 15px; min-width: 0; }
+.bha-home-supplement { display: grid; gap: 15px; min-width: 0; }
 .app-shell[data-route='home'] .bes-mobile-home--hue-editorial { color: var(--home-hue-ink) !important; background: transparent !important; }
 .app-shell[data-route='home'] .bes-mobile-home--hue-editorial .bes-mobile-home__premium { background: transparent !important; }
 .app-shell[data-route='home'] .bes-mobile-home--hue-editorial :is(.bes-mobile-home__motivation,.bes-mobile-home__practice-panel) { border-color: var(--home-hue-line) !important; background: #fff8ec !important; }
@@ -364,4 +364,17 @@ html body #root .app-shell[data-route='home'] .bha-home--hue-editorial .bha-sche
 
 .bha-home--hue-editorial .hero-cms:not(.is-preview) .hero-cms__badge[data-repeats-brand='true'] {
   display: none !important;
+}
+
+.bes-mobile-home--hue-editorial .bes-hue-mobile-edit {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 12px;
+  color: var(--home-hue-ink);
+  background: var(--home-hue-paper);
+  border: 1px solid var(--home-hue-line);
+  border-radius: 6px;
 }

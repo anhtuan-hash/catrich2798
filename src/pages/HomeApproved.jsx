@@ -328,14 +328,11 @@ export default function HomeApproved({ currentUser, language = 'vi', appVisibili
     );
   }
 
-  const extras = (
-    <>
-      <HomePublishedSlideshow language={language} />
+  const toolCards = (
       <section className="bha-tools">
         <header><h2>{t.tools}</h2><button type="button" data-guest-allow="public-home-navigation" onClick={(event) => launch('#/apps', 'AP', '#1a73e8', currentUser, event.currentTarget)}>{t.all}<ArrowRight size={15} /></button></header>
         <div>{tools.map((item) => <ToolCard key={item.id} item={item} currentUser={currentUser} language={language} />)}</div>
       </section>
-    </>
   );
 
   return (
@@ -349,7 +346,8 @@ export default function HomeApproved({ currentUser, language = 'vi', appVisibili
 
       <div className="bha-top bha-top--editorial-v3">
         {hero}
-        {!hueEditorial && extras}
+        <HomePublishedSlideshow language={language} />
+        {!hueEditorial && toolCards}
       </div>
 
       <WorldExplorer currentUser={currentUser} language={language} />
@@ -378,7 +376,7 @@ export default function HomeApproved({ currentUser, language = 'vi', appVisibili
         {!practiceLoading && practiceError ? <div className="bha-practice-state is-error">{practiceError}<button type="button" onClick={() => refreshPractice()}>{t.retry}</button></div> : null}
         {!practiceLoading && !practiceError ? <div className="bha-grades bha-grades--folio">{[10, 11, 12].map((grade) => <GradeCard holiday={november.christmasActive} key={grade} grade={grade} items={practicesByGrade[grade]} t={t} language={language} />)}</div> : null}
       </section>
-      {hueEditorial && <div className="bha-home-supplement">{extras}</div>}
+      {hueEditorial && <div className="bha-home-supplement">{toolCards}</div>}
     </div>
   );
 }
