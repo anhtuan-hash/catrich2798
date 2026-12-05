@@ -158,9 +158,9 @@ export default function GlobalFlatNavigation(props) {
       chrome.style.setProperty('inset', 'auto', 'important');
       chrome.style.setProperty('transform', 'none', 'important');
       chrome.style.setProperty('translate', 'none', 'important');
-      chrome.style.setProperty('width', 'var(--dashboard-shell-width)', 'important');
-      chrome.style.setProperty('max-width', '1520px', 'important');
-      chrome.style.setProperty('margin', '8px auto 0', 'important');
+      chrome.style.setProperty('width', 'var(--dashboard-nav-width, var(--dashboard-shell-width))', 'important');
+      chrome.style.setProperty('max-width', 'var(--dashboard-nav-max-width, 1520px)', 'important');
+      chrome.style.setProperty('margin', 'var(--dashboard-nav-margin, 8px auto 0)', 'important');
       chrome.style.setProperty('z-index', '120', 'important');
       chrome.style.setProperty('overflow', 'visible', 'important');
     } else if (chrome.dataset.dashboardStaticChrome === 'true') {

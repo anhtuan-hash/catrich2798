@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import {
   ArrowRight, BarChart3, Check, ClipboardClock, FileCheck2, Files,
   FolderOpen, GraduationCap, MessageSquareText, NotebookTabs,
@@ -12,6 +12,7 @@ import { visibilityIdForRoute } from '../data/appVisibilityRegistry.js';
 import { isDepartmentLeaderRole } from '../utils/roles.js';
 import { listPublicWeeklyPractices } from '../utils/weeklyPractice.js';
 import { usePresentedNovemberTheme } from '../features/christmas/presentation.js';
+import { getHalloweenHomeTheme } from '../utils/halloweenHomeTheme.js';
 import usePresentationMode from '../hooks/usePresentationMode.js';
 import HomeHeroExperience2026 from '../components/HomeHeroExperience2026.jsx';
 import HomePublishedSlideshow from '../components/HomePublishedSlideshow.jsx';
@@ -21,6 +22,16 @@ import './HomeApproved.css';
 import './HomePracticeIntegration.css';
 import './HomePracticeByGrade.css';
 import './HomePracticeFinalFix.css';
+
+// Global Home navigation and the seasonal hero already subscribe to the
+// theme service; read their local publication without adding network polling.
+const HALLOWEEN_EVENT = 'bes-halloween-home-master-updated';
+function subscribeHalloweenPresentation(listener) {
+  window.addEventListener(HALLOWEEN_EVENT, listener);
+  return () => window.removeEventListener(HALLOWEEN_EVENT, listener);
+}
+const halloweenPresentation = () => getHalloweenHomeTheme().enabled;
+const noHalloweenPresentation = () => false;
 
 const ALL_APPS = [...APPS, ...GAME_APPS, ...SPECIAL_TOOLS];
 const isPublicTarget = (target) => ['#/home', '#/resources', '#/contact', '#/login', '#/register', '#/apps', '#/dashboard', '#/attendance', '#/tool/lesson-check-studio'].includes(target);
@@ -233,8 +244,10 @@ function roleCanManagePractice(role) {
   return isDepartmentLeaderRole(role) || /(^|[_\s-])(admin|ttcm|department.?leader|to.?truong)([_\s-]|$)/i.test(normalized);
 }
 
-export default function HomeApproved({ currentUser, language = 'vi', appVisibility }) {
+export default function HomeApproved({ currentUser, language = 'vi', appVisibility, hueEditorial: hueEditorialAllowed = false }) {
   const november = usePresentedNovemberTheme();
+  const halloweenEnabled = useSyncExternalStore(subscribeHalloweenPresentation, halloweenPresentation, noHalloweenPresentation);
+  const hueEditorial = hueEditorialAllowed && !november.enabled && !november.christmasActive && !halloweenEnabled;
   const t = TEXT[language] || TEXT.vi;
   const presentation = usePresentationMode();
   const visibilitySnapshot = appVisibility?.snapshot;
@@ -279,6 +292,17 @@ export default function HomeApproved({ currentUser, language = 'vi', appVisibili
     12: practiceItems.filter((item) => inferGrade(item) === 12),
   }), [practiceItems]);
 
+  const hero = (
+    <HomeHeroExperience2026
+      currentUser={currentUser}
+      language={language}
+      t={t}
+      practiceCount={practiceItems.length}
+      onStart={(event) => launch(currentUser ? `#/${firstRoute}` : '#/login', 'GO', '#1a73e8', currentUser, event.currentTarget)}
+      onGuide={(event) => launch('#/apps', 'AP', '#1a73e8', currentUser, event.currentTarget)}
+    />
+  );
+
   if (presentation.presentationMode === 'mobile' && !november.enabled) {
     return (
       <MobileHomeView
@@ -290,6 +314,7 @@ export default function HomeApproved({ currentUser, language = 'vi', appVisibili
         practiceLoading={practiceLoading}
         practiceError={practiceError}
         canManagePractice={canManagePractice}
+        editorialHero={hueEditorial ? hero : null}
         homeSlideshow={<HomePublishedSlideshow language={language} />}
         worldExplorer={<WorldExplorer currentUser={currentUser} language={language} />}
         onStart={(event) => launch(currentUser ? `#/${firstRoute}` : '#/login', 'GO', '#1a73e8', currentUser, event?.currentTarget)}
@@ -303,8 +328,15 @@ export default function HomeApproved({ currentUser, language = 'vi', appVisibili
     );
   }
 
+  const toolCards = (
+      <section className="bha-tools">
+        <header><h2>{t.tools}</h2><button type="button" data-guest-allow="public-home-navigation" onClick={(event) => launch('#/apps', 'AP', '#1a73e8', currentUser, event.currentTarget)}>{t.all}<ArrowRight size={15} /></button></header>
+        <div>{tools.map((item) => <ToolCard key={item.id} item={item} currentUser={currentUser} language={language} />)}</div>
+      </section>
+  );
+
   return (
-    <div className="bha-home bha-home--editorial-v3" aria-label="English Hub homepage">
+    <div className={`bha-home bha-home--editorial-v3${hueEditorial ? ' bha-home--hue-editorial' : ''}`} aria-label="English Hub homepage">
       <div className="bha-editorial-dateline" aria-label={language === 'en' ? 'Brian English teaching studio' : 'Brian English — không gian dạy học'}>
         <span>BRIAN ENGLISH</span>
         <i aria-hidden="true" />
@@ -313,18 +345,9 @@ export default function HomeApproved({ currentUser, language = 'vi', appVisibili
       </div>
 
       <div className="bha-top bha-top--editorial-v3">
-        <HomeHeroExperience2026
-          currentUser={currentUser}
-          language={language}
-          t={t}
-          practiceCount={practiceItems.length}
-          onStart={(event) => launch(currentUser ? `#/${firstRoute}` : '#/login', 'GO', '#1a73e8', currentUser, event.currentTarget)}
-          onGuide={(event) => launch('#/apps', 'AP', '#1a73e8', currentUser, event.currentTarget)}
-        />
+        {hero}
         <HomePublishedSlideshow language={language} />
-        <section className="bha-tools"><header><h2>{t.tools}</h2><button type="button" data-guest-allow="public-home-navigation" onClick={(event) => launch('#/apps', 'AP', '#1a73e8', currentUser, event.currentTarget)}>{t.all}<ArrowRight size={15} /></button></header>
-          <div>{tools.map((item) => <ToolCard key={item.id} item={item} currentUser={currentUser} language={language} />)}</div>
-        </section>
+        {!hueEditorial && toolCards}
       </div>
 
       <WorldExplorer currentUser={currentUser} language={language} />
@@ -353,6 +376,7 @@ export default function HomeApproved({ currentUser, language = 'vi', appVisibili
         {!practiceLoading && practiceError ? <div className="bha-practice-state is-error">{practiceError}<button type="button" onClick={() => refreshPractice()}>{t.retry}</button></div> : null}
         {!practiceLoading && !practiceError ? <div className="bha-grades bha-grades--folio">{[10, 11, 12].map((grade) => <GradeCard holiday={november.christmasActive} key={grade} grade={grade} items={practicesByGrade[grade]} t={t} language={language} />)}</div> : null}
       </section>
+      {hueEditorial && <div className="bha-home-supplement">{toolCards}</div>}
     </div>
   );
 }

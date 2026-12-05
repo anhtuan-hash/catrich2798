@@ -32,6 +32,7 @@ import { dashboardLocalDayKey, isDashboardTeachingPeriod } from '../utils/dashbo
 const EventPopupHost = React.lazy(() => import('../features/events/dashboard/EventPopupHost.jsx'));
 // Last route-local style: align all Dashboard sections to the app-shell/HomeRoom gutters.
 import '../styles/dashboard-align-homeroom-edges.css';
+import '../styles/dashboard-hue-editorial.css';
 
 const COPY = {
   vi: {
@@ -295,7 +296,7 @@ function DashboardCalendarDoodle({ language }) {
   </span>;
 }
 
-export default function WorkDashboard({ currentUser, language = 'vi' }) {
+export default function WorkDashboard({ currentUser, language = 'vi', hueEditorial = false }) {
   const t = COPY[language] || COPY.vi;
   const [snapshot, setSnapshot] = useState(() => createEmptyDashboardSnapshot(currentUser));
   const [loading, setLoading] = useState(true);
@@ -522,7 +523,7 @@ export default function WorkDashboard({ currentUser, language = 'vi' }) {
   };
   const focusToday = () => scrollToCalendar();
 
-  return <section className={`gd-page${initialLoading ? ' is-loading' : ''}`} aria-label={t.pageTitle} aria-busy={loading}>
+  return <section className={`gd-page${hueEditorial ? ' gd-hue-editorial' : ''}${initialLoading ? ' is-loading' : ''}`} aria-label={t.pageTitle} aria-busy={loading}>
     <React.Suspense fallback={null}><EventPopupHost currentUser={currentUser}/></React.Suspense>
     {canEditHero ? <React.Suspense fallback={null}><DashboardHeroEditor
       open={heroEditorOpen}
@@ -535,7 +536,7 @@ export default function WorkDashboard({ currentUser, language = 'vi' }) {
     /></React.Suspense> : null}
     <div className="gd-shell">
       <section className="gd-top-grid db-hero-minimal-frame">
-        <header className={`editorial-hero is-minimal ${hasDashboardHeroMedia ? 'has-dashboard-custom-hero' : ''}`} style={dashboardHeroStyle} ref={heroExclusionRef}>
+        <header className={`editorial-hero is-minimal ${hasDashboardHeroMedia ? 'has-dashboard-custom-hero' : hueEditorial && hero.showArtwork ? 'has-hue-default-art' : ''}`} style={dashboardHeroStyle} ref={heroExclusionRef}>
           {hasDashboardHeroMedia ? <div className="db-hero-media" aria-hidden="true">
             {hero.backgroundType === 'video'
               ? <video src={hero.backgroundUrl} autoPlay muted loop playsInline preload="metadata"/>
@@ -543,10 +544,12 @@ export default function WorkDashboard({ currentUser, language = 'vi' }) {
             <div className="db-hero-media-shade" />
           </div> : null}
           <div className={`editorial-hero-copy${heroNameLines.length > 1 ? ' has-balanced-name' : ''}`}>
+            {hueEditorial && <span className="db-hue-eyebrow">BRIAN ENGLISH</span>}
             <div className={`editorial-hero-heading${heroNameLines.length > 1 ? ' is-long-name' : name.length > 13 ? ' is-medium-name' : ''}`}>
               <span className="editorial-hero-hello">{t.hello},</span>
               <h1 aria-label={String(name)}>{heroNameLines.join('\n')}</h1>
             </div>
+            {hueEditorial && <p className="db-hue-lede">{language === 'vi' ? (hero.descriptionVi === DEFAULT_DASHBOARD_HERO.descriptionVi ? 'Cùng kiến tạo môi trường học tập hiệu quả và truyền cảm hứng mỗi ngày.' : hero.descriptionVi) : (hero.descriptionEn === DEFAULT_DASHBOARD_HERO.descriptionEn ? 'Let’s build an inspiring and effective learning environment together.' : hero.descriptionEn)}</p>}
           </div>
           <div className="db-hero-weather" aria-label={language === 'vi' ? 'Thời tiết hiện tại' : 'Current weather'}>
             <button type="button" className="editorial-status-card editorial-status-weather" onClick={refreshWeather} title={t.weather}>

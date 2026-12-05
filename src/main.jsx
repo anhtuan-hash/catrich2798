@@ -33,6 +33,7 @@ import './features/christmas/christmas-layout.css';
 import GlobalFlatNavigation from './components/GlobalFlatNavigation.jsx';
 import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import Footer from './components/Footer.jsx';
+import './features/hue-editorial/shell.css';
 import { HueMasthead } from './features/login-editorial/HueLogin.jsx';
 import GlobalLegacyI18nBridge from './components/GlobalLegacyI18nBridge.jsx';
 import PermissionRequestButton from './components/PermissionRequestButton.jsx';
@@ -394,6 +395,11 @@ function App() {
   const currentRoute = mainGuestBlocked ? 'login' : ROUTES.includes(route) ? route : selectedTool ? 'tool' : 'home';
   const christmas = useChristmasDisplay(currentRoute, selectedTool?.slug);
   const assessmentScrapbookActive = useAssessmentScrapbookActive(currentRoute, selectedTool?.slug);
+  const hueEditorial = (mainSiteModulesDisabled || import.meta.env.DEV) && (
+    ['settings', 'dashboard', 'apps'].includes(currentRoute)
+    || (currentRoute === 'home' && christmas === 'off')
+    || (currentRoute === 'tool' && ['gradebook-studio', 'lesson-check-studio', 'brian-team'].includes(selectedTool?.slug))
+  );
   const loginScrapbookActive = loginScrapbook.useTheme(currentRoute === 'login').enabled;
   const editorialLogin = currentRoute === 'login' && !loginScrapbookActive && (mainSiteModulesDisabled || import.meta.env.DEV);
   const appVisibility = useAppVisibility(currentUser);
@@ -462,6 +468,7 @@ function App() {
 
   const context = {
     language,
+    hueEditorial,
     setLanguage,
     theme,
     apiKey,
@@ -549,6 +556,7 @@ function App() {
       <div
         className="app-shell metro-shell metro-clean-system"
         data-route={currentRoute}
+        data-hue-editorial={hueEditorial ? 'on' : undefined}
         data-christmas={christmas !== 'off' ? 'on' : undefined}
         data-tool={selectedTool?.slug || currentRoute}
         data-login-editorial={editorialLogin || undefined}
@@ -760,7 +768,7 @@ function App() {
             <SyncQueueIndicator currentUser={currentUser} language={language} externalLauncher />
           </Suspense>
         </> : null}
-        {!['homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'gallery-create'].includes(currentRoute) ? <Footer editorialLogin={editorialLogin} language={language} loginScrapbookActive={loginScrapbookActive} route={currentRoute} assessmentScrapbookActive={assessmentScrapbookActive} currentUser={currentUser} /> : null}
+        {!['homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'gallery-create'].includes(currentRoute) ? <Footer hueEditorial={hueEditorial} editorialLogin={editorialLogin} language={language} loginScrapbookActive={loginScrapbookActive} route={currentRoute} assessmentScrapbookActive={assessmentScrapbookActive} currentUser={currentUser} /> : null}
       </div>
     </ChristmasDisplay.Provider>
   );

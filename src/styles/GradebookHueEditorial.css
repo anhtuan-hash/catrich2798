@@ -1,0 +1,168 @@
+/* Japanese Editorial · Sổ điểm. Keep CMS media and every score control live. */
+.gbmac-studio .gbmac-hue-art { display: none; }
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-hero-default-art { display: none !important; }
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio {
+  --grade-paper: #fbf7ee;
+  --grade-card: #fffdf8;
+  --grade-line: #e5dacb;
+  --grade-ink: #1d2025;
+  --grade-quiet: #5b5752;
+  --grade-red: #a82522;
+  --grade-navy: #19344a;
+  background: var(--grade-paper) !important;
+  color: var(--grade-ink);
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-shell.gbmac-hero-command {
+  min-height: 250px !important;
+  background: var(--grade-paper) !important;
+  border: 1px solid var(--grade-line) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-hero-command:not(.has-custom-media) .gbmac-hero-media {
+  background: var(--grade-paper) !important;
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-hue-art {
+  display: block;
+  position: absolute;
+  inset: 0 0 0 38%;
+  background: var(--brian-hue-editorial-art, url('/assets/login-editorial/ngo-mon.webp')) right bottom / contain no-repeat;
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-hero-command:not(.has-custom-media) .gbmac-hero-media::after {
+  background: linear-gradient(90deg, var(--grade-paper) 0%, var(--grade-paper) 37%, transparent 60%);
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-hero-command .gbmac-hero-content {
+  margin: 20px clamp(10px, 2.3vw, 28px) !important;
+  padding: 4px 0 4px clamp(12px, 1.8vw, 22px) !important;
+  width: min(430px, calc(100% - 56px)) !important;
+  border: 0 !important;
+  border-left: 2px solid var(--grade-red) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-hero-command.has-custom-media .gbmac-hero-content {
+  background: color-mix(in srgb, var(--grade-paper) 92%, transparent) !important;
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-hero-command .gbmac-shell-icon { display: none !important; }
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-hero-command .gbmac-hero-eyebrow {
+  color: var(--grade-ink) !important;
+  font-size: 10px !important;
+  letter-spacing: .20em !important;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-hero-command .gbmac-shell-title h1 {
+  color: var(--grade-editorial-title, var(--grade-ink)) !important;
+  -webkit-text-fill-color: var(--grade-editorial-title, var(--grade-ink)) !important;
+  font: 780 clamp(36px, 4.4vw, 64px)/1.04 var(--bes-global-font-family, system-ui, sans-serif) !important;
+  letter-spacing: -.055em !important;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-hero-command.has-custom-media .gbmac-shell-title h1 {
+  color: var(--gbmac-hero-title, var(--grade-ink)) !important;
+  -webkit-text-fill-color: var(--gbmac-hero-title, var(--grade-ink)) !important;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-hero-command .gbmac-hero-meta { color: var(--grade-quiet) !important; }
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-hero-command .gbmac-hero-meta > span:not(.gbmac-meta-dot) {
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: #f1e4dc;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-hero-command .gbmac-meta-dot { display: none !important; }
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-hero-command :is(.gbmac-shell-selectors select, .gbmac-shell-utilities button, .gbmac-hero-edit) {
+  background: var(--grade-card) !important;
+  border-color: var(--grade-line) !important;
+  border-radius: 5px !important;
+  color: var(--grade-ink) !important;
+  box-shadow: none !important;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-hero-command .gbmac-hero-divider { background: var(--grade-line) !important; }
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac { color: var(--grade-ink); }
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac .gbmac-tabs {
+  display: flex !important;
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: 4px !important;
+  padding: 4px !important;
+  background: var(--grade-card) !important;
+  border: 1px solid var(--grade-line) !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac .gbmac-tabs button {
+  flex: 1 1 100px;
+  min-width: 0 !important;
+  min-height: 38px;
+  padding: 7px 8px;
+  color: var(--grade-ink) !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 5px !important;
+  box-shadow: none !important;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac .gbmac-tabs button:hover { background: #f6ece0 !important; }
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac .gbmac-tabs button.is-selected {
+  background: var(--grade-red) !important;
+  color: white !important;
+}
+
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac .gbmac-workspace,
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio :is(.gradebook-studio-switcher,.gradebook-studio-create,.gradebook-assignment-note) {
+  background: var(--grade-card) !important;
+  border: 1px solid var(--grade-line) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-workspace-heading h2 {
+  padding-left: 10px;
+  border-left: 2px solid var(--grade-red);
+  color: var(--grade-ink) !important;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-toolbar :is(.gbmac-search, .gbmac-sort, .gbmac-outline),
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac .gbmac-add-column,
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac .gbmac-more {
+  background: var(--grade-card) !important;
+  border-color: var(--grade-line) !important;
+  border-radius: 5px !important;
+  color: var(--grade-ink) !important;
+  box-shadow: none !important;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac .gbmac-save:not(:disabled) { background: var(--grade-navy) !important; color: white !important; }
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac .gbmac-shortcut-hint {
+  background: #f8f0e3 !important;
+  border-color: var(--grade-line) !important;
+  color: var(--grade-quiet) !important;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac .gbmac-table-viewport {
+  max-width: 100%;
+  background: var(--grade-card) !important;
+  border-color: var(--grade-line) !important;
+  border-radius: 5px !important;
+  box-shadow: none !important;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac .gbmac-table :is(th, td) { border-color: var(--grade-line) !important; }
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac .gbmac-table th {
+  background: #f2e8da !important;
+  color: var(--grade-ink) !important;
+}
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac .gbmac-table tbody tr { --grade-row: #fffdf8; }
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac .gbmac-table tbody tr:nth-child(even) { --grade-row: #fbf6ee; }
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac .gbmac-table tbody tr:focus-within { --grade-row: #f7eadb; }
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac .gbmac-table td { background: var(--grade-row) !important; color: var(--grade-ink) !important; }
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac .gbmac-table td input:focus { border-color: var(--grade-red) !important; }
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-table-footer { color: var(--grade-quiet) !important; }
+
+@media (max-width: 700px) {
+  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-hero-command .gbmac-hero-content {
+    width: calc(100% - 58px) !important;
+    margin-left: 12px !important;
+  }
+  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-hue-art { inset-inline-start: 33%; opacity: .46; }
+  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac .gbmac-tabs button { flex-basis: 72px; }
+}
