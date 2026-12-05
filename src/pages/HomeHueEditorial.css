@@ -54,7 +54,7 @@ html body #root .app-shell[data-route='home']:has(:is(.bha-home--hue-editorial,.
 
 .app-shell[data-route='home'] :is(.bha-home--hue-editorial,.bes-mobile-home--hue-editorial) .hero-cms:not(.is-preview) .hero-cms__background:has(.hero-cms__empty-media, img[src="/hero/media/hero-1793195941901-36cea510456f.webp"]) {
   background:
-    url('/assets/home/hue-editorial/imperial-citadel.webp') right bottom / auto 100% no-repeat,
+    image-set(url('/assets/home/hue-editorial/fine-ink/imperial-citadel.webp') 1x, url('/assets/home/hue-editorial/fine-ink/imperial-citadel@2x.webp') 2x) right bottom / auto 100% no-repeat,
     url('/assets/home/hue-editorial/purple-blossoms.webp') 24% top / auto 19% no-repeat,
     repeating-radial-gradient(ellipse at 83% 55%, #b9866013 0 1px, transparent 1px 10px),
     var(--home-hue-paper) !important;

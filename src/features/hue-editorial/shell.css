@@ -1,6 +1,6 @@
 /* Brianverse / Huế editorial shell. Existing nav controls and footer content remain live. */
 .app-shell[data-hue-editorial='on'] {
-  --brian-hue-editorial-art: url('/assets/hue-editorial/ngo-mon-blossoms.webp');
+  --brian-hue-editorial-art: image-set(url('/assets/hue-editorial/fine-ink/ngo-mon-blossoms.webp') 1x, url('/assets/hue-editorial/fine-ink/ngo-mon-blossoms@2x.webp') 2x);
   --brian-hue-paper: #f9f5ef;
   --brian-hue-ink: #17191a;
   --brian-hue-red: #9e2527;

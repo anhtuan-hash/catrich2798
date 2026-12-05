@@ -38,7 +38,7 @@ html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-h
   width: auto;
   height: auto;
   border-radius: 0;
-  background: url('/assets/hue-editorial/report-citadel.webp') right bottom / contain no-repeat;
+  background: image-set(url('/assets/hue-editorial/fine-ink/report-citadel.webp') 1x, url('/assets/hue-editorial/fine-ink/report-citadel@2x.webp') 2x) right bottom / contain no-repeat;
   transform: none;
   box-shadow: none;
   pointer-events: none;
