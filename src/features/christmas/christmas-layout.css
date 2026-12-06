@@ -59,7 +59,7 @@
       & .brian-newswire { background: var(--dec-paper) !important; color: var(--dec-ink) !important; border-color: #cfb47d !important; }
       & .brian-newswire__identity { color: var(--dec-berry) !important; }
 
-      & > [data-app-shell-footer] {
+      & > [data-app-shell-footer]:not(.hue-footer) {
         background: var(--dec-stars), var(--dec-forest) !important;
         border-block: 1px solid #be9d5c !important;
         color: var(--dec-cream) !important;
@@ -76,7 +76,7 @@
       & .signature-footer-static-summary { background: var(--dec-wine) !important; border-color: #ac8c57 !important; color: var(--dec-cream) !important; }
       & .bes-portfolio-footer-trigger { background: transparent !important; }
       & .bes-portfolio-footer-trigger, & .bes-portfolio-footer-trigger :is(strong,span) { color: var(--dec-cream) !important; }
-      & :is(.bes-top-chrome,[data-app-shell-footer]) :is(button,a):focus-visible {
+      & :is(.bes-top-chrome,[data-app-shell-footer]:not(.hue-footer)) :is(button,a):focus-visible {
         outline: 3px solid #cf9c38 !important; outline-offset: 2px !important;
       }
     }
@@ -157,7 +157,7 @@
       }
       & .bes-mobile-home__motivation :is(strong,span,svg) { color: var(--dec-cream) !important; }
 
-      & > [data-app-shell-footer] {
+      & > [data-app-shell-footer]:not(.hue-footer) {
         position: relative !important; inset: auto !important;
         display: flex !important; flex-direction: column !important;
         box-sizing: border-box; height: auto !important; max-height: none !important;
@@ -292,7 +292,7 @@
       & .bha-schedule-row {min-height:27px !important; border-radius:0 !important; padding:2px 4px !important; background:transparent !important; border:0 !important; border-bottom:1px solid #e0d3bc !important;}
       & .bha-schedule-row strong {font:550 12px/1.3 system-ui,sans-serif !important; color:#292920 !important;}
       & .bha-schedule-view-button {background:var(--dec-grade) !important; color:white !important; border-radius:15px !important; min-height:20px !important; height:20px !important; width:30px !important; padding:0 !important;}
-      & > [data-app-shell-footer] {background:transparent !important; width:100% !important; border:0 !important; padding:0 0 clamp(42px,5.4vw,73px) !important; margin:8px 0 0 !important;}
+      & > [data-app-shell-footer]:not(.hue-footer) {background:transparent !important; width:100% !important; border:0 !important; padding:0 0 clamp(42px,5.4vw,73px) !important; margin:8px 0 0 !important;}
       & .brian-christmas-snowbank {position:absolute !important; inset:auto 0 0; height:min(29vw,335px); z-index:12 !important; background:url('./december/snowbank.webp') center bottom / 100% auto no-repeat; pointer-events:none;}
       & .brian-christmas-signoff {align-self:center; width:var(--winter-width); aspect-ratio:963/78; min-height:0 !important; border:0 !important; background:url('./december/together.webp') center/contain no-repeat !important;}
       & .brian-christmas-signoff::before, & .brian-christmas-signoff::after {display:none !important;}
@@ -363,7 +363,7 @@
       & .signature-footer-v50-main {grid-template-columns:1fr !important;}
       & .brian-christmas-signoff {width:96%; min-height:42px !important; background-size:100% 100% !important;}
       & .brian-christmas-signoff span {font-size:clamp(13px,3.6vw,19px) !important;}
-      & > [data-app-shell-footer] {padding-bottom:36px !important;}
+      & > [data-app-shell-footer]:not(.hue-footer) {padding-bottom:36px !important;}
     }
   }
 }

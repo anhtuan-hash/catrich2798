@@ -683,10 +683,7 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
         </form>
       </section>
 
-      {!editorial && <footer className="auth-google-page-footer">
-        <span>© 2026 Brian English</span>
-        <span>{language === 'vi' ? 'Không gian dạy học số dành cho giáo viên' : 'Digital teaching workspace for educators'}</span>
-      </footer>}
+
     </div>
   );
 }

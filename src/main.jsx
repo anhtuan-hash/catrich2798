@@ -545,6 +545,7 @@ function App() {
     return (
       <Suspense fallback={<div role="status" style={{padding:24}}>Opening Student Creator…</div>}>
         <GalleryCreatorGuestPage />
+        <Footer language={language} />
       </Suspense>
     );
   }
@@ -768,7 +769,7 @@ function App() {
             <SyncQueueIndicator currentUser={currentUser} language={language} externalLauncher />
           </Suspense>
         </> : null}
-        {!['homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'gallery-create'].includes(currentRoute) ? <Footer hueEditorial={hueEditorial} editorialLogin={editorialLogin} language={language} loginScrapbookActive={loginScrapbookActive} route={currentRoute} assessmentScrapbookActive={assessmentScrapbookActive} currentUser={currentUser} /> : null}
+        <Footer language={language} />
       </div>
     </ChristmasDisplay.Provider>
   );

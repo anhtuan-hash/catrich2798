@@ -63,7 +63,10 @@ try {
       try {
         await page.goto(origin+'/#/'+route,{waitUntil:'domcontentloaded'});
         await page.locator(selector).first().waitFor({state:'attached',timeout:17000});
-        await page.locator('footer[data-hue-editorial-footer="on"]').first().waitFor({state:'visible',timeout:10000});
+        const siteFooter = page.locator('footer.hue-footer[data-app-shell-footer="true"]');
+        await siteFooter.waitFor({state:'visible',timeout:10000});
+        assert.equal(await siteFooter.count(),1,'Exactly one shared site footer');
+        assert.equal(await siteFooter.locator('.hue-partners img').count(),3,'Three original partner logos');
         await page.locator('.bes-top-chrome .brian-nav__brand').first().waitFor({state:'attached',timeout:7000});
         await page.waitForFunction(()=>{
           const nav = document.querySelector('.bes-top-chrome .brian-nav');
@@ -73,7 +76,7 @@ try {
         });
         await page.evaluate(()=>document.fonts.ready);
         const frame = await page.evaluate(()=>{
-          const footer = [...document.querySelectorAll('footer[data-hue-editorial-footer="on"] .signature-footer-v50-main > section')];
+          const footer = [...document.querySelectorAll('footer.hue-footer .hue-footer-grid > *')];
           return {width:document.documentElement.clientWidth, document:document.documentElement.scrollWidth, footerY:footer.map(x=>Math.round(x.getBoundingClientRect().y))};
         });
         row.geometry = frame;
