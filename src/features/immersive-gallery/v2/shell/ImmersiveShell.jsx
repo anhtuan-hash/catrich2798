@@ -370,7 +370,7 @@ export default function ImmersiveShell({
         {children}
       </main>
 
-      <Footer language={language} standalone={standalone} />
+      {(standalone || import.meta.env.MUSEUM_LAB_STANDALONE) && <Footer language={language} standalone />}
     </div>
   );
 }

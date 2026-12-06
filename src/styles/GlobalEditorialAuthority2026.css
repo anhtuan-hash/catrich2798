@@ -511,7 +511,7 @@ body > :where(.modal-backdrop, [class$='-backdrop'], [class$='__backdrop']) {
 /* --------------------------------------------------------------------------
    FOOTER
    -------------------------------------------------------------------------- */
-#root .app-shell footer {
+#root .app-shell footer:not(.hue-footer) {
   border-top-color: var(--bes-ed-line) !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -555,7 +555,7 @@ body > :where(.modal-backdrop, [class$='-backdrop'], [class$='__backdrop']) {
   }
 
   #root .app-shell .brian-nav,
-  #root .app-shell footer {
+  #root .app-shell footer:not(.hue-footer) {
     display: none !important;
   }
 

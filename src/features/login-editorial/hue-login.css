@@ -21,19 +21,19 @@
     border: 0 !important; border-radius: 0 !important; background: transparent !important;
     box-shadow: none !important; transform: none !important; animation: none !important;
   }
-  [data-login-editorial] :is(.hue-page,.hue-footer) {
+  [data-login-editorial] .hue-page {
     width: min(100%,1680px); margin: 0 auto; color: var(--ink); box-sizing: border-box;
     font-family: Arial, Helvetica, sans-serif !important;
   }
-  [data-login-editorial] :is(.hue-page,.hue-footer) * {
+  [data-login-editorial] .hue-page * {
     font-family: inherit !important; box-sizing: border-box; text-shadow: none !important;
   }
-  .hue-page :is(h1,h2,p), .hue-footer :is(h2,ul) { margin: 0; }
-  .hue-page :is(button,a), .hue-footer :is(button,a) { cursor: pointer; color: inherit; }
-  :is(.hue-page,.hue-footer,.hue-masthead) :is(a,button):focus-visible {
+  .hue-page :is(h1,h2,p) { margin: 0; }
+  .hue-page :is(button,a) { cursor: pointer; color: inherit; }
+  :is(.hue-page,.hue-masthead) :is(a,button):focus-visible {
     outline: 2px solid #9f1118 !important; outline-offset: 3px;
   }
-  .hue-page :is(button,input), .hue-footer button {
+  .hue-page :is(button,input) {
     font: inherit; margin: 0; padding: 0; min-width: 0; min-height: 0; border: 0;
     border-radius: 0; background: none; box-shadow: none; text-transform: none; letter-spacing: normal;
   }
@@ -88,26 +88,6 @@
   .hue-google-button svg { width: 1.55em; height: 1.55em; }
   .hue-page .hue-register { margin-top: .85cqw; text-align: center; font-size: 1.03em; letter-spacing: -.035em; }
   .hue-register a { margin-left: .25em; }
-  .hue-footer { padding: 0 3.4% 1.8%; }
-  .hue-footer-grid { position: relative; display: grid; grid-template-columns: 29.8% 35.8% 34.4%; border-top: 3px solid #181818; padding: .82cqw 0 1.23cqw; }
-  .hue-footer-grid::before { content: ''; position: absolute; top: -4px; left: 0; width: 14.6%; height: 5px; background: var(--red); }
-  .hue-partners { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); place-items: center; gap: clamp(6px, .9cqw, 16px); padding: 0 4.5%; }
-  .hue-partners img { display: block; width: min(100%, 120px); height: auto; aspect-ratio: 1; object-fit: contain; }
-  .hue-partners .hue-cambridge-crest { box-sizing: border-box; border: 1px solid #222; border-radius: 50%; background-color: white; }
-  .hue-footer-grid section { border-left: 1px solid #252525; padding: 0 2.3cqw 0 2.75cqw; }
-  .hue-footer-grid section:last-child { padding-right: .92cqw; }
-  .hue-footer h2 { font-size: clamp(18px,1.69cqw,29px); line-height: 1.2; letter-spacing: -.045em; font-weight: 750; margin-bottom: .43cqw; }
-  .hue-footer ul { padding: 0; list-style: none; }
-  .hue-footer li { display: flex; align-items: baseline; border-top: 1px solid #c9c9c9; padding: .37cqw 0; font-size: clamp(14px,1.21cqw,21px); line-height: 1.17; letter-spacing: -.027em; }
-  .hue-profile li { display: grid; grid-template-columns: 2.25cqw 1fr; gap: .88cqw; }
-  .hue-profile li svg { width: 1.42cqw; height: 1.42cqw; align-self: start; }
-  .hue-profile a { text-decoration: none; }
-  .hue-profile a:hover { text-decoration: underline; }
-  .hue-qualifications li { gap: .65cqw; }
-  .hue-qualifications li::before { content: ''; width: .52em; height: .52em; flex: none; background: var(--red); }
-  .hue-credit { border-top: 1px solid #393939; text-align: center; padding-top: .57cqw; }
-  .hue-credit button { color: var(--ink); font-size: clamp(14px,1.18cqw,20px); }
-  .hue-credit strong { margin-left: .38em; }
   @media (max-width: 800px) {
     .hue-masthead { padding-block: 10px; }
     .hue-masthead a { gap: 10px; }
@@ -123,15 +103,5 @@
     .hue-divider { margin: 9px 0; }
     .hue-page .hue-register { margin-top: 13px; }
     .hue-illustration { border: 0; padding: 0; }
-    .hue-footer { padding: 0 5% 18px; }
-    .hue-footer-grid { grid-template-columns: 1fr; padding: 0; }
-    .hue-partners { width: min(100%, 355px); margin-inline: auto; padding: 18px 0; }
-    .hue-footer-grid section, .hue-footer-grid section:last-child { padding: 15px 0; border: 0; border-top: 1px solid #999; }
-    .hue-footer h2 { font-size: 22px; margin-bottom: 6px; }
-    .hue-footer li { padding: 6px 0; font-size: 16px; }
-    .hue-profile li { grid-template-columns: 23px 1fr; gap: 10px; }
-    .hue-profile li svg { width: 18px; height: 18px; }
-    .hue-qualifications li { gap: 10px; }
-    .hue-credit { padding: 12px 0; }
   }
 }

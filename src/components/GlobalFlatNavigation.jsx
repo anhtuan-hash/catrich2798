@@ -33,7 +33,6 @@ import GlobalTtcmNavigationTab from './GlobalTtcmNavigationTab.jsx';
 import GlobalTtcmMobileAdapter from './GlobalTtcmMobileAdapter.jsx';
 import GlobalAttendanceNavigationTab from './GlobalAttendanceReadOnlyNavigationTab.jsx';
 import GlobalAttendanceAdminPersistenceBridge from './GlobalAttendanceAdminPersistenceBridge.jsx';
-import GlobalDashboardFooterBridge from './GlobalDashboardFooterBridge.jsx';
 import GlobalEnglishHubBrand from './GlobalEnglishHubBrand.jsx';
 import GlobalWeeklyPracticeBridge from './GlobalWeeklyPracticeBridge.jsx';
 import GlobalEditorialAuthorityRuntime from './GlobalEditorialAuthorityRuntime.jsx';
@@ -217,7 +216,6 @@ export default function GlobalFlatNavigation(props) {
       <GlobalTtcmMobileAdapter />
       {!mainSiteModulesDisabled && props.route !== 'attendance' ? <GlobalAttendanceNavigationTab {...props} /> : null}
       {!mainSiteModulesDisabled && <GlobalAttendanceAdminPersistenceBridge {...props} />}
-      {!mobile ? <GlobalDashboardFooterBridge route={props.route} language={props.language} /> : null}
       {!mobile ? <GlobalEnglishHubBrand /> : null}
       <GlobalEditorialAuthorityRuntime />
     </>
