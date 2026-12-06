@@ -44,7 +44,7 @@ export function HueFooter({ onPortfolio, triggerRef }) {
       <div className="hue-partners">
         <img src="/assets/login-editorial/partners/so-gddt-tphcm.jpg" width="299" height="300" alt="Sở Giáo dục và Đào tạo Thành phố Hồ Chí Minh" />
         <img src="/assets/login-editorial/partners/petrus-ky.webp" width="421" height="512" alt="Pétrus Ký School" />
-        <img src="/assets/login-editorial/partners/university-of-cambridge.webp" width="512" height="512" alt="University of Cambridge" />
+        <img className="hue-cambridge-crest" src="/assets/login-editorial/partners/cambridge-crest.png" width="320" height="320" alt="University of Cambridge" />
       </div>
       <section className="hue-profile">
         <h2>Mr {teacherName}</h2>

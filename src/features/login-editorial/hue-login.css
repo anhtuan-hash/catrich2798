@@ -93,6 +93,7 @@
   .hue-footer-grid::before { content: ''; position: absolute; top: -4px; left: 0; width: 14.6%; height: 5px; background: var(--red); }
   .hue-partners { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); place-items: center; gap: clamp(6px, .9cqw, 16px); padding: 0 4.5%; }
   .hue-partners img { display: block; width: min(100%, 120px); height: auto; aspect-ratio: 1; object-fit: contain; }
+  .hue-partners .hue-cambridge-crest { box-sizing: border-box; border: 1px solid #222; border-radius: 50%; background-color: white; }
   .hue-footer-grid section { border-left: 1px solid #252525; padding: 0 2.3cqw 0 2.75cqw; }
   .hue-footer-grid section:last-child { padding-right: .92cqw; }
   .hue-footer h2 { font-size: clamp(18px,1.69cqw,29px); line-height: 1.2; letter-spacing: -.045em; font-weight: 750; margin-bottom: .43cqw; }
