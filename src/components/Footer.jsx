@@ -244,7 +244,7 @@ function DetailRow({ type, children }) {
   );
 }
 
-export default function Footer({ language, route = '', editorialLogin = false, assessmentScrapbookActive = false, loginScrapbookActive = false }) {
+export default function Footer({ language, route = '', hueEditorial = false, editorialLogin = false, assessmentScrapbookActive = false, loginScrapbookActive = false }) {
   const isVi = language === 'vi';
   const seasonalFooter = useHalloweenFooterTheme();
   const halloweenHome = useHalloweenHomeTheme();
@@ -260,6 +260,9 @@ export default function Footer({ language, route = '', editorialLogin = false, a
   const attendanceScrapbookActive = attendanceScrapbook.enabled && resolvedRoute === 'attendance';
   const gradebookScrapbookActive = gradebookScrapbook.enabled && resolvedRoute === 'tool' && typeof document !== 'undefined' && document.querySelector('.app-shell')?.dataset.tool === 'gradebook-studio';
   const seasonalHome = { ...halloweenHome, enabled: halloweenHome.enabled && !scrapbookActive && !appsScrapbookActive && !attendanceScrapbookActive && !gradebookScrapbookActive && !assessmentScrapbookActive && !loginScrapbookActive };
+  const hueFooter = hueEditorial && !christmasHome && !(resolvedRoute === 'home' && november.enabled)
+    && !seasonalHome.enabled && !scrapbookActive && !appsScrapbookActive
+    && !gradebookScrapbookActive && !assessmentScrapbookActive;
   const content = isVi ? VIETNAMESE_DETAILS : ENGLISH_DETAILS;
   const [portfolioOpen, setPortfolioOpen] = React.useState(false);
   const portfolioTriggerRef = React.useRef(null);
@@ -275,6 +278,7 @@ export default function Footer({ language, route = '', editorialLogin = false, a
       aria-label={isVi ? 'Thông tin English Hub' : 'English Hub information'}
       data-app-shell-footer="true"
       data-halloween-footer={seasonalHome.enabled && (resolvedRoute === "home" || seasonalFooter.enabled) ? "true" : "false"}
+      data-hue-editorial-footer={hueFooter ? "on" : undefined}
       data-footer-mode="full"
       data-footer-route={resolvedRoute || undefined}
     >
@@ -283,11 +287,14 @@ export default function Footer({ language, route = '', editorialLogin = false, a
       <div id="english-hub-footer-details" className="signature-footer-expanded-panel">
         <div className="signature-footer-v50-main">
           <section className="signature-footer-v50-brand" aria-label="English Hub, Pétrus Ký and Cambridge Assessment English">
-            <img
-              className="signature-footer-v50-brian-logo"
-              src="/brian-english-brand-logo.png"
-              alt="English Hub"
-            />
+            {hueFooter ? (
+              <div className="hue-editorial-footer-wordmark">
+                <img src="/brian-english-brand-mark.png" alt="" width="48" height="54" />
+                <strong>BRIAN<br />ENGLISH</strong>
+              </div>
+            ) : (
+              <img className="signature-footer-v50-brian-logo" src="/brian-english-brand-logo.png" alt="English Hub" />
+            )}
             {seasonalHome.enabled && seasonalFooter.enabled ? (
               <div className="signature-footer-h11-brand-copy">
                 <strong>BRIAN ENGLISH</strong>
@@ -299,7 +306,8 @@ export default function Footer({ language, route = '', editorialLogin = false, a
               <span className="signature-footer-v50-logo-divider" aria-hidden="true" />
               <img src="/footer-cambridge-logo.png" alt="Cambridge Assessment English" />
             </div>
-            {november.enabled && resolvedRoute === 'home' ? <p className="november-footer-motto">Better Learners · Brighter Futures</p> : null}
+            {hueFooter ? <p className="hue-editorial-footer-motto">Better Learners · Brighter Futures</p> : null}
+            {!hueFooter && november.enabled && resolvedRoute === 'home' ? <p className="november-footer-motto">Better Learners · Brighter Futures</p> : null}
             {scrapbookActive ? <p className="dashboard-scrapbook-footer-motto">Better Learners · Brighter Futures</p> : null}
             {appsScrapbookActive ? <p className="apps-scrapbook-footer-motto">Better Learners · Brighter Futures</p> : null}
             {attendanceScrapbookActive ? <p className="attendance-scrapbook-footer-motto">Better Learners · Brighter Futures</p> : null}
@@ -336,7 +344,7 @@ export default function Footer({ language, route = '', editorialLogin = false, a
 
       </div>
 
-      {!christmasHome && <DashboardFooterArtwork />}
+      {!christmasHome && !hueFooter && <DashboardFooterArtwork />}
 
       <div className="signature-footer-static-summary signature-footer-static-summary--attribution-only">
         <button
@@ -350,7 +358,8 @@ export default function Footer({ language, route = '', editorialLogin = false, a
           <strong>Nguyễn Anh Tuấn</strong>
           <span className="bes-portfolio-footer-trigger-icon" aria-hidden="true">↗</span>
         </button>
-        {seasonalHome.enabled && seasonalFooter.enabled ? (
+        {hueFooter ? <span className="hue-editorial-footer-signoff">Teach Better Together ♡</span> : null}
+        {!hueFooter && seasonalHome.enabled && seasonalFooter.enabled ? (
           <>
             <span className="signature-footer-h11-slogan">✦ Teach Better Together ✦</span>
             <span className="signature-footer-h11-year">BRIAN ENGLISH © {new Date().getFullYear()} 🎃</span>

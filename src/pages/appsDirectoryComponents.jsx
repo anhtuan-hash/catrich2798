@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronRight, Grid2X2, LockKeyhole, Navigation, Pin, Settings2, Star, UsersRound } from 'lucide-react';
+import { ChevronRight, Grid2X2, LockKeyhole, Navigation, Pin, Settings2, SlidersHorizontal, Star, UsersRound } from 'lucide-react';
 import PermissionRequestButton from '../components/PermissionRequestButton.jsx';
 import FlatAppIcon from '../components/FlatAppIcon.jsx';
 import { getAppDesignProfile } from '../data/designProfiles.js';
@@ -105,7 +105,7 @@ export function GroupRail({ group, count, language, active, onClick }) {
   );
 }
 
-export function AppsDirectoryHero({ language, isAdmin, editMode, saving, visibleItems, pinnedCount, navCount, onBrowse, onEdit, onSave, onReset }) {
+export function AppsDirectoryHero({ language, isAdmin, editMode, saving, visibleItems, pinnedCount, navCount, showFilters, onToggleFilters, hueEditorial = false, onBrowse, onEdit, onSave, onReset }) {
   const t = copy[language] || copy.vi;
   const vi = language === 'vi';
   const [activeFilter, setActiveFilter] = useState('all');
@@ -136,11 +136,11 @@ export function AppsDirectoryHero({ language, isAdmin, editMode, saving, visible
     <header className="editorial-apps-hero">
       <div className="editorial-apps-hero-copy">
         <p className="editorial-apps-eyebrow">BRIAN ENGLISH · APP DIRECTORY</p>
-        <h1>{vi ? <><span className="editorial-apps-title-line">Kho <em>ứng dụng</em></span><br /><span className="editorial-apps-subtitle-line">dành cho giáo viên</span></> : <><span className="editorial-apps-title-line">Teacher <em>app</em></span><br /><span className="editorial-apps-subtitle-line">directory</span></>}</h1>
+        <h1>{vi ? <><span className="editorial-apps-title-line">Kho <em>ứng dụng</em></span>{!hueEditorial && <><br /><span className="editorial-apps-subtitle-line">dành cho giáo viên</span></>}</> : <><span className="editorial-apps-title-line">{hueEditorial ? <>App <em>directory</em></> : <>Teacher <em>app</em></>}</span>{!hueEditorial && <><br /><span className="editorial-apps-subtitle-line">directory</span></>}</>}</h1>
         <p className="editorial-apps-lede">
-          {vi
-            ? 'Khám phá và sử dụng các ứng dụng học tập hữu ích dành riêng cho giáo viên Brian English.'
-            : 'Discover and launch useful teaching applications built for the Brian English workspace.'}
+          {hueEditorial
+            ? (vi ? 'Hệ sinh thái ứng dụng hỗ trợ dạy · học · quản lí.' : 'Apps for teaching, learning and school management.')
+            : (vi ? 'Khám phá và sử dụng các ứng dụng học tập hữu ích dành riêng cho giáo viên Brian English.' : 'Discover and launch useful teaching applications built for the Brian English workspace.')}
         </p>
 
         <div className="editorial-apps-hero-actions">
@@ -156,11 +156,16 @@ export function AppsDirectoryHero({ language, isAdmin, editMode, saving, visible
               <FilterIcon aria-hidden="true" /><span>{label}</span>
             </button>
           ))}
+          {onToggleFilters && <button type="button" className="is-search-toggle" onClick={onToggleFilters} aria-expanded={showFilters} aria-controls="apps-directory-filter-panel">
+            <SlidersHorizontal aria-hidden="true"/><span>{vi ? 'Tìm kiếm & lọc' : 'Search & filter'}</span>
+          </button>}
         </div>
       </div>
 
       <div className="editorial-apps-hero-side">
         <div className="editorial-apps-illustration" aria-hidden="true">
+          {hueEditorial && <span className="editorial-apps-hue-art" />}
+          <div className="editorial-apps-standard-art">
           <span className="editorial-apps-orb editorial-apps-orb-a" />
           <span className="editorial-apps-orb editorial-apps-orb-b" />
           <svg viewBox="0 0 260 300" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -176,6 +181,7 @@ export function AppsDirectoryHero({ language, isAdmin, editMode, saving, visible
             <ellipse cx="163" cy="225" rx="11" ry="25" transform="rotate(57 163 225)" stroke="#506B70" strokeWidth="1.5" />
             <path d="M42 281C87 263 148 263 211 281" stroke="#C99678" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
+          </div>
         </div>
 
         <div className="editorial-apps-stats" aria-label={vi ? 'Tổng quan ứng dụng' : 'Apps summary'}>

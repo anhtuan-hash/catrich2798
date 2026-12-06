@@ -19,6 +19,7 @@ import GradebookScrapbookAdminPanel from '../components/admin/GradebookScrapbook
 import { isAdminRole, isDepartmentLeaderRole } from '../utils/roles.js';
 import '../styles/SettingsGoogleM3.css';
 import '../styles/SettingsLauncher2.css';
+import '../styles/settings-hue-editorial.css';
 import '../styles/SettingsLauncherDrawerRedesign.css';
 import '../styles/SettingsLauncherPortalCompat.css';
 import '../styles/SettingsAccountDrawerRefinement.css';
@@ -112,6 +113,7 @@ function SelectControl({ value, onChange, children, ariaLabel }) {
 
 export default function Settings({
   currentUser,
+  hueEditorial = false,
   language = 'vi',
   setLanguage,
   performanceMode = 'auto',
@@ -345,7 +347,7 @@ export default function Settings({
       <div className="settings-google-shell settings-launcher-shell">
         <main className="settings-google-main settings-launcher-stage">
           <SettingsLauncherHome
-            currentUser={currentUser} language={language}
+            currentUser={currentUser} language={language} hueEditorial={hueEditorial}
             dataSyncEnabled={dataSyncEnabled} liveSyncEnabled={liveSyncEnabled}
             onOpen={openModule}
           />

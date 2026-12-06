@@ -44,7 +44,7 @@ try {
     build: { outDir, emptyOutDir: true, rollupOptions: { input: resolve('tests/fixtures/apps-scrapbook.html') } },
   });
   server = await preview({ logLevel: 'warn', build: { outDir }, preview: { host: '127.0.0.1', port: 5199, strictPort: true } });
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
   page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const errors = [];
   page.on('pageerror', error => { errors.push(error.message); console.error(error.stack); });
@@ -177,6 +177,36 @@ try {
   await page.evaluate(() => { window.appsFixture.setSettings(false); window.appsFixture.setLanguage('en'); });
   await expect(hero.getByRole('heading')).toContainText('Teacher app');
   await page.screenshot({ path: output + '/teacher-en-mobile.png', fullPage: true });
+  // Exercise the new editorial variant with the real launcher and its existing transport fixture.
+  await page.addInitScript(() => { window.appsServer = { missing: false, enabled: false, reject: false, revision: 1 }; });
+  await page.setViewportSize({ width: 916, height: 930 });
+  await page.goto(base + '/tests/fixtures/apps-scrapbook.html?hue=1', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.apps-directory--hue')).toBeVisible();
+  await page.evaluate(() => window.appsFixture.setSettings(false));
+  await expect(page.locator('#settings-apps-scrapbook')).toHaveCount(0);
+  const searchToggle = page.getByRole('button', { name: 'Tìm kiếm & lọc' });
+  await expect(searchToggle).toHaveAttribute('aria-expanded','false');
+  await searchToggle.click();
+  const searchPanel = page.locator('#apps-directory-filter-panel');
+  const searchInput = searchPanel.getByRole('textbox');
+  await expect(searchInput).toBeVisible();
+  await searchInput.fill('shared-test');
+  await expect(grid.locator('.editorial-app-card:visible')).toHaveCount(1);
+  await expect(grid.locator('[data-launcher-item=shared-test]')).toBeVisible();
+  await searchInput.fill('');
+  await searchToggle.click();
+  await expect(searchInput).toBeHidden();
+  await hero.getByRole('button', { name: 'Dùng chung', exact: true }).click();
+  await expect(grid.locator('.editorial-app-card:visible')).toHaveCount(1);
+  await hero.getByRole('button', { name: 'Xem toàn bộ ứng dụng', exact: true }).click();
+  for (const [width, cols] of [[916,5],[390,2],[320,1]]) {
+    await page.setViewportSize({width,height:900});
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => grid.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(cols);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Hue Apps has no page-level horizontal overflow at ' + width);
+    await page.screenshot({path:output + '/hue-'+width+'.png',fullPage:true});
+  }
+
   assert.deepEqual(errors, []);
   console.log('PASS: Apps skin ON/OFF, exact baseline restoration, migration recovery, rejected saves, realtime, route isolation, native launch/filter/pin/save, guest/teacher access and desktop/tablet/mobile layout.');
 } catch (error) {

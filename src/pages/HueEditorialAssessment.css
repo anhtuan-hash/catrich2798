@@ -1,0 +1,145 @@
+/* Default Assessment presentation. Published hero media and the opt-in
+   scrapbook retain their existing behavior; all activity content stays live. */
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial {
+  --assessment-hue-paper: #fcf7ef;
+  --assessment-hue-card: #fffbf5;
+  --assessment-hue-line: #e7dbd0;
+  --assessment-hue-ink: #252424;
+  --assessment-hue-red: #a21d27;
+  --assessment-hue-shadow: 0 3px 7px #53403313;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lcs-arcade-head.lch-hero.lch-hero--compact {
+  min-height: 270px !important; height: auto !important; padding: 22px clamp(16px,3vw,44px) !important;
+  margin-bottom: 10px !important; background: var(--assessment-hue-paper) !important;
+  border: 0 !important; border-radius: 0 !important; box-shadow:none !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--hue-editorial > .lch-hero.lch-hero--compact:not(.has-custom-media) .lch-hero-protection {
+  background: none !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--hue-editorial > .lch-hero.lch-hero--compact:not(.has-custom-media) .lcs-hero-art { display:none !important; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--hue-editorial > .lch-hero .lcs-hue-art {
+  position: absolute; z-index: 2; inset: 0 0 0 36%; pointer-events:none;
+  background: var(--brian-hue-editorial-art, url('/assets/login-editorial/ngo-mon.webp')) right center / auto 100% no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 11%);
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-hero-main {
+  width: min(68%, 815px) !important; max-width:none !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-hero-copy {
+  border-left: 3px solid var(--assessment-hue-red);
+  padding-left: clamp(13px,2vw,26px) !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-hero-kicker {
+  margin-bottom: 13px; flex-wrap: wrap !important; font-size: 11px !important; color: var(--assessment-hue-ink) !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-hero-kicker-icon { display:none !important; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-hero-kicker strong {
+  color:var(--assessment-hue-red) !important; font-size:10px !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-hero-kicker > span:last-child {
+  color:var(--assessment-hue-ink) !important; font-size:10px !important;
+  border-left: 1px solid #877167; padding-left:9px;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-arcade-title-row h1 {
+  font-size:clamp(41px,5.6vw,78px) !important; font-weight:820 !important;
+  letter-spacing:-.05em !important; line-height:.96 !important;
+  text-shadow:none !important; text-wrap:wrap !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-arcade-title-row h1 :is(.is-for,.is-fun) {
+  color:var(--assessment-hue-ink) !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-arcade-title-row h1 .is-assessment {
+  display:block !important; margin:4px 0 0 !important; color:var(--assessment-hue-red) !important;
+  letter-spacing: -.055em !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-hero-copy > p {
+  margin: 9px 0 0 !important; color: #423a37 !important; font-size:clamp(13px,1.45vw,17px) !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-hero-statline { gap:6px !important; margin-top:11px !important; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-hero-statline > span {
+  border:1px solid var(--assessment-hue-line) !important; background: var(--assessment-hue-card) !important;
+  color:#393231 !important; font-size:10px !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-hero-statline > span b { color:#231f1d !important; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-assessment-launchers { display:flex !important; flex-flow:row wrap !important; width:100% !important; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-assessment-launchers > button {
+  flex:0 0 auto !important; width:auto !important;
+  border-radius:10px !important; border-color:#ded0c3 !important; background:var(--assessment-hue-card) !important;
+  color:#2b2220 !important; box-shadow:var(--assessment-hue-shadow) !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-assessment-launchers > .lcs-arcade-create {
+  border-color:var(--assessment-hue-red) !important; background:var(--assessment-hue-red) !important; color:#fff !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-assessment-launchers > button :is(.lcs-cta-icon, strong) {
+  color:inherit !important; background:transparent !important; box-shadow:none !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lch-hero-edit {
+  border-radius:10px !important; background:var(--assessment-hue-card) !important;
+  border-color:var(--assessment-hue-line) !important; color:var(--assessment-hue-ink) !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial :is(.lcs5-command,.lcs-a4-launcher,.lcs-arcade-nav) {
+  background:var(--assessment-hue-card) !important; border:1px solid var(--assessment-hue-line) !important;
+  border-radius: 13px !important; color:var(--assessment-hue-ink) !important; box-shadow: var(--assessment-hue-shadow) !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs5-command-head { margin-bottom:10px; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs5-command-mark {
+  background:transparent !important; color:var(--assessment-hue-red) !important; border-radius:0;
+  border-right:1px solid #dbcec4; padding: 0 12px 0 0;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs5-command-head > span { color:#514843; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs5-bento-tile { min-height:67px; border-radius:11px !important; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs5-bento-tile.is-favorites { background:#fae4e0 !important; color:#911e24 !important; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs5-bento-tile.is-recent { background:#e2f0f9 !important; color:#164467 !important; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs5-bento-tile.is-queue { background:#e2f2e6 !important; color:#1c5d42 !important; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs5-bento-tile.is-workspace { background:#f0e7f4 !important; color:#61377c !important; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs5-bento-icon { background:transparent; border-radius:0; width:29px; height:29px; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs5-bento-count { white-space:nowrap; flex-shrink:0; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs-a4-launcher { padding:8px 10px !important; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs-a4-launcher > button { color:#fff !important; background:#2f2c2a !important; border-color:#2f2c2a !important; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs-a4-launcher > small { color:#514843; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs-arcade-nav { padding:8px 11px !important; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs-arcade-tabs :is(button,.is-favorites,.is-vocabulary,.is-grammar,.is-skills) {
+  border:1px solid var(--assessment-hue-line) !important; border-radius:8px !important;
+  background:var(--assessment-hue-card) !important; color:var(--assessment-hue-ink) !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs-arcade-tabs button.is-active {
+  background:var(--assessment-hue-red) !important; color:#fff !important; border-color:var(--assessment-hue-red) !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs-arcade-tabs button.is-active > strong { color:inherit !important; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs-arcade-tabs button.is-active > span {
+  background:#fae4e0 !important; color:#751b23 !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs5-command-tools > strong { color:var(--assessment-hue-ink); font-size:14px; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs5-tool-buttons > button.is-active { background:#f9e7e5; border-color:#d6a29f; color:#8a2028; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs-arcade-filterbar {
+  border-color:var(--assessment-hue-line) !important; background:var(--assessment-hue-card) !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs-arcade-grid:not(.lcs5-list-view) {
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:12px !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs-arcade-grid > .lcs-arcade-card {
+  background:var(--assessment-hue-card) !important; color:var(--assessment-hue-ink) !important;
+  border:1px solid var(--assessment-hue-line) !important; border-radius:11px !important;
+  box-shadow:var(--assessment-hue-shadow) !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs-arcade-grid:not(.lcs5-list-view) > .lcs-arcade-card > .lcs-card-media {
+  aspect-ratio: 2.4; width:100%; height:auto !important; border-radius:9px 9px 0 0 !important;
+}
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial :is(button, a, input, select):focus-visible { outline:2px solid #a21d27; outline-offset:2px; }
+@media (min-width: 800px) {
+  :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs5-bento-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (max-width: 760px) {
+  :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lcs-arcade-head.lch-hero.lch-hero--compact { min-height: 234px !important; }
+  :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-hero-main { width:100% !important; }
+  :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero .lcs-hue-art { opacity:.19; inset:5% 0 0 13%; }
+  :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs-arcade-grid:not(.lcs5-list-view) { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+}
+@media (max-width: 480px) {
+  :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lcs-arcade-head.lch-hero.lch-hero--compact { padding-top:55px !important; }
+  :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-arcade-title-row h1 { font-size:clamp(32px,10vw,40px) !important; }
+  :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs-arcade-grid:not(.lcs5-list-view) { grid-template-columns:1fr !important; }
+  :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs5-bento-icon { width:24px; height:24px; }
+}
+
+.app-shell[data-assessment-scrapbook="on"] .lcs-hue-art { display:none; }

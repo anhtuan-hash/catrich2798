@@ -39,6 +39,7 @@ import '../styles/GradebookMacRoster.css';
 import '../styles/GradebookHeroCanvas.css';
 import '../styles/GradebookHeroRefined.css';
 import '../styles/GradebookHeroCommand.css';
+import '../styles/GradebookHueEditorial.css';
 
 const EMPTY_CLASS = {
   className: '',
@@ -572,6 +573,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
     '--gbmac-hero-fit':gradebookHero.backgroundFit,
     '--gbmac-hero-media-opacity':gradebookHero.opacity/100,
     '--gbmac-hero-title':gradebookHero.headingColor,
+    '--grade-editorial-title':gradebookHero.headingColor === DEFAULT_GRADEBOOK_HERO.headingColor ? (gradebookHeroHasMedia ? DEFAULT_GRADEBOOK_HERO.headingColor : undefined) : gradebookHero.headingColor,
     '--gbmac-left-protect':Math.min(1,.79+gradebookHero.shade/100*.23),
     '--gbmac-left-protect-soft':Math.min(1,.62+gradebookHero.shade/100*.26),
   };
@@ -584,7 +586,9 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
           ? gradebookHero.backgroundType === 'video'
             ? <video src={gradebookHero.backgroundUrl} autoPlay loop muted playsInline preload="metadata"/>
             : <img src={gradebookHero.backgroundUrl} alt="" loading="eager" decoding="async"/>
-          : <div className="gbmac-hero-default-art">
+          : <>
+            <div className="gbmac-hue-art"/>
+            <div className="gbmac-hero-default-art">
               <span className="gbmac-art-orb"/>
               <div className="gbmac-art-window">
                 <span className="gbmac-art-browser-dots"><i/><i/><i/></span>
@@ -594,7 +598,8 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
               </div>
               <span className="gbmac-art-chip is-blue"><LayoutDashboard size={20}/></span>
               <span className="gbmac-art-chip is-peach"><BarChart3 size={23}/></span>
-            </div>}
+            </div>
+            </>}
       </div>
       {canEditGradebookHero ? <button type="button" className="gbmac-hero-edit"
         onClick={()=>setGradebookHeroEditorOpen(true)}

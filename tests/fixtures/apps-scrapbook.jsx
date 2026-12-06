@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import '../../src/index.css';
+import '../../src/features/hue-editorial/shell.css';
 import '../../src/styles/GlobalFontSystem.css';
 import '../../src/styles/GlobalLayout16x9Authority.css';
 import { APPS } from '../../src/data/apps.js';
@@ -17,6 +18,7 @@ import '../../src/styles/SettingsLauncher2.css';
 import '../../src/styles/SettingsLauncherDrawerRedesign.css';
 import '../../src/styles/SettingsLauncherPortalCompat.css';
 
+const hueEditorial = new URLSearchParams(location.search).has('hue');
 const admin = { role: 'admin', provider: 'supabase', approved: true, name: 'Nguyễn Anh Tuấn' };
 const apps = [...APPS, { slug: 'shared-test', shared: true, externalUrl: 'https://example.com/teacher', titleVi: 'Ứng dụng dùng chung', title: 'Shared app', descVi: 'Trò chơi lớp học dùng chung đã được duyệt.' }];
 function Fixture() {
@@ -31,11 +33,11 @@ function Fixture() {
     window.appsFixture = { setRoute, setUser, setSettings, setLanguage };
   }, []);
   return <>
-    <div className="app-shell metro-shell metro-clean-system" data-route={route}>
+    <div className="app-shell metro-shell metro-clean-system" data-route={route} data-hue-editorial={hueEditorial && route === 'apps' ? 'on' : undefined}>
       <main id="bes-main-content">
-        <WebAppsRedesign apps={apps} language={language} currentUser={user} setLanguage={setLanguage} publicReadonly={!user} />
+        <WebAppsRedesign apps={apps} language={language} currentUser={user} setLanguage={setLanguage} publicReadonly={!user} hueEditorial={hueEditorial} />
       </main>
-      <Footer language={language} route={route} />
+      <Footer language={language} route={route} hueEditorial={hueEditorial && route === 'apps'} />
     </div>
     {user && grid && createPortal(<WebsiteAppCard app={{ id: 'approved-worksheet', title: 'Trợ lí tạo Worksheet', icon: 'WEB', sourceType: 'url' }} language={language} onOpen={app => { window.lastApprovedApp = app.id; }} />, grid)}
     {settings && <div className="settings-launcher-portal"><div className="settings-launcher-drawer">
