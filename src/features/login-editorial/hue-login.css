@@ -91,8 +91,8 @@
   .hue-footer { padding: 0 3.4% 1.8%; }
   .hue-footer-grid { position: relative; display: grid; grid-template-columns: 29.8% 35.8% 34.4%; border-top: 3px solid #181818; padding: .82cqw 0 1.23cqw; }
   .hue-footer-grid::before { content: ''; position: absolute; top: -4px; left: 0; width: 14.6%; height: 5px; background: var(--red); }
-  .hue-partners { display: grid; place-items: center; padding: 0 4.5%; }
-  .hue-partners img { width: 100%; height: auto; }
+  .hue-partners { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); place-items: center; gap: clamp(6px, .9cqw, 16px); padding: 0 4.5%; }
+  .hue-partners img { display: block; width: min(100%, 120px); height: auto; aspect-ratio: 1; object-fit: contain; }
   .hue-footer-grid section { border-left: 1px solid #252525; padding: 0 2.3cqw 0 2.75cqw; }
   .hue-footer-grid section:last-child { padding-right: .92cqw; }
   .hue-footer h2 { font-size: clamp(18px,1.69cqw,29px); line-height: 1.2; letter-spacing: -.045em; font-weight: 750; margin-bottom: .43cqw; }
@@ -124,8 +124,7 @@
     .hue-illustration { border: 0; padding: 0; }
     .hue-footer { padding: 0 5% 18px; }
     .hue-footer-grid { grid-template-columns: 1fr; padding: 0; }
-    .hue-partners { padding: 18px 0; }
-    .hue-partners img { width: min(75%,355px); }
+    .hue-partners { width: min(100%, 355px); margin-inline: auto; padding: 18px 0; }
     .hue-footer-grid section, .hue-footer-grid section:last-child { padding: 15px 0; border: 0; border-top: 1px solid #999; }
     .hue-footer h2 { font-size: 22px; margin-bottom: 6px; }
     .hue-footer li { padding: 6px 0; font-size: 16px; }
