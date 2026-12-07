@@ -461,13 +461,15 @@ function App() {
 
   const setGlobalLoading = (active, label = '') => setLoadingState({ active, label: label || (language === 'vi' ? 'Đang tải...' : 'Loading...') });
 
-  // Existing public Home can be scrolled but must not be operated anonymously.
+  // Public Home is read-only except explicitly permitted published practice.
   const guardGuestHomeInteraction = (event) => {
     if (currentUser || currentRoute !== 'home' || (!authReady && !mainSiteModulesDisabled)) return;
     const node = event.target;
     if (!(node instanceof Element)) return;
     const action = node.closest('button, a, input, select, textarea, [role="button"], [contenteditable="true"]');
-    if (!action || (!mainSiteModulesDisabled && action.closest('[data-guest-allow]'))) return;
+    // Published weekly practice is intentionally public on both desktop and mobile.
+    // Keep the production Home-only restriction for all other interactions.
+    if (!action || action.closest('[data-guest-allow="public-weekly-practice"]') || (!mainSiteModulesDisabled && action.closest('[data-guest-allow]'))) return;
     if (event.type === 'keydown' && !['Enter', ' '].includes(event.key) && !action.matches('input, select, textarea, [contenteditable="true"]')) return;
     event.preventDefault();
     event.stopPropagation();
