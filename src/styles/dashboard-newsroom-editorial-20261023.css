@@ -91,7 +91,7 @@
   outline-offset: -3px !important;
 }
 
-/* Two-column compact edition. In particular, no auto-height portrait image. */
+/* Two-column compact edition: a single original image, without a blurred duplicate. */
 #root .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-grid {
   display: grid !important;
   grid-template-columns: minmax(0, 1.14fr) minmax(0, .86fr) !important;
@@ -107,7 +107,7 @@
 #root .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-featured {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) !important;
-  grid-template-rows: 210px minmax(0, auto) !important;
+  grid-template-rows: auto minmax(0, 1fr) !important;
   align-self: stretch !important;
   min-width: 0 !important;
   min-height: 0 !important;
@@ -123,38 +123,33 @@
 }
 #root .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-featured-media {
   position: relative !important;
-  display: block !important;
+  display: grid !important;
+  place-items: center !important;
   min-width: 0 !important;
   min-height: 0 !important;
   width: 100% !important;
-  height: 210px !important;
-  max-height: 210px !important;
-  background: #e8f0fa !important;
+  height: auto !important;
+  max-height: none !important;
+  background: var(--news-photo-paper, #f2eee6) !important;
   isolation: isolate !important;
   overflow: hidden !important;
 }
-#root .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-featured-media > img.dnh-image-backdrop {
-  position: absolute !important;
-  inset: -16px !important;
-  z-index: 0 !important;
-  display: block !important;
-  width: calc(100% + 32px) !important;
-  height: calc(100% + 32px) !important;
-  object-fit: cover !important;
-  filter: blur(15px) saturate(.83) !important;
-  opacity: .43 !important;
-  pointer-events: none !important;
-}
-#root .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-featured-media > img:not(.dnh-image-backdrop) {
+#root .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-featured-media > img {
   position: relative !important;
   z-index: 1 !important;
   display: block !important;
   width: 100% !important;
-  height: 100% !important;
+  height: auto !important;
   min-height: 0 !important;
-  max-height: 210px !important;
+  max-height: clamp(260px, 36vw, 540px) !important;
   object-fit: contain !important;
-  object-position: center center !important;
+  object-position: center !important;
+  filter: none !important;
+  transform: none !important;
+}
+#root .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-featured-media > .dnh-image-fallback {
+  min-height: 180px !important;
+  aspect-ratio: 16 / 9;
 }
 #root .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-featured-media > em {
   position: absolute !important;
@@ -318,14 +313,12 @@
   }
   #root .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-featured {
     grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr) !important;
-    grid-template-rows: 214px !important;
+    grid-template-rows: auto !important;
     border-right: 0 !important;
     border-bottom: 1px solid var(--news-rule) !important;
   }
-  #root .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-featured-media,
-  #root .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-featured-media > img:not(.dnh-image-backdrop) {
-    height: 214px !important;
-    max-height: 214px !important;
+  #root .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-featured-media > img {
+    max-height: 360px !important;
   }
   #root .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-list {
     grid-template-rows: repeat(3, minmax(0, auto)) !important;
@@ -374,14 +367,11 @@
   }
   #root .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-featured {
     grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-rows: 176px minmax(0, auto) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
     min-height: 0 !important;
   }
-  #root .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-featured-media,
-  #root .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-featured-media > img:not(.dnh-image-backdrop) {
-    width: 100% !important;
-    height: 176px !important;
-    max-height: 176px !important;
+  #root .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-featured-media > img {
+    max-height: 360px !important;
   }
   #root .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-featured-copy {
     padding: 15px 16px 17px !important;
@@ -428,4 +418,39 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* Huế editorial cards: scoped to the dashboard, never the rest of the site.
+   Preserve the actual photograph; only extreme portrait ratios use solid paper margins. */
+#root .app-shell[data-route="dashboard"][data-hue-editorial="on"] .gd-hue-editorial .dnh.dnh-editorial:not(.is-expanded) .dnh-grid {
+  gap: 14px !important;
+  align-items: start !important;
+}
+#root .app-shell[data-route="dashboard"][data-hue-editorial="on"] .gd-hue-editorial .dnh.dnh-editorial:not(.is-expanded) .dnh-featured {
+  border: 1px solid var(--news-rule) !important;
+  align-self: start !important;
+  padding: 7px !important;
+}
+#root .app-shell[data-route="dashboard"][data-hue-editorial="on"] .gd-hue-editorial .dnh.dnh-editorial:not(.is-expanded) .dnh-featured-media {
+  border-radius: 6px !important;
+  --news-photo-paper: var(--dbh-paper, #f4f0e9);
+}
+#root .app-shell[data-route="dashboard"][data-hue-editorial="on"] .gd-hue-editorial .dnh.dnh-editorial:not(.is-expanded) .dnh-featured-media > em {
+  background: var(--dbh-accent, #a9211b) !important;
+  color: #fff !important;
+}
+#root .app-shell[data-route="dashboard"][data-hue-editorial="on"] .gd-hue-editorial .dnh.dnh-editorial:not(.is-expanded) .dnh-list {
+  border: 1px solid var(--news-rule) !important;
+  grid-template-rows: repeat(3, minmax(0, auto)) !important;
+  height: auto !important;
+  align-self: start !important;
+}
+#root .app-shell[data-route="dashboard"][data-hue-editorial="on"] .gd-hue-editorial .dnh.dnh-editorial:not(.is-expanded) .dnh-story {
+  min-height: 96px !important;
+}
+#root .app-shell[data-route="dashboard"][data-hue-editorial="on"] .gd-hue-editorial .dnh.dnh-editorial:not(.is-expanded) .dnh-story-media img {
+  filter: none !important;
+}
+#root .app-shell[data-route="dashboard"][data-hue-editorial="on"] .gd-hue-editorial .dnh.dnh-editorial:not(.is-expanded) .dnh-featured-copy > span {
+  color: var(--dbh-accent, #a9211b) !important;
 }

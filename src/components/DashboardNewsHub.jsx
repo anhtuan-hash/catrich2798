@@ -178,7 +178,6 @@ export default function DashboardNewsHub({ language = 'vi' }) {
         {!expanded ? <div className="dnh-grid">
           <button type="button" className="dnh-featured" onClick={() => openArticle(featured)}>
             <span className="dnh-featured-media">
-              {featured.image ? <img className="dnh-image-backdrop" src={featured.image} alt="" aria-hidden="true" loading="lazy" referrerPolicy="no-referrer" /> : null}
               <NewsImage item={featured} featured />
               <em>{t.featured}</em>
             </span>
