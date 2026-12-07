@@ -166,8 +166,11 @@ export async function buildStudentAssessmentPdf(group,assets,{teacherName='',lan
   });
   y-=12;section('03',L('NHẬN XÉT VÀ THEO DÕI','FEEDBACK AND FOLLOW-UP'));
   const notes=rows.filter(r=>r.note||r.achievement).map(r=>[dateTime(r.completedAt,language),r.achievement,r.note].filter(Boolean).join(' · '));
-  field(L('Ghi nhận của giáo viên','Teacher observations'),notes.length?notes.join('\n'):L('Chưa có nhận xét cá nhân được ghi nhận.','No individual feedback recorded.'));
-  field(L('Nội dung cần củng cố / biện pháp / đánh giá lại','Reinforcement / actions / reassessment'),'____________________________________________');
+  const feedback=group.reportFeedback||{};
+  field(L('Nhận xét của giáo viên','Teacher feedback'),[feedback.feedback,...notes].filter(Boolean).join('\n')||L('Chưa có nhận xét cá nhân được ghi nhận.','No individual feedback recorded.'));
+  field(L('Nội dung / kỹ năng cần củng cố','Content / skills to reinforce'),feedback.reinforcement||'____________________________________________');
+  field(L('Biện pháp và thời điểm thực hiện','Actions and implementation dates'),feedback.actions||'____________________________________________');
+  field(L('Cách / thời điểm đánh giá lại','Reassessment method / date'),feedback.reassessment||'____________________________________________');
   need(38);write(L('GIÁO VIÊN THỰC HIỆN','TEACHER'),M,y,9,bold);
   write(L('Ký và ghi rõ họ tên','Signature and full name'),M,y-14,8,font,GRAY);
   const pages=pdf.getPages();pages.forEach((p,i)=>footer(p,i+1,pages.length));
