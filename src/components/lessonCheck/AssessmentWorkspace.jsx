@@ -841,6 +841,7 @@ export default function AssessmentWorkspace({
     try {
       if(importPlan.feedback){
         if(feedbackError)throw Error(feedbackError);
+        if(importPlan.simulationCount && !window.confirm(importText('Có '+importPlan.simulationCount+' nhận xét MÔ PHỎNG. Chỉ lưu để minh họa, không phải kết quả đánh giá thực tế. Nhãn [Mô phỏng] sẽ được giữ trong phiếu PDF. Bạn xác nhận lưu?','This contains '+importPlan.simulationCount+' SIMULATED feedback records. They are for demonstration, not actual assessments. The simulation label remains in PDF. Confirm save?')))return;
         const result=await saveAssessmentReportFeedback(importPlan.payloads);
         if(!result.ok)throw Error(result.message);
         setImportPlan(null);setImportMessage(importText('Đã lưu nhận xét cho ','Saved feedback for ')+result.count+importText(' đối tượng.',' records.'));return;
@@ -1250,12 +1251,30 @@ export default function AssessmentWorkspace({
         {importMessage && <div role="status" style={{padding:12,whiteSpace:'pre-wrap'}}>{importMessage}</div>}
         {importPlan && <section aria-label={importText('Xem trước dữ liệu nhập','Import preview')} style={{border:'1px solid #d6e5df',borderRadius:12,padding:14,margin:'10px 0',background:'var(--f4a-surface, #fff)'}}>
           <h3>{importText('Xem trước dữ liệu nhập','Import preview')} · {importPlan.fileName}</h3>
-          <p>{importText('Sẵn sàng','Ready')}: {importPlan.entries.filter(e=>e.status==='ready').length} · {importText('Bỏ qua','Skipped')}: {importPlan.entries.filter(e=>e.status==='skip').length} · {importText('Lỗi','Errors')}: {importPlan.entries.filter(e=>e.status==='error').length}</p>
+          <div role="status" style={{display:'flex',flexWrap:'wrap',gap:10,margin:'10px 0',fontSize:14,fontWeight:700}}>
+            <span style={{color:'#16734e'}}>{importText('Sẵn sàng','Ready')}: {importPlan.entries.filter(e=>e.status==='ready').length}</span>
+            <span>{importText('Bỏ qua','Skipped')}: {importPlan.entries.filter(e=>e.status==='skip').length}</span>
+            <span style={{color:'#b42318'}}>{importText('Lỗi','Errors')}: {importPlan.entries.filter(e=>e.status==='error').length}</span>
+          </div>
+          {!!importPlan.simulationCount && <div role="alert" style={{margin:'8px 0',padding:10,border:'1px solid #b7791f',borderRadius:8,color:'#87510d',background:'#fff9e8'}}>{importText('Có '+importPlan.simulationCount+' dòng mô phỏng sẵn sàng nhập. Nhãn mô phỏng được giữ trong nhận xét và PDF; không ghi đè nhận xét thật.','There are '+importPlan.simulationCount+' simulated rows ready. Simulation labels remain in feedback and PDFs; real feedback is not overwritten.')}</div>}
+          {!importPlan.payloads.length && <div role="alert" style={{color:'#b42318',fontWeight:700,margin:'8px 0'}}>{importText('Chưa có dòng hợp lệ để lưu. Xem lý do ở cột Trạng thái.','No valid rows to save. See the Status column for reasons.')}</div>
           {importPlan.feedback && <p>{importText('Nhận xét lớp và học sinh được lưu riêng. Ô trống không ghi đè nội dung đã có; điểm và lịch sử kiểm tra không thay đổi.','Class and student feedback are stored separately. Blank cells preserve existing content; scores and history are unchanged.')}</p>}
           {importPlan.summary && <p>{importText('Đây là báo cáo tổng hợp. Hệ thống chỉ bỏ qua bản đã có hoặc nhập bản một lần chưa có lịch sử. Các trường hợp còn lại cần dữ liệu từng lần đánh giá.','This is a summary report. Existing summaries are skipped; only a single assessment without prior history can be imported. Other rows require detailed results.')}</p>}
-          <div style={{maxHeight:260,overflow:'auto'}}><table style={{width:'100%',textAlign:'left',borderCollapse:'collapse'}}><thead><tr>{['Dòng / Row','Mã HS / ID','Học sinh / Student','Lớp / Class',importPlan.feedback?'Nội dung nhận xét / Feedback':'Điểm / Score','Trạng thái / Status'].map(h=><th key={h} style={{padding:6}}>{h}</th>)}</tr></thead><tbody>
-            {importPlan.entries.map(e=><tr key={e.line}><td style={{padding:6}}>{e.line}</td><td>{e.code}</td><td>{e.name}</td><td>{e.className||'—'}</td><td style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxWidth:380}}>{importPlan.feedback?(e.preview||'—'):(e.score??'—')}</td><td style={{padding:6}}>{e.message}</td></tr>)}
-          </tbody></table></div>
+          <div style={{maxHeight:380,overflow:'auto',border:'1px solid #dce5e1',borderRadius:8}}>
+            <table style={{width:'100%',minWidth:780,textAlign:'left',borderCollapse:'collapse',tableLayout:'fixed',fontSize:12,lineHeight:1.4}}>
+              <colgroup>{[6,12,18,8,34,22].map((width,i)=><col key={i} style={{width:width+'%'}}/>)}</colgroup>
+              <thead style={{position:'sticky',top:0,zIndex:1,background:'#eef4f1'}}><tr>{['Dòng / Row','Mã HS / ID','Học sinh / Student','Lớp / Class',importPlan.feedback?'Nội dung nhận xét / Feedback':'Điểm / Score','Trạng thái / Status'].map(h=><th key={h} style={{padding:8,textAlign:'left'}}>{h}</th>)}</tr></thead>
+              <tbody>{[...importPlan.entries].sort((a,b)=>(a.status==='error'?0:a.status==='ready'?1:2)-(b.status==='error'?0:b.status==='ready'?1:2)||a.line-b.line).map(e=>
+                <tr key={e.line} style={{borderBottom:'1px solid #e2e9e5',background:e.status==='error'?'#fff5f4':undefined}}>
+                  <td style={{padding:8,verticalAlign:'top'}}>{e.line}</td>
+                  <td style={{padding:8,verticalAlign:'top',overflowWrap:'anywhere'}}>{e.code||'—'}</td>
+                  <td style={{padding:8,verticalAlign:'top',overflowWrap:'anywhere'}}>{e.name}</td>
+                  <td style={{padding:8,verticalAlign:'top'}}>{e.className||'—'}</td>
+                  <td style={{padding:8,verticalAlign:'top',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{importPlan.feedback&&e.preview?<details><summary style={{cursor:'pointer',whiteSpace:'normal'}}>{e.preview.length>125?e.preview.slice(0,125)+'…':e.preview}</summary>{e.preview.length>125&&<div style={{paddingTop:6}}>{e.preview}</div>}</details>:(e.score??'—')}</td>
+                  <td style={{padding:8,verticalAlign:'top',fontWeight:600,color:e.status==='error'?'#b42318':e.status==='ready'?'#16734e':'#64748b',overflowWrap:'anywhere'}}>{e.simulation?'[Mô phỏng] ':''}{e.message}</td>
+                </tr>)}</tbody>
+            </table>
+          </div>
           <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:12}}>
             <button type="button" className="f4a-primary" onClick={confirmImport} disabled={importBusy || reportLoading || !!reportError || !importPlan.payloads.length}>{importBusy?<LoaderCircle className="lcs-spin" size={16}/>:<Check size={16}/>} {importPlan.feedback?importText('Lưu nhận xét','Save feedback'):importText('Nhập các dòng hợp lệ','Import valid rows')} ({importPlan.payloads.length} {importPlan.feedback?importText('đối tượng','records'):importText('phiên','sessions')})</button>
             <button type="button" className="f4a-secondary" disabled={importBusy} onClick={()=>setImportPlan(null)}>{importText('Hủy','Cancel')}</button>
