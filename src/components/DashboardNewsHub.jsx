@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { compactSecondaryCount } from '../utils/dashboardNewsLayout.js';
 import './DashboardNewsHub.css';
 import './DashboardNewsHubExpanded.css';
 
@@ -88,11 +89,32 @@ export default function DashboardNewsHub({ language = 'vi' }) {
   const [visibleCount, setVisibleCount] = useState(FULL_PAGE_SIZE);
   const requestRef = useRef(0);
   const hubRef = useRef(null);
+  const featuredRef = useRef(null);
+  const [secondaryCount, setSecondaryCount] = useState(3);
 
-  const compactItems = useMemo(() => items.slice(0, 4), [items]);
-  const featured = compactItems[0] || null;
-  const secondary = compactItems.slice(1);
+  const featured = items[0] || null;
+  const secondary = useMemo(() => items.slice(1, 1 + secondaryCount), [items, secondaryCount]);
   const fullItems = useMemo(() => items.slice(0, visibleCount), [items, visibleCount]);
+
+  useEffect(() => {
+    const lead = featuredRef.current;
+    if (expanded || loading || error || !lead) return undefined;
+    const desktop = window.matchMedia('(min-width: 981px)');
+    const syncCount = () => {
+      const next = compactSecondaryCount(lead.getBoundingClientRect().height, desktop.matches);
+      setSecondaryCount((current) => current === next ? current : next);
+    };
+    syncCount();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncCount) : null;
+    observer?.observe(lead);
+    window.addEventListener('resize', syncCount);
+    lead.addEventListener('load', syncCount, true);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', syncCount);
+      lead.removeEventListener('load', syncCount, true);
+    };
+  }, [expanded, loading, error, featured]);
 
   async function load({ force = false } = {}) {
     const id = ++requestRef.current;
@@ -176,7 +198,7 @@ export default function DashboardNewsHub({ language = 'vi' }) {
 
       {loading ? <div className="dnh-state" role="status" aria-live="polite">{t.loading}</div> : error ? <div className="dnh-state is-error"><span>{error}</span><button type="button" onClick={() => load({ force: true })}>{t.retry}</button></div> : !featured ? <div className="dnh-state">{t.empty}</div> : <>
         {!expanded ? <div className="dnh-grid">
-          <button type="button" className="dnh-featured" onClick={() => openArticle(featured)}>
+          <button type="button" className="dnh-featured" ref={featuredRef} onClick={() => openArticle(featured)}>
             <span className="dnh-featured-media">
               <NewsImage item={featured} featured />
               <em>{t.featured}</em>

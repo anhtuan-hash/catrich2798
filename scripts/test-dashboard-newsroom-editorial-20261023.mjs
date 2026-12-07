@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { compactSecondaryCount } from '../src/utils/dashboardNewsLayout.js';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const hub = read('src/components/DashboardNewsHub.jsx');
 const page = read('src/pages/WorkDashboard.jsx');
 const css = read('src/styles/dashboard-newsroom-editorial-20261023.css');
 
-assert.match(hub, /items\.slice\(0, 4\)/, 'Compact mode shows only four news items');
-assert.match(hub, /compactItems\.slice\(1\)/, 'Only three secondary stories');
+assert.match(hub, /items\.slice\(1, 1 \+ secondaryCount\)/, 'Use additional real feed stories');
+assert.match(hub, /ResizeObserver\(syncCount\)/, 'Update the number of headlines when the lead resizes');
+for (const [height, desktop, expected] of [[0,true,3],[288,true,3],[460,true,4],[650,true,6],[768,true,8],[1000,true,9],[650,false,3]]) {
+  assert.equal(compactSecondaryCount(height, desktop), expected);
+}
 assert.match(hub, /dnh dnh-editorial/, 'Dedicated scoped design class');
 assert.doesNotMatch(hub, /dnh-image-backdrop/, 'No duplicate blurred news image');
 const compact = hub.slice(hub.indexOf('!expanded ? <div className="dnh-grid">'), hub.indexOf(' : <div className="dnh-full">'));
@@ -34,7 +38,7 @@ assert.match(css, /grid-template-rows: auto minmax\(0, 1fr\)/);
 assert.match(css, /max-height: clamp\(260px, 36vw, 540px\)/);
 assert.match(css, /object-fit: contain/);
 assert.doesNotMatch(css, /dnh-image-backdrop|filter:\s*blur\(/, 'No blurred duplicate layer');
-assert.match(css, /grid-template-rows: repeat\(3, minmax\(0, 1fr\)\)/);
+assert.match(css, /grid-auto-rows: minmax\(96px, 1fr\)/);
 assert.match(css, /\.dnh-story-summary\s*\{\s*display: none/);
 assert.match(css, /@media \(max-width: 980px\)/);
 assert.match(css, /@media \(max-width: 620px\)/);
@@ -42,4 +46,4 @@ assert.match(css, /max-height: 360px/, 'Responsive image height guard');
 assert.match(css, /:focus-visible/);
 assert.doesNotMatch(css, /(^|\n)\s*(html|body|\:root)\s*\{/m, 'No global style overrides');
 assert.equal((css.match(/\{/g) || []).length, (css.match(/\}/g) || []).length, 'Newsroom CSS balanced');
-console.log('PASS: three readable secondary stories, adaptive original-ratio lead without blurred sidebars, scoped desktop/tablet/mobile rules, expanded reader preserved.');
+console.log('PASS: adaptive readable secondary stories, adaptive original-ratio lead without blurred sidebars, scoped desktop/tablet/mobile rules, expanded reader preserved.');
