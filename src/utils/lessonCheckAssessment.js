@@ -176,14 +176,41 @@ export async function listAssessmentSessions(className = '', limit = 100) {
   };
 }
 
-export async function listAssessmentResults(className = '') {
+export async function listAssessmentResults(className = '', { allPages = false } = {}) {
   if (!isSupabaseConfigured || !supabase) {
     return { ok: true, items: [] };
   }
-  const { data, error } = await supabase.rpc('lesson_check_list_assessment_results', {
-    p_class_name: text(className) || null,
-  });
-  if (error) return errorResult(error, 'Không thể tải dữ liệu kết quả đánh giá.');
+  const args = { p_class_name: text(className) || null };
+  let data;
+  if (allPages) {
+    // PDF exports need a complete result set, not PostgREST's default row limit.
+    // Stable, unique session/student ordering prevents missing or repeated rows
+    // when multiple assessments share the same completion timestamp.
+    data = [];
+    const pageSize = 500;
+    const seen = new Set();
+    for (let offset = 0; ; offset += pageSize) {
+      const { data: page, error } = await supabase
+        .rpc('lesson_check_list_assessment_results', args)
+        .order('completed_at', { ascending: false, nullsFirst: false })
+        .order('session_id', { ascending: true })
+        .order('student_ref', { ascending: true })
+        .range(offset, offset + pageSize - 1);
+      if (error) return errorResult(error, 'Không thể tải đầy đủ kết quả để xuất PDF.');
+      if (!Array.isArray(page)) return { ok: false, message: 'Dữ liệu xuất PDF không hợp lệ.' };
+      for (const row of page) {
+        const key = JSON.stringify([row.session_id, row.student_ref]);
+        if (seen.has(key)) return { ok: false, message: 'Dữ liệu đánh giá thay đổi khi tải PDF. Vui lòng thử lại.' };
+        seen.add(key);
+        data.push(row);
+      }
+      if (page.length < pageSize) break;
+    }
+  } else {
+    const result = await supabase.rpc('lesson_check_list_assessment_results', args);
+    if (result.error) return errorResult(result.error, 'Không thể tải dữ liệu kết quả đánh giá.');
+    data = result.data;
+  }
   return {
     ok: true,
     items: (data || []).map((row) => ({
