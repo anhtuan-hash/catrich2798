@@ -11,6 +11,7 @@ export const MOTION_TARGETS = Object.freeze({
     ['.bha-home--hue-editorial .bha-folio-grade__art', 'mask'],
     ['.bha-home--hue-editorial .bha-tools > header h2', 'rise'],
     ['.bha-home--hue-editorial .bha-tool-icon', 'fade', 75],
+    ['.bes-mobile-home__premium-practice-head h2', 'rise'],
   ],
   dashboard: [['.gd-hue-editorial .bwp-heading', 'rise'], ['.gd-hue-editorial .bwp-stat', 'fade', 75], ['.gd-hue-editorial .dnh-title', 'rise']],
   apps: [['.apps-directory--hue .apps-directory-group-heading', 'rise'], ['.apps-directory--hue .editorial-app-card-icon', 'fade', 75]],
@@ -18,7 +19,7 @@ export const MOTION_TARGETS = Object.freeze({
   settings: [['.settings-google-section-heading', 'fade']],
   login: [['.hue-page .hue-title', 'fade']],
   register: [['.auth-google-form-header', 'fade']],
-  tool: [['.qb-shell .qb-section-head', 'fade'], ['.qb-shell .qb-card-meta', 'fade', 75]],
+  tool: [['.qb-shell .qb-section-head', 'fade'], ['.qb-shell .qb-card-meta', 'fade', 75], ['.thpt-library-heading h2', 'rise'], ['.thpt-card-icon', 'fade', 75], ['.gbmac-roster-heading h2', 'fade'], ['.lcs-arcade-titlecopy', 'fade']],
 });
 const EXCLUDED = '[role="dialog"],[aria-modal="true"],[hidden], [inert], .is-editing,.is-launcher-editing,.hero-cms,.hero-cms--editor-preview,.launcher-admin-panel,.settings-launcher-drawer';
 const FOOTER_ROUTES = new Set(['home','dashboard','apps','assessment-core','settings','login','register','homeroom','tool','news','library','resource-library']);
@@ -94,9 +95,9 @@ export function installHueMotion({route, reduced, doc = document, win = window})
     for (const node of running) clear(node);
   };
 }
-export default function useHueMotion(route, enabled, performance) {
+export default function useHueMotion(route, enabled, performance, routeKey) {
   useEffect(() => {
     if (!enabled) return;
     return installHueMotion({route, reduced: performance === 'low'});
-  }, [route, enabled, performance]);
+  }, [route, enabled, performance, routeKey]);
 }

@@ -421,7 +421,7 @@ function App() {
   );
   const loginScrapbookActive = loginScrapbook.useTheme(currentRoute === 'login').enabled;
   const editorialLogin = currentRoute === 'login' && !loginScrapbookActive && (mainSiteModulesDisabled || import.meta.env.DEV);
-  useHueMotion(currentRoute, (hueEditorial || editorialLogin || currentRoute === 'register') && christmas === 'off', resolvedPerformance);
+  useHueMotion(currentRoute, (hueEditorial || editorialLogin || currentRoute === 'register' || (usesHueSite && currentRoute === 'tool')) && christmas === 'off', resolvedPerformance, selectedTool?.slug);
   const appVisibility = useAppVisibility(currentUser);
   const visibilityId = visibilityIdForRoute(currentRoute, selectedTool);
   const visibilityReady = !currentUser || isAdminRole(currentUser?.role) || appVisibility.ready;
