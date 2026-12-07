@@ -200,17 +200,15 @@ html body #root .app-shell[data-route='home']:has(:is(.bha-home--hue-editorial,.
   grid-template-columns: repeat(3, minmax(0,1fr)) !important;
   gap: clamp(8px, 1.5vw, 21px) !important;
 }
-.app-shell[data-route='home'] .bha-home--hue-editorial .bha-folio-grade--10 { --accent: #682973 !important; --soft: #f3e6f2 !important; --home-hue-grade-art: url('/assets/home/hue-editorial/grade-10.webp'); }
-.app-shell[data-route='home'] .bha-home--hue-editorial .bha-folio-grade--11 { --accent: #942834 !important; --soft: #f8e9e1 !important; --home-hue-grade-art: url('/assets/home/hue-editorial/grade-11.webp'); }
-.app-shell[data-route='home'] .bha-home--hue-editorial .bha-folio-grade--12 { --accent: #226245 !important; --soft: #e9f1e2 !important; --home-hue-grade-art: url('/assets/home/hue-editorial/grade-12.webp'); }
+.app-shell[data-route='home'] .bha-home--hue-editorial .bha-folio-grade--10 { --accent: #682973 !important; --soft: #f3e6f2 !important; }
+.app-shell[data-route='home'] .bha-home--hue-editorial .bha-folio-grade--11 { --accent: #942834 !important; --soft: #f8e9e1 !important; }
+.app-shell[data-route='home'] .bha-home--hue-editorial .bha-folio-grade--12 { --accent: #226245 !important; --soft: #e9f1e2 !important; }
 
 .app-shell[data-route='home'] .bha-home--hue-editorial .bha-grades--folio > .bha-folio-grade {
   position: relative;
   border: 1px solid color-mix(in srgb,var(--accent) 29%,var(--home-hue-line)) !important;
   border-radius: 16px !important;
   box-shadow: none !important;
-  background: var(--home-hue-grade-art) center bottom / 100% auto no-repeat, color-mix(in srgb, var(--soft) 45%, #fff8ec) !important;
-  padding-bottom: clamp(50px, 7vw, 96px) !important;
 }
 
 .app-shell[data-route='home'] .bha-home--hue-editorial .bha-folio-grade__masthead {
@@ -256,7 +254,6 @@ html body #root .app-shell[data-route='home']:has(:is(.bha-home--hue-editorial,.
   .app-shell[data-route='home'] :is(.bha-home--hue-editorial,.bes-mobile-home--hue-editorial) .hero-cms:not(.is-preview) .hero-cms__content h1 { font-size: clamp(2.7rem, 8.9vw, 4.5rem) !important; }
   .app-shell[data-route='home'] :is(.bha-home--hue-editorial,.bes-mobile-home--hue-editorial) .hero-cms:not(.is-preview) .hero-cms__info { display: none !important; }
   .app-shell[data-route='home'] .bha-home--hue-editorial .bha-grades--folio { grid-template-columns: minmax(0,1fr) !important; }
-  .app-shell[data-route='home'] .bha-home--hue-editorial .bha-grades--folio > .bha-folio-grade { background-size: min(100%, 400px) auto, auto !important; }
   .app-shell[data-route='home'] .bha-home--hue-editorial .bha-editorial-dateline { grid-template-columns: minmax(0,1fr) auto !important; }
   .app-shell[data-route='home'] .bha-home--hue-editorial .bha-editorial-dateline > :is(i,span:nth-of-type(2)) { display: none !important; }
 }
@@ -275,19 +272,20 @@ html:is([data-global-font='system'],:not([data-global-font])) body #root .app-sh
 }
 
 html body #root .app-shell[data-route='home'] .bha-home--hue-editorial .bha-grades--folio > .bha-folio-grade {
+  --home-hue-grade-art-height: clamp(62px, 8vw, 100px);
   grid-template-columns: minmax(0,1fr) clamp(58px, 8vw, 111px) !important;
   grid-template-rows: auto auto auto !important;
   min-height: 0 !important;
-  padding-bottom: clamp(62px, 8vw, 100px) !important;
+  padding-bottom: var(--home-hue-grade-art-height) !important;
   background: color-mix(in srgb, var(--soft) 50%, #fff8ec) !important;
 }
-html body #root .app-shell[data-route='home'] .bha-home--hue-editorial .bha-grades--folio > .bha-folio-grade::after {
-  content: '' !important;
-  position: absolute !important;
-  inset: auto 0 0 !important;
-  display: block !important;
-  height: clamp(62px, 8vw, 100px) !important;
-  background: var(--home-hue-grade-art) center bottom / 100% 100% no-repeat !important;
+.app-shell[data-route='home'] .bha-home--hue-editorial .bha-folio-grade__illustration {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: var(--home-hue-grade-art-height);
+  object-fit: contain;
+  object-position: center bottom;
   pointer-events: none;
 }
 html body #root .app-shell[data-route='home'] .bha-home--hue-editorial .bha-folio-grade .bha-grade-copy {
