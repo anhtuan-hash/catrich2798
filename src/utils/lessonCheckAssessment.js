@@ -211,3 +211,17 @@ export async function listAssessmentResults(className = '') {
     })),
   };
 }
+
+export async function listAssessmentReportFeedback(className=''){
+ if(!isSupabaseConfigured||!supabase)return {ok:false,message:'Supabase chưa được cấu hình.'};
+ let q=supabase.from('lesson_check_report_feedback').select('class_name,student_ref,school_year,feedback,reinforcement,support,actions,reassessment');
+ if(className)q=q.eq('class_name',className);
+ const {data,error}=await q;
+ if(error)return errorResult(error,'Không tải được nhận xét báo cáo.');
+ return {ok:true,items:(data||[]).map(r=>({className:r.class_name,studentRef:r.student_ref,schoolYear:r.school_year,feedback:r.feedback,reinforcement:r.reinforcement,support:r.support,actions:r.actions,reassessment:r.reassessment}))};
+}
+export async function saveAssessmentReportFeedback(rows){
+ if(!isSupabaseConfigured||!supabase)return {ok:false,message:'Supabase chưa được cấu hình.'};
+ const {data,error}=await supabase.rpc('lesson_check_save_report_feedback',{p_rows:rows});
+ return error?errorResult(error,'Không lưu được nhận xét báo cáo.'):{ok:true,count:Number(data)||0};
+}

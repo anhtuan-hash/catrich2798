@@ -38,6 +38,7 @@ export function buildLessonCheckA4Html({
   reportResults = [],
   studentReportRows = [],
   reportSummary = {},
+  reportFeedback = [],
   printedAt = new Date(),
   language = 'vi',
 } = {}) {
@@ -85,9 +86,11 @@ export function buildLessonCheckA4Html({
       ? asText(result.studentName, L('Học sinh','Student')) + ': ' + asText(result.note)
       : '')
     .filter(Boolean);
-  const teacherNotes = [...new Set([...sessionNotes, ...learnerNotes])];
+  const classFeedback=reportFeedback.filter(r=>!r.studentRef&&(!reportClass||r.className===reportClass));
+  const feedbackText=field=>classFeedback.filter(r=>asText(r[field])).map(r=>(reportClass?'':L('Lớp ','Class ')+r.className+': ')+asText(r[field])).join('\n');
+  const teacherNotes = [...new Set([...classFeedback.filter(r=>asText(r.feedback)).map(r=>(reportClass?'':L('Lớp ','Class ')+r.className+': ')+asText(r.feedback)),...sessionNotes, ...learnerNotes])];
   const teacherAdjustments = [...new Set(
-    completedSessions.map((session) => asText(session.teachingAdjustment)).filter(Boolean)
+    [...(feedbackText('actions')?[feedbackText('actions')]:[]),...completedSessions.map((session) => asText(session.teachingAdjustment)).filter(Boolean)]
   )];
   const confirmedSupport = [...new Set(
     reportResults
@@ -145,12 +148,12 @@ export function buildLessonCheckA4Html({
     observationsHtml, '</div></section>',
 
     '<section class="section">', sectionTitle('04', L("ĐIỀU CHỈNH DẠY HỌC VÀ THEO DÕI","TEACHING ADJUSTMENTS AND FOLLOW-UP")),
-    blankField(L("Nội dung / kỹ năng cần củng cố:","Content / skills to reinforce:"),2),
+    recordedField(L("Nội dung / kỹ năng cần củng cố:","Content / skills to reinforce:"),feedbackText('reinforcement'),2),
     recordedField(L("Học sinh / nhóm học sinh cần hỗ trợ:","Students / groups needing support:"),
-      confirmedSupport.join(', '),2),
+      [feedbackText('support'),confirmedSupport.join(', ')].filter(Boolean).join('\n'),2),
     L("<div class=\"field\"><b>Biện pháp và thời điểm thực hiện:</b>","<div class=\"field\"><b>Actions and implementation dates:</b>"),
     adjustmentsHtml, '</div>',
-    blankField(L("Cách / thời điểm đánh giá lại:","Reassessment method / date:"),2),
+    recordedField(L("Cách / thời điểm đánh giá lại:","Reassessment method / date:"),feedbackText('reassessment'),2),
     '</section>',
     L("<section class=\"signatures\"><div class=\"signature\">GIÁO VIÊN THỰC HIỆN","<section class=\"signatures\"><div class=\"signature\">TEACHER"),
     '<span class="signature-name">', safe(teacher), '</span></div>',
