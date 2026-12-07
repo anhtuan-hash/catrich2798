@@ -75,6 +75,9 @@ export function planAssessmentImport(rows, classes, reportResults, reportSession
     const code=clean(get('Mã HS')), name=clean(get('Học sinh'));
     const entry={line:i+1,code,name,status:'error',message:''}; output.push(entry);
     const error=msg=>{entry.status='error';entry.message=msg;};
+    if (!summary && ['Chuyên đề','Bài kiểm tra','Ngày kiểm tra','Điểm /10'].every(h=>!clean(get(h)))) {
+      entry.status='skip';entry.message='Dòng mẫu chưa điền kết quả.';continue;
+    }
     const matches=roster.filter(s=>code && norm(s.code)===norm(code) && (summary || s.className===clean(get('Lớp'))));
     if (matches.length!==1) {error('Mã HS không thuộc lớp được phân công hoặc không duy nhất.');continue;}
     const s=matches[0]; entry.name=s.fullName;entry.className=s.className;
@@ -87,6 +90,9 @@ export function planAssessmentImport(rows, classes, reportResults, reportSession
     const prior=reportResults.filter(r=>resultRef(r,s));
     let title=clean(get('Bài kiểm tra')), topic=topics[0];
     if (summary) {
+      const summaryKey='summary|'+s.className+'|'+s.ref;
+      if (seen.has(summaryKey)) {error('Học sinh xuất hiện nhiều lần trong báo cáo tổng hợp.');continue;}
+      seen.add(summaryKey);
       const count=Number(get('Số lần đánh giá'));
       if (!Number.isInteger(count)||count<1) {error('Số lần đánh giá không hợp lệ.');continue;}
       const grades=prior.map(r=>r.grade10).filter(Number.isFinite);
@@ -96,7 +102,7 @@ export function planAssessmentImport(rows, classes, reportResults, reportSession
         entry.status='skip';entry.message='Bản tổng hợp đã có trong hệ thống.';continue;
       }
       if (prior.length || count!==1 || topics.length!==1) {error('Bản tổng hợp không đủ điểm từng lần hoặc chồng lấp lịch sử; dùng mẫu chi tiết.');continue;}
-      title='Nhập lịch sử từ CSV (không rõ tên bài)';
+      title='Nhập lịch sử từ CSV (không rõ tên bài) — '+s.code;
     } else if (!title || title.length>250 || topics.length!==1) {error('Cần tên bài và đúng một chuyên đề cho mỗi phiên.');continue;}
     const key=JSON.stringify([s.className,title,topic,minute(date)]);
     const duplicate=key+'|'+s.ref;
