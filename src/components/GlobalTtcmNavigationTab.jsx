@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { getRuntimeClient, subscribeTable } from '../services/runtime/core.js';
 import { useRuntimeCore } from '../services/runtime/useRuntimeCore.js';
@@ -217,6 +217,8 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi' }
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const rootRef = useRef(null);
+  const composerRef = useRef(null);
+  const composerTitleId = useId();
 
   const systemRole = normalizeSystemRole(currentUser?.role, SYSTEM_ROLES.GUEST);
   const allowed = Boolean(currentUser && [SYSTEM_ROLES.ADMIN, SYSTEM_ROLES.DEPARTMENT_HEAD, SYSTEM_ROLES.TEACHER].includes(systemRole));
@@ -352,6 +354,32 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi' }
     window.addEventListener('keydown', onKey);
     return () => { document.documentElement.classList.remove('bes-ttcm-hub-open'); window.removeEventListener('keydown', onKey); };
   }, [composeOpen, fileViewer, open, responseItem, responseViewerItem]);
+
+  useEffect(() => {
+    const dialog = composerRef.current;
+    if (!composeOpen || !open || !dialog) return undefined;
+
+    const trigger = document.activeElement;
+    const frame = window.requestAnimationFrame(() => dialog.focus());
+    const keepFocusInside = (event) => {
+      if (event.key !== 'Tab') return;
+      const controls = [...dialog.querySelectorAll('button, input, select, textarea, a[href], [tabindex]')]
+        .filter((element) => element.tabIndex >= 0 && !element.matches(':disabled') && element.getClientRects().length);
+      const [first] = controls;
+      const last = controls.at(-1);
+      const active = document.activeElement;
+      if ((!dialog.contains(active) || active === dialog) || (event.shiftKey ? active === first : active === last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
+    };
+    document.addEventListener('keydown', keepFocusInside);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener('keydown', keepFocusInside);
+      trigger?.focus?.({ preventScroll: true });
+    };
+  }, [composeOpen, open]);
 
   const eligibleTeachers = useMemo(() => people.filter((person) => {
     if (!person?.id) return false;
@@ -942,9 +970,9 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi' }
         ) : null}
 
         {composeOpen && manager ? (
-          <div className="ttcm-m3-compose-layer" role="presentation"><form className="ttcm-m3-compose" onSubmit={editingId ? saveEditedCommunication : saveCommunication}>
-            <header><div><strong>{editingId ? 'Chỉnh sửa nội dung TTCM' : 'Tạo nội dung TTCM'}</strong><small>{editingId ? 'Thay đổi sẽ cập nhật cùng một nội dung đã gửi.' : 'Chọn đúng loại nội dung và người nhận.'}</small></div><button type="button" className="ttcm-m3-icon-button" onClick={() => { setComposeOpen(false); setEditingId(''); setFiles([]); }} aria-label="Đóng"><Icon name="close" /></button></header>
-            <div className="ttcm-m3-type-grid">{CONTENT_TYPES.map((entry) => <button key={entry.id} type="button" className={kind === entry.id ? 'is-selected' : ''} onClick={() => setKind(entry.id)}><span><Icon name={entry.glyph} size={20} /></span><b>{entry.label}</b><small>{entry.helper}</small></button>)}</div>
+          <div className="ttcm-m3-compose-layer" role="presentation"><form ref={composerRef} className="ttcm-m3-compose" role="dialog" aria-modal="true" aria-labelledby={composerTitleId} tabIndex={-1} onSubmit={editingId ? saveEditedCommunication : saveCommunication}>
+            <header><div><h2 id={composerTitleId} className="hue-surface-title">{editingId ? 'Chỉnh sửa nội dung TTCM' : 'Tạo nội dung TTCM'}</h2><small>{editingId ? 'Thay đổi sẽ cập nhật cùng một nội dung đã gửi.' : 'Chọn đúng loại nội dung và người nhận.'}</small></div><button type="button" className="ttcm-m3-icon-button" onClick={() => { setComposeOpen(false); setEditingId(''); setFiles([]); }} aria-label="Đóng"><Icon name="close" /></button></header>
+            <div className="ttcm-m3-type-grid" role="group" aria-label={language === 'en' ? 'Content type' : 'Loại nội dung'}>{CONTENT_TYPES.map((entry) => <button key={entry.id} type="button" className={kind === entry.id ? 'is-selected' : ''} aria-pressed={kind === entry.id} onClick={() => setKind(entry.id)}><span><Icon name={entry.glyph} size={20} /></span><b>{entry.label}</b><small>{entry.helper}</small></button>)}</div>
             <label className="ttcm-m3-field"><span>Tiêu đề</span><input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={180} placeholder="Nhập tiêu đề ngắn gọn" /></label>
             <label className="ttcm-m3-field"><span>Nội dung</span><textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={5} placeholder="Mô tả nội dung, yêu cầu hoặc hướng dẫn cần thiết" /></label>
             <div className="ttcm-m3-field-row"><label className="ttcm-m3-field"><span>Hạn xử lý <small>(nếu có)</small></span><input type="datetime-local" value={dueAt} onChange={(event) => setDueAt(event.target.value)} /></label><div className="ttcm-m3-field ttcm-m3-multi-upload"><span>Tệp đính kèm <small>({files.length}/{WORK_HUB_MAX_ATTACHMENTS} tệp · tối đa 50 MB/tệp)</small></span><input type="file" multiple accept={WORK_HUB_ATTACHMENT_ACCEPT} aria-label="Chọn tối đa 10 tệp đính kèm" onChange={selectComposerFiles} /><div className="ttcm-m3-upload-copy"><span>PDF, Word, Excel/CSV, PowerPoint, ảnh, văn bản, file nén, âm thanh và video.</span>{files.length ? <button type="button" className="ttcm-m3-text-button" onClick={() => { setFiles([]); setError(''); }}>Xóa tất cả</button> : null}</div>{editingId && !files.length && editingAttachments.length ? <div className="ttcm-m3-upload-existing">Đang giữ {editingAttachments.length} tệp hiện tại. Chọn tệp mới nếu muốn thay toàn bộ.</div> : null}{files.length ? <div className="ttcm-m3-selected-files">{files.map((selectedFile, index) => <div className="ttcm-m3-selected-file" key={selectedFileKey(selectedFile)}><div className="ttcm-m3-selected-file-main"><span className="ttcm-m3-selected-file-icon"><Icon name="folder" size={18} /></span><span><b>{selectedFile.name}</b><small>{String(selectedFile.name || '').split('.').pop()?.toUpperCase() || 'FILE'} · {formatFileSize(selectedFile.size)}</small></span></div><button type="button" className="ttcm-m3-selected-file-remove" onClick={() => removeComposerFile(index)}>Xóa</button></div>)}</div> : null}</div></div>

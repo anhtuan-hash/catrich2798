@@ -160,7 +160,10 @@ const PhotoSlideshow = lazy(() => import('./pages/PhotoSlideshow.jsx'));
 const QuestJoin = lazy(() => import('./features/questatlas/QuestJoin.jsx'));
 
 const ROUTES = ['home', 'apps', 'news', 'tools', 'homeroom', 'attendance', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'resources', 'library', 'resource-library', 'knowledge-hub', 'dashboard', 'student-support', 'content-ecosystem', 'assessment-core', 'platform-readiness', 'automation-center', 'cloud-operations', 'collaboration-hub', 'data-governance', 'production-hardening', 'practice', 'qb-practice', 'qa', 'trash', 'contact', 'settings', 'login', 'register', 'admin', 'app-vault', 'gallery-create', 'setup'];
-const PUBLIC_ROUTES = new Set(['home', 'resources', 'contact', 'login', 'register', 'setup', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'qb-practice', 'gallery-create']);
+// Retain historical paths and their access checks, but show a recovery state
+// for entries that no longer have a mounted workspace.
+const UNAVAILABLE_ROUTES = new Set(['automation-center', 'collaboration-hub', 'content-ecosystem']);
+const PUBLIC_ROUTES = new Set(['not-found', 'home', 'resources', 'contact', 'login', 'register', 'setup', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'qb-practice', 'gallery-create']);
 
 const LEGACY_CONTEST_PATH = '/nguyen-anh-tuan-bai-du-thi-stem-steam-day-hoc-so-2026-2027';
 
@@ -399,10 +402,12 @@ function App() {
   const mainGuestBlocked = mainSiteModulesDisabled && !currentUser && !['home', 'login'].includes(route);
   const selectedTool = mainGuestBlocked ? undefined : allTools.find((item) => item.slug === toolSlug);
   // Resolve the effective route before mounting any protected page, including during session hydration.
-  const currentRoute = mainGuestBlocked ? 'login' : ROUTES.includes(route) ? route : selectedTool ? 'tool' : 'home';
+  const usesHueSite = mainSiteModulesDisabled || import.meta.env.DEV;
+  const unknownRoute = usesHueSite ? 'not-found' : 'home';
+  const currentRoute = mainGuestBlocked ? 'login' : ROUTES.includes(route) ? route : selectedTool ? 'tool' : unknownRoute;
   const christmas = useChristmasDisplay(currentRoute, selectedTool?.slug);
   const assessmentScrapbookActive = useAssessmentScrapbookActive(currentRoute, selectedTool?.slug);
-  const hueEditorial = (mainSiteModulesDisabled || import.meta.env.DEV) && (
+  const hueEditorial = usesHueSite && (
     ['settings', 'dashboard', 'apps', 'homeroom', 'news', 'library', 'resource-library',
       'assessment-core', 'student-support', 'knowledge-hub', 'cloud-operations',
       'data-governance', 'platform-readiness', 'production-hardening', 'trash'].includes(currentRoute)
@@ -695,6 +700,9 @@ function App() {
         <main id="bes-main-content" tabIndex={-1} key={`${currentRoute}:${selectedTool?.slug || 'root'}`} className="wp8-page-stage wp8-door-page" data-route={currentRoute} onClickCapture={guardGuestHomeInteraction} onKeyDownCapture={guardGuestHomeInteraction} onSubmitCapture={guardGuestHomeInteraction} onChangeCapture={guardGuestHomeInteraction} onPasteCapture={guardGuestHomeInteraction} onBeforeInputCapture={guardGuestHomeInteraction}>
           <div className="bqa-content-safe-frame" data-quick-access-safe-frame={quickAccessEnabled ? 'true' : 'false'}>
           <Suspense fallback={<RouteFallback language={language} />}>
+            {authReady && (currentRoute === 'not-found' || (usesHueSite && UNAVAILABLE_ROUTES.has(currentRoute) && canAccessRoute)) && (
+              <UnavailableRoute language={language} currentUser={currentUser} missing={currentRoute === 'not-found'} />
+            )}
             {currentRoute === 'home' && (!currentUser || visibilityReady) && <Home {...context} />}
             {currentRoute === 'gallery-create' && <GalleryCreatorGuestPage />}
             {authReady && guestPreviewAllowed && currentRoute !== 'home' && <GuestPreview route={currentRoute} language={language} />}
@@ -784,13 +792,34 @@ function App() {
   );
 }
 
-function RouteFallback({ language }) {
+function RouteNotice({ title, description, children, loading = false }) {
   return (
     <div className="page narrow">
-      <section className="metro-panel empty-state">
-        <h1>{language === 'vi' ? 'Đang mở trang...' : 'Opening page...'}</h1>
+      <section className="metro-panel empty-state hue-route-notice" data-hue-surface="route-notice" role={loading ? 'status' : undefined}>
+        <h1>{title}</h1>
+        {description && <p>{description}</p>}
+        {children}
       </section>
     </div>
+  );
+}
+
+function RouteFallback({ language }) {
+  return <RouteNotice title={language === 'vi' ? 'Đang mở trang...' : 'Opening page...'} loading />;
+}
+
+function UnavailableRoute({ language, currentUser, missing }) {
+  const vi = language === 'vi';
+  const title = missing
+    ? (vi ? 'Không tìm thấy trang' : 'Page not found')
+    : (vi ? 'Mục này hiện không khả dụng' : 'This area is currently unavailable');
+
+  return (
+    <RouteNotice title={title} description={vi ? 'Mở một mục khả dụng để tiếp tục.' : 'Open an available area to continue.'}>
+      <a className="hue-route-notice-action" href={`#/${getFirstAllowedRoute(currentUser)}`}>
+        {vi ? 'Về mục khả dụng' : 'Go to an available area'}
+      </a>
+    </RouteNotice>
   );
 }
 
@@ -809,10 +838,8 @@ function AccessDenied({ language, currentUser, route, selectedTool, temporarilyH
     );
   }
   return (
-    <div className="page narrow">
-      <section className="metro-panel empty-state">
-        <h1>{language === 'vi' ? 'Chưa được cấp quyền' : 'Permission required'}</h1>
-        <p>{language === 'vi' ? 'Tài khoản của bạn chưa được admin cấp quyền truy cập mục này.' : 'Your account has not been granted access to this area by an admin.'}</p>
+    <RouteNotice title={language === 'vi' ? 'Chưa được cấp quyền' : 'Permission required'}
+      description={language === 'vi' ? 'Tài khoản của bạn chưa được admin cấp quyền truy cập mục này.' : 'Your account has not been granted access to this area by an admin.'}>
         <div className="access-denied-actions">
           {permissionId ? (
             <PermissionRequestButton
@@ -827,8 +854,7 @@ function AccessDenied({ language, currentUser, route, selectedTool, temporarilyH
             {language === 'vi' ? 'Về mục được cấp quyền' : 'Go to allowed area'}
           </button>
         </div>
-      </section>
-    </div>
+    </RouteNotice>
   );
 }
 

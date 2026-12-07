@@ -358,3 +358,211 @@
     padding-inline: 0 !important;
   }
 }
+
+/* Legacy state cards and dialogs need the same tokens even when portalled
+   outside the themed workspace. Leave independent deployments untouched. */
+:root[data-brian-design='hue']:not([data-theme='dark']) .hue-route-notice {
+  padding: clamp(18px, 4vw, 42px) !important;
+  background: var(--brian-surface-primary) !important;
+  color: var(--brian-ink-primary) !important;
+  border: 1px solid var(--brian-border-default) !important;
+  border-inline-start: 4px solid var(--brian-accent) !important;
+  border-radius: var(--brian-radius-md) !important;
+  box-shadow: none !important;
+  overflow-wrap: anywhere;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) .hue-route-notice h1 {
+  margin-block: 0 var(--brian-space-3);
+  font: var(--brian-font-weight-bold) var(--brian-type-title)/var(--brian-leading-title) var(--brian-font-ui);
+  color: var(--brian-ink-primary) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) .hue-route-notice p {
+  color: var(--brian-ink-secondary) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) .hue-route-notice-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--brian-touch-target);
+  padding-inline: var(--brian-space-4);
+  background: var(--brian-accent);
+  color: var(--brian-ink-inverse);
+  border-radius: var(--brian-radius-xs);
+  font-weight: var(--brian-font-weight-semibold);
+  text-decoration: none;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='permission-request'] {
+  background: var(--brian-surface-overlay);
+  backdrop-filter: none;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='permission-request'] .permission-request-dialog {
+  --permission-accent: var(--brian-accent) !important;
+  --permission-soft: var(--brian-accent-soft) !important;
+  --permission-ink: var(--brian-ink-primary) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='permission-request'] :is(.permission-request-header, .permission-request-actions, .permission-request-detail-grid > div) {
+  background: var(--brian-surface-primary);
+  border-color: var(--brian-border-default);
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='permission-request'] :is(.permission-request-heading-icon, .permission-request-state-chip:not(.is-success), .permission-request-detail-grid > div > span) {
+  background: var(--brian-accent-soft);
+  color: var(--brian-accent-ink);
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='permission-request'] :is(
+  .permission-request-header p, .permission-request-app-card div span,
+  .permission-request-privacy p, .permission-request-success > p
+) {
+  color: var(--brian-ink-secondary);
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='permission-request'] :is(.permission-request-primary, .permission-request-secondary) {
+  border-radius: var(--brian-radius-xs);
+  box-shadow: none;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='permission-request'] .permission-request-primary {
+  background: var(--brian-accent);
+  border-color: var(--brian-accent);
+  color: var(--brian-ink-inverse);
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='permission-request'] .permission-request-primary:hover:not(:disabled) {
+  background: var(--brian-accent-hover);
+  border-color: var(--brian-accent-hover);
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='permission-request'] .permission-request-secondary {
+  border-color: var(--brian-border-default);
+  color: var(--brian-ink-primary);
+}
+
+/* Keep floating controls behind blocking dialogs, including the button inside
+   the dock whose pointer-events override the parent container. */
+:root[data-brian-design='hue']:has(.permission-request-layer, [data-hue-surface='ttcm'] .ttcm-m3-compose-layer) .bes-smart-bubble-dock {
+  display: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='settings'] .settings-appearance-tabs {
+  background: var(--brian-surface-muted);
+  border-color: var(--brian-border-default);
+  border-radius: var(--brian-radius-md);
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='settings'] .settings-appearance-tabs > button {
+  color: var(--brian-ink-primary);
+  border-radius: var(--brian-radius-xs);
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='settings'] .settings-appearance-tabs > button.is-selected {
+  background: var(--brian-accent-soft);
+  color: var(--brian-accent-ink);
+  box-shadow: inset 0 0 0 1px var(--brian-border-strong);
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] form.ttcm-m3-compose > .ttcm-m3-type-grid {
+  background: var(--brian-surface-subtle) !important;
+  border-color: var(--brian-border-default) !important;
+  min-width: 0;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] form.ttcm-m3-compose > .ttcm-m3-type-grid :is(button b, button.is-selected b) {
+  color: var(--brian-ink-primary) !important;
+  overflow-wrap: anywhere;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] form.ttcm-m3-compose :is(.ttcm-m3-type-grid small, .ttcm-m3-type-grid button.is-selected small, header small) {
+  color: var(--brian-ink-secondary) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] form.ttcm-m3-compose > .ttcm-m3-type-grid :is(button.is-selected, button:hover) {
+  background: var(--brian-accent-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--brian-border-strong) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] form.ttcm-m3-compose > .ttcm-m3-type-grid :is(button, button.is-selected) > span {
+  background: var(--brian-accent-soft) !important;
+  color: var(--brian-accent-ink) !important;
+  box-shadow: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] form.ttcm-m3-compose .ttcm-m3-type-grid button.is-selected::after {
+  content: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] form.ttcm-m3-compose > .ttcm-m3-type-grid::before {
+  color: var(--brian-ink-secondary) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] form.ttcm-m3-compose > :is(header, footer) {
+  background: var(--brian-surface-primary) !important;
+  border-color: var(--brian-border-default) !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] form.ttcm-m3-compose > footer {
+  bottom: 0 !important;
+  flex-wrap: wrap;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] form.ttcm-m3-compose > header::before {
+  background: var(--brian-accent) !important;
+  box-shadow: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] form.ttcm-m3-compose .ttcm-m3-text-button {
+  color: var(--brian-accent-ink) !important;
+}
+
+@media (max-width: 760px) {
+  :root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] form.ttcm-m3-compose {
+    display: block !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: auto !important;
+    scroll-padding-block: 84px 72px;
+  }
+
+  :root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] form.ttcm-m3-compose > :is(header, footer) {
+    margin: 0 !important;
+    padding: var(--brian-space-3) !important;
+  }
+
+  :root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] form.ttcm-m3-compose > header .hue-surface-title {
+    font-size: var(--brian-type-lg);
+  }
+
+  :root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] form.ttcm-m3-compose > .ttcm-m3-type-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)) !important;
+    padding: var(--brian-space-3) !important;
+    overflow: visible !important;
+  }
+
+  :root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] form.ttcm-m3-compose > .ttcm-m3-type-grid::after {
+    display: none !important;
+  }
+
+  :root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] form.ttcm-m3-compose > :is(.ttcm-m3-field, .ttcm-m3-field-row, .ttcm-m3-recipients) {
+    margin: var(--brian-space-3) !important;
+  }
+
+  :root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='settings'] .settings-appearance-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='settings'] .settings-appearance-tabs > button {
+    min-width: 0;
+    padding: var(--brian-space-2);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
