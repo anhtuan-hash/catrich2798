@@ -1,9 +1,14 @@
 # Checkpoint · Huế Cultural Editorial
 
-The checkpoint starts from production commit
-`46b7293f8a1d7f717cea03e127d1e3f5045180a3`. All changes are isolated on
-`hue-design-system-overhaul`. The original deployment remains the rollback
-reference before any production release.
+The deep audit starts from production commit
+`5aed8f3962457cb97d6e7f52cfc64b879aacf34c` (Vercel deployment
+`dpl_AtnJNpDtvrhqkWQdvacSMtUXPrqE`). The V3 fixes are isolated on
+`hue-deep-ui-audit`. The integration baseline for this checkpoint is production
+commit `4dbf38dac48d42995dc595623f980b30dba3276e` (Vercel deployment
+`dpl_Ai7z53s2dxzcDdo9QMbQJKwHhq8n`), which includes the centralized Hero
+management and its portal fixes. The original Huế migration and screenshots
+remain evidence for the initial baseline. Refresh the production alias before
+any release to identify the current rollback reference.
 
 ## Route, component and legacy inventory
 
@@ -29,6 +34,22 @@ Priority findings from the initial pass:
 | Homeroom | Default campus illustration and clipped navigation differ from the approved family | Approved responsive Ngọ Môn art and editorial shell |
 | Other workspaces | Styles remain layered across route CSS, public links and runtime-injected markup | Migrated specified landmarks and documented active-source discovery. Embedded/dynamic and nested tools still need individual review |
 
+## Deep-audit findings and remediation
+
+| ID | Severity | Evidence before | Change |
+|---|---|---|---|
+| BV-31 | P1 | The mounted shell had no page content for Automation Center, Collaboration Hub, and Content Ecosystem | Added an unavailable-page recovery state while preserving the original route permission checks. The retired workflows remain inactive. |
+| BV-32 | P2 | An unknown signed-in hash rendered Home while retaining the invalid URL | Added a page-not-found state and a permission-aware recovery link. Kept the existing guest redirect and disabled-path policy. |
+| BV-33 | P1 | At 320 px the TTCM type selector collapsed, several type buttons crossed the viewport, and the floating dock covered the submit area | Made the selector reflow, removed its redundant generated selection badge, reserved the action area, and suppressed the dock while the modal is open. |
+| BV-34 | P2 | The nested TTCM editor inherited conflicting blue/purple rules and lacked dialog semantics and a keyboard focus boundary | Used the existing Huế tokens, exposed the editor and selected mode to assistive technology, contained Tab focus, and restored focus on close. |
+| BV-35 | P2 | Two appearance tabs extended beyond the visible width at 320 px | Used a reflowing two-column tab strip for narrow layouts and the shared accent for selection. |
+| BV-36 | P2 | The request-access portal kept legacy blue controls and a floating layer with higher stacking priority | Applied the Huế palette at the portal, and suppressed the overlapping dock while preserving the existing request and focus flow. |
+
+The updated inventory traverses static imports, lazy import references, local
+HTML entry assets, CSS imports, custom-event signals and reverse importers.
+Its color detections flag candidates. A color use or reachable source alone
+does not establish a visible legacy defect or authorize removal.
+
 ## Visual and functional QA
 
 `scripts/test-hue-deep-browser.mjs` compares local Vercel-style builds with
@@ -38,6 +59,20 @@ footer, tests calendar day navigation and escape-to-close, and checks
 Homeroom art decoding. The existing footer regression covers the previously
 approved workspace entry screens and verifies the circular Cambridge frame.
 These fixtures establish local UI behavior only.
+
+The V3 regression is `scripts/test-hue-blind-spots-browser.mjs`. It serves a
+local production build with all backend traffic intercepted and uses synthetic
+sessions. Checks cover nested composer focus and content changes, permission
+dialog input without submission, appearance tab selection, legacy recovery and
+back navigation, unknown URL reload, the guest redirect, student access denial,
+and footer image decoding and Cambridge geometry from 320 px to 3840 px.
+After integrating the latest production version, the browser suite also checks
+the five centralized Hero editors on cold loads, at 320 px and 1440 px. These
+cases exercise the editor controls, close behavior, parent panel and focus
+restoration without saving or publishing.
+The independent observation pass also records unclipped landmarks, visible
+controls and routes for a broader set of page/role combinations. It is not a
+pixel-perfect comparison of every conditional state.
 
 Use a distinct read-only test session for each real role when verifying the
 preview. Use an isolated dataset for flows that write. The current test
@@ -84,13 +119,24 @@ The standalone `npm test` smoke entry currently errors on a bare CSS import
 | G27 Data/security | PARTIAL | Auth contracts passed the release build; live-role and integration verification pending |
 | G28 Build/runtime | PARTIAL | Release build passed; runtime results apply to covered scenarios |
 | G29 Preview | PARTIAL | Vercel Preview built successfully and the application HTML returned HTTP 200; hosted role and interaction matrix pending |
-| G30 Production | BLOCKED | Candidate cannot be promoted until pre-release gates pass |
+| G30 Production | BLOCKED | V3 is aligned with the latest verified production commit. Real-role and full required release coverage are still pending. |
+| G31 Hidden interfaces | PARTIAL | TTCM composer, permission dialog and settings tabs tested; remaining overlays and embedded workflows open |
+| G32 Orphan routes | PARTIAL | Three blank historical paths and an unknown hash handled; dynamic, embedded and role-specific paths still need reconciliation |
+| G33 Conditional states | PARTIAL | Unavailable, not found, loading, access denied and synthetic editor states exercised; failed writes and live data states require isolated fixtures |
+| G34 Role interfaces | BLOCKED | Guest plus synthetic student, teacher, department head and admin exercised; authenticated production role matrix unavailable |
+| G35 Legacy detection | PARTIAL | Import graph, event signals and CSS candidate scan matched confirmed CSS overrides; unresolved source and runtime candidates remain |
+| G36 Pixel consistency | PARTIAL | Before/after in edited surfaces; remaining tools and authored content pending |
+| G37 High-definition assets | PARTIAL | Partner logo decoding and Cambridge circle verified at widths 320–3840 px; whole asset catalogue pending |
+| G38 Design system | PARTIAL | Shared Huế tokens applied to targeted overlays and notice surfaces; audit remaining isolated tools |
+| G39 Responsive edge cases | PARTIAL | Narrow, landscape, tablet, desktop and high resolution sampled; browser zoom sweep and full device/interaction cross product pending |
+| G40 Independent full-site audit | PARTIAL | Static discovery and a second browser-based walkthrough cross-checked targeted findings. Complete live-role, interaction and asset coverage remains open. |
 
 ## Continue from this branch
 
-Use the inventory to prioritize the actual route and overlay owners, starting with
-interactive tool content and the smaller conditional screens in assessment,
-TTCM, report, student support and administration. Check branches that hold real
+Use the inverse import and event index to locate remaining live overlays,
+especially gradebook roster/export, assessment editing and presentation,
+monthly report previews, and role-dependent administration. Run their
+write paths only in a separate authorized test dataset. Check branches that hold real
 data, role combinations, empty and failure states, then run visual, interaction,
 accessibility and performance regressions. A completion percentage requires
 an adjudicated active inventory and corresponding test coverage.

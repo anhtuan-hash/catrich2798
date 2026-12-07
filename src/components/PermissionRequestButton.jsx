@@ -128,7 +128,7 @@ export default function PermissionRequestButton({
   };
 
   const dialog = open ? (
-    <div className="permission-request-layer" onMouseDown={(event) => event.target === event.currentTarget && closeDialog()}>
+    <div className="permission-request-layer" data-hue-surface="permission-request" onMouseDown={(event) => event.target === event.currentTarget && closeDialog()}>
       <section
         ref={dialogRef}
         className={`permission-request-dialog is-${state}`}
