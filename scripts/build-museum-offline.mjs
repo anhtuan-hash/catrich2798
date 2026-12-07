@@ -1,8 +1,27 @@
 import {build} from 'vite';
+import {parseAst} from 'rolldown/parseAst';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {SNAPSHOT_FORMAT,COMPACT_PAYLOAD_VERSION} from '../src/features/immersive-gallery/v3/offline/snapshot.js';
+
+// Validate executable syntax, not text inside strings, comments, or object methods.
+export function assertOfflineScriptIsSelfContained(script){
+ const ast=parseAst(script);
+ const stack=[ast];
+ while(stack.length){
+  const node=stack.pop();
+  if(!node||typeof node!=='object')continue;
+  if(node.type==='ImportExpression'||(node.type==='CallExpression'&&node.callee?.type==='Import')||node.type==='ImportDeclaration'||((node.type==='ExportNamedDeclaration'||node.type==='ExportAllDeclaration')&&node.source)){
+   const source=node.source?.value;
+   throw new Error('Offline build still contains dynamic imports or external module references: '+(typeof source==='string'?source:'non-literal module specifier')+' at offset '+(node.start??'unknown'));
+  }
+  for(const value of Object.values(node)){
+   if(Array.isArray(value)){for(const child of value)if(child&&typeof child==='object')stack.push(child);}
+   else if(value&&typeof value==='object')stack.push(value);
+  }
+ }
+}
 
 export async function buildMuseumOffline(outDir='dist'){
  const root=process.cwd(),folder=path.join(root,'src/features/immersive-gallery/v3/offline');
@@ -16,7 +35,7 @@ export async function buildMuseumOffline(outDir='dist'){
   }}],
   build:{write:false,target:'es2020',minify:true,cssCodeSplit:false,assetsInlineLimit:100000000,
    lib:{entry:path.join(folder,'entry.jsx'),name:'BrianMuseumOffline',formats:['iife']},
-   rollupOptions:{output:{inlineDynamicImports:true}},chunkSizeWarningLimit:15000}});
+   rolldownOptions:{output:{codeSplitting:false}},chunkSizeWarningLimit:15000}});
  const output=(Array.isArray(result)?result[0]:result).output;
  let script=output.filter(x=>x.type==='chunk').map(x=>x.code).join('\n');
  let css=output.filter(x=>x.type==='asset'&&x.fileName.endsWith('.css')).map(x=>String(x.source)).join('\n');
@@ -45,7 +64,9 @@ export async function buildMuseumOffline(outDir='dist'){
   script=script.replaceAll(asset,data);css=css.replaceAll(asset,data);
  }
  // All scripts are inline; an offline reader must never fetch a code chunk.
- if(/import\s*\(/.test(script))throw new Error('Offline build still contains dynamic imports.');
+ const chunks=output.filter(x=>x.type==='chunk');
+ if(chunks.length!==1||chunks.some(chunk=>chunk.imports.length||chunk.dynamicImports.length))throw new Error('Offline build emitted external or split JS chunks.');
+ assertOfflineScriptIsSelfContained(script);
  let revision=process.env.VERCEL_GIT_COMMIT_SHA||process.env.GITHUB_SHA||'';
  if(!revision)try{revision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();}catch{revision='local';}
  const artifact={format:SNAPSHOT_FORMAT,compactPayloadVersion:COMPACT_PAYLOAD_VERSION,mobileWorkshopVersion:1,singleFileVersion:1,build:revision,script,css,embeddedStaticAssets:[...assetPaths]};
