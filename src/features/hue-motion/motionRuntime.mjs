@@ -1,17 +1,23 @@
 // Huế in Motion — DOM-only, no React state, no remote I/O.
 export const MOTION_TARGETS = Object.freeze({
   home: [
-    ['.bha-home--hue-editorial .bha-practice__editorial-copy', 'rise'],
-    ['.bha-home--hue-editorial .bha-practice__editorial-rule i', 'line'],
-    ['.bha-home--hue-editorial .bha-folio-grade__masthead', 'rise', 75],
-    ['.bha-home--hue-editorial .bha-folio-grade__illustration', 'mask'],
-    ['.bha-home--hue-editorial .bha-tools > header h2', 'rise'],
-    ['.bha-home--hue-editorial .bha-tool-icon', 'fade', 75],
-    ['.bes-mobile-home--hue-editorial .bes-mobile-home__premium-practice-head h2', 'rise'],
-    ['.bes-mobile-home--hue-editorial .bes-mobile-home__grade-icon', 'fade', 75],
+    ['.we-wrap .we-masthead > div:first-child', 'rise'],
+    ['.we-wrap .we-copy h3', 'rise'],
+    ['.we-wrap .we-copy .we-teaser', 'rise', 75],
+    ['.bhs-home .bhs-home__header h2', 'rise'],
+    ['.bha-home--editorial-v3 .bha-practice__editorial-copy', 'rise'],
+    ['.bha-home--editorial-v3 .bha-practice__editorial-rule i', 'line'],
+    ['.bha-home--editorial-v3 .bha-folio-grade__masthead', 'rise', 75],
+    ['.bha-home--editorial-v3 .bha-folio-grade__copy h3', 'rise', 75],
+    ['.bha-home--editorial-v3 .bha-folio-grade__illustration', 'mask'],
+    ['.bha-home--editorial-v3 .bha-tools > header h2', 'rise'],
+    ['.bha-home--editorial-v3 .bha-tool-icon', 'fade', 75],
+    ['.bes-mobile-home.is-premium .bes-mobile-home__premium-practice-head h2', 'rise'],
+    ['.bes-mobile-home.is-premium .bes-mobile-home__grade-icon', 'rise', 75],
+    ['.bes-mobile-home.is-premium .bes-mobile-home__grade-number', 'rise', 75],
   ],
-  dashboard: [['.gd-hue-editorial .bwp-heading', 'rise'], ['.gd-hue-editorial .bwp-stat', 'fade', 75], ['.gd-hue-editorial .dnh-title', 'rise']],
-  apps: [['.apps-directory--hue .apps-directory-group-heading', 'rise'], ['.apps-directory--hue .editorial-app-card-icon', 'fade', 75]],
+  dashboard: [['.gd-hue-editorial .bwp-heading', 'rise'], ['.gd-hue-editorial .bwp-stat', 'rise', 75], ['.gd-hue-editorial .dnh-title', 'rise']],
+  apps: [['.apps-directory--hue .apps-directory-group-heading', 'rise'], ['.apps-directory-native .editorial-app-card-icon', 'rise', 75]],
   homeroom: [['.hr4-command-heading__copy h2', 'fade'], ['.hr4-panel-header h3', 'fade']],
   'assessment-core': [['.qb-shell .qb-section-head h2', 'fade'], ['.qb-shell .qb-card-meta', 'fade', 75]],
   settings: [['.settings-google-section-heading h2', 'fade'], ['.settings-m3-card-head h3', 'fade']],
@@ -29,7 +35,7 @@ export function installHueMotion({route, reduced, doc = document, win = window})
   const root = doc.documentElement;
   const media = win.matchMedia?.('(prefers-reduced-motion: reduce)');
   const allowed = () => !media?.matches && root.dataset.performance !== 'low' &&
-    root.dataset.motionEnabled !== 'false' && shell.dataset.christmas !== 'on';
+    root.dataset.motionEnabled !== 'false';
   const specs = MOTION_TARGETS[route] || [];
   const seen = new WeakSet();
   const pending = new Map();
@@ -106,7 +112,10 @@ export function installHueMotion({route, reduced, doc = document, win = window})
     shell.setAttribute('data-him-active', 'true');
     scan(main);
     const footerRule = shell.querySelector('.hue-footer-grid');
-    if (footerRule) add(footerRule, 'footer');
+    if (footerRule) {
+      add(footerRule, 'footer');
+      footerRule.querySelectorAll('.hue-profile h2,.hue-qualifications h2').forEach((node, index) => add(node, 'rise', index * 75));
+    }
     mutation.observe(main, { childList: true, subtree: true });
   }
   media?.addEventListener?.('change', sync);

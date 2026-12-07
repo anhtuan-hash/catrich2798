@@ -14,3 +14,12 @@ assert.doesNotMatch(css, /url\s*\(|@import/i);
 assert.match(css, /prefers-reduced-motion: reduce/);
 assert.match(main, /useHueMotion\(currentRoute,/);
 console.log('PASS Huế in Motion static network isolation contract (not a browser network measurement)');
+
+// December presentation must not disable the approved scroll system.
+assert.doesNotMatch(js, /shell\.dataset\.christmas/);
+const hookLine = main.split('\n').find(line => line.includes('useHueMotion(currentRoute,'));
+assert.ok(hookLine && !hookLine.includes('christmas'));
+assert.match(js, /\.bha-home--editorial-v3 \.bha-practice__editorial-copy/);
+assert.match(js, /\.we-wrap \.we-masthead/);
+assert.match(css, /--him-travel: 24px/);
+console.log('PASS seasonal compatibility and visible reveal source contract');

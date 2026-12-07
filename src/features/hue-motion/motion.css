@@ -2,17 +2,17 @@
    Layout, hero geometry, image sources, logos and controls stay untouched. */
 :root {
   --him-duration: 350ms;
-  --him-section: 480ms;
+  --him-section: 600ms;
   --him-art: 700ms;
   --him-ease: cubic-bezier(.22,.61,.36,1);
-  --him-travel: 16px;
+  --him-travel: 24px;
 }
 @keyframes him-rise {
-  from { opacity: .48; translate: 0 var(--him-travel); }
+  from { opacity: .25; translate: 0 var(--him-travel); }
   to { opacity: 1; translate: 0 0; }
 }
 @keyframes him-fade {
-  from { opacity: .58; }
+  from { opacity: .38; }
   to { opacity: 1; }
 }
 @keyframes him-rule {
@@ -49,7 +49,7 @@
   }
   @supports (animation-timeline: view()) {
     /* Safe parallax: move only the small inset decorative SVG, not artwork. */
-    html:not([data-performance="low"],[data-motion-enabled="false"]) #root [data-him-active="true"] .bha-home--hue-editorial .bha-folio-grade__art > svg {
+    html:not([data-performance="low"],[data-motion-enabled="false"]) #root [data-him-active="true"] .bha-home--editorial-v3 .bha-folio-grade__art > svg {
       animation: him-parallax linear both;
       animation-timeline: view();
       animation-range: entry 0% exit 100%;
@@ -62,7 +62,7 @@
     }
   }
 }
-@media (max-width: 700px) { :root { --him-travel: 8px; } }
+@media (max-width: 700px) { :root { --him-travel: 16px; } }
 @media (prefers-reduced-motion: reduce) {
   #root [data-him-motion],
   #root .hue-footer-grid[data-him-motion]::before,
