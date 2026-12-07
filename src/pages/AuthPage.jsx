@@ -443,8 +443,8 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
         <form className={formClass('form')} id="teacher-login-form" onSubmit={submit} aria-label={title}>
           {editorial ? (
             <h1 className="hue-title">
-              {recoveryMode ? (vi ? 'Đặt lại' : 'Reset') : (vi ? 'Đăng nhập' : 'Teacher')}
-              <span>{recoveryMode ? (vi ? 'mật khẩu' : 'password') : (vi ? 'giáo viên' : 'sign in')}</span>
+              {recoveryMode ? (vi ? 'Đặt lại' : 'Reset') : isRegister ? (vi ? 'Tạo' : 'Create') : (vi ? 'Đăng nhập' : 'Teacher')}
+              <span>{recoveryMode ? (vi ? 'mật khẩu' : 'password') : isRegister ? (vi ? 'tài khoản' : 'an account') : (vi ? 'giáo viên' : 'sign in')}</span>
             </h1>
           ) : <header className="auth-google-form-header">
             <span className="auth-google-form-icon" aria-hidden="true">
@@ -584,8 +584,8 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
             )}
           </div>
 
-          {msg ? <div role="alert" className="auth-message auth-google-message is-error">{msg}</div> : null}
-          {okMsg ? <div role="status" className="auth-message success-message auth-google-message is-success">{okMsg}</div> : null}
+          {msg ? <div role="alert" className={editorial ? 'hue-auth-message is-error' : 'auth-message auth-google-message is-error'}>{msg}</div> : null}
+          {okMsg ? <div role="status" className={editorial ? 'hue-auth-message is-success' : 'auth-message success-message auth-google-message is-success'}>{okMsg}</div> : null}
 
           <button
             className={formClass('submit')}

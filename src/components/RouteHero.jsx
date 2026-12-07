@@ -21,7 +21,7 @@ function FeatureTile({ title, text, tone = 'blue', icon = '•' }) {
   );
 }
 
-export default function RouteHero({ eyebrow, title, description, primary, secondary, stats = [], tiles = [], accent = 'blue', icon = 'BR', className = '' }) {
+export default function RouteHero({ eyebrow, title, description, primary, secondary, stats = [], tiles = [], accent = 'blue', icon = 'BR', className = '', hueEditorial = false }) {
   const previewTiles = tiles.length ? tiles.slice(0, 4) : [
     { title: 'Input', text: 'Add content', icon: 'IN', tone: accent },
     { title: 'Create', text: 'Generate output', icon: 'GO', tone: 'purple' },
@@ -30,9 +30,9 @@ export default function RouteHero({ eyebrow, title, description, primary, second
   ];
 
   return (
-    <section className={`route-hero route-hero-${accent} ${className}`.trim()}>
+    <section className={`route-hero route-hero-${accent}${hueEditorial ? ' route-hero--hue' : ''} ${className}`.trim()}>
       <div className="route-hero-copy">
-        <div className="route-hero-brand brand-lockup-v2">
+        {hueEditorial ? <span className="eyebrow">{eyebrow}</span> : <div className="route-hero-brand brand-lockup-v2">
           <div className="route-hero-brand-tile">
             <img src="/logo-brian-english.png" alt="Brian English logo" />
           </div>
@@ -42,7 +42,7 @@ export default function RouteHero({ eyebrow, title, description, primary, second
             <small>Flat Metro Teaching OS</small>
           </div>
           <div className={`route-hero-logo tone-${accent}`} aria-hidden="true">{icon}</div>
-        </div>
+        </div>}
         <h1>{title}</h1>
         <p>{description}</p>
         <div className="route-hero-actions">

@@ -78,6 +78,17 @@
   .hue-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: .5em; }
   .hue-label-row button, .hue-register a { color: var(--red); text-decoration: underline; text-underline-offset: .15em; font-weight: 700; }
   .hue-field .hue-password-toggle { padding: 0 .95em; background: #f4f4f4; font-size: .82em !important; font-weight: 400 !important; }
+  .hue-auth-message {
+    margin-block-start: var(--brian-space-3);
+    padding: var(--brian-space-3);
+    border: 1px solid currentColor;
+    border-radius: var(--brian-radius-sm);
+    font-size: .85em;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .hue-auth-message.is-error { color: var(--red); background: var(--brian-accent-soft); }
+  .hue-auth-message.is-success { color: var(--brian-success); background: var(--brian-success-soft); }
   .hue-form .hue-submit, .hue-form .hue-google-button { display: flex; align-items: center; min-height: max(42px,3cqw); border-radius: 10px; font-weight: 700; }
   .hue-form .hue-submit { justify-content: space-between; margin-top: 1.07cqw; padding: .36em 1.1em; background: var(--red); color: white; font-size: 1.25em; line-height: 1.18; }
   .hue-submit:hover { filter: brightness(.92); }

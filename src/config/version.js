@@ -1,6 +1,5 @@
 import '../utils/autoAttendanceDefaults.js';
 import '../utils/week0ConductPolicy.js';
-import '../styles/hide-conduct-period.css';
 
 export const APP_VERSION = '11.9.5';
 export const RELEASE_NAME = 'Golden Bank & Exam Factory · Production Certified · Canonical Role Guards';

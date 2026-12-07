@@ -149,4 +149,12 @@ body.theme-dark .metro-clean-system[data-route='apps'] .flat-app-window-lock-chi
   body .metro-clean-system[data-route='apps'] .flat-app-window-lock-chip { top: 55px !important; min-height: 23px !important; padding: 3px 7px !important; font-size: .57rem !important; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  body .metro-clean-system[data-route='apps'] .flat-app-window-card.is-locked,
+  body .metro-clean-system[data-route='apps'] .flat-app-window-card.is-locked .permission-request-trigger {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 

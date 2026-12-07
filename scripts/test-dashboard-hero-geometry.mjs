@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const css=read('src/features/hue-editorial/dashboard-hero-geometry.css'),hook=read('src/features/hue-editorial/useDashboardHeroGeometry.js');
+for(const c of [".editorial-hero.is-minimal",".editorial-apps-hero",".hr-campus-hero",".gbmac-hero-command",".lch-hero.lch-hero--compact",".mr-report-lead",".blr-editorial-hero",".sl2-hue-editorial .sl2-heading",".route-hero",".thpt-hero",".newsroom-v823-hero",".qb-v6-hero",".student-support-hero",".admin-v41-hero",".library-v46-hero",".resource-library-hero",".textlab-material-hero",".tcg-workspace-hero",".tax-studio-hero",".v1097-hero",".v1098-hero",".v1095-hero",".v1099-hardening-hero",".bes-health-hero",".hidden-vault-hero",".bes-trash-hero",".external-app-editorial-shell",".tool-hero",".v1093-hero",".bt-hero",".mr-hero",".bsd-hero"])assert.ok(css.includes(c)&&hook.includes(c),c);
+assert.match(css,/clamp\(248px,28vw,382px\)/);assert.match(css,/height:var\(--av-dashboard-hero-height\)!important/);assert.match(css,/max-height:var\(--av-dashboard-hero-height\)!important/);assert.match(css,/width:var\(--av-dashboard-hero-width\)!important/);assert.match(css,/not\(\[data-route="home"\]\)/);assert.match(hook,/stage.clientWidth/);assert.match(hook,/shell.dataset.route==='home'/);assert.match(hook,/node.closest\(EXCLUDED\)/);assert.match(hook,/ResizeObserver/);
+console.log('Dashboard geometry source contract passed');
