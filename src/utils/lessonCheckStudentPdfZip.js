@@ -1,8 +1,8 @@
 import {PDFDocument,rgb} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import JSZip from 'jszip';
-import regularUrl from 'pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf?url';
-import boldUrl from 'pdfjs-dist/standard_fonts/LiberationSans-Bold.ttf?url';
+import regularUrl from '../assets/assessment-fonts/NotoSans-Regular.ttf?url';
+import boldUrl from '../assets/assessment-fonts/NotoSans-Bold.ttf?url';
 import {studentExportStats,studentPdfFilename} from './lessonCheckStudentExport.js';
 
 const RED=rgb(.75,.06,.09),BLACK=rgb(.06,.06,.06),GRAY=rgb(.34,.34,.34),LINE=rgb(.77,.77,.77),SOFT=rgb(.93,.93,.93),GREEN=rgb(.07,.42,.21);
@@ -10,6 +10,14 @@ const W=595.28,H=841.89,M=34,R=W-M,BODY=W-2*M,FOOT=153;
 const logoFiles=['so-gddt-tphcm.jpg','petrus-ky.webp','cambridge-crest.png'];
 const profile=['Pétrus Ký Primary and Secondary School','Head of the English Department','0339 270798','Cambridge English Exam Centre VN070','Speaking Examiner for Cambridge English Qualifications'];
 const qualifications=['BA in English Language','Postgraduate Diploma in Educational Management and Leadership (UK)','Master’s in TESOL','Master’s in Educational Management','Master’s in English Language Studies (in progress)'];
+// Fail closed instead of exporting a PDF with missing Vietnamese glyphs.
+const vietnameseSample = 'ăâđêôơưĂÂĐÊÔƠƯàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ';
+function assertVietnameseFont(data,weight){
+  const f=fontkit.create(data);
+  const required=[...new Set([...vietnameseSample,...vietnameseSample.toUpperCase()])];
+  const missing=required.filter(c=>!f.hasGlyphForCodePoint(c.codePointAt(0)));
+  if(missing.length)throw Error('Font PDF '+weight+' thiếu ký tự tiếng Việt: '+missing.join(''));
+}
 const clean=v=>String(v??'').normalize('NFC').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
 const dateTime=(v,lang)=>{
   const d=new Date(v);
@@ -42,12 +50,14 @@ async function pngBytes(url){
 }
 async function loadAssets(){
   const [regular,bold,...logos]=await Promise.all([bytes(regularUrl),bytes(boldUrl),...logoFiles.map(f=>pngBytes('/assets/login-editorial/partners/'+f))]);
+  assertVietnameseFont(regular,'Regular');assertVietnameseFont(bold,'Bold');
   return {regular,bold,logos};
 }
 export async function buildStudentAssessmentPdf(group,assets,{teacherName='',language='vi',now=new Date()}={}){
   const en=language==='en',L=(vi,enText)=>en?enText:vi;
   const pdf=await PDFDocument.create();pdf.registerFontkit(fontkit);
   const [font,bold,...logos]=await Promise.all([pdf.embedFont(assets.regular,{subset:true}),pdf.embedFont(assets.bold,{subset:true}),...assets.logos.map(b=>pdf.embedPng(b))]);
+  const regularCharacters=new Set(font.getCharacterSet()),boldCharacters=new Set(bold.getCharacterSet());
   pdf.setTitle(L('Phiếu đánh giá học sinh','Student assessment report')+' – '+group.name);
   pdf.setAuthor('Fun for Assessment');
   const stats=studentExportStats(group);
@@ -55,6 +65,9 @@ export async function buildStudentAssessmentPdf(group,assets,{teacherName='',lan
   let page,y;
   function write(value,x,top,size=9,f=font,color=BLACK){
     const str=clean(value).replace(/[\r\n\t]+/g,' ');
+    const supported=f===bold?boldCharacters:regularCharacters;
+    const missing=[...new Set([...str].filter(c=>!supported.has(c.codePointAt(0))))];
+    if(missing.length)throw Error('Font PDF chưa hỗ trợ ký tự: '+missing.join(''));
     page.drawText(str,{x,y:top-size,size,font:f,color});
   }
   function rule(x1,x2,top,color=LINE,thickness=.55){page.drawLine({start:{x:x1,y:top},end:{x:x2,y:top},color,thickness});}
