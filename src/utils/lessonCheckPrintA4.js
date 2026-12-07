@@ -114,7 +114,7 @@ export function buildLessonCheckA4Html({
     L("<title>Phiếu nhận xét kết quả đánh giá và điều chỉnh dạy học</title>","<title>Assessment Feedback and Teaching Adjustment Sheet</title>"),
     '<style>', PRINT_CSS, '</style></head><body><article class="sheet">',
     '<header class="masthead"><div><div class="school-name">PETRUS KY SCHOOL SYSTEM</div>',
-    '<div class="school-dept">ENGLISH DEPARTMENT · BINH DUONG</div></div>',
+    '<div class="school-dept">ENGLISH DEPARTMENT</div></div>',
     '<div class="app-name">FUN FOR ASSESSMENT</div></header>',
     L("<h1>PHIẾU NHẬN XÉT KẾT QUẢ ĐÁNH GIÁ<br>VÀ ĐIỀU CHỈNH DẠY HỌC</h1>","<h1>ASSESSMENT FEEDBACK<br>AND TEACHING ADJUSTMENTS</h1>"),
     '<div class="title-rule"></div>',
@@ -201,16 +201,31 @@ function reportFooter(doc, sourceFooter, assetBase){
 // Physical A4 pages are measured using the same fixed-width layout in preview
 // and print. Repeat the original footer, running head and table headings.
 // A long note is split into smaller units, never truncated.
-export function paginateLessonCheckReport(doc,{sourceFooter=null,assetBase='https://esl-brian.vercel.app/'}={}){
+export function paginateLessonCheckReport(doc,{sourceFooter=null,assetBase='https://esl-brian.vercel.app/',branding=null}={}){
   const original=doc.querySelector('.sheet');
   if(!original || original.classList.contains('report-page'))return [];
   const masthead=original.querySelector('.masthead');
   const sections=[...original.querySelectorAll(':scope > .section')];
   if(sections.length!==4 || !masthead)return [];
-  const footerTemplate=reportFooter(doc,sourceFooter,assetBase);
+  const footerTemplate=branding?.footer?.url?doc.createElement('footer'):reportFooter(doc,sourceFooter,assetBase);
+  if(branding?.footer?.url){
+    footerTemplate.className='print-footer';
+    const img=doc.createElement('img');img.className='report-web-footer';img.src=branding.footer.url;
+    img.alt='Original website footer';img.width=branding.footer.width;img.height=branding.footer.height;
+    footerTemplate.append(img);
+    const n=doc.createElement('small');n.className='page-number';footerTemplate.append(n);
+  }
+  if(branding?.mark?.svgUrl){
+    const style=doc.createElement('style');
+    style.textContent='.report-page{position:relative;isolation:isolate}.report-page .report-watermark{position:absolute;z-index:0;left:50%;top:49%;transform:translate(-50%,-50%);width:75.3%;height:auto;opacity:.09;pointer-events:none}.report-page>.masthead,.report-page>.page-content,.report-page>.print-footer{position:relative;z-index:1}.report-web-footer{display:block;width:100%;height:auto;object-fit:contain}.report-page .masthead{padding:0 0 3mm 4mm}.report-page .school-name{font-size:12pt;letter-spacing:0}.report-page .school-dept{font-size:8pt;margin-top:0}.report-page .app-name{font-size:10pt;max-width:none;white-space:nowrap}.report-page .masthead:before{height:9mm}.report-page .page-number{margin-top:0}';
+    doc.head.append(style);
+  }
   const pages=[];let page,content;
   const makePage=()=>{
     page=doc.createElement('article');page.className='sheet report-page';
+    if(branding?.mark?.svgUrl){
+      const mark=doc.createElement('img');mark.className='report-watermark';mark.src=branding.mark.svgUrl;mark.alt='';mark.setAttribute('aria-hidden','true');page.append(mark);
+    }
     page.append(masthead.cloneNode(true));
     content=doc.createElement('main');content.className='page-content';
     page.append(content,footerTemplate.cloneNode(true));doc.body.append(page);pages.push(page);

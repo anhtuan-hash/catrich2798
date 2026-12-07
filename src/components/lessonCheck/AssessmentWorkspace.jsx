@@ -42,6 +42,7 @@ import { planAssessmentImport, readAssessmentSpreadsheet } from '../../utils/les
 import { assessmentWorkbookRows, downloadAssessmentWorkbook } from '../../utils/lessonCheckAssessmentWorkbook.js';
 import { buildStudentExportChoices } from '../../utils/lessonCheckStudentExport.js';
 import { downloadStudentAssessmentZip } from '../../utils/lessonCheckStudentPdfZip.js';
+import { loadAssessmentPrintBranding } from '../../utils/lessonCheckPrintBranding.js';
 import { feedbackWorkbookRows, isFeedbackWorkbook, planFeedbackImport, feedbackKey, academicYear } from '../../utils/lessonCheckReportFeedback.js';
 import './AssessmentWorkspace.css';
 
@@ -572,7 +573,8 @@ export default function AssessmentWorkspace({
         if(!g||g.results.length<selected.results.length)throw Error(importText('Lịch sử đánh giá chưa đầy đủ: ','Incomplete assessment history: ')+selected.name);
         return {...g,reportFeedback:feedbackIndex.get(feedbackKey(g.className,g.ref))||null};
       });
-      await downloadStudentAssessmentZip(groups,{teacherName,language},(done,total)=>setStudentExportStatus(importText('Đã tạo ','Created ')+done+'/'+total+' PDF'));
+      const branding=await loadAssessmentPrintBranding();
+      await downloadStudentAssessmentZip(groups,{teacherName,language,branding},(done,total)=>setStudentExportStatus(importText('Đã tạo ','Created ')+done+'/'+total+' PDF'));
       setStudentExportStatus(importText('Đã tạo file ZIP gồm ','Created ZIP containing ')+groups.length+' PDF');
     }catch(error){setStudentExportStatus(importText('Không xuất được ZIP: ','ZIP export failed: ')+error.message);}
     finally{studentExportLock.current=false;setStudentExportBusy(false);}
@@ -881,7 +883,7 @@ export default function AssessmentWorkspace({
     }
   };
 
-  const printReport = () => {
+  const printReport = async () => {
     if(!reportExportReady||feedbackError||importBusy)return;
     const popup = window.open('', '_blank');
     if (!popup) {
@@ -900,6 +902,9 @@ export default function AssessmentWorkspace({
       language==='en'?'Teacher in charge':'Giáo viên phụ trách',
     );
     try {
+      const sourceFooter = document.querySelector('footer.hue-footer[data-app-shell-footer="true"]');
+      const branding = await loadAssessmentPrintBranding(sourceFooter);
+      if(popup.closed)return;
       popup.document.open();
       popup.document.write(buildLessonCheckA4Html({
         teacherName,
@@ -915,8 +920,7 @@ export default function AssessmentWorkspace({
       // Keep preview independent of the modal's scroll lock. Native print dialogs
       // block page input, so only open one after an explicit click in the preview.
       const doc = popup.document;
-      const sourceFooter = document.querySelector('footer.hue-footer[data-app-shell-footer="true"]');
-      paginateLessonCheckReport(doc, {sourceFooter, assetBase:window.location.origin});
+      paginateLessonCheckReport(doc, {sourceFooter, assetBase:window.location.origin, branding});
       const style = doc.createElement('style');
       style.textContent = `
         @media screen {
@@ -955,9 +959,9 @@ export default function AssessmentWorkspace({
       doc.body.prepend(toolbar);
       popup.scrollTo(0,0);
       popup.focus();
-    } catch {
+    } catch (error) {
       try { popup.close(); } catch { /* best effort */ }
-      setNotice(t("Không tạo được phiếu A4 dọc. Hãy tải lại báo cáo rồi thử lại."));
+      setNotice(t("Không tạo được phiếu A4 dọc. Hãy tải lại báo cáo rồi thử lại.")+" "+(error?.message||""));
     }
   };
 
