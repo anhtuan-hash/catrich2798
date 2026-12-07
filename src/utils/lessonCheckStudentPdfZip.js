@@ -6,7 +6,7 @@ import boldUrl from 'pdfjs-dist/standard_fonts/LiberationSans-Bold.ttf?url';
 import {studentExportStats,studentPdfFilename} from './lessonCheckStudentExport.js';
 
 const RED=rgb(.75,.06,.09),BLACK=rgb(.06,.06,.06),GRAY=rgb(.34,.34,.34),LINE=rgb(.77,.77,.77),SOFT=rgb(.93,.93,.93),GREEN=rgb(.07,.42,.21);
-const W=595.28,H=841.89,M=34,R=W-M,BODY=W-2*M,FOOT=134;
+const W=595.28,H=841.89,M=34,R=W-M,BODY=W-2*M,FOOT=153;
 const logoFiles=['so-gddt-tphcm.jpg','petrus-ky.webp','cambridge-crest.png'];
 const profile=['Pétrus Ký Primary and Secondary School','Head of the English Department','0339 270798','Cambridge English Exam Centre VN070','Speaking Examiner for Cambridge English Qualifications'];
 const qualifications=['BA in English Language','Postgraduate Diploma in Educational Management and Leadership (UK)','Master’s in TESOL','Master’s in Educational Management','Master’s in English Language Studies (in progress)'];
@@ -84,7 +84,7 @@ export async function buildStudentAssessmentPdf(group,assets,{teacherName='',lan
     logos.forEach((logo,i)=>{
       const scale=Math.min((logoW-5)/logo.width,49/logo.height);
       const w=logo.width*scale,h=logo.height*scale;
-      p.drawImage(logo,{x:M+6+i*logoW+(logoW-w)/2,y:74-h/2,width:w,height:h});
+      p.drawImage(logo,{x:M+6+i*logoW+(logoW-w)/2,y:83-h/2,width:w,height:h});
     });
     p.drawLine({start:{x:a,y:t-6},end:{x:a,y:34},color:BLACK,thickness:.5});
     p.drawLine({start:{x:b,y:t-6},end:{x:b,y:34},color:BLACK,thickness:.5});
