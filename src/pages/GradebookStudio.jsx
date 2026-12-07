@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import GradebookWorkspace from '../components/gradebook/GradebookWorkspace.jsx';
 import { UsersRound, Plus, BookOpenCheck, Pencil, LayoutDashboard, BookOpen, BarChart3 } from 'lucide-react';
 import { isDepartmentLeaderRole } from '../utils/roles.js';
-import { readGradebookHero, normalizeGradebookHero, DEFAULT_GRADEBOOK_HERO, GRADEBOOK_HERO_CHANGED_EVENT } from '../utils/gradebookHeroCms.js';
+import { readGradebookHero, readCachedGradebookHero, normalizeGradebookHero, DEFAULT_GRADEBOOK_HERO, GRADEBOOK_HERO_CHANGED_EVENT } from '../utils/gradebookHeroCms.js';
 const GradebookHeroEditor = React.lazy(() => import('../components/GradebookHeroEditor.jsx'));
 import GradebookRosterHistoryPanel from '../components/gradebook/GradebookRosterHistoryPanel.jsx';
 import SubjectStudentsTab from '../components/homeroom/SubjectStudentsTab.jsx';
@@ -139,22 +139,34 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
   const [assignmentSource, setAssignmentSource] = useState('loading');
   const [rosterSource, setRosterSource] = useState('loading');
   const canEditGradebookHero = isDepartmentLeaderRole(currentUser?.role);
-  const [gradebookHeroPublished, setGradebookHeroPublished] = useState(()=>normalizeGradebookHero(DEFAULT_GRADEBOOK_HERO));
+  const [gradebookHeroPublished, setGradebookHeroPublished] = useState(readCachedGradebookHero);
+  const [gradebookHeroLoadState, setGradebookHeroLoadState] = useState('loading');
   const [gradebookHeroDraft, setGradebookHeroDraft] = useState(null);
   const [gradebookHeroPreview, setGradebookHeroPreview] = useState(null);
   const [gradebookHeroEditorOpen, setGradebookHeroEditorOpen] = useState(false);
   useEffect(()=>{
     let alive=true;
-    readGradebookHero({includeDraft:canEditGradebookHero})
+    let updatedDuringRead=false;
+    let publishedResolved=false;
+    readGradebookHero({includeDraft:canEditGradebookHero,onPublished:(published)=>{
+      if(!alive || updatedDuringRead)return;
+      publishedResolved=true;
+      setGradebookHeroPublished(published);
+      setGradebookHeroLoadState('ready');
+    }})
       .then((result)=>{
-        if(!alive)return;
-        setGradebookHeroPublished(result.published);
+        if(!alive || updatedDuringRead)return;
         if(result.draft)setGradebookHeroDraft(result.draft);
       })
-      .catch((error)=>{console.warn('Gradebook Hero unavailable:',error?.message||error);});
+      .catch((error)=>{
+        if(alive && !publishedResolved && !updatedDuringRead)setGradebookHeroLoadState('error');
+        console.warn('Gradebook Hero unavailable:',error?.message||error);
+      });
     const onUpdate=(event)=>{
       if(!alive || !event?.detail?.published)return;
+      updatedDuringRead=true;
       setGradebookHeroPublished(normalizeGradebookHero(event.detail.published));
+      setGradebookHeroLoadState('ready');
     };
     window.addEventListener(GRADEBOOK_HERO_CHANGED_EVENT,onUpdate);
     return ()=>{alive=false;window.removeEventListener(GRADEBOOK_HERO_CHANGED_EVENT,onUpdate);};
@@ -566,6 +578,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
     </section>
   );
 
+  const gradebookHeroResolved=Boolean(gradebookHeroPreview||gradebookHeroPublished);
   const gradebookHero=normalizeGradebookHero(gradebookHeroPreview||gradebookHeroPublished);
   const gradebookHeroHasMedia=gradebookHero.backgroundType!=='none' && Boolean(gradebookHero.backgroundUrl);
   const gradebookHeroStyle={
@@ -580,9 +593,9 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
 
   return <div className="page hr-page gbmac-studio">
     <section className={'gbmac-shell gbmac-hero-canvas gbmac-hero-refined gbmac-hero-command'+(gradebookHeroHasMedia?' has-custom-media':'')}
-      aria-label="Sổ điểm" style={gradebookHeroStyle}>
+      aria-label="Sổ điểm" data-hero-config={gradebookHeroResolved?'ready':gradebookHeroLoadState} style={gradebookHeroStyle}>
       <div className="gbmac-hero-media" aria-hidden="true">
-        {gradebookHeroHasMedia
+        {!gradebookHeroResolved ? <div className="gbmac-hero-loading-art"/> : gradebookHeroHasMedia
           ? gradebookHero.backgroundType === 'video'
             ? <video src={gradebookHero.backgroundUrl} autoPlay loop muted playsInline preload="metadata"/>
             : <img src={gradebookHero.backgroundUrl} alt="" loading="eager" decoding="async"/>
@@ -602,6 +615,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
             </>}
       </div>
       {canEditGradebookHero ? <button type="button" className="gbmac-hero-edit"
+        disabled={!gradebookHeroResolved}
         onClick={()=>setGradebookHeroEditorOpen(true)}
         title={vi ? 'Chỉnh sửa hình nền Sổ điểm' : 'Customize Gradebook background'}
         aria-label={vi ? 'Chỉnh sửa hình nền Sổ điểm' : 'Customize Gradebook background'}>
@@ -659,6 +673,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
       onPreview={setGradebookHeroPreview}
       onPublished={(config)=>{
         setGradebookHeroPublished(config);
+        setGradebookHeroLoadState('ready');
         setGradebookHeroDraft(config);
         setGradebookHeroPreview(config);
       }}

@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const page=read('src/pages/GradebookStudio.jsx'), cms=read('src/utils/gradebookHeroCms.js'), css=read('src/features/hue-editorial/full-frame-heroes.css');
+assert.match(page,/useState\(readCachedGradebookHero\)/);
+assert.match(page,/!gradebookHeroResolved \? <div className="gbmac-hero-loading-art"/);
+assert.match(cms,/onPublished\?\.\(published\);/);
+assert.ok(cms.indexOf('onPublished?.(published);')<cms.indexOf("supabase.from('gradebook_hero_drafts')"));
+assert.match(css,/object-fit:contain!important;object-position:right center!important/);
+assert.match(css,/mask-image:linear-gradient\(90deg,transparent 0%,#000 13%\)/);
+assert.match(css,/background:linear-gradient\(90deg,var\(--av-hero-canvas\) 0%,var\(--av-hero-canvas\) 12%,transparent 30%\)/);
+assert.match(css,/border-inline-start:2px solid var\(--av-hero-highlight\)/);
+assert.doesNotMatch(css,/object-fit:cover/);
+console.log('Gradebook published-first and seamless hero source checks passed');
