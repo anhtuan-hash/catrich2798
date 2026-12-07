@@ -32,8 +32,8 @@ html body .hero-cms--editor-preview[data-av-art-tone="dark"] {
 html body #root#root#root#root .app-shell :is(.editorial-hero.has-dashboard-custom-hero,.hr-campus-hero.has-custom-background,.gbmac-hero-command.has-custom-media,.lch-hero.has-custom-media,.hero-cms:not([data-halloween-hero-season="true"])):has(:is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background) > :is(img,video)) :is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background),
 html body .hero-cms--editor-preview .hero-cms__background {
   position:absolute!important;
-  inset:0 0 0 42%!important;
-  width:58%!important;
+  inset:0 0 0 34%!important;
+  width:66%!important;
   height:100%!important;
   min-width:0!important;
   max-width:none!important;
@@ -50,12 +50,15 @@ html body .hero-cms--editor-preview .hero-cms__background {
 }
 html body #root#root#root#root .app-shell :is(.editorial-hero.has-dashboard-custom-hero,.hr-campus-hero.has-custom-background,.gbmac-hero-command.has-custom-media,.lch-hero.has-custom-media,.hero-cms:not([data-halloween-hero-season="true"])) :is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background) > :is(img,video),
 html body .hero-cms--editor-preview .hero-cms__media {
-  position:absolute!important;inset:0!important;
-  display:block!important;width:100%!important;height:100%!important;
-  min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
-  object-fit:contain!important;object-position:center!important;
+  position:absolute!important;inset:0 0 0 auto!important;
+  display:block!important;width:auto!important;height:100%!important;
+  min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:right center!important;
   transform:none!important;scale:none!important;filter:none!important;animation:none!important;
-  clip-path:none!important;mask-image:none!important;-webkit-mask-image:none!important;
+  clip-path:none!important;
+  /* Feather only the outside edge; retain the entire image geometry. */
+  mask-image:linear-gradient(90deg,transparent 0%,#000 13%)!important;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 13%)!important;
   opacity:1!important;mix-blend-mode:normal!important;
 }
 html body #root#root#root#root .app-shell :is(.editorial-hero.has-dashboard-custom-hero,.hr-campus-hero.has-custom-background,.gbmac-hero-command.has-custom-media,.lch-hero.has-custom-media,.hero-cms:not([data-halloween-hero-season="true"])):has(:is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background) > :is(img,video)) :is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background)::after,
@@ -71,14 +74,18 @@ html body .hero-cms--editor-preview .hero-cms__content {
   width:42%!important;max-width:42%!important;min-width:0!important;
   margin-inline-end:auto!important;
   box-sizing:border-box!important;
-  background:var(--av-hero-canvas)!important;
+  background:transparent!important;
   box-shadow:none!important;backdrop-filter:none!important;
   overflow-wrap:anywhere;
   color:var(--av-hero-text)!important;
 }
 html body #root#root#root#root .app-shell .gbmac-hero-command.has-custom-media .gbmac-hero-content {
-  margin:0!important;padding:clamp(16px,2.2vw,32px)!important;border:0!important;
-  min-height:var(--av-full-height)!important;
+  margin:clamp(16px,2.6vw,44px)!important;
+  padding:4px 0 4px clamp(13px,2vw,26px)!important;
+  border:0!important;border-inline-start:2px solid var(--av-hero-highlight)!important;
+  border-radius:0!important;
+  width:min(42%,700px)!important;max-width:42%!important;
+  min-height:0!important;
 }
 html body #root#root#root#root .app-shell .hr-campus-hero.has-custom-background .hr-campus-hero__copy {padding:clamp(17px,2.2vw,32px)!important;}
 html body #root#root#root#root .app-shell .lch-hero.has-custom-media .lcs-hero-main {flex:0 1 42%!important;}
@@ -125,3 +132,37 @@ html body .hero-editor-preview.is-mobile .hero-cms--editor-preview .hero-cms__co
 /* Keep the current special-season layouts, but remove image crop in their artwork. */
 html body #root#root#root#root .app-shell .brian-christmas-hero__art img {object-fit:contain!important;object-position:center!important;transform:none!important;}
 @media print {html body #root#root#root#root .app-shell :is(.editorial-hero.is-minimal,.hr-campus-hero,.gbmac-hero-command,.lch-hero.lch-hero--compact,.editorial-apps-hero,.mr-report-lead,.blr-editorial-hero,.sl2-hue-editorial .sl2-heading,.route-hero,.thpt-hero,.newsroom-v823-hero,.qb-v6-hero,.student-support-hero,.admin-v41-hero,.library-v46-hero,.resource-library-hero,.textlab-material-hero,.tcg-workspace-hero,.tax-studio-hero,.v1097-hero,.v1098-hero,.v1095-hero,.v1099-hardening-hero,.bes-health-hero,.hidden-vault-hero,.bes-trash-hero,.external-app-editorial-shell,.tool-hero) {min-height:0!important;}}
+
+/* Editorial continuity: no two-box split. Keep the neutral title zone and
+   softly blend the original image edge into the same canvas. */
+html body #root#root#root#root .app-shell :is(.editorial-hero.has-dashboard-custom-hero,.hr-campus-hero.has-custom-background,.gbmac-hero-command.has-custom-media,.lch-hero.has-custom-media,.hero-cms:not([data-halloween-hero-season="true"])):has(:is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background) > :is(img,video)) :is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background)::after,
+html body .hero-cms--editor-preview .hero-cms__background::after {
+  content:""!important;position:absolute!important;inset:0!important;
+  display:block!important;z-index:1!important;pointer-events:none!important;
+  background:linear-gradient(90deg,var(--av-hero-canvas) 0%,var(--av-hero-canvas) 12%,transparent 30%)!important;
+  opacity:1!important;
+}
+html body #root#root#root#root .app-shell .gbmac-hero-command.has-custom-media {
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+html body #root#root#root#root .app-shell .gbmac-hero-command.has-custom-media .gbmac-shell-title h1 {
+  font-size:clamp(36px,5.3vw,78px)!important;
+  line-height:1.06!important;
+}
+html body #root#root#root#root .app-shell .gbmac-hero-command[data-hero-config="loading"],
+html body #root#root#root#root .app-shell .gbmac-hero-command[data-hero-config="error"] {background:#f8f4ed!important;}
+html body #root#root#root#root .app-shell .gbmac-hero-command[data-hero-config="loading"] .gbmac-hero-media,
+html body #root#root#root#root .app-shell .gbmac-hero-command[data-hero-config="error"] .gbmac-hero-media {background:transparent!important;}
+html body #root#root#root#root .app-shell .gbmac-hero-command[data-hero-config="loading"] .gbmac-hero-media::after,
+html body #root#root#root#root .app-shell .gbmac-hero-command[data-hero-config="error"] .gbmac-hero-media::after {background:none!important;}
+@media(max-width:800px){
+  html body #root#root#root#root .app-shell :is(.editorial-hero.has-dashboard-custom-hero,.hr-campus-hero.has-custom-background,.gbmac-hero-command.has-custom-media,.lch-hero.has-custom-media,.hero-cms:not([data-halloween-hero-season="true"])):has(:is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background) > :is(img,video)) :is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background)::after {background:none!important;opacity:0!important;}
+  html body #root#root#root#root .app-shell :is(.editorial-hero.has-dashboard-custom-hero,.hr-campus-hero.has-custom-background,.gbmac-hero-command.has-custom-media,.lch-hero.has-custom-media,.hero-cms:not([data-halloween-hero-season="true"])) :is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background) > :is(img,video),
+  html body .hero-editor-preview.is-mobile .hero-cms--editor-preview .hero-cms__media {
+    width:100%!important;inset:0!important;object-position:center!important;
+    mask-image:none!important;-webkit-mask-image:none!important;
+  }
+  html body #root#root#root#root .app-shell .gbmac-hero-command.has-custom-media .gbmac-hero-content {
+    width:calc(100% - 32px)!important;max-width:calc(100% - 32px)!important;margin:16px!important;
+  }
+}
