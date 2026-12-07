@@ -40,7 +40,10 @@ function applyDirectMobileHero(root = document) {
   image.setAttribute('data-mobile-home-direct-hero', publishedMobileHeroUrl ? 'cms' : 'fallback');
   image.style.setProperty('object-fit', 'contain', 'important');
 
-  hero.style.setProperty('aspect-ratio', '4 / 3', 'important');
+  // Match the actual published artwork ratio; never force a cropped 4:3 box.
+  const syncRatio = () => { if(image.naturalWidth && image.naturalHeight) hero.style.setProperty('aspect-ratio', image.naturalWidth+' / '+image.naturalHeight, 'important'); };
+  syncRatio();
+  image.addEventListener('load', syncRatio, {once:true});
   hero.style.setProperty('min-height', '0', 'important');
 
   hero.querySelectorAll('.bes-mobile-home__hero-hotspot').forEach((button) => button.remove());

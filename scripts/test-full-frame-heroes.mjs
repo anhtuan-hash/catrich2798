@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {artworkTone,relativeLuminance} from '../src/features/hue-editorial/useFullFrameHeroTone.js';
+assert.equal(artworkTone([0,0,0,255]),'dark');
+assert.equal(artworkTone([255,255,255,255]),'light');
+assert.equal(artworkTone([0,0,0,0]),'light');
+assert.ok(relativeLuminance(255,255,255)>.99);
+const css=readFileSync(new URL('../src/features/hue-editorial/full-frame-heroes.css',import.meta.url),'utf8');
+for(const c of ['has-dashboard-custom-hero','has-custom-background','gbmac-hero-command','lch-hero','hero-cms','editorial-apps-hero','mr-report-lead','sl2-heading'])assert.ok(css.includes(c));
+assert.match(css,/object-fit:contain!important/);assert.match(css,/clamp\(248px,28vw,382px\)/);assert.doesNotMatch(css,/object-fit:cover/);
+console.log('Full frame hero source tests passed');

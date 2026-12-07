@@ -38,8 +38,8 @@ export function renderStaticHeroCss(images) {
     rules.push(s+'{--brian-hue-editorial-art:'+url+'!important;--av-hero-art:'+url+'!important;}');
     if(slot.kind==='pseudo')rules.push(s+'::before{background-image:'+url+'!important;background-size:contain!important;background-position:right center!important;background-repeat:no-repeat!important;}');
     if(slot.kind==='learning')rules.push(s+' .blr-editorial-hero__art{background-image:'+url+'!important;background-size:contain!important;background-position:right center!important;background-repeat:no-repeat!important;}');
-    if(slot.kind==='apps')rules.push(s+' .editorial-apps-hue-art{background-image:'+url+'!important;}');
-    if(slot.kind==='generic')rules.push(s+'{background-image:linear-gradient(90deg,#f8f4ed 0%,#f8f4ed 35%,transparent 70%),'+url+'!important;background-size:100% 100%,auto 100%!important;background-position:center,right center!important;background-repeat:no-repeat!important;}');
+    if(slot.kind==='apps')rules.push(s+' .editorial-apps-hue-art{background-image:'+url+'!important;background-size:contain!important;mask-image:none!important;-webkit-mask-image:none!important;}');
+    if(slot.kind==='generic')rules.push(s+'{background-image:linear-gradient(90deg,#f8f4ed 0%,#f8f4ed 35%,transparent 70%),'+url+'!important;background-size:100% 100%,contain!important;background-position:center,right center!important;background-repeat:no-repeat!important;}');
   }
   return rules.join('\n')+'\n';
 }

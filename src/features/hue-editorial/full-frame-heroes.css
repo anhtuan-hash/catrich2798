@@ -1,0 +1,127 @@
+/* Augustverse full-frame hero contract. Only artwork and layout; CMS data unchanged.
+   Same desktop height as the approved Huế Dashboard, never crop to fill. */
+html body #root#root#root#root .app-shell :is(.editorial-hero.is-minimal,.hr-campus-hero,.gbmac-hero-command,.lch-hero.lch-hero--compact,.editorial-apps-hero,.mr-report-lead,.blr-editorial-hero,.sl2-hue-editorial .sl2-heading,.route-hero,.thpt-hero,.newsroom-v823-hero,.qb-v6-hero,.student-support-hero,.admin-v41-hero,.library-v46-hero,.resource-library-hero,.textlab-material-hero,.tcg-workspace-hero,.tax-studio-hero,.v1097-hero,.v1098-hero,.v1095-hero,.v1099-hardening-hero,.bes-health-hero,.hidden-vault-hero,.bes-trash-hero,.external-app-editorial-shell,.tool-hero) {
+  --av-full-height:clamp(248px,28vw,382px);
+  --av-full-art-height:clamp(170px,47vw,330px);
+  min-height:var(--av-full-height)!important;
+  height:auto!important;
+  max-height:none!important;
+  box-sizing:border-box!important;
+}
+html body #root#root#root#root .app-shell :is(.editorial-hero.has-dashboard-custom-hero,.hr-campus-hero.has-custom-background,.gbmac-hero-command.has-custom-media,.lch-hero.has-custom-media,.hero-cms:not([data-halloween-hero-season="true"])):has(:is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background) > :is(img,video)),
+html body .hero-cms--editor-preview:has(.hero-cms__media) {
+  --av-hero-canvas:#f8f4ed;
+  --av-hero-text:#102b3d;
+  --av-hero-highlight:#a21d28;
+  --av-full-height:clamp(248px,28vw,382px);
+  --av-full-art-height:clamp(170px,47vw,330px);
+  position:relative!important;
+  isolation:isolate!important;
+  min-height:var(--av-full-height)!important;
+  height:auto!important;
+  max-height:none!important;
+  background:var(--av-hero-canvas)!important;
+  color:var(--av-hero-text)!important;
+}
+html body #root#root#root#root .app-shell :is(.editorial-hero.has-dashboard-custom-hero,.hr-campus-hero.has-custom-background,.gbmac-hero-command.has-custom-media,.lch-hero.has-custom-media,.hero-cms:not([data-halloween-hero-season="true"]))[data-av-art-tone="dark"],
+html body .hero-cms--editor-preview[data-av-art-tone="dark"] {
+  --av-hero-canvas:#102b3d;
+  --av-hero-text:#fffaf0;
+  --av-hero-highlight:#ffc6ae;
+}
+html body #root#root#root#root .app-shell :is(.editorial-hero.has-dashboard-custom-hero,.hr-campus-hero.has-custom-background,.gbmac-hero-command.has-custom-media,.lch-hero.has-custom-media,.hero-cms:not([data-halloween-hero-season="true"])):has(:is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background) > :is(img,video)) :is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background),
+html body .hero-cms--editor-preview .hero-cms__background {
+  position:absolute!important;
+  inset:0 0 0 42%!important;
+  width:58%!important;
+  height:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  background:var(--av-hero-canvas)!important;
+  overflow:hidden!important;
+  transform:none!important;
+  filter:none!important;
+  opacity:1!important;
+  mask-image:none!important;
+  -webkit-mask-image:none!important;
+  pointer-events:none!important;
+  z-index:0!important;
+}
+html body #root#root#root#root .app-shell :is(.editorial-hero.has-dashboard-custom-hero,.hr-campus-hero.has-custom-background,.gbmac-hero-command.has-custom-media,.lch-hero.has-custom-media,.hero-cms:not([data-halloween-hero-season="true"])) :is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background) > :is(img,video),
+html body .hero-cms--editor-preview .hero-cms__media {
+  position:absolute!important;inset:0!important;
+  display:block!important;width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  object-fit:contain!important;object-position:center!important;
+  transform:none!important;scale:none!important;filter:none!important;animation:none!important;
+  clip-path:none!important;mask-image:none!important;-webkit-mask-image:none!important;
+  opacity:1!important;mix-blend-mode:normal!important;
+}
+html body #root#root#root#root .app-shell :is(.editorial-hero.has-dashboard-custom-hero,.hr-campus-hero.has-custom-background,.gbmac-hero-command.has-custom-media,.lch-hero.has-custom-media,.hero-cms:not([data-halloween-hero-season="true"])):has(:is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background) > :is(img,video)) :is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background)::after,
+html body #root#root#root#root .app-shell :is(.editorial-hero.has-dashboard-custom-hero,.hr-campus-hero.has-custom-background,.gbmac-hero-command.has-custom-media,.lch-hero.has-custom-media,.hero-cms:not([data-halloween-hero-season="true"])):has(:is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background) > :is(img,video)) :is(.db-hero-media-shade,.hr-campus-hero__custom-media-wash,.lch-hero-protection,.hero-cms__overlay),
+html body .hero-cms--editor-preview .hero-cms__overlay {
+  background:none!important;opacity:0!important;pointer-events:none!important;
+}
+html body #root#root#root#root .app-shell .hr-campus-hero.has-custom-background::before,
+html body #root#root#root#root .app-shell .hr-campus-hero.has-custom-background::after {background:none!important;opacity:0!important;pointer-events:none!important;}
+html body #root#root#root#root .app-shell :is(.editorial-hero.has-dashboard-custom-hero,.hr-campus-hero.has-custom-background,.gbmac-hero-command.has-custom-media,.lch-hero.has-custom-media,.hero-cms:not([data-halloween-hero-season="true"])):has(:is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background) > :is(img,video)) :is(.editorial-hero-copy,.hr-campus-hero__copy,.gbmac-hero-content,.lcs-hero-main,.hero-cms__content),
+html body .hero-cms--editor-preview .hero-cms__content {
+  position:relative!important;z-index:4!important;
+  width:42%!important;max-width:42%!important;min-width:0!important;
+  margin-inline-end:auto!important;
+  box-sizing:border-box!important;
+  background:var(--av-hero-canvas)!important;
+  box-shadow:none!important;backdrop-filter:none!important;
+  overflow-wrap:anywhere;
+  color:var(--av-hero-text)!important;
+}
+html body #root#root#root#root .app-shell .gbmac-hero-command.has-custom-media .gbmac-hero-content {
+  margin:0!important;padding:clamp(16px,2.2vw,32px)!important;border:0!important;
+  min-height:var(--av-full-height)!important;
+}
+html body #root#root#root#root .app-shell .hr-campus-hero.has-custom-background .hr-campus-hero__copy {padding:clamp(17px,2.2vw,32px)!important;}
+html body #root#root#root#root .app-shell .lch-hero.has-custom-media .lcs-hero-main {flex:0 1 42%!important;}
+html body #root#root#root#root .app-shell .lch-hero.has-custom-media .lcs-hero-art {display:none!important;}
+html body #root#root#root#root .app-shell .hero-cms:not([data-halloween-hero-season="true"]):has(.hero-cms__media) .hero-cms__content {
+  align-items:flex-start!important;text-align:left!important;margin-inline:0 auto!important;padding:clamp(18px,2.8vw,42px)!important;
+}
+html body #root#root#root#root .app-shell :is(.editorial-hero.has-dashboard-custom-hero,.hr-campus-hero.has-custom-background,.gbmac-hero-command.has-custom-media,.lch-hero.has-custom-media,.hero-cms:not([data-halloween-hero-season="true"])):has(:is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background) > :is(img,video)) :is(.editorial-hero-copy,.hr-campus-hero__copy,.gbmac-hero-content,.lcs-hero-main,.hero-cms__content) :is(h1,h1 span,h1 em,h2,.editorial-hero-hello,.db-hue-eyebrow,.db-hue-lede,.hr-campus-hero__eyebrow,.hr-campus-hero__quote,.hr-campus-hero__tagline,.gbmac-hero-eyebrow,.lcs-hero-kicker,.lcs-hero-kicker strong,.lcs-hero-kicker > span,.lcs-hero-copy > p,.hero-cms__content > p),
+html body .hero-cms--editor-preview .hero-cms__content :is(h1,h1 span,h1 em,h2,.editorial-hero-hello,.db-hue-eyebrow,.db-hue-lede,.hr-campus-hero__eyebrow,.hr-campus-hero__quote,.hr-campus-hero__tagline,.gbmac-hero-eyebrow,.lcs-hero-kicker,.lcs-hero-kicker strong,.lcs-hero-kicker > span,.lcs-hero-copy > p,.hero-cms__content > p) {
+  color:var(--av-hero-text)!important;-webkit-text-fill-color:currentColor!important;
+  background-image:none!important;text-shadow:none!important;filter:none!important;
+}
+html body #root#root#root#root .app-shell :is(.editorial-hero.has-dashboard-custom-hero,.hr-campus-hero.has-custom-background,.gbmac-hero-command.has-custom-media,.lch-hero.has-custom-media,.hero-cms:not([data-halloween-hero-season="true"])):has(:is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background) > :is(img,video)) :is(.editorial-hero-copy,.hr-campus-hero__copy,.gbmac-hero-content,.lcs-hero-main,.hero-cms__content) :is(h1 em,.is-assessment,.hero-cms__highlight),
+html body .hero-cms--editor-preview h1 em {
+  color:var(--av-hero-highlight)!important;-webkit-text-fill-color:currentColor!important;
+}
+html body #root#root#root#root .app-shell .editorial-hero.has-dashboard-custom-hero .editorial-hero-heading h1 {font-size:clamp(30px,4.5vw,67px)!important;white-space:normal!important;overflow-wrap:anywhere!important;}
+/* Static and default art: preserve aspect, never hide edges with a mask. */
+html body #root#root#root#root .app-shell :is(.editorial-apps-hue-art,.gbmac-hue-art,.lcs-hue-art,.blr-editorial-hero__art),
+html body #root#root#root#root .app-shell :is(.mr-report-lead,.sl2-hue-editorial .sl2-heading)::before {
+  background-size:contain!important;background-repeat:no-repeat!important;background-position:right center!important;
+  mask-image:none!important;-webkit-mask-image:none!important;transform:none!important;filter:none!important;opacity:1!important;
+}
+html body #root#root#root#root .app-shell .hr-campus-scene--hue {mask-image:none!important;-webkit-mask-image:none!important;filter:none!important;opacity:1!important;}
+html body #root#root#root#root .app-shell .hr-campus-scene--hue > img {object-fit:contain!important;object-position:right center!important;transform:none!important;mix-blend-mode:normal!important;}
+html body #root#root#root#root .app-shell .editorial-hero.has-hue-default-art::before {background-size:100% 100%,contain!important;mask-image:none!important;opacity:1!important;}
+html body #root#root#root#root .app-shell .editorial-apps-hue-art {inset:0 0 0 -34%!important;}
+html body #root#root#root#root .app-shell .mr-report-lead::after {background:none!important;}
+html body #root#root#root#root .app-shell :is(.route-hero,.thpt-hero,.newsroom-v823-hero,.qb-v6-hero,.student-support-hero,.admin-v41-hero,.library-v46-hero,.resource-library-hero,.textlab-material-hero,.tcg-workspace-hero,.tax-studio-hero,.v1097-hero,.v1098-hero,.v1095-hero,.v1099-hardening-hero,.bes-health-hero,.hidden-vault-hero,.bes-trash-hero,.external-app-editorial-shell,.tool-hero) {background-size:100% 100%,contain!important;}
+/* Uploaded images in CMS previews are also full-frame. */
+html body :is(.db-he-preview-stage,.lch-editor-stage) > :is(img,video) {object-fit:contain!important;object-position:center!important;transform:none!important;filter:none!important;opacity:1!important;}
+html body :is(.db-he-preview-wash,.lch-editor-stage-wash) {background:none!important;}
+html body .hero-cms--editor-preview .hero-cms__content {padding:clamp(8px,2vw,24px)!important;}
+html body .hero-editor-preview.is-mobile .hero-cms--editor-preview .hero-cms__background {inset: auto 0 0!important;width:100%!important;height:170px!important;}
+html body .hero-editor-preview.is-mobile .hero-cms--editor-preview .hero-cms__content {width:100%!important;max-width:100%!important;margin-bottom:170px!important;}
+@media(max-width:800px) {
+  html body #root#root#root#root .app-shell :is(.editorial-hero.has-dashboard-custom-hero,.hr-campus-hero.has-custom-background,.gbmac-hero-command.has-custom-media,.lch-hero.has-custom-media,.hero-cms:not([data-halloween-hero-season="true"])):has(:is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background) > :is(img,video)) {padding-bottom:calc(var(--av-full-art-height) + 12px)!important;}
+  html body #root#root#root#root .app-shell :is(.editorial-hero.has-dashboard-custom-hero,.hr-campus-hero.has-custom-background,.gbmac-hero-command.has-custom-media,.lch-hero.has-custom-media,.hero-cms:not([data-halloween-hero-season="true"])):has(:is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background) > :is(img,video)) :is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background) {inset:auto 0 0!important;width:100%!important;height:var(--av-full-art-height)!important;}
+  html body #root#root#root#root .app-shell :is(.editorial-hero.has-dashboard-custom-hero,.hr-campus-hero.has-custom-background,.gbmac-hero-command.has-custom-media,.lch-hero.has-custom-media,.hero-cms:not([data-halloween-hero-season="true"])):has(:is(.db-hero-media,.hr-campus-hero__custom-media,.gbmac-hero-media,.lch-hero-media,.hero-cms__background) > :is(img,video)) :is(.editorial-hero-copy,.hr-campus-hero__copy,.gbmac-hero-content,.lcs-hero-main,.hero-cms__content) {width:100%!important;max-width:100%!important;min-height:0!important;}
+  html body #root#root#root#root .app-shell .lch-hero.has-custom-media .lcs-hero-main {flex:1 1 100%!important;}
+  html body #root#root#root#root .app-shell .hr-campus-hero.has-custom-background .hr-campus-profile {position:relative!important;inset:auto!important;margin:0 16px 12px!important;max-width:calc(100% - 32px)!important;}
+  html body #root#root#root#root .app-shell .editorial-hero.has-dashboard-custom-hero .db-hero-weather {z-index:5!important;}
+}
+/* Keep the current special-season layouts, but remove image crop in their artwork. */
+html body #root#root#root#root .app-shell .brian-christmas-hero__art img {object-fit:contain!important;object-position:center!important;transform:none!important;}
+@media print {html body #root#root#root#root .app-shell :is(.editorial-hero.is-minimal,.hr-campus-hero,.gbmac-hero-command,.lch-hero.lch-hero--compact,.editorial-apps-hero,.mr-report-lead,.blr-editorial-hero,.sl2-hue-editorial .sl2-heading,.route-hero,.thpt-hero,.newsroom-v823-hero,.qb-v6-hero,.student-support-hero,.admin-v41-hero,.library-v46-hero,.resource-library-hero,.textlab-material-hero,.tcg-workspace-hero,.tax-studio-hero,.v1097-hero,.v1098-hero,.v1095-hero,.v1099-hardening-hero,.bes-health-hero,.hidden-vault-hero,.bes-trash-hero,.external-app-editorial-shell,.tool-hero) {min-height:0!important;}}
