@@ -34,7 +34,7 @@ import {
   saveAssessmentSession,
 } from '../../utils/lessonCheckAssessment.js';
 import { drawUncalledStudent, makeBalancedGroups } from '../../utils/lessonCheckRandomizer.js';
-import { buildLessonCheckA4Html } from '../../utils/lessonCheckPrintA4.js';
+import { buildLessonCheckA4Html, paginateLessonCheckReport } from '../../utils/lessonCheckPrintA4.js';
 import { assessmentText, assessmentLocale } from '../../utils/assessmentBilingual.js';
 import { planAssessmentImport, readAssessmentSpreadsheet } from '../../utils/lessonCheckAssessmentImport.js';
 import { assessmentWorkbookRows, downloadAssessmentWorkbook } from '../../utils/lessonCheckAssessmentWorkbook.js';
@@ -847,18 +847,20 @@ export default function AssessmentWorkspace({
       // Keep preview independent of the modal's scroll lock. Native print dialogs
       // block page input, so only open one after an explicit click in the preview.
       const doc = popup.document;
+      const sourceFooter = document.querySelector('footer.hue-footer[data-app-shell-footer="true"]');
+      paginateLessonCheckReport(doc, {sourceFooter, assetBase:window.location.origin});
       const style = doc.createElement('style');
       style.textContent = `
         @media screen {
           html { height:auto!important; min-height:100%; overflow-x:auto!important; overflow-y:scroll!important; }
           body { height:auto!important; min-height:100vh; overflow:visible!important; position:static!important; }
-          .sheet { max-width:calc(100% - 24px); height:auto!important; overflow:visible!important; }
+          .sheet { overflow:visible!important; }
           .f4a-print-toolbar { position:sticky; top:0; z-index:10; display:flex; flex-wrap:wrap; align-items:center;
             gap:10px; padding:12px 20px; background:#fff; border-bottom:1px solid #d8e3e7; color:#1b354c; font:14px Arial,sans-serif; }
           .f4a-print-toolbar button { border:1px solid #d8e3e7; border-radius:7px; padding:9px 14px; background:#fff; color:#1b354c; font:inherit; cursor:pointer; }
-          .f4a-print-toolbar button[data-primary] { background:#0f8074; color:#fff; border-color:#0f8074; font-weight:700; }
+          .f4a-print-toolbar button[data-primary] { background:#bf1018; color:#fff; border-color:#bf1018; font-weight:700; }
           .f4a-print-toolbar span { flex:1; min-width:180px; }
-          @media(max-width:650px) { .sheet{padding:16px; width:auto;} .f4a-print-toolbar{padding:10px;} }
+          @media(max-width:850px) { .sheet{margin-left:12px;margin-right:12px;} .f4a-print-toolbar{padding:10px;} }
         }
         @media print { .f4a-print-toolbar { display:none!important; } html,body { height:auto!important; overflow:visible!important; } }
       `;
@@ -872,9 +874,9 @@ export default function AssessmentWorkspace({
       printButton.type = 'button';
       printButton.setAttribute('data-primary','');
       printButton.textContent = importText('In / Lưu PDF','Print / Save PDF');
-      printButton.addEventListener('click', () => {
+      printButton.addEventListener('click', async () => {
         if (popup.closed) return;
-        try { popup.focus(); popup.print(); }
+        try { await Promise.allSettled([...doc.images].map(img=>img.decode?.())); if(!popup.closed){popup.focus(); popup.print();} }
         catch { popup.alert(importText('Không mở được hộp thoại in. Hãy thử Cmd+P hoặc Ctrl+P.','Print dialog unavailable. Try Cmd+P or Ctrl+P.')); }
       });
       const closeButton = doc.createElement('button');
