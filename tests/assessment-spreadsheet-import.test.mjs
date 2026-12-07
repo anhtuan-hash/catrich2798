@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DETAIL_HEADERS, parseAssessmentCsv, planAssessmentImport } from '../src/utils/lessonCheckAssessmentImport.js';
+import { DETAIL_HEADERS, EXCEL_DETAIL_HEADERS, parseAssessmentCsv, planAssessmentImport } from '../src/utils/lessonCheckAssessmentImport.js';
 
 const roster=[{className:'12.6',grade:'12',students:[{ref:'r1',code:'CP-TEST',fullName:'Học sinh A'}]}];
 const summary=parseAssessmentCsv('\uFEFF"Học sinh","Mã HS","Số lần đánh giá","Điểm TB /10","Chuyên đề","Lần gần nhất"\r\n"Học sinh A","CP-TEST","3","8.70","Vocabulary, Grammar","18:24 22/10/2026"');
@@ -30,4 +30,16 @@ test('reimport skips exact detailed result and rejects changed result',()=>{
   const r={...prior[0],activityTitle:'Unit 5',grade10:8.5,completedAt:'2026-12-06T17:00:00.000Z'};
   assert.equal(planAssessmentImport([DETAIL_HEADERS,detail],roster,[r],[]).entries[0].status,'skip');
   assert.equal(planAssessmentImport([DETAIL_HEADERS,detail],roster,[{...r,grade10:7}],[]).entries[0].status,'error');
+});
+
+test('DULIEU eight-column layout imports Excel serial date and time and resolves unique class/name',()=>{
+ const detail=['12.6','Học sinh A',1,46235,0.34027777777777779,'The Last Rope','Vocabulary',6.13];
+ const p=planAssessmentImport([EXCEL_DETAIL_HEADERS.slice(0,8),detail],roster,[],[]);
+ assert.equal(p.entries[0].status,'ready');
+ assert.equal(p.payloads[0].completedAt,'2026-08-01T01:10:00.000Z');
+ assert.equal(p.payloads[0].results[0].studentCode,'CP-TEST');
+});
+test('native Excel template blank row is skipped',()=>{
+ const p=planAssessmentImport([EXCEL_DETAIL_HEADERS,['12.6','Học sinh A',1,'','','','','','CP-TEST']],roster,[],[]);
+ assert.equal(p.entries[0].status,'skip');
 });

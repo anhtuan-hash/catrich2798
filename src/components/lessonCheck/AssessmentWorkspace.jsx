@@ -36,7 +36,8 @@ import {
 import { drawUncalledStudent, makeBalancedGroups } from '../../utils/lessonCheckRandomizer.js';
 import { buildLessonCheckA4Html } from '../../utils/lessonCheckPrintA4.js';
 import { assessmentText, assessmentLocale } from '../../utils/assessmentBilingual.js';
-import { DETAIL_HEADERS, planAssessmentImport, readAssessmentSpreadsheet } from '../../utils/lessonCheckAssessmentImport.js';
+import { planAssessmentImport, readAssessmentSpreadsheet } from '../../utils/lessonCheckAssessmentImport.js';
+import { assessmentWorkbookRows, downloadAssessmentWorkbook } from '../../utils/lessonCheckAssessmentWorkbook.js';
 import './AssessmentWorkspace.css';
 
 const PURPOSES = [
@@ -759,14 +760,18 @@ export default function AssessmentWorkspace({
   };
 
   const importText = (vi, en) => language === 'en' ? en : vi;
+  const saveWorkbook = async (filename,detail,summary) => {
+    try { await downloadAssessmentWorkbook(filename,detail,summary); }
+    catch(error) { setImportMessage(importText('Không xuất được Excel: ','Excel export failed: ')+error.message); }
+  };
   const exportImportTemplate = () => {
     const selected = classes.filter(c => !reportClass || c.className === reportClass);
-    downloadCsv('Fun-for-Assessment-mau-nhap.csv', [DETAIL_HEADERS,
-      ...selected.flatMap(c => (c.students || []).map(s => [s.fullName,s.code,c.className,'','','','']))]);
+    void saveWorkbook('Fun-for-Assessment-mau-nhap.xlsx',
+      selected.flatMap(c => (c.students || []).map(s => [c.className,s.fullName,1,'','','','', '',s.code||''])), []);
   };
   const exportDetailedReport = () => {
-    downloadCsv('Fun-for-Assessment-chi-tiet.csv', [DETAIL_HEADERS,
-      ...reportResults.filter(r => Number.isFinite(r.grade10)).map(r => [r.studentName,r.studentCode,r.className,r.focusArea,r.activityTitle,r.completedAt,r.grade10])]);
+    const {detail,summary}=assessmentWorkbookRows(reportResults);
+    void saveWorkbook('Fun-for-Assessment-'+(reportClass||'tat-ca')+'-'+new Date().toISOString().slice(0,10)+'.xlsx',detail,summary);
   };
   const chooseImportFile = async (event) => {
     const file = event.target.files?.[0];
@@ -1124,8 +1129,8 @@ export default function AssessmentWorkspace({
           <div>
             <select value={reportClass} disabled={importBusy} onChange={(event) => setReportClass(event.target.value)}><option value="">{t("Tất cả lớp")}</option>{classes.map((item) => <option key={item.className} value={item.className}>{item.className}</option>)}</select>
             <button onClick={() => setReportRefreshKey((value) => value + 1)}><RefreshCw size={16} />{t("Làm mới")}</button>
-            <button onClick={exportReport} disabled={!studentReportRows.length}><Download size={16} />Excel/CSV</button>
-            <button type="button" onClick={exportDetailedReport} disabled={!reportResults.length || reportLoading}><Download size={16} />{importText('Xuất chi tiết','Export details')}</button>
+            <button onClick={exportDetailedReport} disabled={!reportResults.length || reportLoading}><Download size={16} />{importText('Xuất Excel','Export Excel')}</button>
+            <button type="button" onClick={exportReport} disabled={!studentReportRows.length || reportLoading}><Download size={16} />CSV</button>
             <button type="button" onClick={()=>importInput.current?.click()} disabled={importBusy || reportLoading || !!reportError || classLoading || !!classError || !classes.length}><Upload size={16} />{importText('Nhập Excel/CSV','Import Excel/CSV')}</button>
             <input ref={importInput} type="file" accept=".csv,.xlsx" onChange={chooseImportFile} hidden aria-label={importText('Chọn file đánh giá','Choose assessment file')} />
             <button type="button" onClick={exportImportTemplate} disabled={classLoading || !classes.length || importBusy}><Download size={16} />{importText('Tải mẫu nhập','Import template')}</button>

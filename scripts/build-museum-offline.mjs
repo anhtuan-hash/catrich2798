@@ -13,7 +13,7 @@ export function assertOfflineScriptIsSelfContained(script){
   const node=stack.pop();
   if(!node||typeof node!=='object')continue;
   if(node.type==='ImportExpression'||(node.type==='CallExpression'&&node.callee?.type==='Import')||node.type==='ImportDeclaration'||((node.type==='ExportNamedDeclaration'||node.type==='ExportAllDeclaration')&&node.source)){
-   const source=node.source?.value;
+   const source=node.source?.value??node.arguments?.[0]?.value;
    throw new Error('Offline build still contains dynamic imports or external module references: '+(typeof source==='string'?source:'non-literal module specifier')+' at offset '+(node.start??'unknown'));
   }
   for(const value of Object.values(node)){
@@ -35,7 +35,7 @@ export async function buildMuseumOffline(outDir='dist'){
   }}],
   build:{write:false,target:'es2020',minify:true,cssCodeSplit:false,assetsInlineLimit:100000000,
    lib:{entry:path.join(folder,'entry.jsx'),name:'BrianMuseumOffline',formats:['iife']},
-   rolldownOptions:{output:{codeSplitting:false}},chunkSizeWarningLimit:15000}});
+   rollupOptions:{output:{inlineDynamicImports:true}},chunkSizeWarningLimit:15000}});
  const output=(Array.isArray(result)?result[0]:result).output;
  let script=output.filter(x=>x.type==='chunk').map(x=>x.code).join('\n');
  let css=output.filter(x=>x.type==='asset'&&x.fileName.endsWith('.css')).map(x=>String(x.source)).join('\n');
@@ -65,7 +65,11 @@ export async function buildMuseumOffline(outDir='dist'){
  }
  // All scripts are inline; an offline reader must never fetch a code chunk.
  const chunks=output.filter(x=>x.type==='chunk');
- if(chunks.length!==1||chunks.some(chunk=>chunk.imports.length||chunk.dynamicImports.length))throw new Error('Offline build emitted external or split JS chunks.');
+ // Rolldown can retain internal import metadata for inlined modules. Validate the emitted JS, not stale metadata.
+ if(chunks.length!==1)throw new Error('Offline build emitted '+chunks.length+' JS chunks: '+chunks.map(c=>c.fileName).join(', '));
+ const externalImports=chunks.flatMap(chunk=>(chunk.imports||[]).filter(id=>id!==chunk.fileName));
+ if(externalImports.length)throw new Error('Offline build contains external static imports: '+externalImports.join(', '));
+ console.log('[museum-offline] JS output: '+chunks.map(c=>c.fileName+'; dynamic metadata='+JSON.stringify(c.dynamicImports||[])).join(', '));
  assertOfflineScriptIsSelfContained(script);
  let revision=process.env.VERCEL_GIT_COMMIT_SHA||process.env.GITHUB_SHA||'';
  if(!revision)try{revision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();}catch{revision='local';}
