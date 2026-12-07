@@ -6,6 +6,12 @@
   --him-art: 700ms;
   --him-ease: cubic-bezier(.22,.61,.36,1);
   --him-travel: 24px;
+  --him-block-travel: 48px;
+  --him-block-duration: 850ms;
+}
+@keyframes him-block {
+  from { opacity: .18; translate: 0 var(--him-block-travel); scale: .98; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
 }
 @keyframes him-rise {
   from { opacity: .25; translate: 0 var(--him-travel); }
@@ -24,10 +30,15 @@
   to { clip-path: inset(0); opacity: 1; }
 }
 @keyframes him-parallax {
-  from { translate: 0 -4px; }
-  to { translate: 0 4px; }
+  from { translate: 0 -12px; }
+  to { translate: 0 12px; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* Scope priority to the temporary motion marker only; old page/list
+     animation rules must not silently swallow this reveal. */
+  html:not([data-performance="low"],[data-motion-enabled="false"]) body #root#root [data-him-active="true"] [data-him-motion="block"]:not(:focus-within) {
+    animation: him-block var(--him-block-duration) var(--him-ease) var(--him-delay,0ms) backwards !important;
+  }
   html:not([data-performance="low"],[data-motion-enabled="false"]) #root [data-him-active="true"] [data-him-motion="rise"]:not(:focus-within) {
     animation: him-rise var(--him-section) var(--him-ease) var(--him-delay,0ms) backwards;
   }
@@ -62,7 +73,7 @@
     }
   }
 }
-@media (max-width: 700px) { :root { --him-travel: 16px; } }
+@media (max-width: 700px) { :root { --him-travel: 16px; --him-block-travel: 30px; --him-block-duration: 720ms; } }
 @media (prefers-reduced-motion: reduce) {
   #root [data-him-motion],
   #root .hue-footer-grid[data-him-motion]::before,

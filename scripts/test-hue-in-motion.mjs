@@ -19,9 +19,14 @@ console.log('PASS Huế in Motion static network isolation contract (not a brows
 assert.doesNotMatch(js, /shell\.dataset\.christmas/);
 const hookLine = main.split('\n').find(line => line.includes('useHueMotion(currentRoute,'));
 assert.ok(hookLine && !hookLine.includes('christmas'));
-assert.match(js, /\.bha-home--editorial-v3 \.bha-practice__editorial-copy/);
+assert.match(js, /\.bha-home--editorial-v3 \.bha-practice__editorial-header/);
 assert.match(js, /\.we-wrap \.we-masthead/);
 assert.match(css, /--him-travel: 24px/);
 console.log('PASS seasonal compatibility and visible reveal source contract');
 
 await import('./test-hue-in-motion-behavior.mjs');
+
+assert.match(css, /--him-block-travel: 48px/);
+assert.match(css, /animation: him-block[^;]+!important/);
+assert.match(js, /repeat: kind === 'block'/);
+console.log('PASS V2 full-card reveal and repeat-on-return contract');

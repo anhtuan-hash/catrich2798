@@ -20,7 +20,7 @@ function node(tagName='DIV') {
     closest:()=>null,contains:()=>false,matches:()=>false,querySelectorAll:()=>[],
     setAttribute:(k,v)=>attrs.set(k,v),removeAttribute:k=>attrs.delete(k),
     addEventListener:(k,v)=>listeners.set(k,v),removeEventListener:k=>listeners.delete(k),
-    end(){listeners.get('animationend')?.({target:this,currentTarget:this,animationName:'him-rise'});}
+    end(){listeners.get('animationend')?.({target:this,currentTarget:this,animationName:'him-block'});}
   };
 }
 const first=node(), below=node(), image=node('IMG'), shell=node(), main=node();
@@ -41,13 +41,16 @@ assert.equal(shell.attrs.get('data-him-active'),'true','Christmas remains enable
 io.emit(first,1);
 assert.equal(first.attrs.has('data-him-motion'),false,'No first-paint flash');
 io.emit(first,0); io.emit(first,1);
-assert.equal(first.attrs.get('data-him-motion'),'rise','Initially visible item animates on re-entry');
-first.end(); io.emit(first,0); io.emit(first,1);
-assert.equal(first.attrs.has('data-him-motion'),false,'No repeat after completed reveal');
+assert.equal(first.attrs.get('data-him-motion'),'block','Initially visible item animates on re-entry');
+first.end(); io.emit(first,0.05); io.emit(first,1);
+assert.equal(first.attrs.has('data-him-motion'),false,'No repeat for slight scroll movement');
+io.emit(first,0); io.emit(first,1);
+assert.equal(first.attrs.get('data-him-motion'),'block','Full exit allows replay');
+first.end();
 io.emit(below,0); io.emit(below,0.05);
 assert.equal(below.attrs.has('data-him-motion'),false,'Wait for meaningful visibility');
 io.emit(below,0.3);
-assert.equal(below.attrs.get('data-him-motion'),'rise','Below-fold reveal');
+assert.equal(below.attrs.get('data-him-motion'),'block','Below-fold reveal');
 image.complete=false;io.emit(image,0);io.emit(image,1);
 assert.equal(image.attrs.has('data-him-motion'),false,'Never initiate lazy asset loading');
 image.complete=true;io.emit(image,0);io.emit(image,1);
@@ -57,4 +60,4 @@ assert.equal(shell.attrs.has('data-him-active'),false);assert.equal(below.attrs.
 root.dataset.motionEnabled='true';handlers.get('bes-global-motion-updated')();
 assert.equal(shell.attrs.get('data-him-active'),'true');
 stop();assert.equal(io.nodes.size,0);assert.equal(timers.size,0);assert.equal(handlers.size,0);
-console.log('PASS motion behavior: initial visibility, nested intersection threshold, once, loaded-image safety, Christmas, preference and cleanup');
+console.log('PASS motion behavior: initial visibility, nested intersection threshold, replay after full exit, loaded-image safety, Christmas, preference and cleanup');
