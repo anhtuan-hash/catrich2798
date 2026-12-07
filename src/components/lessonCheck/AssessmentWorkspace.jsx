@@ -844,18 +844,47 @@ export default function AssessmentWorkspace({
         language,
       }));
       popup.document.close();
-      const doPrint = () => {
-        if (popup.closed) return;
-        try {
-          popup.focus();
-          popup.print();
-        } catch {
-          setNotice(t("Không thể mở hộp thoại in. Hãy thử lại từ nút In / PDF."));
+      // Keep preview independent of the modal's scroll lock. Native print dialogs
+      // block page input, so only open one after an explicit click in the preview.
+      const doc = popup.document;
+      const style = doc.createElement('style');
+      style.textContent = `
+        @media screen {
+          html { height:auto!important; min-height:100%; overflow-x:auto!important; overflow-y:scroll!important; }
+          body { height:auto!important; min-height:100vh; overflow:visible!important; position:static!important; }
+          .sheet { max-width:calc(100% - 24px); height:auto!important; overflow:visible!important; }
+          .f4a-print-toolbar { position:sticky; top:0; z-index:10; display:flex; flex-wrap:wrap; align-items:center;
+            gap:10px; padding:12px 20px; background:#fff; border-bottom:1px solid #d8e3e7; color:#1b354c; font:14px Arial,sans-serif; }
+          .f4a-print-toolbar button { border:1px solid #d8e3e7; border-radius:7px; padding:9px 14px; background:#fff; color:#1b354c; font:inherit; cursor:pointer; }
+          .f4a-print-toolbar button[data-primary] { background:#0f8074; color:#fff; border-color:#0f8074; font-weight:700; }
+          .f4a-print-toolbar span { flex:1; min-width:180px; }
+          @media(max-width:650px) { .sheet{padding:16px; width:auto;} .f4a-print-toolbar{padding:10px;} }
         }
-      };
-      Promise.resolve(popup.document.fonts?.ready)
-        .then(() => window.setTimeout(doPrint, 200))
-        .catch(doPrint);
+        @media print { .f4a-print-toolbar { display:none!important; } html,body { height:auto!important; overflow:visible!important; } }
+      `;
+      doc.head.appendChild(style);
+      const toolbar = doc.createElement('nav');
+      toolbar.className = 'f4a-print-toolbar';
+      toolbar.setAttribute('aria-label', importText('Điều khiển bản xem trước','Print preview controls'));
+      const hint = doc.createElement('span');
+      hint.textContent = importText('Cuộn để xem toàn bộ báo cáo trước khi in.','Scroll to review the entire report before printing.');
+      const printButton = doc.createElement('button');
+      printButton.type = 'button';
+      printButton.setAttribute('data-primary','');
+      printButton.textContent = importText('In / Lưu PDF','Print / Save PDF');
+      printButton.addEventListener('click', () => {
+        if (popup.closed) return;
+        try { popup.focus(); popup.print(); }
+        catch { popup.alert(importText('Không mở được hộp thoại in. Hãy thử Cmd+P hoặc Ctrl+P.','Print dialog unavailable. Try Cmd+P or Ctrl+P.')); }
+      });
+      const closeButton = doc.createElement('button');
+      closeButton.type = 'button';
+      closeButton.textContent = importText('Đóng','Close');
+      closeButton.addEventListener('click', () => popup.close());
+      toolbar.append(hint, printButton, closeButton);
+      doc.body.prepend(toolbar);
+      popup.scrollTo(0,0);
+      popup.focus();
     } catch {
       try { popup.close(); } catch { /* best effort */ }
       setNotice(t("Không tạo được phiếu A4 dọc. Hãy tải lại báo cáo rồi thử lại."));
