@@ -39,6 +39,7 @@ import './features/hue-editorial/workspaces.css';
 import './features/hue-editorial/heroes.css';
 import './features/hue-editorial/full-frame-heroes.css';
 import useFullFrameHeroTone from './features/hue-editorial/useFullFrameHeroTone.js';
+import './styles/hide-conduct-period.css';
 import { HueMasthead } from './features/login-editorial/HueLogin.jsx';
 import GlobalLegacyI18nBridge from './components/GlobalLegacyI18nBridge.jsx';
 import PermissionRequestButton from './components/PermissionRequestButton.jsx';
@@ -414,12 +415,13 @@ function App() {
   const hueEditorial = usesHueSite && (
     ['settings', 'dashboard', 'apps', 'homeroom', 'news', 'library', 'resource-library',
       'assessment-core', 'student-support', 'knowledge-hub', 'cloud-operations',
-      'data-governance', 'platform-readiness', 'production-hardening', 'trash'].includes(currentRoute)
+      'data-governance', 'platform-readiness', 'production-hardening', 'trash',
+      'admin', 'qa', 'app-vault', 'tools', 'resources', 'contact'].includes(currentRoute)
     || (currentRoute === 'home' && christmas === 'off')
     || (currentRoute === 'tool' && ['gradebook-studio', 'lesson-check-studio', 'brian-team'].includes(selectedTool?.slug))
   );
   const loginScrapbookActive = loginScrapbook.useTheme(currentRoute === 'login').enabled;
-  const editorialLogin = currentRoute === 'login' && !loginScrapbookActive && (mainSiteModulesDisabled || import.meta.env.DEV);
+  const editorialLogin = ['login', 'register'].includes(currentRoute) && !loginScrapbookActive && usesHueSite;
   const appVisibility = useAppVisibility(currentUser);
   const visibilityId = visibilityIdForRoute(currentRoute, selectedTool);
   const visibilityReady = !currentUser || isAdminRole(currentUser?.role) || appVisibility.ready;
@@ -750,7 +752,7 @@ function App() {
             {canAccessRoute && currentRoute === 'settings' && currentUser && <Settings {...context} />}
             {currentRoute === 'login' && mainGuestBlocked && !authReady && <RouteFallback language={language} />}
             {currentRoute === 'login' && (!mainGuestBlocked || authReady) && <AuthPage editorial={editorialLogin} scrapbookActive={loginScrapbookActive} mode="login" onLogin={(u) => { setCurrentUser(u); window.location.hash = `#/${getFirstAllowedRoute(u)}`; }} {...context} />}
-            {currentRoute === 'register' && <AuthPage mode="register" onLogin={(u) => { if (u) { setCurrentUser(u); window.location.hash = `#/${getFirstAllowedRoute(u)}`; } }} {...context} />}
+            {currentRoute === 'register' && <AuthPage mode="register" editorial={editorialLogin} onLogin={(u) => { if (u) { setCurrentUser(u); window.location.hash = `#/${getFirstAllowedRoute(u)}`; } }} {...context} />}
             {canAccessRoute && currentRoute === 'admin' && currentUser && <AdminPage {...context} />}
             {currentRoute === 'setup' && <SupabaseSetup {...context} />}
             {authReady && publicMuseum && <ToolPage tool={selectedTool} {...context} publicReadOnly />}

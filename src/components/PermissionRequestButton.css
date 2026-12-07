@@ -231,4 +231,13 @@ html[data-theme='dark'] .permission-request-privacy, body.theme-dark .permission
   html[data-theme='dark'] .permission-request-actions, body.theme-dark .permission-request-actions { background: linear-gradient(180deg,rgba(32,33,36,.90),#202124 28%); }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .permission-request-layer,
+  .permission-request-dialog,
+  .permission-request-dialog :is(button, textarea) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 

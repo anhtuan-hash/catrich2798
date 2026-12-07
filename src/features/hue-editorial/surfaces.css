@@ -566,3 +566,105 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* Body portals do not inherit the page or Settings drawer styles. */
+:root[data-brian-design='hue']:not([data-theme='dark']) body:not(.theme-dark) :is(
+  .bes-approval-drawer, .bes-approval-quick, .bes-approval-toast,
+  .bes-mfa-shield-card, .bes-mfa-settings, .bes-first-password-sheet, .bes-crash-recovery > section
+) {
+  color: var(--brian-ink-primary);
+  background: var(--brian-surface-primary);
+  border: 1px solid var(--brian-border-default);
+  border-radius: var(--brian-radius-md);
+  box-shadow: var(--brian-shadow-md);
+  font-family: var(--brian-font-ui);
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) body:not(.theme-dark) :is(
+  .bes-approval-drawer-scrim, .bes-mfa-shield, .bes-first-password-overlay
+) {
+  background: var(--brian-surface-overlay);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) body:not(.theme-dark) :is(
+  .bes-approval-drawer-header, .bes-approval-drawer-footer, .bes-approval-quick > header,
+  .bes-approval-request, .bes-approval-confirm, .bes-mfa-touchid-settings, .bes-mfa-disable-box
+) { border-color: var(--brian-border-default); }
+
+:root[data-brian-design='hue']:not([data-theme='dark']) body:not(.theme-dark) :is(
+  .bes-approval-drawer-footer, .bes-approval-quick > header, .bes-approval-confirm,
+  .bes-mfa-touchid-settings, .bes-first-password-checking, .bes-mfa-enroll code
+) { background: var(--brian-surface-subtle); }
+
+:root[data-brian-design='hue']:not([data-theme='dark']) body:not(.theme-dark) :is(
+  .bes-approval-heading-icon, .bes-approval-tabs button:not(.is-selected), .bes-approval-see-all,
+  .bes-approval-icon-button, .bes-approval-drawer-toolbar button,
+  .bes-mfa-settings button.secondary, .bes-first-password-retry button
+) {
+  background: var(--brian-surface-muted);
+  color: var(--brian-ink-primary);
+  border-color: var(--brian-border-default);
+  border-radius: var(--brian-radius-sm);
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) body:not(.theme-dark) :is(
+  .bes-approval-tabs button.is-selected, .bes-approval-actions .is-primary, .bes-approval-confirm .is-primary,
+  .bes-mfa-shield-mark, .bes-mfa-shield-card form button, .bes-mfa-settings .bes-mfa-actions button:not(.secondary,.bes-mfa-disable-button),
+  .bes-first-password-icon, .bes-first-password-sheet .bes-first-password-submit,
+  .bes-crash-recovery-mark, .bes-crash-recovery-actions button.primary
+) {
+  background: var(--brian-accent);
+  color: var(--brian-ink-inverse);
+  border-color: var(--brian-accent);
+  border-radius: var(--brian-radius-sm);
+  box-shadow: none;
+  transform: none;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) body:not(.theme-dark) :is(
+  .bes-approval-drawer-header h2, .bes-approval-request-heading strong,
+  .bes-approval-quick > header > span, .bes-approval-meta dd, .bes-first-password-heading h2,
+  .bes-mfa-touchid-settings > strong
+) { color: var(--brian-ink-primary); }
+
+:root[data-brian-design='hue']:not([data-theme='dark']) body:not(.theme-dark) :is(
+  .bes-approval-drawer-header p, .bes-approval-drawer-toolbar, .bes-approval-empty,
+  .bes-approval-meta dt, .bes-approval-request-heading small, .bes-approval-drawer-footer,
+  .bes-first-password-sheet > p, .bes-first-password-footer span, .bes-first-password-sheet label span,
+  .bes-first-password-ribbon, .bes-first-password-eyebrow, .bes-mfa-shield-card p, .bes-mfa-touchid-settings > span,
+  .bes-mfa-touchid-settings > small, .bes-mfa-settings-head span
+) { color: var(--brian-ink-secondary); }
+
+:root[data-brian-design='hue']:not([data-theme='dark']) body:not(.theme-dark) :is(
+  .bes-first-password-sheet input, .bes-mfa-shield-card input, .bes-mfa-shield-card select, .bes-mfa-enroll input
+) {
+  background: var(--brian-surface-primary);
+  color: var(--brian-ink-primary);
+  border-color: var(--brian-border-strong);
+  border-radius: var(--brian-radius-sm);
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) body:not(.theme-dark) :is(
+  .bes-approval-root, .bes-mfa-settings, .bes-mfa-shield-card, .bes-first-password-sheet, .bes-crash-recovery
+) :is(button, a, input, select, summary):focus-visible {
+  outline: 2px solid var(--brian-accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) body:not(.theme-dark) .bes-approval-tabs button {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) body:not(.theme-dark) .bes-approval-toast.is-success {
+  color: var(--brian-success);
+  background: var(--brian-success-soft);
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) body:not(.theme-dark) .bes-mfa-shield-card .bes-mfa-error {
+  color: var(--brian-danger);
+}
