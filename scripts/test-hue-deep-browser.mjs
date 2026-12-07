@@ -82,12 +82,12 @@ try {
         if (candidate && name === 'schedule') {
           const label = page.locator('.work-schedule-daily-nav > strong');
           const initial = await label.innerText();
-          await page.getByRole('button', { name: 'Ngày sau', exact: true }).click();
+          await target.getByRole('button', { name: 'Ngày sau', exact: true }).click();
           assert.notEqual(await label.innerText(), initial);
-          await page.getByRole('button', { name: 'Ngày trước', exact: true }).click();
+          await target.getByRole('button', { name: 'Ngày trước', exact: true }).click();
           assert.equal(await label.innerText(), initial);
           if (width <= 760) {
-            const today = page.getByRole('button', { name: 'Hôm nay', exact: true });
+            const today = target.getByRole('button', { name: 'Hôm nay', exact: true });
             assert.equal(await today.evaluate(el => getComputedStyle(el).whiteSpace), 'nowrap');
           }
         }
