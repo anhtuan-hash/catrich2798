@@ -4,6 +4,7 @@ import JSZip from 'jszip';
 import regularUrl from '../assets/assessment-fonts/NotoSans-Regular.ttf?url';
 import boldUrl from '../assets/assessment-fonts/NotoSans-Bold.ttf?url';
 import {studentExportStats,studentPdfFilename} from './lessonCheckStudentExport.js';
+import {assessmentPdfText} from './lessonCheckPdfText.js';
 
 const RED=rgb(.75,.06,.09),BLACK=rgb(.06,.06,.06),GRAY=rgb(.34,.34,.34),LINE=rgb(.77,.77,.77),SOFT=rgb(.93,.93,.93),GREEN=rgb(.07,.42,.21);
 const W=595.28,H=841.89,M=34,R=W-M,BODY=W-2*M,FOOT=153;
@@ -64,16 +65,13 @@ export async function buildStudentAssessmentPdf(group,assets,{teacherName='',lan
   const score=v=>Number.isFinite(v)?v.toFixed(2).replace('.',en?'.':','):'—';
   let page,y;
   function write(value,x,top,size=9,f=font,color=BLACK){
-    const str=clean(value).replace(/[\r\n\t]+/g,' ');
-    const supported=f===bold?boldCharacters:regularCharacters;
-    const missing=[...new Set([...str].filter(c=>!supported.has(c.codePointAt(0))))];
-    if(missing.length)throw Error('Font PDF chưa hỗ trợ ký tự: '+missing.join(''));
+    const str=assessmentPdfText(clean(value),f===bold?boldCharacters:regularCharacters).replace(/[\r\n\t]+/g,' ');
     page.drawText(str,{x,y:top-size,size,font:f,color});
   }
   function rule(x1,x2,top,color=LINE,thickness=.55){page.drawLine({start:{x:x1,y:top},end:{x:x2,y:top},color,thickness});}
   function wrap(value,width,size=9,f=font){
     const out=[];
-    for(const paragraph of clean(value).split(/\r?\n/)){
+    for(const paragraph of assessmentPdfText(clean(value),f===bold?boldCharacters:regularCharacters).split(/\r?\n/)){
       let current='';
       for(const word of paragraph.split(/\s+/).filter(Boolean)){
         if(f.widthOfTextAtSize(word,size)>width){
@@ -181,7 +179,9 @@ export async function downloadStudentAssessmentZip(groups,options={},onProgress=
   const assets=await loadAssets(),zip=new JSZip();
   for(let i=0;i<groups.length;i++){
     const group=groups[i];
-    const pdf=await buildStudentAssessmentPdf(group,assets,options);
+    let pdf;
+    try{pdf=await buildStudentAssessmentPdf(group,assets,options);}
+    catch(error){throw Error('Không tạo được PDF '+(i+1)+'/'+groups.length+' ('+group.className+' – '+group.name+'): '+error.message);}
     zip.file(studentPdfFilename(group,i),pdf);
     onProgress(i+1,groups.length);
     await new Promise(resolve=>setTimeout(resolve,0));
