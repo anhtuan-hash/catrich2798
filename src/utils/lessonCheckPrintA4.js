@@ -15,7 +15,7 @@ const labelFocus = (name, language='vi') => ({
   unclassified: language==='en'?'Unclassified':'Chưa phân loại',
 }[name] || name || (language==='en'?'Unclassified':'Chưa phân loại'));
 
-const PRINT_CSS = "\n@page{size:A4 portrait;margin:0}\n:root{--ink:#101010;--red:#bf1018;--muted:#525252;--line:#bdbdbd;--soft:#f0f0f0}\n*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}\nhtml,body{margin:0;padding:0;background:#ededed;color:var(--ink);font-family:Arial,Helvetica,sans-serif}\nbody{font-size:9pt;line-height:1.32}\n.sheet{width:210mm;min-height:296mm;margin:14px auto;padding:11mm 12mm 9mm;background:white;box-shadow:0 5px 24px #0002}\n.sheet.report-page{height:296mm;display:flex;flex-direction:column;gap:3mm}\n.page-content{flex:1;min-height:0;overflow:visible;display:flow-root}\n.masthead{display:flex;align-items:flex-start;justify-content:space-between;gap:6mm;padding:0 0 3mm 4mm;border-bottom:1.5pt solid var(--ink);position:relative}\n.masthead:before{content:\"\";position:absolute;left:0;top:0;width:1.7mm;height:9mm;background:var(--red)}\n.school-name{font-size:10.5pt;font-weight:800;letter-spacing:-.025em}\n.school-dept{font-size:8pt;margin-top:1mm}\n.app-name{font-size:9pt;color:var(--red);font-weight:800;text-align:right;max-width:36mm}\nh1{font-size:22pt;line-height:1.08;margin:5mm 0 4mm;padding-left:4mm;border-left:3mm solid var(--red);font-weight:900;letter-spacing:-.045em}\n.title-rule{height:1.4pt;background:var(--ink);margin-bottom:2mm}\n.metadata{padding:2.5mm 0;display:grid;grid-template-columns:1fr 1fr;column-gap:6mm;row-gap:1.2mm;font-size:8.5pt;border-bottom:0.7pt solid var(--ink)}\n.metadata b{font-weight:800}\n.section{margin-top:4mm}\n.section-title{display:flex;align-items:center;gap:3mm;margin:0 0 2.5mm;padding-bottom:1.5mm;border-bottom:0.8pt solid var(--ink);font-size:11pt;line-height:1.16;font-weight:800;break-after:avoid;letter-spacing:-.018em}\n.number{display:inline-grid;place-items:center;min-width:11mm;height:8mm;background:var(--red);color:white;font-size:15pt;font-weight:800;flex-shrink:0;line-height:1}\n.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:3mm 0}\n.kpi{padding:0 3mm;min-height:18mm;border-left:0.7pt solid var(--ink);break-inside:avoid}\n.kpi:first-child{border-left:0;padding-left:0}\n.kpi-value{display:block;font-size:31pt;line-height:1;font-weight:900;letter-spacing:-.06em;color:var(--red);font-variant-numeric:tabular-nums}\n.kpi-caption{display:block;font-size:8pt;margin-top:1.5mm}\n.focus-summary{margin:2mm 0 1mm;font-size:8.3pt}\n.focus-bar{height:3mm;display:flex;margin:1.5mm 0;overflow:hidden;background:#eee}\n.focus-bar span:nth-child(odd){background:var(--red)}\n.focus-bar span:nth-child(even){background:#c8c8c8}\ntable{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8.1pt}\nthead{display:table-header-group}\nth{padding:1.65mm 1.3mm;background:#e6e6e6;color:var(--ink);border-top:0.7pt solid var(--ink);border-bottom:0.7pt solid var(--ink);font-weight:800;text-align:left}\ntd{padding:1.55mm 1.3mm;border-bottom:0.45pt solid var(--line);vertical-align:top;overflow-wrap:anywhere}\ntr{break-inside:avoid;page-break-inside:avoid}\n.student-name{font-weight:700}.center{text-align:center}.score{font-weight:800;color:#126b36;text-align:center;font-variant-numeric:tabular-nums}\n.thin-info{margin:0 0 2mm;padding:2.5mm 3mm;border-left:2mm solid var(--red);background:#f5eeee;font-size:8.7pt}\n.thin-info b{font-weight:800}\n.recorded{margin:1mm 0 2mm;padding-left:4mm}\n.recorded li{margin:1mm 0;break-inside:avoid;overflow-wrap:anywhere}\n.field{margin-top:3mm;break-inside:avoid}\n.field b{display:block;font-size:9pt;margin-bottom:1.5mm}\n.writing-line{height:7mm;border-bottom:0.6pt solid #777}\n.writing-line.compact{height:5mm}\n.value-note{padding:1.5mm 0;border-bottom:0.5pt solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;min-height:7mm}\n.signatures{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:5mm;padding-top:3mm;border-top:0.8pt solid var(--ink);break-inside:avoid}\n.signature{text-align:center;min-height:22mm;font-weight:800;font-size:8pt;padding:0 2mm}\n.signature+ .signature{border-left:0.6pt solid #777}\n.signature-name{display:block;margin-top:13mm;font-weight:700}\n.print-footer{flex:none;break-inside:avoid;color:var(--ink);font-size:6.1pt;line-height:1.18}\n.print-footer .hue-footer{width:100%;margin:0;padding:0;background:white;color:var(--ink);font-family:Arial,Helvetica,sans-serif}\n.print-footer .hue-footer-grid{position:relative;display:grid;grid-template-columns:29.8% 35.8% 34.4%;border-top:1.2pt solid #181818;padding:2mm 0 2mm}\n.print-footer .hue-footer-grid::before{content:\"\";position:absolute;top:-1.5pt;left:0;width:14.6%;height:2pt;background:var(--red)}\n.print-footer .hue-partners{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));place-items:center;gap:1mm;padding:0 2mm}\n.print-footer .hue-partners img{display:block;width:100%;height:15mm;object-fit:contain}\n.print-footer .hue-partners .hue-cambridge-crest{border:0.45pt solid #222;border-radius:50%;height:auto;aspect-ratio:1;background:white}\n.print-footer .hue-footer-grid section{min-width:0;border-left:0.6pt solid #252525;padding:0 2mm}\n.print-footer .hue-footer h2{margin:0 0 0.7mm;font-size:7.3pt;font-weight:800;line-height:1.15;letter-spacing:-.03em}\n.print-footer .hue-footer ul{padding:0;margin:0;list-style:none}\n.print-footer .hue-footer li{display:flex;align-items:baseline;gap:1mm;border-top:0.4pt solid #bcbcbc;padding:0.55mm 0;overflow-wrap:anywhere}\n.print-footer .hue-profile li{display:grid;grid-template-columns:3mm 1fr;gap:0.8mm}\n.print-footer .hue-profile li svg{width:2.5mm;height:2.5mm;align-self:start}\n.print-footer .hue-profile li a{color:inherit;text-decoration:none}\n.print-footer .hue-qualifications li::before{content:\"\";width:0.9mm;height:0.9mm;flex:none;background:var(--red)}\n.print-footer .hue-credit{border-top:0.6pt solid #393939;text-align:center;padding-top:1.1mm;font-size:6.4pt}\n.print-footer .hue-credit button{font:inherit;background:none;border:0;padding:0;color:inherit}\n.print-footer .page-number{display:block;text-align:right;font-size:6.1pt;color:#555;font-variant-numeric:tabular-nums;margin-top:0.6mm}\n@media print{html,body{background:white;width:210mm}.sheet{margin:0;box-shadow:none}.report-page{break-after:page;page-break-after:always}.report-page:last-child{break-after:auto;page-break-after:auto}.sheet.report-page{width:210mm;height:296mm}}\n";
+const PRINT_CSS = "\n@page{size:A4 portrait;margin:0}\n:root{--ink:#101010;--red:#bf1018;--muted:#525252;--line:#bdbdbd;--soft:#f0f0f0}\n*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}\nhtml,body{margin:0;padding:0;background:#ededed;color:var(--ink);font-family:Arial,Helvetica,sans-serif}\nbody{font-size:9pt;line-height:1.32}\n.sheet{width:210mm;min-height:296mm;margin:14px auto;padding:11mm 12mm 9mm;background:white;box-shadow:0 5px 24px #0002}\n.sheet.report-page{height:296mm;display:flex;flex-direction:column;gap:3mm;flex:none}\n.page-content{flex:1;min-height:0;overflow:visible;display:flow-root}\n.masthead{display:flex;align-items:flex-start;justify-content:space-between;gap:6mm;padding:0 0 3mm 4mm;border-bottom:1.5pt solid var(--ink);position:relative}\n.masthead:before{content:\"\";position:absolute;left:0;top:0;width:1.7mm;height:9mm;background:var(--red)}\n.school-name{font-size:10.5pt;font-weight:800;letter-spacing:-.025em}\n.school-dept{font-size:8pt;margin-top:1mm}\n.app-name{font-size:9pt;color:var(--red);font-weight:800;text-align:right;max-width:36mm}\nh1{font-size:22pt;line-height:1.08;margin:5mm 0 4mm;padding-left:4mm;border-left:3mm solid var(--red);font-weight:900;letter-spacing:-.045em}\n.title-rule{height:1.4pt;background:var(--ink);margin-bottom:2mm}\n.metadata{padding:2.5mm 0;display:grid;grid-template-columns:1fr 1fr;column-gap:6mm;row-gap:1.2mm;font-size:8.5pt;border-bottom:0.7pt solid var(--ink)}\n.metadata b{font-weight:800}\n.section{margin-top:4mm}\n.section-title{display:flex;align-items:center;gap:3mm;margin:0 0 2.5mm;padding-bottom:1.5mm;border-bottom:0.8pt solid var(--ink);font-size:11pt;line-height:1.16;font-weight:800;break-after:avoid;letter-spacing:-.018em}\n.number{display:inline-grid;place-items:center;min-width:11mm;height:8mm;background:var(--red);color:white;font-size:15pt;font-weight:800;flex-shrink:0;line-height:1}\n.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:3mm 0}\n.kpi{padding:0 3mm;min-height:18mm;border-left:0.7pt solid var(--ink);break-inside:avoid}\n.kpi:first-child{border-left:0;padding-left:0}\n.kpi-value{display:block;font-size:31pt;line-height:1;font-weight:900;letter-spacing:-.06em;color:var(--red);font-variant-numeric:tabular-nums}\n.kpi-caption{display:block;font-size:8pt;margin-top:1.5mm}\n.focus-summary{margin:2mm 0 1mm;font-size:8.3pt}\n.focus-bar{height:3mm;display:flex;margin:1.5mm 0;overflow:hidden;background:#eee}\n.focus-bar span:nth-child(odd){background:var(--red)}\n.focus-bar span:nth-child(even){background:#c8c8c8}\ntable{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8.1pt}\nthead{display:table-header-group}\nth{padding:1.65mm 1.3mm;background:#e6e6e6;color:var(--ink);border-top:0.7pt solid var(--ink);border-bottom:0.7pt solid var(--ink);font-weight:800;text-align:left}\ntd{padding:1.55mm 1.3mm;border-bottom:0.45pt solid var(--line);vertical-align:top;overflow-wrap:anywhere}\ntr{break-inside:avoid;page-break-inside:avoid}\n.student-name{font-weight:700}.center{text-align:center}.score{font-weight:800;color:#126b36;text-align:center;font-variant-numeric:tabular-nums}\n.thin-info{margin:0 0 2mm;padding:2.5mm 3mm;border-left:2mm solid var(--red);background:#f5eeee;font-size:8.7pt}\n.thin-info b{font-weight:800}\n.recorded{margin:1mm 0 2mm;padding-left:4mm}\n.recorded li{margin:1mm 0;break-inside:avoid;overflow-wrap:anywhere}\n.field{margin-top:3mm;break-inside:avoid}\n.field b{display:block;font-size:9pt;margin-bottom:1.5mm}\n.writing-line{height:7mm;border-bottom:0.6pt solid #777}\n.writing-line.compact{height:5mm}\n.value-note{padding:1.5mm 0;border-bottom:0.5pt solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;min-height:7mm}\n.signatures{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:5mm;padding-top:3mm;border-top:0.8pt solid var(--ink);break-inside:avoid}\n.signature{text-align:center;min-height:22mm;font-weight:800;font-size:8pt;padding:0 2mm}\n.signature+ .signature{border-left:0.6pt solid #777}\n.signature-name{display:block;margin-top:13mm;font-weight:700}\n.print-footer{flex:none;break-inside:avoid;color:var(--ink);font-size:6.1pt;line-height:1.18}\n.print-footer .hue-footer{width:100%;margin:0;padding:0;background:white;color:var(--ink);font-family:Arial,Helvetica,sans-serif}\n.print-footer .hue-footer-grid{position:relative;display:grid;grid-template-columns:29.8% 35.8% 34.4%;border-top:1.2pt solid #181818;padding:2mm 0 2mm}\n.print-footer .hue-footer-grid::before{content:\"\";position:absolute;top:-1.5pt;left:0;width:14.6%;height:2pt;background:var(--red)}\n.print-footer .hue-partners{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));place-items:center;gap:1mm;padding:0 2mm}\n.print-footer .hue-partners img{display:block;width:100%;height:15mm;object-fit:contain}\n.print-footer .hue-partners .hue-cambridge-crest{border:0.45pt solid #222;border-radius:50%;height:auto;aspect-ratio:1;background:white}\n.print-footer .hue-footer-grid section{min-width:0;border-left:0.6pt solid #252525;padding:0 2mm}\n.print-footer .hue-footer h2{margin:0 0 0.7mm;font-size:7.3pt;font-weight:800;line-height:1.15;letter-spacing:-.03em}\n.print-footer .hue-footer ul{padding:0;margin:0;list-style:none}\n.print-footer .hue-footer li{display:flex;align-items:baseline;gap:1mm;border-top:0.4pt solid #bcbcbc;padding:0.55mm 0;overflow-wrap:anywhere}\n.print-footer .hue-profile li{display:grid;grid-template-columns:3mm 1fr;gap:0.8mm}\n.print-footer .hue-profile li svg{width:2.5mm;height:2.5mm;align-self:start}\n.print-footer .hue-profile li a{color:inherit;text-decoration:none}\n.print-footer .hue-qualifications li::before{content:\"\";width:0.9mm;height:0.9mm;flex:none;background:var(--red)}\n.print-footer .hue-credit{border-top:0.6pt solid #393939;text-align:center;padding-top:1.1mm;font-size:6.4pt}\n.print-footer .hue-credit button{font:inherit;background:none;border:0;padding:0;color:inherit}\n.print-footer .page-number{display:block;text-align:right;font-size:6.1pt;color:#555;font-variant-numeric:tabular-nums;margin-top:0.6mm}\n@media print{html,body{background:white;width:210mm}.sheet{margin:0;box-shadow:none}.report-page{break-after:page;page-break-after:always}.report-page:last-child{break-after:auto;page-break-after:auto}.sheet.report-page{width:210mm;height:296mm}}\n";
 
 
 const sectionTitle = (number, title) => '<h2 class="section-title"><span class="number">' +
@@ -158,4 +158,140 @@ export function buildLessonCheckA4Html({
     '<footer class="print-footer">Fun for Assessment · Petrus Ky School System · English Department</footer>',
     '</article></body></html>',
   ].join('');
+}
+
+// Keep the exact website identity, including real SVG icons and the three
+// original logo files. The fallback uses the same canonical labels and paths.
+function reportFooter(doc, sourceFooter, assetBase){
+  const footer=doc.createElement('footer');
+  footer.className='print-footer';
+  let identity;
+  if(sourceFooter?.querySelector('.hue-footer-grid') && sourceFooter.querySelectorAll('.hue-partners img').length===3){
+    identity=doc.importNode(sourceFooter,true);
+    const sourceImages=[...sourceFooter.querySelectorAll('img')];
+    [...identity.querySelectorAll('img')].forEach((img,i)=>{
+      img.src=sourceImages[i].currentSrc||sourceImages[i].src;
+      img.loading='eager';img.removeAttribute('srcset');
+    });
+  }else{
+    const wrap=doc.createElement('div');
+    const logos=[
+      ['so-gddt-tphcm.jpg','Sở Giáo dục và Đào tạo Thành phố Hồ Chí Minh'],
+      ['petrus-ky.webp','Pétrus Ký School'],
+      ['cambridge-crest.png','University of Cambridge']
+    ];
+    const profile=['Pétrus Ký Primary and Secondary School','Head of the English Department','0339 270798','Cambridge English Exam Centre VN070','Speaking Examiner for Cambridge English Qualifications'];
+    const qualifications=['BA in English Language','Postgraduate Diploma in Educational Management and Leadership (UK)','Master’s in TESOL','Master’s in Educational Management','Master’s in English Language Studies (in progress)'];
+    wrap.innerHTML='<div class="hue-footer" lang="en"><div class="hue-footer-grid"><div class="hue-partners">'+logos.map(([file,alt],i)=>'<img '+(i===2?'class="hue-cambridge-crest" ':'')+'src="'+safe(new URL('/assets/login-editorial/partners/'+file,assetBase).href)+'" alt="'+safe(alt)+'">').join('')+'</div><section class="hue-profile"><h2>Mr Nguyễn Anh Tuấn</h2><ul>'+profile.map(value=>'<li><span aria-hidden="true">·</span><span>'+safe(value)+'</span></li>').join('')+'</ul></section><section class="hue-qualifications"><h2>Academic Qualifications</h2><ul>'+qualifications.map(value=>'<li>'+safe(value)+'</li>').join('')+'</ul></section></div><div class="hue-credit">Designed &amp; developed by <strong>Nguyễn Anh Tuấn</strong></div></div>';
+    identity=wrap.firstElementChild;
+  }
+  identity.removeAttribute('id');identity.removeAttribute('data-app-shell-footer');
+  identity.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+  identity.querySelectorAll('button,a').forEach(node=>{
+    const span=doc.createElement('span');while(node.firstChild)span.append(node.firstChild);node.replaceWith(span);
+  });
+  footer.append(identity);
+  const pageNumber=doc.createElement('small');pageNumber.className='page-number';footer.append(pageNumber);
+  return footer;
+}
+
+// Physical A4 pages are measured using the same fixed-width layout in preview
+// and print. Repeat the original footer, running head and table headings.
+// A long note is split into smaller units, never truncated.
+export function paginateLessonCheckReport(doc,{sourceFooter=null,assetBase='https://esl-brian.vercel.app/'}={}){
+  const original=doc.querySelector('.sheet');
+  if(!original || original.classList.contains('report-page'))return [];
+  const masthead=original.querySelector('.masthead');
+  const sections=[...original.querySelectorAll(':scope > .section')];
+  if(sections.length!==4 || !masthead)return [];
+  const footerTemplate=reportFooter(doc,sourceFooter,assetBase);
+  const pages=[];let page,content;
+  const makePage=()=>{
+    page=doc.createElement('article');page.className='sheet report-page';
+    page.append(masthead.cloneNode(true));
+    content=doc.createElement('main');content.className='page-content';
+    page.append(content,footerTemplate.cloneNode(true));doc.body.append(page);pages.push(page);
+  };
+  const fits=()=>content.scrollHeight<=content.clientHeight+1;
+  const add=(node)=>{
+    content.append(node);
+    if(!fits()&&content.children.length>1){node.remove();makePage();content.append(node);}
+    // No clipping if an exceptionally large item exceeds the physical page.
+    if(!fits())page.style.height='auto';
+  };
+  const shell=(section,continued=false)=>{
+    const copy=section.cloneNode(false);
+    const heading=section.querySelector('.section-title').cloneNode(true);
+    if(continued)heading.append(doc.createTextNode(doc.documentElement.lang==='en'?' (continued)':' (tiếp theo)'));
+    copy.append(heading);return copy;
+  };
+  makePage();
+  for(const node of [...original.children]){
+    if(node===masthead||node===sections[0])continue;
+    if(node===sections[1])break;
+    if(node.matches('h1,.title-rule,.metadata'))content.append(node.cloneNode(true));
+  }
+  add(sections[0].cloneNode(true));
+
+  const tableSource=sections[1].querySelector('table');
+  const rows=[...tableSource.querySelectorAll('tbody > tr')];
+  let tableSection,tbody;
+  const startTable=(continued)=>{
+    tableSection=shell(sections[1],continued);
+    const table=tableSource.cloneNode(true);tbody=table.querySelector('tbody');tbody.replaceChildren();
+    tableSection.append(table);content.append(tableSection);
+  };
+  startTable(false);
+  for(const row of rows){
+    const clone=row.cloneNode(true);tbody.append(clone);
+    if(!fits()){
+      clone.remove();
+      const hadRows=tbody.children.length>0;
+      if(!hadRows)tableSection.remove();
+      makePage();startTable(hadRows||pages.length>2);
+      tbody.append(clone);
+      if(!fits())page.style.height='auto';
+    }
+  }
+
+  // Start feedback on its own editorial page; preserve all actual teacher notes.
+  makePage();
+  const chunks=text=>{
+    const values=[];let rest=String(text||'');
+    while(rest.length>440){let cut=rest.lastIndexOf(' ',440);if(cut<220)cut=440;values.push(rest.slice(0,cut));rest=rest.slice(cut).trimStart();}
+    values.push(rest);return values;
+  };
+  const splitBlock=block=>{
+    const list=block.querySelector('.recorded');
+    const value=block.querySelector('.value-note');
+    if(list){
+      return [...list.children].flatMap(li=>chunks(li.textContent).map(part=>{
+        const unit=block.cloneNode(true),ul=unit.querySelector('.recorded');
+        const item=doc.createElement('li');item.textContent=part;ul.replaceChildren(item);return unit;
+      }));
+    }
+    if(value&&value.textContent.length>440)return chunks(value.textContent).map(part=>{
+      const unit=block.cloneNode(true);unit.querySelector('.value-note').textContent=part;return unit;
+    });
+    return [block.cloneNode(true)];
+  };
+  for(const section of sections.slice(2)){
+    let group=shell(section);content.append(group);let count=0;
+    for(const block of [...section.children].filter(n=>!n.classList.contains('section-title'))){
+      for(const unit of splitBlock(block)){
+        group.append(unit);
+        if(!fits()){
+          unit.remove();if(!count)group.remove();
+          makePage();group=shell(section,count>0);content.append(group);group.append(unit);
+          if(!fits())page.style.height='auto';
+        }
+        count++;
+      }
+    }
+  }
+  const signatures=original.querySelector('.signatures');
+  if(signatures)add(signatures.cloneNode(true));
+  original.remove();
+  pages.forEach((p,i)=>{p.querySelector('.page-number').textContent=String(i+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0');});
+  return pages;
 }
