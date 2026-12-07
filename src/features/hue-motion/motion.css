@@ -20,7 +20,7 @@
   to { transform: scaleX(1); }
 }
 @keyframes him-mask {
-  from { clip-path: inset(0 12% 0 0); opacity: .8; }
+  from { clip-path: inset(0 22% 0 0); opacity: .65; }
   to { clip-path: inset(0); opacity: 1; }
 }
 @keyframes him-parallax {

@@ -2,22 +2,22 @@
 export const MOTION_TARGETS = Object.freeze({
   home: [
     ['.we-wrap .we-masthead > div:first-child', 'rise'],
-    ['.we-wrap .we-copy h3', 'rise'],
-    ['.we-wrap .we-copy .we-teaser', 'rise', 75],
+    ['.we-wrap .we-copy', 'rise'],
+    ['.we-wrap .we-picture > img', 'mask'],
     ['.bhs-home .bhs-home__header h2', 'rise'],
     ['.bha-home--editorial-v3 .bha-practice__editorial-copy', 'rise'],
     ['.bha-home--editorial-v3 .bha-practice__editorial-rule i', 'line'],
     ['.bha-home--editorial-v3 .bha-folio-grade__masthead', 'rise', 75],
-    ['.bha-home--editorial-v3 .bha-folio-grade__copy h3', 'rise', 75],
+    ['.bha-home--editorial-v3 .bha-folio-grade__copy', 'rise', 75],
     ['.bha-home--editorial-v3 .bha-folio-grade__illustration', 'mask'],
     ['.bha-home--editorial-v3 .bha-tools > header h2', 'rise'],
-    ['.bha-home--editorial-v3 .bha-tool-icon', 'fade', 75],
+    ['.bha-home--editorial-v3 .bha-tool > span:last-child', 'rise', 75],
     ['.bes-mobile-home.is-premium .bes-mobile-home__premium-practice-head h2', 'rise'],
     ['.bes-mobile-home.is-premium .bes-mobile-home__grade-icon', 'rise', 75],
     ['.bes-mobile-home.is-premium .bes-mobile-home__grade-number', 'rise', 75],
   ],
   dashboard: [['.gd-hue-editorial .bwp-heading', 'rise'], ['.gd-hue-editorial .bwp-stat', 'rise', 75], ['.gd-hue-editorial .dnh-title', 'rise']],
-  apps: [['.apps-directory--hue .apps-directory-group-heading', 'rise'], ['.apps-directory-native .editorial-app-card-icon', 'rise', 75]],
+  apps: [['.apps-directory--hue .apps-directory-group-heading', 'rise'], ['.apps-directory-native .editorial-app-card-title', 'rise', 75], ['.apps-directory-native .editorial-app-card-icon', 'fade', 75]],
   homeroom: [['.hr4-command-heading__copy h2', 'fade'], ['.hr4-panel-header h3', 'fade']],
   'assessment-core': [['.qb-shell .qb-section-head h2', 'fade'], ['.qb-shell .qb-card-meta', 'fade', 75]],
   settings: [['.settings-google-section-heading h2', 'fade'], ['.settings-m3-card-head h3', 'fade']],
@@ -55,33 +55,35 @@ export function installHueMotion({route, reduced, doc = document, win = window})
   }
   const observer = new win.IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (!entry.isIntersecting || !active) continue;
+      if (!active) continue;
       const node = entry.target;
       const spec = pending.get(node);
-      observer.unobserve(node);
-      pending.delete(node);
-      if (!spec || !node.isConnected || !allowed() || node.closest(EXCLUDED)) continue;
-      const [kind, delay] = spec;
-      // Never change image loading or wait on a lazy image. A missed mask is preferable.
+      if (!spec) continue;
+      if (!node.isConnected || node.closest(EXCLUDED)) {
+        observer.unobserve(node); pending.delete(node); continue;
+      }
+      // Native observer intersection also respects nested scrolling and clipping.
+      // Initially visible content stays still until it leaves and re-enters.
+      const visible = entry.isIntersecting && entry.intersectionRatio >= 0.12;
+      if (!visible) { spec.armed = true; continue; }
+      if (!spec.armed || !allowed()) continue;
+      const { kind, delay } = spec;
+      // Do not initiate an image load. Reconsider only on a later viewport entry.
       if (kind === 'mask' && node.tagName === 'IMG' && (!node.complete || !node.naturalWidth)) continue;
       if (node.contains(doc.activeElement)) continue;
+      observer.unobserve(node);
+      pending.delete(node);
+      seen.add(node);
       node.style.setProperty('--him-delay', delay + 'ms');
       node.addEventListener('animationend', end);
       node.addEventListener('animationcancel', end);
       running.set(node, win.setTimeout(() => clear(node), 1200 + delay));
       node.setAttribute('data-him-motion', kind);
     }
-  }, { threshold: 0.12 });
+  }, { threshold: [0, 0.12] });
   function add(node, kind, delay = 0) {
-    if (seen.has(node) || node.closest(EXCLUDED)) return;
-    // Above-the-fold content must not fade after first paint.
-    const box = node.getBoundingClientRect();
-    if (route !== 'login' && route !== 'register' && box.height > 0 && box.top < win.innerHeight && box.bottom > 0) {
-      seen.add(node);
-      return;
-    }
-    seen.add(node);
-    pending.set(node, [kind, delay]);
+    if (seen.has(node) || pending.has(node) || node.closest(EXCLUDED)) return;
+    pending.set(node, {kind, delay, armed: route === 'login' || route === 'register'});
     observer.observe(node);
   }
   function scan(target) {

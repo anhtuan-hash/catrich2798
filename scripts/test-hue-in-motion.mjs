@@ -23,3 +23,5 @@ assert.match(js, /\.bha-home--editorial-v3 \.bha-practice__editorial-copy/);
 assert.match(js, /\.we-wrap \.we-masthead/);
 assert.match(css, /--him-travel: 24px/);
 console.log('PASS seasonal compatibility and visible reveal source contract');
+
+await import('./test-hue-in-motion-behavior.mjs');
