@@ -16,7 +16,7 @@ const ALLOWED_MEDIA_TYPES = new Map([
   ['video/webm', 'webm'],
 ]);
 
-function githubSettings() {
+export function githubSettings() {
   const token = process.env.GITHUB_HERO_TOKEN || process.env.GITHUB_TOKEN || '';
   const repository = process.env.GITHUB_HERO_REPOSITORY || DEFAULT_REPOSITORY;
   const branch = process.env.GITHUB_HERO_BRANCH || DEFAULT_BRANCH;
@@ -26,7 +26,7 @@ function githubSettings() {
   return { token, repository, branch };
 }
 
-async function githubFetch(settings, path, options = {}) {
+export async function githubFetch(settings, path, options = {}) {
   const response = await fetch(`${GITHUB_API}/repos/${settings.repository}/${path}`, {
     ...options,
     headers: {
@@ -233,10 +233,11 @@ async function createBlob(settings, bytes) {
   return blob.sha;
 }
 
-async function publishCommit(settings, entries, message) {
+export async function publishCommit(settings, entries, message, expectedParent = null) {
   const ref = await githubFetch(settings, `git/ref/heads/${encodeURIComponent(settings.branch)}`);
   const parentSha = ref?.object?.sha;
   if (!parentSha) throw new Error('Could not resolve GitHub branch head');
+  if (expectedParent && parentSha !== expectedParent) { const conflict = new Error('The GitHub branch changed. Please retry.'); conflict.status = 409; throw conflict; }
   const parentCommit = await githubFetch(settings, `git/commits/${parentSha}`);
   const baseTree = parentCommit?.tree?.sha;
   if (!baseTree) throw new Error('Could not resolve GitHub base tree');

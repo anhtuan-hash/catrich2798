@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useState } from 'react';
 import { isAdminRole } from '../../utils/roles.js';
 import './SettingsHeroManager.css';
+import StaticHeroManager from './StaticHeroManager.jsx';
 
 const MODULES = [
   {id:'home',vi:'Trang chủ',en:'Home',art:'/assets/hue-editorial/fine-ink/ngo-mon-blossoms.webp',load:()=>import('../../utils/homepageHeroCms.js').then(m=>m.loadHomeHeroSettings({canEdit:true})),Editor:lazy(()=>import('../HomeHeroCmsEditor.jsx'))},
@@ -38,7 +39,7 @@ export default function SettingsHeroManager({currentUser,language='vi'}) {
       const kind=module.id==='home'?data?.background?.type:data?.backgroundType;
       return <article key={module.id}><div className="settings-hero-manager-image">{url && kind==='video'?<span>{vi?'Nền video':'Video background'}</span>:<img src={url || module.art} alt="" loading="lazy"/>}</div><div><h4>{vi?module.vi:module.en}</h4><small>{data?(url?(vi?'Ảnh/nền tùy chỉnh':'Custom background'):(vi?'Nền mặc định':'Default background')):(vi?'CMS độc lập':'Independent CMS')}</small><button type="button" disabled={Boolean(loading)||Boolean(selection)} onClick={()=>open(module)}>{loading===module.id?(vi?'Đang tải…':'Loading…'):(vi?'Chỉnh sửa Hero':'Edit hero')}</button></div></article>;
     })}</div>
-    <p className="settings-hero-manager-note">{vi?'Kho ứng dụng, Báo cáo tháng, Bồi dưỡng & Phụ đạo, Cài đặt và các hero tĩnh khác hiện dùng ảnh thiết kế chung, chưa có CMS riêng. Các mục này chưa hỗ trợ tải ảnh trực tiếp.':'Apps, Reports, Learning Reports, Settings and other static heroes use shared artwork and do not yet have individual upload CMS support.'}</p>
+    <StaticHeroManager language={language} />
     {notice && <p role="status">{notice}</p>}{error && <p role="alert">{error}</p>}
     {Editor && <Suspense fallback={<p>{vi?'Đang mở trình chỉnh sửa…':'Loading editor…'}</p>}><Editor key={selection.module.id} open currentUser={currentUser} language={language} databaseReady={selection.config.databaseReady} initialConfig={selection.config.draft || selection.config.published} onClose={()=>setSelection(null)} onPublished={value=>{setPublished(old=>({...old,[selection.module.id]:value?.config || value?.published || value}));setNotice(vi?'Đã công bố Hero qua CMS hiện có.':'Hero published through the existing CMS.');}} /></Suspense>}
   </section>;

@@ -155,7 +155,7 @@ export default function Settings({
     if (!SETTINGS_LAUNCHER_TILES.some(item => item.id === id)) return;
     if (['permissions','teacher-create','events','hero'].includes(id) && !isAdminRole(currentUser?.role)) return;
     previousTriggerRef.current = document.activeElement;
-    setDetailFullscreen(['appearance','permissions','teacher-create','events'].includes(id));
+    setDetailFullscreen(['appearance','permissions','teacher-create','events','hero'].includes(id));
     setAppearanceTab(['admin','administrator'].includes(String(currentUser?.role||'').toLowerCase()) ? 'global-font' : 'language');
     setActiveModule(id);
   };
