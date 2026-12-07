@@ -6,6 +6,7 @@ import { ALL_PERMISSION_IDS, PERMISSION_GROUPS, ASSESSMENT_PERMISSION_GROUP, ATT
   normalizePermissions, summarizePermissions, PERMISSION_ITEMS } from '../../utils/permissions.js';
 import { supabase } from '../../utils/supabase.js';
 import { isAdminRole } from '../../utils/roles.js';
+import { Button } from '../ui/Actions.jsx';
 import './SettingsTeacherManagement.css';
 
 const SPECIAL = [ASSESSMENT_PERMISSION_GROUP, ATTENDANCE_PERMISSION_GROUP];
@@ -118,7 +119,7 @@ export default function SettingsTeacherManagement({ currentUser, language='vi', 
           <div className="stm-password"><input required type={passwordShown?'text':'password'} autoComplete="new-password" minLength={8} maxLength={128} value={draft.password} onChange={e=>setDraft(x=>({...x,password:e.target.value}))}/><button type="button" aria-pressed={passwordShown} onClick={()=>setPasswordShown(value=>!value)}>{passwordShown?(vi?'Ẩn':'Hide'):(vi?'Hiện':'Show')}</button><button type="button" onClick={generatePassword}>{vi?'Tạo ngẫu nhiên':'Generate'}</button></div>
           <small>{vi?'Không lưu mật khẩu trên trang. Chia sẻ riêng với giáo viên qua kênh an toàn trước khi tạo.':'The password is not stored in this page. Share it securely before creating the account.'}</small>
         </label>
-        <button className="stm-primary" type="submit" disabled={loading}>{loading?(vi?'Đang tạo…':'Creating…'):(vi?'Tạo tài khoản giáo viên':'Create teacher account')}</button>
+        <Button className="stm-primary" type="submit" loading={loading}>{loading ? (vi ? 'Đang tạo…' : 'Creating…') : (vi ? 'Tạo tài khoản giáo viên' : 'Create teacher account')}</Button>
       </form>
       {created?<div className="stm-created"><Check size={18}/><div><b>{created.fullName} — {created.username}</b><span>{vi?'Đã tạo thành công. Mở tab Phân quyền để kiểm tra và tùy chỉnh.':'Created. Open Permissions to review and customize access.'}</span></div><button type="button" onClick={()=>setTab('permissions')}>{vi?'Phân quyền':'Permissions'}</button></div>:null}
     </section>:<section className="stm-card">

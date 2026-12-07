@@ -152,6 +152,47 @@
   --brian-layer-toast: 1200;
 }
 
+/* Huế Cultural Editorial profile. Scoped so independent deployments keep their
+   own palette, while body portals inherit the same tokens as the app shell. */
+:root[data-brian-design='hue']:not([data-theme='dark']) {
+  --brian-surface-canvas: #f9f5ef;
+  --brian-surface-primary: #fffdf9;
+  --brian-surface-subtle: #fbf7f1;
+  --brian-surface-muted: #f1e9df;
+  --brian-surface-sunken: #eee4da;
+  --brian-surface-overlay: rgb(31 25 20 / 46%);
+  --brian-ink-primary: #192331;
+  --brian-ink-secondary: #525052;
+  --brian-ink-tertiary: #625957;
+  --brian-ink-disabled: #736d67;
+  --brian-border-subtle: #ebe1d7;
+  --brian-border-default: #dfd5cb;
+  --brian-border-strong: #9e8c80;
+  --brian-accent: #9e2527;
+  --brian-accent-hover: #812023;
+  --brian-accent-pressed: #681a1d;
+  --brian-accent-soft: #f8e9e6;
+  --brian-accent-soft-hover: #f2dcd8;
+  --brian-accent-ink: #812023;
+  --brian-success: #2d6549;
+  --brian-success-soft: #e8f1e9;
+  --brian-warning: #7d4b20;
+  --brian-warning-soft: #f9eedc;
+  --brian-danger: #a42729;
+  --brian-danger-soft: #f9e8e6;
+  --brian-info: #244e6b;
+  --brian-info-soft: #e9eff2;
+  --brian-shadow-xs: 0 1px 2px rgb(47 32 24 / 7%);
+  --brian-shadow-sm: 0 3px 12px rgb(47 32 24 / 8%);
+  --brian-shadow-md: 0 12px 32px rgb(47 32 24 / 11%);
+  --brian-shadow-lg: 0 22px 60px rgb(47 32 24 / 18%);
+  --brian-focus-color: #842b2a;
+  --brian-focus-ring: 0 0 0 3px rgb(158 37 39 / 20%);
+  --brian-state-hover-overlay: rgb(54 39 30 / 5%);
+  --brian-state-pressed-overlay: rgb(54 39 30 / 9%);
+  --brian-state-selected-overlay: rgb(158 37 39 / 12%);
+}
+
 @media (max-width: 768px) {
   :root {
     --brian-mobile-gutter: 12px;

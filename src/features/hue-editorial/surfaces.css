@@ -1,0 +1,308 @@
+/* Shared editorial surfaces for hosted dialogs, panels and portal descendants.
+   These rules adapt existing components without replacing focus traps, layout
+   hosts, motion preferences, or application data handlers. */
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] {
+  color: var(--brian-ink-primary);
+  font-family: var(--brian-font-ui);
+  accent-color: var(--brian-accent);
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--brian-focus-color) !important;
+  outline-offset: var(--brian-focus-offset) !important;
+}
+
+.hue-surface-title {
+  margin: 0;
+  color: inherit;
+  font: var(--brian-font-weight-bold) var(--brian-type-title)/var(--brian-leading-title) var(--brian-font-ui);
+  letter-spacing: var(--brian-tracking-tight);
+  text-wrap: balance;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] .hue-surface-title {
+  color: var(--brian-ink-primary) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) :is(.settings-launcher-backdrop, [data-hue-surface='ttcm']) {
+  background: var(--brian-surface-overlay) !important;
+  backdrop-filter: none !important;
+}
+
+/* The old Settings drawer assigns its own Material aliases inside the portal. */
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='settings'].settings-launcher-portal {
+  --sg-blue: var(--brian-accent);
+  --sg-blue-hover: var(--brian-accent-hover);
+  --sg-blue-container: var(--brian-accent-soft-hover);
+  --sg-blue-soft: var(--brian-accent-soft);
+  --sg-green: var(--brian-success);
+  --sg-green-container: var(--brian-success-soft);
+  --sg-purple: var(--brian-info);
+  --sg-purple-container: var(--brian-info-soft);
+  --sg-indigo: var(--brian-info);
+  --sg-orange: var(--brian-warning);
+  --sg-orange-container: var(--brian-warning-soft);
+  --sg-red: var(--brian-danger);
+  --sg-ink: var(--brian-ink-primary);
+  --sg-muted: var(--brian-ink-secondary);
+  --sg-line: var(--brian-border-default);
+  --sg-line-strong: var(--brian-border-strong);
+  --sg-surface: var(--brian-surface-primary);
+  --sg-surface-2: var(--brian-surface-subtle);
+  --sg-surface-3: var(--brian-surface-muted);
+  --sg-shadow-1: var(--brian-shadow-xs);
+  --sg-shadow-2: var(--brian-shadow-sm);
+}
+
+/* Compatible titles when these components run on an independent deployment. */
+.settings-launcher-drawer .hue-surface-title { color: #182f53; }
+.ttcm-reader-shell .hue-surface-title { color: #0b2443; }
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] :is(.settings-launcher-drawer, .ttcm-m3-shell) {
+  background: var(--brian-surface-canvas) !important;
+  border-color: var(--brian-border-default) !important;
+  border-radius: var(--brian-radius-md) !important;
+  box-shadow: var(--brian-shadow-lg) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='settings'] .settings-launcher-drawer:not(.is-fullscreen) {
+  border-start-end-radius: 0 !important;
+  border-end-end-radius: 0 !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] :is(.settings-launcher-drawer-header, .ttcm-reader-shell .ttcm-m3-topbar) {
+  min-height: 104px !important;
+  background: var(--brian-surface-primary) !important;
+  border-bottom: 1px solid var(--brian-border-default) !important;
+  box-shadow: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] :is(.settings-launcher-drawer-header, .ttcm-m3-topbar)::before {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 auto 0 0 !important;
+  width: 4px !important;
+  height: auto !important;
+  border-radius: 0 !important;
+  background: var(--brian-accent) !important;
+  pointer-events: none;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] .ttcm-reader-shell .ttcm-m3-topbar::after {
+  content: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] :is(.settings-launcher-drawer-header > span, .ttcm-reader-shell .ttcm-m3-title-icon) {
+  background: var(--brian-accent-soft) !important;
+  color: var(--brian-accent-ink) !important;
+  border: 1px solid var(--brian-border-subtle) !important;
+  border-radius: var(--brian-radius-sm) !important;
+  box-shadow: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] :is(.settings-launcher-drawer-header small, .ttcm-m3-title > div::before) {
+  color: var(--brian-accent-ink) !important;
+  font-weight: var(--brian-font-weight-bold);
+  letter-spacing: var(--brian-tracking-label);
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] :is(.settings-launcher-drawer-subtitle, .ttcm-m3-title small) {
+  color: var(--brian-ink-secondary) !important;
+  font-size: var(--brian-type-sm);
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] :is(.settings-launcher-drawer-header button, .ttcm-reader-shell .ttcm-m3-icon-button, .ttcm-reader-secondary) {
+  background: var(--brian-surface-primary) !important;
+  border: 1px solid var(--brian-border-default) !important;
+  color: var(--brian-ink-primary) !important;
+  border-radius: var(--brian-radius-xs) !important;
+  box-shadow: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] :is(.settings-launcher-drawer-header button, .ttcm-reader-shell .ttcm-m3-icon-button, .ttcm-reader-secondary):hover {
+  background: var(--brian-surface-muted) !important;
+  border-color: var(--brian-border-strong) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] :is(.settings-launcher-drawer-body, .ttcm-reader-workspace, .ttcm-m3-schedule-view, .ttcm-m3-personnel-view, .ttcm-history-view) {
+  background: var(--brian-surface-canvas) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] :is(.settings-google-card, .settings-google-profile-card, .settings-appearance-language, .ttcm-m3-compose, .ttcm-m3-response-dialog, .ttcm-m3-file-viewer, .ttcm-reader-card) {
+  background: var(--brian-surface-primary) !important;
+  border-color: var(--brian-border-default) !important;
+  border-radius: var(--brian-radius-sm) !important;
+  box-shadow: var(--brian-shadow-xs) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='settings'][data-module='account'] :is(.settings-v65-profile-panel, .bes-profile-editor, .bes-settings-profile, .settings-google-password-form) {
+  background: var(--brian-surface-subtle) !important;
+  border-color: var(--brian-border-default) !important;
+  border-radius: var(--brian-radius-sm) !important;
+  box-shadow: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='settings'][data-module='account'] .settings-v65-account-card {
+  gap: var(--brian-space-6) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] :is(.settings-google-password-form button[type='submit'], .ttcm-reader-shell .ttcm-m3-filled-button, .ttcm-reader-primary):not(:disabled) {
+  background: var(--brian-accent) !important;
+  color: var(--brian-ink-inverse) !important;
+  border-color: var(--brian-accent) !important;
+  border-radius: var(--brian-radius-xs) !important;
+  box-shadow: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] :is(.settings-google-password-form button[type='submit'], .ttcm-reader-shell .ttcm-m3-filled-button, .ttcm-reader-primary):not(:disabled):hover {
+  background: var(--brian-accent-hover) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] :is(.settings-google-password-form, .ttcm-m3-shell, .settings-launcher-links) :is(input:not([type='checkbox'], [type='radio'], [type='file']), select, textarea) {
+  background: var(--brian-surface-primary) !important;
+  border-color: var(--brian-border-strong) !important;
+  border-radius: var(--brian-radius-xs) !important;
+  color: var(--brian-ink-primary) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'].ttcm-m3-layer .ttcm-reader-shell {
+  --reader-ink: var(--brian-ink-primary);
+  --reader-muted: var(--brian-ink-secondary);
+  --reader-line: var(--brian-border-default);
+  --reader-blue: var(--brian-accent);
+  --ttcm-canvas: var(--brian-surface-canvas);
+  --ttcm-paper: var(--brian-surface-primary);
+  --ttcm-ivory: var(--brian-surface-subtle);
+  --ttcm-ink: var(--brian-ink-primary);
+  --ttcm-navy: var(--brian-ink-primary);
+  --ttcm-muted: var(--brian-ink-secondary);
+  --ttcm-rule: var(--brian-border-default);
+  --ttcm-rule-soft: var(--brian-border-subtle);
+  --ttcm-color-ink: var(--brian-ink-primary);
+  --ttcm-color-muted: var(--brian-ink-secondary);
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] :is(.ttcm-reader-toolbar, .ttcm-reader-list-head, .ttcm-reader-filter-chips, .ttcm-reader-detail-footer) {
+  background: var(--brian-surface-primary) !important;
+  border-color: var(--brian-border-default) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] .ttcm-reader-list {
+  background: var(--brian-surface-subtle) !important;
+  border-color: var(--brian-border-default) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] :is(.ttcm-m3-workspace-tabs, .ttcm-reader-filter-chips, .work-schedule-category-filters) button {
+  border-radius: var(--brian-radius-xs) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] :is(.ttcm-m3-workspace-tabs, .ttcm-reader-filter-chips, .work-schedule-category-filters) button.is-selected {
+  background: var(--brian-accent-soft) !important;
+  border-color: var(--brian-accent) !important;
+  color: var(--brian-accent-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+  box-shadow: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] .ttcm-m3-workspace-tabs button.is-selected::after {
+  background: var(--brian-accent) !important;
+  box-shadow: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] :is(.ttcm-reader-toolbar .ttcm-m3-workspace-tabs button, .ttcm-reader-filter-chips button b, .ttcm-reader-filecount) {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] .ttcm-reader-card.is-selected {
+  box-shadow: inset 3px 0 var(--brian-accent) !important;
+  background: var(--brian-accent-soft) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] :is(.ttcm-reader-detail-empty, .ttcm-reader-empty, .ttcm-reader-card time) {
+  color: var(--brian-ink-secondary) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] .ttcm-m3-schedule-host :is(.work-schedule-center, .work-schedule-controls, .work-schedule-daily-shell, .work-schedule-daily-main, .work-schedule-daily-sidebar > section, .work-schedule-daily-card) {
+  background: var(--brian-surface-primary) !important;
+  border-color: var(--brian-border-default) !important;
+  border-radius: var(--brian-radius-sm) !important;
+  box-shadow: var(--brian-shadow-xs) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] .ttcm-m3-schedule-host :is(.work-schedule-daily-nav > strong, .work-schedule-daily-card-copy strong, .work-schedule-daily-summary header > div strong) {
+  color: var(--brian-ink-primary) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] .work-schedule-embedded-actions button.is-add:not(:disabled) {
+  background: var(--brian-accent) !important;
+  color: var(--brian-ink-inverse) !important;
+  -webkit-text-fill-color: currentColor !important;
+  border-color: var(--brian-accent) !important;
+  box-shadow: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] .work-schedule-embedded-actions button.is-upload:not(:disabled) {
+  background: var(--brian-surface-subtle) !important;
+  color: var(--brian-ink-primary) !important;
+  -webkit-text-fill-color: currentColor !important;
+  border-color: var(--brian-border-default) !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 580px) {
+  :root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] :is(.settings-launcher-drawer-header, .ttcm-reader-shell .ttcm-m3-topbar) {
+    min-height: 84px !important;
+  }
+
+  :root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='settings'] .settings-launcher-drawer {
+    border-radius: 0 !important;
+  }
+
+  :root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface] :is(.settings-launcher-drawer-header button, .ttcm-reader-shell .ttcm-m3-icon-button) {
+    min-width: var(--brian-touch-target) !important;
+    min-height: var(--brian-touch-target) !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :root[data-brian-design='hue'] [data-hue-surface] :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline-color: Highlight !important;
+  }
+}
+
+/* The split feed, personnel directory, and personnel detail have different
+   information densities but use the same container, divider and selection. */
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] :is(.pgt-table-card, .pgt-drawer, .pgt-profile-hero, .pgt-metric) {
+  background: var(--brian-surface-primary) !important;
+  border-color: var(--brian-border-default) !important;
+  border-radius: var(--brian-radius-sm) !important;
+  box-shadow: var(--brian-shadow-xs) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] :is(.pgt-drawer-head, .pgt-table-head, .pgt-pagination) {
+  background: var(--brian-surface-subtle) !important;
+  border-color: var(--brian-border-default) !important;
+  color: var(--brian-ink-primary) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] :is(.pgt-row.is-selected, .pgt-filter-chips button.is-active) {
+  background: var(--brian-accent-soft) !important;
+  border-color: var(--brian-accent) !important;
+}
+
+@media (min-width: 940px) {
+  :root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] .ttcm-reader-workspace {
+    grid-template-columns: minmax(355px, 2fr) minmax(0, 3fr);
+  }
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] .ttcm-reader-list-copy > span {
+  color: var(--brian-ink-primary) !important;
+  font-size: var(--brian-type-lg) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) [data-hue-surface='ttcm'] :is(.ttcm-reader-detail-empty, .ttcm-reader-empty) svg {
+  color: var(--brian-accent-ink) !important;
+}

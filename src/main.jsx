@@ -34,6 +34,8 @@ import GlobalFlatNavigation from './components/GlobalFlatNavigation.jsx';
 import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import Footer from './components/Footer.jsx';
 import './features/hue-editorial/shell.css';
+import './features/hue-editorial/surfaces.css';
+import './features/hue-editorial/workspaces.css';
 import { HueMasthead } from './features/login-editorial/HueLogin.jsx';
 import GlobalLegacyI18nBridge from './components/GlobalLegacyI18nBridge.jsx';
 import PermissionRequestButton from './components/PermissionRequestButton.jsx';
@@ -66,6 +68,11 @@ import { installRegionalFontSystem } from './utils/globalRegionalFontSystem.js';
 import usePresentationMode from './hooks/usePresentationMode.js';
 import { withAttendanceReadOnlyAccess } from './utils/attendanceReadonlyAccess.js';
 import { isGuestPreviewRoute } from './utils/guestPreviewPolicy.js';
+
+// The same design contract reaches React routes and document.body portals.
+if (mainSiteModulesDisabled || import.meta.env.DEV) {
+  document.documentElement.dataset.brianDesign = 'hue';
+}
 
 runConfigurationMigrations();
 installGlobalMotionSystem();
@@ -396,7 +403,9 @@ function App() {
   const christmas = useChristmasDisplay(currentRoute, selectedTool?.slug);
   const assessmentScrapbookActive = useAssessmentScrapbookActive(currentRoute, selectedTool?.slug);
   const hueEditorial = (mainSiteModulesDisabled || import.meta.env.DEV) && (
-    ['settings', 'dashboard', 'apps'].includes(currentRoute)
+    ['settings', 'dashboard', 'apps', 'homeroom', 'news', 'library', 'resource-library',
+      'assessment-core', 'student-support', 'knowledge-hub', 'cloud-operations',
+      'data-governance', 'platform-readiness', 'production-hardening', 'trash'].includes(currentRoute)
     || (currentRoute === 'home' && christmas === 'off')
     || (currentRoute === 'tool' && ['gradebook-studio', 'lesson-check-studio', 'brian-team'].includes(selectedTool?.slug))
   );

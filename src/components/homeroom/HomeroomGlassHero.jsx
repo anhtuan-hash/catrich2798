@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pencil } from 'lucide-react';
+import { mainSiteModulesDisabled } from '../../data/mainSiteModulePolicy.js';
 import { downloadCsv } from '../../utils/homeroomOfflineTools.js';
 
 function getInitials(name) {
@@ -263,15 +264,24 @@ export default function HomeroomGlassHero({
     }
   };
 
+  const editorial = mainSiteModulesDisabled || import.meta.env.DEV;
+
   return <section
     className={`hr-campus-hero ${subjectMode ? 'is-subject' : 'is-homeroom'} ${hasCustomBackground ? 'has-custom-background' : ''}`}
     style={mediaStyle}
     data-homeroom-design="v4"
+    data-hue-surface={editorial ? "homeroom" : undefined}
     aria-labelledby="hr-campus-hero-title"
     data-class-type={classTypeLabel}
     data-workspace-id={workspace?.id || ''}
   >
-    <CampusScene />
+    {editorial && !hasCustomBackground ? (
+      <div className="hr-campus-scene hr-campus-scene--hue" aria-hidden="true">
+        <img src="/assets/hue-editorial/fine-ink/settings-ngo-mon.webp"
+          srcSet="/assets/hue-editorial/fine-ink/settings-ngo-mon.webp 1152w, /assets/hue-editorial/fine-ink/settings-ngo-mon@2x.webp 2060w"
+          sizes="(max-width: 760px) 100vw, 55vw" alt="" width="1152" height="427" decoding="async" />
+      </div>
+    ) : <CampusScene />}
     {hasCustomBackground ? <div className="hr-campus-hero__custom-media" aria-hidden="true">
       {heroConfig.backgroundType === 'video'
         ? <video src={heroConfig.backgroundUrl} autoPlay muted loop playsInline preload="metadata" />
@@ -307,11 +317,11 @@ export default function HomeroomGlassHero({
       </div>
     </div>
 
-    <div className="hr-campus-hero__art-copy" aria-hidden="true">
+    {!editorial && <div className="hr-campus-hero__art-copy" aria-hidden="true">
       <span className="hr-campus-hero__class-mark">• &nbsp; {className} &nbsp; •</span>
       <span className="hr-campus-hero__motto">DISCIPLINE<br />CREATES<br />FREEDOM</span>
       <span className="hr-campus-hero__brand">BRIAN ENGLISH</span>
-    </div>
+    </div>}
 
     <aside className="hr-campus-profile" aria-label={roleLong}>
       <div className="hr-campus-profile__top">
