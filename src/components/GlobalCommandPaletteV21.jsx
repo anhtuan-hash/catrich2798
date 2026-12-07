@@ -209,6 +209,7 @@ export default function GlobalCommandPaletteV21({
   const [pendingShortcutId, setPendingShortcutId] = useState('');
   const inputRef = useRef(null);
   const listRef = useRef(null);
+  const confirmationRef = useRef(null);
   const runEntryRef = useRef(null);
   const debouncedQuery = useDebouncedValue(query, 70);
 
@@ -245,7 +246,18 @@ export default function GlobalCommandPaletteV21({
       setFlow(null);
       setQuery(String(event?.detail?.query || ''));
     };
+    // The quick-access rail retains a fallback search for routes without this
+    // palette. Consume its shortcut here before the rail's bubble listener.
+    const onSearchShortcut = (event) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (event.repeat) return;
+      if (open) setConfirmation(null);
+      setOpen(!open);
+    };
     const keyHandler = (event) => {
+      if (event.defaultPrevented) return;
       const target = event.target;
       const typing = Boolean(target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) || Boolean(target?.isContentEditable);
       const key = String(event.key || '').toLowerCase();
@@ -262,11 +274,6 @@ export default function GlobalCommandPaletteV21({
         }
         return;
       }
-      if ((event.metaKey || event.ctrlKey) && key === 'k') {
-        event.preventDefault();
-        setOpen((value) => !value);
-        return;
-      }
       if (!typing && event.key === '/' && !open) {
         event.preventDefault();
         setOpen(true);
@@ -277,9 +284,11 @@ export default function GlobalCommandPaletteV21({
       }
     };
     window.addEventListener('bes-command-palette-open', openPalette);
+    window.addEventListener('keydown', onSearchShortcut, true);
     window.addEventListener('keydown', keyHandler);
     return () => {
       window.removeEventListener('bes-command-palette-open', openPalette);
+      window.removeEventListener('keydown', onSearchShortcut, true);
       window.removeEventListener('keydown', keyHandler);
     };
   }, [open, flow, confirmation, preferences.shortcuts, byId]);
@@ -309,6 +318,23 @@ export default function GlobalCommandPaletteV21({
     setPendingShortcutId('');
     window.setTimeout(() => runEntryRef.current?.(entry), 0);
   }, [pendingShortcutId, byId]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const previous = document.activeElement;
+    return () => {
+      window.requestAnimationFrame(() => {
+        if (previous instanceof HTMLElement && previous.isConnected && document.activeElement === document.body) {
+          previous.focus({ preventScroll: true });
+        }
+      });
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!confirmation) return;
+    confirmationRef.current?.querySelector('button')?.focus();
+  }, [confirmation]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -512,6 +538,29 @@ export default function GlobalCommandPaletteV21({
 
   const shortcutFor = (entryId) => Object.entries(preferences.shortcuts || {}).find(([, id]) => id === entryId)?.[0] || '';
 
+  const onDialogKeyDown = (event) => {
+    if (event.defaultPrevented) return;
+    if (event.key === 'Escape' && confirmation) {
+      event.preventDefault();
+      setConfirmation(null);
+      inputRef.current?.focus();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const scope = confirmationRef.current || event.currentTarget;
+    const controls = [...scope.querySelectorAll('button:not(:disabled),input:not(:disabled),a[href]')]
+      .filter(element => element.getClientRects().length > 0);
+    const first = controls.at(0);
+    const last = controls.at(-1);
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  };
+
   const onInputKeyDown = (event) => {
     if ((event.metaKey || event.ctrlKey) && String(event.key).toLowerCase() === 'p') {
       event.preventDefault();
@@ -569,8 +618,8 @@ export default function GlobalCommandPaletteV21({
       : (language === 'vi' ? 'Command Center ưu tiên dữ liệu trên thiết bị.' : 'Command Center prioritizes on-device data.');
 
   return createPortal(
-    <div className="global-command-palette-layer command-v21-layer" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
-      <section className="global-command-palette command-v21" role="dialog" aria-modal="true" aria-label={t.title}>
+    <div className="global-command-palette-layer command-v21-layer" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setConfirmation(null); setOpen(false); } }}>
+      <section className="global-command-palette command-v21" role="dialog" aria-modal="true" aria-label={t.title} onKeyDown={onDialogKeyDown}>
         <div className="command-v21-colorbar" aria-hidden="true"><i /><i /><i /><i /></div>
         <header className="command-v21-header">
           {flow ? <button type="button" className="command-v21-back" onClick={() => { setFlow(null); setQuery(''); }} aria-label={language === 'vi' ? 'Quay lại' : 'Back'}>←</button> : <span className="command-v21-search-icon" aria-hidden="true">⌕</span>}
@@ -580,7 +629,8 @@ export default function GlobalCommandPaletteV21({
             aria-label={flow ? t.chooseClass : t.placeholder} autoComplete="off" data-bes-keep-search="true"
           />
           <span className={`command-v21-local-status ${indexLoading ? 'is-loading' : ''}`} title={localStatusTitle} aria-label={localStatusTitle}><i /> <span>{localStatusText}</span></span>
-          <kbd className="command-v21-esc">ESC</kbd>
+          <button type="button" className="command-v21-esc" aria-label={language === 'vi' ? 'Đóng tìm kiếm nhanh' : 'Close quick search'}
+            onClick={() => { setConfirmation(null); setOpen(false); }}><span aria-hidden="true">×</span></button>
         </header>
 
         {!flow ? <nav className="command-v21-modes" aria-label={language === 'vi' ? 'Bộ lọc tìm kiếm' : 'Search filters'}>
@@ -656,11 +706,12 @@ export default function GlobalCommandPaletteV21({
           {!results.length ? <div className="command-v21-empty"><span>⌕</span><strong>{t.empty}</strong><small>{language === 'vi' ? 'Thử dùng > lệnh, @ người, # lớp hoặc / ứng dụng.' : 'Try > commands, @ people, # classes or / apps.'}</small></div> : null}
         </div>
 
-        {confirmation ? <section className="command-v21-confirm" role="alertdialog" aria-modal="true">
+        {confirmation ? <section ref={confirmationRef} className="command-v21-confirm" role="alertdialog" aria-modal="true"
+          aria-label={confirmation.confirm?.title || t.confirm}>
           <span>!</span>
           <div><strong>{confirmation.confirm?.title || t.confirm}</strong><p>{confirmation.confirm?.message || ''}</p></div>
           <div>
-            <button type="button" onClick={() => setConfirmation(null)}>{t.cancel}</button>
+            <button type="button" onClick={() => { setConfirmation(null); inputRef.current?.focus(); }}>{t.cancel}</button>
             <button type="button" className="danger" onClick={() => {
               const entry = confirmation;
               setConfirmation(null);

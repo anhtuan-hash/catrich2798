@@ -118,9 +118,9 @@ export default function HiddenAppsVault({ currentUser, language = 'vi', appVisib
 
       <section className="hidden-vault-toolbar">
         <div className="hidden-vault-tabs">
-          <button className={tab === 'hidden' ? 'active' : ''} onClick={() => setTab('hidden')}>{t.hidden} <b>{hiddenCount}</b></button>
-          <button className={tab === 'visible' ? 'active' : ''} onClick={() => setTab('visible')}>{t.visible} <b>{visibleCount}</b></button>
-          <button className={tab === 'all' ? 'active' : ''} onClick={() => setTab('all')}>{t.all} <b>{catalog.length}</b></button>
+          <button className={tab === 'hidden' ? 'active' : ''} aria-pressed={tab === 'hidden'} onClick={() => setTab('hidden')}>{t.hidden} <b>{hiddenCount}</b></button>
+          <button className={tab === 'visible' ? 'active' : ''} aria-pressed={tab === 'visible'} onClick={() => setTab('visible')}>{t.visible} <b>{visibleCount}</b></button>
+          <button className={tab === 'all' ? 'active' : ''} aria-pressed={tab === 'all'} onClick={() => setTab('all')}>{t.all} <b>{catalog.length}</b></button>
         </div>
         <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.search} />
         <button className="hidden-vault-restore-all" disabled={!hiddenCount || busyId === '__all__'} onClick={restoreAll}>{t.restoreAll}</button>
