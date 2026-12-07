@@ -7,10 +7,7 @@ import {studentExportStats,studentPdfFilename} from './lessonCheckStudentExport.
 import {assessmentPdfText} from './lessonCheckPdfText.js';
 
 const RED=rgb(.75,.06,.09),BLACK=rgb(.06,.06,.06),GRAY=rgb(.34,.34,.34),LINE=rgb(.77,.77,.77),SOFT=rgb(.93,.93,.93),GREEN=rgb(.07,.42,.21);
-const W=595.28,H=841.89,M=34,R=W-M,BODY=W-2*M,FOOT=153;
-const logoFiles=['so-gddt-tphcm.jpg','petrus-ky.webp','cambridge-crest.png'];
-const profile=['Pétrus Ký Primary and Secondary School','Head of the English Department','0339 270798','Cambridge English Exam Centre VN070','Speaking Examiner for Cambridge English Qualifications'];
-const qualifications=['BA in English Language','Postgraduate Diploma in Educational Management and Leadership (UK)','Master’s in TESOL','Master’s in Educational Management','Master’s in English Language Studies (in progress)'];
+const W=595.28,H=841.89,M=34,R=W-M,BODY=W-2*M;
 // Fail closed instead of exporting a PDF with missing Vietnamese glyphs.
 const vietnameseSample = 'ăâđêôơưĂÂĐÊÔƠƯàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ';
 function assertVietnameseFont(data,weight){
@@ -30,34 +27,20 @@ async function bytes(url){
   if(!response.ok)throw Error('Không tải được tài nguyên PDF: '+url);
   return new Uint8Array(await response.arrayBuffer());
 }
-async function pngBytes(url){
-  const response=await fetch(url,{cache:'force-cache'});
-  if(!response.ok)throw Error('Không tải được logo gốc.');
-  const blob=await response.blob();
-  const objectUrl=URL.createObjectURL(blob);
-  try{
-    const image=new Image();
-    image.src=objectUrl;
-    await image.decode();
-    const canvas=document.createElement('canvas');
-    canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
-    const ctx=canvas.getContext('2d');
-    if(!ctx||!canvas.width||!canvas.height)throw Error('Logo không hợp lệ.');
-    ctx.drawImage(image,0,0);
-    const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-    if(!png)throw Error('Không chuyển được logo sang PDF.');
-    return new Uint8Array(await png.arrayBuffer());
-  }finally{URL.revokeObjectURL(objectUrl);}
-}
-async function loadAssets(){
-  const [regular,bold,...logos]=await Promise.all([bytes(regularUrl),bytes(boldUrl),...logoFiles.map(f=>pngBytes('/assets/login-editorial/partners/'+f))]);
+async function loadAssets(branding){
+  if(!branding?.mark?.png||!branding?.footer?.png)throw Error('Thiếu logo hoặc footer gốc của website.');
+  const [regular,bold]=await Promise.all([bytes(regularUrl),bytes(boldUrl)]);
   assertVietnameseFont(regular,'Regular');assertVietnameseFont(bold,'Bold');
-  return {regular,bold,logos};
+  return {regular,bold,mark:branding.mark.png,footer:branding.footer.png};
 }
 export async function buildStudentAssessmentPdf(group,assets,{teacherName='',language='vi',now=new Date()}={}){
   const en=language==='en',L=(vi,enText)=>en?enText:vi;
   const pdf=await PDFDocument.create();pdf.registerFontkit(fontkit);
-  const [font,bold,...logos]=await Promise.all([pdf.embedFont(assets.regular,{subset:true}),pdf.embedFont(assets.bold,{subset:true}),...assets.logos.map(b=>pdf.embedPng(b))]);
+  const [font,bold,mark,webFooter]=await Promise.all([pdf.embedFont(assets.regular,{subset:true}),pdf.embedFont(assets.bold,{subset:true}),pdf.embedPng(assets.mark),pdf.embedPng(assets.footer)]);
+  const footerHeight=BODY*webFooter.height/webFooter.width;
+  if(footerHeight>210)throw Error('Footer gốc quá cao so với khổ A4.');
+  const FOOT=Math.max(110,34+footerHeight);
+  const markWidth=BODY*.85,markHeight=markWidth*mark.height/mark.width;
   const regularCharacters=new Set(font.getCharacterSet()),boldCharacters=new Set(bold.getCharacterSet());
   pdf.setTitle(L('Phiếu đánh giá học sinh','Student assessment report')+' – '+group.name);
   pdf.setAuthor('Fun for Assessment');
@@ -89,40 +72,18 @@ export async function buildStudentAssessmentPdf(group,assets,{teacherName='',lan
   }
   function footer(p,num,total){
     const old=page;page=p;
-    const t=FOOT-10, a=M+BODY*.298,b=M+BODY*.656;
-    rule(M,R,t,BLACK,1.1);rule(M,M+BODY*.146,t,RED,2.3);
-    const logoW=(a-M-12)/3;
-    logos.forEach((logo,i)=>{
-      const scale=Math.min((logoW-5)/logo.width,49/logo.height);
-      const w=logo.width*scale,h=logo.height*scale;
-      p.drawImage(logo,{x:M+6+i*logoW+(logoW-w)/2,y:83-h/2,width:w,height:h});
-    });
-    p.drawLine({start:{x:a,y:t-6},end:{x:a,y:34},color:BLACK,thickness:.5});
-    p.drawLine({start:{x:b,y:t-6},end:{x:b,y:34},color:BLACK,thickness:.5});
-    write('Mr Nguyễn Anh Tuấn',a+6,t-7,8,bold);
-    write('Academic Qualifications',b+6,t-7,8,bold);
-    function footerList(items,x,right,red){
-      let top=t-19;
-      for(const item of items){
-        rule(x,right,top,LINE,.35);
-        if(red)p.drawRectangle({x,y:top-7,width:3,height:3,color:RED});
-        const h=multiline(item,x+(red?7:0),top-3,right-x-(red?7:0),6.2,font);
-        top-=h+5;
-      }
-    }
-    footerList(profile,a+6,b-6,false);footerList(qualifications,b+6,R,true);
-    rule(M,R,29,BLACK,.6);
-    const credit='Designed & developed by Nguyễn Anh Tuấn';
-    write(credit,(W-font.widthOfTextAtSize(credit,7))/2,25,7);
-    write(String(num).padStart(2,'0')+' / '+String(total).padStart(2,'0'),R-32,25,6.5,bold,GRAY);
+    p.drawImage(webFooter,{x:M,y:29,width:BODY,height:footerHeight});
+    const label=String(num).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+    write(label,R-bold.widthOfTextAtSize(label,6.5),25,6.5,bold,GRAY);
     page=old;
   }
   function newPage(){
     page=pdf.addPage([W,H]);y=H-34;
+    page.drawImage(mark,{x:(W-markWidth)/2,y:H*.51-markHeight/2,width:markWidth,height:markHeight,opacity:.09});
     page.drawRectangle({x:M,y:y-26,width:5,height:26,color:RED});
     write('PETRUS KY SCHOOL SYSTEM',M+12,y,12,bold);
     write('ENGLISH DEPARTMENT',M+12,y-14,8);
-    write('FUN FOR ASSESSMENT',R-122,y,10,bold,RED);
+    write('FUN FOR ASSESSMENT',R-bold.widthOfTextAtSize('FUN FOR ASSESSMENT',10),y,10,bold,RED);
     y-=35;rule(M,R,y,BLACK,1.1);y-=12;
   }
   function need(h){if(y-h<FOOT+8)newPage();}
@@ -176,7 +137,7 @@ export async function buildStudentAssessmentPdf(group,assets,{teacherName='',lan
 }
 export async function downloadStudentAssessmentZip(groups,options={},onProgress=()=>{}){
   if(!groups.length)throw Error('Chưa chọn học sinh.');
-  const assets=await loadAssets(),zip=new JSZip();
+  const assets=await loadAssets(options.branding),zip=new JSZip();
   for(let i=0;i<groups.length;i++){
     const group=groups[i];
     let pdf;
