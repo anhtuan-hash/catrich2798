@@ -31,12 +31,25 @@ export function parseAssessmentCsv(text) {
   if (row.length || cell) { row.push(cell); rows.push(row); }
   return rows;
 }
+// read-excel-file 9.3.1 (locked dependency) does not decode XML entities.
+ // Decode exactly once, only for XLSX. CSV and literal entity-looking text
+ // must not be decoded twice. The release round-trip test guards upgrades.
+export function decodeAssessmentXlsxRows(rows) {
+ const named={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"};
+ return rows.map(row=>row.map(value=>typeof value!=='string'?value:value.replace(/&(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);/g,entity=>{
+  const k=entity.slice(1,-1);
+  if(k in named)return named[k];
+  const cp=k.startsWith('#x')?parseInt(k.slice(2),16):Number(k.slice(1));
+  return Number.isInteger(cp)&&cp>=0&&cp<=0x10ffff&&!(cp>=0xd800&&cp<=0xdfff)?String.fromCodePoint(cp):entity;
+ })));
+}
+
 export async function readAssessmentSpreadsheet(file) {
   if (!file || file.size > 2 * 1024 * 1024) throw new Error('Chọn file CSV/XLSX tối đa 2 MB.');
   if (/\.csv$/i.test(file.name)) return parseAssessmentCsv(await file.text());
   if (/\.xlsx$/i.test(file.name)) {
     const { readSheet } = await import('read-excel-file/browser');
-    return readSheet(file);
+    return decodeAssessmentXlsxRows(await readSheet(file));
   }
   throw new Error('Chỉ hỗ trợ CSV và XLSX (không hỗ trợ XLS).');
 }
