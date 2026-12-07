@@ -1,4 +1,5 @@
-import React, { lazy, Suspense, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useRef, useState } from 'react';
+const HomePreviewDock = lazy(() => import('../HomeHeroCmsPreviewDock.jsx'));
 import { isAdminRole } from '../../utils/roles.js';
 import './SettingsHeroManager.css';
 import StaticHeroManager from './StaticHeroManager.jsx';
@@ -18,9 +19,14 @@ export default function SettingsHeroManager({currentUser,language='vi'}) {
   const [notice,setNotice]=useState('');
   const [published,setPublished]=useState({});
   const [error,setError]=useState('');
+  const [homePreview,setHomePreview]=useState(null);
+  const returnFocus=useRef(null);
+  const updateHomePreview=useCallback((config,device='desktop')=>setHomePreview(config?{config,device}:null),[]);
+  const closeEditor=useCallback(()=>{setSelection(null);setHomePreview(null);requestAnimationFrame(()=>returnFocus.current?.focus?.());},[]);
   if(!isAdminRole(currentUser?.role))return null;
-  async function open(module) {
+  async function open(module, trigger) {
     if(loading || selection)return;
+    returnFocus.current=trigger;
     setLoading(module.id);setNotice('');setError('');
     try {
       const config=await module.load();
@@ -37,10 +43,11 @@ export default function SettingsHeroManager({currentUser,language='vi'}) {
       const data=published[module.id];
       const url=module.id==='home'?data?.background?.url:data?.backgroundUrl;
       const kind=module.id==='home'?data?.background?.type:data?.backgroundType;
-      return <article key={module.id}><div className="settings-hero-manager-image">{url && kind==='video'?<span>{vi?'Nền video':'Video background'}</span>:<img src={url || module.art} alt="" loading="lazy"/>}</div><div><h4>{vi?module.vi:module.en}</h4><small>{data?(url?(vi?'Ảnh/nền tùy chỉnh':'Custom background'):(vi?'Nền mặc định':'Default background')):(vi?'CMS độc lập':'Independent CMS')}</small><button type="button" disabled={Boolean(loading)||Boolean(selection)} onClick={()=>open(module)}>{loading===module.id?(vi?'Đang tải…':'Loading…'):(vi?'Chỉnh sửa Hero':'Edit hero')}</button></div></article>;
+      return <article key={module.id}><div className="settings-hero-manager-image">{url && kind==='video'?<span>{vi?'Nền video':'Video background'}</span>:<img src={url || module.art} alt="" loading="lazy"/>}</div><div><h4>{vi?module.vi:module.en}</h4><small>{data?(url?(vi?'Ảnh/nền tùy chỉnh':'Custom background'):(vi?'Nền mặc định':'Default background')):(vi?'CMS độc lập':'Independent CMS')}</small><button type="button" disabled={Boolean(loading)||Boolean(selection)} onClick={event=>open(module,event.currentTarget)}>{loading===module.id?(vi?'Đang tải…':'Loading…'):(vi?'Chỉnh sửa Hero':'Edit hero')}</button></div></article>;
     })}</div>
     <StaticHeroManager language={language} />
     {notice && <p role="status">{notice}</p>}{error && <p role="alert">{error}</p>}
-    {Editor && <Suspense fallback={<p>{vi?'Đang mở trình chỉnh sửa…':'Loading editor…'}</p>}><Editor key={selection.module.id} open currentUser={currentUser} language={language} databaseReady={selection.config.databaseReady} initialConfig={selection.config.draft || selection.config.published} onClose={()=>setSelection(null)} onPublished={value=>{setPublished(old=>({...old,[selection.module.id]:value?.config || value?.published || value}));setNotice(vi?'Đã công bố Hero qua CMS hiện có.':'Hero published through the existing CMS.');}} /></Suspense>}
+    {Editor && <Suspense fallback={<p>{vi?'Đang mở trình chỉnh sửa…':'Loading editor…'}</p>}><Editor key={selection.module.id} open currentUser={currentUser} language={language} databaseReady={selection.config.databaseReady} initialConfig={selection.config.draft || selection.config.published} fromSettings onPreview={selection.module.id==='home'?updateHomePreview:undefined} onClose={closeEditor} onPublished={value=>{setPublished(old=>({...old,[selection.module.id]:value?.config || value?.published || value}));setNotice(vi?'Đã công bố Hero qua CMS hiện có.':'Hero published through the existing CMS.');}} /></Suspense>}
+    {selection?.module.id==='home' && homePreview && <Suspense fallback={null}><HomePreviewDock open config={homePreview.config} device={homePreview.device} language={language} /></Suspense>}
   </section>;
 }

@@ -160,6 +160,7 @@ export default function Settings({
     setActiveModule(id);
   };
   const closeModule = () => {
+    if (activeModule === 'hero' && document.querySelector('[data-settings-hero-editor="true"]')) return;
     if (activeModule === 'appearance' && (motionDirty || fontDirty || regionalFontDirty) && !window.confirm(vi ? 'Bạn có tùy chỉnh giao diện chưa lưu. Đóng và bỏ phần xem trước?' : 'You have unsaved appearance changes. Close and discard previews?')) return;
     if (passwordForm.current || passwordForm.next || passwordForm.confirm) {
       if (!window.confirm(vi ? 'Bạn có thông tin mật khẩu chưa gửi. Đóng và bỏ nội dung đang nhập?' : 'Discard your unsent password changes?')) return;
@@ -178,6 +179,8 @@ export default function Settings({
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const handleKeys = (event) => {
+      // The topmost Hero editor owns keyboard focus and Escape until it closes.
+      if (event.defaultPrevented || (activeModule === 'hero' && document.querySelector('[data-settings-hero-editor="true"]'))) return;
       // Nested authentication portals manage their own Escape keys.
       if (!event.target?.closest?.('.settings-launcher-drawer')) return;
       if (event.key === 'Escape') { event.preventDefault(); closeModule(); return; }

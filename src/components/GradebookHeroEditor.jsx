@@ -25,7 +25,7 @@ function Input({ label, value, onChange, multiline = false, placeholder = '' }) 
   </label>;
 }
 
-export default function GradebookHeroEditor({ open, initialConfig, currentUser, language = 'vi', onClose, onPreview, onPublished }) {
+export default function GradebookHeroEditor({ open, fromSettings = false, initialConfig, currentUser, language = 'vi', onClose, onPreview, onPublished }) {
   const vi = language !== 'en';
   const [tab, setTab] = useState('background');
   const [config, setConfig] = useState(() => normalizeGradebookHero(initialConfig));
@@ -140,7 +140,7 @@ export default function GradebookHeroEditor({ open, initialConfig, currentUser, 
   if (!open || typeof document === 'undefined') return null;
   const hasMedia = config.backgroundType !== 'none' && Boolean(config.backgroundUrl);
   return createPortal(
-    <div className="db-he-backdrop" role="dialog" aria-modal="true" aria-label={vi ? 'Chỉnh sửa Hero Sổ điểm' : 'Edit Gradebook Hero'} onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+    <div className="db-he-backdrop" data-settings-hero-editor={fromSettings ? "true" : undefined} role="dialog" aria-modal="true" aria-label={vi ? 'Chỉnh sửa Hero Sổ điểm' : 'Edit Gradebook Hero'} onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div className="db-he-sheet" ref={sheetRef}>
         <header className="db-he-head">
           <div className="db-he-heading">
