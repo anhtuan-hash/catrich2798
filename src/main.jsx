@@ -39,6 +39,7 @@ import './features/hue-editorial/workspaces.css';
 import './features/hue-editorial/heroes.css';
 import './features/hue-editorial/full-frame-heroes.css';
 import useFullFrameHeroTone from './features/hue-editorial/useFullFrameHeroTone.js';
+import useHueMotion from './features/hue-motion/useHueMotion.js';
 import { HueMasthead } from './features/login-editorial/HueLogin.jsx';
 import GlobalLegacyI18nBridge from './components/GlobalLegacyI18nBridge.jsx';
 import PermissionRequestButton from './components/PermissionRequestButton.jsx';
@@ -420,6 +421,7 @@ function App() {
   );
   const loginScrapbookActive = loginScrapbook.useTheme(currentRoute === 'login').enabled;
   const editorialLogin = currentRoute === 'login' && !loginScrapbookActive && (mainSiteModulesDisabled || import.meta.env.DEV);
+  useHueMotion(currentRoute, (hueEditorial || editorialLogin || currentRoute === 'register') && christmas === 'off', resolvedPerformance);
   const appVisibility = useAppVisibility(currentUser);
   const visibilityId = visibilityIdForRoute(currentRoute, selectedTool);
   const visibilityReady = !currentUser || isAdminRole(currentUser?.role) || appVisibility.ready;
