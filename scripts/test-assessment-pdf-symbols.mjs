@@ -14,7 +14,8 @@ let buildStudentAssessmentPdf;
 try{({buildStudentAssessmentPdf}=await import('../src/utils/lessonCheckStudentPdfZip.js'));}finally{hook.deregister();}
 const [regular,bold]=await Promise.all(['Regular','Bold'].map(w=>readFile(new URL('../src/assets/assessment-fonts/NotoSans-'+w+'.ttf',import.meta.url))));
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l1sAAAAASUVORK5CYII=','base64');
-const assets={regular,bold,logos:[png,png,png]};
+const footer=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAACgAAAAICAIAAAAEMCoMAAAAHUlEQVR4nGNgGCDA+P///wGxmGlAbB21eNRiWgIA+JEDC/dzi+QAAAAASUVORK5CYII=','base64');
+const assets={regular,bold,mark:png,footer};
 const ascii=new Set(Array.from({length:95},(_,i)=>32+i));
 assert.equal(assessmentPdfText('4,81 → 5,59',ascii).replace(/\s+/g,' '),'4,81 -> 5,59');
 assert.equal(assessmentPdfText('🧪',ascii),'[U+1F9EA]');
@@ -30,4 +31,5 @@ const group={key:'synthetic',ref:'synthetic',className:'12.6',name:'Học sinh t
 const bytes=await buildStudentAssessmentPdf(group,assets,{teacherName:'Giáo viên thử nghiệm',language:'vi',now:new Date('2026-12-07T00:00:00Z')});
 const doc=await PDFDocument.load(bytes);
 assert(doc.getPageCount()>=2);assert(bytes.length>1000);
+for(const page of doc.getPages())assert(page.getWidth()>590&&page.getHeight()>840);
 console.log('PASS: actual individual PDF generation with Vietnamese, arrows, unsupported symbols, simulation label and multi-page feedback.');
