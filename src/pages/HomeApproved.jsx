@@ -215,10 +215,11 @@ function GradeArt({ grade }) {
   );
 }
 
-function GradeCard({ grade, items, t, language, holiday }) {
+function GradeCard({ grade, items, t, language, holiday, hueEditorial }) {
   const palette = paletteForGrade(grade);
   const newestOpen = latestOpened(items);
   const lessonCount = items?.length || 0;
+  const artwork = `/assets/home/hue-editorial/fine-ink/weekly-grade-${grade}`;
   return (
     <article className={`bha-grade bha-grade--with-lessons bha-folio-grade bha-folio-grade--${grade}`} style={{ '--accent': palette.accent, '--soft': palette.soft }}>
       <div className="bha-folio-grade__rule" aria-hidden="true" />
@@ -235,6 +236,19 @@ function GradeCard({ grade, items, t, language, holiday }) {
         </button>
       </div>
       <GradeArt grade={grade} />
+      {hueEditorial && (
+        <img
+          className="bha-folio-grade__illustration"
+          src={`${artwork}-720.webp`}
+          srcSet={`${artwork}-720.webp 720w, ${artwork}.webp 1440w`}
+          sizes="(max-width: 730px) 100vw, (max-width: 1320px) 33vw, 440px"
+          width={1440}
+          height={372}
+          loading="lazy"
+          decoding="async"
+          alt=""
+        />
+      )}
     </article>
   );
 }
@@ -374,7 +388,14 @@ export default function HomeApproved({ currentUser, language = 'vi', appVisibili
         <div className="bha-practice__editorial-rule" aria-hidden="true"><span>10</span><i /><span>11</span><i /><span>12</span></div>
         {practiceLoading ? <div className="bha-practice-state"><span />{t.loading}</div> : null}
         {!practiceLoading && practiceError ? <div className="bha-practice-state is-error">{practiceError}<button type="button" onClick={() => refreshPractice()}>{t.retry}</button></div> : null}
-        {!practiceLoading && !practiceError ? <div className="bha-grades bha-grades--folio">{[10, 11, 12].map((grade) => <GradeCard holiday={november.christmasActive} key={grade} grade={grade} items={practicesByGrade[grade]} t={t} language={language} />)}</div> : null}
+        {!practiceLoading && !practiceError ? (
+          <div className="bha-grades bha-grades--folio">
+            {[10, 11, 12].map((grade) => (
+              <GradeCard key={grade} grade={grade} items={practicesByGrade[grade]} t={t} language={language}
+                holiday={november.christmasActive} hueEditorial={hueEditorial} />
+            ))}
+          </div>
+        ) : null}
       </section>
       {hueEditorial && <div className="bha-home-supplement">{toolCards}</div>}
     </div>
