@@ -10,6 +10,7 @@ import {
   ChevronRight,
   ClipboardCheck,
   Download,
+  Upload,
   Gamepad2,
   LoaderCircle,
   MonitorPlay,
@@ -35,6 +36,7 @@ import {
 import { drawUncalledStudent, makeBalancedGroups } from '../../utils/lessonCheckRandomizer.js';
 import { buildLessonCheckA4Html } from '../../utils/lessonCheckPrintA4.js';
 import { assessmentText, assessmentLocale } from '../../utils/assessmentBilingual.js';
+import { DETAIL_HEADERS, planAssessmentImport, readAssessmentSpreadsheet } from '../../utils/lessonCheckAssessmentImport.js';
 import './AssessmentWorkspace.css';
 
 const PURPOSES = [
@@ -190,6 +192,14 @@ export default function AssessmentWorkspace({
   const [reportResults, setReportResults] = useState([]);
   const [reportError, setReportError] = useState('');
   const [reportRefreshKey, setReportRefreshKey] = useState(0);
+  const [importPlan, setImportPlan] = useState(null);
+  const [importMessage, setImportMessage] = useState('');
+  const [importBusy, setImportBusy] = useState(false);
+  const importLock = useRef(false);
+  const importInput = useRef(null);
+  const importScope = useRef('');
+  importScope.current = reportClass;
+  useEffect(() => { setImportPlan(null); setImportMessage(''); }, [reportClass]);
   const [deletingSessionId, setDeletingSessionId] = useState('');
   const [recoverable, setRecoverable] = useState(null);
   const [recoveryReady, setRecoveryReady] = useState(false);
@@ -748,6 +758,58 @@ export default function AssessmentWorkspace({
     );
   };
 
+  const importText = (vi, en) => language === 'en' ? en : vi;
+  const exportImportTemplate = () => {
+    const selected = classes.filter(c => !reportClass || c.className === reportClass);
+    downloadCsv('Fun-for-Assessment-mau-nhap.csv', [DETAIL_HEADERS,
+      ...selected.flatMap(c => (c.students || []).map(s => [s.fullName,s.code,c.className,'','','','']))]);
+  };
+  const exportDetailedReport = () => {
+    downloadCsv('Fun-for-Assessment-chi-tiet.csv', [DETAIL_HEADERS,
+      ...reportResults.filter(r => Number.isFinite(r.grade10)).map(r => [r.studentName,r.studentCode,r.className,r.focusArea,r.activityTitle,r.completedAt,r.grade10])]);
+  };
+  const chooseImportFile = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || importLock.current || reportLoading || reportError || classLoading || classError) return;
+    const scope = reportClass;
+    importLock.current = true; setImportBusy(true); setImportPlan(null); setImportMessage('');
+    try {
+      const rows = await readAssessmentSpreadsheet(file);
+      const plan = planAssessmentImport(rows, classes, reportResults, reportSessions, scope);
+      if (importScope.current === scope) setImportPlan({ ...plan, rows, scope, fileName:file.name });
+    } catch (error) { setImportMessage(error.message || importText('Không đọc được file.','Unable to read file.')); }
+    finally { importLock.current = false; setImportBusy(false); }
+  };
+  const confirmImport = async () => {
+    if (!importPlan?.payloads.length || importLock.current || reportLoading || reportError || importPlan.scope !== reportClass) return;
+    importLock.current = true; setImportBusy(true); setImportMessage('');
+    let savedCount = 0;
+    try {
+      // One explicit preflight, no polling or spreadsheet upload to storage.
+      const [freshSessions,freshResults] = await Promise.all([listAssessmentSessions(reportClass,300),listAssessmentResults(reportClass)]);
+      if (!freshSessions.ok || !freshResults.ok) throw new Error(freshSessions.message || freshResults.message || 'Không xác minh được lịch sử.');
+      const fresh = planAssessmentImport(importPlan.rows,classes,freshResults.items || [],freshSessions.items || [],reportClass);
+      if (JSON.stringify(fresh.payloads) !== JSON.stringify(importPlan.payloads)) {
+        setImportPlan({...fresh,rows:importPlan.rows,scope:reportClass,fileName:importPlan.fileName});
+        setImportMessage(importText('Dữ liệu đã thay đổi. Vui lòng kiểm tra và xác nhận lại.','Data changed. Review and confirm again.'));
+        return;
+      }
+      for (const payload of fresh.payloads) {
+        const result = await saveAssessmentSession(payload);
+        if (!result.ok) throw new Error(result.message || 'Không lưu được phiên.');
+        savedCount++;
+      }
+      setImportPlan(null);
+      setImportMessage(importText('Đã nhập '+savedCount+' phiên đánh giá.','Imported '+savedCount+' assessment sessions.'));
+    } catch(error) {
+      setImportPlan(null);
+      setImportMessage(importText('Đã lưu '+savedCount+' phiên; dừng nhập: ','Saved '+savedCount+' sessions; import stopped: ')+error.message);
+    } finally {
+      importLock.current=false;setImportBusy(false);setReportRefreshKey(v=>v+1);
+    }
+  };
+
   const printReport = () => {
     const popup = window.open('', '_blank');
     if (!popup) {
@@ -1060,13 +1122,30 @@ export default function AssessmentWorkspace({
         <div className="f4a-report-toolbar">
           <div><small>ASSESSMENT ANALYTICS</small><h2>{t("Theo dõi kiểm tra đánh giá")}</h2><p>{t("Tổng hợp các phiên đã thực hiện và quá trình của từng học sinh.")}</p></div>
           <div>
-            <select value={reportClass} onChange={(event) => setReportClass(event.target.value)}><option value="">{t("Tất cả lớp")}</option>{classes.map((item) => <option key={item.className} value={item.className}>{item.className}</option>)}</select>
+            <select value={reportClass} disabled={importBusy} onChange={(event) => setReportClass(event.target.value)}><option value="">{t("Tất cả lớp")}</option>{classes.map((item) => <option key={item.className} value={item.className}>{item.className}</option>)}</select>
             <button onClick={() => setReportRefreshKey((value) => value + 1)}><RefreshCw size={16} />{t("Làm mới")}</button>
             <button onClick={exportReport} disabled={!studentReportRows.length}><Download size={16} />Excel/CSV</button>
+            <button type="button" onClick={exportDetailedReport} disabled={!reportResults.length || reportLoading}><Download size={16} />{importText('Xuất chi tiết','Export details')}</button>
+            <button type="button" onClick={()=>importInput.current?.click()} disabled={importBusy || reportLoading || !!reportError || classLoading || !!classError || !classes.length}><Upload size={16} />{importText('Nhập Excel/CSV','Import Excel/CSV')}</button>
+            <input ref={importInput} type="file" accept=".csv,.xlsx" onChange={chooseImportFile} hidden aria-label={importText('Chọn file đánh giá','Choose assessment file')} />
+            <button type="button" onClick={exportImportTemplate} disabled={classLoading || !classes.length || importBusy}><Download size={16} />{importText('Tải mẫu nhập','Import template')}</button>
             <button onClick={printReport} disabled={!studentReportRows.length}><Printer size={16} />In / PDF</button>
           </div>
         </div>
 
+        {importMessage && <div role="status" style={{padding:12,whiteSpace:'pre-wrap'}}>{importMessage}</div>}
+        {importPlan && <section aria-label={importText('Xem trước dữ liệu nhập','Import preview')} style={{border:'1px solid #d6e5df',borderRadius:12,padding:14,margin:'10px 0',background:'var(--f4a-surface, #fff)'}}>
+          <h3>{importText('Xem trước dữ liệu nhập','Import preview')} · {importPlan.fileName}</h3>
+          <p>{importText('Sẵn sàng','Ready')}: {importPlan.entries.filter(e=>e.status==='ready').length} · {importText('Bỏ qua','Skipped')}: {importPlan.entries.filter(e=>e.status==='skip').length} · {importText('Lỗi','Errors')}: {importPlan.entries.filter(e=>e.status==='error').length}</p>
+          {importPlan.summary && <p>{importText('Đây là báo cáo tổng hợp. Hệ thống chỉ bỏ qua bản đã có hoặc nhập bản một lần chưa có lịch sử. Các trường hợp còn lại cần dữ liệu từng lần đánh giá.','This is a summary report. Existing summaries are skipped; only a single assessment without prior history can be imported. Other rows require detailed results.')}</p>}
+          <div style={{maxHeight:260,overflow:'auto'}}><table style={{width:'100%',textAlign:'left',borderCollapse:'collapse'}}><thead><tr>{['Dòng / Row','Mã HS / ID','Học sinh / Student','Lớp / Class','Điểm / Score','Trạng thái / Status'].map(h=><th key={h} style={{padding:6}}>{h}</th>)}</tr></thead><tbody>
+            {importPlan.entries.map(e=><tr key={e.line}><td style={{padding:6}}>{e.line}</td><td>{e.code}</td><td>{e.name}</td><td>{e.className||'—'}</td><td>{e.score??'—'}</td><td style={{padding:6}}>{e.message}</td></tr>)}
+          </tbody></table></div>
+          <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:12}}>
+            <button type="button" className="f4a-primary" onClick={confirmImport} disabled={importBusy || reportLoading || !!reportError || !importPlan.payloads.length}>{importBusy?<LoaderCircle className="lcs-spin" size={16}/>:<Check size={16}/>} {importText('Nhập các dòng hợp lệ','Import valid rows')} ({importPlan.payloads.length} {importText('phiên','sessions')})</button>
+            <button type="button" className="f4a-secondary" disabled={importBusy} onClick={()=>setImportPlan(null)}>{importText('Hủy','Cancel')}</button>
+          </div>
+        </section>}
         {reportLoading ? <div className="f4a-loading"><LoaderCircle className="lcs-spin" />{t("Đang tổng hợp dữ liệu…")}</div> : reportError ? <div className="f4a-error">{reportError}</div> : <>
           <div className="f4a-report-stats">
             <div><span><ClipboardCheck /></span><strong>{reportSummary.sessions}</strong><small>{t("phiên đánh giá")}</small></div>
