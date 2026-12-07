@@ -1,3 +1,1 @@
 /* Generated artwork overrides. No functional UI is modified. */
-html:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-apps-scrapbook="on"]) .apps-directory--hue .editorial-apps-hero{--brian-hue-editorial-art:url("/hero/media/section-c8bb7de2d22b669d509b3817.webp")!important;--av-hero-art:url("/hero/media/section-c8bb7de2d22b669d509b3817.webp")!important;}
-html:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-apps-scrapbook="on"]) .apps-directory--hue .editorial-apps-hero .editorial-apps-hue-art{background-image:url("/hero/media/section-c8bb7de2d22b669d509b3817.webp")!important;background-size:contain!important;mask-image:none!important;-webkit-mask-image:none!important;}
