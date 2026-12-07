@@ -47,3 +47,7 @@
 .bes-mfa-touchid-settings > button{grid-column:1 / -1;background:#176e54}
 .bes-mfa-touchid-settings > small{grid-column:1 / -1;color:#475569;line-height:1.5}
 .bes-mfa-touchid-settings > button:disabled{opacity:.5}
+
+.bes-mfa-settings .bes-mfa-disable-box{margin-top:18px;padding-top:16px;border-top:1px solid #ddd4c8}
+.bes-mfa-settings .bes-mfa-disable-button{background:#fffaf5!important;color:#a21d28!important;border:1px solid #a21d28!important;box-shadow:none!important}
+.bes-mfa-disable-box form{display:grid;gap:10px}.bes-mfa-disable-box label{display:grid;gap:5px}.bes-mfa-disable-box input,.bes-mfa-disable-box select{min-height:40px;max-width:100%;padding:8px;border:1px solid #ddd4c8;border-radius:6px;background:#fffdf9;color:#102b3d}

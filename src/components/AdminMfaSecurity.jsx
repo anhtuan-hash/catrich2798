@@ -40,6 +40,9 @@ export default function AdminMfaSecurity({ user, route, language = 'vi' }) {
   const [feedback, setFeedback] = useState('');
   const [setup, setSetup] = useState(null);
   const [settingsHost, setSettingsHost] = useState(null);
+  const [disableOpen, setDisableOpen] = useState(false);
+  const [disableCode, setDisableCode] = useState('');
+  const [disableFactor, setDisableFactor] = useState('');
 
   useEffect(() => {
     if (!isAdmin || route !== 'settings') {
@@ -248,6 +251,51 @@ export default function AdminMfaSecurity({ user, route, language = 'vi' }) {
     await refresh();
   };
 
+  // Self-service opt-out only: no service-role calls or policy bypass.
+  const disableMfa = async (event) => {
+    event.preventDefault();
+    if (!isAdmin || busy || state.loading || state.error || setup || state.currentLevel !== 'aal2') return;
+    setBusy(true);
+    setFeedback('');
+    let removed = 0;
+    try {
+      const before = await supabase.auth.mfa.listFactors();
+      if (before.error) throw before.error;
+      const verified = (before.data?.all || []).filter(factor => factor.status === 'verified');
+      if (!verified.length) throw new Error(vi ? 'Không tìm thấy thiết bị đã xác minh.' : 'No verified authenticators found.');
+      const chosen = verified.find(factor => factor.id === disableFactor && factor.factor_type === 'totp') || verified.find(factor => factor.factor_type === 'totp');
+      if (chosen) {
+        if (!/^\d{6}$/.test(disableCode)) throw new Error(vi ? 'Nhập mã xác thực 6 số hiện tại.' : 'Enter your current six-digit code.');
+        const check = await supabase.auth.mfa.challengeAndVerify({ factorId: chosen.id, code: disableCode });
+        if (check.error) throw check.error;
+      } else {
+        // Biometric-only accounts must already hold a real AAL2 session.
+        const level = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (level.error || level.data?.currentLevel !== 'aal2') throw level.error || new Error('AAL2 required.');
+      }
+      // Remove the factor just used to verify last, preserving the session where possible.
+      const ordered = [...verified].sort((a,b) => Number(a.id === chosen?.id) - Number(b.id === chosen?.id));
+      for (const factor of ordered) {
+        const result = await supabase.auth.mfa.unenroll({ factorId: factor.id });
+        if (result.error) throw result.error;
+        removed++;
+      }
+      const refreshed = await supabase.auth.refreshSession();
+      if (refreshed.error) throw refreshed.error;
+      const remaining = await supabase.auth.mfa.listFactors();
+      if (remaining.error) throw remaining.error;
+      if ((remaining.data?.all || []).some(factor => factor.status === 'verified')) throw new Error(vi ? 'Vẫn còn thiết bị xác thực. Hãy kiểm tra lại.' : 'Verified factors remain.');
+      setDisableOpen(false);
+      setFeedback(vi ? 'Đã tắt xác thực hai lớp cho tài khoản của bạn. Bạn có thể bật lại bất cứ lúc nào.' : 'MFA disabled for your account. You can enroll again at any time.');
+    } catch (error) {
+      setFeedback((removed ? (vi ? 'Đã gỡ một số thiết bị. Hãy kiểm tra lại trạng thái. ' : 'Some factors were removed. Recheck status. ') : '') + (error?.message || 'MFA update failed.'));
+    } finally {
+      setDisableCode('');
+      await refresh();
+      setBusy(false);
+    }
+  };
+
   // A temporary Supabase MFA lookup error must not lock out an existing Admin
   // who has not yet enrolled a factor. Server-side sensitive actions remain protected.
   const dialog = needsVerification ? (
@@ -303,7 +351,7 @@ export default function AdminMfaSecurity({ user, route, language = 'vi' }) {
     <section className="bes-mfa-settings" aria-label={vi ? 'Xác thực hai lớp' : 'Two-factor authentication'}>
       <div className="bes-mfa-settings-head">
         <div><span>{vi ? 'BẢO MẬT TÀI KHOẢN' : 'ACCOUNT SECURITY'}</span><h3>{vi ? 'Xác thực hai lớp (MFA)' : 'Two-factor authentication (MFA)'}</h3></div>
-        <strong className={state.factors.length ? 'enabled' : 'disabled'}>{state.factors.length ? (vi ? 'Đã bật' : 'Enabled') : (vi ? 'Chưa bật' : 'Not enabled')}</strong>
+        <strong className={(state.factors.length || state.webauthnFactors.length) ? 'enabled' : 'disabled'}>{(state.factors.length || state.webauthnFactors.length) ? (vi ? 'Đã bật' : 'Enabled') : (vi ? 'Chưa bật' : 'Not enabled')}</strong>
       </div>
       <p>{vi ? 'Mã xác thực 6 chữ số đang bảo vệ tài khoản quản trị. Xác thực vân tay trực tiếp hiện chưa được Supabase hỗ trợ làm yếu tố MFA thứ hai.' : 'Six-digit codes currently protect administrator accounts. Direct fingerprint verification as a second MFA factor is not yet supported by Supabase.'}</p>
       <div className="bes-mfa-touchid-settings">
@@ -343,6 +391,19 @@ export default function AdminMfaSecurity({ user, route, language = 'vi' }) {
           <div className="bes-mfa-actions"><button type="submit" disabled={busy}>{vi ? 'Xác minh và kích hoạt' : 'Verify and enable'}</button><button type="button" className="secondary" disabled={busy} onClick={() => { void cancelSetup(); }}>{vi ? 'Hủy' : 'Cancel'}</button></div>
         </form>
       )}
+      {!setup && (state.factors.length > 0 || state.webauthnFactors.length > 0) && state.currentLevel === 'aal2' ? (
+        <div className="bes-mfa-disable-box">
+          {!disableOpen ? <button type="button" className="bes-mfa-disable-button" disabled={busy || state.loading || Boolean(state.error)} onClick={() => {setDisableOpen(true);setDisableCode('');setDisableFactor(state.factors[0]?.id || '');setFeedback('');}}>{vi ? 'Tắt xác thực hai lớp' : 'Turn off two-factor authentication'}</button> : (
+            <form onSubmit={disableMfa}>
+              <strong>{vi ? 'Xác nhận tắt MFA' : 'Confirm disabling MFA'}</strong>
+              <p>{vi ? 'Tất cả thiết bị xác thực đã xác minh của riêng tài khoản này sẽ bị gỡ. Tài khoản quản trị sẽ kém an toàn hơn. Không ảnh hưởng tài khoản khác.' : 'All verified authenticators for your own account will be removed. This reduces account security and does not affect other users.'}</p>
+              {state.factors.length > 1 ? <label>{vi ? 'Thiết bị xác thực' : 'Authenticator'}<select value={disableFactor} onChange={e => {setDisableFactor(e.target.value);setDisableCode('');}} disabled={busy}>{state.factors.map((f,i)=><option key={f.id} value={f.id}>{f.friendly_name || (vi ? 'Thiết bị ' : 'Device ')+(i+1)}</option>)}</select></label> : null}
+              {state.factors.length > 0 ? <label htmlFor="bes-mfa-disable-code">{vi ? 'Mã xác thực hiện tại (6 số)' : 'Current six-digit code'}<input id="bes-mfa-disable-code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={disableCode} disabled={busy} onChange={e=>setDisableCode(e.target.value.replace(/\D/g,'').slice(0,6))}/></label> : null}
+              <div className="bes-mfa-actions"><button type="submit" className="bes-mfa-disable-button" disabled={busy || (state.factors.length > 0 && disableCode.length !== 6)}>{busy ? (vi ? 'Đang xử lý…' : 'Working…') : (vi ? 'Xác nhận tắt MFA' : 'Confirm disable MFA')}</button><button type="button" className="secondary" disabled={busy} onClick={()=>{setDisableOpen(false);setDisableCode('');}}>{vi ? 'Hủy' : 'Cancel'}</button></div>
+            </form>
+          )}
+        </div>
+      ) : null}
       {feedback ? <p role="status" className="bes-mfa-feedback">{feedback}</p> : null}
     </section>
   ) : null;

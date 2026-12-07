@@ -24,6 +24,7 @@ import '../styles/SettingsLauncherDrawerRedesign.css';
 import '../styles/SettingsLauncherPortalCompat.css';
 import '../styles/SettingsAccountDrawerRefinement.css';
 import SettingsLauncherHome, { SETTINGS_LAUNCHER_TILES } from '../components/settings/SettingsLauncherHome.jsx';
+const SettingsHeroManager = lazy(() => import('../components/settings/SettingsHeroManager.jsx'));
 const SettingsTeacherManagement = lazy(() => import('../components/settings/SettingsTeacherManagement.jsx'));
 const EventManagerPage = lazy(() => import('../features/events/admin/EventManagerPage.jsx'));
 const GlobalFontAdminPanel = lazy(() => import('../components/admin/GlobalFontAdminPanel.jsx'));
@@ -152,7 +153,7 @@ export default function Settings({
   const moduleTitle = SETTINGS_LAUNCHER_TILES.find(item => item.id === activeModule);
   const openModule = (id) => {
     if (!SETTINGS_LAUNCHER_TILES.some(item => item.id === id)) return;
-    if (['permissions','teacher-create','events'].includes(id) && !isAdminRole(currentUser?.role)) return;
+    if (['permissions','teacher-create','events','hero'].includes(id) && !isAdminRole(currentUser?.role)) return;
     previousTriggerRef.current = document.activeElement;
     setDetailFullscreen(['appearance','permissions','teacher-create','events'].includes(id));
     setAppearanceTab(['admin','administrator'].includes(String(currentUser?.role||'').toLowerCase()) ? 'global-font' : 'language');
@@ -408,13 +409,10 @@ export default function Settings({
                     </section>
                   </div>
                 ) : null}
-                {activeModule === 'hero' ? (
-                  <div className="settings-launcher-links">
-                    <p>{vi ? 'Mỗi ứng dụng có ảnh nền Hero độc lập. Mở ứng dụng tương ứng và sử dụng biểu tượng bút chì nếu tài khoản có quyền.' : 'Hero backgrounds are independent. Open an app and use the edit pencil if authorized.'}</p>
-                    <a href="#/dashboard">Dashboard <b>↗</b></a>
-                    <a href="#/homeroom">{vi ? 'Chủ nhiệm' : 'Homeroom'} <b>↗</b></a>
-                    <a href="#/tool/gradebook-studio">{vi ? 'Sổ điểm' : 'Gradebook'} <b>↗</b></a>
-                  </div>
+                {activeModule === 'hero' && isAdminRole(currentUser?.role) ? (
+                  <Suspense fallback={<p>{vi ? 'Đang mở quản lý Hero…' : 'Loading hero manager…'}</p>}>
+                    <SettingsHeroManager currentUser={currentUser} language={language} />
+                  </Suspense>
                 ) : null}
                 {activeModule === 'apps' ? (
                   <div className="settings-launcher-links">

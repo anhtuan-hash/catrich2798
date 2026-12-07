@@ -6,7 +6,7 @@ const TILES = [
   {id:'account',vi:'Tài khoản',en:'Account',desc:'Hồ sơ và mật khẩu',sub:'Profile and password',icon:UserRound,tone:'blue',keys:'người dùng hồ sơ mật khẩu password profile'},
   {id:'appearance',vi:'Giao diện',en:'Appearance',desc:'Font chữ, ngôn ngữ, hiệu ứng',sub:'Fonts, language and motion',icon:Palette,tone:'pink',keys:'font chữ kiểu chữ typography phông chữ theme chữ chủ đề ngôn ngữ hiệu ứng preset motion animation'},
   {id:'navigation',vi:'Điều hướng',en:'Navigation',desc:'Điều hướng, footer và chủ đề',sub:'Navigation, footer and themes',icon:Compass,tone:'indigo',keys:'sidebar dock newswire footer chân trang hiển thị chung giáng sinh giang sinh noel tháng 12 christmas december halloween toàn trang tổng thể nền chủ đề mùa lễ',manager:true},
-  {id:'hero',vi:'Hero',en:'Hero',desc:'Ảnh nền từng ứng dụng',sub:'App backgrounds',icon:Layers3,tone:'violet',keys:'dashboard chủ nhiệm sổ điểm kiểm tra nền'},
+  {id:'hero',vi:'Quản lý Hero',en:'Hero management',desc:'Tải ảnh và quản lý nền tập trung',sub:'Manage hero backgrounds',icon:Layers3,tone:'violet',keys:'trang chủ dashboard chủ nhiệm sổ điểm kiểm tra nền ảnh banner',admin:true},
   {id:'apps',vi:'Ứng dụng',en:'Apps',desc:'Kho ứng dụng',sub:'Application directory',icon:Grid2X2,tone:'green',keys:'ứng dụng app catalog launcher'},
   {id:'permissions',vi:'Phân quyền',en:'Permissions',desc:'Quản trị và truy cập',sub:'Access management',icon:ShieldCheck,tone:'orange',keys:'admin ttcm quyền truy cập role',admin:true},
   {id:'teacher-create',vi:'Tạo giáo viên',en:'Create teacher',desc:'Tạo nhanh tài khoản',sub:'Quick teacher account',icon:UserPlus,tone:'blue',keys:'tạo nhanh giáo viên tài khoản đăng nhập mật khẩu quick create teacher',admin:true},
