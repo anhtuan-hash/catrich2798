@@ -8,10 +8,15 @@
   --him-travel: 24px;
   --him-block-travel: 48px;
   --him-block-duration: 850ms;
+  --him-world-travel: 28px;
 }
 @keyframes him-block {
-  from { opacity: .18; translate: 0 var(--him-block-travel); scale: .98; }
+  from { opacity: .18; translate: var(--him-block-x, 0px) var(--him-block-travel); scale: .98; }
   to { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes him-world-scrub {
+  from { translate: 0 var(--him-world-travel); }
+  to { translate: 0 0; }
 }
 @keyframes him-rise {
   from { opacity: .25; translate: 0 var(--him-travel); }
@@ -58,6 +63,26 @@
       animation: him-mask var(--him-art) var(--him-ease);
     }
   }
+  /* Alternate editorial entrance directions on desktop without moving the hero.
+     Only existing marked blocks are affected; no change to grid geometry. */
+  @media (min-width: 1050px) {
+    #root [data-him-active="true"] :is(.bha-folio-grade, .editorial-app-card)[data-him-motion="block"]:nth-child(odd) { --him-block-x: -14px; }
+    #root [data-him-active="true"] :is(.bha-folio-grade, .editorial-app-card)[data-him-motion="block"]:nth-child(even) { --him-block-x: 14px; }
+    #root [data-him-active="true"] .we-copy[data-him-motion="block"] { --him-block-x: 18px; }
+  }
+  @supports (animation-timeline: view()) and (view-timeline-name: --him-world) {
+    /* Native scroll scrubbing: the stationary feature section owns the timeline,
+       not its moving image frame. No event loop, no image source changes. */
+    html:not([data-performance="low"],[data-motion-enabled="false"]) #root [data-him-active="true"][data-route="home"] .we-featured {
+      view-timeline-name: --him-world;
+      view-timeline-axis: block;
+    }
+    html:not([data-performance="low"],[data-motion-enabled="false"]) #root [data-him-active="true"][data-route="home"] .we-featured > .we-picture:not(:focus-within) {
+      animation: him-world-scrub 1ms linear both;
+      animation-timeline: --him-world;
+      animation-range: entry 0% cover 34%;
+    }
+  }
   @supports (animation-timeline: view()) {
     /* Safe parallax: move only the small inset decorative SVG, not artwork. */
     html:not([data-performance="low"],[data-motion-enabled="false"]) #root [data-him-active="true"] .bha-home--editorial-v3 .bha-folio-grade__art > svg {
@@ -73,7 +98,7 @@
     }
   }
 }
-@media (max-width: 700px) { :root { --him-travel: 16px; --him-block-travel: 30px; --him-block-duration: 720ms; } }
+@media (max-width: 700px) { :root { --him-travel: 16px; --him-block-travel: 30px; --him-block-duration: 720ms; --him-world-travel: 16px; } }
 @media (prefers-reduced-motion: reduce) {
   #root [data-him-motion],
   #root .hue-footer-grid[data-him-motion]::before,

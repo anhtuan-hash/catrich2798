@@ -35,11 +35,14 @@ export function installHueMotion({route, reduced, doc = document, win = window})
   const media = win.matchMedia?.('(prefers-reduced-motion: reduce)');
   const allowed = () => !media?.matches && root.dataset.performance !== 'low' &&
     root.dataset.motionEnabled !== 'false';
-  const specs = MOTION_TARGETS[route] || [];
+  const nativeScrub = !!win.CSS?.supports?.('animation-timeline: view()') && !!win.CSS?.supports?.('view-timeline-name: --him-world');
+  const specs = [...(MOTION_TARGETS[route] || [])];
+  if (route === 'home' && !nativeScrub) specs.push(['.we-wrap .we-featured .we-picture', 'block']);
   const seen = new WeakSet();
   const pending = new Map();
   const running = new Map();
   let active = false;
+  const isRepeat = kind => kind === 'block';
   function clear(node) {
     const timer = running.get(node);
     if (timer !== undefined) win.clearTimeout(timer);
@@ -47,8 +50,10 @@ export function installHueMotion({route, reduced, doc = document, win = window})
     node.style.removeProperty('--him-delay');
     node.removeEventListener('animationend', end);
     node.removeEventListener('animationcancel', end);
+    node.removeEventListener('focusin', focus);
     running.delete(node);
   }
+  function focus(event) { clear(event.currentTarget); }
   function end(event) {
     if (event.target === event.currentTarget && event.animationName?.startsWith('him-')) clear(event.currentTarget);
   }
@@ -88,13 +93,14 @@ export function installHueMotion({route, reduced, doc = document, win = window})
       node.style.setProperty('--him-delay', delay + 'ms');
       node.addEventListener('animationend', end);
       node.addEventListener('animationcancel', end);
+      node.addEventListener('focusin', focus);
       running.set(node, win.setTimeout(() => clear(node), 1500 + delay));
       node.setAttribute('data-him-motion', kind);
     }
   }, { threshold: [0, 0.12] });
   function add(node, kind, delay = 0) {
     if (seen.has(node) || pending.has(node) || node.closest(EXCLUDED)) return;
-    pending.set(node, {kind, delay, repeat: kind === 'block', armed: route === 'login' || route === 'register'});
+    pending.set(node, {kind, delay, repeat: isRepeat(kind), armed: route === 'login' || route === 'register'});
     observer.observe(node);
   }
   function scan(target) {
@@ -105,7 +111,7 @@ export function installHueMotion({route, reduced, doc = document, win = window})
     }
   }
   const mutation = new win.MutationObserver(records => {
-    for (const record of records) for (const node of record.addedNodes) scan(node);
+    for (const record of records) for (const node of record.addedNodes) if (node.nodeType === 1) scan(node);
     for (const node of pending.keys()) if (!node.isConnected) {
       observer.unobserve(node); pending.delete(node);
     }

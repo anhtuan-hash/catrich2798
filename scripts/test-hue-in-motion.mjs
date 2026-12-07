@@ -28,5 +28,13 @@ await import('./test-hue-in-motion-behavior.mjs');
 
 assert.match(css, /--him-block-travel: 48px/);
 assert.match(css, /animation: him-block[^;]+!important/);
-assert.match(js, /repeat: kind === 'block'/);
+assert.match(js, /repeat: isRepeat\(kind\)/);
 console.log('PASS V2 full-card reveal and repeat-on-return contract');
+
+assert.match(js, /nativeScrub/);
+assert.match(js, /if \(route === 'home' && !nativeScrub\)/);
+assert.match(css, /view-timeline-name: --him-world/);
+assert.match(css, /animation-timeline: --him-world/);
+assert.match(css, /--him-block-x: -14px/);
+assert.match(js, /removeEventListener\('focusin', focus\)/);
+console.log('PASS V3 native scroll timeline, directional reveal, fallback and focus cleanup contracts');

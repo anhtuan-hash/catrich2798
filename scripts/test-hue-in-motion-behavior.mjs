@@ -20,14 +20,15 @@ function node(tagName='DIV') {
     closest:()=>null,contains:()=>false,matches:()=>false,querySelectorAll:()=>[],
     setAttribute:(k,v)=>attrs.set(k,v),removeAttribute:k=>attrs.delete(k),
     addEventListener:(k,v)=>listeners.set(k,v),removeEventListener:k=>listeners.delete(k),
-    end(){listeners.get('animationend')?.({target:this,currentTarget:this,animationName:'him-block'});}
+    end(){listeners.get('animationend')?.({target:this,currentTarget:this,animationName:'him-block'});},
+  focus(){listeners.get('focusin')?.({target:this,currentTarget:this});}
   };
 }
-const first=node(), below=node(), image=node('IMG'), shell=node(), main=node();
+const first=node(), below=node(), image=node('IMG'), frame=node(), shell=node(), main=node();
 shell.dataset={christmas:'on'};
 shell.querySelector=()=>null;
 main.closest=()=>shell;
-main.querySelectorAll=s=>s.includes('.we-masthead')?[first]:s==='.we-wrap .we-copy'?[below]:s==='.we-wrap .we-picture > img'?[image]:[];
+main.querySelectorAll=s=>s.includes('.we-masthead')?[first]:s==='.we-wrap .we-copy'?[below]:s==='.we-wrap .we-picture > img'?[image]:s==='.we-wrap .we-featured .we-picture'?[frame]:[];
 const root={dataset:{performance:'balanced',motionEnabled:'true'}};
 const doc={documentElement:root,getElementById:()=>main,activeElement:null};
 const handlers=new Map();
@@ -37,6 +38,9 @@ const win={IntersectionObserver:MockIO,MutationObserver:MockMO,matchMedia:()=>me
   setTimeout:fn=>{timers.set(++timerId,fn);return timerId;},clearTimeout:id=>timers.delete(id)};
 const stop=installHueMotion({route:'home',doc,win});
 const io=observers[0];
+assert.ok(io.nodes.has(frame),'Fallback registers frame when native timeline unavailable');
+io.emit(frame,0);io.emit(frame,1);assert.equal(frame.attrs.get('data-him-motion'),'block');
+frame.focus();assert.equal(frame.attrs.has('data-him-motion'),false,'Focus cancels transient animation');
 assert.equal(shell.attrs.get('data-him-active'),'true','Christmas remains enabled');
 io.emit(first,1);
 assert.equal(first.attrs.has('data-him-motion'),false,'No first-paint flash');
@@ -63,3 +67,8 @@ root.dataset.motionEnabled='true';handlers.get('bes-global-motion-updated')();
 assert.equal(shell.attrs.get('data-him-active'),'true');
 stop();assert.equal(io.nodes.size,0);assert.equal(timers.size,0);assert.equal(handlers.size,0);
 console.log('PASS motion behavior: initial visibility, nested intersection threshold, replay after full exit, loaded-image safety, Christmas, preference and cleanup');
+
+const nativeStop=installHueMotion({route:'home',doc,win:{...win,CSS:{supports:()=>true}}});
+assert.ok(!observers[1].nodes.has(frame),'Native timeline avoids duplicate frame animation');
+nativeStop();
+console.log('PASS V3 fallback, native timeline exclusivity and focus cancellation');
