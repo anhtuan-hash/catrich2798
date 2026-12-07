@@ -42,6 +42,8 @@ io.emit(first,1);
 assert.equal(first.attrs.has('data-him-motion'),false,'No first-paint flash');
 io.emit(first,0); io.emit(first,1);
 assert.equal(first.attrs.get('data-him-motion'),'block','Initially visible item animates on re-entry');
+io.emit(first,0); io.emit(first,1);
+assert.equal(first.attrs.get('data-him-motion'),'block','Animation geometry cannot cancel or restart its own reveal');
 first.end(); io.emit(first,0.05); io.emit(first,1);
 assert.equal(first.attrs.has('data-him-motion'),false,'No repeat for slight scroll movement');
 io.emit(first,0); io.emit(first,1);

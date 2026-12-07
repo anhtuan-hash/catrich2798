@@ -61,17 +61,19 @@ export function installHueMotion({route, reduced, doc = document, win = window})
       if (!node.isConnected || node.closest(EXCLUDED)) {
         observer.unobserve(node); pending.delete(node); continue;
       }
+      // Ignore geometry changes caused by our own temporary transform.
+      // Otherwise an entering card can repeatedly trigger its own observer.
+      if (running.has(node)) continue;
       // Native observer intersection also respects nested scrolling and clipping.
       // Initially visible content stays still until it leaves and re-enters.
       const visible = entry.isIntersecting && entry.intersectionRatio >= 0.12;
       if (!visible) {
         if (!spec.repeat || !entry.isIntersecting) {
           spec.armed = true;
-          if (spec.repeat && running.has(node)) clear(node);
         }
         continue;
       }
-      if (!spec.armed || !allowed() || running.has(node)) continue;
+      if (!spec.armed || !allowed()) continue;
       const { kind, delay } = spec;
       // Do not initiate an image load. Reconsider only on a later viewport entry.
       if (kind === 'mask' && node.tagName === 'IMG' && (!node.complete || !node.naturalWidth)) continue;
