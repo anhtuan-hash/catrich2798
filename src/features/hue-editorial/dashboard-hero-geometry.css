@@ -1,0 +1,47 @@
+/* One Dashboard geometry contract for page-level heroes, including CMS images.
+   Home and all editors, dialogs and thumbnail previews are excluded. */
+html body #root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content {
+  --av-dashboard-hero-height:clamp(248px,28vw,382px);
+  --av-dashboard-hero-width:100%;
+}
+@media(max-width:800px) {
+  /* The mobile reference is shared by Dashboard too, with room for controls
+     and the full-frame artwork stacked below the copy. */
+  html body #root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content {--av-dashboard-hero-height:clamp(500px,90vw,580px);}
+}
+html body #root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content :is(.editorial-hero.is-minimal,.editorial-apps-hero,.hr-campus-hero,.gbmac-hero-command,.lch-hero.lch-hero--compact,.mr-report-lead,.blr-editorial-hero,.sl2-hue-editorial .sl2-heading,.route-hero,.thpt-hero,.newsroom-v823-hero,.qb-v6-hero,.student-support-hero,.admin-v41-hero,.library-v46-hero,.resource-library-hero,.textlab-material-hero,.tcg-workspace-hero,.tax-studio-hero,.v1097-hero,.v1098-hero,.v1095-hero,.v1099-hardening-hero,.bes-health-hero,.hidden-vault-hero,.bes-trash-hero,.external-app-editorial-shell,.tool-hero,.v1093-hero,.bt-hero,.mr-hero,.bsd-hero,[data-av-dashboard-size="true"]):not([data-av-size-exclude="true"]) {
+  box-sizing:border-box!important;
+  inline-size:var(--av-dashboard-hero-width)!important;
+  width:var(--av-dashboard-hero-width)!important;
+  min-inline-size:var(--av-dashboard-hero-width)!important;
+  max-inline-size:var(--av-dashboard-hero-width)!important;
+  min-width:var(--av-dashboard-hero-width)!important;
+  max-width:var(--av-dashboard-hero-width)!important;
+  block-size:var(--av-dashboard-hero-height)!important;
+  height:var(--av-dashboard-hero-height)!important;
+  min-height:var(--av-dashboard-hero-height)!important;
+  max-height:var(--av-dashboard-hero-height)!important;
+  min-block-size:var(--av-dashboard-hero-height)!important;
+  max-block-size:var(--av-dashboard-hero-height)!important;
+  aspect-ratio:auto!important;
+  flex-shrink:0!important;
+  margin-inline:0!important;
+  justify-self:start!important;
+  position:relative!important;
+  left:var(--av-hero-alignment,0px)!important;
+}
+html body #root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content [data-av-hero-overflow="true"] {
+  /* Last-resort access to long, localized content; never hide buttons. */
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior-y:contain;
+}
+@media(max-width:800px) {
+  html body #root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content :is(.editorial-hero.is-minimal,.hr-campus-hero,.gbmac-hero-command,.lch-hero.lch-hero--compact) {align-content:start;}
+}
+@media print {
+  html body #root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content :is(.editorial-hero.is-minimal,.editorial-apps-hero,.hr-campus-hero,.gbmac-hero-command,.lch-hero.lch-hero--compact,.mr-report-lead,.blr-editorial-hero,.sl2-hue-editorial .sl2-heading,.route-hero,.thpt-hero,.newsroom-v823-hero,.qb-v6-hero,.student-support-hero,.admin-v41-hero,.library-v46-hero,.resource-library-hero,.textlab-material-hero,.tcg-workspace-hero,.tax-studio-hero,.v1097-hero,.v1098-hero,.v1095-hero,.v1099-hardening-hero,.bes-health-hero,.hidden-vault-hero,.bes-trash-hero,.external-app-editorial-shell,.tool-hero,.v1093-hero,.bt-hero,.mr-hero,.bsd-hero,[data-av-dashboard-size="true"]) {
+    width:100%!important;inline-size:100%!important;min-width:0!important;min-inline-size:0!important;max-width:100%!important;max-inline-size:100%!important;
+    height:auto!important;block-size:auto!important;min-height:0!important;min-block-size:0!important;max-height:none!important;max-block-size:none!important;left:0!important;overflow:visible!important;
+  }
+}
