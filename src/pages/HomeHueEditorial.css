@@ -376,3 +376,11 @@ html body #root .app-shell[data-route='home'] .bha-home--hue-editorial .bha-sche
   border: 1px solid var(--home-hue-line);
   border-radius: 6px;
 }
+
+/* Keep the approved Huế home free of redundant editorial branding.
+ * Scope to live Home only; CMS previews and seasonal layouts are untouched. */
+html body #root .app-shell[data-route='home'] .bha-home--hue-editorial .bha-editorial-dateline,
+html body #root .app-shell[data-route='home'] :is(.bha-home--hue-editorial,.bes-mobile-home--hue-editorial) .hero-cms:not(.is-preview) .hero-cms__badge,
+html body #root .app-shell[data-route='home'] :is(.bha-home--hue-editorial,.bes-mobile-home--hue-editorial) .we-kicker {
+  display: none !important;
+}
