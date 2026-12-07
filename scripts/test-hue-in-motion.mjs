@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const js = readFileSync(new URL('../src/features/hue-motion/useHueMotion.js', import.meta.url), 'utf8');
+const js = readFileSync(new URL('../src/features/hue-motion/motionRuntime.mjs', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../src/features/hue-motion/motion.css', import.meta.url), 'utf8');
 const main = readFileSync(new URL('../src/main.jsx', import.meta.url), 'utf8');
 assert.match(js, /IntersectionObserver/);
 assert.match(js, /observer\.disconnect\(\)/);
 assert.match(js, /mutation\.disconnect\(\)/);
 assert.match(js, /WeakSet/);
+assert.match(js, /motionEnabled !== 'false'/);
+assert.match(js, /node\.complete/);
 assert.doesNotMatch(js, /\b(fetch|XMLHttpRequest|WebSocket|supabase|localStorage|sessionStorage|setInterval|import\s*\()\b/i);
 assert.doesNotMatch(css, /url\s*\(|@import/i);
 assert.match(css, /prefers-reduced-motion: reduce/);

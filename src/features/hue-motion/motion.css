@@ -1,60 +1,70 @@
-/* Huế in Motion — native, additive, no remote assets. Content is visible by default. */
+/* Huế in Motion — additive native motion, no remote assets.
+   Layout, hero geometry, image sources, logos and controls stay untouched. */
 :root {
   --him-duration: 350ms;
   --him-section: 480ms;
   --him-art: 700ms;
   --him-ease: cubic-bezier(.22,.61,.36,1);
-  --him-travel: 14px;
+  --him-travel: 16px;
 }
 @keyframes him-rise {
-  from { opacity: .72; translate: 0 var(--him-travel); }
+  from { opacity: .48; translate: 0 var(--him-travel); }
   to { opacity: 1; translate: 0 0; }
 }
 @keyframes him-fade {
-  from { opacity: .8; }
+  from { opacity: .58; }
   to { opacity: 1; }
 }
 @keyframes him-rule {
-  from { transform: scaleX(.2); }
+  from { transform: scaleX(.25); }
   to { transform: scaleX(1); }
 }
 @keyframes him-mask {
   from { clip-path: inset(0 12% 0 0); opacity: .8; }
   to { clip-path: inset(0); opacity: 1; }
 }
+@keyframes him-parallax {
+  from { translate: 0 -4px; }
+  to { translate: 0 4px; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-performance="low"]) #root [data-him-motion="rise"]:not(:focus-within):not(:hover) {
+  html:not([data-performance="low"],[data-motion-enabled="false"]) #root [data-him-active="true"] [data-him-motion="rise"]:not(:focus-within) {
     animation: him-rise var(--him-section) var(--him-ease) var(--him-delay,0ms) backwards;
   }
-  html:not([data-performance="low"]) #root [data-him-motion="fade"]:not(:focus-within):not(:hover) {
+  html:not([data-performance="low"],[data-motion-enabled="false"]) #root [data-him-active="true"] [data-him-motion="fade"]:not(:focus-within) {
     animation: him-fade var(--him-duration) var(--him-ease) var(--him-delay,0ms) backwards;
   }
-  html:not([data-performance="low"]) #root [data-him-motion="line"] i {
+  html:not([data-performance="low"],[data-motion-enabled="false"]) #root [data-him-active="true"] [data-him-motion="line"] {
     transform-origin: left center;
     animation: him-rule var(--him-art) var(--him-ease);
   }
-  html:not([data-performance="low"]) #root .hue-footer-grid[data-him-motion="footer"]::before {
+  html:not([data-performance="low"],[data-motion-enabled="false"]) #root [data-him-active="true"] .hue-footer-grid[data-him-motion="footer"]::before {
     transform-origin: left center;
     animation: him-rule var(--him-art) var(--him-ease);
   }
   @supports (clip-path: inset(0)) {
-    html:not([data-performance="low"]) #root [data-him-motion="mask"] {
+    html:not([data-performance="low"],[data-motion-enabled="false"]) #root [data-him-active="true"] [data-him-motion="mask"] {
       animation: him-mask var(--him-art) var(--him-ease);
     }
   }
   @supports (animation-timeline: view()) {
-    /* Only existing decorative line, never hero artwork or a logo. */
-    html:not([data-performance="low"]) #root .bha-home--hue-editorial .bha-editorial-dateline i {
-      transform-origin: left center;
-      animation: him-rule linear both;
+    /* Safe parallax: move only the small inset decorative SVG, not artwork. */
+    html:not([data-performance="low"],[data-motion-enabled="false"]) #root [data-him-active="true"] .bha-home--hue-editorial .bha-folio-grade__art > svg {
+      animation: him-parallax linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 35%;
+      animation-range: entry 0% exit 100%;
+    }
+  }
+  /* Reuse the existing pinned navigation collapse state, no new scroll listener. */
+  @media (min-width: 850px) {
+    html:not([data-performance="low"],[data-motion-enabled="false"]) #root [data-him-active="true"] > .bes-top-chrome[data-bes-pinned-hub="true"] {
+      transition: border-color 180ms var(--him-ease), box-shadow 180ms var(--him-ease);
     }
   }
 }
 @media (max-width: 700px) { :root { --him-travel: 8px; } }
 @media (prefers-reduced-motion: reduce) {
-  #root [data-him-motion], #root [data-him-motion] i,
+  #root [data-him-motion],
   #root .hue-footer-grid[data-him-motion]::before,
-  #root .bha-home--hue-editorial .bha-editorial-dateline i { animation: none !important; }
+  #root [data-him-active="true"] .bha-folio-grade__art > svg { animation: none !important; }
 }

@@ -1,0 +1,120 @@
+// Huế in Motion — DOM-only, no React state, no remote I/O.
+export const MOTION_TARGETS = Object.freeze({
+  home: [
+    ['.bha-home--hue-editorial .bha-practice__editorial-copy', 'rise'],
+    ['.bha-home--hue-editorial .bha-practice__editorial-rule i', 'line'],
+    ['.bha-home--hue-editorial .bha-folio-grade__masthead', 'rise', 75],
+    ['.bha-home--hue-editorial .bha-folio-grade__illustration', 'mask'],
+    ['.bha-home--hue-editorial .bha-tools > header h2', 'rise'],
+    ['.bha-home--hue-editorial .bha-tool-icon', 'fade', 75],
+    ['.bes-mobile-home--hue-editorial .bes-mobile-home__premium-practice-head h2', 'rise'],
+    ['.bes-mobile-home--hue-editorial .bes-mobile-home__grade-icon', 'fade', 75],
+  ],
+  dashboard: [['.gd-hue-editorial .bwp-heading', 'rise'], ['.gd-hue-editorial .bwp-stat', 'fade', 75], ['.gd-hue-editorial .dnh-title', 'rise']],
+  apps: [['.apps-directory--hue .apps-directory-group-heading', 'rise'], ['.apps-directory--hue .editorial-app-card-icon', 'fade', 75]],
+  homeroom: [['.hr4-command-heading__copy h2', 'fade'], ['.hr4-panel-header h3', 'fade']],
+  'assessment-core': [['.qb-shell .qb-section-head h2', 'fade'], ['.qb-shell .qb-card-meta', 'fade', 75]],
+  settings: [['.settings-google-section-heading h2', 'fade'], ['.settings-m3-card-head h3', 'fade']],
+  login: [['.hue-page .hue-title', 'fade']],
+  register: [['.auth-google-form-header h1', 'fade']],
+  tool: [['.qb-shell .qb-section-head h2', 'fade'], ['.qb-shell .qb-card-meta', 'fade', 75], ['.thpt-library-heading h2', 'rise'], ['.thpt-card-icon', 'fade', 75], ['.gbmac-roster-heading h2', 'fade'], ['.lcs-arcade-titlecopy', 'fade'], ['.bt-page-head h2', 'fade']],
+});
+const EXCLUDED = '[role="dialog"],[aria-modal="true"],[hidden],[inert],.is-editing,.is-launcher-editing,.is-launcher-edit-mode,.hero-cms,.hero-cms--editor-preview,.launcher-admin-panel,.settings-launcher-drawer';
+export function installHueMotion({route, reduced, doc = document, win = window}) {
+  const noop = () => {};
+  if (reduced || !win.IntersectionObserver || !win.MutationObserver) return noop;
+  const main = doc.getElementById('bes-main-content');
+  const shell = main?.closest('.app-shell');
+  if (!main || !shell) return noop;
+  const root = doc.documentElement;
+  const media = win.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const allowed = () => !media?.matches && root.dataset.performance !== 'low' &&
+    root.dataset.motionEnabled !== 'false' && shell.dataset.christmas !== 'on';
+  const specs = MOTION_TARGETS[route] || [];
+  const seen = new WeakSet();
+  const pending = new Map();
+  const running = new Map();
+  let active = false;
+  function clear(node) {
+    const timer = running.get(node);
+    if (timer !== undefined) win.clearTimeout(timer);
+    node.removeAttribute('data-him-motion');
+    node.style.removeProperty('--him-delay');
+    node.removeEventListener('animationend', end);
+    node.removeEventListener('animationcancel', end);
+    running.delete(node);
+  }
+  function end(event) {
+    if (event.target === event.currentTarget && event.animationName?.startsWith('him-')) clear(event.currentTarget);
+  }
+  const observer = new win.IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting || !active) continue;
+      const node = entry.target;
+      const spec = pending.get(node);
+      observer.unobserve(node);
+      pending.delete(node);
+      if (!spec || !node.isConnected || !allowed() || node.closest(EXCLUDED)) continue;
+      const [kind, delay] = spec;
+      // Never change image loading or wait on a lazy image. A missed mask is preferable.
+      if (kind === 'mask' && node.tagName === 'IMG' && (!node.complete || !node.naturalWidth)) continue;
+      if (node.contains(doc.activeElement)) continue;
+      node.style.setProperty('--him-delay', delay + 'ms');
+      node.addEventListener('animationend', end);
+      node.addEventListener('animationcancel', end);
+      running.set(node, win.setTimeout(() => clear(node), 1200 + delay));
+      node.setAttribute('data-him-motion', kind);
+    }
+  }, { threshold: 0.12 });
+  function add(node, kind, delay = 0) {
+    if (seen.has(node) || node.closest(EXCLUDED)) return;
+    // Above-the-fold content must not fade after first paint.
+    const box = node.getBoundingClientRect();
+    if (route !== 'login' && route !== 'register' && box.height > 0 && box.top < win.innerHeight && box.bottom > 0) {
+      seen.add(node);
+      return;
+    }
+    seen.add(node);
+    pending.set(node, [kind, delay]);
+    observer.observe(node);
+  }
+  function scan(target) {
+    if (!active || target.nodeType !== 1) return;
+    for (const [selector, kind, stagger = 0] of specs) {
+      if (target.matches(selector)) add(target, kind);
+      target.querySelectorAll(selector).forEach((node, index) => add(node, kind, Math.min(index, 4) * stagger));
+    }
+  }
+  const mutation = new win.MutationObserver(records => {
+    for (const record of records) for (const node of record.addedNodes) scan(node);
+    for (const node of pending.keys()) if (!node.isConnected) {
+      observer.unobserve(node); pending.delete(node);
+    }
+    for (const node of running.keys()) if (!node.isConnected) clear(node);
+  });
+  function stop() {
+    active = false;
+    mutation.disconnect(); observer.disconnect();
+    pending.clear();
+    for (const node of running.keys()) clear(node);
+    shell.removeAttribute('data-him-active');
+  }
+  function sync() {
+    if (!allowed()) { stop(); return; }
+    if (active) return;
+    active = true;
+    shell.setAttribute('data-him-active', 'true');
+    scan(main);
+    const footerRule = shell.querySelector('.hue-footer-grid');
+    if (footerRule) add(footerRule, 'footer');
+    mutation.observe(main, { childList: true, subtree: true });
+  }
+  media?.addEventListener?.('change', sync);
+  win.addEventListener('bes-global-motion-updated', sync);
+  sync();
+  return () => {
+    media?.removeEventListener?.('change', sync);
+    win.removeEventListener('bes-global-motion-updated', sync);
+    stop();
+  };
+}
