@@ -1,5 +1,7 @@
 // Browser-only spreadsheet import. Historical summaries are never expanded into fake sessions.
 export const DETAIL_HEADERS = ['Học sinh','Mã HS','Lớp','Chuyên đề','Bài kiểm tra','Ngày kiểm tra','Điểm /10'];
+export const EXCEL_DETAIL_HEADERS = ['Lớp','Họ và tên học sinh','Lần kiểm tra','Ngày kiểm tra','Giờ kiểm tra','Hoạt động kiểm tra','Chuyên đề','Điểm /10','Mã HS'];
+export const EXCEL_SUMMARY_HEADERS = ['Lớp','Họ và tên học sinh','Số lần đánh giá','Điểm TB /10','Ngày gần nhất','Chuyên đề','Giờ gần nhất','Mã HS'];
 const SUMMARY_HEADERS = ['Học sinh','Mã HS','Số lần đánh giá','Điểm TB /10','Chuyên đề','Lần gần nhất'];
 const clean = v => String(v ?? '').trim();
 const norm = v => clean(v).normalize('NFC').toLocaleLowerCase('vi');
@@ -56,39 +58,56 @@ function dateValue(value) {
   if (!Number.isFinite(check.getTime()) || check.toISOString().slice(0,19)!==local) return '';
   return new Date(local+'+07:00').toISOString();
 }
+function combinedDate(day, time) {
+  let hhmm='';
+  if (time instanceof Date && Number.isFinite(time.getTime())) hhmm=time.toISOString().slice(11,16);
+  else if (typeof time==='number' && time>=0 && time<1) {
+    const minutes=Math.floor(time*1440+0.00001);
+    hhmm=String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
+  } else {
+    const match=clean(time).match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+    if(match) hhmm=match[1].padStart(2,'0')+':'+match[2];
+  }
+  if(!hhmm)return '';
+  let date=day;
+  if(day instanceof Date && Number.isFinite(day.getTime()))date=day.toISOString().slice(0,10);
+  else if(typeof day==='number' && day>=61 && day<2958466)date=new Date(Date.UTC(1899,11,30)+Math.floor(day)*86400000).toISOString().slice(0,10);
+  return dateValue(clean(date)+' '+hhmm);
+}
 const scoreValue = v => /^\d+(?:[.,]\d{1,2})?$/.test(clean(v)) && Number(clean(v).replace(',','.')) <= 10 ? Number(clean(v).replace(',','.')) : null;
 const sameFocus = (a,b) => [...new Set(a)].sort().join('|') === [...new Set(b)].sort().join('|');
 
 export function planAssessmentImport(rows, classes, reportResults, reportSessions, reportClass='') {
-  if (!rows.length || rows.length > 2001) throw new Error('File phải có tiêu đề và tối đa 2.000 dòng dữ liệu.');
+  if (!rows.length || rows.length > 10001) throw new Error('File phải có tiêu đề và tối đa 10.000 dòng dữ liệu.');
   const headers = rows[0].map(norm);
   const has = list => list.every(h=>headers.includes(norm(h)));
   const summary = has(SUMMARY_HEADERS);
-  if (!summary && !has(DETAIL_HEADERS)) throw new Error('Sai tiêu đề cột. Hãy tải mẫu nhập chi tiết hoặc dùng CSV tổng hợp đã xuất.');
+  const expanded = has(EXCEL_DETAIL_HEADERS.slice(0,8));
+  if (!summary && !expanded && !has(DETAIL_HEADERS)) throw new Error('Sai tiêu đề cột. Hãy tải mẫu nhập chi tiết hoặc dùng CSV tổng hợp đã xuất.');
   if (new Set(headers.filter(Boolean)).size !== headers.filter(Boolean).length) throw new Error('Tiêu đề cột bị trùng.');
   const roster = classes.filter(c=>!reportClass || c.className===reportClass).flatMap(c=>(c.students||[]).map(s=>({...s,className:c.className,grade:c.grade})));
   const output=[], groups=new Map(), seen=new Set();
-  const resultRef = (r,s) => r.className===s.className && (norm(r.studentCode)===norm(s.code) || [s.ref,s.legacyRef].filter(Boolean).includes(r.studentRef));
+  const resultRef = (r,s) => r.className===s.className && ((!!s.code && norm(r.studentCode)===norm(s.code)) || [s.ref,s.legacyRef].filter(Boolean).includes(r.studentRef));
   for (let i=1;i<rows.length;i++) {
     const row=rows[i]; if (!row.some(v=>clean(v))) continue;
     const get=h=>row[headers.indexOf(norm(h))];
-    const code=clean(get('Mã HS')), name=clean(get('Học sinh'));
+    const code=clean(get('Mã HS')), name=clean(get(expanded?'Họ và tên học sinh':'Học sinh'));
     const entry={line:i+1,code,name,status:'error',message:''}; output.push(entry);
     const error=msg=>{entry.status='error';entry.message=msg;};
-    if (!summary && ['Chuyên đề','Bài kiểm tra','Ngày kiểm tra','Điểm /10'].every(h=>!clean(get(h)))) {
+    if (!summary && (expanded?['Chuyên đề','Hoạt động kiểm tra','Ngày kiểm tra','Giờ kiểm tra','Điểm /10']:['Chuyên đề','Bài kiểm tra','Ngày kiểm tra','Điểm /10']).every(h=>!clean(get(h)))) {
       entry.status='skip';entry.message='Dòng mẫu chưa điền kết quả.';continue;
     }
-    const matches=roster.filter(s=>code && norm(s.code)===norm(code) && (summary || s.className===clean(get('Lớp'))));
-    if (matches.length!==1) {error('Mã HS không thuộc lớp được phân công hoặc không duy nhất.');continue;}
-    const s=matches[0]; entry.name=s.fullName;entry.className=s.className;
+    const matches=roster.filter(s=>(code ? norm(s.code)===norm(code) : expanded && name && norm(s.fullName)===norm(name)) && (summary || s.className===clean(get('Lớp'))));
+    if (matches.length!==1) {error('Không tìm thấy học sinh duy nhất trong lớp được phân công. Kiểm tra mã HS hoặc họ tên.');continue;}
+    const s=matches[0]; entry.name=s.fullName;entry.code=s.code;entry.className=s.className;
     if (name && norm(name)!==norm(s.fullName)) {error('Tên không khớp mã học sinh.');continue;}
     const score=scoreValue(get(summary?'Điểm TB /10':'Điểm /10'));
-    const date=dateValue(get(summary?'Lần gần nhất':'Ngày kiểm tra'));
+    const date=expanded?combinedDate(get('Ngày kiểm tra'),get('Giờ kiểm tra')):dateValue(get(summary?'Lần gần nhất':'Ngày kiểm tra'));
     const topics=clean(get('Chuyên đề')).split(',').map(focus);
     if (score===null || !date || topics.some(v=>!v)) {error('Điểm 0–10, ngày hợp lệ và chuyên đề chuẩn là bắt buộc.');continue;}
     entry.score=score;
     const prior=reportResults.filter(r=>resultRef(r,s));
-    let title=clean(get('Bài kiểm tra')), topic=topics[0];
+    let title=clean(get(expanded?'Hoạt động kiểm tra':'Bài kiểm tra')), topic=topics[0];
     if (summary) {
       const summaryKey='summary|'+s.className+'|'+s.ref;
       if (seen.has(summaryKey)) {error('Học sinh xuất hiện nhiều lần trong báo cáo tổng hợp.');continue;}
@@ -104,6 +123,7 @@ export function planAssessmentImport(rows, classes, reportResults, reportSession
       if (prior.length || count!==1 || topics.length!==1) {error('Bản tổng hợp không đủ điểm từng lần hoặc chồng lấp lịch sử; dùng mẫu chi tiết.');continue;}
       title='Nhập lịch sử từ CSV (không rõ tên bài) — '+s.code;
     } else if (!title || title.length>250 || topics.length!==1) {error('Cần tên bài và đúng một chuyên đề cho mỗi phiên.');continue;}
+    if(expanded && (!Number.isInteger(Number(get('Lần kiểm tra'))) || Number(get('Lần kiểm tra'))<1)) {error('Lần kiểm tra phải là số nguyên dương.');continue;}
     const key=JSON.stringify([s.className,title,topic,minute(date)]);
     const duplicate=key+'|'+s.ref;
     if (seen.has(duplicate)) {error('Dòng học sinh trùng trong file.');continue;}
@@ -122,7 +142,7 @@ export function planAssessmentImport(rows, classes, reportResults, reportSession
     const p=group.payload;
     const existingResults=reportResults.filter(r=>r.className===p.className && r.activityTitle===p.activityTitle && r.focusArea===p.focusArea && minute(r.completedAt)===minute(p.completedAt));
     if (group.existing.length || existingResults.length) {
-      const allMatch=p.results.every(s=>existingResults.some(r=>(r.studentRef===s.studentRef || norm(r.studentCode)===norm(s.studentCode)) && r.grade10===s.grade10));
+      const allMatch=p.results.every(s=>existingResults.some(r=>(r.studentRef===s.studentRef || (!!s.studentCode && norm(r.studentCode)===norm(s.studentCode))) && r.grade10===s.grade10));
       for (const e of group.entries) {e.status=allMatch?'skip':'error';e.message=allMatch?'Kết quả đã tồn tại.':'Phiên đã tồn tại; không ghi đè hoặc nhập trùng.';}
     } else payloads.push(p);
   }
