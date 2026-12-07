@@ -18,3 +18,15 @@ assert.equal(planFeedbackImport([FEEDBACK_HEADERS,updated],classes,existing,'11.
 assert.notEqual(feedbackKey('11.3','a'),feedbackKey('12.6','a'));
 assert.equal(planFeedbackImport([FEEDBACK_HEADERS,updated,updated],classes,existing,'11.3',year).entries[1].status,'error');
 console.log('PASS: feedback template, class/student isolation, school year, blank preservation and duplicate detection.');
+
+const personal=[...rows[1]];personal[5]='Nhận xét cá nhân';personal[7]='Hỗ trợ riêng';personal[8]='Ôn luyện vào thứ sáu';
+const personalPlan=planFeedbackImport([FEEDBACK_HEADERS,personal],classes,[],'11.3',year);
+assert.equal(personalPlan.payloads.length,1);
+assert.equal(personalPlan.payloads[0].actions,'Ôn luyện vào thứ sáu\nHỗ trợ cá nhân: Hỗ trợ riêng');
+assert(!('support' in personalPlan.payloads[0]));
+const simulationPlan=planFeedbackImport([[...FEEDBACK_HEADERS,'Nhãn'],[...personal,'Mô phỏng']],classes,[],'11.3',year);
+assert.equal(simulationPlan.simulationCount,1);
+assert(simulationPlan.payloads[0].feedback.startsWith('[Mô phỏng] '));
+assert(simulationPlan.payloads[0].actions.startsWith('[Mô phỏng] '));
+assert.equal(planFeedbackImport([[...FEEDBACK_HEADERS,'Nhãn'],[...personal,'Mô phỏng']],classes,existing,'11.3',year).payloads.length,0);
+console.log('PASS: personal support mapping, visible simulation labeling, and protection of actual feedback.');
