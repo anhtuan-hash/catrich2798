@@ -30,6 +30,13 @@ import {
 } from '../utils/homepageHeroCms.js';
 import { uploadHomeHeroMedia } from '../utils/homepageHeroMediaOptimizer.js';
 import MobileHeroAdminField from './MobileHeroAdminField.jsx';
+// The editor is also lazy-loaded from Settings, without visiting Home.
+import '../styles/HomeHeroCmsEditor.css';
+import '../styles/HomeHeroCmsPreviewDock.css';
+import '../styles/HomeHeroCmsEditorGoogle.css';
+import '../styles/HomeHeroCmsEditorApproved.css';
+import '../styles/HomeHeroCmsEditorInteractionFix.css';
+import '../styles/HomeHeroCmsEditorDrawer.css';
 
 const TABS = [
   ['content', Type, 'Nội dung'],
@@ -119,6 +126,7 @@ function sanitizeMessage(error) {
 
 export default function HomeHeroCmsEditor({
   open,
+  fromSettings = false,
   currentUser,
   language = 'vi',
   initialConfig,
@@ -343,7 +351,7 @@ export default function HomeHeroCmsEditor({
   if (!open || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div className="hero-editor hero-editor--drawer" data-preview-expanded={previewExpanded ? 'true' : 'false'} role="dialog" aria-modal="true" aria-label="Trình chỉnh sửa Hero trang chủ" onMouseDown={(event) => { if (event.target === event.currentTarget) closeEditor(); }}>
+    <div className="hero-editor hero-editor--drawer" data-settings-hero-editor={fromSettings ? "true" : undefined} data-preview-expanded={previewExpanded ? 'true' : 'false'} role="dialog" aria-modal="true" aria-label="Trình chỉnh sửa Hero trang chủ" onMouseDown={(event) => { if (event.target === event.currentTarget) closeEditor(); }}>
       <div className="hero-editor__shell" ref={shellRef}>
         <header className="hero-editor__header">
           <div className="hero-editor__identity">

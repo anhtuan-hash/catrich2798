@@ -134,6 +134,41 @@ try {
     });
   }
 
+  const heroSections = [
+    ['Trang chủ', 'Trình chỉnh sửa Hero trang chủ', 'Nền'],
+    ['Dashboard', 'Chỉnh sửa Hero Dashboard', 'Hình nền'],
+    ['Chủ nhiệm', 'Chỉnh sửa Hero Chủ nhiệm', 'Hình nền'],
+    ['Sổ điểm', 'Chỉnh sửa Hero Sổ điểm', 'Hình nền'],
+    ['Kiểm tra', 'Chỉnh sửa Hero Kiểm tra', null],
+  ];
+  for (const [width, height] of [[320, 568], [1440, 900]]) {
+    for (const [section, label, backgroundTab] of heroSections) {
+      await run('settings-hero-' + section, width, height, 'admin', 'settings', async page => {
+        await page.getByRole('button', { name: /Quản lý Hero Tải ảnh/ }).click();
+        const manager = page.getByRole('region', { name: 'Quản lý Hero' });
+        const launcher = manager.getByRole('article').filter({
+          has: page.getByRole('heading', { name: section, exact: true }),
+        }).getByRole('button', { name: 'Chỉnh sửa Hero', exact: true });
+        await launcher.click();
+
+        const dialog = page.getByRole('dialog', { name: label, exact: true });
+        const close = dialog.getByRole('button', { name: /^Đóng/ });
+        await dialog.waitFor();
+        await assertBounds(close);
+        if (backgroundTab) {
+          await dialog.getByRole('button', { name: backgroundTab, exact: true }).click();
+        } else {
+          await dialog.getByRole('heading', { name: 'Ảnh hoặc video nền' }).click();
+        }
+        await dialog.waitFor();
+        await close.click();
+        await dialog.waitFor({ state: 'hidden' });
+        await manager.waitFor();
+        await page.waitForFunction(el => document.activeElement === el, await launcher.elementHandle());
+      });
+    }
+  }
+
   for (const route of disabled) {
     await run(route, 320, 568, 'admin', route, async page => {
       await page.getByRole('heading', { name: 'Mục này hiện không khả dụng' }).waitFor();

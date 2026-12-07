@@ -24,6 +24,7 @@ import '../styles/SettingsLauncherDrawerRedesign.css';
 import '../styles/SettingsLauncherPortalCompat.css';
 import '../styles/SettingsAccountDrawerRefinement.css';
 import SettingsLauncherHome, { SETTINGS_LAUNCHER_TILES } from '../components/settings/SettingsLauncherHome.jsx';
+const SettingsHeroManager = lazy(() => import('../components/settings/SettingsHeroManager.jsx'));
 const SettingsTeacherManagement = lazy(() => import('../components/settings/SettingsTeacherManagement.jsx'));
 const EventManagerPage = lazy(() => import('../features/events/admin/EventManagerPage.jsx'));
 const GlobalFontAdminPanel = lazy(() => import('../components/admin/GlobalFontAdminPanel.jsx'));
@@ -152,13 +153,14 @@ export default function Settings({
   const moduleTitle = SETTINGS_LAUNCHER_TILES.find(item => item.id === activeModule);
   const openModule = (id) => {
     if (!SETTINGS_LAUNCHER_TILES.some(item => item.id === id)) return;
-    if (['permissions','teacher-create','events'].includes(id) && !isAdminRole(currentUser?.role)) return;
+    if (['permissions','teacher-create','events','hero'].includes(id) && !isAdminRole(currentUser?.role)) return;
     previousTriggerRef.current = document.activeElement;
-    setDetailFullscreen(['appearance','permissions','teacher-create','events'].includes(id));
+    setDetailFullscreen(['appearance','permissions','teacher-create','events','hero'].includes(id));
     setAppearanceTab(['admin','administrator'].includes(String(currentUser?.role||'').toLowerCase()) ? 'global-font' : 'language');
     setActiveModule(id);
   };
   const closeModule = () => {
+    if (activeModule === 'hero' && document.querySelector('[data-settings-hero-editor="true"]')) return;
     if (activeModule === 'appearance' && (motionDirty || fontDirty || regionalFontDirty) && !window.confirm(vi ? 'Bạn có tùy chỉnh giao diện chưa lưu. Đóng và bỏ phần xem trước?' : 'You have unsaved appearance changes. Close and discard previews?')) return;
     if (passwordForm.current || passwordForm.next || passwordForm.confirm) {
       if (!window.confirm(vi ? 'Bạn có thông tin mật khẩu chưa gửi. Đóng và bỏ nội dung đang nhập?' : 'Discard your unsent password changes?')) return;
@@ -177,6 +179,8 @@ export default function Settings({
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const handleKeys = (event) => {
+      // The topmost Hero editor owns keyboard focus and Escape until it closes.
+      if (event.defaultPrevented || (activeModule === 'hero' && document.querySelector('[data-settings-hero-editor="true"]'))) return;
       // Nested authentication portals manage their own Escape keys.
       if (!event.target?.closest?.('.settings-launcher-drawer')) return;
       if (event.key === 'Escape') { event.preventDefault(); closeModule(); return; }
@@ -408,13 +412,10 @@ export default function Settings({
                     </section>
                   </div>
                 ) : null}
-                {activeModule === 'hero' ? (
-                  <div className="settings-launcher-links">
-                    <p>{vi ? 'Mỗi ứng dụng có ảnh nền Hero độc lập. Mở ứng dụng tương ứng và sử dụng biểu tượng bút chì nếu tài khoản có quyền.' : 'Hero backgrounds are independent. Open an app and use the edit pencil if authorized.'}</p>
-                    <a href="#/dashboard">Dashboard <b>↗</b></a>
-                    <a href="#/homeroom">{vi ? 'Chủ nhiệm' : 'Homeroom'} <b>↗</b></a>
-                    <a href="#/tool/gradebook-studio">{vi ? 'Sổ điểm' : 'Gradebook'} <b>↗</b></a>
-                  </div>
+                {activeModule === 'hero' && isAdminRole(currentUser?.role) ? (
+                  <Suspense fallback={<p>{vi ? 'Đang mở quản lý Hero…' : 'Loading hero manager…'}</p>}>
+                    <SettingsHeroManager currentUser={currentUser} language={language} />
+                  </Suspense>
                 ) : null}
                 {activeModule === 'apps' ? (
                   <div className="settings-launcher-links">

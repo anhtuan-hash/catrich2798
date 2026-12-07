@@ -2,9 +2,13 @@
 
 The deep audit starts from production commit
 `5aed8f3962457cb97d6e7f52cfc64b879aacf34c` (Vercel deployment
-`dpl_AtnJNpDtvrhqkWQdvacSMtUXPrqE`). The fixes are isolated on
-`hue-deep-ui-audit`. That production deployment is the rollback reference.
-The previous Huế migration and its evidence remain part of the baseline.
+`dpl_AtnJNpDtvrhqkWQdvacSMtUXPrqE`). The V3 fixes are isolated on
+`hue-deep-ui-audit`. The integration baseline for this checkpoint is production
+commit `4dbf38dac48d42995dc595623f980b30dba3276e` (Vercel deployment
+`dpl_Ai7z53s2dxzcDdo9QMbQJKwHhq8n`), which includes the centralized Hero
+management and its portal fixes. The original Huế migration and screenshots
+remain evidence for the initial baseline. Refresh the production alias before
+any release to identify the current rollback reference.
 
 ## Route, component and legacy inventory
 
@@ -62,6 +66,10 @@ sessions. Checks cover nested composer focus and content changes, permission
 dialog input without submission, appearance tab selection, legacy recovery and
 back navigation, unknown URL reload, the guest redirect, student access denial,
 and footer image decoding and Cambridge geometry from 320 px to 3840 px.
+After integrating the latest production version, the browser suite also checks
+the five centralized Hero editors on cold loads, at 320 px and 1440 px. These
+cases exercise the editor controls, close behavior, parent panel and focus
+restoration without saving or publishing.
 The independent observation pass also records unclipped landmarks, visible
 controls and routes for a broader set of page/role combinations. It is not a
 pixel-perfect comparison of every conditional state.
@@ -111,7 +119,7 @@ The standalone `npm test` smoke entry currently errors on a bare CSS import
 | G27 Data/security | PARTIAL | Auth contracts passed the release build; live-role and integration verification pending |
 | G28 Build/runtime | PARTIAL | Release build passed; runtime results apply to covered scenarios |
 | G29 Preview | PARTIAL | Vercel Preview built successfully and the application HTML returned HTTP 200; hosted role and interaction matrix pending |
-| G30 Production | BLOCKED | Existing Huế baseline is live. V3 awaits full required release coverage. |
+| G30 Production | BLOCKED | V3 is aligned with the latest verified production commit. Real-role and full required release coverage are still pending. |
 | G31 Hidden interfaces | PARTIAL | TTCM composer, permission dialog and settings tabs tested; remaining overlays and embedded workflows open |
 | G32 Orphan routes | PARTIAL | Three blank historical paths and an unknown hash handled; dynamic, embedded and role-specific paths still need reconciliation |
 | G33 Conditional states | PARTIAL | Unavailable, not found, loading, access denied and synthetic editor states exercised; failed writes and live data states require isolated fixtures |

@@ -36,6 +36,7 @@ import Footer from './components/Footer.jsx';
 import './features/hue-editorial/shell.css';
 import './features/hue-editorial/surfaces.css';
 import './features/hue-editorial/workspaces.css';
+import './features/hue-editorial/heroes.css';
 import { HueMasthead } from './features/login-editorial/HueLogin.jsx';
 import GlobalLegacyI18nBridge from './components/GlobalLegacyI18nBridge.jsx';
 import PermissionRequestButton from './components/PermissionRequestButton.jsx';

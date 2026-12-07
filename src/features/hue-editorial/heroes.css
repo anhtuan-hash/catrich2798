@@ -1,0 +1,214 @@
+/* Augustverse · shared Huế hero contract.
+   Visual only. Reference: Apps directory and Dashboard, deliberately excluded.
+   Never replace custom CMS art, alternate scrapbook themes, auth or home.
+   Existing markup, action handlers, inputs, live cards and data remain intact. */
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) :is(.hr-page .hr-campus-hero[data-hue-surface="homeroom"]:not(.has-custom-background),.gbmac-studio .gbmac-hero-command:not(.has-custom-media),.lcs-page--hue-editorial > .lch-hero.lch-hero--compact:not(.has-custom-media),.btp-shell .mr-report-lead,.blr-shell .blr-editorial-hero,.sl2-hue-editorial .sl2-heading,.route-hero,.thpt-hero,.newsroom-v823-hero,.qb-v6-hero,.student-support-hero,.admin-v41-hero,.library-v46-hero,.resource-library-hero,.textlab-material-hero,.tcg-workspace-hero,.tax-studio-hero,.v1097-hero,.v1098-hero,.v1095-hero,.v1099-hardening-hero,.bes-health-hero,.hidden-vault-hero,.bes-trash-hero,.external-app-editorial-shell,.tool-hero) {
+  --av-hero-paper:#f8f4ed;
+  --av-hero-ink:#102b3d;
+  --av-hero-red:#a21d28;
+  --av-hero-muted:#514947;
+  --av-hero-art:var(--brian-hue-editorial-art, image-set(url('/assets/hue-editorial/fine-ink/ngo-mon-blossoms.webp') 1x, url('/assets/hue-editorial/fine-ink/ngo-mon-blossoms@2x.webp') 2x));
+  --av-hero-height:clamp(300px,25vw,382px);
+  --av-hero-gutter:clamp(16px,2.6vw,44px);
+  --av-hero-title:clamp(36px,5.3vw,78px);
+  --av-hero-font:var(--bes-font-pageTitle,var(--bes-global-font-family,system-ui,sans-serif));
+  min-height:var(--av-hero-height)!important;
+  background-color:var(--av-hero-paper)!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  color:var(--av-hero-ink)!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) :is(.hr-page .hr-campus-hero[data-hue-surface="homeroom"]:not(.has-custom-background),.gbmac-studio .gbmac-hero-command:not(.has-custom-media),.lcs-page--hue-editorial > .lch-hero.lch-hero--compact:not(.has-custom-media),.btp-shell .mr-report-lead,.blr-shell .blr-editorial-hero,.sl2-hue-editorial .sl2-heading,.route-hero,.thpt-hero,.newsroom-v823-hero,.qb-v6-hero,.student-support-hero,.admin-v41-hero,.library-v46-hero,.resource-library-hero,.textlab-material-hero,.tcg-workspace-hero,.tax-studio-hero,.v1097-hero,.v1098-hero,.v1095-hero,.v1099-hardening-hero,.bes-health-hero,.hidden-vault-hero,.bes-trash-hero,.external-app-editorial-shell,.tool-hero) h1 {
+  font-family:var(--av-hero-font)!important;
+  font-size:var(--av-hero-title)!important;
+  font-weight:650!important;
+  font-style:normal!important;
+  line-height:1.06!important;
+  letter-spacing:-.047em!important;
+  color:var(--av-hero-ink)!important;
+  -webkit-text-fill-color:currentColor!important;
+  text-shadow:none!important;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+  white-space:normal!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) :is(.hr-page .hr-campus-hero[data-hue-surface="homeroom"]:not(.has-custom-background),.gbmac-studio .gbmac-hero-command:not(.has-custom-media),.lcs-page--hue-editorial > .lch-hero.lch-hero--compact:not(.has-custom-media),.btp-shell .mr-report-lead,.blr-shell .blr-editorial-hero,.sl2-hue-editorial .sl2-heading,.route-hero,.thpt-hero,.newsroom-v823-hero,.qb-v6-hero,.student-support-hero,.admin-v41-hero,.library-v46-hero,.resource-library-hero,.textlab-material-hero,.tcg-workspace-hero,.tax-studio-hero,.v1097-hero,.v1098-hero,.v1095-hero,.v1099-hardening-hero,.bes-health-hero,.hidden-vault-hero,.bes-trash-hero,.external-app-editorial-shell,.tool-hero) :is(.hr-campus-hero__copy,.gbmac-hero-content,.lcs-hero-copy,.blr-editorial-hero__copy,.route-hero-copy,.thpt-hero-copy,.newsroom-v823-hero-copy,.qb-v6-hero-copy,.admin-v41-hero-copy,.library-v46-hero-copy,.textlab-hero-copy,.tcg-workspace-hero-copy,.tax-studio-hero-copy,.external-app-editorial-copy) {
+  border-inline-start:2px solid var(--av-hero-red)!important;
+  border-radius:0!important;
+  padding-inline-start:clamp(13px,2vw,26px)!important;
+  min-width:0!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) :is(.hr-page .hr-campus-hero[data-hue-surface="homeroom"]:not(.has-custom-background),.gbmac-studio .gbmac-hero-command:not(.has-custom-media),.lcs-page--hue-editorial > .lch-hero.lch-hero--compact:not(.has-custom-media),.btp-shell .mr-report-lead,.blr-shell .blr-editorial-hero,.sl2-hue-editorial .sl2-heading,.route-hero,.thpt-hero,.newsroom-v823-hero,.qb-v6-hero,.student-support-hero,.admin-v41-hero,.library-v46-hero,.resource-library-hero,.textlab-material-hero,.tcg-workspace-hero,.tax-studio-hero,.v1097-hero,.v1098-hero,.v1095-hero,.v1099-hardening-hero,.bes-health-hero,.hidden-vault-hero,.bes-trash-hero,.external-app-editorial-shell,.tool-hero) :is(.hr-campus-hero__eyebrow,.gbmac-hero-eyebrow,.lcs-hero-kicker,.mr-report-lead__eyebrow,.blr-editorial-hero__eyebrow,.sl2-eyebrow,.eyebrow,.newsroom-v823-kicker) {
+  color:var(--av-hero-ink)!important;
+  -webkit-text-fill-color:currentColor!important;
+  font-weight:750!important;
+  font-size:clamp(10px,1vw,13px)!important;
+  letter-spacing:.12em!important;
+  line-height:1.4!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) :is(.hr-page .hr-campus-hero[data-hue-surface="homeroom"]:not(.has-custom-background),.gbmac-studio .gbmac-hero-command:not(.has-custom-media),.lcs-page--hue-editorial > .lch-hero.lch-hero--compact:not(.has-custom-media),.btp-shell .mr-report-lead,.blr-shell .blr-editorial-hero,.sl2-hue-editorial .sl2-heading,.route-hero,.thpt-hero,.newsroom-v823-hero,.qb-v6-hero,.student-support-hero,.admin-v41-hero,.library-v46-hero,.resource-library-hero,.textlab-material-hero,.tcg-workspace-hero,.tax-studio-hero,.v1097-hero,.v1098-hero,.v1095-hero,.v1099-hardening-hero,.bes-health-hero,.hidden-vault-hero,.bes-trash-hero,.external-app-editorial-shell,.tool-hero) h1 :is(em,.is-assessment,#hr-material-hero-title),
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .mr-report-lead h1 span {
+  color:var(--av-hero-red)!important;
+  -webkit-text-fill-color:currentColor!important;
+  font-style:normal!important;
+}
+/* Existing Huế assets: one artwork family, no duplicate background requests. */
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .hr-page .hr-campus-hero[data-hue-surface="homeroom"]:not(.has-custom-background) {
+  height:auto!important;
+  background-image:none!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .hr-page .hr-campus-hero[data-hue-surface="homeroom"]:not(.has-custom-background)::before {
+  background:linear-gradient(90deg,var(--av-hero-paper) 0%,var(--av-hero-paper) 42%,transparent 65%)!important;
+  inset:0!important;width:auto!important;height:auto!important;
+  pointer-events:none;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .hr-page .hr-campus-hero[data-hue-surface="homeroom"]:not(.has-custom-background) .hr-campus-scene--hue {
+  inset:0 0 0 36%!important;
+  background:transparent!important;
+  mask-image:linear-gradient(90deg,transparent,#000 25%);
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .hr-page .hr-campus-hero[data-hue-surface="homeroom"]:not(.has-custom-background) .hr-campus-scene--hue > img {
+  object-fit:contain!important;object-position:right center!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .hr-page .hr-campus-hero[data-hue-surface="homeroom"]:not(.has-custom-background) .hr-campus-hero__copy {
+  width:min(57%,800px)!important;
+  margin:var(--av-hero-gutter)!important;
+  padding-block:5px!important;
+  padding-inline-end:0!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .hr-page .hr-campus-hero[data-hue-surface="homeroom"]:not(.has-custom-background) .hr-campus-hero__ledger {
+  max-width:100%!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .gbmac-studio .gbmac-hero-command:not(.has-custom-media) .gbmac-hero-content {
+  width:min(51%,700px)!important;
+  margin:var(--av-hero-gutter)!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .gbmac-studio .gbmac-hero-command:not(.has-custom-media) .gbmac-hero-media {
+  background:var(--av-hero-paper)!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .gbmac-studio .gbmac-hero-command:not(.has-custom-media) .gbmac-hue-art {
+  inset:0 0 0 36%!important;
+  background:var(--av-hero-art) right center / contain no-repeat!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .gbmac-studio .gbmac-hero-command:not(.has-custom-media) .gbmac-hero-media::after {
+  background:linear-gradient(90deg,var(--av-hero-paper) 0%,var(--av-hero-paper) 36%,transparent 62%)!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .lcs-page--hue-editorial > .lch-hero.lch-hero--compact:not(.has-custom-media) {
+  padding:var(--av-hero-gutter)!important;
+  background-image:none!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .lcs-page--hue-editorial > .lch-hero:not(.has-custom-media) .lcs-hero-main {
+  width:min(56%,780px)!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .lcs-page--hue-editorial > .lch-hero:not(.has-custom-media) .lcs-hue-art {
+  inset:0 0 0 36%!important;
+  background:var(--av-hero-art) right center / contain no-repeat!important;
+  mask-image:linear-gradient(90deg,transparent,#000 23%);
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .lcs-page--hue-editorial > .lch-hero:not(.has-custom-media) h1 :is(.is-fun,.is-for) {
+  color:var(--av-hero-ink)!important;
+  -webkit-text-fill-color:currentColor!important;
+}
+/* Reports and settings align with Apps, using its actual Ngo Mon artwork. */
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .btp-shell .mr-report-lead,
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .sl2-hue-editorial .sl2-heading {
+  padding:var(--av-hero-gutter)!important;
+  justify-content:center;
+  align-items:flex-start;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .btp-shell .mr-report-lead::before,
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .sl2-hue-editorial .sl2-heading::before {
+  inset:0 0 0 36%!important;
+  background:var(--av-hero-art) right center / contain no-repeat!important;
+  mask-image:linear-gradient(90deg,transparent,#000 25%);
+  pointer-events:none;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .btp-shell .mr-report-lead::after {
+  background:linear-gradient(90deg,var(--av-hero-paper) 0%,var(--av-hero-paper) 34%,transparent 60%)!important;
+  pointer-events:none;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .btp-shell .mr-report-lead > :is(h1,p,.mr-report-lead__eyebrow) {
+  position:relative;z-index:3;
+  max-width:56%!important;
+  margin-block:0!important;
+  padding:4px 0 4px clamp(13px,2vw,26px)!important;
+  border-inline-start:2px solid var(--av-hero-red)!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .sl2-hue-editorial .sl2-heading > div {
+  max-width:56%!important;
+  border-inline-start:2px solid var(--av-hero-red)!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .blr-shell .blr-editorial-hero {
+  background-image:none!important;
+  padding:var(--av-hero-gutter)!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .blr-shell .blr-editorial-hero__art {
+  inset:0 0 0 36%!important;
+  background:var(--av-hero-art) right center / contain no-repeat!important;
+  mask-image:linear-gradient(90deg,transparent,#000 25%);
+}
+/* These are purely decorative shapes, never report controls. */
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .blr-shell .blr-editorial-hero__art :is(.blr-editorial-hero__peach,.blr-editorial-hero__blue,.blr-editorial-hero__motto,.blr-editorial-hero__paper,.blr-editorial-hero__seal,.blr-editorial-hero__accent) {
+  visibility:hidden!important;
+}
+/* Other verified page-level heroes retain their own live preview/stat cards.
+   Use the approved artwork as a non-interactive backdrop, no DOM changes. */
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) :is(.route-hero,.thpt-hero,.newsroom-v823-hero,.qb-v6-hero,.student-support-hero,.admin-v41-hero,.library-v46-hero,.resource-library-hero,.textlab-material-hero,.tcg-workspace-hero,.tax-studio-hero,.v1097-hero,.v1098-hero,.v1095-hero,.v1099-hardening-hero,.bes-health-hero,.hidden-vault-hero,.bes-trash-hero,.external-app-editorial-shell,.tool-hero) {
+  background-image:linear-gradient(90deg,var(--av-hero-paper) 0%,var(--av-hero-paper) 35%,transparent 70%),var(--av-hero-art)!important;
+  background-size:100% 100%,auto 100%!important;
+  background-repeat:no-repeat!important;
+  background-position:center,right center!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) :is(.route-hero,.thpt-hero,.newsroom-v823-hero,.qb-v6-hero,.student-support-hero,.admin-v41-hero,.library-v46-hero,.resource-library-hero,.textlab-material-hero,.tcg-workspace-hero,.tax-studio-hero,.v1097-hero,.v1098-hero,.v1095-hero,.v1099-hardening-hero,.bes-health-hero,.hidden-vault-hero,.bes-trash-hero,.external-app-editorial-shell,.tool-hero) :is(.hr-campus-hero__copy,.gbmac-hero-content,.lcs-hero-copy,.blr-editorial-hero__copy,.route-hero-copy,.thpt-hero-copy,.newsroom-v823-hero-copy,.qb-v6-hero-copy,.admin-v41-hero-copy,.library-v46-hero-copy,.textlab-hero-copy,.tcg-workspace-hero-copy,.tax-studio-hero-copy,.external-app-editorial-copy) {
+  position:relative;z-index:1;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) :is(.hr-page .hr-campus-hero[data-hue-surface="homeroom"]:not(.has-custom-background),.gbmac-studio .gbmac-hero-command:not(.has-custom-media),.lcs-page--hue-editorial > .lch-hero.lch-hero--compact:not(.has-custom-media),.btp-shell .mr-report-lead,.blr-shell .blr-editorial-hero,.sl2-hue-editorial .sl2-heading,.route-hero,.thpt-hero,.newsroom-v823-hero,.qb-v6-hero,.student-support-hero,.admin-v41-hero,.library-v46-hero,.resource-library-hero,.textlab-material-hero,.tcg-workspace-hero,.tax-studio-hero,.v1097-hero,.v1098-hero,.v1095-hero,.v1099-hardening-hero,.bes-health-hero,.hidden-vault-hero,.bes-trash-hero,.external-app-editorial-shell,.tool-hero) :is(button,a,input,select,textarea):focus-visible {
+  outline:2px solid var(--av-hero-red)!important;
+  outline-offset:2px;
+}
+@media(max-width:850px) {
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) :is(.hr-page .hr-campus-hero[data-hue-surface="homeroom"]:not(.has-custom-background),.gbmac-studio .gbmac-hero-command:not(.has-custom-media),.lcs-page--hue-editorial > .lch-hero.lch-hero--compact:not(.has-custom-media),.btp-shell .mr-report-lead,.blr-shell .blr-editorial-hero,.sl2-hue-editorial .sl2-heading,.route-hero,.thpt-hero,.newsroom-v823-hero,.qb-v6-hero,.student-support-hero,.admin-v41-hero,.library-v46-hero,.resource-library-hero,.textlab-material-hero,.tcg-workspace-hero,.tax-studio-hero,.v1097-hero,.v1098-hero,.v1095-hero,.v1099-hardening-hero,.bes-health-hero,.hidden-vault-hero,.bes-trash-hero,.external-app-editorial-shell,.tool-hero) {
+    --av-hero-height:clamp(230px,35vw,310px);
+    --av-hero-title:clamp(32px,6.4vw,52px);
+    --av-hero-gutter:clamp(12px,2.5vw,24px);
+  }
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .hr-page .hr-campus-hero[data-hue-surface="homeroom"]:not(.has-custom-background) .hr-campus-hero__copy,
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .gbmac-studio .gbmac-hero-command:not(.has-custom-media) .gbmac-hero-content {
+    width:calc(100% - 2 * var(--av-hero-gutter))!important;
+  }
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .lcs-page--hue-editorial > .lch-hero:not(.has-custom-media) .lcs-hero-main {
+    width:100%!important;
+  }
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .btp-shell .mr-report-lead > :is(h1,p,.mr-report-lead__eyebrow),
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .sl2-hue-editorial .sl2-heading > div {
+    max-width:88%!important;
+  }
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) :is(.hr-campus-scene--hue,.gbmac-hue-art,.lcs-hue-art,.blr-editorial-hero__art) {
+    opacity:.30!important;
+  }
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) :is(.mr-report-lead,.sl2-heading)::before {opacity:.32!important}
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) :is(.route-hero,.thpt-hero,.newsroom-v823-hero,.qb-v6-hero,.student-support-hero,.admin-v41-hero,.library-v46-hero,.resource-library-hero,.textlab-material-hero,.tcg-workspace-hero,.tax-studio-hero,.v1097-hero,.v1098-hero,.v1095-hero,.v1099-hardening-hero,.bes-health-hero,.hidden-vault-hero,.bes-trash-hero,.external-app-editorial-shell,.tool-hero) {
+    background-image:linear-gradient(90deg,var(--av-hero-paper) 0%,#f8f4edcf 67%,#f8f4ed80 100%),var(--av-hero-art)!important;
+  }
+}
+@media print {
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) :is(.hr-page .hr-campus-hero[data-hue-surface="homeroom"]:not(.has-custom-background),.gbmac-studio .gbmac-hero-command:not(.has-custom-media),.lcs-page--hue-editorial > .lch-hero.lch-hero--compact:not(.has-custom-media),.btp-shell .mr-report-lead,.blr-shell .blr-editorial-hero,.sl2-hue-editorial .sl2-heading,.route-hero,.thpt-hero,.newsroom-v823-hero,.qb-v6-hero,.student-support-hero,.admin-v41-hero,.library-v46-hero,.resource-library-hero,.textlab-material-hero,.tcg-workspace-hero,.tax-studio-hero,.v1097-hero,.v1098-hero,.v1095-hero,.v1099-hardening-hero,.bes-health-hero,.hidden-vault-hero,.bes-trash-hero,.external-app-editorial-shell,.tool-hero) {min-height:0!important;background-image:none!important}
+}
+
+/* Standalone application pages are not always tagged as a Huế route.
+   Scope to the site's global design flag and preserve their interactive feature cards. */
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .external-app-editorial-shell {
+  --external-app-accent:var(--av-hero-red);
+  --editorial-ink:var(--av-hero-ink);
+  --editorial-paper-2:#fffdf9;
+  --editorial-line:#ddd4c8;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .external-app-editorial-shell .external-app-editorial-deck {
+  border-color:var(--av-hero-red)!important;
+  color:var(--av-hero-muted)!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .external-app-editorial-shell .external-app-editorial-feature {
+  border-color:#ddd4c8!important;
+  box-shadow:0 2px 6px #57413912!important;
+}

@@ -18,7 +18,7 @@ function Slider({title,value,onChange,min=0,max=100}) {
   </label>;
 }
 export default function LessonCheckHeroEditor({
-  open, initialConfig, currentUser, language='vi', onClose, onPreview, onPublished,
+  open, fromSettings = false, initialConfig, currentUser, language='vi', onClose, onPreview, onPublished,
 }) {
   const vi = language !== 'en';
   const [config,setConfig] = useState(() => normalizeLessonCheckHero(initialConfig));
@@ -116,7 +116,7 @@ export default function LessonCheckHeroEditor({
   };
   if(!open || typeof document==='undefined') return null;
   const hasMedia=config.backgroundType!=='none'&&Boolean(config.backgroundUrl);
-  return createPortal(<div className="lch-editor-overlay" role="presentation" onMouseDown={(event) => {
+  return createPortal(<div className="lch-editor-overlay" data-settings-hero-editor={fromSettings ? "true" : undefined} role="presentation" onMouseDown={(event) => {
     if(event.target===event.currentTarget) close();
   }}>
     <section className="lch-editor" ref={sheetRef} role="dialog" aria-modal="true"

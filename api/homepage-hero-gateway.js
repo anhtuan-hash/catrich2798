@@ -1,9 +1,11 @@
 import homepagePublish from '../serverless-handlers/homepage-hero-publish.js';
 import homepageMobilePublish from '../serverless-handlers/homepage-mobile-hero-publish.js';
+import sectionPublish from '../serverless-handlers/section-hero-publish.js';
 
 const handlers = Object.freeze({
   publish: homepagePublish,
   'mobile-publish': homepageMobilePublish,
+  'section-publish': sectionPublish,
 });
 
 export default async function homepageHeroGateway(req, res) {
