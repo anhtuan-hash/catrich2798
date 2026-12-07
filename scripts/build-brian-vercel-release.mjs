@@ -28,6 +28,7 @@ const checks=[
   ['node',['scripts/test-report-proofreading.mjs']],
   ['node',['scripts/test-assessment-vietnamese-pdf-font.mjs']],
   ['node',['scripts/test-assessment-report-feedback.mjs']],
+  ['node',['scripts/test-assessment-workbook-roundtrip.mjs']],
   ['node',['scripts/test-editorial-app-heroes.mjs']],
   ['npm',['run','version:sync']],
   ['npm',['run','audit:inactive-modules']],
