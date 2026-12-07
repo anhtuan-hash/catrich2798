@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": "1793195941901-e2ee7a3d-clear-glass",
-  "publishedAt": "2026-10-28T13:59:01.901Z",
+  "revision": "1796623235765-bd550e89",
+  "publishedAt": "2026-12-07T06:00:35.765Z",
   "publishedBy": "anhtuan@pek.edu.vn",
   "delivery": "vercel-static",
   "config": {
@@ -83,9 +83,9 @@
     ],
     "background": {
       "type": "image",
-      "url": "/hero/media/hero-1793195941901-36cea510456f.webp",
+      "url": "/hero/media/hero-1796623235765-d4b4b6c97619.webp",
       "posterUrl": "",
-      "fileName": "hero-1793195941901-36cea510456f.webp",
+      "fileName": "hero-1796623235765-d4b4b6c97619.webp",
       "mimeType": "image/webp",
       "fit": "cover",
       "positionX": 70,
