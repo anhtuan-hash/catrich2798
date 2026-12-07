@@ -559,10 +559,21 @@ export default function AssessmentWorkspace({
     studentExportLock.current=true;setStudentExportBusy(true);setStudentExportStatus(importText('Đang tạo PDF…','Generating PDFs…'));
     try{
       const teacherName=text(currentUser?.fullName||currentUser?.full_name||currentUser?.name||currentUser?.displayName||currentUser?.user_metadata?.full_name||currentUser?.user_metadata?.name,importText('Giáo viên phụ trách','Teacher in charge'));
+      // The on-screen report snapshot may be capped by the API. Fetch the complete
+      // authorized result history only for PDF export; never change stored scores.
+      setStudentExportStatus(importText('Đang tải đầy đủ lịch sử đánh giá…','Loading complete assessment history…'));
+      const fullResults=await listAssessmentResults(reportClass,{allPages:true});
+      if(!fullResults.ok)throw Error(fullResults.message||importText('Không tải đủ lịch sử đánh giá.','Could not load complete assessment history.'));
+      const fullChoices=buildStudentExportChoices(fullResults.items,rosterRefAliases);
+      const fullIndex=new Map(fullChoices.map(g=>[g.key,g]));
       const feedbackIndex=new Map(reportFeedback.map(r=>[feedbackKey(r.className,r.studentRef),r]));
-      const groups=selectedStudentExports.map(g=>({...g,reportFeedback:feedbackIndex.get(feedbackKey(g.className,g.ref))||null}));
+      const groups=selectedStudentExports.map(selected=>{
+        const g=fullIndex.get(selected.key);
+        if(!g||g.results.length<selected.results.length)throw Error(importText('Lịch sử đánh giá chưa đầy đủ: ','Incomplete assessment history: ')+selected.name);
+        return {...g,reportFeedback:feedbackIndex.get(feedbackKey(g.className,g.ref))||null};
+      });
       await downloadStudentAssessmentZip(groups,{teacherName,language},(done,total)=>setStudentExportStatus(importText('Đã tạo ','Created ')+done+'/'+total+' PDF'));
-      setStudentExportStatus(importText('Đã tạo file ZIP gồm ','Created ZIP containing ')+selectedStudentExports.length+' PDF');
+      setStudentExportStatus(importText('Đã tạo file ZIP gồm ','Created ZIP containing ')+groups.length+' PDF');
     }catch(error){setStudentExportStatus(importText('Không xuất được ZIP: ','ZIP export failed: ')+error.message);}
     finally{studentExportLock.current=false;setStudentExportBusy(false);}
   };
