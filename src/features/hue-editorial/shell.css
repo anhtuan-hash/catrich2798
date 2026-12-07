@@ -1,10 +1,10 @@
 /* Brianverse / Huế editorial shell. Existing nav controls and footer content remain live. */
 .app-shell[data-hue-editorial='on'] {
   --brian-hue-editorial-art: image-set(url('/assets/hue-editorial/fine-ink/ngo-mon-blossoms.webp') 1x, url('/assets/hue-editorial/fine-ink/ngo-mon-blossoms@2x.webp') 2x);
-  --brian-hue-paper: #f9f5ef;
-  --brian-hue-ink: #17191a;
-  --brian-hue-red: #9e2527;
-  --brian-hue-rule: #dfd5cb;
+  --brian-hue-paper: var(--brian-surface-canvas);
+  --brian-hue-ink: var(--brian-ink-primary);
+  --brian-hue-red: var(--brian-accent);
+  --brian-hue-rule: var(--brian-border-default);
 }
 html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on']:where(:not([data-dashboard-scrapbook='on'],[data-apps-scrapbook='on'],[data-gradebook-scrapbook='on'],[data-assessment-scrapbook='on'],[data-november-home='on'],[data-halloween-home-v4='on'])) {
   background-color: var(--brian-hue-paper) !important;
@@ -27,72 +27,6 @@ html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-h
 html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on']:where(:not([data-dashboard-scrapbook='on'],[data-apps-scrapbook='on'],[data-gradebook-scrapbook='on'],[data-assessment-scrapbook='on'],[data-november-home='on'],[data-halloween-home-v4='on']))[data-route] .brian-nav__primary > :is(button.is-active,button.active,button[aria-current='page'],a.is-active,a.active,a[aria-current='page'])::after {
   content: none !important;
 }
-html body #root#root .app-shell[data-hue-editorial='on'][data-route] > footer.footer.signature-footer-collapsible[data-app-shell-footer='true'][data-hue-editorial-footer='on'] {
-  --hue-foot-paper: #faf6ef;
-  --hue-foot-line: #ded3c9;
-  --hue-foot-text: #25211e;
-  --hue-foot-accent: #a12528;
-  width: min(100% - 36px, 1440px) !important;
-  padding: 18px 0 5px !important;
-  margin: 28px auto 0 !important;
-  border: 0 !important;
-  border-top: 1px solid var(--hue-foot-line) !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  color: var(--hue-foot-text) !important;
-  box-shadow: none !important;
-}
-html[data-theme='dark'] body #root#root .app-shell[data-hue-editorial='on'][data-route] > footer.footer.signature-footer-collapsible[data-app-shell-footer='true'][data-hue-editorial-footer='on'],
-html body.theme-dark #root#root .app-shell[data-hue-editorial='on'][data-route] > footer.footer.signature-footer-collapsible[data-app-shell-footer='true'][data-hue-editorial-footer='on'] {
-  --hue-foot-paper: #222222;
-  --hue-foot-line: #514741;
-  --hue-foot-text: #f5efea;
-  --hue-foot-accent: #ffb8ad;
-}
-html body #root#root .app-shell[data-hue-editorial='on'][data-route] > footer.footer.signature-footer-collapsible[data-app-shell-footer='true'][data-hue-editorial-footer='on'] .signature-footer-v50-main {
-  display:grid !important;
-  grid-template-columns: .85fr 1.15fr 1.15fr !important;
-  gap: clamp(10px, 1.6vw, 23px) !important;
-  width:100% !important;
-  padding:0 !important;
-  margin:0 !important;
-}
-html body #root#root .app-shell[data-hue-editorial='on'][data-route] > footer.footer.signature-footer-collapsible[data-app-shell-footer='true'][data-hue-editorial-footer='on'] .signature-footer-v50-main > section {
-  min-height: 0 !important;
-  min-width: 0 !important;
-  padding: clamp(14px, 2vw, 26px) !important;
-  border:1px solid var(--hue-foot-line) !important;
-  border-radius:10px !important;
-  background: var(--hue-foot-paper) !important;
-  color: var(--hue-foot-text) !important;
-  box-shadow:none !important;
-}
-html body #root#root .app-shell[data-hue-editorial='on'][data-route] > footer.footer.signature-footer-collapsible[data-app-shell-footer='true'][data-hue-editorial-footer='on'] :is(h2,.signature-footer-v50-details,.signature-footer-v50-credentials ul) { color:var(--hue-foot-text) !important; }
-html body #root#root .app-shell[data-hue-editorial='on'][data-route] > footer.footer.signature-footer-collapsible[data-app-shell-footer='true'][data-hue-editorial-footer='on'] :is(.signature-footer-v50-section-label,.bes-portfolio-footer-trigger strong) { color:var(--hue-foot-accent) !important; }
-html body #root#root .app-shell[data-hue-editorial='on'][data-route] > footer.footer.signature-footer-collapsible[data-app-shell-footer='true'][data-hue-editorial-footer='on'] .signature-footer-static-summary {
-  display:flex !important;
-  justify-content: space-between !important;
-  align-items:center !important;
-  flex-wrap:wrap;
-  gap:8px 16px;
-  margin:18px 0 0 !important;
-  padding:10px 6px !important;
-  border-top:1px solid var(--hue-foot-line) !important;
-  background:transparent !important;
-}
-.hue-editorial-footer-motto,.hue-editorial-footer-signoff { color:var(--hue-foot-text); font:italic 13px/1.45 Georgia,serif; }
-.hue-editorial-footer-motto { margin:12px 0 0; text-align:center; }
-@media(max-width:760px) {
-  html body #root#root .app-shell[data-hue-editorial='on'][data-route] > footer.footer.signature-footer-collapsible[data-app-shell-footer='true'][data-hue-editorial-footer='on'] .signature-footer-v50-main {grid-template-columns:minmax(0,1fr) !important;}
-}
-
-/* Historical skins pin the credentials card to the entire row at tablet size.
-   Here the three information groups remain peers until the mobile breakpoint. */
-html body #root#root .app-shell[data-hue-editorial='on'][data-route] > footer.footer.signature-footer-collapsible[data-app-shell-footer='true'][data-hue-editorial-footer='on'] .signature-footer-v50-main > section {
-  grid-column: auto !important;
-  grid-row: auto !important;
-}
-
 html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on']:where(:not([data-dashboard-scrapbook='on'],[data-apps-scrapbook='on'],[data-gradebook-scrapbook='on'],[data-assessment-scrapbook='on'],[data-november-home='on'],[data-halloween-home-v4='on']))[data-route] .bes-top-chrome:is([data-bes-pinned-hub='true'],[data-dashboard-static-chrome='true']) .brian-nav {
   background: transparent !important;
   border-radius: inherit !important;

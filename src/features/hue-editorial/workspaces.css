@@ -1,0 +1,167 @@
+/* Existing workspaces use different structural names. Share the editorial
+   treatment at their real landmarks and keep their domain-specific layout. */
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content :is(
+  .qb-v6-hero, .student-support-hero, .v1093-hero, .v1097-hero,
+  .v1099-hardening-hero, .admin-v41-hero, .library-v46-hero, .newsroom-v823-hero,
+  .v1098-hero.governance, .v1095-hero, .bes-trash-hero
+) {
+  color: var(--brian-ink-primary) !important;
+  background: var(--brian-surface-subtle) !important;
+  border: 1px solid var(--brian-border-default) !important;
+  border-inline-start: 4px solid var(--brian-accent) !important;
+  border-radius: var(--brian-radius-sm) !important;
+  box-shadow: var(--brian-shadow-xs) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content :is(
+  .qb-v6-hero, .student-support-hero, .v1093-hero, .v1097-hero,
+  .v1099-hardening-hero, .admin-v41-hero, .library-v46-hero, .newsroom-v823-hero,
+  .v1098-hero.governance, .v1095-hero, .bes-trash-hero
+) :is(h1, h2) {
+  color: var(--brian-ink-primary) !important;
+  -webkit-text-fill-color: currentColor !important;
+  font-family: var(--brian-font-display);
+  letter-spacing: var(--brian-tracking-tight);
+  text-wrap: balance;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content :is(
+  .qb-v6-hero, .student-support-hero, .v1093-hero, .v1097-hero,
+  .v1099-hardening-hero, .admin-v41-hero, .library-v46-hero, .newsroom-v823-hero,
+  .v1098-hero.governance, .v1095-hero, .bes-trash-hero
+) p {
+  color: var(--brian-ink-secondary) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content :is(
+  .qb-panel, .v1093-panel, .v1097-panel, .admin-v41-panel,
+  .admin-v41-table-block, .student-support-panel, .student-support-callout,
+  .news-g4-side-card, .bes-trash-toolbar
+) {
+  background: var(--brian-surface-primary) !important;
+  border-color: var(--brian-border-default) !important;
+  border-radius: var(--brian-radius-sm) !important;
+  box-shadow: var(--brian-shadow-xs) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content :is(
+  .qb-tabs, .qb-skill-tabs, .student-support-tabs, .v1097-tabs
+) :is(button.active, button.is-active, button.is-selected, [aria-selected='true'], [aria-current='page']) {
+  color: var(--brian-accent-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+  background: var(--brian-accent-soft) !important;
+  border-color: var(--brian-accent) !important;
+  box-shadow: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content :is(
+  .qb-panel, .v1093-knowledge-hub, .v1097-page, .admin-v41-panel, .student-support-center
+) :is(a, button, [tabindex], input, select, textarea):focus-visible {
+  outline: 2px solid var(--brian-focus-color) !important;
+  outline-offset: var(--brian-focus-offset) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content :is(
+  .qb-panel, .student-support-center, .admin-page-v41, .v1093-knowledge-hub,
+  .v1097-page, .v1099-hardening-page
+) :is(button.primary, .qb-primary):not(:disabled) {
+  color: var(--brian-ink-inverse) !important;
+  -webkit-text-fill-color: currentColor !important;
+  background: var(--brian-accent) !important;
+  border-color: var(--brian-accent) !important;
+  border-radius: var(--brian-radius-xs) !important;
+  box-shadow: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content :is(
+  .qb-panel, .student-support-center, .admin-page-v41, .v1093-knowledge-hub,
+  .v1097-page, .v1099-hardening-page
+) :is(button.primary, .qb-primary):not(:disabled):hover {
+  background: var(--brian-accent-hover) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content :is(
+  .qb-question-table-head, .admin-v41-table-head, .v1097-job-table > header
+) {
+  background: var(--brian-surface-muted) !important;
+  color: var(--brian-ink-primary) !important;
+  border-color: var(--brian-border-default) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) :is(
+  .brian-nav__popover, .permission-request-dialog, .v1093-drawer-backdrop > [role='dialog'],
+  .news-g4-reader:not(.is-dark)
+) {
+  background: var(--brian-surface-primary) !important;
+  color: var(--brian-ink-primary) !important;
+  border-color: var(--brian-border-default) !important;
+  border-radius: var(--brian-radius-sm) !important;
+  box-shadow: var(--brian-shadow-md) !important;
+}
+
+/* Classroom overview retains its roster commands, CMS art, and status ledger. */
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content .hr-page .hr-campus-hero[data-hue-surface='homeroom'] {
+  --hrc-navy: var(--brian-ink-primary);
+  --hrc-navy-2: var(--brian-info);
+  --hrc-blue: var(--brian-accent);
+  --hrc-ink: var(--brian-ink-primary);
+  --hrc-muted: var(--brian-ink-secondary);
+  background: var(--brian-surface-canvas) !important;
+  border-color: var(--brian-border-default) !important;
+  border-radius: var(--brian-radius-sm) !important;
+  box-shadow: var(--brian-shadow-xs) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content .hr-page .hr-campus-hero[data-hue-surface='homeroom']::before {
+  inset: 0 auto 0 0 !important;
+  border-radius: 0 !important;
+  background: var(--brian-surface-primary) !important;
+  box-shadow: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content .hr-page .hr-campus-hero[data-hue-surface='homeroom']::after {
+  content: none;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content .hr-page .hr-campus-scene--hue {
+  background: var(--brian-surface-canvas) !important;
+  filter: none;
+  opacity: 1 !important;
+}
+
+.hr-campus-scene--hue > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: right bottom;
+  mix-blend-mode: multiply;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content .hr-page [data-hue-surface='homeroom'] :is(.hr-campus-hero__eyebrow, #hr-material-hero-title) {
+  background: none !important;
+  color: var(--brian-accent) !important;
+  -webkit-text-fill-color: currentColor !important;
+  filter: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content .hr-page [data-hue-surface='homeroom'] .hr-campus-hero__accent {
+  background: var(--brian-accent) !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content .hr-page [data-hue-surface='homeroom'] :is(.hr-campus-profile, .hr-campus-hero__actions button) {
+  border-radius: var(--brian-radius-xs) !important;
+  border-color: var(--brian-border-default) !important;
+  background: var(--brian-surface-primary) !important;
+  color: var(--brian-ink-primary) !important;
+  -webkit-text-fill-color: currentColor !important;
+  box-shadow: var(--brian-shadow-xs) !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content .hr-page [data-hue-surface='homeroom'] .hr-campus-hero__actions button.is-primary {
+  background: var(--brian-accent) !important;
+  border-color: var(--brian-accent) !important;
+  color: var(--brian-ink-inverse) !important;
+}

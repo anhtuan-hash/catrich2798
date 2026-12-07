@@ -352,14 +352,14 @@ export default function Settings({
             onOpen={openModule}
           />
           {activeModule && typeof document !== 'undefined' ? createPortal(
-            <div className={`settings-launcher-portal ${document.documentElement.dataset.theme === "dark" || document.querySelector('.app-shell[data-route="settings"]')?.dataset.theme === "dark" ? "is-dark" : ""}`} data-module={activeModule}>
+            <div data-hue-surface="settings" className={`settings-launcher-portal ${document.documentElement.dataset.theme === "dark" || document.querySelector('.app-shell[data-route="settings"]')?.dataset.theme === "dark" ? "is-dark" : ""}`} data-module={activeModule}>
               <button type="button" className="settings-launcher-backdrop"
                 onClick={closeModule} aria-label={vi ? 'Đóng bảng cài đặt' : 'Close settings panel'} />
             <section ref={drawerRef} className={`settings-launcher-drawer ${detailFullscreen ? 'is-fullscreen' : ''}`} role="dialog" aria-modal="true"
               aria-label={vi ? moduleTitle?.vi || 'Cài đặt' : moduleTitle?.en || 'Settings'}>
               <header className="settings-launcher-drawer-header">
                 <span><M3Icon name={activeModule === 'account' ? 'person' : activeModule === 'notifications' ? 'bell' : activeModule === 'data' ? 'storage' : activeModule === 'security' ? 'shield' : 'settings'} /></span>
-                <div><small>BRIAN ENGLISH · SETTINGS</small><strong>{vi ? moduleTitle?.vi : moduleTitle?.en}</strong><span className="settings-launcher-drawer-subtitle">{activeModule === 'appearance' ? (vi ? 'Không gian tùy chỉnh giao diện' : 'Personalize the entire experience') : (vi ? 'Quản lý cài đặt' : 'Manage settings')}</span></div>
+                <div><small>BRIAN ENGLISH · SETTINGS</small><h2 className="hue-surface-title">{vi ? moduleTitle?.vi : moduleTitle?.en}</h2><span className="settings-launcher-drawer-subtitle">{activeModule === 'appearance' ? (vi ? 'Không gian tùy chỉnh giao diện' : 'Personalize the entire experience') : (vi ? 'Quản lý cài đặt' : 'Manage settings')}</span></div>
                 <button type="button" className="settings-launcher-expand" onClick={() => setDetailFullscreen(value => !value)} aria-pressed={detailFullscreen} title={vi ? (detailFullscreen ? 'Thu gọn' : 'Mở rộng') : (detailFullscreen ? 'Reduce' : 'Expand')} aria-label={vi ? (detailFullscreen ? 'Thu gọn bảng cài đặt' : 'Mở rộng bảng cài đặt') : (detailFullscreen ? 'Reduce settings panel' : 'Expand settings panel')}>{detailFullscreen ? '↙' : '⤢'}</button>
                 <button ref={drawerCloseRef} type="button" onClick={closeModule} aria-label={vi ? 'Đóng' : 'Close'} title={vi ? 'Đóng' : 'Close'}>✕</button>
               </header>

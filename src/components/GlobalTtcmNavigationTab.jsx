@@ -742,24 +742,24 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi' }
   const canActOnSelected = Boolean(selectedItem && userIsAssignee(selectedItem, currentUser?.id) && isActionItem(selectedItem));
 
   const panel = open && typeof document !== 'undefined' ? createPortal(
-    <div id={scrapbook.enabled ? 'ttcm-scrapbook' : undefined} className="ttcm-m3-layer" data-global-motion-isolate="true" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !composeOpen) setOpen(false); }}>
+    <div id={scrapbook.enabled ? 'ttcm-scrapbook' : undefined} className="ttcm-m3-layer" data-hue-surface={scrapbook.enabled ? undefined : "ttcm"} data-global-motion-isolate="true" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !composeOpen) setOpen(false); }}>
       {scrapbook.enabled && <div className="ttcm-paper-frame" aria-hidden="true" />}
       <section ref={rootRef} className="ttcm-m3-shell ttcm-reader-shell" role="dialog" aria-modal="true" aria-label="Kênh TTCM">
         <header className="ttcm-m3-topbar">
-          <div className="ttcm-m3-title"><span className="ttcm-m3-title-icon"><Icon name="campaign" size={22} /></span><div><strong>Kênh TTCM</strong><small>{manager ? 'Điều hành và giao tiếp với tổ chuyên môn' : 'Thông báo, tài liệu và yêu cầu từ TTCM'}</small></div></div>
+          <div className="ttcm-m3-title"><span className="ttcm-m3-title-icon"><Icon name="campaign" size={22} /></span><div><h2 className="hue-surface-title">Kênh TTCM</h2><small>{manager ? 'Điều hành và giao tiếp với tổ chuyên môn' : 'Thông báo, tài liệu và yêu cầu từ TTCM'}</small></div></div>
           <div className="ttcm-m3-top-actions">
             <button type="button" className="ttcm-m3-icon-button" onClick={() => { loadFeed(); if (manager && workspaceView === 'history') { loadPeople(); loadResponses(); } }} title="Làm mới" aria-label="Làm mới"><Icon name="refresh" /></button>
-            {manager && workspaceView === 'feed' ? <button type="button" className="ttcm-m3-filled-button" onClick={beginCompose}><Icon name="add" size={18} />Tạo nội dung</button> : null}
+            {manager && workspaceView === 'feed' ? <button type="button" className="ttcm-m3-filled-button" onClick={beginCompose} aria-label="Tạo nội dung"><Icon name="add" size={18} /><span className="ttcm-m3-compose-label">Tạo nội dung</span></button> : null}
             <button type="button" className="ttcm-m3-icon-button" onClick={() => setOpen(false)} title="Đóng" aria-label="Đóng"><Icon name="close" /></button>
           </div>
         </header>
 
         <div className="ttcm-m3-toolbar ttcm-reader-toolbar">
-          <div className="ttcm-m3-workspace-tabs" role="tablist" aria-label="Khu vực TTCM">
-            <button type="button" className={workspaceView === 'feed' ? 'is-selected' : ''} onClick={() => setWorkspaceView('feed')}><Icon name="campaign" size={18} />Trao đổi</button>
-            <button type="button" className={workspaceView === 'schedule' ? 'is-selected' : ''} onClick={() => setWorkspaceView('schedule')}><Icon name="calendar" size={18} />Lịch làm việc</button>
-            <button type="button" className={workspaceView === 'personnel' ? 'is-selected' : ''} onClick={() => setWorkspaceView('personnel')}><Icon name="people" size={18} />Nhân sự</button>
-            {manager ? <button type="button" className={workspaceView === 'history' ? 'is-selected' : ''} onClick={() => { setWorkspaceView('history'); loadPeople(); loadResponses(); }}><Icon name="history" size={18} />Lịch sử & File GV</button> : null}
+          <div className="ttcm-m3-workspace-tabs" role="group" aria-label="Khu vực TTCM">
+            <button type="button" className={workspaceView === 'feed' ? 'is-selected' : ''} aria-pressed={workspaceView === 'feed'} onClick={() => setWorkspaceView('feed')}><Icon name="campaign" size={18} />Trao đổi</button>
+            <button type="button" className={workspaceView === 'schedule' ? 'is-selected' : ''} aria-pressed={workspaceView === 'schedule'} onClick={() => setWorkspaceView('schedule')}><Icon name="calendar" size={18} />Lịch làm việc</button>
+            <button type="button" className={workspaceView === 'personnel' ? 'is-selected' : ''} aria-pressed={workspaceView === 'personnel'} onClick={() => setWorkspaceView('personnel')}><Icon name="people" size={18} />Nhân sự</button>
+            {manager ? <button type="button" className={workspaceView === 'history' ? 'is-selected' : ''} aria-pressed={workspaceView === 'history'} onClick={() => { setWorkspaceView('history'); loadPeople(); loadResponses(); }}><Icon name="history" size={18} />Lịch sử & File GV</button> : null}
           </div>
         </div>
 
@@ -882,7 +882,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi' }
           </main>
         ) : workspaceView === 'schedule' ? <main className="ttcm-m3-schedule-view"><div className="ttcm-m3-schedule-host v1093-work-hub" data-ttcm-schedule-host="true" /><GlobalWorkScheduleCompatibleCenter currentUser={currentUser} language={language} route="ttcm" embedded mountSelector='[data-ttcm-schedule-host="true"]' /></main>
           : workspaceView === 'history' && manager ? (
-            <main className="ttcm-history-view" role="tabpanel" aria-label="Lịch sử và file giáo viên">
+            <main className="ttcm-history-view" aria-label="Lịch sử và file giáo viên">
               <section className="ttcm-history-toolbar">
                 <div className="ttcm-history-toolbar-copy"><strong>Hồ sơ hoạt động giáo viên</strong><span>Theo dõi toàn bộ phản hồi, xác nhận và tệp giáo viên đã gửi cho TTCM.</span></div>
                 <div className="ttcm-history-controls">
@@ -913,7 +913,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi' }
               </section>
             </main>
           )
-          : <main className="ttcm-m3-personnel-view" role="tabpanel" aria-label="Nhân sự tổ chuyên môn"><PersonnelLookup currentUser={currentUser} language={language} /></main>}
+          : <main className="ttcm-m3-personnel-view" aria-label="Nhân sự tổ chuyên môn"><PersonnelLookup currentUser={currentUser} language={language} /></main>}
 
         {fileViewer ? (
           <div className="ttcm-m3-compose-layer ttcm-m3-file-viewer-layer" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeFileViewer(); }}>
