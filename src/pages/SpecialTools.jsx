@@ -4,13 +4,14 @@ import SectionHeader from '../components/SectionHeader.jsx';
 import ApiNotice from '../components/ApiNotice.jsx';
 import RouteHero from '../components/RouteHero.jsx';
 
-export default function SpecialTools({ tools, language, hasApiKey, currentUser }) {
+export default function SpecialTools({ tools, language, hasApiKey, currentUser, hueEditorial }) {
   return (
     <div className="page narrow">
       <RouteHero
+        hueEditorial={hueEditorial}
         eyebrow="Special Tools"
         title={language === 'vi' ? 'Công cụ hỗ trợ giáo viên' : 'Teacher support tools'}
-        description={language === 'vi' ? 'Soạn bài, tạo nội dung, thiết kế giờ dạy và xử lý tác vụ nhanh trong một không gian Metro phẳng, thống nhất.' : 'Plan lessons, generate content and handle fast teaching tasks in one flat, unified Metro workspace.'}
+        description={language === 'vi' ? 'Soạn bài, tạo nội dung, thiết kế giờ dạy và xử lý nhanh các tác vụ giảng dạy.' : 'Plan lessons, create teaching material and handle everyday classroom tasks.'}
         primary={{ label: language === 'vi' ? 'Mở công cụ' : 'Open tools', onClick: () => window.scrollTo({ top: 420, behavior: 'auto' }) }}
         secondary={{ label: language === 'vi' ? 'Mở ứng dụng' : 'Open apps', onClick: () => (window.location.hash = '#/apps') }}
         stats={[

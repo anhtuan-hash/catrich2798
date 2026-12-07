@@ -55,6 +55,33 @@
   box-shadow: none !important;
 }
 
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content .hidden-apps-vault
+  :is(.hidden-vault-card, .hidden-vault-toolbar, .hidden-vault-empty, .hidden-vault-protection, .hidden-vault-stats > *) {
+  background: var(--brian-surface-primary);
+  color: var(--brian-ink-primary);
+  border: 1px solid var(--brian-border-default);
+  border-radius: var(--brian-radius-sm);
+  box-shadow: none;
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content .hidden-vault-tabs > button {
+  background: var(--brian-surface-muted);
+  color: var(--brian-ink-primary);
+  border-color: var(--brian-border-default);
+  border-radius: var(--brian-radius-sm);
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content .hidden-vault-tabs > button[aria-pressed='true'] {
+  background: var(--brian-accent-soft);
+  color: var(--brian-accent-ink);
+  border-color: var(--brian-accent);
+}
+
+:root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content .hidden-vault-tabs > button:focus-visible {
+  outline: 2px solid var(--brian-accent);
+  outline-offset: 2px;
+}
+
 :root[data-brian-design='hue']:not([data-theme='dark']) #bes-main-content :is(
   .qb-panel, .v1093-knowledge-hub, .v1097-page, .admin-v41-panel, .student-support-center
 ) :is(a, button, [tabindex], input, select, textarea):focus-visible {

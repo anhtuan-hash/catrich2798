@@ -177,9 +177,20 @@ try {
         const title = await titleElement.textContent();
         const editorial = await shell(page).getAttribute('data-hue-editorial');
         const toolbarCount = await page.locator('.brian-nav').count();
-        if (candidate) assert.equal(editorial, 'on');
+        const titleTop = await titleElement.evaluate(el => el.getBoundingClientRect().top);
+        if (candidate) {
+          assert.equal(editorial, 'on');
+          assert.ok(titleTop >= 0 && titleTop < height / 2, 'Title is below the Hero artwork');
+          assert.equal(await page.locator('.route-hero-brand-tile').count(), 0);
+          if (route === 'app-vault') {
+            const tabs = page.locator('.hidden-vault-tabs').getByRole('button');
+            await tabs.last().click();
+            assert.equal(await tabs.last().getAttribute('aria-pressed'), 'true');
+            await tabs.first().click();
+          }
+        }
         if (width === 1440 || width === 390) await capture(page, `route-${route}`, width);
-        return { title, editorial, toolbarCount };
+        return { title, titleTop, editorial, toolbarCount };
       });
     }
 

@@ -2,10 +2,11 @@ import React from 'react';
 import SectionHeader from '../components/SectionHeader.jsx';
 import RouteHero from '../components/RouteHero.jsx';
 
-export default function Resources({ items, language }) {
+export default function Resources({ items, language, hueEditorial }) {
   return (
     <div className="page narrow">
       <RouteHero
+        hueEditorial={hueEditorial}
         eyebrow="Resources"
         title={language === 'vi' ? 'Tài nguyên • Hướng dẫn • Lộ trình' : 'Resources • Guides • Roadmap'}
         description={language === 'vi' ? 'Tập hợp học liệu, tài liệu hướng dẫn, checklist triển khai và lộ trình phát triển của Brian English Studio.' : 'A central hub for teaching resources, setup guides, rollout checklists and the Brian English Studio roadmap.'}

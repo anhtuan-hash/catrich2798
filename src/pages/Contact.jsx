@@ -2,10 +2,11 @@ import React from 'react';
 import SectionHeader from '../components/SectionHeader.jsx';
 import RouteHero from '../components/RouteHero.jsx';
 
-export default function Contact({ language }) {
+export default function Contact({ language, hueEditorial }) {
   return (
     <div className="page narrow">
       <RouteHero
+        hueEditorial={hueEditorial}
         eyebrow="Contact"
         title={language === 'vi' ? 'Kết nối • Hỗ trợ • Chính sách' : 'Connect • Support • Policies'}
         description={language === 'vi' ? 'Liên hệ hỗ trợ, mở nhanh tài nguyên chính sách và kết nối với hệ sinh thái Brian English Studio.' : 'Reach support, open policy resources and connect with the Brian English Studio ecosystem.'}
