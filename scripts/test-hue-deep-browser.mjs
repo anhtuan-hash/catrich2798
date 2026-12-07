@@ -70,6 +70,28 @@ try {
           assert.ok(summary.editable, 'Editorial surface missing');
           assert.ok(summary.width<=summary.viewport, 'Surface overflows viewport');
         }
+        if (candidate && name === 'ttcm') {
+          const toolbar = target.locator('.ttcm-m3-topbar');
+          const boundary = await toolbar.evaluate(el => el.getBoundingClientRect().toJSON());
+          for (const label of ['Làm mới', 'Tạo nội dung', 'Đóng']) {
+            const control = toolbar.getByRole('button', { name: label, exact: true });
+            const box = await control.evaluate(el => el.getBoundingClientRect().toJSON());
+            assert.ok(box.width > 0 && box.left >= boundary.left && box.right <= boundary.right, label + ' must fit in the TTCM header');
+          }
+        }
+        if (candidate && name === 'schedule') {
+          const label = page.locator('.work-schedule-daily-nav > strong');
+          const initial = await label.innerText();
+          await page.getByRole('button', { name: 'Ngày sau', exact: true }).click();
+          assert.notEqual(await label.innerText(), initial);
+          await page.getByRole('button', { name: 'Ngày trước', exact: true }).click();
+          assert.equal(await label.innerText(), initial);
+          if (width <= 760) {
+            const today = page.getByRole('button', { name: 'Hôm nay', exact: true });
+            assert.equal(await today.evaluate(el => getComputedStyle(el).whiteSpace), 'nowrap');
+          }
+        }
+        if (candidate && name === 'permissions') assert.ok(await target.getByRole('searchbox').isVisible());
         if(candidate && name==='account') {
           await page.keyboard.press('Escape');
           await target.waitFor({state:'hidden'});

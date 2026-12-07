@@ -43,8 +43,11 @@ Use a distinct read-only test session for each real role when verifying the
 preview. Use an isolated dataset for flows that write. The current test
 matrix has no production data or live role accounts, so OAuth, MFA enrollment,
 permission writes, imports against live services, and data integrity under
-production roles are pending. No data schema, API, auth or access change is
-part of this commit. The Vercel release build and auth security checks passed.
+production roles are pending. The branch changes UI only. The data schema, API contracts and access policy
+remain those of the production baseline. The Vercel release build and auth security checks passed.
+A separate shell sweep observed 60 of 63 offline route/role scenarios. The declarations
+for `content-ecosystem`, `automation-center` and `collaboration-hub` need
+active-route reconciliation. A shell render alone is not visual or business-flow acceptance.
 The standalone `npm test` smoke entry currently errors on a bare CSS import
 (`hide-conduct-period.css`) on both the original production source and the candidate.
 
@@ -74,13 +77,13 @@ The standalone `npm test` smoke entry currently errors on a bare CSS import
 | G20 Tablet | PARTIAL | Local 768px screenshot cases; full tablet matrix pending |
 | G21 Mobile | PARTIAL | Local 390px screenshot cases; full mobile matrix pending |
 | G22 Huế identity | PARTIAL | Approved imagery and editorial typography applied; review every module |
-| G23 Sharpness | PARTIAL | Original logo geometry checked locally; responsive Homeroom artwork and other assets require review |
+| G23 Sharpness | PARTIAL | Original logo geometry and responsive Homeroom artwork checked locally; remaining assets pending |
 | G24 Accessibility | PARTIAL | Focus, calendar controls, contrast colors and reduced motion support sampled; full audit pending |
-| G25 Performance | PARTIAL | No dependency or database changes; collect baseline/candidate measurements |
+| G25 Performance | PARTIAL | Initial local bundle comparison measured about 5.5 KB more gzipped CSS across generated chunks; route timing and egress measurement pending |
 | G26 Regression | PARTIAL | Release and targeted browser checks; standalone smoke failure reproduced on baseline |
 | G27 Data/security | PARTIAL | Auth contracts passed the release build; live-role and integration verification pending |
 | G28 Build/runtime | PARTIAL | Release build passed; runtime results apply to covered scenarios |
-| G29 Preview | PARTIAL | Local preview exercised; verify hosted preview and role matrix before release |
+| G29 Preview | PARTIAL | Vercel Preview built successfully and the application HTML returned HTTP 200; hosted role and interaction matrix pending |
 | G30 Production | BLOCKED | Candidate cannot be promoted until pre-release gates pass |
 
 ## Continue from this branch

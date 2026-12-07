@@ -749,7 +749,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi' }
           <div className="ttcm-m3-title"><span className="ttcm-m3-title-icon"><Icon name="campaign" size={22} /></span><div><h2 className="hue-surface-title">Kênh TTCM</h2><small>{manager ? 'Điều hành và giao tiếp với tổ chuyên môn' : 'Thông báo, tài liệu và yêu cầu từ TTCM'}</small></div></div>
           <div className="ttcm-m3-top-actions">
             <button type="button" className="ttcm-m3-icon-button" onClick={() => { loadFeed(); if (manager && workspaceView === 'history') { loadPeople(); loadResponses(); } }} title="Làm mới" aria-label="Làm mới"><Icon name="refresh" /></button>
-            {manager && workspaceView === 'feed' ? <button type="button" className="ttcm-m3-filled-button" onClick={beginCompose}><Icon name="add" size={18} />Tạo nội dung</button> : null}
+            {manager && workspaceView === 'feed' ? <button type="button" className="ttcm-m3-filled-button" onClick={beginCompose} aria-label="Tạo nội dung"><Icon name="add" size={18} /><span className="ttcm-m3-compose-label">Tạo nội dung</span></button> : null}
             <button type="button" className="ttcm-m3-icon-button" onClick={() => setOpen(false)} title="Đóng" aria-label="Đóng"><Icon name="close" /></button>
           </div>
         </header>
