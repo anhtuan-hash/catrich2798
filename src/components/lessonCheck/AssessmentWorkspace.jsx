@@ -555,7 +555,7 @@ export default function AssessmentWorkspace({
   },[studentExportChoices,studentExportQuery]);
   const selectedStudentExports=studentExportChoices.filter(g=>studentExportKeys.includes(g.key));
   const exportSelectedStudentReports=async()=>{
-    if(!reportExportReady||feedbackError||studentExportLock.current||!selectedStudentExports.length)return;
+    if(!reportExportReady||feedbackError||importBusy||studentExportLock.current||!selectedStudentExports.length)return;
     studentExportLock.current=true;setStudentExportBusy(true);setStudentExportStatus(importText('Đang tạo PDF…','Generating PDFs…'));
     try{
       const teacherName=text(currentUser?.fullName||currentUser?.full_name||currentUser?.name||currentUser?.displayName||currentUser?.user_metadata?.full_name||currentUser?.user_metadata?.name,importText('Giáo viên phụ trách','Teacher in charge'));
@@ -822,7 +822,7 @@ export default function AssessmentWorkspace({
   const chooseImportFile = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = '';
-    if (!file || importLock.current || reportLoading || reportError || classLoading || classError) return;
+    if (!file || importLock.current || !reportExportReady || studentExportBusy || reportLoading || reportError || classLoading || classError) return;
     const scope = reportClass;
     importLock.current = true; setImportBusy(true); setImportPlan(null); setImportMessage('');
     try {
@@ -835,7 +835,7 @@ export default function AssessmentWorkspace({
     finally { importLock.current = false; setImportBusy(false); }
   };
   const confirmImport = async () => {
-    if (!importPlan?.payloads.length || importLock.current || reportLoading || reportError || importPlan.scope !== reportClass) return;
+    if (!importPlan?.payloads.length || importLock.current || !reportExportReady || studentExportBusy || reportLoading || reportError || importPlan.scope !== reportClass) return;
     importLock.current = true; setImportBusy(true); setImportMessage('');
     let savedCount = 0;
     try {
@@ -870,7 +870,7 @@ export default function AssessmentWorkspace({
   };
 
   const printReport = () => {
-    if(!reportExportReady||feedbackError)return;
+    if(!reportExportReady||feedbackError||importBusy)return;
     const popup = window.open('', '_blank');
     if (!popup) {
       setNotice(t("Trình duyệt đang chặn cửa sổ in báo cáo. Hãy cho phép pop-up rồi thử lại."));
@@ -1218,12 +1218,12 @@ export default function AssessmentWorkspace({
             <button disabled={studentExportBusy} onClick={() => setReportRefreshKey((value) => value + 1)}><RefreshCw size={16} />{t("Làm mới")}</button>
             <button onClick={exportDetailedReport} disabled={!reportResults.length || reportLoading}><Download size={16} />{importText('Xuất Excel','Export Excel')}</button>
             <button type="button" onClick={exportReport} disabled={!studentReportRows.length || reportLoading}><Download size={16} />CSV</button>
-            <button type="button" onClick={()=>importInput.current?.click()} disabled={importBusy || reportLoading || !!reportError || classLoading || !!classError || !classes.length}><Upload size={16} />{importText('Nhập Excel/CSV','Import Excel/CSV')}</button>
+            <button type="button" onClick={()=>importInput.current?.click()} disabled={importBusy || studentExportBusy || !reportExportReady || reportLoading || !!reportError || classLoading || !!classError || !classes.length}><Upload size={16} />{importText('Nhập Excel/CSV','Import Excel/CSV')}</button>
             <input ref={importInput} type="file" accept=".csv,.xlsx" onChange={chooseImportFile} hidden aria-label={importText('Chọn file đánh giá','Choose assessment file')} />
             <button type="button" onClick={exportFeedbackTemplate} disabled={!reportExportReady||!!feedbackError||classLoading||!!classError||!classes.length||importBusy||studentExportBusy}><Download size={16}/>{importText('Tải mẫu nhận xét','Feedback template')}</button>
             <button type="button" onClick={exportImportTemplate} disabled={classLoading || !classes.length || importBusy}><Download size={16} />{importText('Tải mẫu nhập','Import template')}</button>
-            <button onClick={printReport} disabled={!reportExportReady||!!feedbackError||!studentReportRows.length||studentExportBusy}><Printer size={16} />{reportClass?importText('Xuất PDF lớp ','Class PDF ')+reportClass:importText('In / PDF tất cả lớp','Print / PDF all classes')}</button>
-            <button type="button" disabled={!reportExportReady||!!feedbackError||!studentExportChoices.length||studentExportBusy} onClick={()=>setStudentExportOpen(v=>!v)} aria-expanded={studentExportOpen}><Users size={16}/>{importText('Xuất theo học sinh','Export by student')}</button>
+            <button onClick={printReport} disabled={!reportExportReady||!!feedbackError||!studentReportRows.length||studentExportBusy||importBusy}><Printer size={16} />{reportClass?importText('Xuất PDF lớp ','Class PDF ')+reportClass:importText('In / PDF tất cả lớp','Print / PDF all classes')}</button>
+            <button type="button" disabled={!reportExportReady||!!feedbackError||!studentExportChoices.length||studentExportBusy||importBusy} onClick={()=>setStudentExportOpen(v=>!v)} aria-expanded={studentExportOpen}><Users size={16}/>{importText('Xuất theo học sinh','Export by student')}</button>
           </div>
         </div>
 
@@ -1242,7 +1242,7 @@ export default function AssessmentWorkspace({
             {reportExportReady&&!studentExportVisible.length&&<p>{importText('Không tìm thấy học sinh có kết quả đánh giá.','No students with assessment results found.')}</p>}
           </div>
           <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',marginTop:12}}>
-            <button type="button" className="f4a-primary" disabled={!reportExportReady||studentExportBusy||!selectedStudentExports.length} onClick={exportSelectedStudentReports}>{studentExportBusy?<LoaderCircle className="lcs-spin" size={16}/>:<Download size={16}/>} {importText('Tải ZIP PDF','Download PDF ZIP')} ({selectedStudentExports.length})</button>
+            <button type="button" className="f4a-primary" disabled={!reportExportReady||!!feedbackError||importBusy||studentExportBusy||!selectedStudentExports.length} onClick={exportSelectedStudentReports}>{studentExportBusy?<LoaderCircle className="lcs-spin" size={16}/>:<Download size={16}/>} {importText('Tải ZIP PDF','Download PDF ZIP')} ({selectedStudentExports.length})</button>
             <button type="button" className="f4a-secondary" disabled={studentExportBusy} onClick={()=>setStudentExportOpen(false)}>{importText('Đóng','Close')}</button>
             <span role="status" aria-live="polite">{studentExportStatus}</span>
           </div>
@@ -1253,8 +1253,8 @@ export default function AssessmentWorkspace({
           <p>{importText('Sẵn sàng','Ready')}: {importPlan.entries.filter(e=>e.status==='ready').length} · {importText('Bỏ qua','Skipped')}: {importPlan.entries.filter(e=>e.status==='skip').length} · {importText('Lỗi','Errors')}: {importPlan.entries.filter(e=>e.status==='error').length}</p>
           {importPlan.feedback && <p>{importText('Nhận xét lớp và học sinh được lưu riêng. Ô trống không ghi đè nội dung đã có; điểm và lịch sử kiểm tra không thay đổi.','Class and student feedback are stored separately. Blank cells preserve existing content; scores and history are unchanged.')}</p>}
           {importPlan.summary && <p>{importText('Đây là báo cáo tổng hợp. Hệ thống chỉ bỏ qua bản đã có hoặc nhập bản một lần chưa có lịch sử. Các trường hợp còn lại cần dữ liệu từng lần đánh giá.','This is a summary report. Existing summaries are skipped; only a single assessment without prior history can be imported. Other rows require detailed results.')}</p>}
-          <div style={{maxHeight:260,overflow:'auto'}}><table style={{width:'100%',textAlign:'left',borderCollapse:'collapse'}}><thead><tr>{['Dòng / Row','Mã HS / ID','Học sinh / Student','Lớp / Class','Điểm / Score','Trạng thái / Status'].map(h=><th key={h} style={{padding:6}}>{h}</th>)}</tr></thead><tbody>
-            {importPlan.entries.map(e=><tr key={e.line}><td style={{padding:6}}>{e.line}</td><td>{e.code}</td><td>{e.name}</td><td>{e.className||'—'}</td><td>{e.score??'—'}</td><td style={{padding:6}}>{e.message}</td></tr>)}
+          <div style={{maxHeight:260,overflow:'auto'}}><table style={{width:'100%',textAlign:'left',borderCollapse:'collapse'}}><thead><tr>{['Dòng / Row','Mã HS / ID','Học sinh / Student','Lớp / Class',importPlan.feedback?'Nội dung nhận xét / Feedback':'Điểm / Score','Trạng thái / Status'].map(h=><th key={h} style={{padding:6}}>{h}</th>)}</tr></thead><tbody>
+            {importPlan.entries.map(e=><tr key={e.line}><td style={{padding:6}}>{e.line}</td><td>{e.code}</td><td>{e.name}</td><td>{e.className||'—'}</td><td style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxWidth:380}}>{importPlan.feedback?(e.preview||'—'):(e.score??'—')}</td><td style={{padding:6}}>{e.message}</td></tr>)}
           </tbody></table></div>
           <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:12}}>
             <button type="button" className="f4a-primary" onClick={confirmImport} disabled={importBusy || reportLoading || !!reportError || !importPlan.payloads.length}>{importBusy?<LoaderCircle className="lcs-spin" size={16}/>:<Check size={16}/>} {importPlan.feedback?importText('Lưu nhận xét','Save feedback'):importText('Nhập các dòng hợp lệ','Import valid rows')} ({importPlan.payloads.length} {importPlan.feedback?importText('đối tượng','records'):importText('phiên','sessions')})</button>

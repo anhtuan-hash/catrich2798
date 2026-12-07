@@ -37,7 +37,7 @@ export function planFeedbackImport(rows,classes,existing=[],reportClass='',year=
   const get=h=>clean(row[headers.indexOf(norm(h))]);
   const scope=norm(get('Phạm vi')),className=get('Lớp'),name=get('Họ và tên học sinh'),code=get('Mã HS');
   const values=Object.fromEntries(FEEDBACK_FIELDS.map((f,j)=>[f,get(FEEDBACK_HEADERS[5+j])]));
-  const entry={line:i+1,className,name:name||('Lớp '+className),code,status:'error',message:''};entries.push(entry);
+  const entry={line:i+1,className,name:name||('Lớp '+className),code,status:'error',message:'',preview:Object.entries(values).filter(([,v])=>v).map(([f,v])=>FEEDBACK_HEADERS[5+FEEDBACK_FIELDS.indexOf(f)]+': '+v).join('\n')};entries.push(entry);
   const fail=m=>{entry.message=m;};
   if(!Object.values(values).some(Boolean)){entry.status='skip';entry.message='Không có nhận xét mới.';continue;}
   if(get('Năm học')!==year){fail('Năm học không trùng năm học hiện tại.');continue;}

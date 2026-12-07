@@ -47,17 +47,19 @@ declare
  v_class text;
  v_ref text;
  v_count integer:=0;
+ v_rosters jsonb;
 begin
  if v_uid is null or not public.lesson_check_is_approved_user() then raise exception 'Approved account required'; end if;
  if jsonb_typeof(p_rows) is distinct from 'array' or jsonb_array_length(p_rows)>2000 then raise exception 'Invalid feedback batch'; end if;
+ select coalesce(jsonb_agg(jsonb_build_object('className',a.class_name,'students',coalesce(a.class_payload->'students','[]'::jsonb))),'[]'::jsonb) into v_rosters from public.lesson_check_list_assigned_class_rosters() a;
  for v_row in select value from jsonb_array_elements(p_rows) loop
   v_class:=btrim(coalesce(v_row->>'className',''));v_ref:=btrim(coalesce(v_row->>'studentRef',''));
   if v_row->>'schoolYear' is distinct from v_year then raise exception 'Wrong school year'; end if;
   if not exists (
-   select 1 from public.lesson_check_list_assigned_class_rosters() a
-   where a.class_name=v_class and (
+   select 1 from jsonb_array_elements(v_rosters) a
+   where a->>'className'=v_class and (
     v_ref='' or exists (
-     select 1 from jsonb_array_elements(coalesce(a.class_payload->'students','[]'::jsonb)) s
+     select 1 from jsonb_array_elements(coalesce(a->'students','[]'::jsonb)) s
      where coalesce(nullif(btrim(s->>'id'),''),nullif(btrim(s->>'studentRef'),''),nullif(btrim(s->>'code'),''),nullif(btrim(s->>'rosterStudentId'),''),nullif(btrim(s->>'rosterPersonKey'),''))=v_ref
       and coalesce(s->>'active','true')<>'false' and coalesce(s->>'lifecycleStatus','')<>'deleted' and coalesce(s->>'deletedAt','')=''
     )
