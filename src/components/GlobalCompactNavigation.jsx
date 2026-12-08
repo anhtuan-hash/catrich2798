@@ -13,6 +13,7 @@ import {
   rememberWorkHubItem,
 } from '../utils/workHubDelivery.js';
 import './GlobalCompactNavigation.css';
+import AugustverseDynamicHub from './AugustverseDynamicHub.jsx';
 
 const copy = {
   vi: {
@@ -566,6 +567,7 @@ export default function GlobalCompactNavigation({
           ) : null}
 
           {currentUser ? (
+            <AugustverseDynamicHub key={currentUser.id || currentUser.email} currentUser={currentUser} language={language} route={route} selectedTool={selectedTool} accountOpen={accountOpen} closeAccount={() => setAccountOpen(false)} openRoute={openRoute}>
             <div className="brian-nav__popover-wrap">
               <button
                 type="button"
@@ -597,6 +599,7 @@ export default function GlobalCompactNavigation({
                 </section>
               ) : null}
             </div>
+            </AugustverseDynamicHub>
           ) : (
             <button type="button" className="brian-nav__login" onClick={(event) => openRoute('#/login', t.login, event)}>{t.login}</button>
           )}
