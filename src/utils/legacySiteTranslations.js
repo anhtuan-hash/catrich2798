@@ -1,5 +1,8 @@
 // Safe, exact-match translations for legacy UI chrome. Personal and authored content is never translated.
 export const LEGACY_SITE_EN = Object.freeze({
+  "Phiếu PDF": "PDF report",
+  "Điểm cao nhất": "Highest score",
+  "Trung bình": "Average",
   "Tổng hợp": "Summary",
   "Mở sổ điểm →": "Open gradebook →",
   "Báo cáo & xuất file": "Reports & exports",

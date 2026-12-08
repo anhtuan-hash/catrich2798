@@ -1201,7 +1201,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
         <button type="button" className="gbmac-outline" disabled={finalized||!visibleStudents.length}
           onClick={focusNextEmptyScore}><ArrowDownToLine size={16} aria-hidden="true"/> Ô trống tiếp theo</button>
       </div> : null}
-      {workbenchNotice ? <div role="status" className="gbmac-hint">{workbenchNotice}</div> : null}
+      {workbenchNotice && studioScreen!=='mock' ? <div role="status" className="gbmac-hint">{workbenchNotice}</div> : null}
       {!visibleStudents.length && students.length ? <div className="gbmac-empty">Không có học sinh phù hợp. <button type="button" onClick={()=>{setStudentQuery('');setMissingOnly(false)}}>Xóa bộ lọc</button></div> : null}
       {!students.length ? <div className="gbmac-empty">Chưa có học sinh trong lớp. Hãy kiểm tra Danh sách học sinh.</div>
       : view.startsWith('regular-') ? regularTable()
