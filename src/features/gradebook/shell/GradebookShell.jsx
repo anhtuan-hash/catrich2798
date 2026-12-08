@@ -58,10 +58,21 @@ export function GradebookShell({screen,vi,hasWorkspace,onNavigate,hero,children}
    const chrome=document.querySelector('.bes-top-chrome');
    const measure=()=>{
      const scrollY=window.scrollY;
+     const compact=window.matchMedia('(max-width:1023px)').matches;
      const currentGap=parseFloat(element.style.getPropertyValue('--gb-chrome-gap'))||0;
+     const chromeBottom=Math.max(0,chrome?.getBoundingClientRect().bottom||0);
+     element.style.setProperty('--gb-chrome-bottom',Math.ceil(chromeBottom)+'px');
+     if(compact){
+       // A real grid row reserves clearance even when a global stylesheet resets margins.
+       // Measure the route's initial viewport position, not the document scroll offset.
+       const spacer=element.querySelector('.aug-mobile-clearance');
+       const top=spacer?.getBoundingClientRect().top??element.getBoundingClientRect().top;
+       const gap=Math.max(0,Math.ceil(chromeBottom-top+8));
+       element.style.setProperty('--gb-mobile-gap',gap+'px');
+       element.style.setProperty('--gb-chrome-gap','0px');
+       return;
+     }
      const naturalTop=element.getBoundingClientRect().top+scrollY-currentGap;
-     const chromeBottom=chrome?chrome.getBoundingClientRect().bottom:0;
-     // Reserve only a missing initial offset; never reposition the shared header.
      const gap=Math.max(0,chromeBottom-naturalTop);
      element.style.setProperty('--gb-chrome-gap',gap+'px');
      element.style.setProperty('--gb-top',Math.max(0,naturalTop+gap)+'px');
@@ -73,6 +84,7 @@ export function GradebookShell({screen,vi,hasWorkspace,onNavigate,hero,children}
    return()=>{window.removeEventListener('resize',measure);observer?.disconnect();};
  },[]);
  return <div ref={ref} className="august-gradebook" data-gradebook-shell="v1">
+   <div className="aug-mobile-clearance" aria-hidden="true"/>
    <GradebookSidebar screen={screen} vi={vi} hasWorkspace={hasWorkspace} onNavigate={onNavigate}/>
    <div className="aug-main" data-ags-screen={screen}>{hero}{children}</div>
  </div>;

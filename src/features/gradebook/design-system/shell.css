@@ -27,11 +27,14 @@
 @media(max-width:1439px){.august-gradebook{--gb-sidebar-width:220px}}
 @media(max-width:1279px){.august-gradebook{--gb-sidebar-width:64px}.aug-brand strong,.aug-sidebar nav button span,.aug-sidebar nav button small{display:none}.aug-sidebar{padding:8px}.aug-brand,.aug-sidebar nav button{justify-content:center}}
 /* Tablet/mobile navigation is a real modal drawer above fixed site chrome. */
-.aug-nav-trigger{display:none}
+.aug-nav-trigger,.aug-mobile-clearance{display:none}
 .aug-sidebar-drawer:not([open]){display:none}
 .aug-sidebar-drawer::backdrop{background:#142f4050}
 @media(max-width:1023px){
- .august-gradebook{height:auto;grid-template-columns:minmax(0,1fr);padding:8px}
+ .august-gradebook{height:auto;grid-template-columns:minmax(0,1fr);padding:8px;margin-block-start:0}
+ .august-gradebook .aug-mobile-clearance{display:block;height:var(--gb-mobile-gap,0px);min-height:0;margin-bottom:-12px;pointer-events:none}
+ .august-gradebook :is(button,input,select,textarea,summary){scroll-margin-top:calc(var(--gb-chrome-bottom,0px) + 12px)}
+ .august-gradebook .aug-nav-trigger{position:sticky;top:calc(var(--gb-chrome-bottom,0px) + 4px);z-index:5}
  .aug-nav-trigger{display:flex;align-items:center;gap:8px;min-height:36px;max-width:100%;padding:8px 12px;border:1px solid var(--gb-border);border-radius:6px;background:var(--gb-surface);color:var(--gb-ink);font:600 13px var(--gb-font)}
  .aug-sidebar-drawer[open]{display:block;position:fixed;inset:0 auto 0 0;margin:0;width:min(320px,90vw);max-width:90vw;height:100dvh;max-height:100dvh;padding:12px;border:0;border-radius:0;overflow:auto;background:var(--gb-surface);color:var(--gb-ink)}
  .aug-sidebar-drawer-body{display:grid;gap:12px}

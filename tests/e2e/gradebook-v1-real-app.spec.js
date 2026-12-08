@@ -26,6 +26,7 @@ test.describe('Gradebook V1 actual app browser gate (local QA only)',()=>{
   await page.goto('/#/tool/gradebook-studio');
   const root=page.locator('[data-gradebook-shell=v1]');
   await expect(root).toBeVisible();
+  if(width<1024){await expect.poll(async()=>root.locator('.aug-nav-trigger').evaluate(el=>{const chrome=document.querySelector('.bes-top-chrome');return Math.round(el.getBoundingClientRect().top-(chrome?.getBoundingClientRect().bottom||0));})).toBeGreaterThanOrEqual(0);}
   const out=path.join('reports','gradebook-v1',width+'x'+height);fs.mkdirSync(out,{recursive:true});
   let heroHeight;
   for(let i=0;i<items.length;i++){
