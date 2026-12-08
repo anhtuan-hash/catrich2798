@@ -108,9 +108,9 @@ export default function GradebookMockExams({
     <header className="gb-mock-hero">
       <div className="gb-mock-hero-heading">
         <span className="gb-mock-icon"><BookOpenCheck size={25} aria-hidden="true" /></span>
-        <div><span className="gb-mock-eyebrow">GRADE 12 · MOCK EXAM LEDGER</span>
+        <div>
           <h2>Sổ điểm thi thử THPT</h2>
-          <p>Quản lý kết quả từng kỳ thi thử của lớp {className || '12'} · {subjectName || 'Môn học'}.</p>
+          
         </div>
       </div>
       <div className="gb-mock-metrics" aria-label="Tiến độ nhập điểm thi thử">
@@ -123,7 +123,7 @@ export default function GradebookMockExams({
       <span><b>Dữ liệu tách biệt hoàn toàn.</b> Chỉ ghi điểm gốc thang 10 theo từng lần thi thử; không có điểm cộng, không tính điểm trung bình và không đưa vào sổ điểm học kỳ.</span>
     </div>
     <div className="gb-mock-actions">
-      <div><b>Các lần thi thử</b><small>Nhập điểm trực tiếp hoặc dán bảng Excel theo mã học sinh. Có thể khóa từng lần thi.</small></div>
+      <div><b>Các lần thi thử</b></div>
       <div className="gb-mock-buttons">
         <button type="button" className="gb-mock-export" disabled={!canExport} onClick={downloadCsv}><Download size={16} /> Xuất bảng điểm</button>
         <button type="button" className="gb-mock-export" disabled={!students.length} onClick={downloadTemplate}><FileSpreadsheet size={16} /> Mẫu nhập điểm</button>
@@ -133,7 +133,7 @@ export default function GradebookMockExams({
         <button type="button" className="gb-mock-add" disabled={disabled || exams.length >= MAX_MOCK_EXAMS} onClick={onAdd}><Plus size={17} /> Thêm lần thi thử</button>
       </div>
       {compactStudio&&exams.length?<div className="gb-mock-view-controls">
-        <div className="gb-mock-view-title"><strong>Không gian nhập điểm</strong><span>Chọn một lần thi để bảng gọn hơn, hoặc xem toàn bộ lịch sử.</span></div>
+        <div className="gb-mock-view-title"><strong>Không gian nhập điểm</strong></div>
         <label><span>Hiển thị cột</span><select value={activeFocusId} aria-label="Chọn lần thi thử hiển thị" onChange={(event) => setFocusedExamId(event.target.value)}>
           <option value="">Toàn bộ {exams.length} lần thi thử</option>
           {exams.map((exam, index) => <option value={exam.id} key={exam.id}>{exam.label || `Thi thử lần ${index + 1}`}{exam.locked ? ' · Đã khóa' : ''}</option>)}
@@ -143,7 +143,7 @@ export default function GradebookMockExams({
     {pasteNotice ? <div className="gb-mock-paste-success" role="status">{pasteNotice}</div> : null}
     {pasteOpen && targetExam ? <section className="gb-mock-paste-panel" aria-label="Nhập điểm từ Excel">
       <div className="gb-mock-paste-title">
-        <div><span>EXCEL · BULK ENTRY</span><h3>Nhập điểm hàng loạt an toàn</h3><p>Dán hai cột <b>Mã học sinh</b> và <b>Điểm</b> từ Excel hoặc Google Sheets. Cũng hỗ trợ bốn cột STT, Mã HS, Họ tên, Điểm. Dữ liệu được khớp theo mã học sinh, không phụ thuộc thứ tự hàng.</p></div>
+        <div><h3>Nhập điểm hàng loạt an toàn</h3><p>Dán hai cột <b>Mã học sinh</b> và <b>Điểm</b> từ Excel hoặc Google Sheets. Cũng hỗ trợ bốn cột STT, Mã HS, Họ tên, Điểm. Dữ liệu được khớp theo mã học sinh, không phụ thuộc thứ tự hàng.</p></div>
         <button type="button" className="gb-mock-paste-close" onClick={() => setPasteOpen(false)}>Đóng</button>
       </div>
       <div className="gb-mock-paste-layout">
@@ -199,7 +199,7 @@ export default function GradebookMockExams({
       <button type="button" disabled={disabled} onClick={onAdd}><Plus size={17} /> Tạo lần thi thử đầu tiên</button>
     </div> : <>
       {!compactStudio?<div className="gb-mock-view-controls">
-        <div className="gb-mock-view-title"><strong>Không gian nhập điểm</strong><span>Chọn một lần thi để bảng gọn hơn, hoặc xem toàn bộ lịch sử.</span></div>
+        <div className="gb-mock-view-title"><strong>Không gian nhập điểm</strong></div>
         <label><span>Hiển thị cột</span><select value={activeFocusId} aria-label="Chọn lần thi thử hiển thị" onChange={(event) => setFocusedExamId(event.target.value)}>
           <option value="">Toàn bộ {exams.length} lần thi thử</option>
           {exams.map((exam, index) => <option value={exam.id} key={exam.id}>{exam.label || `Thi thử lần ${index + 1}`}{exam.locked ? ' · Đã khóa' : ''}</option>)}

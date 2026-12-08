@@ -132,7 +132,7 @@ export default function GradebookProductivityPanel({
   const Container = embedded ? 'section' : 'details';
   return <Container className={embedded ? 'gb-prod gb-prod-embedded' : 'gb-prod'}>
     {!embedded ? <summary className="gb-prod-heading">
-      <span><strong>Bộ công cụ Sổ điểm</strong><small>Nhập hàng loạt · Tiến độ · Phân tích · Cảnh báo · Nhật ký</small></span>
+      <span><strong>Bộ công cụ Sổ điểm</strong></span>
       <span className="gb-prod-count">{info.incomplete} học sinh chưa đủ 6 thành phần <span aria-hidden="true">⌄</span></span>
     </summary> : null}
     <div className="gb-prod-body">
@@ -176,7 +176,7 @@ export default function GradebookProductivityPanel({
           </div>:null}
         </>}
         {activeRound?<details className="gb-prod-excel">
-          <summary className="gb-prod-excel-trigger"><span aria-hidden="true">▤</span><strong>Nhập tệp Excel (.xlsx) có đối chiếu học sinh</strong><small>Mở khi cần nhập từ tệp thay vì sao chép và dán</small><span className="gb-prod-excel-chevron" aria-hidden="true">⌄</span></summary>
+          <summary className="gb-prod-excel-trigger"><span aria-hidden="true">▤</span><strong>Nhập tệp Excel (.xlsx) có đối chiếu học sinh</strong><span className="gb-prod-excel-chevron" aria-hidden="true">⌄</span></summary>
           <div className="gb-prod-excel-content">
           <p>Chọn file tối đa 2 MB. File phải có một cột chứa mã học sinh hoặc họ tên và các cột điểm. Việc ghép mã/tên được kiểm tra trước, không dựa vào thứ tự danh sách.</p>
           <div className="gb-prod-fields">

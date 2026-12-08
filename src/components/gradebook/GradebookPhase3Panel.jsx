@@ -113,7 +113,7 @@ export default function GradebookPhase3Panel({mode,gradebook,students,semester,s
     </>:null}
     {mode==='report'?<>
       <h3>Phiếu tiến bộ học tập · PDF</h3>
-      <p>Tổng hợp các đợt TX, giữa kỳ, cuối kỳ, biểu đồ kết quả, các rubric đã chấm và ghi nhận hỗ trợ. Không sinh nhận xét hoặc đánh giá bằng AI.</p>
+      
       {model?<div className="gb-p3-stats">
         {GRADE_LABELS.map((label,i)=><div key={label}><span>{label}</span><strong>{p(model.components[i])}</strong></div>)}
       </div>:null}

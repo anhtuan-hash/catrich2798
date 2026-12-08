@@ -363,3 +363,13 @@ html body #root#root#root#root#root#root#root#root .app-shell .ags-studio .ags-w
 @media(max-width:1200px){html body #root#root#root#root#root#root#root#root .app-shell .ags-studio .ags-classes .gb4-class-manager{grid-template-columns:minmax(0,1fr)!important}html body #root#root#root#root#root#root#root#root .app-shell .ags-studio .ags-classes .gradebook-studio-actions{justify-content:flex-start!important}html body #root#root#root#root#root#root#root#root .app-shell .ags-studio .ags-productivity .gb-p3-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:760px){html body #root#root#root#root#root#root#root#root .app-shell .ags-studio .ags-settings .gbmac-utilities-settings,html body #root#root#root#root#root#root#root#root .app-shell .ags-studio .ags-export-cards{grid-template-columns:minmax(0,1fr)!important}html body #root#root#root#root#root#root#root#root .app-shell .ags-studio .ags-productivity .gb-p3-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:640px){html body #root#root#root#root#root#root#root#root .app-shell .ags-studio .ags-hero-art{width:100%!important}html body #root#root#root#root#root#root#root#root .app-shell .ags-studio .ags-hero-art> :is(img,video){mask-image:linear-gradient(180deg,transparent,#000 27%)!important;-webkit-mask-image:linear-gradient(180deg,transparent,#000 27%)!important}html body #root#root#root#root#root#root#root#root .app-shell .ags-studio [data-ags-contained-hero="true"] .gbmac-hero-content{width:calc(100% - 32px)!important;max-width:calc(100% - 32px)!important}}
+
+/* Gradebook title-only layout; leave shared header/footer and Homeroom unchanged. */
+html body #root#root#root#root#root#root#root#root .app-shell .ags-studio .ags-roster .hr-subject-student-form .hr-panel-head>div:first-child>small{display:none!important}
+html body #root#root#root#root#root#root#root#root .app-shell .ags-studio .ags-brand{padding-block:5px 10px!important}
+html body #root#root#root#root#root#root#root#root .app-shell .ags-studio .gbmac-workspace-heading{align-items:center!important}
+html body #root#root#root#root#root#root#root#root .app-shell .ags-studio .gbmac-workspace-heading h2{margin:0!important}
+html body #root#root#root#root#root#root#root#root .app-shell .ags-studio .ags-export-cards>section{grid-template-rows:auto!important}
+html body #root#root#root#root#root#root#root#root .app-shell .ags-studio .ags-export-cards button{grid-row:1!important}
+html body #root#root#root#root#root#root#root#root .app-shell .ags-studio .ags-distribution{padding-top:8px!important}
+html body #root#root#root#root#root#root#root#root .app-shell .ags-studio [data-ags-contained-hero="true"] .gbmac-hero-content{gap:8px!important}

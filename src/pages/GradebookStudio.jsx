@@ -540,7 +540,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
   const teachingOverview = teachingAssignments.length ? (
     <section className="gradebook-assignment-panel hr-panel gb4-assignment-panel">
       <div className="gradebook-assignment-head">
-        <div><small>AUGUSTVERSE · PHÂN CÔNG GIẢNG DẠY</small><h2>{vi ? 'Lớp được phân công' : 'Teaching assignments'}</h2><p>{assignedReadyCount}/{teachingAssignments.length} lớp đã có Sổ điểm riêng. Dữ liệu được đồng bộ từ hồ sơ phân công của TTCM.</p></div>
+        <div><h2>{vi ? 'Lớp được phân công' : 'Teaching assignments'}</h2><p>{assignedReadyCount}/{teachingAssignments.length} lớp đã có Sổ điểm riêng. Dữ liệu được đồng bộ từ hồ sơ phân công của TTCM.</p></div>
         <span className="gradebook-assignment-sync">✓ Đã đồng bộ</span>
       </div>
       <div className="gradebook-assignment-grid">
@@ -563,7 +563,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
   ) : null;
   const classManagement = (
     <section className="gradebook-studio-switcher hr-panel gb4-class-manager">
-      <div className="gb4-manager-heading"><strong>Quản lý lớp &amp; học sinh</strong><small>Đổi lớp và quản lý danh sách</small></div>
+      <div className="gb4-manager-heading"><strong>Quản lý lớp &amp; học sinh</strong></div>
       <div className="gradebook-studio-class-picker">
         <label>
           <span>{vi ? 'Lớp đang mở' : 'Current class'}</span>
@@ -618,13 +618,11 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
   const studioTitle = studioItems.find(item => item[0] === studioScreen)?.[vi ? 2 : 3] || 'Sổ điểm';
   return <div className="page hr-page gbmac-studio ags-studio">
     <aside className="ags-sidebar" aria-label="Điều hướng Sổ điểm">
-      <div className="ags-brand"><BookOpenCheck size={30} aria-hidden="true"/><div><strong>AUGUSTVERSE</strong><small>GRADEBOOK STUDIO</small></div></div>
-      <span className="ags-nav-caption">{vi ? 'KHÔNG GIAN LÀM VIỆC' : 'WORKSPACE'}</span>
+      <div className="ags-brand"><BookOpenCheck size={30} aria-hidden="true"/><div><strong>AUGUSTVERSE</strong></div></div>
       <nav>{studioItems.map(([id, Icon, titleVi, titleEn], index) => <button key={id} type="button"
         disabled={!workspace && !['classes','overview','settings'].includes(id)}
         className={studioScreen === id ? 'is-active' : ''} aria-current={studioScreen === id ? 'page' : undefined}
         onClick={() => navigateStudio(id)}><Icon size={19} aria-hidden="true"/><span>{vi ? titleVi : titleEn}</span><small>{String(index+1).padStart(2,'0')}</small></button>)}</nav>
-      <div className="ags-sidebar-note"><span>HUẾ · 2026</span><strong>Học tập qua từng bước tiến.</strong><small>{activeMeta?.schoolYear || '2026–2027'}</small></div>
     </aside>
     <div className="ags-main" data-ags-screen={studioScreen}>
     <section className={'gbmac-shell gbmac-hero-canvas gbmac-hero-refined gbmac-hero-command'+(gradebookHeroHasMedia?' has-custom-media':'')}
@@ -648,7 +646,6 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
           <div className="gbmac-shell-identity">
             <span className="gbmac-shell-icon" aria-hidden="true"><BookOpenCheck size={25}/></span>
             <div className="gbmac-shell-identity-copy">
-              <span className="gbmac-hero-eyebrow">AUGUSTVERSE · GRADEBOOK STUDIO</span>
               <div className="gbmac-shell-title">
                 <h1>{studioTitle}</h1>
               </div>
@@ -702,7 +699,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
     </section> : null}
 
     {createOpen ? <section className="gradebook-studio-create hr-panel">
-      <div className="hr-panel-head"><div><small>{vi ? 'THIẾT LẬP NHANH' : 'QUICK SETUP'}</small><h2>{vi ? 'Tạo lớp bộ môn mới' : 'Create a subject class'}</h2><p>{vi ? 'Dùng khi lớp chưa có trong phân công TTCM hoặc giáo viên cần tạo lớp riêng.' : 'Use this when a class is not yet present in department assignments.'}</p></div><button type="button" className="primary" disabled={saving} onClick={createClass}>{saving ? 'Đang tạo…' : 'Tạo lớp'}</button></div>
+      <div className="hr-panel-head"><div><h2>{vi ? 'Tạo lớp bộ môn mới' : 'Create a subject class'}</h2></div><button type="button" className="primary" disabled={saving} onClick={createClass}>{saving ? 'Đang tạo…' : 'Tạo lớp'}</button></div>
       <div className="hr-form-grid four">
         <label><span>Tên lớp</span><input value={classDraft.className} onChange={(event) => setClassDraft({ ...classDraft, className: event.target.value })} placeholder="11.3" /></label>
         <label><span>Môn dạy</span><input value={classDraft.teachingSubject} onChange={(event) => setClassDraft({ ...classDraft, teachingSubject: event.target.value })} placeholder="Tiếng Anh" /></label>
@@ -729,7 +726,6 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
           aria-labelledby="gbmac-roster-title">
           <header className="gbmac-roster-heading">
             <div>
-              <small>BRIAN ENGLISH · QUẢN LÝ LỚP BỘ MÔN</small>
               <h2 id="gbmac-roster-title">Danh sách học sinh</h2>
               <p>{workspace?.classProfile?.className || activeMeta?.className || 'Lớp học'} · {studentCount} học sinh</p>
             </div>

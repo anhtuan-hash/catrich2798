@@ -145,7 +145,7 @@ export default function GradebookHeroEditor({ open, fromSettings = false, initia
         <header className="db-he-head">
           <div className="db-he-heading">
             <span className="db-he-logo"><MonitorPlay size={22}/></span>
-            <div><small>GRADEBOOK / HERO STUDIO</small><h2>{vi ? 'Chỉnh sửa Hero' : 'Edit Gradebook Hero'}</h2><p>{vi ? 'Nền Sổ điểm riêng · Không ảnh hưởng Dashboard' : 'Separate from Dashboard and Homepage'}</p></div>
+            <div><h2>{vi ? 'Chỉnh sửa Hero' : 'Edit Gradebook Hero'}</h2></div>
           </div>
           <button ref={closeRef} type="button" className="db-he-close" disabled={Boolean(busy)} onClick={close} aria-label={vi ? 'Đóng' : 'Close'}><X size={19}/></button>
         </header>
@@ -182,7 +182,7 @@ export default function GradebookHeroEditor({ open, fromSettings = false, initia
 
           {tab === 'appearance' ? <section className="db-he-section">
             <h3>{vi ? 'Độ tương phản & kiểu chữ' : 'Contrast & typography'}</h3>
-            <p>{vi ? 'Giữ tiêu đề, bộ chọn lớp và các nút thao tác dễ đọc trên mọi hình nền.' : 'Keep gradebook selectors and actions legible over the chosen background.'}</p>
+            
             <NumberSlider label={vi ? 'Lớp bảo vệ nội dung' : 'Content protection'} value={config.shade} onChange={(v) => set('shade', v)} max={80}/>
             <label className="db-he-field"><span>{vi ? 'Màu tiêu đề Sổ điểm' : 'Gradebook heading color'}</span><div className="db-he-color"><input type="color" value={config.headingColor} onChange={(e) => set('headingColor', e.target.value)}/><code>{config.headingColor}</code></div></label>
             <div className="db-he-info">{vi ? 'Mọi bộ chọn lớp, học kỳ và nút thao tác vẫn nằm bên trái. Nền chỉ trang trí, không che vùng thao tác.' : 'Interactive gradebook controls stay on the left. The background does not cover them.'}</div>

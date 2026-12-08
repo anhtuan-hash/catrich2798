@@ -6,9 +6,7 @@ export default function GradebookSemesterMission({ sections, summary, queue, onS
   return <section className="gb-mission" aria-label="Trung tâm tiến độ học kỳ">
     <div className="gb-mission-heading">
       <div className="gb-mission-heading-copy">
-        <span className="gb-mission-eyebrow"><Radar size={15} aria-hidden="true"/> BRIAN / GRADEBOOK INSIGHTS</span>
         <h2>Trung tâm tiến độ học kỳ</h2>
-        <p>Theo dõi chính xác các ô điểm đã nhập và xử lý phần còn thiếu, không thay đổi dữ liệu.</p>
       </div>
       <div className="gb-mission-overall">
         <div className="gb-mission-ring" style={{ '--gb-mission-pct': `${summary.percent}%` }} aria-label={`${summary.percent}% ô điểm đã nhập`}>
@@ -42,7 +40,7 @@ export default function GradebookSemesterMission({ sections, summary, queue, onS
         </div>
       </div>
       <aside className="gb-mission-queue" aria-label="Học sinh cần hoàn thiện điểm">
-        <div className="gb-mission-queue-title"><span className="gb-mission-queue-icon"><ClipboardList size={20}/></span><div><strong>Ưu tiên hoàn thiện</strong><small>Các em thiếu nhiều ô điểm nhất</small></div></div>
+        <div className="gb-mission-queue-title"><span className="gb-mission-queue-icon"><ClipboardList size={20}/></span><div><strong>Ưu tiên hoàn thiện</strong></div></div>
         {queue.length ? <div className="gb-mission-queue-list">
           {queue.map((entry, index) => <button type="button" key={entry.studentId} className="gb-mission-queue-row" onClick={() => onSelectStudent(entry)}
             aria-label={`Mở điểm của ${entry.name} ở ${entry.nextView}; còn ${entry.missing} ô trống`}>

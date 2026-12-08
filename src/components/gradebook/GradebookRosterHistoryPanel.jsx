@@ -81,7 +81,6 @@ export default function GradebookRosterHistoryPanel({
   return <section className="gradebook-roster-history hr-panel">
     <div className="gradebook-roster-history-head">
       <div>
-        <small>AN TOÀN DỮ LIỆU · ROSTER</small>
         <h3>Lịch sử danh sách học sinh</h3>
         <p>Mỗi lần thay đổi roster cloud được lưu thành snapshot, kèm người thực hiện. Điểm số không nằm trong lịch sử này.</p>
       </div>

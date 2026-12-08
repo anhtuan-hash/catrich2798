@@ -37,7 +37,6 @@ export default function GradebookWorkspace(props) {
 
   const supportPanel = students.length ? (
     <section className="gbmac-support-tools" aria-label="Hồ sơ hỗ trợ học sinh">
-      <p>Chọn học sinh để mở hồ sơ hỗ trợ trong phân hệ chuyên trách.</p>
       <label htmlFor="gbmac-support-student">Học sinh</label>
       <div>
         <select id="gbmac-support-student" value={supportStudentId}

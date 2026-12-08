@@ -1064,7 +1064,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
     <div className="ags-kpis">{[[students.length,'Học sinh',UsersRound],[6,'Thành phần điểm',BookOpen],[missionSummary.percent+'%','Tiến độ nhập điểm',BarChart3],[analysis.atRisk.length,'Cần theo dõi',ShieldCheck]].map(([value,label,Icon])=><article key={label}><Icon size={23}/><div><strong>{value}</strong><span>{label}</span></div></article>)}</div>
     <div className="ags-overview-grid">
       <section className="ags-card"><div className="ags-card-head"><h3>Tiến độ nhập điểm</h3><button onClick={()=>onStudioScreen?.('analysis')}>Xem chi tiết →</button></div>{missionSections.map(s=><button className="ags-progress-row" key={s.id} onClick={()=>openMissionSection(s.id)}><span>{s.label}</span><i><b style={{width:s.percent+'%'}}/></i><strong>{s.percent}%</strong></button>)}</section>
-      <section className="ags-card"><div className="ags-card-head"><h3>Phân bố điểm trung bình</h3></div><p className="ags-muted">{completeAverages.length}/{students.length} học sinh đủ 6 thành phần · nhóm điểm, không phải xếp loại chính thức</p><div className="ags-distribution"><div className="ags-donut" style={{background:completeAverages.length?'conic-gradient('+bandStops+')':'#e7e5e0'}} aria-hidden="true"><div><strong>{completeAverages.length}</strong><small>/{students.length}</small></div></div><div className="ags-band-list">{bands.map(([label,count,color])=><div key={label}><i style={{background:color}}/><span>{label}</span><strong>{count}</strong></div>)}</div></div></section>
+      <section className="ags-card"><div className="ags-card-head"><h3 title={'Chỉ tính học sinh đủ 6 thành phần điểm; không phải xếp loại chính thức.'}>Phân bố điểm trung bình</h3></div><div className="ags-distribution"><div className="ags-donut" style={{background:completeAverages.length?'conic-gradient('+bandStops+')':'#e7e5e0'}} aria-hidden="true"><div><strong>{completeAverages.length}</strong><small>/{students.length}</small></div></div><div className="ags-band-list">{bands.map(([label,count,color])=><div key={label}><i style={{background:color}}/><span>{label}</span><strong>{count}</strong></div>)}</div></div></section>
       <section className="ags-card"><div className="ags-card-head"><h3>Cảnh báo & can thiệp</h3><button onClick={()=>onStudioScreen?.('alerts')}>Xem danh sách →</button></div><div className="ags-risk"><strong>{analysis.rows.filter(r=>r.low).length}</strong><span>Có điểm dưới ngưỡng</span></div><div className="ags-risk ags-risk-warm"><strong>{analysis.rows.filter(r=>r.dropping).length}</strong><span>Điểm TX suy giảm</span></div><p className="ags-muted">Cảnh báo theo quy tắc, không phải dự đoán AI.</p></section>
     </div>
     <div className="ags-overview-bottom"><section className="ags-card"><div className="ags-card-head"><h3>Bản đồ điểm lớp {workspace.classProfile?.className||''}</h3><button onClick={()=>onStudioScreen?.('analysis')}>Xem toàn bộ →</button></div><div className="ags-table-scroll"><table className="ags-heat"><thead><tr><th>Học sinh</th>{['TX1','TX2','TX3','TX4','GK','CK'].map(label=><th key={label}>{label}</th>)}</tr></thead><tbody>{analysis.rows.slice(0,8).map(r=><tr key={r.id}><th>{r.name}</th>{[...r.rounds,r.midterm,r.final].map((n,i)=><td key={i}><span data-band={n==null?'empty':n<5?'low':n<7?'mid':n<8?'good':'high'}>{n==null?'—':formatScore(n)}</span></td>)}</tr>)}</tbody></table></div></section>
@@ -1110,7 +1110,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
                 {supportPanel?<section className="gbmac-utilities-settings-card"><h4><UsersRound size={17} aria-hidden="true"/> Hồ sơ và hỗ trợ học sinh</h4>{supportPanel}</section>:null}
               </div></div>:null}
     {studioScreen==='analysis'?<div className="gbmac-utilities ags-inline"><GradebookSemesterMission sections={missionSections} summary={missionSummary} queue={missionQueue} onSelectSection={openMissionSection} onSelectStudent={openMissionStudent} finalized={finalized}/></div>:null}
-    {studioScreen==='reports'?<div className="ags-export-cards"><section className="ags-card"><h3>Sổ điểm cả lớp</h3><p>Chọn cột điểm và xuất Excel (.xlsx).</p><button className="ags-action primary" onClick={openClassGradebook} disabled={!students.length||Boolean(exporting)}><FileSpreadsheet size={18}/> Xuất Excel</button></section><section className="ags-card"><h3>Phiếu điểm cá nhân</h3><p>Chọn học sinh và cột điểm để xuất PDF.</p><button className="ags-action primary" onClick={openStudentReport} disabled={!students.length||Boolean(exporting)}><FileText size={18}/> Xuất PDF</button></section></div>:null}
+    {studioScreen==='reports'?<div className="ags-export-cards"><section className="ags-card"><h3>Sổ điểm cả lớp</h3><button className="ags-action primary" onClick={openClassGradebook} disabled={!students.length||Boolean(exporting)}><FileSpreadsheet size={18}/> Xuất Excel</button></section><section className="ags-card"><h3>Phiếu điểm cá nhân</h3><button className="ags-action primary" onClick={openStudentReport} disabled={!students.length||Boolean(exporting)}><FileText size={18}/> Xuất PDF</button></section></div>:null}
 
     {panelTabs?<div className="gbmac-utilities ags-inline ags-productivity"><section className="gbmac-utilities-page">
       {studioScreen==='import'?<div className="ags-import-select"><label>Đợt điểm cần nhập <select value={roundIndex>=0?view:'regular-0'} onChange={e=>changeView(e.target.value)}>{VIEWS.filter(v=>v.id.startsWith('regular-')).map(v=><option key={v.id} value={v.id}>{v.label}</option>)}</select></label></div>:null}
@@ -1157,8 +1157,8 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
     <div className="gbmac-workspace" id="gb5-grade-entry" data-ags-entry={view==='mock'?'mock':'regular'}>
       <header className="gbmac-workspace-heading" hidden={view==='mock'&&Boolean(onStudioScreen)}>
         <div>
-          <h2>{view==='summary' ? 'Tổng hợp điểm' : view==='mock' ? 'Điểm thi thử' : view.startsWith('regular-') ? 'TX · Đợt '+(roundIndex+1) : labels[view]}</h2>
-          <p>{view.startsWith('regular-') ? activeRound.columns.length+' cột điểm · Nhập thang 10 · Điểm đợt tự tính' : view==='summary'?'Điểm trung bình chỉ hiển thị khi đủ thành phần' : 'Nhập điểm theo thang 10'} · {students.length} học sinh</p>
+          <h2 title={view==='summary'?'Điểm trung bình chỉ hiển thị khi đủ thành phần':undefined}>{view==='summary' ? 'Tổng hợp điểm' : view==='mock' ? 'Điểm thi thử' : view.startsWith('regular-') ? 'TX · Đợt '+(roundIndex+1) : labels[view]}</h2>
+          
         </div>
         <div className="gbmac-save-state" role="status" aria-live="polite">
           <span className={savePending?'is-saving':dirty?'is-dirty':'is-saved'} />
@@ -1229,7 +1229,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
     {!scoreScreen && exportMessage?<div className={'gbmac-message is-'+exportMessage.type} role="status">{exportMessage.text}</div>:null}
     {!onStudioScreen ? <button type="button" className="gbmac-more" ref={toolboxTriggerRef}
       aria-haspopup="dialog" aria-expanded={insightsOpen} onClick={()=>setInsightsOpen(true)}>
-      <span><SlidersHorizontal size={17} aria-hidden="true"/><strong>Công cụ khác</strong><small>Nhập Excel, chốt điểm, quản lý môn học và hồ sơ học sinh</small></span>
+      <span><SlidersHorizontal size={17} aria-hidden="true"/><strong>Công cụ khác</strong></span>
       <ChevronRight size={17} aria-hidden="true"/>
     </button> : null}
 
@@ -1243,7 +1243,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
             <div>
               <span>AUGUSTVERSE · GRADEBOOK</span>
               <h2 id="gbmac-tools-title">Công cụ Sổ điểm</h2>
-              <p>Quản lý điểm và học sinh trong một không gian làm việc.</p>
+              
             </div>
           </div>
           <button type="button" data-gradebook-modal-close aria-label="Đóng Công cụ Sổ điểm"
@@ -1264,7 +1264,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
               aria-current={utilityPage===item.id?'page':undefined}
               onClick={()=>setUtilityPage(item.id)}>
               <item.icon size={18} strokeWidth={1.85} aria-hidden="true"/>
-              <span><strong>{item.name}</strong><small>{item.hint}</small></span>
+              <span><strong>{item.name}</strong></span>
               {utilityPage===item.id?<span className="gbmac-utilities-current-dot" aria-hidden="true"/>:null}
             </button>)}
             <div className="gbmac-utilities-sidebar-foot"><ShieldCheck size={15} aria-hidden="true"/>
@@ -1276,7 +1276,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
               <header className="gbmac-utilities-page-head">
                 <span className="gbmac-utilities-kicker">CÔNG CỤ NHẬP LIỆU</span>
                 <h3>Nhập điểm & nghiệp vụ</h3>
-                <p>Nhập Excel, theo dõi dữ liệu, kiểm tra lỗi, chốt điểm và xem lịch sử.</p>
+                
               </header>
               <GradebookProductivityPanel embedded
                 students={students}
@@ -1305,7 +1305,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
               <header className="gbmac-utilities-page-head">
                 <span className="gbmac-utilities-kicker">THỐNG KÊ ĐIỂM</span>
                 <h3>Tiến độ học kỳ</h3>
-                <p>Tình trạng hoàn thiện 6 thành phần điểm của lớp.</p>
+                
               </header>
               <GradebookSemesterMission sections={missionSections} summary={missionSummary} queue={missionQueue}
                 onSelectSection={(id)=>{openMissionSection(id);setInsightsOpen(false);}}
@@ -1317,7 +1317,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
               <header className="gbmac-utilities-page-head">
                 <span className="gbmac-utilities-kicker">QUẢN LÝ LỚP HỌC</span>
                 <h3>Lớp & phân công</h3>
-                <p>Chọn lớp hoặc mở sổ điểm được phân công từ TTCM.</p>
+                
               </header>
               <div className="gbmac-utilities-managed">
                 {classManagement}
@@ -1329,7 +1329,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
               <header className="gbmac-utilities-page-head">
                 <span className="gbmac-utilities-kicker">TÙY CHỈNH</span>
                 <h3>Thiết lập & hỗ trợ</h3>
-                <p>Quản lý môn học, chế độ hiển thị và hồ sơ học sinh.</p>
+                
               </header>
               <div className="gbmac-utilities-settings">
                 <section className="gbmac-utilities-settings-card">
