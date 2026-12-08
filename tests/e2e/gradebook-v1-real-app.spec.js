@@ -3,12 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 const user={id:'gradebook-qa-only',authId:'gradebook-qa-only',role:'department_head',name:'Gradebook QA',email:'gradebook.qa@example.invalid',approved:true,provider:'offline-demo',demo:true,permissions:{mode:'all',allowed:[]}};
 const id='gradebook-qa-class';
-const items=['Tổng quan','Sổ điểm chính khóa','Lớp & phân công','Danh sách học sinh','Sổ điểm thi thử','Nhập điểm hàng loạt','Phân tích học tập','Cảnh báo & can thiệp','Đánh giá Rubric','Báo cáo & xuất file','Chốt điểm & nhật ký','Thiết lập'];
-const screens=['overview','grades','classes','students','mock','import','analysis','alerts','rubric','reports','audit','settings'];
+const items=['Tổng quan','Sổ điểm chính khóa','Lớp & phân công','Danh sách học sinh','Sổ điểm thi thử','Báo cáo & xuất file','Chốt điểm & nhật ký','Thiết lập'];
+const screens=['overview','grades','classes','students','mock','reports','audit','settings'];
 const widths=[[1920,1080],[1536,960],[1440,900],[1366,768],[1280,800],[1024,768],[390,844]];
 test.describe('Gradebook V1 actual app browser gate (local QA only)',()=>{
  for(const [width,height] of widths){
- test('12 screens at '+width+'x'+height,async({page,baseURL})=>{
+ test('8 screens at '+width+'x'+height,async({page,baseURL})=>{
   test.setTimeout(180000);
   if(!/^http:\/\/(127\.0\.0\.1|localhost):/.test(baseURL||'')) throw Error('QA fixture must never be used on a remote deployment');
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -37,6 +37,9 @@ test.describe('Gradebook V1 actual app browser gate (local QA only)',()=>{
      await trigger.click({timeout:10000});
    }
    const nav=root.locator('.aug-sidebar nav');
+   await expect(nav.getByRole('button')).toHaveCount(8);
+   await expect(nav.locator('small')).toHaveText(['01','02','03','04','05','06','07','08']);
+   for(const removed of ['Nhập điểm hàng loạt','Phân tích học tập','Cảnh báo & can thiệp','Đánh giá Rubric']) await expect(nav.getByRole('button',{name:removed,exact:true})).toHaveCount(0);
    const button=nav.getByRole('button',{name:items[i],exact:true});
    await expect(button).toBeEnabled();await button.click({timeout:10000});
    await expect(root.locator('.aug-main')).toHaveAttribute('data-ags-screen',screens[i]);
@@ -47,6 +50,7 @@ test.describe('Gradebook V1 actual app browser gate (local QA only)',()=>{
    if(screens[i]!=='students')await expect(root.locator('.ags-engine')).toBeVisible();
    if(screens[i]==='grades'){
      await expect(root.locator('.aug-data-scroll')).toBeVisible();
+     await expect(root.getByRole('button',{name:'Nhập nhanh',exact:true})).toHaveCount(0);
      const search=root.locator('.aug-search input');
      await expect(search).toBeVisible();
      await search.fill('QA Student 28');
@@ -59,15 +63,6 @@ test.describe('Gradebook V1 actual app browser gate (local QA only)',()=>{
    if(width>=768){if(heroHeight===undefined)heroHeight=dims.hero;expect(Math.abs(dims.hero-heroHeight)).toBeLessThanOrEqual(2)}
    expect(dims.outer).toBeLessThanOrEqual(3);
    expect(dims.scrollTop).toBeLessThanOrEqual(1);
-   if(screens[i]==='analysis'){
-     const tabs=root.locator('.aug-tabs-tools');
-     await expect(tabs.getByRole('tab')).toHaveCount(3);
-     await tabs.locator('[data-tab=mission]').click({timeout:10000});
-     await expect(root.locator('.gb-mission')).toBeVisible();
-     await tabs.locator('[data-tab=heatmap]').click({timeout:10000});
-     await expect(root.locator('.gb-prod-heat')).toBeVisible();
-     await tabs.locator('[data-tab=progress]').click({timeout:10000});
-   }
    if(screens[i]==='reports')await expect(root.locator('.aug-report-choices button')).toHaveCount(3);
 
    await page.screenshot({path:path.join(out,String(i+1).padStart(2,'0')+'-'+screens[i]+'.png')});
