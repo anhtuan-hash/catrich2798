@@ -5,7 +5,7 @@ const EXCLUDED='[role="dialog"],[aria-modal="true"],.db-he-backdrop,.lch-editor-
 const candidateSelector=KNOWN+',section[class*="hero"],header[class*="hero"],div[class*="hero"],article[class*="hero"]';
 export function isPageHero(node){
   // This reports container also holds navigation and forms. Its lead is the page hero.
-  if(!node||node.closest(EXCLUDED)||node.matches('.btp-shell'))return false;
+  if(!node||node.closest(EXCLUDED)||node.matches('.btp-shell,[data-ags-contained-hero="true"]'))return false;
   if(node.matches(KNOWN))return true;
   // Discover additional page headers without resizing decorative subcomponents.
   const classes=typeof node.className==='string'?node.className.split(/\s+/):[];
