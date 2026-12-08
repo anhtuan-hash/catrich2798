@@ -1074,6 +1074,38 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
     <div className="ags-overview-bottom"><section className="ags-card"><div className="ags-card-head"><h3>Bản đồ điểm lớp {workspace.classProfile?.className||''}</h3><button onClick={()=>onStudioScreen?.('analysis')}>Xem toàn bộ →</button></div><div className="ags-table-scroll"><table className="ags-heat"><thead><tr><th>Học sinh</th>{['TX1','TX2','TX3','TX4','GK','CK'].map(label=><th key={label}>{label}</th>)}</tr></thead><tbody>{analysis.rows.map(r=><tr key={r.id}><th>{r.name}</th>{[...r.rounds,r.midterm,r.final].map((n,i)=><td key={i}><span data-band={n==null?'empty':n<5?'low':n<7?'mid':n<8?'good':'high'}>{n==null?'—':formatScore(n)}</span></td>)}</tr>)}</tbody></table></div></section>
     <section className="ags-card"><div className="ags-card-head"><h3>Hoạt động gần đây</h3><button onClick={()=>onStudioScreen?.('audit')}>Nhật ký →</button></div>{(gradebook.auditHistory||[]).slice(0,5).map((a,i)=><div key={a.id||i} className="ags-activity"><strong>{a.action==='restore'?'Khôi phục điểm':'Lưu sổ điểm'} · {a.count} thay đổi</strong><small>{new Date(a.at).toLocaleString('vi-VN')} · {a.author||'Giáo viên'}</small></div>)}{!gradebook.auditHistory?.length?<p className="ags-muted">Chưa có nhật ký lưu điểm.</p>:null}</section></div>
   </div>;
+  const entryToolbar = (<WorkspaceToolbar className={onStudioScreen&&['grades','mock'].includes(studioScreen)?'gbmac-toolbar aug-regular-toolbar':'gbmac-toolbar'}>
+        <label className={onStudioScreen?'aug-search':'gbmac-search'}>
+          <Search size={17} aria-hidden="true"/>{!onStudioScreen?<span className="sr-only">Tìm học sinh</span>:null}
+          <input ref={studentSearchRef} type="search" aria-label="Tìm theo tên hoặc mã học sinh"
+            value={studentQuery} onChange={(event)=>{setStudentQuery(event.target.value);setSummaryPage(0);}}
+            placeholder={onStudioScreen?'Tìm học sinh':'Tìm học sinh (tên hoặc mã)…'}/>
+        </label>
+        <label className={onStudioScreen&&['grades','mock'].includes(studioScreen)?'aug-regular-filter':'gbmac-toggle'}><input type="checkbox" checked={missingOnly}
+          onChange={(event)=>setMissingOnly(event.target.checked)} /><span>Chỉ còn thiếu</span></label>
+        <label className={onStudioScreen&&['grades','mock'].includes(studioScreen)?'aug-regular-sort':'gbmac-sort'}><SlidersHorizontal size={15} aria-hidden="true"/>
+          {!onStudioScreen?<span className="sr-only">Sắp xếp</span>:null}
+          <select value={sortBy} aria-label="Sắp xếp học sinh" onChange={(event)=>setSortBy(event.target.value)}>
+            <option value="original">Theo STT</option><option value="name">Tên A–Z</option><option value="missing-first">Thiếu điểm trước</option>
+          </select>
+        </label>
+        <div className={onStudioScreen&&['grades','mock'].includes(studioScreen)?'aug-regular-actions':'gbmac-primary-actions'}>
+          {onStudioScreen && view.startsWith('regular-') ? <button type="button" className="aug-button" onClick={()=>onStudioScreen('import')}><FileSpreadsheet size={16} aria-hidden="true"/> Nhập nhanh</button> : null}
+          {dirty ? <button type="button" className={onStudioScreen?'aug-button':'gbmac-undo'} disabled={savePending} onClick={discard}>Hoàn tác</button> : null}
+          <PrimaryButton type="button" className={onStudioScreen?undefined:'gbmac-save'} onClick={save} disabled={!dirty||savePending}>
+            <Save size={16} aria-hidden="true"/>{savePending?'Đang lưu…':'Lưu điểm'}
+          </PrimaryButton>
+          {view!=='mock'?<SecondaryButton type="button" className={onStudioScreen?undefined:'gbmac-outline'} onClick={openClassGradebook} disabled={!students.length||Boolean(exporting)}>
+            <FileSpreadsheet size={16} aria-hidden="true"/> Xuất Excel
+          </SecondaryButton>:null}
+          {view!=='mock'?<button type="button" className={onStudioScreen?'aug-button':'gbmac-outline'} onClick={openStudentReport} disabled={!students.length||Boolean(exporting)}>
+            <FileText size={16} aria-hidden="true"/> Phiếu PDF
+          </button>:null}
+          {view.startsWith('regular-')&&onStudioScreen?<><button type="button" className="aug-button aug-icon-action" disabled={finalized} onClick={addRegularColumn} title="Thêm cột điểm" aria-label="Thêm cột điểm"><Plus size={17} aria-hidden="true"/></button>
+          <button type="button" className="aug-button aug-icon-action" disabled={finalized||!visibleStudents.length} onClick={focusNextEmptyScore} title="Ô trống tiếp theo" aria-label="Ô trống tiếp theo"><ArrowDownToLine size={16} aria-hidden="true"/></button></>:null}
+        </div>
+      </WorkspaceToolbar>);
+
   return <section className={'gbmac ags-engine'+(density==='compact'?' gbmac-compact':'')+(focusMode?' ags-focus':'')} data-gbmac-view={view} hidden={studioScreen==='students'}>
     {!scoreScreen && studioScreen!=='students' && (dirty||savePending) ? <div className="ags-actionbar"><span role="status">{statusText}</span>{dirty?<button type="button" className="ags-action" onClick={discard} disabled={savePending}>Hoàn tác</button>:null}<button type="button" className="ags-action primary" onClick={save} disabled={!dirty||savePending}><Save size={16}/> Lưu điểm</button></div>:null}
     {studioScreen==='overview'?overview:null}
@@ -1173,37 +1205,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
           {savePending?'Đang lưu…':dirty?'Có thay đổi chưa lưu':'Đã lưu'}
         </div>
       </header>
-      <WorkspaceToolbar className={onStudioScreen&&studioScreen==='grades'?'gbmac-toolbar aug-regular-toolbar':'gbmac-toolbar'}>
-        <label className={onStudioScreen?'aug-search':'gbmac-search'}>
-          <Search size={17} aria-hidden="true"/>{!onStudioScreen?<span className="sr-only">Tìm học sinh</span>:null}
-          <input ref={studentSearchRef} type="search" aria-label="Tìm theo tên hoặc mã học sinh"
-            value={studentQuery} onChange={(event)=>{setStudentQuery(event.target.value);setSummaryPage(0);}}
-            placeholder={onStudioScreen?'Tìm học sinh':'Tìm học sinh (tên hoặc mã)…'}/>
-        </label>
-        <label className={onStudioScreen&&studioScreen==='grades'?'aug-regular-filter':'gbmac-toggle'}><input type="checkbox" checked={missingOnly}
-          onChange={(event)=>setMissingOnly(event.target.checked)} /><span>Chỉ còn thiếu</span></label>
-        <label className={onStudioScreen&&studioScreen==='grades'?'aug-regular-sort':'gbmac-sort'}><SlidersHorizontal size={15} aria-hidden="true"/>
-          {!onStudioScreen?<span className="sr-only">Sắp xếp</span>:null}
-          <select value={sortBy} aria-label="Sắp xếp học sinh" onChange={(event)=>setSortBy(event.target.value)}>
-            <option value="original">Theo STT</option><option value="name">Tên A–Z</option><option value="missing-first">Thiếu điểm trước</option>
-          </select>
-        </label>
-        <div className={onStudioScreen&&studioScreen==='grades'?'aug-regular-actions':'gbmac-primary-actions'}>
-          {onStudioScreen && view.startsWith('regular-') ? <button type="button" className="aug-button" onClick={()=>onStudioScreen('import')}><FileSpreadsheet size={16} aria-hidden="true"/> Nhập nhanh</button> : null}
-          {dirty ? <button type="button" className={onStudioScreen?'aug-button':'gbmac-undo'} disabled={savePending} onClick={discard}>Hoàn tác</button> : null}
-          <PrimaryButton type="button" className={onStudioScreen?undefined:'gbmac-save'} onClick={save} disabled={!dirty||savePending}>
-            <Save size={16} aria-hidden="true"/>{savePending?'Đang lưu…':'Lưu điểm'}
-          </PrimaryButton>
-          {view!=='mock'?<SecondaryButton type="button" className={onStudioScreen?undefined:'gbmac-outline'} onClick={openClassGradebook} disabled={!students.length||Boolean(exporting)}>
-            <FileSpreadsheet size={16} aria-hidden="true"/> Xuất Excel
-          </SecondaryButton>:null}
-          {view!=='mock'?<button type="button" className={onStudioScreen?'aug-button':'gbmac-outline'} onClick={openStudentReport} disabled={!students.length||Boolean(exporting)}>
-            <FileText size={16} aria-hidden="true"/> Phiếu PDF
-          </button>:null}
-          {view.startsWith('regular-')&&onStudioScreen?<><button type="button" className="aug-button aug-icon-action" disabled={finalized} onClick={addRegularColumn} title="Thêm cột điểm" aria-label="Thêm cột điểm"><Plus size={17} aria-hidden="true"/></button>
-          <button type="button" className="aug-button aug-icon-action" disabled={finalized||!visibleStudents.length} onClick={focusNextEmptyScore} title="Ô trống tiếp theo" aria-label="Ô trống tiếp theo"><ArrowDownToLine size={16} aria-hidden="true"/></button></>:null}
-        </div>
-      </WorkspaceToolbar>
+      {!(onStudioScreen&&studioScreen==='mock'&&students.length&&showMockExams) ? entryToolbar : null}
       {view.startsWith('regular-') && !onStudioScreen ? <details className="aug-score-help"><summary>Nhập nhanh</summary><p className="gbmac-shortcut-hint" role="note"><span aria-hidden="true">⌨</span> Nhập nhanh: <strong>96 → 9,6</strong> · <strong>818 → 8,2</strong> · Điểm có dấu thập phân giữ nguyên. Hoàn tất bằng Enter hoặc Tab.</p></details> : null}
       {view.startsWith('regular-') && !onStudioScreen ? <div className="gbmac-table-actions">
         <button type="button" className="gbmac-add-column" disabled={finalized} onClick={addRegularColumn}>
@@ -1224,6 +1226,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
         className={workspace.classProfile?.className || ''} subjectName={activeSubject?.name || ''}
         workspaceId={workspace.id} subjectKey={activeSubjectKey}
         originalStudentPosition={originalStudentPosition} disabled={savePending} compactStudio={Boolean(onStudioScreen)}
+        toolbar={onStudioScreen&&studioScreen==='mock'?entryToolbar:null}
         onAdd={addMockExam} onRename={renameMockExam} onDate={dateMockExam}
         onRemove={removeMockExam} onScoreChange={scoreMockExam}
         onBulkPaste={bulkPasteMockExam} onSetLock={setMockExamLock}

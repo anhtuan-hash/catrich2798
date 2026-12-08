@@ -45,7 +45,7 @@ function MockScoreInput({ value, disabled, label, onChange }) {
 
 export default function GradebookMockExams({
   students = [], visibleStudents = [], exams = [], className = '', subjectName = '', workspaceId = '', subjectKey = '',
-  disabled = false, compactStudio = false, onAdd, onRename, onDate, onRemove, onScoreChange, onBulkPaste, onSetLock, originalStudentPosition,
+  disabled = false, compactStudio = false, toolbar = null, onAdd, onRename, onDate, onRemove, onScoreChange, onBulkPaste, onSetLock, originalStudentPosition,
 }) {
   const totalFilled = exams.reduce((sum, exam) => sum + mockExamProgress(students, exam).entered, 0);
   const totalCells = exams.length * students.length;
@@ -107,6 +107,11 @@ export default function GradebookMockExams({
   };
 
   return <section className={'gb-mock-book hr-panel'+(compactStudio?' ags-mock-compact':'')} aria-label="Sổ điểm thi thử lớp 12">
+    {compactStudio && exams.length ? <nav className="aug-tabs aug-tabs-scores gb-mock-attempt-tabs" aria-label="Các lần thi thử">
+      {exams.map((exam,index)=>{const progress=mockExamProgress(students,exam);return <button key={exam.id} type="button" className={activeFocusId===exam.id?'is-selected':''} aria-pressed={activeFocusId===exam.id} title={`${progress.entered}/${progress.total} học sinh${exam.locked?' · Đã khóa':''}`} onClick={()=>setFocusedExamId(current=>current===exam.id?'':exam.id)}><span>{exam.label||`Thi thử lần ${index+1}`}</span><small>{progress.entered}/{progress.total}{exam.locked?' · Khóa':''}</small></button>})}
+      <button type="button" className={!activeFocusId?'is-selected':''} aria-pressed={!activeFocusId} onClick={()=>setFocusedExamId('')}>Tổng hợp</button>
+    </nav>:null}
+    {toolbar}
     <header className="gb-mock-hero">
       {!compactStudio?<div className="gb-mock-hero-heading">
         <span className="gb-mock-icon"><BookOpenCheck size={25} aria-hidden="true" /></span>
@@ -121,7 +126,7 @@ export default function GradebookMockExams({
         <div><small>Đã nhập</small><strong>{totalFilled}/{totalCells}</strong></div>
       </div>
     </header>
-    <div className="gb-mock-policy"><ShieldCheck size={19} aria-hidden="true" />
+    <div className="gb-mock-policy" hidden={compactStudio}><ShieldCheck size={19} aria-hidden="true" />
       <span><b>Dữ liệu tách biệt hoàn toàn.</b> Chỉ ghi điểm gốc thang 10 theo từng lần thi thử; không có điểm cộng, không tính điểm trung bình và không đưa vào sổ điểm học kỳ.</span>
     </div>
     <div className="gb-mock-actions">
@@ -207,7 +212,7 @@ export default function GradebookMockExams({
           {exams.map((exam, index) => <option value={exam.id} key={exam.id}>{exam.label || `Thi thử lần ${index + 1}`}{exam.locked ? ' · Đã khóa' : ''}</option>)}
         </select></label>
       </div>:null}
-      <div className="gb-mock-progress" aria-label="Số học sinh đã nhập theo từng lần thi">
+      {!compactStudio ? <div className="gb-mock-progress" aria-label="Số học sinh đã nhập theo từng lần thi">
         {exams.map((exam, index) => {
           const progress = mockExamProgress(students, exam);
           return <div className="gb-mock-progress-item" key={exam.id}>
@@ -218,7 +223,7 @@ export default function GradebookMockExams({
             <i style={{ '--gb-mock-progress': `${progress.total ? progress.entered * 100 / progress.total : 0}%` }} />
           </div>;
         })}
-      </div>
+      </div> : null}
       <DataTable className="gb-mock-table-wrap" role="region" aria-label="Bảng điểm thi thử" tabIndex={0}>
         <table className="hr-grade-table gb-mock-table">
           <thead><tr><th className="gb-mock-stt">STT</th><th className="gb-mock-student">Học sinh</th>
@@ -264,7 +269,7 @@ export default function GradebookMockExams({
         </table>
       </DataTable>
       {!visibleStudents.length ? <p className="gb-mock-no-students">Chưa có học sinh phù hợp với bộ lọc đang chọn.</p> : null}
-      <p className="gb-mock-hint">Ô trống = chưa nhập · 0 = điểm 0 hợp lệ · Δ = chênh lệch hai lần gần nhất · Khóa lần thi để tránh sửa nhầm · Nhấn “Lưu bảng điểm” để đồng bộ dữ liệu.</p>
+      <p className="gb-mock-hint" hidden={compactStudio}>Ô trống = chưa nhập · 0 = điểm 0 hợp lệ · Δ = chênh lệch hai lần gần nhất · Khóa lần thi để tránh sửa nhầm · Nhấn “Lưu bảng điểm” để đồng bộ dữ liệu.</p>
     </>}
   </section>;
 }

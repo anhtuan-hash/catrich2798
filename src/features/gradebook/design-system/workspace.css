@@ -44,7 +44,7 @@
 .august-gradebook .ags-export-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .august-gradebook .ags-actionbar{display:flex;align-items:center;gap:8px;padding:8px;background:var(--gb-surface);border:1px solid var(--gb-border);border-radius:8px}.august-gradebook .ags-actionbar span{margin-right:auto}
 .august-gradebook .ags-inline .gbmac-utilities-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.august-gradebook .ags-mock-compact{min-width:0;min-height:0;display:flex;flex-direction:column;flex:1;gap:8px;padding:8px;background:var(--gb-surface)}
+.august-gradebook .ags-mock-compact{min-width:0;min-height:0;display:flex;flex-direction:column;flex:1;gap:12px;padding:0;background:transparent}
 .august-gradebook .ags-mock-compact .ags-mock-trend-summary{display:flex;align-items:center;gap:8px;cursor:pointer}
 .august-gradebook .ags-mock-compact .ags-mock-trend-summary span{margin-left:auto}
 @media(max-width:1100px){.august-gradebook .ags-kpis,.august-gradebook .ags-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -146,7 +146,7 @@
 @media(max-width:767px){.august-gradebook .aug-tabs-scores:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.august-gradebook .aug-search{flex-basis:100%;max-width:none}}
 
 /* Approved official-ledger layout. Keep all handlers and scroll refs intact. */
-.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-workspace{background:transparent;border:0;gap:12px;min-height:0}
+.august-gradebook .aug-scroll-area:is([data-screen=grades],[data-screen=mock]) .gbmac-workspace{background:transparent;border:0;gap:12px;min-height:0}
 .august-gradebook .aug-regular-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px;border:1px solid var(--gb-border);border-radius:8px;background:var(--gb-surface);flex:0 0 auto;container-type:inline-size}
 .august-gradebook .aug-regular-toolbar .aug-search{flex:1 1 132px;min-width:100px;max-width:220px;height:36px}
 .august-gradebook .aug-regular-toolbar .aug-search input{font-size:12px;max-width:100%;min-width:0;padding:0}
@@ -179,6 +179,6 @@
 .august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table input.aug-score-field{height:34px;min-height:34px;min-width:0;width:100%;max-width:100%;padding:2px 4px;border-radius:6px;border:1px solid var(--gb-border);background:var(--gb-surface);color:var(--gb-ink);font:500 13px var(--gb-font);box-shadow:none}
 .august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table input.aug-score-field:focus{border-color:var(--gb-accent);outline:1px solid var(--gb-accent)}
 .august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table input.aug-score-field[aria-invalid=true]{border-color:var(--gb-danger);background:#fff1ef}
-.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table-footer{background:transparent;border:0;color:var(--gb-muted);padding:2px 4px;font-size:11px;min-height:0}
+.august-gradebook .aug-scroll-area:is([data-screen=grades],[data-screen=mock]) .gbmac-table-footer{background:transparent;border:0;color:var(--gb-muted);padding:2px 4px;font-size:11px;min-height:0}
 @media(min-width:1440px){.august-gradebook .aug-regular-toolbar{flex-wrap:nowrap}.august-gradebook .aug-regular-actions{flex-wrap:nowrap;flex-shrink:0}.august-gradebook .aug-regular-toolbar .aug-search{max-width:190px}}
 @media(max-width:767px){.august-gradebook .aug-regular-actions{margin:0;padding:0;border:0}.august-gradebook .aug-regular-toolbar .aug-search{max-width:none;flex:1 1 100%}.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table :is(td,th).gbmac-pin-name{min-width:170px;width:170px;max-width:170px}.august-gradebook .aug-scroll-area[data-screen=grades] .aug-data-scroll{max-height:50dvh;flex:auto}}
