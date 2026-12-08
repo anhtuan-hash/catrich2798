@@ -218,3 +218,71 @@ html body #root#root#root #ttcm-app-host .ttcm-app-page #dashboard-personnel-v2 
 @media(min-width:761px) and (max-width:800px){
 html body #root#root#root #ttcm-app-host .ttcm-app-page .ttcm-reader-detail{display:flex!important;position:relative!important;height:auto!important;min-height:360px!important;overflow:visible!important}
 }
+
+/* Reader document flow: never crop the attachment article inside a flex viewport.
+   Desktop uses the document scroll; only the phone reader retains a bounded sheet. */
+html body #root#root#root #ttcm-app-host .ttcm-app-page .ttcm-reader-detail-scroll {
+  display:block!important;
+  min-width:0!important;
+}
+html body #root#root#root #ttcm-app-host .ttcm-app-page .ttcm-reader-detail-card {
+  display:block!important;
+  flex:none!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+html body #root#root#root #ttcm-app-host .ttcm-app-page :is(.ttcm-reader-files,.ttcm-reader-files>div,.ttcm-reader-response-preview) {
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+@media(min-width:761px){
+  html body #root#root#root #ttcm-app-host .ttcm-app-page .ttcm-editorial-grid {
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    grid-template-rows:auto!important;
+    align-items:start!important;
+    overflow:visible!important;
+  }
+  html body #root#root#root #ttcm-app-host .ttcm-app-page .ttcm-reader-detail {
+    position:relative!important;
+    inset:auto!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    align-self:start!important;
+  }
+  html body #root#root#root #ttcm-app-host .ttcm-app-page .ttcm-reader-detail-scroll {
+    flex:none!important;
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  html body #root#root#root #ttcm-app-host .ttcm-app-page .ttcm-reader-detail-footer {
+    position:static!important;
+    inset:auto!important;
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+    flex:0 0 auto!important;
+  }
+  html body #root#root#root #ttcm-app-host .ttcm-app-page .ttcm-reader-list {
+    height:clamp(520px,calc(100dvh - 155px),1000px)!important;
+    min-height:0!important;
+    align-self:start!important;
+  }
+}
+@media(max-width:760px){
+  html body #root#root#root #ttcm-app-host .ttcm-app-page .ttcm-reader-shell[data-mobile-detail-open='true'] .ttcm-reader-detail-scroll {
+    display:block!important;
+    flex:1 1 0!important;
+    min-height:0!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+}

@@ -33,3 +33,11 @@ assert.match(css,/\.work-schedule-daily-list\{min-height:0!important;height:auto
 assert.match(jsxForScroll(), /data-ttcm-view=\{workspaceView\}/);
 function jsxForScroll(){return ttcm;}
 console.log('PASS TTCM shared typography, natural page scroll and independent reader scroll source contract');
+
+assert.match(css,/Reader document flow: never crop/);
+const documentFlow = css.slice(css.indexOf('/* Reader document flow:'));
+assert.match(documentFlow,/\.ttcm-reader-detail-card\s*\{[^}]*height:auto!important;[^}]*overflow:visible!important;/s);
+assert.match(documentFlow,/@media\(min-width:761px\)\{[\s\S]*?\.ttcm-editorial-grid\s*\{[^}]*height:auto!important;/);
+assert.match(documentFlow,/\.ttcm-reader-detail-footer\s*\{[^}]*position:static!important;/s);
+assert.match(documentFlow,/\.ttcm-reader-detail-scroll\s*\{[^}]*flex:1 1 0!important;[^}]*overflow-y:auto!important;/s);
+console.log('PASS TTCM reader natural document flow and unclipped attachments contract');
