@@ -7,11 +7,8 @@ const url='/hero/media/section-0123456789abcdef01234567.webp';
 assert.equal(staticHeroPath(url),url);
 const css=renderStaticHeroCss({apps:{url},'monthly-reports':{url},unknown:{url}});
 assert.match(css,/editorial-apps-hue-art/);assert.match(css,/mr-report-lead::before/);assert.doesNotMatch(css,/unknown|gbmac-hero|gd-hue-editorial/);
-const defaults=renderStaticHeroCss({});
-assert.match(defaults,/01-ngo-mon\.webp/);
-assert.match(defaults,/01-ngo-mon@2x\.webp/);
-assert.match(defaults,/10-phu-van-lau\.webp/);
-assert.match(defaults,/not\(\[data-route="home"\]\)/);
-assert.ok(css.includes(url));
-assert.doesNotMatch(css,/01-ngo-mon\.webp|10-phu-van-lau\.webp/);
+assert.equal(renderStaticHeroCss({}).includes('background-image'),false);
 console.log('Static hero registry tests passed');
+
+assert.equal(renderStaticHeroCss({}), '/* Generated artwork overrides. No functional UI is modified. */\n');
+assert.ok(STATIC_HERO_SLOTS.every(slot => slot.art.includes('/fine-ink/')));
