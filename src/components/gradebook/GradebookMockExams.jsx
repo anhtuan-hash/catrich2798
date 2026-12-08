@@ -7,6 +7,7 @@ import {
   buildMockExamImportTemplateCsv, selectVisibleMockExams,
 } from '../../utils/gradebookMockExams.js';
 import './GradebookMockExams.css';
+import '../../features/gradebook/design-system/mock-exams.css';
 
 function MockScoreInput({ value, disabled, label, onChange }) {
   return <ScoreField
@@ -107,13 +108,13 @@ export default function GradebookMockExams({
 
   return <section className={'gb-mock-book hr-panel'+(compactStudio?' ags-mock-compact':'')} aria-label="Sổ điểm thi thử lớp 12">
     <header className="gb-mock-hero">
-      <div className="gb-mock-hero-heading">
+      {!compactStudio?<div className="gb-mock-hero-heading">
         <span className="gb-mock-icon"><BookOpenCheck size={25} aria-hidden="true" /></span>
         <div>
           <h2>Sổ điểm thi thử THPT</h2>
           
         </div>
-      </div>
+      </div>:null}
       <div className="gb-mock-metrics" aria-label="Tiến độ nhập điểm thi thử">
         <div><small>Lần thi thử</small><strong>{exams.length}</strong></div>
         <div><small>Học sinh</small><strong>{students.length}</strong></div>

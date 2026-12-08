@@ -48,13 +48,6 @@
 .august-gradebook .ags-actionbar{display:flex;align-items:center;gap:8px;padding:8px;background:var(--gb-surface);border:1px solid var(--gb-border);border-radius:8px}.august-gradebook .ags-actionbar span{margin-right:auto}
 .august-gradebook .ags-inline .gbmac-utilities-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .august-gradebook .ags-mock-compact{min-width:0;min-height:0;display:flex;flex-direction:column;flex:1;gap:8px;padding:8px;background:var(--gb-surface)}
-.august-gradebook .ags-mock-compact .gb-mock-hero{display:flex;align-items:center;justify-content:space-between;background:transparent;color:var(--gb-ink);padding:4px;gap:8px}
-.august-gradebook .ags-mock-compact .gb-mock-hero h2{font:650 15px var(--gb-font);color:var(--gb-ink);margin:0}
-.august-gradebook .ags-mock-compact .gb-mock-metrics{display:flex;gap:8px}.august-gradebook .ags-mock-compact .gb-mock-metrics>div{background:var(--gb-paper);color:var(--gb-ink);border:1px solid var(--gb-border);border-radius:6px;padding:4px 8px}
-.august-gradebook .ags-mock-compact :is(.gb-mock-icon,.gb-mock-actions>div:first-child,.gb-mock-view-title){display:none}
-.august-gradebook .ags-mock-compact .gb-mock-progress{display:flex;gap:8px;overflow:auto}
-.august-gradebook .ags-mock-compact .gb-mock-progress-item{background:var(--gb-paper);border:1px solid var(--gb-border);border-radius:6px;min-width:100px}
-.august-gradebook .ags-mock-compact .gb-mock-trends{background:var(--gb-paper);border:1px solid var(--gb-border);border-radius:6px;padding:4px 8px}
 .august-gradebook .ags-mock-compact .ags-mock-trend-summary{display:flex;align-items:center;gap:8px;cursor:pointer}
 .august-gradebook .ags-mock-compact .ags-mock-trend-summary span{margin-left:auto}
 @media(max-width:1100px){.august-gradebook .ags-kpis,.august-gradebook .ags-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -133,3 +126,5 @@
 .august-gradebook .ags-roster .hr-row-actions button,.august-gradebook .aug-drawer .hr-head-actions button,.august-gradebook .aug-drawer .hr-panel-head button{border:1px solid var(--gb-border);background:var(--gb-surface);color:var(--gb-ink);padding:6px 10px;min-height:34px;border-radius:6px;font:600 12px var(--gb-font)}
 .august-gradebook .ags-roster .hr-row-actions button.danger{color:var(--gb-danger)}
 .august-gradebook .aug-drawer .hr-panel-head button.primary{background:var(--gb-ink);color:white}
+
+@media(min-width:768px){.august-gradebook .aug-scroll-area:is([data-screen=grades],[data-screen=mock]){overflow-y:auto}.august-gradebook .aug-scroll-area:is([data-screen=grades],[data-screen=mock]) .aug-data-scroll{max-height:none;min-height:100px}.august-gradebook .gbmac-workspace-heading[hidden]{display:none}.august-gradebook .gbmac-workspace{min-height:0}.august-gradebook .gbmac-toolbar{flex:0 0 auto}}

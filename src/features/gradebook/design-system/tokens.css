@@ -7,5 +7,7 @@
  --gb-hero-height:clamp(180px,22dvh,220px);
  --gb-font:system-ui,-apple-system,"Segoe UI",sans-serif;--gb-font-hero:40px;--gb-font-section:18px;--gb-font-component:15px;--gb-font-body:13px;--gb-font-label:12px;--gb-font-meta:11px;
  --gb-transition-fast:120ms;--gb-transition-normal:180ms;--gb-transition-drawer:220ms;
+ /* Resolve inherited site font authorities locally, without editing global CSS. */
+ --bes-global-font-family:var(--gb-font);--bes-font-navigation:var(--gb-font);--bes-font-pageTitle:var(--gb-font);--bes-font-sectionHeading:var(--gb-font);--bes-font-body:var(--gb-font);--bes-font-cards:var(--gb-font);--bes-font-controls:var(--gb-font);--bes-font-data:var(--gb-font);--bes-font-dashboard:var(--gb-font);--bes-font-admin:var(--gb-font);
  font:400 var(--gb-font-body)/1.5 var(--gb-font);color:var(--gb-ink);font-variant-numeric:tabular-nums;
 }

@@ -1,0 +1,67 @@
+/* Gradebook V1 mock-exam presentation. Only the new studio uses these rules. */
+.august-gradebook .ags-mock-compact{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;gap:8px;padding:8px;color:var(--gb-ink);background:var(--gb-surface)}
+.august-gradebook .ags-mock-compact .gb-mock-hero{display:flex;align-items:center;justify-content:flex-end;background:none;padding:0}
+.august-gradebook .ags-mock-compact .gb-mock-metrics{display:flex;flex-wrap:wrap;gap:8px}
+.august-gradebook .ags-mock-compact .gb-mock-metrics>div{display:flex;align-items:center;gap:8px;border:1px solid var(--gb-border);background:var(--gb-paper);border-radius:6px;padding:4px 8px}
+.august-gradebook .ags-mock-compact .gb-mock-metrics small{color:var(--gb-muted);font-size:11px}
+.august-gradebook .ags-mock-compact .gb-mock-metrics strong{font:700 15px var(--gb-font)}
+.august-gradebook .ags-mock-compact .gb-mock-policy{display:flex;align-items:start;gap:8px;border-left:2px solid var(--gb-success);padding:4px 8px;background:var(--gb-paper);font-size:11px}
+.august-gradebook .ags-mock-compact .gb-mock-policy svg{flex:none;width:16px;height:16px;color:var(--gb-success)}
+.august-gradebook .ags-mock-compact :is(.gb-mock-actions,.gb-mock-buttons,.gb-mock-view-controls){display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.august-gradebook .ags-mock-compact .gb-mock-actions{justify-content:space-between}
+.august-gradebook .ags-mock-compact :is(.gb-mock-actions>div:first-child,.gb-mock-view-title){display:none}
+.august-gradebook .ags-mock-compact :is(button,select,input,textarea){font:500 12px var(--gb-font);color:var(--gb-ink);border:1px solid var(--gb-border);border-radius:6px;background:var(--gb-surface);padding:4px 8px;min-width:0}
+.august-gradebook .ags-mock-compact button{display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;min-height:32px;font-weight:600}
+.august-gradebook .ags-mock-compact button:disabled{opacity:.5;cursor:default}
+.august-gradebook .ags-mock-compact button:is(.gb-mock-add,.gb-mock-paste-apply){background:var(--gb-ink);color:white;border-color:var(--gb-ink)}
+.august-gradebook .ags-mock-compact .gb-mock-view-controls label{display:flex;align-items:center;gap:8px;font-size:12px}
+.august-gradebook .ags-mock-compact .gb-mock-view-controls select{max-width:200px;height:32px}
+.august-gradebook .ags-mock-compact .gb-mock-progress{display:flex;gap:8px;overflow-x:auto;flex:none;padding:0 0 4px;scrollbar-width:thin}
+.august-gradebook .ags-mock-compact .gb-mock-progress-item{display:grid;gap:4px;min-width:132px;max-width:220px;flex:0 0 auto;background:var(--gb-paper);border:1px solid var(--gb-border);border-radius:6px;padding:6px}
+.august-gradebook .ags-mock-compact .gb-mock-focus-attempt{justify-content:flex-start;min-width:0;text-align:left;border:0;background:transparent;padding:0}
+.august-gradebook .ags-mock-compact .gb-mock-focus-attempt>span:last-child{min-width:0}
+.august-gradebook .ags-mock-compact .gb-mock-focus-attempt :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.august-gradebook .ags-mock-compact .gb-mock-focus-attempt small{font-size:10px;color:var(--gb-muted)}
+.august-gradebook .ags-mock-compact .gb-mock-round-index{display:grid;place-items:center;flex:none;width:24px;height:24px;background:var(--gb-surface-secondary);border-radius:4px}
+.august-gradebook .ags-mock-compact .gb-mock-progress-item:has(.is-current){border-color:var(--gb-accent)}
+.august-gradebook .ags-mock-compact .gb-mock-progress-item i{display:block;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gb-success) var(--gb-mock-progress),var(--gb-border) var(--gb-mock-progress))}
+.august-gradebook .ags-mock-compact .gb-mock-table-wrap{flex:1;min-height:120px;max-height:none;margin:0;overflow:auto;border:1px solid var(--gb-border);border-radius:6px}
+.august-gradebook .ags-mock-compact .gb-mock-table{min-width:100%;width:max-content;table-layout:auto}
+.august-gradebook .ags-mock-compact .gb-mock-table :is(td,th){text-align:center;font-size:13px}
+.august-gradebook .ags-mock-compact .gb-mock-table .gb-mock-student{text-align:left;white-space:nowrap}
+.august-gradebook .ags-mock-compact .gb-mock-student small{display:block;color:var(--gb-muted);font-size:11px}
+.august-gradebook .ags-mock-compact .gb-mock-exam-head{min-width:142px;width:142px;vertical-align:top}
+.august-gradebook .ags-mock-compact .gb-mock-exam-name{width:100%;text-align:center;font-weight:600}
+.august-gradebook .ags-mock-compact .gb-mock-sequence{display:none}
+.august-gradebook .ags-mock-compact .gb-mock-date{display:flex;align-items:center;gap:4px;justify-content:center;margin:4px 0}
+.august-gradebook .ags-mock-compact .gb-mock-date input{width:112px;font-size:11px;padding:2px}
+.august-gradebook .ags-mock-compact .gb-mock-column-actions{display:flex;justify-content:center;gap:4px}
+.august-gradebook .ags-mock-compact .gb-mock-column-actions button{min-height:24px;font-size:10px;padding:2px 4px}
+.august-gradebook .ags-mock-compact .gb-mock-delete{color:var(--gb-danger)}
+.august-gradebook .ags-mock-compact .gb-mock-lock.is-locked{color:var(--gb-warning);background:var(--gb-paper)}
+.august-gradebook .ags-mock-compact .gb-mock-score{width:76px;max-width:100%;height:32px;text-align:center;font-size:13px}
+.august-gradebook .ags-mock-compact .gb-mock-score:focus-visible{outline:2px solid var(--gb-accent)}
+.august-gradebook .ags-mock-compact .gb-mock-delta-cell .is-up{color:var(--gb-success)}
+.august-gradebook .ags-mock-compact .gb-mock-delta-cell .is-down{color:var(--gb-danger)}
+.august-gradebook .ags-mock-compact .gb-mock-hint{font-size:11px;color:var(--gb-muted);margin:0}
+.august-gradebook .ags-mock-compact :is(.gb-mock-paste-panel,.gb-mock-trends){padding:8px;border:1px solid var(--gb-border);border-radius:6px;background:var(--gb-paper);min-width:0}
+.august-gradebook .ags-mock-compact .gb-mock-paste-panel{max-height:38dvh;overflow:auto}
+.august-gradebook .ags-mock-compact .gb-mock-paste-title{display:flex;justify-content:space-between;align-items:start;gap:8px}
+.august-gradebook .ags-mock-compact .gb-mock-paste-title h3{margin:0;font:650 15px var(--gb-font)}
+.august-gradebook .ags-mock-compact .gb-mock-paste-title p{margin:4px 0;font-size:12px}
+.august-gradebook .ags-mock-compact .gb-mock-paste-layout{display:grid;gap:8px}
+.august-gradebook .ags-mock-compact .gb-mock-paste-layout label{display:grid;gap:4px}
+.august-gradebook .ags-mock-compact .gb-mock-paste-layout .gb-mock-paste-overwrite{display:flex;align-items:center;gap:8px}
+.august-gradebook .ags-mock-compact .gb-mock-paste-body textarea{width:100%;resize:vertical}
+.august-gradebook .ags-mock-compact .gb-mock-paste-preview{display:grid;gap:8px;margin-top:8px}
+.august-gradebook .ags-mock-compact :is(.gb-mock-preview-counters,.gb-mock-preview-samples){display:flex;flex-wrap:wrap;gap:8px;font-size:12px}
+.august-gradebook .ags-mock-compact .gb-mock-preview-issues,.august-gradebook .ags-mock-compact .is-error{color:var(--gb-danger)}
+.august-gradebook .ags-mock-compact .is-warn{color:var(--gb-warning)}
+.august-gradebook .ags-mock-compact .is-good{color:var(--gb-success)}
+.august-gradebook .ags-mock-compact .gb-mock-trends-heading{display:none}
+.august-gradebook .ags-mock-compact .gb-mock-trend-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.august-gradebook .ags-mock-compact .gb-mock-trend-grid>div{display:grid;gap:4px;border:1px solid var(--gb-border);border-radius:6px;padding:8px;font-size:11px}
+.august-gradebook .ags-mock-compact .gb-mock-trend-grid strong{font-size:18px}
+.august-gradebook .ags-mock-compact .gb-mock-empty{display:grid;justify-items:center;align-content:center;gap:8px;min-height:160px;text-align:center}
+.august-gradebook .ags-mock-compact .gb-mock-empty p{margin:0;font-size:12px;color:var(--gb-muted)}
+@media(max-width:767px){.august-gradebook .ags-mock-compact .gb-mock-table-wrap{max-height:48dvh}.august-gradebook .ags-mock-compact .gb-mock-trend-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
