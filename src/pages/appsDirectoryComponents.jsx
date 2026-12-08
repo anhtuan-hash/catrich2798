@@ -148,8 +148,11 @@ export function AppsDirectoryHero({ language, isAdmin, editMode, saving, visible
   return (
     <>
     <header className={`editorial-apps-hero${hueEditorial ? ' av-apps-panorama' : ''}`}>
+      {hueEditorial && <div className="av-apps-panorama-artwork" aria-hidden="true">
+        <img src="/assets/hue-editorial/fine-ink/ngo-mon-blossoms.webp" srcSet="/assets/hue-editorial/fine-ink/ngo-mon-blossoms.webp 1x, /assets/hue-editorial/fine-ink/ngo-mon-blossoms@2x.webp 2x" alt="" loading="eager" decoding="async"/>
+      </div>}
       <div className="editorial-apps-hero-copy">
-        <p className="editorial-apps-eyebrow">BRIAN ENGLISH · APP DIRECTORY</p>
+        <p className="editorial-apps-eyebrow">{hueEditorial ? 'AUGUSTVERSE · APP DIRECTORY' : 'BRIAN ENGLISH · APP DIRECTORY'}</p>
         <h1>{vi ? <><span className="editorial-apps-title-line">Kho <em>ứng dụng</em></span>{!hueEditorial && <><br /><span className="editorial-apps-subtitle-line">dành cho giáo viên</span></>}</> : <><span className="editorial-apps-title-line">{hueEditorial ? <>App <em>directory</em></> : <>Teacher <em>app</em></>}</span>{!hueEditorial && <><br /><span className="editorial-apps-subtitle-line">directory</span></>}</>}</h1>
         <p className="editorial-apps-lede">
           {hueEditorial
@@ -169,7 +172,6 @@ export function AppsDirectoryHero({ language, isAdmin, editMode, saving, visible
 
       <div className="editorial-apps-hero-side">
         <div className="editorial-apps-illustration" aria-hidden="true">
-          {hueEditorial && <span className="editorial-apps-hue-art" />}
           <div className="editorial-apps-standard-art">
           <span className="editorial-apps-orb editorial-apps-orb-a" />
           <span className="editorial-apps-orb editorial-apps-orb-b" />
