@@ -204,6 +204,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
   const [filter, setFilter] = useState('all');
   const [feedQuery, setFeedQuery] = useState('');
   const [feedSort, setFeedSort] = useState('newest');
+  const [feedExpanded, setFeedExpanded] = useState(false);
   const [kind, setKind] = useState('announcement');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -272,6 +273,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
     if (!open || workspaceView !== 'feed') return;
     const list = rootRef.current?.querySelector('.ttcm-reader-list-scroll');
     if (list) list.scrollTop = 0;
+    setFeedExpanded(false);
   }, [open, workspaceView, filter, feedSort, feedQuery]);
 
   useEffect(() => {
@@ -767,6 +769,8 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
 
   const selectedType = selectedItem ? typeForItem(selectedItem) : null;
   const selectedAttachments = Array.isArray(selectedItem?.attachments) ? selectedItem.attachments : [];
+  const selectedFeedIndex = filteredItems.findIndex(item => String(item.id) === String(selectedItem?.id));
+  const visibleFeedItems = feedExpanded || selectedFeedIndex >= 5 ? filteredItems : filteredItems.slice(0, 5);
   const selectedUnread = Boolean(selectedItem && userIsAssignee(selectedItem, currentUser?.id) && !readIds.has(String(selectedItem.id)));
   const canManageSelected = Boolean(selectedItem && manager && (selectedItem.created_by === currentUser?.id || selectedItem.owner_id === currentUser?.id));
   const canActOnSelected = Boolean(selectedItem && userIsAssignee(selectedItem, currentUser?.id) && isActionItem(selectedItem));
@@ -815,25 +819,21 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
                 <div className="ttcm-reader-list-tools">
                   <label className="ttcm-reader-search"><span aria-hidden="true">⌕</span><input type="search" value={feedQuery} onChange={(event) => setFeedQuery(event.target.value)} placeholder="Tìm kiếm thông báo…" aria-label="Tìm kiếm thông báo TTCM" /></label>
                   <select className="ttcm-reader-sort" value={feedSort} onChange={(event) => setFeedSort(event.target.value)} aria-label="Sắp xếp thông báo"><option value="newest">Mới nhất</option><option value="oldest">Cũ nhất</option></select>
+                  <select className="ttcm-reader-filter-select" value={filter} onChange={event => {setFilter(event.target.value);setSelectedItemId('');}} aria-label={language === 'en' ? 'Filter messages' : 'Lọc thông báo'}>
+                  {[
+                    ['all', language === 'en' ? 'All' : 'Tất cả'],
+                    ['unread', language === 'en' ? 'Unread' : 'Chưa đọc'],
+                    ['action', language === 'en' ? 'Action items' : 'Cần xử lý'],
+                    ['due', language === 'en' ? 'Upcoming' : 'Sắp đến hạn'],
+                    ['done', language === 'en' ? 'Completed' : 'Hoàn tất'],
+                  ].map(([id,label]) => <option key={id} value={id}>{label} ({counts[id]})</option>)}
+                  </select>
                   {unseenCount > 0 ? <button type="button" className="ttcm-reader-mark-all-quiet" onClick={markAllRead} title="Đánh dấu tất cả đã đọc" aria-label="Đánh dấu tất cả đã đọc"><Icon name="check" size={16} /></button> : null}
                 </div>
               </header>
-              <div className="ttcm-reader-filter-chips" aria-label="Bộ lọc thông báo">
-                {[
-                  ['all', 'Tất cả', '#2563eb'],
-                  ['unread', 'Chưa đọc', '#1685e6'],
-                  ['action', 'Cần xử lý', '#e59a11'],
-                  ['due', 'Sắp đến hạn', '#ef5350'],
-                  ['done', 'Hoàn tất', '#23a66f'],
-                ].map(([id, label, color]) => (
-                  <button key={id} type="button" className={filter === id ? 'is-selected' : ''} aria-pressed={filter === id} onClick={() => { setFilter(id); setSelectedItemId(''); }}>
-                    <span className="ttcm-reader-dot" style={{ '--dot': color }} /><span>{label}</span><b>{counts[id]}</b>
-                  </button>
-                ))}
-              </div>
               <div className="ttcm-reader-list-scroll" tabIndex={0} role="region" aria-label={language === 'en' ? 'Scrollable message list' : 'Danh sách thông báo có thể cuộn'}>
                 {loading ? <div className="ttcm-reader-empty">Đang đồng bộ kênh TTCM…</div> : null}
-                {!loading && filteredItems.map((item) => {
+                {!loading && visibleFeedItems.map((item) => {
                   const type = typeForItem(item); const unread = userIsAssignee(item, currentUser?.id) && !readIds.has(String(item.id));
                   const active = String(selectedItem?.id || '') === String(item.id); const attachments = Array.isArray(item.attachments) ? item.attachments : [];
                   const overdue = isOverdueItem(item); const done = isDoneItem(item);
@@ -856,6 +856,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
                 })}
                 {!loading && !filteredItems.length ? <div className="ttcm-reader-empty"><Icon name="campaign" size={30} /><strong>Không có nội dung phù hợp</strong><span>{feedQuery ? 'Thử từ khóa khác hoặc xóa tìm kiếm.' : (manager ? 'Tạo nội dung mới hoặc chọn bộ lọc khác.' : 'Thông báo mới từ TTCM sẽ xuất hiện tại đây.')}</span></div> : null}
               </div>
+              {!loading && filteredItems.length > 5 ? <div className="ttcm-feed-expand"><button type="button" aria-expanded={visibleFeedItems.length === filteredItems.length} onClick={() => {if(selectedFeedIndex >= 5 && visibleFeedItems.length === filteredItems.length){setSelectedItemId(String(filteredItems[0]?.id || ''));setFeedExpanded(false);}else setFeedExpanded(value => !value);}}>{visibleFeedItems.length === filteredItems.length ? (language === 'en' ? 'Show fewer' : 'Thu gọn') : (language === 'en' ? 'View all' : 'Xem tất cả') + ' (' + filteredItems.length + ')'} <span aria-hidden="true">{visibleFeedItems.length === filteredItems.length ? '↑' : '→'}</span></button></div> : null}
             </section>
 
             <section className="ttcm-reader-detail" aria-label="Nội dung thông báo">

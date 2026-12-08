@@ -41,3 +41,11 @@ assert.match(documentFlow,/@media\(min-width:761px\)\{[\s\S]*?\.ttcm-editorial-g
 assert.match(documentFlow,/\.ttcm-reader-detail-footer\s*\{[^}]*position:static!important;/s);
 assert.match(documentFlow,/\.ttcm-reader-detail-scroll\s*\{[^}]*flex:1 1 0!important;[^}]*overflow-y:auto!important;/s);
 console.log('PASS TTCM reader natural document flow and unclipped attachments contract');
+
+assert.match(css,/Approved Swiss editorial V3/);
+assert.match(css,/grid-template-columns:minmax\(0,1.05fr\) minmax\(0,1.6fr\) minmax\(0,1.05fr\)!important;grid-template-rows:auto!important;align-items:stretch!important/);
+assert.match(ttcm,/const visibleFeedItems = feedExpanded \|\| selectedFeedIndex >= 5 \? filteredItems : filteredItems.slice\(0, 5\)/);
+assert.match(ttcm,/visibleFeedItems.map/);
+assert.match(ttcm,/selectedAttachments.map/);
+assert.match(ttcm,/ttcm-reader-filter-select/);
+console.log('PASS approved TTCM Swiss layout, expandable list, preserved full attachments and filters');
