@@ -29,7 +29,7 @@ html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-h
   display: block;
   position: absolute;
   inset: 0 0 0 38%;
-  background: var(--brian-hue-editorial-art, image-set(url('/assets/hue-editorial/collection-2026/04-dien-thai-hoa.webp') 1x, url('/assets/hue-editorial/collection-2026/04-dien-thai-hoa@2x.webp') 2x)) right bottom / contain no-repeat;
+  background: var(--brian-hue-editorial-art, url('/assets/login-editorial/ngo-mon.webp')) right bottom / contain no-repeat;
 }
 
 html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'] .gbmac-studio .gbmac-hero-command:not(.has-custom-media) .gbmac-hero-media::after {
