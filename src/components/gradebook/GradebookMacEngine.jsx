@@ -1146,9 +1146,9 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
     {studioScreen==='mock'&&!showMockExams?<section className="ags-card"><h3>Sổ điểm thi thử dành cho lớp 12</h3><p>Chọn một lớp 12 để quản lý kết quả thi thử.</p></section>:null}
     <div className="ags-grade-content" hidden={!scoreScreen||(studioScreen==='mock'&&!showMockExams)}>
 
-    <nav className="gbmac-tabs" aria-label="Thành phần điểm" role="group" hidden={studioScreen==='mock'}>
+    <nav className={onStudioScreen?'aug-tabs aug-tabs-scores':'gbmac-tabs'} aria-label="Thành phần điểm" role="group" hidden={studioScreen==='mock'}>
       {VIEWS.filter(item=>item.id!=='mock').map((item)=>(
-        <button type="button" key={item.id} data-tone={item.tone}
+        <button type="button" key={item.id} data-tone={onStudioScreen?undefined:item.tone}
           className={view===item.id?'is-selected':''} aria-pressed={view===item.id}
           onClick={()=>changeView(item.id)}>{labels[item.id]}</button>
       ))}
@@ -1174,7 +1174,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
         </div>
       </header>
       <WorkspaceToolbar className="gbmac-toolbar">
-        <label className="gbmac-search">
+        <label className={onStudioScreen?'aug-search':'gbmac-search'}>
           <Search size={17} aria-hidden="true"/><span className="sr-only">Tìm học sinh</span>
           <input ref={studentSearchRef} type="search" aria-label="Tìm theo tên hoặc mã học sinh"
             value={studentQuery} onChange={(event)=>{setStudentQuery(event.target.value);setSummaryPage(0);}}
@@ -1191,7 +1191,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
         <div className="gbmac-primary-actions">
           {onStudioScreen && view.startsWith('regular-') ? <button type="button" className="gbmac-outline" onClick={()=>onStudioScreen('import')}><FileSpreadsheet size={16} aria-hidden="true"/> Nhập nhanh</button> : null}
           {dirty ? <button type="button" className="gbmac-undo" disabled={savePending} onClick={discard}>Hoàn tác</button> : null}
-          <PrimaryButton type="button" className="gbmac-save" onClick={save} disabled={!dirty||savePending}>
+          <PrimaryButton type="button" className={onStudioScreen?undefined:'gbmac-save'} onClick={save} disabled={!dirty||savePending}>
             <Save size={16} aria-hidden="true"/>{savePending?'Đang lưu…':'Lưu điểm'}
           </PrimaryButton>
           {view!=='mock'?<SecondaryButton type="button" className="gbmac-outline" onClick={openClassGradebook} disabled={!students.length||Boolean(exporting)}>

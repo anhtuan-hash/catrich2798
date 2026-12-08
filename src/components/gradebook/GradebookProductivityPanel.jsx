@@ -139,9 +139,9 @@ export default function GradebookProductivityPanel({
       <span className="gb-prod-count">{info.incomplete} học sinh chưa đủ 6 thành phần <span aria-hidden="true">⌄</span></span>
     </summary> : null}
     <div className="gb-prod-body">
-      {(!allowedTabs||allowedTabs.length>1)?<div className="gb-prod-tabs" role="tablist" aria-label="Công cụ mở rộng">
+      {(!allowedTabs||allowedTabs.length>1)?<div className={allowedTabs?'aug-tabs aug-tabs-tools':'gb-prod-tabs'} role="tablist" aria-label="Công cụ mở rộng">
         {TABS.filter(item=>(item.id!=='mission'||missionPanel)&&(!allowedTabs||allowedTabs.includes(item.id))).map(item=><button key={item.id} type="button" role="tab" aria-selected={tab===item.id}
-          className={tab===item.id?'active':''} data-tab={item.id} onClick={()=>{setTab(item.id);setNotice('');}}><span className="gb-prod-tab-art" aria-hidden="true">{item.icon}</span><span className="gb-prod-tab-label">{item.label}</span></button>)}
+          className={tab===item.id?'active':''} data-tab={item.id} onClick={()=>{setTab(item.id);setNotice('');}}><span className={allowedTabs?'aug-tab-icon':'gb-prod-tab-art'} aria-hidden="true">{item.icon}</span><span className="gb-prod-tab-label">{item.label}</span></button>)}
       </div>:null}
       {tab==='paste'?<div className="gb-prod-pane" role="tabpanel">
         <div className="aug-import-switch" role="group" aria-label="Nhập điểm nhanh từ Excel hoặc CSV"><button type="button" aria-pressed={importMode==='paste'} onClick={()=>setImportMode('paste')}>Nhập nhanh</button><button type="button" aria-pressed={importMode==='excel'} onClick={()=>setImportMode('excel')}>Nhập tệp Excel (.xlsx) có đối chiếu học sinh</button></div>

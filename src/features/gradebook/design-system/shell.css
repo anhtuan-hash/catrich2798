@@ -47,7 +47,9 @@
 @media(max-width:767px){
  .aug-main{grid-template-rows:auto auto}
  .aug-hero{min-height:250px;align-items:flex-start}
- .aug-hero-content{width:calc(100% - 32px);margin:16px}
+ .aug-hero-content{width:calc(100% - 68px);margin:16px;position:relative;z-index:0}
+ .aug-hero h1{font-size:clamp(22px,6vw,28px);overflow-wrap:normal}
+ .aug-hero-edit{z-index:1}
  .aug-hero-art{inset:auto 0 0;width:100%;height:112px;mask-image:linear-gradient(180deg,transparent,#000 30%)}
  .aug-hero-art img,.aug-hero-art video{object-position:center bottom}
 }

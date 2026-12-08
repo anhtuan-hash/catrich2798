@@ -45,13 +45,17 @@ test.describe('Gradebook V1 actual app browser gate (local QA only)',()=>{
    if(width<1024)await expect(root.locator('.aug-sidebar-drawer')).not.toBeVisible();
    await expect(root.locator('.aug-scroll-area')).toBeVisible();
    if(screens[i]!=='students')await expect(root.locator('.ags-engine')).toBeVisible();
-   if(screens[i]==='grades')await expect(root.locator('.aug-data-scroll')).toBeVisible();
+   if(screens[i]==='grades'){
+     await expect(root.locator('.aug-data-scroll')).toBeVisible();
+     await expect(root.locator('.aug-search input')).toBeVisible();
+     await expect(root.locator('.aug-tabs-scores button[aria-pressed=true]')).toHaveCSS('background-color','rgb(165, 35, 35)');
+   }
    const dims=await root.evaluate(el=>({hero:el.querySelector('.aug-hero').getBoundingClientRect().height,outer:document.documentElement.scrollWidth-document.documentElement.clientWidth,scrollTop:el.querySelector('.aug-scroll-area').scrollTop}));
    if(width>=768){if(heroHeight===undefined)heroHeight=dims.hero;expect(Math.abs(dims.hero-heroHeight)).toBeLessThanOrEqual(2)}
    expect(dims.outer).toBeLessThanOrEqual(3);
    expect(dims.scrollTop).toBeLessThanOrEqual(1);
    if(screens[i]==='analysis'){
-     const tabs=root.locator('.gb-prod-tabs');
+     const tabs=root.locator('.aug-tabs-tools');
      await expect(tabs.getByRole('tab')).toHaveCount(3);
      await tabs.locator('[data-tab=mission]').click({timeout:10000});
      await expect(root.locator('.gb-mission')).toBeVisible();
