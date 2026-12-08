@@ -38,6 +38,7 @@ import './features/hue-editorial/surfaces.css';
 import './features/hue-editorial/workspaces.css';
 import './features/hue-editorial/heroes.css';
 import './features/hue-editorial/full-frame-heroes.css';
+import './features/hue-editorial/default-hero-collection.css';
 import './features/hue-editorial/dashboard-hero-geometry.css';
 import useDashboardHeroGeometry from './features/hue-editorial/useDashboardHeroGeometry.js';
 import useFullFrameHeroTone from './features/hue-editorial/useFullFrameHeroTone.js';

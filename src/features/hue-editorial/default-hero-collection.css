@@ -1,0 +1,76 @@
+/* Collection art uses its native aspect ratio and feathers into the paper surface. */
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="home"]) .gbmac-hero-command:not(.has-custom-media) {
+  --brian-hue-editorial-art: image-set(url('/assets/hue-editorial/collection-2026/04-dien-thai-hoa.webp') 1x, url('/assets/hue-editorial/collection-2026/04-dien-thai-hoa@2x.webp') 2x);
+}
+
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="home"]) .lch-hero:not(.has-custom-media) {
+  --brian-hue-editorial-art: image-set(url('/assets/hue-editorial/collection-2026/07-quoc-hoc-hue.webp') 1x, url('/assets/hue-editorial/collection-2026/07-quoc-hoc-hue@2x.webp') 2x);
+}
+
+@media screen {
+  html body #root#root#root#root .app-shell[data-route="dashboard"] .editorial-hero.has-hue-default-art::before,
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root#root .app-shell:not([data-route="home"]) :is(
+    .hr-campus-hero:not(.has-custom-background) .hr-campus-scene--hue,
+    .gbmac-hero-command:not(.has-custom-media) .gbmac-hue-art,
+    .lch-hero:not(.has-custom-media) .lcs-hue-art
+  ) {
+    position: absolute !important;
+    inset: 50% 0 auto auto !important;
+    width: min(58%, calc(var(--av-dashboard-hero-height, 382px) * 16 / 9)) !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+    translate: 0 -50%;
+    mask-image: linear-gradient(90deg, transparent, #000 18%) !important;
+  }
+
+  html body #root#root#root#root .app-shell[data-route="dashboard"] .editorial-hero.has-hue-default-art::before {
+    background-size: contain !important;
+    background-position: right center !important;
+  }
+
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root#root .app-shell:not([data-route="home"]) .gbmac-hero-command[data-hero-config="ready"]:not(.has-custom-media) .gbmac-hero-media {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root#root .app-shell:not([data-route="home"]) .gbmac-hero-command:not(.has-custom-media) .gbmac-hue-art {
+    display: block !important;
+  }
+
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root#root .app-shell:not([data-route="home"]) .hr-campus-scene--hue img {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+@media screen and (max-width: 800px) {
+  html body #root#root#root#root .app-shell[data-route="dashboard"] .editorial-hero.has-hue-default-art::before {
+    inset: 0 0 auto auto !important;
+    width: min(100%, 480px) !important;
+    translate: none;
+    mask-image: linear-gradient(#000 65%, transparent) !important;
+  }
+
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root#root .app-shell:not([data-route="home"]) :is(
+    .hr-campus-hero:not(.has-custom-background) .hr-campus-scene--hue,
+    .gbmac-hero-command:not(.has-custom-media) .gbmac-hue-art,
+    .lch-hero:not(.has-custom-media) .lcs-hue-art
+  ) {
+    inset: auto 0 0 auto !important;
+    width: min(100%, 480px) !important;
+    translate: none;
+    mask-image: linear-gradient(transparent, #000 34%) !important;
+  }
+
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root#root .app-shell:not([data-route="home"]) .hr-campus-hero:not(.has-custom-background) .hr-campus-scene--hue {
+    inset-block-end: 92px !important;
+  }
+
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root#root .app-shell:not([data-route="home"]) .hr-campus-hero:not(.has-custom-background)::before,
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root#root .app-shell:not([data-route="home"]) .gbmac-hero-command:not(.has-custom-media) .gbmac-hero-media::after {
+    background: none !important;
+  }
+}

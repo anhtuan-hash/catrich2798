@@ -31,7 +31,7 @@
   position:absolute;
   inset:0 0 0 32%;
   z-index:-1;
-  background-image:linear-gradient(90deg,var(--sl-paper),transparent 22%),image-set(url('/assets/hue-editorial/fine-ink/settings-ngo-mon.webp') 1x, url('/assets/hue-editorial/fine-ink/settings-ngo-mon@2x.webp') 2x);
+  background-image:linear-gradient(90deg,var(--sl-paper),transparent 22%),image-set(url('/assets/hue-editorial/collection-2026/15-ngo-mon-ho-sen.webp') 1x, url('/assets/hue-editorial/collection-2026/15-ngo-mon-ho-sen@2x.webp') 2x);
   background-position:center,right center;
   background-repeat:no-repeat;
   background-size:100% 100%,contain;

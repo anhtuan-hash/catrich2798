@@ -6,10 +6,10 @@ import StaticHeroManager from './StaticHeroManager.jsx';
 
 const MODULES = [
   {id:'home',vi:'Trang chủ',en:'Home',art:'/assets/hue-editorial/fine-ink/ngo-mon-blossoms.webp',load:()=>import('../../utils/homepageHeroCms.js').then(m=>m.loadHomeHeroSettings({canEdit:true})),Editor:lazy(()=>import('../HomeHeroCmsEditor.jsx'))},
-  {id:'dashboard',vi:'Dashboard',en:'Dashboard',art:'/assets/hue-editorial/fine-ink/dashboard-ngo-mon-studio.webp',load:()=>import('../../utils/dashboardHeroCms.js').then(m=>m.readDashboardHero({includeDraft:true})),Editor:lazy(()=>import('../DashboardHeroEditor.jsx'))},
-  {id:'homeroom',vi:'Chủ nhiệm',en:'Homeroom',art:'/assets/hue-editorial/fine-ink/ngo-mon-blossoms.webp',load:()=>import('../../utils/homeroomHeroCms.js').then(m=>m.readHomeroomHero({includeDraft:true})),Editor:lazy(()=>import('../HomeroomHeroEditor.jsx'))},
-  {id:'gradebook',vi:'Sổ điểm',en:'Gradebook',art:'/assets/hue-editorial/fine-ink/ngo-mon-blossoms.webp',load:()=>import('../../utils/gradebookHeroCms.js').then(m=>m.readGradebookHero({includeDraft:true})),Editor:lazy(()=>import('../GradebookHeroEditor.jsx'))},
-  {id:'assessment',vi:'Kiểm tra',en:'Assessment',art:'/assets/hue-editorial/fine-ink/ngo-mon-blossoms.webp',load:()=>import('../../utils/lessonCheckHeroCms.js').then(m=>m.readLessonCheckHero({includeDraft:true})),Editor:lazy(()=>import('../LessonCheckHeroEditor.jsx'))},
+  {id:'dashboard',vi:'Dashboard',en:'Dashboard',art:'/assets/hue-editorial/collection-2026/02-chua-thien-mu.webp',load:()=>import('../../utils/dashboardHeroCms.js').then(m=>m.readDashboardHero({includeDraft:true})),Editor:lazy(()=>import('../DashboardHeroEditor.jsx'))},
+  {id:'homeroom',vi:'Chủ nhiệm',en:'Homeroom',art:'/assets/hue-editorial/collection-2026/03-cau-truong-tien.webp',load:()=>import('../../utils/homeroomHeroCms.js').then(m=>m.readHomeroomHero({includeDraft:true})),Editor:lazy(()=>import('../HomeroomHeroEditor.jsx'))},
+  {id:'gradebook',vi:'Sổ điểm',en:'Gradebook',art:'/assets/hue-editorial/collection-2026/04-dien-thai-hoa.webp',load:()=>import('../../utils/gradebookHeroCms.js').then(m=>m.readGradebookHero({includeDraft:true})),Editor:lazy(()=>import('../GradebookHeroEditor.jsx'))},
+  {id:'assessment',vi:'Kiểm tra',en:'Assessment',art:'/assets/hue-editorial/collection-2026/07-quoc-hoc-hue.webp',load:()=>import('../../utils/lessonCheckHeroCms.js').then(m=>m.readLessonCheckHero({includeDraft:true})),Editor:lazy(()=>import('../LessonCheckHeroEditor.jsx'))},
 ];
 
 export default function SettingsHeroManager({currentUser,language='vi'}) {

@@ -4,7 +4,8 @@ const KNOWN=DASHBOARD_HERO_SELECTORS.join(',');
 const EXCLUDED='[role="dialog"],[aria-modal="true"],.db-he-backdrop,.lch-editor-overlay,.hero-editor,.settings-launcher-portal,.hero-editor-preview,.hero-cms--editor-preview,[data-settings-hero-editor]';
 const candidateSelector=KNOWN+',section[class*="hero"],header[class*="hero"],div[class*="hero"],article[class*="hero"]';
 export function isPageHero(node){
-  if(!node||node.closest(EXCLUDED))return false;
+  // This reports container also holds navigation and forms. Its lead is the page hero.
+  if(!node||node.closest(EXCLUDED)||node.matches('.btp-shell'))return false;
   if(node.matches(KNOWN))return true;
   // Discover additional page headers without resizing decorative subcomponents.
   const classes=typeof node.className==='string'?node.className.split(/\s+/):[];

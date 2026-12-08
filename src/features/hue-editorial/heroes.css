@@ -226,7 +226,7 @@ html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #ro
 /* Other verified page-level heroes retain their own live preview/stat cards.
    Use the approved artwork as a non-interactive backdrop, no DOM changes. */
 html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) :is(.route-hero,.thpt-hero,.newsroom-v823-hero,.qb-v6-hero,.student-support-hero,.admin-v41-hero,.library-v46-hero,.resource-library-hero,.textlab-material-hero,.tcg-workspace-hero,.tax-studio-hero,.v1097-hero,.v1098-hero,.v1095-hero,.v1099-hardening-hero,.bes-health-hero,.hidden-vault-hero,.bes-trash-hero,.external-app-editorial-shell,.tool-hero) {
-  background-image:linear-gradient(90deg,var(--av-hero-paper) 0%,var(--av-hero-paper) 35%,transparent 70%),var(--av-hero-art)!important;
+  background-image:linear-gradient(90deg,var(--av-hero-paper) 0 var(--av-collection-edge,35%),transparent var(--av-collection-clear,70%)),var(--av-hero-art)!important;
   background-size:100% 100%,auto 100%!important;
   background-repeat:no-repeat!important;
   background-position:center,right center!important;
