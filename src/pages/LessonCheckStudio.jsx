@@ -1487,16 +1487,12 @@ export default function LessonCheckStudio({ language = 'vi', currentUser, hueEdi
         </button>}
         <div className="lcs-hero-main">
           <div className="lcs-hero-copy">
-            <div className="lcs-hero-kicker">
-              <span className="lcs-hero-kicker-icon"><Gamepad2 size={16}/></span>
-              <strong>{isVi ? 'KIỂM TRA & ĐÁNH GIÁ' : 'ASSESSMENT STUDIO'}</strong>
-              <span>GLOBAL SUCCESS</span>
-            </div>
             <div className="lcs-arcade-title-row">
-              <h1><span className="is-fun">Fun</span> <span className="is-for">for</span>{' '}
-                <span className="is-assessment">Assessment</span></h1>
+              <h1 className="lcs-assessment-system-title">
+                <span className="is-fun">{isVi ? 'Hệ thống' : 'Assessment'}</span>{' '}
+                <span className="is-assessment">{isVi ? 'Kiểm tra, đánh giá' : 'System'}</span>
+              </h1>
             </div>
-            <p>{isVi ? 'Thiết kế · Tổ chức · Theo dõi kết quả' : 'Create · Deliver · Review results'}</p>
             <div className="lcs-hero-statline" aria-label={isVi ? 'Thống kê kho hoạt động' : 'Activity library statistics'}>
               <span><Gamepad2 size={14}/><b>{activities.length}</b>{isVi ? 'hoạt động' : 'activities'}</span>
               <span className="is-vocabulary"><BookOpen size={14}/><b>{focusCounts.vocabulary}</b>Vocabulary</span>

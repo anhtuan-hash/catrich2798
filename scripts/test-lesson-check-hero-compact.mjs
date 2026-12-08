@@ -22,7 +22,7 @@ check('live library stats remain data-backed', ['activities.length','focusCounts
 check('uploaded image / video, background fit and background opacity remain', ['hasHeroMedia','activeHero.backgroundType','activeHero.backgroundUrl','activeHero.backgroundFit','activeHero.opacity'].every(x=>hero.includes(x)));
 check('notebook art remains decorative and editing accessible', hero.includes('className="lcs-hero-art"') &&
   hero.includes('aria-hidden="true"') && hero.includes('aria-label={isVi?'));
-check('simplified eyebrow and concise subtitle are present',hero.includes("KIỂM TRA & ĐÁNH GIÁ") && hero.includes('Thiết kế · Tổ chức · Theo dõi kết quả'));
+check('approved Vietnamese title replaces old eyebrow, title and subtitle', hero.includes("'Hệ thống'") && hero.includes("'Kiểm tra, đánh giá'") && hero.includes('lcs-assessment-system-title') && !hero.includes('lcs-hero-kicker') && !hero.includes('GLOBAL SUCCESS') && !hero.includes('Thiết kế · Tổ chức · Theo dõi kết quả') && !hero.includes('>Fun</span>'));
 check('compact stylesheet comes after old independently styled Hero and gutter CSS',
   page.indexOf("import './LessonCheckHeroCompact.css';") > page.indexOf("import './LessonCheckHeroIndependent.css';") &&
   page.indexOf("import './LessonCheckHeroCompact.css';") > page.indexOf("import './LessonCheckAlignAppGutters.css';"));
