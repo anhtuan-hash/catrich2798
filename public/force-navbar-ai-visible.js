@@ -44,7 +44,8 @@
         border-color: rgba(124, 77, 255, .24) !important;
         box-shadow: 0 6px 18px rgba(82, 92, 180, .17), inset 0 1px 0 #fff !important;
       }
-      .brian-nav__actions > .bes-ai-navbar-hard-wrap {
+      .brian-nav__actions > .bes-ai-navbar-hard-wrap,
+      .av-hub-ai-slot > .bes-ai-navbar-hard-wrap {
         order: 2 !important;
         display: inline-flex !important;
         visibility: visible !important;
@@ -201,7 +202,7 @@
       return;
     }
 
-    createFallback(actions);
+    createFallback(actions.querySelector('.av-hub-ai-slot') || actions);
   };
 
   const queueEnsure = () => {
