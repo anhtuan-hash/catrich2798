@@ -62,7 +62,7 @@ export default function GlobalAiWebsiteLauncher({ currentUser, language = 'vi' }
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
     const findHost = () => {
-      const nextHost = document.querySelector('.brian-nav__actions');
+      const nextHost = document.querySelector('.av-hub-ai-slot') || document.querySelector('.brian-nav__actions');
       setHost((current) => current === nextHost ? current : nextHost);
     };
     findHost();
