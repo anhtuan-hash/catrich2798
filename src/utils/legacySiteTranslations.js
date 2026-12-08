@@ -1258,6 +1258,7 @@ export const LEGACY_SITE_EN = Object.freeze({
   "Tên A–Z": "Name A–Z",
   "Thiếu điểm trước": "Missing scores first",
   "Hoàn tác": "Undo",
+  "Nhập nhanh": "Quick entry",
   "Nhập nhanh:": "Quick entry:",
   "· Điểm có dấu thập phân giữ nguyên. Hoàn tất bằng Enter hoặc Tab.": "· Decimal scores are preserved. Finish with Enter or Tab.",
   "Ô trống tiếp theo": "Next empty cell",
