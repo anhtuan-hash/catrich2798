@@ -224,7 +224,7 @@ assert.match(personalSheetXml, /Nguyễn Minh Anh/);
 assert.match(personalSheetXml, /Kết quả đợt 1/);
 
 const [fontBytes, logoBytes] = await Promise.all([
-  fs.readFile(new URL('../public/bes-fonts/brian-personal-font.ttf', import.meta.url)),
+  fs.readFile(new URL('../src/assets/assessment-fonts/NotoSans-Regular.ttf', import.meta.url)),
   fs.readFile(new URL('../public/footer-pek-logo.png', import.meta.url)),
 ]);
 const personalPdf = await buildStudentGradeReportPdf({

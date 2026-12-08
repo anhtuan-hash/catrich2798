@@ -542,7 +542,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
   const teachingOverview = teachingAssignments.length ? (
     <section className="gradebook-assignment-panel hr-panel gb4-assignment-panel">
       <div className="gradebook-assignment-head">
-        <div><h2>{vi ? 'Lớp được phân công' : 'Teaching assignments'}</h2><p>{assignedReadyCount}/{teachingAssignments.length} lớp đã có Sổ điểm riêng. Dữ liệu được đồng bộ từ hồ sơ phân công của TTCM.</p></div>
+        <div><h2>{vi ? 'Lớp được phân công' : 'Teaching assignments'} · {assignedReadyCount}/{teachingAssignments.length}</h2></div>
         <span className="gradebook-assignment-sync">✓ Đã đồng bộ</span>
       </div>
       <div className="gradebook-assignment-grid">
@@ -567,13 +567,6 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
     <section className="gradebook-studio-switcher hr-panel gb4-class-manager">
       <div className="gb4-manager-heading"><strong>Quản lý lớp &amp; học sinh</strong></div>
       <div className="gradebook-studio-class-picker">
-        <label>
-          <span>{vi ? 'Lớp đang mở' : 'Current class'}</span>
-          <select value={workspaceId} onChange={(event) => switchGradebookClass(event.target.value)}>
-            {!activeClasses.length ? <option value="">Chưa có lớp</option> : null}
-            {activeClasses.map((item) => <option key={item.id} value={item.id}>{classLabel(item)}</option>)}
-          </select>
-        </label>
         {activeMeta ? <div className="gradebook-studio-class-meta">
           <b>{activeMeta.className}{activeSubject ? ` · ${activeSubject}` : ''}</b>
           <span>{activeMeta.schoolYear || '—'} · {activeMeta.semester || '—'} · {getClassTypeLabel(activeMeta.classType)}</span>
@@ -696,7 +689,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
     ) : null}
 
     {workspace && studioScreen === 'students' ? <section className="ags-roster hr-panel">
-      <div className="ags-page-title"><h2>{vi ? 'Danh sách học sinh' : 'Student roster'}</h2><p>{studentCount} học sinh · {workspace.classProfile?.className || 'Lớp học'}</p></div>
+       
       {lifecycle.rosterEditable ? <SubjectStudentsTab workspace={workspace} onCommit={commit} /> : <section className="hr-panel gradebook-roster-readonly">
         <h3>Danh sách học sinh đang ở chế độ chỉ đọc</h3><p>{lifecycleExplanation(lifecycle) || 'Bạn không có quyền chỉnh roster dùng chung của lớp này.'}</p>
         <div className="ags-table-scroll"><table><thead><tr><th>STT</th><th>Mã học sinh</th><th>Họ và tên</th></tr></thead><tbody>{(workspace.students || []).filter(s=>s.active!==false).map((s,i)=><tr key={s.id}><td>{i+1}</td><td>{s.code}</td><td>{s.fullName}</td></tr>)}</tbody></table></div>

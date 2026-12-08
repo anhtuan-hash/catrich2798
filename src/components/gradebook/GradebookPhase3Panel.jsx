@@ -1,3 +1,4 @@
+import { PrimaryButton, ScoreField } from '../../features/gradebook/components/Primitives.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import {
   GRADEBOOK_RUBRICS,gradebookRubricKey,computeGradebookRubric,
@@ -88,7 +89,7 @@ export default function GradebookPhase3Panel({mode,gradebook,students,semester,s
         </select></label>
         <label>Hoạt động<input maxLength={90} value={activity} onChange={e=>setActivity(e.target.value)} placeholder="Ví dụ: Speaking – Unit 5"/></label>
       </div>
-      <div className="gb-p3-rubric" aria-label="Bảng tiêu chí chấm rubric">
+      <div className="aug-rubric-layout"><div className="gb-p3-rubric" aria-label="Bảng tiêu chí chấm rubric">
         <div className="gb-p3-head"><span>Tiêu chí</span><span>Trọng số (%)</span><span>Điểm (0–10)</span></div>
         {criteria.map(item=><div className="gb-p3-criterion" key={item.id}>
           <strong>{item.label}</strong>
@@ -100,7 +101,7 @@ export default function GradebookPhase3Panel({mode,gradebook,students,semester,s
             onChange={e=>setScores(prev=>({...prev,[item.id]:e.target.value}))}/>
         </div>)}
       </div>
-      <div className="gb-p3-score"><span>Tổng trọng số: {criteria.reduce((n,c)=>n+Number(c.weight),0)}%</span>
+      <div className="aug-rubric-result"><div className="gb-p3-score"><span>Tổng trọng số: {criteria.reduce((n,c)=>n+Number(c.weight),0)}%</span>
         <strong>{calculated.ok?p(calculated.score)+'/10':'—'}</strong></div>
       {!calculated.ok?<p className="gb-prod-alert">{calculated.error}</p>:null}
       <label className="gb-p3-note">Nhận xét của giáo viên
@@ -108,8 +109,8 @@ export default function GradebookPhase3Panel({mode,gradebook,students,semester,s
           placeholder="Ghi nhận xét dựa trên bài thực hiện và tiêu chí đánh giá"/>
       </label>
       {saved?<p className="gb-prod-existing">Đã lưu rubric ngày {new Date(saved.updatedAt).toLocaleString('vi-VN')} · {p(saved.score)}/10</p>:null}
-      <div className="gb-prod-actions"><button type="button" disabled={!student||finalized||!calculated.ok} onClick={submitRubric}>Ghi rubric vào Sổ điểm</button></div>
-      {finalized?<p className="gb-prod-alert">Học kỳ đã chốt; rubric ở chế độ chỉ đọc.</p>:null}
+      <div className="gb-prod-actions"><PrimaryButton type="button" disabled={!student||finalized||!calculated.ok} onClick={submitRubric}>Ghi rubric vào Sổ điểm</PrimaryButton></div>
+      {finalized?<p className="gb-prod-alert">Học kỳ đã chốt; rubric ở chế độ chỉ đọc.</p>:null}</div></div>
     </>:null}
     {mode==='report'?<>
       <h3>Phiếu tiến bộ học tập · PDF</h3>

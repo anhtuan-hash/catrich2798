@@ -1111,7 +1111,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
                 {supportPanel?<section className="gbmac-utilities-settings-card"><h4><UsersRound size={17} aria-hidden="true"/> Hồ sơ và hỗ trợ học sinh</h4>{supportPanel}</section>:null}
               </div></div>:null}
     {studioScreen==='analysis'?<div className="gbmac-utilities ags-inline"><GradebookSemesterMission sections={missionSections} summary={missionSummary} queue={missionQueue} onSelectSection={openMissionSection} onSelectStudent={openMissionStudent} finalized={finalized}/></div>:null}
-    {studioScreen==='reports'?<div className="ags-export-cards"><section className="ags-card"><h3>Sổ điểm cả lớp</h3><button className="ags-action primary" onClick={openClassGradebook} disabled={!students.length||Boolean(exporting)}><FileSpreadsheet size={18}/> Xuất Excel</button></section><section className="ags-card"><h3>Phiếu điểm cá nhân</h3><button className="ags-action primary" onClick={openStudentReport} disabled={!students.length||Boolean(exporting)}><FileText size={18}/> Xuất PDF</button></section></div>:null}
+    {studioScreen==='reports'?<div className="ags-export-cards"><SectionPanel className="ags-card"><h3>Sổ điểm cả lớp</h3><button className="ags-action primary" onClick={openClassGradebook} disabled={!students.length||Boolean(exporting)}><FileSpreadsheet size={18}/> Xuất Excel</button></SectionPanel><SectionPanel className="ags-card"><h3>Phiếu điểm cá nhân</h3><button className="ags-action primary" onClick={openStudentReport} disabled={!students.length||Boolean(exporting)}><FileText size={18}/> Xuất PDF</button></SectionPanel></div>:null}
 
     {panelTabs?<div className="gbmac-utilities ags-inline ags-productivity"><section className="gbmac-utilities-page">
       {studioScreen==='import'?<div className="ags-import-select"><label>Đợt điểm cần nhập <select value={roundIndex>=0?view:'regular-0'} onChange={e=>changeView(e.target.value)}>{VIEWS.filter(v=>v.id.startsWith('regular-')).map(v=><option key={v.id} value={v.id}>{v.label}</option>)}</select></label></div>:null}
@@ -1197,7 +1197,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
           <button type="button" className="gbmac-outline" disabled={finalized||!visibleStudents.length} onClick={focusNextEmptyScore} title="Ô trống tiếp theo" aria-label="Ô trống tiếp theo"><ArrowDownToLine size={16} aria-hidden="true"/></button></>:null}
         </div>
       </WorkspaceToolbar>
-      {view.startsWith('regular-') ? <p className="gbmac-shortcut-hint" role="note"><span aria-hidden="true">⌨</span> Nhập nhanh: <strong>96 → 9,6</strong> · <strong>818 → 8,2</strong> · Điểm có dấu thập phân giữ nguyên. Hoàn tất bằng Enter hoặc Tab.</p> : null}
+      {view.startsWith('regular-') ? <details className="aug-score-help"><summary>Nhập nhanh</summary><p className="gbmac-shortcut-hint" role="note"><span aria-hidden="true">⌨</span> Nhập nhanh: <strong>96 → 9,6</strong> · <strong>818 → 8,2</strong> · Điểm có dấu thập phân giữ nguyên. Hoàn tất bằng Enter hoặc Tab.</p></details> : null}
       {view.startsWith('regular-') && !onStudioScreen ? <div className="gbmac-table-actions">
         <button type="button" className="gbmac-add-column" disabled={finalized} onClick={addRegularColumn}>
           <Plus size={17} aria-hidden="true"/> Thêm cột điểm

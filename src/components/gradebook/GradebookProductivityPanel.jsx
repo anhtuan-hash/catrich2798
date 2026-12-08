@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect } from 'react';
+import { SectionPanel, DataTable, PrimaryButton, SecondaryButton } from '../../features/gradebook/components/Primitives.jsx';
 import { analyzeGradebook, previewGradePaste, gradebookQualityReport } from '../../utils/gradebookProductivity.js';
 import { readGradebookXlsx, previewGradebookExcelImport } from '../../utils/gradebookExcelImport.js';
 import { gradebookFinalizationReadiness, exportGradebookAuditCsv } from '../../utils/gradebookFinalization.js';
@@ -34,6 +35,7 @@ export default function GradebookProductivityPanel({
   const [tab,setTab]=useState(initialTab);
   useEffect(()=>{setTab(initialTab);setNotice('');},[initialTab]);
   const [paste,setPaste]=useState('');
+  const [importMode,setImportMode]=useState('paste');
   const [startingStudent,setStartingStudent]=useState('0');
   const [startingColumn,setStartingColumn]=useState('0');
   const [preview,setPreview]=useState(false);
@@ -141,10 +143,10 @@ export default function GradebookProductivityPanel({
           className={tab===item.id?'active':''} data-tab={item.id} onClick={()=>{setTab(item.id);setNotice('');}}><span className="gb-prod-tab-art" aria-hidden="true">{item.icon}</span><span className="gb-prod-tab-label">{item.label}</span></button>)}
       </div>:null}
       {tab==='paste'?<div className="gb-prod-pane" role="tabpanel">
-        <h3>Nhập điểm nhanh từ Excel hoặc CSV</h3>
+        <div className="aug-import-switch" role="group" aria-label="Nhập điểm nhanh từ Excel hoặc CSV"><button type="button" aria-pressed={importMode==='paste'} onClick={()=>setImportMode('paste')}>Nhập nhanh</button><button type="button" aria-pressed={importMode==='excel'} onClick={()=>setImportMode('excel')}>Nhập tệp Excel (.xlsx) có đối chiếu học sinh</button></div>
         {finalized?<p className="gb-prod-alert">Học kỳ này đã chốt; cần mở khóa trước khi nhập điểm.</p>:null}
         <p>Sao chép một vùng điểm từ Excel/Google Sheets rồi dán vào đây. Các ô trống sẽ được bỏ qua; không tự xóa điểm cũ. Chỉ cập nhật khi đã kiểm tra và xác nhận.</p>
-        {!activeRound?<p className="gb-prod-alert">Hãy chọn một đợt điểm TX (1–4) để sử dụng nhập hàng loạt.</p>:<>
+        {!activeRound?<p className="gb-prod-alert">Hãy chọn một đợt điểm TX (1–4) để sử dụng nhập hàng loạt.</p>:<div className="aug-import-grid" hidden={importMode!=='paste'}><div className="aug-import-source">
           <div className="gb-prod-fields">
             <label>Học sinh bắt đầu<select value={startingStudent} onChange={e=>{setStartingStudent(e.target.value);setPreview(false)}}>
               {activeStudents.map((s,i)=><option key={s.id} value={i}>{i+1}. {s.fullName}</option>)}
@@ -167,16 +169,16 @@ export default function GradebookProductivityPanel({
             <button type="button" onClick={()=>setPreview(true)} disabled={!paste.trim()||finalized}>Kiểm tra dữ liệu</button>
             {preview&&changes?.issues.length===0&&changes?.entries.length>0?<button className="primary" type="button" onClick={apply} disabled={finalized}>Áp dụng {changes.entries.length} ô vào bảng</button>:null}
           </div>
-          {preview&&changes?<div className="gb-prod-preview" role="status">
+          </div><div className="aug-import-review">{preview&&changes?<div className="gb-prod-preview" role="status">
             <strong>{changes.entries.length} ô hợp lệ · {changes.issues.length} lỗi · {changes.overwrites} ô sẽ thay thế điểm cũ</strong>
             {changes.issues.slice(0,8).map((item,i)=><p key={i} className="gb-prod-error">Hàng {item.row}, cột {item.col}: {item.reason}</p>)}
             <div className="gb-prod-preview-grid">
               {changes.entries.slice(0,12).map((item,i)=><span key={i}>{item.studentName} · {item.columnLabel}: <b>{item.value}</b>{item.overwritten?' (sửa)':''}</span>)}
             </div>
           </div>:null}
-        </>}
-        {activeRound?<details className="gb-prod-excel">
-          <summary className="gb-prod-excel-trigger"><span aria-hidden="true">▤</span><strong>Nhập tệp Excel (.xlsx) có đối chiếu học sinh</strong><span className="gb-prod-excel-chevron" aria-hidden="true">⌄</span></summary>
+        </div></div>}
+        {activeRound?<section className="gb-prod-excel" hidden={importMode!=='excel'}>
+          
           <div className="gb-prod-excel-content">
           <p>Chọn file tối đa 2 MB. File phải có một cột chứa mã học sinh hoặc họ tên và các cột điểm. Việc ghép mã/tên được kiểm tra trước, không dựa vào thứ tự danh sách.</p>
           <div className="gb-prod-fields">
@@ -212,7 +214,7 @@ export default function GradebookProductivityPanel({
           </div>:null}
           </>:null}
           </div>
-        </details>:null}
+        </section>:null}
         {notice?<p className="gb-prod-notice" role="status">{notice}</p>:null}
         {dirty?<small>Đang có thay đổi chưa lưu trong Sổ điểm.</small>:null}
       </div>:null}
@@ -222,29 +224,29 @@ export default function GradebookProductivityPanel({
         <div className="gb-prod-progress"><div style={{width:(info.students?info.complete/info.students*100:0)+'%'}}/></div>
         <p>{info.students?Math.round(info.complete/info.students*100):0}% hoàn thành. Một đợt TX được tính đã nhập nếu học sinh có ít nhất một điểm hợp lệ trong đợt.</p>
         <div className="gb-prod-fields"><label>Bộ lọc<select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tất cả học sinh</option><option value="missing">Còn thiếu điểm</option><option value="risk">Có cảnh báo</option></select></label></div>
-        <div className="gb-prod-scroll"><table><thead><tr><th>Học sinh</th>{DISPLAY.map(x=><th key={x}>{x}</th>)}<th>Đã đủ</th></tr></thead>
+        <DataTable className="gb-prod-scroll"><table><thead><tr><th>Học sinh</th>{DISPLAY.map(x=><th key={x}>{x}</th>)}<th>Đã đủ</th></tr></thead>
           <tbody>{visibleRows.map(r=><tr key={r.id}><th scope="row">{r.name}</th>{[...r.rounds,r.midterm,r.final].map((n,i)=><td key={i}>{n==null?'—':n.toFixed(1)}</td>)}<td>{r.completed}/6</td></tr>)}</tbody></table>
-        </div>
+        </DataTable>
       </div>:null}
       {tab==='heatmap'?<div className="gb-prod-pane" role="tabpanel">
         <h3>Bản đồ điểm lớp học</h3><p>Kết quả được tính theo dữ liệu hiện tại, không phải điểm dự đoán. Ô trống là thành phần chưa có kết quả.</p>
-        <div className="gb-prod-scroll"><table className="gb-prod-heat"><thead><tr><th>Học sinh</th>{DISPLAY.map(x=><th key={x}>{x}</th>)}</tr></thead>
-          <tbody>{info.rows.map(r=><tr key={r.id}><th scope="row">{r.name}</th>{[...r.rounds,r.midterm,r.final].map((n,i)=><td key={i} className={'tone-'+chipColor(n)} title={n==null?'Chưa nhập':n.toFixed(2)}>{n==null?'—':n.toFixed(1)}</td>)}</tr>)}</tbody></table></div>
+        <DataTable className="gb-prod-scroll"><table className="gb-prod-heat"><thead><tr><th>Học sinh</th>{DISPLAY.map(x=><th key={x}>{x}</th>)}</tr></thead>
+          <tbody>{info.rows.map(r=><tr key={r.id}><th scope="row">{r.name}</th>{[...r.rounds,r.midterm,r.final].map((n,i)=><td key={i} className={'tone-'+chipColor(n)} title={n==null?'Chưa nhập':n.toFixed(2)}>{n==null?'—':n.toFixed(1)}</td>)}</tr>)}</tbody></table></DataTable>
         <p className="gb-prod-legend">Đỏ: dưới 5 · Vàng: 5–6.9 · Xanh nhạt: 7–7.9 · Xanh lá: 8–10 · Xám: chưa nhập</p>
       </div>:null}
       {tab==='alerts'?<div className="gb-prod-pane" role="tabpanel">
         <h3>Cảnh báo theo quy tắc & theo dõi hỗ trợ</h3>
         <p>Chỉ phát hiện điểm thấp và mức giảm theo ngưỡng giáo viên đặt ra. Đây không phải đánh giá năng lực hay hoàn cảnh học sinh.</p>
         <div className="gb-prod-alerts-layout">
-          <section className="gb-prod-alerts-card" aria-label="Thiết lập cảnh báo điểm">
+          <SectionPanel className="gb-prod-alerts-card" aria-label="Thiết lập cảnh báo điểm">
             <div className="gb-prod-alerts-card-heading"><strong>Thiết lập cảnh báo</strong><span>{warnings.length} trường hợp cần theo dõi</span></div>
             <div className="gb-prod-fields">
           <label>Ngưỡng điểm thấp<select value={lowLimit} onChange={e=>updateSetting('minimum',Number(e.target.value))}>{[4,5,6,7].map(n=><option key={n} value={n}>{n} điểm</option>)}</select></label>
           <label>Mức giảm TX cần cảnh báo<select value={declineLimit} onChange={e=>updateSetting('decline',Number(e.target.value))}>{[1,1.5,2,2.5,3].map(n=><option key={n} value={n}>{n} điểm</option>)}</select></label>
         </div>
-        <div className="gb-prod-alert-list">{warnings.length?warnings.map(r=><div key={r.id}><strong>{r.name}</strong><span>{r.reasons.join(' · ')}</span></div>):<p>Chưa phát hiện trường hợp vượt ngưỡng đã thiết lập.</p>}</div>
-          </section>
-          <section className="gb-prod-alerts-card" aria-label="Ghi nhận hỗ trợ học sinh">
+        <div className="gb-prod-alert-list">{warnings.length?warnings.map(r=><button type="button" className="aug-alert-row" aria-pressed={selected?.id===r.id} key={r.id} onClick={()=>{setInterventionStudent(r.id);setInterventionNote('');}}><strong>{r.name}</strong><span>{r.reasons.join(' · ')}</span></button>):<p>Chưa phát hiện trường hợp vượt ngưỡng đã thiết lập.</p>}</div>
+          </SectionPanel>
+          <SectionPanel className="gb-prod-alerts-card" aria-label="Ghi nhận hỗ trợ học sinh">
         <h4>Ghi nhận kế hoạch hỗ trợ</h4>
         <div className="gb-prod-fields">
           <label>Học sinh<select value={selected?.id||''} onChange={e=>{setInterventionStudent(e.target.value);setInterventionNote('')}}>
@@ -259,7 +261,7 @@ export default function GradebookProductivityPanel({
         <textarea rows={3} value={interventionNote} onChange={e=>setInterventionNote(e.target.value)} maxLength={1200} placeholder="Hoạt động hỗ trợ cụ thể, thời gian, kết quả cần đạt" aria-label="Nội dung kế hoạch hỗ trợ học sinh"/>
         <div className="gb-prod-actions"><button type="button" disabled={!interventionNote.trim()||!selected} onClick={commitIntervention}>Lưu kế hoạch vào Sổ điểm</button></div>
         <small>Cần bấm Lưu bảng điểm để đồng bộ các ghi nhận mới.</small>
-          </section>
+          </SectionPanel>
         </div>
       </div>:null}
       {tab==='quality'?<div className="gb-prod-pane" role="tabpanel">
