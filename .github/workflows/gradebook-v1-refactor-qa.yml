@@ -1,0 +1,33 @@
+name: Gradebook V1 refactor QA (preview only)
+on:
+  push:
+    branches: ['refactor/august-gradebook-v1']
+jobs:
+  browser-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run audit:i18n
+      - run: node scripts/test-gradebook-score-entry.mjs
+      - run: node scripts/test-gradebook-mock-exams-v2.mjs
+      - run: node scripts/test-gradebook-verified-roster.mjs
+      - run: node scripts/test-homeroom-gradebook-export.mjs
+      - run: npx vite build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/e2e/gradebook-v1-real-app.spec.js --project=chromium-desktop
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gradebook-v1-browser-evidence
+          path: |
+            reports/gradebook-v1/
+            reports/playwright/
+            test-results/
