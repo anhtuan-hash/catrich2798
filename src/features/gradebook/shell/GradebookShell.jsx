@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Home, BookOpen, CalendarCheck, Users, GraduationCap, FileDown, History, Settings, BookOpenCheck, Pencil, Menu, X } from 'lucide-react';
+import { Home, BookOpen, CalendarCheck, Users, GraduationCap, FileDown, History, Settings, Pencil, Menu, X } from 'lucide-react';
 export const SCREENS = [
  ['overview',Home,'Tổng quan','Overview'], ['grades',BookOpen,'Sổ điểm chính khóa','Gradebook'],
  ['classes',CalendarCheck,'Lớp & phân công','Classes'], ['students',Users,'Danh sách học sinh','Students'],
@@ -18,12 +18,12 @@ export function GradebookSidebar({screen,vi,hasWorkspace,onNavigate}) {
  useLayoutEffect(()=>{const el=dialog.current;if(!el)return;if(open&&!el.open)el.showModal();else if(!open&&el.open)el.close();},[open,compact]);
  const label=vi?'Điều hướng Sổ điểm':'Gradebook navigation';
  const navigation=<>
-   <div className="aug-brand"><BookOpenCheck size={24} aria-hidden="true"/><strong>AUGUSTVERSE</strong>{compact?<button className="aug-nav-close" type="button" aria-label={vi?'Đóng':'Close'} onClick={()=>setOpen(false)}><X size={18}/></button>:null}</div>
+   {compact?<button className="aug-nav-close" type="button" aria-label={vi?'Đóng':'Close'} onClick={()=>setOpen(false)}><X size={18}/></button>:null}
    <nav>{SCREENS.map(([id,Icon,v,e],i)=><button key={id} type="button" title={vi?v:e} aria-label={vi?v:e}
      disabled={!hasWorkspace&&!['classes','overview','settings'].includes(id)} aria-current={screen===id?'page':undefined}
      onClick={()=>{onNavigate(id);if(compact)setOpen(false);}}><Icon size={18} aria-hidden="true"/><span>{vi?v:e}</span><small>{String(i+1).padStart(2,'0')}</small></button>)}</nav>
  </>;
- return compact?<><button className="aug-nav-trigger" type="button" aria-label={label} aria-expanded={open} onClick={()=>setOpen(true)}><Menu size={18}/><strong>AUGUSTVERSE</strong></button>
+ return compact?<><button className="aug-nav-trigger" type="button" aria-label={label} aria-expanded={open} onClick={()=>setOpen(true)}><Menu size={18}/><strong>{label}</strong></button>
    <dialog ref={dialog} className="aug-sidebar aug-sidebar-drawer" aria-label={label} onCancel={e=>{e.preventDefault();setOpen(false);}} onClick={e=>{if(e.target===e.currentTarget)setOpen(false);}}><div className="aug-sidebar-drawer-body">{navigation}</div></dialog></>:<aside className="aug-sidebar" aria-label={label}>{navigation}</aside>;
 }
 export function GradebookHero({screen,vi,studentCount,subject,schoolYear,config,resolved,loadState,hasMedia,canEdit,onEdit,children}) {
@@ -92,7 +92,10 @@ export function GradebookShell({screen,vi,hasWorkspace,onNavigate,hero,children}
  },[]);
  return <div ref={ref} className="august-gradebook" data-gradebook-shell="v1" data-bes-keep-search="true">
    <div className="aug-mobile-clearance" aria-hidden="true"/>
-   <GradebookSidebar screen={screen} vi={vi} hasWorkspace={hasWorkspace} onNavigate={onNavigate}/>
-   <div className="aug-main" data-ags-screen={screen}>{hero}{children}</div>
+   {hero}
+   <div className="aug-body">
+     <GradebookSidebar screen={screen} vi={vi} hasWorkspace={hasWorkspace} onNavigate={onNavigate}/>
+     <div className="aug-main" data-ags-screen={screen}>{children}</div>
+   </div>
  </div>;
 }

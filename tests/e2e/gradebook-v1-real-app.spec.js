@@ -44,6 +44,9 @@ test.describe('Gradebook V1 actual app browser gate (local QA only)',()=>{
    await expect(button).toBeEnabled();await button.click({timeout:10000});
    await expect(root.locator('.aug-main')).toHaveAttribute('data-ags-screen',screens[i]);
    await expect(root.locator('.aug-hero h1')).toHaveText(items[i]);
+   await expect(root.locator('.aug-sidebar .aug-brand')).toHaveCount(0);
+   await expect(root.locator(':scope > .aug-hero')).toHaveCount(1);
+   if(width>=1024){const geometry=await root.evaluate(el=>{const hero=el.querySelector('.aug-hero').getBoundingClientRect(),side=el.querySelector('.aug-sidebar').getBoundingClientRect(),main=el.querySelector('.aug-main').getBoundingClientRect(),shell=el.getBoundingClientRect();return {widthGap:Math.abs(hero.width-shell.width),rowGap:Math.abs(side.top-main.top),below:side.top-hero.bottom};});expect(geometry.widthGap).toBeLessThanOrEqual(2);expect(geometry.rowGap).toBeLessThanOrEqual(2);expect(geometry.below).toBeGreaterThanOrEqual(0);}
    await expect(nav.locator('[aria-current=page]')).toHaveCount(1);
    if(width<1024)await expect(root.locator('.aug-sidebar-drawer')).not.toBeVisible();
    await expect(root.locator('.aug-scroll-area')).toBeVisible();
