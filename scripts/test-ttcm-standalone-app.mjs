@@ -24,3 +24,12 @@ assert.match(css,/grid-template-columns:minmax\(245px,1.05fr\) minmax\(330px,1.5
 assert.match(css,/data-mobile-detail-open='true'/);
 assert.doesNotMatch(css,/\.hue-footer|\.brian-nav|\.bes-top-chrome/);
 console.log('PASS TTCM editorial three-column workspace, role-scoped local projections and isolated styling');
+
+assert.match(css,/Editorial V2: single scroll contract/);
+assert.match(css,/\.ttcm-app-workspace\{display:flex!important;flex-direction:column!important;height:auto!important/);
+assert.match(css,/\.ttcm-reader-list-scroll,\.ttcm-reader-detail-scroll\)\{flex:1 1 auto!important;min-height:0!important/);
+assert.match(css,/#dashboard-personnel-v2 \.pgt-table-card\{overflow-x:auto!important/);
+assert.match(css,/\.work-schedule-daily-list\{min-height:0!important;height:auto!important;overflow:visible!important/);
+assert.match(jsxForScroll(), /data-ttcm-view=\{workspaceView\}/);
+function jsxForScroll(){return ttcm;}
+console.log('PASS TTCM shared typography, natural page scroll and independent reader scroll source contract');

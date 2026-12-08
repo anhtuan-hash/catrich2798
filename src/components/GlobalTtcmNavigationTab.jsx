@@ -261,14 +261,24 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
   }, [open, manager]);
 
   useEffect(() => {
-    if (!open || workspaceView !== 'schedule' || typeof window === 'undefined') return undefined;
+    if (!open || typeof window === 'undefined') return undefined;
     const frame = window.requestAnimationFrame(() => {
-      const scheduleView = rootRef.current?.querySelector('.ttcm-m3-schedule-view');
-      if (scheduleView) scheduleView.scrollTop = 0;
-      if (rootRef.current) rootRef.current.scrollTop = 0;
+      rootRef.current?.querySelectorAll('.ttcm-reader-list-scroll,.ttcm-reader-detail-scroll,.ttcm-editorial-rail').forEach(node => {node.scrollTop = 0;});
     });
     return () => window.cancelAnimationFrame(frame);
   }, [open, workspaceView]);
+
+  useEffect(() => {
+    if (!open || workspaceView !== 'feed') return;
+    const list = rootRef.current?.querySelector('.ttcm-reader-list-scroll');
+    if (list) list.scrollTop = 0;
+  }, [open, workspaceView, filter, feedSort, feedQuery]);
+
+  useEffect(() => {
+    if (!open || workspaceView !== 'feed') return;
+    const detail = rootRef.current?.querySelector('.ttcm-reader-detail-scroll');
+    if (detail) detail.scrollTop = 0;
+  }, [open, workspaceView, selectedItemId]);
 
   useEffect(() => { setItems(readLocalItems(currentUser)); setReadIds(readReadIds(currentUser)); }, [currentUser?.id, currentUser?.email]);
   useEffect(() => () => { if (fileViewer?.objectUrl) URL.revokeObjectURL(fileViewer.objectUrl); }, [fileViewer?.objectUrl]);
@@ -780,7 +790,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
           ].map(([icon,label,value,target]) => <button key={target} type="button" onClick={() => { if(target === 'history'){setWorkspaceView('history');loadPeople();loadResponses();}else{setWorkspaceView('feed');setFilter(target);setSelectedItemId('');} rootRef.current?.scrollIntoView({block:'start'}); }}><Icon name={icon} size={18}/><small>{label}</small><b>{value}</b></button>)}
         </div>
       </header>
-      <section ref={rootRef} className="ttcm-m3-shell ttcm-reader-shell ttcm-app-workspace" aria-label="Kênh TTCM">
+      <section ref={rootRef} className="ttcm-m3-shell ttcm-reader-shell ttcm-app-workspace" data-ttcm-view={workspaceView} aria-label="Kênh TTCM">
         <div className="ttcm-m3-toolbar ttcm-reader-toolbar">
           <div className="ttcm-m3-workspace-tabs" role="group" aria-label="Khu vực TTCM">
             <button type="button" className={workspaceView === 'feed' ? 'is-selected' : ''} aria-pressed={workspaceView === 'feed'} onClick={() => setWorkspaceView('feed')}><Icon name="campaign" size={18} />Trao đổi</button>
@@ -821,7 +831,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
                   </button>
                 ))}
               </div>
-              <div className="ttcm-reader-list-scroll">
+              <div className="ttcm-reader-list-scroll" tabIndex={0} role="region" aria-label={language === 'en' ? 'Scrollable message list' : 'Danh sách thông báo có thể cuộn'}>
                 {loading ? <div className="ttcm-reader-empty">Đang đồng bộ kênh TTCM…</div> : null}
                 {!loading && filteredItems.map((item) => {
                   const type = typeForItem(item); const unread = userIsAssignee(item, currentUser?.id) && !readIds.has(String(item.id));
@@ -854,7 +864,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
               </header>
               {selectedItem ? (
                 <>
-                  <div className="ttcm-reader-detail-scroll">
+                  <div className="ttcm-reader-detail-scroll" tabIndex={0} role="region" aria-label={language === 'en' ? 'Scrollable message content' : 'Nội dung thông báo có thể cuộn'}>
                     <article className="ttcm-reader-detail-card">
                       <div className="ttcm-reader-detail-meta"><span className={`is-${selectedType?.id || 'announcement'}`}>{selectedType?.label || 'Thông báo'}</span><time>{formatFullDate(selectedItem.created_at || selectedItem.updated_at)}</time>{selectedUnread ? <b>Mới</b> : null}{selectedItem.due_at ? <em className={isOverdueItem(selectedItem) ? 'is-overdue' : ''}>{isOverdueItem(selectedItem) ? 'Hết hạn' : dueLabel(selectedItem.due_at)}</em> : null}</div>
                       <h2>{selectedItem.title}</h2>
