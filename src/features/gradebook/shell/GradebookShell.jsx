@@ -91,7 +91,7 @@ export function GradebookShell({screen,vi,hasWorkspace,onNavigate,hero,children}
    window.visualViewport?.addEventListener('resize',schedule);
    return()=>{cancelAnimationFrame(frame);window.removeEventListener('resize',schedule);window.visualViewport?.removeEventListener('resize',schedule);observer?.disconnect();};
  },[]);
- return <div ref={ref} className="august-gradebook" data-gradebook-shell="v1">
+ return <div ref={ref} className="august-gradebook" data-gradebook-shell="v1" data-bes-keep-search="true">
    <div className="aug-mobile-clearance" aria-hidden="true"/>
    <GradebookSidebar screen={screen} vi={vi} hasWorkspace={hasWorkspace} onNavigate={onNavigate}/>
    <div className="aug-main" data-ags-screen={screen}>{hero}{children}</div>

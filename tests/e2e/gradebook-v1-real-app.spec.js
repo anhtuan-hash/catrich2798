@@ -47,7 +47,12 @@ test.describe('Gradebook V1 actual app browser gate (local QA only)',()=>{
    if(screens[i]!=='students')await expect(root.locator('.ags-engine')).toBeVisible();
    if(screens[i]==='grades'){
      await expect(root.locator('.aug-data-scroll')).toBeVisible();
-     await expect(root.locator('.aug-search input')).toBeVisible();
+     const search=root.locator('.aug-search input');
+     await expect(search).toBeVisible();
+     await search.fill('QA Student 28');
+     await expect(root.locator('.aug-data-scroll tbody tr')).toHaveCount(1);
+     await expect(root.locator('.aug-data-scroll tbody')).toContainText('QA Student 28');
+     await search.clear();
      await expect(root.locator('.aug-tabs-scores button[aria-pressed=true]')).toHaveCSS('background-color','rgb(165, 35, 35)');
    }
    const dims=await root.evaluate(el=>({hero:el.querySelector('.aug-hero').getBoundingClientRect().height,outer:document.documentElement.scrollWidth-document.documentElement.clientWidth,scrollTop:el.querySelector('.aug-scroll-area').scrollTop}));
