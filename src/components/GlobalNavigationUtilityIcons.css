@@ -1,4 +1,4 @@
-/* Approved BRIAN design: compact accessible Report / TTCM / Admin icon links.
+/* Approved BRIAN design: compact report/admin icon links and a labeled department-leader link.
    Portalled Reports and TTCM components retain their original state and handlers. */
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-slot{
   position:relative!important;display:inline-flex!important;flex:0 0 44px!important;
@@ -47,13 +47,12 @@ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__pr
 /* Hide text visually while preserving accessibility, including the original report aria-label. */
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary .brian-nav__utility-slot .brian-nav__reports-svg-wrapper-1,
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary .brian-nav__utility-slot .brian-nav__ttcm-tab > svg{display:none!important}
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary .brian-nav__utility-slot .brian-nav__reports-label,
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary .brian-nav__utility-slot .brian-nav__ttcm-tab > span{
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary .brian-nav__utility-slot .brian-nav__reports-label{
   position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;
   margin:-1px!important;padding:0!important;overflow:hidden!important;
   white-space:nowrap!important;clip-path:inset(50%)!important;
 }
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-slot > button::before{
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button::before{
   content:''!important;display:block!important;position:absolute!important;top:10px!important;left:11px!important;
   width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;
   border:0!important;background:currentColor!important;color:inherit!important;
@@ -63,10 +62,7 @@ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__pr
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 10v2h9v-2Zm0 4v2h9v-2Zm6-12v4h4z'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 10v2h9v-2Zm0 4v2h9v-2Zm6-12v4h4z'/%3E%3C/svg%3E") center/contain no-repeat;
 }
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-ttcm > button::before{
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 2c-3 0-6 1.5-6 4v2h12v-2c0-2.5-3-4-6-4Zm8 0h-.7c1 1 1.7 2.4 1.7 4v2h5v-2c0-2.5-3-4-6-4Z'/%3E%3C/svg%3E") center/contain no-repeat;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 2c-3 0-6 1.5-6 4v2h12v-2c0-2.5-3-4-6-4Zm8 0h-.7c1 1 1.7 2.4 1.7 4v2h5v-2c0-2.5-3-4-6-4Z'/%3E%3C/svg%3E") center/contain no-repeat;
-}
+
 /* Deadline badge remains live, inside the icon's rail height. */
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button .brian-nav__reports-copy{
   display:contents!important;opacity:1!important;transform:none!important;
@@ -142,7 +138,7 @@ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__pr
     width:38px!important;min-width:38px!important;max-width:38px!important;
     height:38px!important;min-height:38px!important;max-height:38px!important;
   }
-  html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-slot > button::before{
+  html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button::before{
     top:8px!important;left:9px!important;
   }
   /* Under 1180px honor the new on-icon/no-overflow status geometry. */
@@ -152,4 +148,30 @@ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__pr
 @media(prefers-reduced-motion:reduce){
   html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-slot > button,
   html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-admin-icon{transition:none!important}
+}
+
+/* Department leader: real text destination, live unread badge unchanged. */
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-slot.brian-nav__utility-ttcm{
+  flex:0 0 auto!important;width:auto!important;min-width:0!important;
+}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-ttcm > button.brian-nav__ttcm-tab{
+  flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;
+  padding:0 13px!important;font:inherit!important;white-space:nowrap!important;
+  border:1px solid transparent!important;border-radius:9px!important;
+  background:transparent!important;color:inherit!important;box-shadow:none!important;
+}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-ttcm > button.brian-nav__ttcm-tab > span{
+  display:inline!important;position:static!important;width:auto!important;height:auto!important;
+  min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;
+  clip-path:none!important;white-space:nowrap!important;font:inherit!important;
+}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-ttcm > button.brian-nav__ttcm-tab::before,
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-ttcm > button.brian-nav__ttcm-tab::after{
+  content:none!important;display:none!important;
+}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-ttcm > button.brian-nav__ttcm-tab:is(:hover,:focus-visible){
+  background:#f4efeb!important;color:#9c2525!important;
+}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-ttcm > button.brian-nav__ttcm-tab.is-active{
+  background:#9c2525!important;color:#fff!important;border-color:#9c2525!important;
 }
