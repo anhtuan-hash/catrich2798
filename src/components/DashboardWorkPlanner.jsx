@@ -21,7 +21,7 @@ const monthNumber = (d) => d.getFullYear() * 12 + d.getMonth();
 const monthDate = (n) => new Date(Math.floor(n / 12), n % 12, 1);
 const dateMs = (item) => { const ms = new Date(item?.date).getTime(); return Number.isFinite(ms) ? ms : 0; };
 
-function category(item) {
+export function category(item) {
   const text = [item?.title, item?.description, item?.sourceLabel].filter(Boolean).join(' ').toLocaleLowerCase('vi');
   if (/thao giảng|dự giờ|giảng dạy|tiết dạy|lên lớp|teaching|demo lesson/.test(text)) return 'teaching';
   if (/cuộc họp|họp |hội nghị|hội thảo|meeting|conference|sinh hoạt tổ/.test(text)) return 'meeting';
