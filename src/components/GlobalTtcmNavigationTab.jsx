@@ -763,7 +763,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
   const tab = host ? createPortal(
     <button type="button" className={`brian-nav__ttcm-tab ${open ? 'is-active' : ''}`} aria-current={open ? 'page' : undefined}
       onClick={() => { if (!open) window.location.hash = '#/work-hub'; }}>
-      <Icon name="campaign" size={18} /><span>TTCM</span>{unseenCount > 0 ? <b className="brian-nav__ttcm-badge" aria-label={`${unseenCount} nội dung chưa đọc`}>{unseenCount > 99 ? '99+' : unseenCount}</b> : null}
+      <span>Tổ trưởng</span>{unseenCount > 0 ? <b className="brian-nav__ttcm-badge" aria-label={`${unseenCount} nội dung chưa đọc`}>{unseenCount > 99 ? '99+' : unseenCount}</b> : null}
     </button>, host,
   ) : null;
 
