@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { getRuntimeClient, subscribeTable } from '../services/runtime/core.js';
 import { useRuntimeCore } from '../services/runtime/useRuntimeCore.js';
@@ -755,16 +755,16 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
       <header className="ttcm-app-hero" data-av-dashboard-size="true">
         <img className="ttcm-app-art" src="/assets/hue-editorial/collection-2026/10-phu-van-lau.webp" srcSet="/assets/hue-editorial/collection-2026/10-phu-van-lau.webp 1x, /assets/hue-editorial/collection-2026/10-phu-van-lau@2x.webp 2x" alt="" decoding="async" />
         <div className="ttcm-app-copy">
-          <span>KÊNH CHUYÊN MÔN · AUGUSTVERSE</span>
+          <span>{language === 'en' ? 'DEPARTMENT CHANNEL · AUGUSTVERSE' : 'KÊNH CHUYÊN MÔN · AUGUSTVERSE'}</span>
           <h1>{language === 'en' ? 'Department Channel' : 'Kênh TTCM'}</h1>
           <p>{manager ? 'Điều hành và giao tiếp với tổ chuyên môn' : 'Thông báo, tài liệu và yêu cầu từ TTCM'}</p>
           <div className="ttcm-app-metrics"><span><b>{items.length}</b> Nội dung</span><span><b>{unseenCount}</b> Chưa đọc</span></div>
-          <button type="button" className="ttcm-app-cta" onClick={() => rootRef.current?.scrollIntoView({block:'start'})}>Mở không gian làm việc <span aria-hidden="true">↓</span></button>
+          <button type="button" className="ttcm-app-cta" onClick={() => rootRef.current?.scrollIntoView({block:'start'})}>{language === 'en' ? 'Open workspace' : 'Mở không gian làm việc'} <span aria-hidden="true">↓</span></button>
         </div>
       </header>
       <section ref={rootRef} className="ttcm-m3-shell ttcm-reader-shell ttcm-app-workspace" aria-label="Kênh TTCM">
         <header className="ttcm-m3-topbar">
-          <div className="ttcm-m3-title"><span className="ttcm-m3-title-icon"><Icon name="campaign" size={22} /></span><div><h2 className="hue-surface-title">Không gian làm việc</h2><small>Trao đổi và quản lý tổ chuyên môn</small></div></div>
+          <div className="ttcm-m3-title"><span className="ttcm-m3-title-icon"><Icon name="campaign" size={22} /></span><div><h2 className="hue-surface-title">Không gian làm việc</h2><small>{language === 'en' ? 'Department communication and management' : 'Trao đổi và quản lý tổ chuyên môn'}</small></div></div>
           <div className="ttcm-m3-top-actions">
             <button type="button" className="ttcm-m3-icon-button" onClick={() => { loadFeed(); if (manager && workspaceView === 'history') { loadPeople(); loadResponses(); } }} title="Làm mới" aria-label="Làm mới"><Icon name="refresh" /></button>
             {manager && workspaceView === 'feed' ? <button type="button" className="ttcm-m3-filled-button" onClick={beginCompose} aria-label="Tạo nội dung"><Icon name="add" size={18} /><span className="ttcm-m3-compose-label">Tạo nội dung</span></button> : null}
