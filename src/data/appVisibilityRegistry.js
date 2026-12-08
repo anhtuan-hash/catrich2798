@@ -3,6 +3,7 @@ import { APPS, SPECIAL_TOOLS } from './apps.js';
 import { isRetiredApp } from './retiredApps.js';
 
 export const ROUTE_APP_SHORTCUTS = [
+  { slug: 'ttcm-hub', route: 'work-hub', visibilityId: 'route:work-hub', icon: 'TC', tone: 'red', group: 'School Management', groupVi: 'Quản lý trường học', title: 'Department Channel', titleVi: 'Kênh TTCM', desc: 'Department communications, work schedule, personnel and teacher files.', descVi: 'Trao đổi, lịch làm việc, nhân sự và lịch sử tệp giáo viên.', status: 'Department workspace', statusVi: 'Không gian tổ chuyên môn', hideable: false },
   {
     slug: 'photo-slideshow', route: 'slideshow', visibilityId: 'route:slideshow', icon: 'PS', tone: 'blue',
     group: 'Creative Studio', groupVi: 'Trình chiếu & sáng tạo',

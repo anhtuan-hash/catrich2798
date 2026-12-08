@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(p,'utf8');
+const main=read('src/main.jsx'), ttcm=read('src/components/GlobalTtcmNavigationTab.jsx'), css=read('src/components/TtcmStandaloneApp.css'), catalog=read('src/data/appVisibilityRegistry.js');
+assert.match(main,/id="ttcm-app-host"/);
+assert.doesNotMatch(main,/if \(routeOnly === 'work-hub'\)/);
+assert.match(main,/authReady && canAccessRoute && currentRoute === 'work-hub'/);
+assert.match(ttcm,/const panel = open && pageHost/);
+assert.match(ttcm,/pageHost,\s*\)/);
+assert.doesNotMatch(ttcm,/bes-ttcm-hub-open|className="ttcm-m3-layer"/);
+assert.match(ttcm,/data-av-dashboard-size="true"/);
+assert.match(css,/object-fit:contain/);
+assert.match(catalog,/slug: 'ttcm-hub', route: 'work-hub'/);
+assert.equal((ttcm.match(/subscribeTable\(\{ key: `ttcm-feed-/g)||[]).length,1);
+assert.equal((ttcm.match(/subscribeTable\(\{ key: `ttcm-responses-/g)||[]).length,1);
+for(const tab of ['feed','schedule','personnel','history']) assert.ok(ttcm.includes("setWorkspaceView('"+tab+"')"));
+console.log('PASS TTCM standalone route, existing data owner, access host, four tabs and hero');

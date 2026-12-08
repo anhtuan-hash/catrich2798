@@ -1,7 +1,7 @@
 import { mainSiteModulesDisabled, isMainSiteDisabledPath } from '../data/mainSiteModulePolicy.js';
 import { APPS, SPECIAL_TOOLS } from '../data/apps.js';
 import { HOMEROOM_PERMISSION_ID, HOMEROOM_PERMISSION_ITEM } from '../data/homeroom.js';
-import { isAdminRole, isDepartmentLeaderRole } from './roles.js';
+import { isAdminRole, isDepartmentLeaderRole, normalizeSystemRole, SYSTEM_ROLES } from './roles.js';
 
 export const PERMISSION_MODE_ALL = 'all';
 export const PERMISSION_MODE_CUSTOM = 'custom';
@@ -174,8 +174,8 @@ export const CORE_PERMISSION_ITEMS = [
     id: ROUTE_PERMISSION_IDS['work-hub'],
     type: 'content',
     section: 'content',
-    title: 'Unified Work Hub',
-    titleVi: 'Trung tâm công việc',
+    title: 'Department Channel',
+    titleVi: 'Kênh TTCM',
     desc: 'Manage tasks, submissions, feedback and approvals.',
     descVi: 'Quản lí nhiệm vụ, sản phẩm nộp, phản hồi và phê duyệt.',
   },
@@ -461,6 +461,7 @@ export function hasRouteAccess(user, route, selectedTool = null) {
   if (PUBLIC_ROUTES.has(route)) return true;
   if (!user) return false;
   if (isAdminRole(user.role)) return true;
+  if (route === 'work-hub') return [SYSTEM_ROLES.DEPARTMENT_HEAD, SYSTEM_ROLES.TEACHER].includes(normalizeSystemRole(user.role, SYSTEM_ROLES.GUEST));
   if (route === 'admin' || route === 'app-vault') return false;
   if (route === 'production-hardening') return isDepartmentLeaderRole(user.role);
   if (route === 'trash') return Boolean(user);

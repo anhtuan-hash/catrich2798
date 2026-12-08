@@ -6,7 +6,7 @@ import { ROUTE_APP_SHORTCUTS } from '../data/appVisibilityRegistry.js';
 export const APP_ORDER = [
   'hidden-apps-vault', 'gradebook-studio', 'assessment-core', 'lesson-check-studio', 'thpt-practice-hub', 'resource-library-hub', 'textlab-activities',
   'news-reader', 'vietnam-tax', 'textcare', 'student-practice',
-  'homeroom-hub', 'admin-hub',
+  'ttcm-hub', 'homeroom-hub', 'admin-hub',
 ];
 export const ROUTE_APPS = ROUTE_APP_SHORTCUTS;
 

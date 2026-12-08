@@ -4,6 +4,7 @@ import {resolve} from 'node:path';
 // Vercel builds the app with a short, auditable command; the legacy full
 // regression suite remains in GitHub Actions instead of blocking static bundling.
 const checks=[
+  ['node',['scripts/test-ttcm-standalone-app.mjs']],
   ['node',['scripts/test-hue-in-motion.mjs']],
   ['node',['scripts/test-egress-bootstrap.mjs']],
   ['node',['scripts/test-egress-font-sources.mjs']],

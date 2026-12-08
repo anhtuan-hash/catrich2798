@@ -25,8 +25,7 @@ import './GlobalTtcmPersonnel.css';
 import './GlobalTtcmTeacherHistory.css';
 import './GlobalTtcmTeacherReaderV2.css';
 import './GlobalTtcmColorfulScheduleV2.css';
-import { useTtcmScrapbookTheme } from '../features/ttcm-scrapbook/theme.js';
-import '../features/ttcm-scrapbook/ttcm-scrapbook.css';
+import './TtcmStandaloneApp.css';
 
 const WORK_ITEM_COLUMNS = 'id,title,description,item_type,status,priority,visibility,owner_id,created_by,assignee_ids,watcher_ids,due_at,attachments,metadata,source_module,created_at,updated_at,submitted_at,reviewed_at,completed_at';
 const LOCAL_FEED_PREFIX = 'bes-ttcm-feed-v1';
@@ -178,11 +177,12 @@ function formatFileSize(value) {
 }
 function selectedFileKey(file) { return `${file?.name || ''}:${Number(file?.size || 0)}:${Number(file?.lastModified || 0)}`; }
 
-export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi' }) {
+export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', route, ttcmPageAllowed = false }) {
   const runtime = useRuntimeCore();
   const client = getRuntimeClient();
   const [host, setHost] = useState(null);
-  const [open, setOpen] = useState(false);
+  const [pageHost, setPageHost] = useState(null);
+  const open = route === 'work-hub' && ttcmPageAllowed;
   const [composeOpen, setComposeOpen] = useState(false);
   const [editingId, setEditingId] = useState('');
   const [workspaceView, setWorkspaceView] = useState('feed');
@@ -223,40 +223,13 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi' }
   const systemRole = normalizeSystemRole(currentUser?.role, SYSTEM_ROLES.GUEST);
   const allowed = Boolean(currentUser && [SYSTEM_ROLES.ADMIN, SYSTEM_ROLES.DEPARTMENT_HEAD, SYSTEM_ROLES.TEACHER].includes(systemRole));
   const manager = isDepartmentLeaderRole(currentUser?.role);
-  const scrapbook = useTtcmScrapbookTheme(open && allowed);
-
-  // Keep the real desktop navigation visible above the paper sheet, including on scrolled routes.
-  useLayoutEffect(() => {
-    if (!open || !scrapbook.enabled || !host) return undefined;
-    const layer = rootRef.current?.parentElement;
-    const nav = host.closest('.brian-nav');
-    if (!layer || !nav) return undefined;
-    const position = () => {
-      const { top, bottom, height } = nav.getBoundingClientRect();
-      const edge = height && top < 96 ? Math.max(0, Math.min(bottom, 140)) : 0;
-      layer.style.setProperty('--ttcm-nav-edge', edge + 'px');
-    };
-    const closeOnNav = event => {
-      if (!host.contains(event.target) && event.target.closest('button, a')) setOpen(false);
-    };
-    position();
-    const observer = new ResizeObserver(position);
-    observer.observe(nav);
-    window.addEventListener('resize', position);
-    nav.addEventListener('click', closeOnNav);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', position);
-      nav.removeEventListener('click', closeOnNav);
-      layer.style.removeProperty('--ttcm-nav-edge');
-    };
-  }, [host, open, scrapbook.enabled]);
-
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
     const findHost = () => {
       const nextHost = document.querySelector('.brian-nav__utility-ttcm');
       setHost((current) => current === nextHost ? current : nextHost);
+      const nextPage = document.getElementById('ttcm-app-host');
+      setPageHost(current => current === nextPage ? current : nextPage);
     };
     findHost(); const frame = window.requestAnimationFrame(findHost);
     const observer = new MutationObserver(findHost); observer.observe(document.body, { childList: true, subtree: true });
@@ -268,7 +241,9 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi' }
       const requestedView = event?.detail?.view;
       const nextView = ['schedule', 'personnel', 'history'].includes(requestedView) ? requestedView : 'feed';
       setWorkspaceView(nextView); setFilter(manager ? 'all' : 'unread'); setSelectedItemId('');
-      setOpen(true); setComposeOpen(false); setError('');
+      if (!allowed) return;
+      setComposeOpen(false); setError('');
+      if (route !== 'work-hub') window.location.hash = '#/work-hub?view=' + nextView;
     };
     window.addEventListener('bes-ttcm-open', openTtcm);
     try {
@@ -276,7 +251,14 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi' }
       if (pending) { window.sessionStorage.removeItem('bes-ttcm-open-on-load'); window.setTimeout(() => openTtcm({ detail: { view: pending } }), 0); }
     } catch { /* optional */ }
     return () => window.removeEventListener('bes-ttcm-open', openTtcm);
-  }, [manager]);
+  }, [manager, allowed, route]);
+
+  useEffect(() => {
+    if (!open) { setComposeOpen(false); setResponseItem(null); setResponseViewerItem(null); setFileViewer(null); return; }
+    const view = new URLSearchParams(window.location.hash.split('?')[1] || '').get('view');
+    setWorkspaceView(['schedule','personnel','history'].includes(view) ? view : 'feed');
+    setFilter(manager ? 'all' : 'unread'); setSelectedItemId('');
+  }, [open, manager]);
 
   useEffect(() => {
     if (!open || workspaceView !== 'schedule' || typeof window === 'undefined') return undefined;
@@ -345,14 +327,13 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi' }
 
   useEffect(() => {
     if (!open) return undefined;
-    document.documentElement.classList.add('bes-ttcm-hub-open');
     const onKey = (event) => {
       if (event.key !== 'Escape') return;
       if (fileViewer) setFileViewer(null); else if (responseViewerItem) setResponseViewerItem(null); else if (responseItem) { setResponseItem(null); setResponseFiles([]); }
-      else if (composeOpen) setComposeOpen(false); else setOpen(false);
+      else if (composeOpen) setComposeOpen(false);
     };
     window.addEventListener('keydown', onKey);
-    return () => { document.documentElement.classList.remove('bes-ttcm-hub-open'); window.removeEventListener('keydown', onKey); };
+    return () => { window.removeEventListener('keydown', onKey); };
   }, [composeOpen, fileViewer, open, responseItem, responseViewerItem]);
 
   useEffect(() => {
@@ -754,14 +735,14 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi' }
     catch (ackError) { setError(ackError?.message || 'Không thể gửi xác nhận.'); } finally { setBusy(false); }
   }
 
-  if (!host || !allowed) return null;
+  if (!allowed) return null;
 
-  const tab = createPortal(
-    <button type="button" className={`brian-nav__ttcm-tab ${open ? 'is-active' : ''}`} aria-expanded={open} aria-haspopup="dialog"
-      onClick={() => { setOpen((value) => !value); setComposeOpen(false); setError(''); if (!open) { setWorkspaceView('feed'); setFilter(manager ? 'all' : 'unread'); setSelectedItemId(''); loadFeed(); } }}>
+  const tab = host ? createPortal(
+    <button type="button" className={`brian-nav__ttcm-tab ${open ? 'is-active' : ''}`} aria-current={open ? 'page' : undefined}
+      onClick={() => { if (!open) window.location.hash = '#/work-hub'; }}>
       <Icon name="campaign" size={18} /><span>TTCM</span>{unseenCount > 0 ? <b className="brian-nav__ttcm-badge" aria-label={`${unseenCount} nội dung chưa đọc`}>{unseenCount > 99 ? '99+' : unseenCount}</b> : null}
     </button>, host,
-  );
+  ) : null;
 
   const selectedType = selectedItem ? typeForItem(selectedItem) : null;
   const selectedAttachments = Array.isArray(selectedItem?.attachments) ? selectedItem.attachments : [];
@@ -769,16 +750,24 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi' }
   const canManageSelected = Boolean(selectedItem && manager && (selectedItem.created_by === currentUser?.id || selectedItem.owner_id === currentUser?.id));
   const canActOnSelected = Boolean(selectedItem && userIsAssignee(selectedItem, currentUser?.id) && isActionItem(selectedItem));
 
-  const panel = open && typeof document !== 'undefined' ? createPortal(
-    <div id={scrapbook.enabled ? 'ttcm-scrapbook' : undefined} className="ttcm-m3-layer" data-hue-surface={scrapbook.enabled ? undefined : "ttcm"} data-global-motion-isolate="true" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !composeOpen) setOpen(false); }}>
-      {scrapbook.enabled && <div className="ttcm-paper-frame" aria-hidden="true" />}
-      <section ref={rootRef} className="ttcm-m3-shell ttcm-reader-shell" role="dialog" aria-modal="true" aria-label="Kênh TTCM">
+  const panel = open && pageHost ? createPortal(
+    <div className="ttcm-app-page" data-global-motion-isolate="true">
+      <header className="ttcm-app-hero" data-av-dashboard-size="true">
+        <img className="ttcm-app-art" src="/assets/hue-editorial/collection-2026/10-phu-van-lau.webp" srcSet="/assets/hue-editorial/collection-2026/10-phu-van-lau.webp 1x, /assets/hue-editorial/collection-2026/10-phu-van-lau@2x.webp 2x" alt="" decoding="async" />
+        <div className="ttcm-app-copy">
+          <span>KÊNH CHUYÊN MÔN · AUGUSTVERSE</span>
+          <h1>{language === 'en' ? 'Department Channel' : 'Kênh TTCM'}</h1>
+          <p>{manager ? 'Điều hành và giao tiếp với tổ chuyên môn' : 'Thông báo, tài liệu và yêu cầu từ TTCM'}</p>
+          <div className="ttcm-app-metrics"><span><b>{items.length}</b> Nội dung</span><span><b>{unseenCount}</b> Chưa đọc</span></div>
+          <button type="button" className="ttcm-app-cta" onClick={() => rootRef.current?.scrollIntoView({block:'start'})}>Mở không gian làm việc <span aria-hidden="true">↓</span></button>
+        </div>
+      </header>
+      <section ref={rootRef} className="ttcm-m3-shell ttcm-reader-shell ttcm-app-workspace" aria-label="Kênh TTCM">
         <header className="ttcm-m3-topbar">
-          <div className="ttcm-m3-title"><span className="ttcm-m3-title-icon"><Icon name="campaign" size={22} /></span><div><h2 className="hue-surface-title">Kênh TTCM</h2><small>{manager ? 'Điều hành và giao tiếp với tổ chuyên môn' : 'Thông báo, tài liệu và yêu cầu từ TTCM'}</small></div></div>
+          <div className="ttcm-m3-title"><span className="ttcm-m3-title-icon"><Icon name="campaign" size={22} /></span><div><h2 className="hue-surface-title">Không gian làm việc</h2><small>Trao đổi và quản lý tổ chuyên môn</small></div></div>
           <div className="ttcm-m3-top-actions">
             <button type="button" className="ttcm-m3-icon-button" onClick={() => { loadFeed(); if (manager && workspaceView === 'history') { loadPeople(); loadResponses(); } }} title="Làm mới" aria-label="Làm mới"><Icon name="refresh" /></button>
             {manager && workspaceView === 'feed' ? <button type="button" className="ttcm-m3-filled-button" onClick={beginCompose} aria-label="Tạo nội dung"><Icon name="add" size={18} /><span className="ttcm-m3-compose-label">Tạo nội dung</span></button> : null}
-            <button type="button" className="ttcm-m3-icon-button" onClick={() => setOpen(false)} title="Đóng" aria-label="Đóng"><Icon name="close" /></button>
           </div>
         </header>
 
@@ -981,7 +970,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi' }
           </form></div>
         ) : null}
       </section>
-    </div>, document.body,
+    </div>, pageHost,
   ) : null;
 
   return <>{tab}{panel}</>;

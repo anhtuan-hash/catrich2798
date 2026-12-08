@@ -25,6 +25,7 @@ import {
   saveLauncherConfigToCloud,
   subscribeLauncherConfig,
 } from '../utils/launcherPreferences.js';
+import { hasRouteAccess } from '../utils/permissions.js';
 import { isRetiredApp } from '../data/retiredApps.js';
 import { HIDDEN_APPS_FOLDER, appVisibilityId } from '../data/appVisibilityRegistry.js';
 import { getHiddenAppIds } from '../utils/appVisibility.js';
@@ -54,7 +55,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
 
   const safeApps = Array.isArray(apps) ? apps : [];
   const allBaseItems = useMemo(() => {
-    const routeApps = ROUTE_APPS.filter((item) => !item.adminOnly || isAdmin);
+    const routeApps = ROUTE_APPS.filter((item) => (!item.adminOnly || isAdmin) && (item.route !== 'work-hub' || hasRouteAccess(currentUser, 'work-hub')));
     const hiddenCount = globallyHiddenIds.size;
     const folder = isAdmin ? [{
       ...HIDDEN_APPS_FOLDER,
@@ -76,7 +77,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
       const ai = APP_ORDER.indexOf(a.slug); const bi = APP_ORDER.indexOf(b.slug);
       return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
     });
-  }, [safeApps, isAdmin, globallyHiddenIds]);
+  }, [safeApps, isAdmin, globallyHiddenIds, currentUser]);
 
   const baseItems = useMemo(() => allBaseItems.filter((item) => item.isHiddenFolder || !globallyHiddenIds.has(appVisibilityId(item))), [allBaseItems, globallyHiddenIds]);
   const itemIds = useMemo(() => allBaseItems.map(launcherItemId), [allBaseItems]);

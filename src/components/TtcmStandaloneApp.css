@@ -1,0 +1,15 @@
+/* TTCM standalone route: keep the reader intact without a modal shell. */
+.ttcm-app-host,.ttcm-app-page{min-width:0;width:100%;display:block}
+.ttcm-app-page{--ttcm-paper:#fffdf9;--ttcm-ink:#172d45;display:grid;gap:18px;padding-bottom:24px}
+.ttcm-app-hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid #dcd5c8;border-radius:16px;background:#f7f3e9;color:#202b29;display:flex;align-items:center;padding:clamp(24px,4vw,60px)}
+.ttcm-app-art{position:absolute;z-index:-1;inset:0 0 0 auto;width:64%;height:100%;object-fit:contain;object-position:right center;mask-image:linear-gradient(90deg,transparent,#000 25%);pointer-events:none}
+.ttcm-app-copy{max-width:48%;display:grid;gap:12px;position:relative}
+.ttcm-app-copy>span{letter-spacing:.16em;font-size:11px;font-weight:700;color:#7e302e}
+.ttcm-app-copy h1{font-size:clamp(30px,4vw,58px);line-height:1.08;margin:0;font-weight:750;color:#202b29}
+.ttcm-app-copy p{margin:0;font-size:clamp(14px,1.3vw,18px);line-height:1.45}
+.ttcm-app-metrics{display:flex;gap:20px;flex-wrap:wrap;color:#655b50}
+.ttcm-app-metrics b{font-size:20px;color:#7e302e;margin-right:5px}
+.ttcm-app-cta{justify-self:start;border:1px solid #a23b35;background:#a23b35;color:white;padding:10px 16px;border-radius:6px;cursor:pointer;font:inherit;font-weight:650}
+html body #root#root .ttcm-app-page .ttcm-app-workspace{position:relative!important;inset:auto!important;transform:none!important;translate:none!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;height:clamp(650px,83vh,950px)!important;max-height:none!important;min-height:0!important;grid-template-rows:auto auto minmax(0,1fr)!important;border:1px solid #dfd6c9!important;border-radius:12px!important;box-shadow:none!important;scroll-margin-top:100px;animation:none!important;will-change:auto!important;overflow:hidden!important}
+html body #root#root .ttcm-app-page .ttcm-app-workspace .ttcm-m3-compose-layer{position:fixed!important;inset:0!important;z-index:2147482500!important}
+@media(max-width:800px){.ttcm-app-hero{align-items:flex-start;padding:24px 20px}.ttcm-app-art{inset:auto 0 0;width:100%;height:52%;object-position:center bottom;mask-image:linear-gradient(transparent,#000 24%)}.ttcm-app-copy{max-width:100%}.ttcm-app-copy h1{font-size:38px}.ttcm-app-page{gap:12px}html body #root#root .ttcm-app-page .ttcm-app-workspace{height:max(660px,85dvh)!important;border-radius:10px!important}html body #root#root .ttcm-app-page .ttcm-m3-topbar{padding:10px!important}}

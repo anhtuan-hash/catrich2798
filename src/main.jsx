@@ -167,7 +167,7 @@ const BoardLiveJoin = lazy(() => import('./pages/BoardLiveJoin.jsx'));
 const PhotoSlideshow = lazy(() => import('./pages/PhotoSlideshow.jsx'));
 const QuestJoin = lazy(() => import('./features/questatlas/QuestJoin.jsx'));
 
-const ROUTES = ['home', 'apps', 'news', 'tools', 'homeroom', 'attendance', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'resources', 'library', 'resource-library', 'knowledge-hub', 'dashboard', 'student-support', 'content-ecosystem', 'assessment-core', 'platform-readiness', 'automation-center', 'cloud-operations', 'collaboration-hub', 'data-governance', 'production-hardening', 'practice', 'qb-practice', 'qa', 'trash', 'contact', 'settings', 'login', 'register', 'admin', 'app-vault', 'gallery-create', 'setup'];
+const ROUTES = ['home', 'apps', 'news', 'tools', 'homeroom', 'attendance', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'resources', 'library', 'resource-library', 'knowledge-hub', 'dashboard', 'work-hub', 'student-support', 'content-ecosystem', 'assessment-core', 'platform-readiness', 'automation-center', 'cloud-operations', 'collaboration-hub', 'data-governance', 'production-hardening', 'practice', 'qb-practice', 'qa', 'trash', 'contact', 'settings', 'login', 'register', 'admin', 'app-vault', 'gallery-create', 'setup'];
 // Retain historical paths and their access checks, but show a recovery state
 // for entries that no longer have a mounted workspace.
 const UNAVAILABLE_ROUTES = new Set(['automation-center', 'collaboration-hub', 'content-ecosystem']);
@@ -201,13 +201,6 @@ function getInitialRoute() {
   if (isMainSiteDisabledPath(routeOnly) || isMainSiteDisabledPath(window.location.pathname)) {
     window.history.replaceState(null, '', '/#/apps');
     return 'apps';
-  }
-  if (routeOnly === 'work-hub') {
-    const ttcmView = /(?:^|[?&])view=schedule(?:&|$)/.test(cleanHash) ? 'schedule' : 'feed';
-    try { window.sessionStorage.setItem('bes-ttcm-open-on-load', ttcmView); } catch { /* optional */ }
-    window.history.replaceState(null, '', '#/dashboard');
-    window.setTimeout(() => window.dispatchEvent(new CustomEvent('bes-ttcm-open', { detail: { view: ttcmView } })), 0);
-    return 'dashboard';
   }
   return routeOnly || 'home';
 }
@@ -418,7 +411,7 @@ function App() {
   const christmas = useChristmasDisplay(currentRoute, selectedTool?.slug);
   const assessmentScrapbookActive = useAssessmentScrapbookActive(currentRoute, selectedTool?.slug);
   const hueEditorial = usesHueSite && (
-    ['settings', 'dashboard', 'apps', 'homeroom', 'news', 'library', 'resource-library',
+    ['settings', 'dashboard', 'work-hub', 'apps', 'homeroom', 'news', 'library', 'resource-library',
       'assessment-core', 'student-support', 'knowledge-hub', 'cloud-operations',
       'data-governance', 'platform-readiness', 'production-hardening', 'trash',
       'admin', 'qa', 'app-vault', 'tools', 'resources', 'contact'].includes(currentRoute)
@@ -536,7 +529,7 @@ function App() {
       dashboard: ['Work Dashboard', 'Bảng điều hành'],
       'student-support': ['Student Support Center', 'Trung tâm Hỗ trợ Học sinh'],
       'assessment-core': ['Question Bank', 'Ngân hàng câu hỏi'],
-      'work-hub': ['Unified Work Hub', 'Trung tâm công việc'], 
+      'work-hub': ['Department Channel', 'Kênh TTCM'], 
       'platform-readiness': ['Platform Readiness', 'Sẵn sàng nền tảng'],
       
       'cloud-operations': ['Cloud Operations', 'Vận hành nền'],
@@ -613,7 +606,7 @@ function App() {
               <StatusMenuBar route={currentRoute} {...context} />
             </Suspense>
             <AppErrorBoundary compact scope="global-navigation" label={language === 'vi' ? 'thanh điều hướng' : 'navigation'}>
-              <GlobalFlatNavigation route={currentRoute} assessmentScrapbookActive={assessmentScrapbookActive} selectedTool={selectedTool} chromeSettings={chromeSettings} onLogout={async () => { await logoutUser(); setCurrentUser(null); window.location.hash = '#/login'; }} {...context} />
+              <GlobalFlatNavigation ttcmPageAllowed={canAccessRoute && authReady} route={currentRoute} assessmentScrapbookActive={assessmentScrapbookActive} selectedTool={selectedTool} chromeSettings={chromeSettings} onLogout={async () => { await logoutUser(); setCurrentUser(null); window.location.hash = '#/login'; }} {...context} />
             </AppErrorBoundary>
           </>}
         </div> : null}
@@ -742,6 +735,7 @@ function App() {
             {canAccessRoute && currentRoute === 'resource-library' && currentUser && <ResourceLibrary {...context} />}
             {canAccessRoute && currentRoute === 'knowledge-hub' && currentUser && <KnowledgeHub {...context} />}
             {canAccessRoute && currentRoute === 'dashboard' && currentUser && <WorkDashboard {...context} />}
+            {authReady && canAccessRoute && currentRoute === 'work-hub' && currentUser && <div id="ttcm-app-host" className="ttcm-app-host" />}
             {canAccessRoute && currentRoute === 'student-support' && currentUser && <StudentSupportCenter {...context} />}
             {canAccessRoute && currentRoute === 'assessment-core' && currentUser && (
               <AppErrorBoundary scope="question-bank" label={language === 'vi' ? 'Ngân hàng câu hỏi' : 'Question Bank'}>
