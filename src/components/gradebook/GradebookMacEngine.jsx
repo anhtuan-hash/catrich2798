@@ -960,12 +960,12 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
 
   const regularTable = () => (
     <DataTable className="gbmac-table-viewport" ref={scoreTableRef} tabIndex={0} aria-label="Bảng điểm cuộn ngang và dọc">
-      <table className="gbmac-table gbmac-regular-table" style={{ minWidth: Math.max(980, 320 + activeRound.columns.length * 124 + 3 * 122) }}>
+      <table className="gbmac-table gbmac-regular-table" style={{ minWidth: onStudioScreen ? Math.max(760, 284 + activeRound.columns.length * 104 + 3 * 104) : Math.max(980, 320 + activeRound.columns.length * 124 + 3 * 122) }}>
         <thead><tr>
           <th className="gbmac-pin-index">STT</th>
           <th className="gbmac-pin-name">Học sinh</th>
           {activeRound.columns.map((column,index) => (
-            <th key={column.id} data-gbmac-column="" className={'gbmac-attempt gbmac-tone-'+(index % 5)}>
+            <th key={column.id} data-gbmac-column="" className={onStudioScreen?'gbmac-attempt':'gbmac-attempt gbmac-tone-'+(index % 5)}>
               <div className="gbmac-column-title">
                 <input aria-label={'Tên cột điểm '+(index+1)} title="Nhấn để đổi tên cột"
                   value={column.label} disabled={finalized}
@@ -996,7 +996,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
               <td data-gbmac-score=""><PlusCountInput value={plusCount} disabled={finalized}
                 onChange={(value) => updatePlusCount(student.id,value)} label={student.fullName+' · Dấu cộng'}/></td>
               <td className="gbmac-bonus"><strong>{formatScore(bonus)}</strong><small>{activeRoundMaxPlusCount ? (gradePlusCountNumber(plusCount)||0)+'/'+activeRoundMaxPlusCount : '0/0'}</small></td>
-              <td className="gbmac-derived"><strong>{formatScore(result)}</strong><small>Tự động tính</small></td>
+              <td className="gbmac-derived"><strong>{formatScore(result)}</strong>{!onStudioScreen?<small>Tự động tính</small>:null}</td>
             </tr>;
           })}
         </tbody>
@@ -1173,38 +1173,38 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
           {savePending?'Đang lưu…':dirty?'Có thay đổi chưa lưu':'Đã lưu'}
         </div>
       </header>
-      <WorkspaceToolbar className="gbmac-toolbar">
+      <WorkspaceToolbar className={onStudioScreen&&studioScreen==='grades'?'gbmac-toolbar aug-regular-toolbar':'gbmac-toolbar'}>
         <label className={onStudioScreen?'aug-search':'gbmac-search'}>
-          <Search size={17} aria-hidden="true"/><span className="sr-only">Tìm học sinh</span>
+          <Search size={17} aria-hidden="true"/>{!onStudioScreen?<span className="sr-only">Tìm học sinh</span>:null}
           <input ref={studentSearchRef} type="search" aria-label="Tìm theo tên hoặc mã học sinh"
             value={studentQuery} onChange={(event)=>{setStudentQuery(event.target.value);setSummaryPage(0);}}
-            placeholder="Tìm học sinh (tên hoặc mã)…"/>
+            placeholder={onStudioScreen?'Tìm học sinh':'Tìm học sinh (tên hoặc mã)…'}/>
         </label>
-        <label className="gbmac-toggle"><input type="checkbox" checked={missingOnly}
+        <label className={onStudioScreen&&studioScreen==='grades'?'aug-regular-filter':'gbmac-toggle'}><input type="checkbox" checked={missingOnly}
           onChange={(event)=>setMissingOnly(event.target.checked)} /><span>Chỉ còn thiếu</span></label>
-        <label className="gbmac-sort"><SlidersHorizontal size={15} aria-hidden="true"/>
-          <span className="sr-only">Sắp xếp</span>
+        <label className={onStudioScreen&&studioScreen==='grades'?'aug-regular-sort':'gbmac-sort'}><SlidersHorizontal size={15} aria-hidden="true"/>
+          {!onStudioScreen?<span className="sr-only">Sắp xếp</span>:null}
           <select value={sortBy} aria-label="Sắp xếp học sinh" onChange={(event)=>setSortBy(event.target.value)}>
             <option value="original">Theo STT</option><option value="name">Tên A–Z</option><option value="missing-first">Thiếu điểm trước</option>
           </select>
         </label>
-        <div className="gbmac-primary-actions">
-          {onStudioScreen && view.startsWith('regular-') ? <button type="button" className="gbmac-outline" onClick={()=>onStudioScreen('import')}><FileSpreadsheet size={16} aria-hidden="true"/> Nhập nhanh</button> : null}
-          {dirty ? <button type="button" className="gbmac-undo" disabled={savePending} onClick={discard}>Hoàn tác</button> : null}
+        <div className={onStudioScreen&&studioScreen==='grades'?'aug-regular-actions':'gbmac-primary-actions'}>
+          {onStudioScreen && view.startsWith('regular-') ? <button type="button" className="aug-button" onClick={()=>onStudioScreen('import')}><FileSpreadsheet size={16} aria-hidden="true"/> Nhập nhanh</button> : null}
+          {dirty ? <button type="button" className={onStudioScreen?'aug-button':'gbmac-undo'} disabled={savePending} onClick={discard}>Hoàn tác</button> : null}
           <PrimaryButton type="button" className={onStudioScreen?undefined:'gbmac-save'} onClick={save} disabled={!dirty||savePending}>
             <Save size={16} aria-hidden="true"/>{savePending?'Đang lưu…':'Lưu điểm'}
           </PrimaryButton>
-          {view!=='mock'?<SecondaryButton type="button" className="gbmac-outline" onClick={openClassGradebook} disabled={!students.length||Boolean(exporting)}>
+          {view!=='mock'?<SecondaryButton type="button" className={onStudioScreen?undefined:'gbmac-outline'} onClick={openClassGradebook} disabled={!students.length||Boolean(exporting)}>
             <FileSpreadsheet size={16} aria-hidden="true"/> Xuất Excel
           </SecondaryButton>:null}
-          {view!=='mock'?<button type="button" className="gbmac-outline" onClick={openStudentReport} disabled={!students.length||Boolean(exporting)}>
+          {view!=='mock'?<button type="button" className={onStudioScreen?'aug-button':'gbmac-outline'} onClick={openStudentReport} disabled={!students.length||Boolean(exporting)}>
             <FileText size={16} aria-hidden="true"/> Phiếu PDF
           </button>:null}
-          {view.startsWith('regular-')&&onStudioScreen?<><button type="button" className="gbmac-add-column" disabled={finalized} onClick={addRegularColumn} title="Thêm cột điểm" aria-label="Thêm cột điểm"><Plus size={17} aria-hidden="true"/></button>
-          <button type="button" className="gbmac-outline" disabled={finalized||!visibleStudents.length} onClick={focusNextEmptyScore} title="Ô trống tiếp theo" aria-label="Ô trống tiếp theo"><ArrowDownToLine size={16} aria-hidden="true"/></button></>:null}
+          {view.startsWith('regular-')&&onStudioScreen?<><button type="button" className="aug-button aug-icon-action" disabled={finalized} onClick={addRegularColumn} title="Thêm cột điểm" aria-label="Thêm cột điểm"><Plus size={17} aria-hidden="true"/></button>
+          <button type="button" className="aug-button aug-icon-action" disabled={finalized||!visibleStudents.length} onClick={focusNextEmptyScore} title="Ô trống tiếp theo" aria-label="Ô trống tiếp theo"><ArrowDownToLine size={16} aria-hidden="true"/></button></>:null}
         </div>
       </WorkspaceToolbar>
-      {view.startsWith('regular-') ? <details className="aug-score-help"><summary>Nhập nhanh</summary><p className="gbmac-shortcut-hint" role="note"><span aria-hidden="true">⌨</span> Nhập nhanh: <strong>96 → 9,6</strong> · <strong>818 → 8,2</strong> · Điểm có dấu thập phân giữ nguyên. Hoàn tất bằng Enter hoặc Tab.</p></details> : null}
+      {view.startsWith('regular-') && !onStudioScreen ? <details className="aug-score-help"><summary>Nhập nhanh</summary><p className="gbmac-shortcut-hint" role="note"><span aria-hidden="true">⌨</span> Nhập nhanh: <strong>96 → 9,6</strong> · <strong>818 → 8,2</strong> · Điểm có dấu thập phân giữ nguyên. Hoàn tất bằng Enter hoặc Tab.</p></details> : null}
       {view.startsWith('regular-') && !onStudioScreen ? <div className="gbmac-table-actions">
         <button type="button" className="gbmac-add-column" disabled={finalized} onClick={addRegularColumn}>
           <Plus size={17} aria-hidden="true"/> Thêm cột điểm
@@ -1229,7 +1229,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
         onBulkPaste={bulkPasteMockExam} onSetLock={setMockExamLock}
       /> : null}
       <div className="gbmac-table-footer"><span>{visibleStudents.length}/{students.length} học sinh</span>
-        <span>Cuộn ngang để xem các cột điểm tiếp theo <ChevronRight size={13} aria-hidden="true"/></span>
+        {!onStudioScreen?<span>Cuộn ngang để xem các cột điểm tiếp theo <ChevronRight size={13} aria-hidden="true"/></span>:null}
       </div>
     </div>
     </div>

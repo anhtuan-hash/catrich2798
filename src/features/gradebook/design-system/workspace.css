@@ -144,3 +144,41 @@
 .august-gradebook .aug-search:focus-within{outline:2px solid var(--gb-accent)}
 .august-gradebook .aug-search svg{flex:none}
 @media(max-width:767px){.august-gradebook .aug-tabs-scores:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.august-gradebook .aug-search{flex-basis:100%;max-width:none}}
+
+/* Approved official-ledger layout. Keep all handlers and scroll refs intact. */
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-workspace{background:transparent;border:0;gap:12px;min-height:0}
+.august-gradebook .aug-regular-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px;border:1px solid var(--gb-border);border-radius:8px;background:var(--gb-surface);flex:0 0 auto;container-type:inline-size}
+.august-gradebook .aug-regular-toolbar .aug-search{flex:1 1 132px;min-width:100px;max-width:220px;height:36px}
+.august-gradebook .aug-regular-toolbar .aug-search input{font-size:12px;max-width:100%;min-width:0;padding:0}
+.august-gradebook .aug-regular-filter{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font:500 12px var(--gb-font);color:var(--gb-ink);cursor:pointer}
+.august-gradebook .aug-regular-filter input{width:16px;height:16px;accent-color:var(--gb-ink);flex:none}
+.august-gradebook .aug-regular-sort{display:flex;align-items:center;gap:6px;border:1px solid var(--gb-border);border-radius:6px;background:var(--gb-surface);padding:0 6px;height:36px;color:var(--gb-muted);min-width:0}
+.august-gradebook .aug-regular-sort select{width:110px;max-width:100%;min-width:0;background:transparent;border:0;padding:0 2px;color:var(--gb-ink);font:500 12px var(--gb-font);height:34px}
+.august-gradebook .aug-regular-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-left:auto;min-width:0;padding-left:8px;border-left:1px solid var(--gb-border)}
+.august-gradebook .aug-regular-actions .aug-button{white-space:nowrap;min-height:36px;padding:4px 8px;gap:5px;font:600 12px var(--gb-font);border-radius:6px;box-shadow:none}
+.august-gradebook .aug-regular-actions .aug-icon-action{width:36px;padding:4px}
+.august-gradebook .aug-regular-actions .aug-button:not(.aug-button-primary):hover:not(:disabled){background:var(--gb-hover)}
+.august-gradebook .aug-regular-actions .aug-button-primary:disabled{opacity:.5}
+.august-gradebook .aug-scroll-area[data-screen=grades] .aug-data-scroll{border:1px solid var(--gb-border);border-radius:8px;background:var(--gb-surface);scrollbar-color:var(--gb-muted) transparent;flex:1 1 0;min-height:120px}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table{font:500 13px/1.3 var(--gb-font);table-layout:fixed;border-spacing:0;width:max-content;min-width:100%}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table thead th{height:40px;padding:4px 6px;background:var(--gb-surface-secondary);border-right:0;color:var(--gb-ink);font:600 12px var(--gb-font)}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table tbody td{height:46px;padding:4px 6px;border-right:0;background:var(--gb-surface);color:var(--gb-ink)}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table tbody tr:nth-child(even) td{background:var(--gb-paper)}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table tbody tr:hover td{background:var(--gb-hover)}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table :is(td,th).gbmac-pin-index{position:sticky;left:0;min-width:44px;width:44px;max-width:44px;box-shadow:none;z-index:5;text-align:center}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table :is(td,th).gbmac-pin-name{position:sticky;left:44px;min-width:240px;width:240px;max-width:240px;padding:6px 8px;box-shadow:1px 0 0 var(--gb-border);text-align:left;z-index:5}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table thead :is(.gbmac-pin-name,.gbmac-pin-index){z-index:8;background:var(--gb-surface-secondary)}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table .gbmac-pin-name b{font:600 13px/1.25 var(--gb-font);color:var(--gb-ink);overflow-wrap:normal}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table .gbmac-pin-name small{font:400 11px/1.25 var(--gb-font);color:var(--gb-muted);margin-top:3px}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-regular-table :is(th.gbmac-attempt,td[data-gbmac-score],th.gbmac-computed-head,th.gbmac-total-head){min-width:104px;width:104px}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table .gbmac-column-title{display:flex;align-items:center;gap:2px}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table .gbmac-column-title input{font:600 12px var(--gb-font);background:transparent;border:1px solid transparent;min-height:28px;border-radius:4px;color:var(--gb-ink);width:calc(100% - 17px);padding:2px}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table .gbmac-column-title input:focus{border-color:var(--gb-accent);outline:1px solid var(--gb-accent);box-shadow:none;background:var(--gb-surface)}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table .gbmac-column-title button{flex:0 0 16px;min-height:26px;color:var(--gb-muted);font-size:14px;padding:0}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table .gbmac-column-title button:hover:not(:disabled){color:var(--gb-danger)}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table input.aug-score-field{height:34px;min-height:34px;min-width:0;width:100%;max-width:100%;padding:2px 4px;border-radius:6px;border:1px solid var(--gb-border);background:var(--gb-surface);color:var(--gb-ink);font:500 13px var(--gb-font);box-shadow:none}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table input.aug-score-field:focus{border-color:var(--gb-accent);outline:1px solid var(--gb-accent)}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table input.aug-score-field[aria-invalid=true]{border-color:var(--gb-danger);background:#fff1ef}
+.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table-footer{background:transparent;border:0;color:var(--gb-muted);padding:2px 4px;font-size:11px;min-height:0}
+@media(min-width:1440px){.august-gradebook .aug-regular-toolbar{flex-wrap:nowrap}.august-gradebook .aug-regular-actions{flex-wrap:nowrap;flex-shrink:0}.august-gradebook .aug-regular-toolbar .aug-search{max-width:190px}}
+@media(max-width:767px){.august-gradebook .aug-regular-actions{margin:0;padding:0;border:0}.august-gradebook .aug-regular-toolbar .aug-search{max-width:none;flex:1 1 100%}.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table :is(td,th).gbmac-pin-name{min-width:170px;width:170px;max-width:170px}.august-gradebook .aug-scroll-area[data-screen=grades] .aug-data-scroll{max-height:50dvh;flex:auto}}

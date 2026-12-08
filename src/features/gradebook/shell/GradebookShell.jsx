@@ -33,10 +33,10 @@ export function GradebookHero({screen,vi,studentCount,subject,schoolYear,config,
  const useCustom=resolved&&hasMedia;
  const source=useCustom?config.backgroundUrl:'/assets/hue-editorial/collection-2026/04-dien-thai-hoa.webp';
  const artStyle=useCustom?{objectFit:config.backgroundFit,objectPosition:config.positionX+'% '+config.positionY+'%',opacity:config.opacity/100}:undefined;
- return <section className="aug-hero" data-ags-contained-hero="true" data-av-size-exclude="true" data-hero-config={resolved?'ready':loadState} aria-label="Sổ điểm">
+ return <section className="aug-hero" data-hero-screen={screen} data-hero-media={useCustom?'custom':'default'} data-ags-contained-hero="true" data-av-size-exclude="true" data-hero-config={resolved?'ready':loadState} aria-label="Sổ điểm">
    {(resolved||loadState==='error')?<div className="aug-hero-art" aria-hidden="true">
      {useCustom&&config.backgroundType==='video'?<video src={source} style={artStyle} autoPlay muted loop playsInline preload="metadata"/>:
-       <img src={source} style={artStyle} alt="" decoding="async" loading="eager"/>}
+       <img src={source} srcSet={!useCustom?'/assets/hue-editorial/collection-2026/04-dien-thai-hoa@2x.webp 2x':undefined} style={artStyle} alt="" decoding="async" loading="eager"/>}
    </div>:null}
    <div className="aug-hero-content"><h1 style={useCustom?{color:config.headingColor}:undefined}>{title}</h1>
      <div className="aug-meta"><span>{studentCount} {vi?'học sinh':'students'}</span><span>{subject||(vi?'Chưa có môn':'No subject')}</span><span>{schoolYear}</span></div>
