@@ -15,6 +15,7 @@ import '../styles/teacher-dashboard-google-colorful.css';
 import '../styles/teacher-dashboard-editorial-hero.css';
 import '../styles/teacher-dashboard-timeline-v2.css';
 import DashboardNewsHub from '../components/DashboardNewsHub.jsx';
+import AccountAvatar from '../components/AccountAvatar.jsx';
 import DashboardWorkPlanner from '../components/DashboardWorkPlanner.jsx';
 // Newsroom owns its compact presentation after the six original October 10 design layers.
 import '../styles/dashboard-newsroom-editorial-20261023.css';
@@ -545,7 +546,7 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
           </div> : null}
           <div className={`editorial-hero-copy${heroNameLines.length > 1 ? ' has-balanced-name' : ''}`}>
             <div className={`editorial-hero-heading${heroNameLines.length > 1 ? ' is-long-name' : name.length > 13 ? ' is-medium-name' : ''}`}>
-              <span className="editorial-hero-hello">{t.hello},</span>
+              <div className="av-dashboard-greeting"><AccountAvatar user={currentUser} photoOnly className="av-dashboard-avatar"/><span className="editorial-hero-hello">{t.hello},</span></div>
               <h1 aria-label={String(name)}>{heroNameLines.join('\n')}</h1>
             </div>
             {hueEditorial && <p className="db-hue-lede">{language === 'vi' ? (hero.descriptionVi === DEFAULT_DASHBOARD_HERO.descriptionVi ? 'Cùng kiến tạo môi trường học tập hiệu quả và truyền cảm hứng mỗi ngày.' : hero.descriptionVi) : (hero.descriptionEn === DEFAULT_DASHBOARD_HERO.descriptionEn ? 'Let’s build an inspiring and effective learning environment together.' : hero.descriptionEn)}</p>}

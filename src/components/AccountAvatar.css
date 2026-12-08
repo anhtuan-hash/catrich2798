@@ -1,0 +1,16 @@
+/* Actual account portrait, independent of global background-image themes. */
+html body #root .app-shell .brian-nav__account > .av-account-avatar,
+html body #root .app-shell .brian-nav__account-menu > header > .av-account-avatar{
+ position:relative!important;overflow:hidden!important;isolation:isolate;background-image:none!important;
+}
+html body #root .app-shell .av-account-avatar > img{
+ display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border-radius:inherit!important;
+ padding:0!important;margin:0!important;opacity:1!important;transform:none!important;filter:none!important;
+}
+html body #root .app-shell[data-route="dashboard"] .av-dashboard-greeting{display:flex!important;align-items:center!important;gap:14px!important;min-width:0!important;}
+html body #root .app-shell[data-route="dashboard"] .av-dashboard-greeting .av-dashboard-avatar{
+ display:block!important;position:relative!important;flex:0 0 auto!important;width:clamp(44px,4.3vw,64px)!important;height:clamp(44px,4.3vw,64px)!important;
+ overflow:hidden!important;border:2px solid #fffaf1!important;border-radius:50%!important;box-shadow:0 0 0 1px #d7cbbb!important;background:#f5eee2!important;
+}
+@media(max-width:800px){html body #root .app-shell[data-route="dashboard"] .av-dashboard-greeting{gap:10px!important;}}

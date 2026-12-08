@@ -13,6 +13,7 @@ import {
   rememberWorkHubItem,
 } from '../utils/workHubDelivery.js';
 import './GlobalCompactNavigation.css';
+import AccountAvatar from './AccountAvatar.jsx';
 import AugustverseDynamicHub from './AugustverseDynamicHub.jsx';
 
 const copy = {
@@ -575,13 +576,13 @@ export default function GlobalCompactNavigation({
                 onClick={() => { setAccountOpen((value) => !value); setNotificationOpen(false); }}
                 aria-expanded={accountOpen}
               >
-                <span>{initial(currentUser?.name || currentUser?.email)}</span>
+                <AccountAvatar user={currentUser} fallback={initial(currentUser?.name || currentUser?.email)} />
                 <strong>{accountName}</strong>
                 <i aria-hidden="true">⌄</i>
               </button>
               {accountOpen ? (
                 <section className="brian-nav__popover brian-nav__account-menu" aria-label={t.account}>
-                  <header><span>{initial(currentUser?.name || currentUser?.email)}</span><div><strong>{currentUser?.name || accountName}</strong><small>{currentUser?.email || ''}</small></div></header>
+                  <header><AccountAvatar user={currentUser} fallback={initial(currentUser?.name || currentUser?.email)} /><div><strong>{currentUser?.name || accountName}</strong><small>{currentUser?.email || ''}</small></div></header>
                   <button type="button" onClick={(event) => openRoute('#/settings', t.profile, event)}><span aria-hidden="true">◎</span>{t.profile}</button>
                   <button type="button" onClick={(event) => openRoute('#/apps', t.manageApps, event)}><span aria-hidden="true">▦</span>{t.manageApps}</button>
                   {isAdmin ? <button type="button" onClick={(event) => openRoute('#/app-vault', t.hiddenApps, event)}><span aria-hidden="true">HV</span>{t.hiddenApps}</button> : null}

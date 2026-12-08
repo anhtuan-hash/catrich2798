@@ -333,8 +333,8 @@ html body .app-shell .bes-profile-editor__status.is-error {
 
 /* Reuse the account avatar across navigation and its account menu without
    changing the existing React markup or its accessible initials. */
-html[data-bes-profile-avatar='true'] body .app-shell .brian-nav__account > span,
-html[data-bes-profile-avatar='true'] body .app-shell .brian-nav__account-menu > header > span {
+html[data-bes-profile-avatar='true'] body .app-shell .brian-nav__account > span:not(.av-account-avatar),
+html[data-bes-profile-avatar='true'] body .app-shell .brian-nav__account-menu > header > span:not(.av-account-avatar) {
   background-color: var(--gm-blue, #1a73e8) !important;
   background-image: var(--bes-profile-avatar-image) !important;
   background-position: center !important;
