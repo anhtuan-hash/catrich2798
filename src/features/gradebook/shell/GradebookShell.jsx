@@ -1,5 +1,5 @@
-import React, { useLayoutEffect, useRef } from 'react';
-import { Home, BookOpen, CalendarCheck, Users, GraduationCap, FileUp, ChartNoAxesCombined, ShieldAlert, ClipboardList, FileDown, History, Settings, BookOpenCheck, Pencil } from 'lucide-react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { Home, BookOpen, CalendarCheck, Users, GraduationCap, FileUp, ChartNoAxesCombined, ShieldAlert, ClipboardList, FileDown, History, Settings, BookOpenCheck, Pencil, Menu, X } from 'lucide-react';
 export const SCREENS = [
  ['overview',Home,'Tổng quan','Overview'], ['grades',BookOpen,'Sổ điểm chính khóa','Gradebook'],
  ['classes',CalendarCheck,'Lớp & phân công','Classes'], ['students',Users,'Danh sách học sinh','Students'],
@@ -9,12 +9,24 @@ export const SCREENS = [
  ['audit',History,'Chốt điểm & nhật ký','Audit & lock'], ['settings',Settings,'Thiết lập','Settings']
 ];
 export function GradebookSidebar({screen,vi,hasWorkspace,onNavigate}) {
- return <aside className="aug-sidebar" aria-label="Điều hướng Sổ điểm">
-   <div className="aug-brand"><BookOpenCheck size={24} aria-hidden="true"/><strong>AUGUSTVERSE</strong></div>
+ const [compact,setCompact]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(max-width:1023px)').matches);
+ const [open,setOpen]=useState(false);
+ const dialog=useRef(null);
+ useLayoutEffect(()=>{
+   const query=window.matchMedia('(max-width:1023px)');
+   const sync=()=>{setCompact(query.matches);setOpen(false);};
+   query.addEventListener('change',sync);return()=>query.removeEventListener('change',sync);
+ },[]);
+ useLayoutEffect(()=>{const el=dialog.current;if(!el)return;if(open&&!el.open)el.showModal();else if(!open&&el.open)el.close();},[open,compact]);
+ const label=vi?'Điều hướng Sổ điểm':'Gradebook navigation';
+ const navigation=<>
+   <div className="aug-brand"><BookOpenCheck size={24} aria-hidden="true"/><strong>AUGUSTVERSE</strong>{compact?<button className="aug-nav-close" type="button" aria-label={vi?'Đóng':'Close'} onClick={()=>setOpen(false)}><X size={18}/></button>:null}</div>
    <nav>{SCREENS.map(([id,Icon,v,e],i)=><button key={id} type="button" title={vi?v:e} aria-label={vi?v:e}
      disabled={!hasWorkspace&&!['classes','overview','settings'].includes(id)} aria-current={screen===id?'page':undefined}
-     onClick={()=>onNavigate(id)}><Icon size={18} aria-hidden="true"/><span>{vi?v:e}</span><small>{String(i+1).padStart(2,'0')}</small></button>)}</nav>
- </aside>;
+     onClick={()=>{onNavigate(id);if(compact)setOpen(false);}}><Icon size={18} aria-hidden="true"/><span>{vi?v:e}</span><small>{String(i+1).padStart(2,'0')}</small></button>)}</nav>
+ </>;
+ return compact?<><button className="aug-nav-trigger" type="button" aria-label={label} aria-expanded={open} onClick={()=>setOpen(true)}><Menu size={18}/><strong>AUGUSTVERSE</strong></button>
+   <dialog ref={dialog} className="aug-sidebar aug-sidebar-drawer" aria-label={label} onCancel={e=>{e.preventDefault();setOpen(false);}} onClick={e=>{if(e.target===e.currentTarget)setOpen(false);}}><div className="aug-sidebar-drawer-body">{navigation}</div></dialog></>:<aside className="aug-sidebar" aria-label={label}>{navigation}</aside>;
 }
 export function GradebookHero({screen,vi,studentCount,subject,schoolYear,config,resolved,loadState,hasMedia,canEdit,onEdit,children}) {
  const title=SCREENS.find(x=>x[0]===screen)?.[vi?2:3]||'Sổ điểm';
@@ -43,10 +55,21 @@ export function GradebookShell({screen,vi,hasWorkspace,onNavigate,hero,children}
  const ref=useRef(null);
  useLayoutEffect(()=>{
    const element=ref.current;if(!element)return;
-   const measure=()=>{const top=Math.max(0,element.getBoundingClientRect().top+window.scrollY);element.style.setProperty('--gb-top',top+'px');};
+   const chrome=document.querySelector('.bes-top-chrome');
+   const measure=()=>{
+     const scrollY=window.scrollY;
+     const currentGap=parseFloat(element.style.getPropertyValue('--gb-chrome-gap'))||0;
+     const naturalTop=element.getBoundingClientRect().top+scrollY-currentGap;
+     const chromeBottom=chrome?chrome.getBoundingClientRect().bottom:0;
+     // Reserve only a missing initial offset; never reposition the shared header.
+     const gap=Math.max(0,chromeBottom-naturalTop);
+     element.style.setProperty('--gb-chrome-gap',gap+'px');
+     element.style.setProperty('--gb-top',Math.max(0,naturalTop+gap)+'px');
+   };
    measure();window.addEventListener('resize',measure);
    const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;
    if(element.parentElement)observer?.observe(element.parentElement);
+   if(chrome)observer?.observe(chrome);
    return()=>{window.removeEventListener('resize',measure);observer?.disconnect();};
  },[]);
  return <div ref={ref} className="august-gradebook" data-gradebook-shell="v1">

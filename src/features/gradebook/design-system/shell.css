@@ -1,6 +1,6 @@
 /* New shell owns geometry. Legacy screen styling is a separate migration. */
 .august-gradebook,.august-gradebook *{box-sizing:border-box}
-.august-gradebook{display:grid;grid-template-columns:var(--gb-sidebar-width) minmax(0,1fr);gap:var(--gb-space-3);width:100%;min-width:0;max-width:100%;padding:var(--gb-space-3);background:var(--gb-paper);height:calc(100dvh - var(--gb-top,80px));min-height:0}
+.august-gradebook{display:grid;grid-template-columns:var(--gb-sidebar-width) minmax(0,1fr);gap:var(--gb-space-3);width:100%;min-width:0;max-width:100%;padding:var(--gb-space-3);margin-block-start:var(--gb-chrome-gap,0px);background:var(--gb-paper);height:calc(100dvh - var(--gb-top,80px));min-height:0}
 .aug-sidebar,.aug-main,.aug-scroll-area{min-width:0;min-height:0}
 .aug-sidebar{display:flex;flex-direction:column;gap:var(--gb-space-3);border:1px solid var(--gb-border);background:var(--gb-surface);border-radius:var(--gb-radius-panel);padding:var(--gb-space-3);overflow:auto}
 .aug-brand{display:flex;gap:8px;align-items:center;padding:4px 4px 12px;border-bottom:1px solid var(--gb-border);font-size:15px;letter-spacing:.025em}
@@ -26,5 +26,26 @@
 .august-gradebook :is(button,input,select,textarea):focus-visible{outline:2px solid var(--gb-accent);outline-offset:2px}
 @media(max-width:1439px){.august-gradebook{--gb-sidebar-width:220px}}
 @media(max-width:1279px){.august-gradebook{--gb-sidebar-width:64px}.aug-brand strong,.aug-sidebar nav button span,.aug-sidebar nav button small{display:none}.aug-sidebar{padding:8px}.aug-brand,.aug-sidebar nav button{justify-content:center}}
-@media(max-width:767px){.august-gradebook{height:auto;grid-template-columns:minmax(0,1fr);padding:8px}.aug-sidebar{overflow:auto}.aug-brand{display:none}.aug-sidebar nav{display:flex;overflow-x:auto}.aug-sidebar nav button{flex:none}.aug-sidebar nav button span{display:block;white-space:nowrap}.aug-main{grid-template-rows:auto auto}.aug-hero{min-height:250px;align-items:flex-start}.aug-hero-content{width:calc(100% - 32px);margin:16px}.aug-hero-art{inset:auto 0 0;width:100%;height:112px;mask-image:linear-gradient(180deg,transparent,#000 30%)}.aug-hero-art img,.aug-hero-art video{object-position:center bottom}.aug-scroll-area{overflow:visible}}
+/* Tablet/mobile navigation is a real modal drawer above fixed site chrome. */
+.aug-nav-trigger{display:none}
+.aug-sidebar-drawer:not([open]){display:none}
+.aug-sidebar-drawer::backdrop{background:#142f4050}
+@media(max-width:1023px){
+ .august-gradebook{height:auto;grid-template-columns:minmax(0,1fr);padding:8px}
+ .aug-nav-trigger{display:flex;align-items:center;gap:8px;min-height:36px;max-width:100%;padding:8px 12px;border:1px solid var(--gb-border);border-radius:6px;background:var(--gb-surface);color:var(--gb-ink);font:600 13px var(--gb-font)}
+ .aug-sidebar-drawer[open]{display:block;position:fixed;inset:0 auto 0 0;margin:0;width:min(320px,90vw);max-width:90vw;height:100dvh;max-height:100dvh;padding:12px;border:0;border-radius:0;overflow:auto;background:var(--gb-surface);color:var(--gb-ink)}
+ .aug-sidebar-drawer-body{display:grid;gap:12px}
+ .aug-sidebar-drawer .aug-brand strong,.aug-sidebar-drawer nav button span,.aug-sidebar-drawer nav button small{display:block}
+ .aug-sidebar-drawer .aug-brand,.aug-sidebar-drawer nav button{justify-content:flex-start}
+ .aug-nav-close{margin-left:auto;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--gb-border);border-radius:6px;background:var(--gb-surface);color:var(--gb-ink)}
+ .aug-main{grid-template-rows:var(--gb-hero-height) auto}
+ .aug-scroll-area{overflow:visible}
+}
+@media(max-width:767px){
+ .aug-main{grid-template-rows:auto auto}
+ .aug-hero{min-height:250px;align-items:flex-start}
+ .aug-hero-content{width:calc(100% - 32px);margin:16px}
+ .aug-hero-art{inset:auto 0 0;width:100%;height:112px;mask-image:linear-gradient(180deg,transparent,#000 30%)}
+ .aug-hero-art img,.aug-hero-art video{object-position:center bottom}
+}
 @media(prefers-reduced-motion:reduce){.august-gradebook *{scroll-behavior:auto;transition:none}}

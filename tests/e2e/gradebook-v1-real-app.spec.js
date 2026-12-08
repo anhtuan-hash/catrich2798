@@ -29,12 +29,14 @@ test.describe('Gradebook V1 actual app browser gate (local QA only)',()=>{
   const out=path.join('reports','gradebook-v1',width+'x'+height);fs.mkdirSync(out,{recursive:true});
   let heroHeight;
   for(let i=0;i<items.length;i++){
+   if(width<1024)await root.locator('.aug-nav-trigger').click({timeout:10000});
    const nav=root.locator('.aug-sidebar nav');
    const button=nav.getByRole('button',{name:items[i],exact:true});
-   await expect(button).toBeEnabled();await button.click();
+   await expect(button).toBeEnabled();await button.click({timeout:10000});
    await expect(root.locator('.aug-main')).toHaveAttribute('data-ags-screen',screens[i]);
    await expect(root.locator('.aug-hero h1')).toHaveText(items[i]);
    await expect(nav.locator('[aria-current=page]')).toHaveCount(1);
+   if(width<1024)await expect(root.locator('.aug-sidebar-drawer')).not.toBeVisible();
    await expect(root.locator('.aug-scroll-area')).toBeVisible();
    if(screens[i]!=='students')await expect(root.locator('.ags-engine')).toBeVisible();
    if(screens[i]==='grades')await expect(root.locator('.aug-data-scroll')).toBeVisible();
