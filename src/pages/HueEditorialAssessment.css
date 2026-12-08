@@ -41,21 +41,21 @@
   border-left: 1px solid #877167; padding-left:9px;
 }
 :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-arcade-title-row h1 {
-  font-size:clamp(41px,5.6vw,78px) !important; font-weight:820 !important;
-  letter-spacing:-.05em !important; line-height:.96 !important;
-  text-shadow:none !important; text-wrap:wrap !important;
+  font-size:clamp(32px,4.1vw,64px) !important; font-weight:820 !important;
+  letter-spacing:-.045em !important; line-height:1.08 !important;
+  text-shadow:none !important; text-wrap:wrap !important; max-width:100% !important; white-space:normal !important;
 }
 :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-arcade-title-row h1 :is(.is-for,.is-fun) {
   color:var(--assessment-hue-ink) !important;
 }
 :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-arcade-title-row h1 .is-assessment {
-  display:block !important; margin:4px 0 0 !important; color:var(--assessment-hue-red) !important;
-  letter-spacing: -.055em !important;
+  display:block !important; margin:4px 0 0 !important; color:var(--assessment-hue-red) !important; white-space:normal !important;
+  letter-spacing: -.045em !important;
 }
 :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-hero-copy > p {
   margin: 9px 0 0 !important; color: #423a37 !important; font-size:clamp(13px,1.45vw,17px) !important;
 }
-:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-hero-statline { gap:6px !important; margin-top:11px !important; }
+:where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-hero-statline { gap:6px !important; margin-top:clamp(18px,2.4vw,36px) !important; }
 :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-hero-statline > span {
   border:1px solid var(--assessment-hue-line) !important; background: var(--assessment-hue-card) !important;
   color:#393231 !important; font-size:10px !important;
@@ -137,7 +137,7 @@
 }
 @media (max-width: 480px) {
   :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lcs-arcade-head.lch-hero.lch-hero--compact { padding-top:55px !important; }
-  :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-arcade-title-row h1 { font-size:clamp(32px,10vw,40px) !important; }
+  :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial > .lch-hero.lch-hero--compact .lcs-arcade-title-row h1 { font-size:clamp(28px,7.4vw,36px) !important; }
   :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs-arcade-grid:not(.lcs5-list-view) { grid-template-columns:1fr !important; }
   :where(.app-shell:not([data-assessment-scrapbook="on"])) .lcs-page--library.lcs-page--hue-editorial .lcs5-bento-icon { width:24px; height:24px; }
 }
