@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="300" viewBox="0 0 1600 300" preserveAspectRatio="none">
+<defs><linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f1cfa6" stop-opacity=".55"/><stop offset="1" stop-color="#f8f1e6" stop-opacity="0"/></linearGradient><linearGradient id="fade"><stop stop-color="#f8f1e6" stop-opacity="0"/><stop offset=".58" stop-color="#f8f1e6" stop-opacity=".4"/><stop offset="1" stop-color="#f8f1e6"/></linearGradient><g id="wave" fill="none" stroke="#d9ae78" stroke-width="1.15" opacity=".36"><path d="M0 55a55 55 0 0 1 110 0M8 55a47 47 0 0 1 94 0M16 55a39 39 0 0 1 78 0M24 55a31 31 0 0 1 62 0"/></g></defs>
+<g transform="translate(515 48)"><use href="#wave" x="0" y="0"/><use href="#wave" x="92" y="0"/><use href="#wave" x="46" y="-35"/><use href="#wave" x="184" y="0"/><use href="#wave" x="138" y="-35"/><use href="#wave" x="92" y="-69"/></g>
+<path d="M0 258Q28 242 55 253L88 235 120 249 153 237 187 255 225 249 264 258 300 241 340 250 384 229 421 244 464 234 508 250 551 245 610 258 680 240 740 252 820 243 890 262V300H0Z" fill="url(#mist)"/>
+<path d="M0 275Q60 256 115 272T235 270T370 269T500 272T650 264T800 279L850 300H0Z" fill="#efdbc0" opacity=".35"/><rect x="650" width="500" height="300" fill="url(#fade)"/>
+</svg>

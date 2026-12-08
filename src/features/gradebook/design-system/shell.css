@@ -12,7 +12,10 @@
 .aug-sidebar nav button:disabled{opacity:.45;cursor:default}
 .aug-main{display:flex;flex-direction:column;gap:12px}.aug-main>.aug-scroll-area{flex:1 1 0}
 .aug-hero{display:flex;align-items:center;position:relative;isolation:isolate;border:0;border-radius:0;background:var(--gb-paper);overflow:hidden;min-width:0}
-.aug-hero-art{position:absolute;inset:0 0 0 auto;width:55%;height:100%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.aug-hero-art{position:absolute;inset:0 0 0 auto;width:55%;height:100%;z-index:0;mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.aug-hero-landscape{display:none}
+.aug-hero-content{position:relative;z-index:2}
+.aug-hero-edit{z-index:3}
 .aug-hero-art img,.aug-hero-art video{width:100%;height:100%;object-fit:contain;object-position:right center;display:block}
 .aug-hero-content{margin:16px 0 16px clamp(24px,4vw,64px);padding-left:clamp(16px,2vw,28px);border-left:2px solid var(--gb-accent);width:min(42%,580px);min-width:0;display:grid;gap:12px}
 .aug-hero h1{font:700 clamp(28px,3vw,44px)/1.12 var(--gb-font);letter-spacing:-.035em;margin:0;color:var(--gb-ink);overflow-wrap:anywhere}
@@ -48,9 +51,9 @@
 }
 @media(max-width:767px){
  .aug-hero{align-items:flex-start}
- .aug-hero-content{width:calc(100% - 68px);margin:16px;position:relative;z-index:0}
+ .aug-hero-content{width:calc(100% - 68px);margin:16px;position:relative;z-index:2}
  .aug-hero h1{font-size:clamp(22px,6vw,28px);overflow-wrap:normal}
- .aug-hero-edit{z-index:1}
+ .aug-hero-edit{z-index:3}
  .aug-hero-art{inset:auto 0 0;width:100%;height:58%;mask-image:linear-gradient(180deg,transparent,#000 18%)}
  .aug-hero-art img,.aug-hero-art video{object-position:center bottom}
 }
@@ -59,24 +62,26 @@
 /* Full-width hero for every gradebook screen. The actual image is preserved,
    and only its outer edge is feathered into the shared paper canvas. */
 @media(min-width:801px){
- /* A single paper surface; no rectangular artwork edge or empty central gutter.
-    Center the original full-frame art in its allotted right-hand space. */
- .august-gradebook>.aug-hero{background:radial-gradient(ellipse at 73% 53%,#f4e8d7 0%,#f7efe2 32%,transparent 72%),var(--gb-paper)}
- .august-gradebook>.aug-hero .aug-hero-art{inset:0 0 0 auto;width:62%;height:100%;mask-image:none;display:flex;justify-content:center;align-items:center;pointer-events:none}
- .august-gradebook>.aug-hero[data-hero-media=default] .aug-hero-art img{display:block;width:auto;height:100%;max-width:100%;object-fit:contain;object-position:center;mask-image:linear-gradient(90deg,transparent 0%,#000 16%,#000 86%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 5%,#000 94%,transparent 100%);mask-composite:intersect;mix-blend-mode:multiply}
- .august-gradebook>.aug-hero[data-hero-media=custom] .aug-hero-art :is(img,video){width:100%;height:100%;mask-image:linear-gradient(90deg,transparent 0%,#000 22%,#000 92%,transparent 100%);mix-blend-mode:normal}
- .august-gradebook>.aug-hero[data-hero-media=custom] .aug-hero-art :is(img,video)[style*="contain"]{width:auto;height:100%;max-width:100%;mask-image:linear-gradient(90deg,transparent 0%,#000 15%,#000 88%,transparent 100%)}
- .august-gradebook>.aug-hero .aug-hero-content{width:min(39%,540px);margin:0 0 0 clamp(24px,3vw,48px);padding:5px 0 5px clamp(16px,1.8vw,24px);gap:14px;z-index:1}
- .august-gradebook>.aug-hero h1{font-size:clamp(28px,3vw,44px);letter-spacing:-.045em;line-height:1.1;text-wrap:balance}
- .august-gradebook>.aug-hero .aug-hero-selectors{width:min(100%,470px);gap:12px}
- .august-gradebook>.aug-hero .aug-hero-selectors label{color:var(--gb-ink);font-size:12px;gap:4px}
+ /* Continuous panoramic composition: paper, landscape, right-aligned full-frame art.
+    Never centre a small standalone thumbnail in an oversized art container. */
+ .august-gradebook>.aug-hero{background:#f8f1e6;border-radius:0}
+ .august-gradebook>.aug-hero .aug-hero-landscape{display:block;position:absolute;inset:0;z-index:0;pointer-events:none;background:url('/assets/hue-editorial/gradebook-paper-landscape.svg') center bottom/100% 100% no-repeat}
+ .august-gradebook>.aug-hero .aug-hero-art{inset:0 0 0 auto;width:70%;height:100%;mask-image:none;display:flex;justify-content:flex-end;align-items:flex-end;pointer-events:none;z-index:1}
+ .august-gradebook>.aug-hero[data-hero-media=default] .aug-hero-art img{display:block;width:auto;height:100%;max-width:100%;object-fit:contain;object-position:right bottom;mask-image:linear-gradient(90deg,transparent 0%,#000 18%);mix-blend-mode:multiply}
+ .august-gradebook>.aug-hero[data-hero-media=custom] .aug-hero-art :is(img,video){width:100%;height:100%;mask-image:linear-gradient(90deg,transparent 0%,#000 22%);mix-blend-mode:normal}
+ .august-gradebook>.aug-hero[data-hero-media=custom] .aug-hero-art :is(img,video)[style*="contain"]{width:auto;height:100%;max-width:100%;mask-image:linear-gradient(90deg,transparent 0%,#000 18%)}
+ .august-gradebook>.aug-hero .aug-hero-content{width:min(39%,540px);margin:0 0 0 clamp(24px,4.5vw,70px);padding:5px 0 5px clamp(16px,2vw,28px);gap:14px;z-index:2}
+ .august-gradebook>.aug-hero h1{font-size:clamp(28px,3.2vw,46px);letter-spacing:-.04em;line-height:1.1;text-wrap:balance}
+ .august-gradebook>.aug-hero .aug-hero-selectors{width:min(100%,490px);gap:24px}
+ .august-gradebook>.aug-hero .aug-hero-selectors label{color:var(--gb-ink);font-size:13px;gap:4px}
  .august-gradebook>.aug-hero .aug-hero-selectors select{height:36px;background:#fffdf8;border-color:#d9d2c5;font-weight:600}
- .august-gradebook>.aug-hero .aug-hero-edit{z-index:2;right:16px;top:14px;background:var(--gb-surface)}
+ .august-gradebook>.aug-hero .aug-hero-edit{z-index:3;right:16px;top:14px;background:var(--gb-surface)}
+
 
 }
 @media(min-width:768px) and (max-width:800px){
  .august-gradebook>.aug-hero{align-items:flex-start}
- .august-gradebook>.aug-hero .aug-hero-content{width:calc(100% - 80px);margin:24px;z-index:1}
+ .august-gradebook>.aug-hero .aug-hero-content{width:calc(100% - 80px);margin:24px;z-index:2}
  .august-gradebook>.aug-hero .aug-hero-art{inset:auto 0 0;width:100%;height:58%;mask-image:linear-gradient(180deg,transparent,#000 18%)}
  .august-gradebook>.aug-hero .aug-hero-art :is(img,video){object-position:center bottom}
 }

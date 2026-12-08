@@ -1,15 +1,25 @@
 /* Gradebook Overview: scoped academic editorial dashboard. */
-.august-gradebook .aug-ov{gap:12px}
+.august-gradebook .aug-ov{gap:14px}
+.august-gradebook .aug-ov .ags-card{border-radius:14px;padding:14px;background:#fffdf9;border-color:#e4ded3;box-shadow:none}
+.august-gradebook .aug-ov-kpis .aug-metric{border-radius:14px;gap:12px;min-height:78px;padding:14px 16px;border:1px solid #e5e1d9;box-shadow:inset 0 0 0 3px #ffffff70}
+.august-gradebook .aug-ov-kpis .aug-metric:nth-child(1){background:#eff7fa;--metric-icon:#dfeef6;--metric-ink:#164866}
+.august-gradebook .aug-ov-kpis .aug-metric:nth-child(2){background:#f3f1fb;--metric-icon:#e7e6f7;--metric-ink:#243c69}
+.august-gradebook .aug-ov-kpis .aug-metric:nth-child(3){background:#eff7f0;--metric-icon:#e3f2e5;--metric-ink:#20845f}
+.august-gradebook .aug-ov-kpis .aug-metric:nth-child(4){background:#fcf5e9;--metric-icon:#f9ecd5;--metric-ink:#a76017}
+.august-gradebook .aug-ov-kpis .aug-metric>svg{width:42px;height:42px;padding:10px;border-radius:50%;background:var(--metric-icon);color:var(--metric-ink);flex:none}
+.august-gradebook .aug-ov-kpis .aug-metric strong{font-size:30px;font-weight:700;letter-spacing:-.035em}
+.august-gradebook .aug-ov-kpis .aug-metric span{font-size:12px;color:var(--gb-ink);margin-top:3px}
+
 .august-gradebook .aug-ov-kpis,.august-gradebook .aug-ov-charts,.august-gradebook .aug-ov-middle{display:grid;gap:12px;min-width:0}
 .august-gradebook .aug-ov-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
 .august-gradebook .aug-ov-charts{grid-template-columns:repeat(3,minmax(0,1fr))}
 .august-gradebook .aug-ov-middle{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
-.august-gradebook .aug-ov h3{font:650 16px/1.3 var(--gb-font);margin:0;display:flex;align-items:center;gap:8px;color:var(--gb-ink)}
+.august-gradebook .aug-ov h3{font:700 16px/1.3 var(--gb-font);margin:0;display:flex;align-items:center;gap:8px;color:var(--gb-ink)}
 .august-gradebook .aug-ov h3 svg{flex:none;color:#a52323}
 .august-gradebook .aug-ov-caption{font-size:11px;color:var(--gb-muted);margin:6px 0 10px;line-height:1.4}
-.august-gradebook .aug-ov-chart{min-height:214px;display:flex;flex-direction:column}
+.august-gradebook .aug-ov-chart{min-height:222px;display:flex;flex-direction:column}
 .august-gradebook .aug-ov-donut-row{display:flex;align-items:center;justify-content:center;gap:12px;flex:1;flex-wrap:wrap}
-.august-gradebook .aug-ov-donut{width:clamp(96px,10vw,144px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none}
+.august-gradebook .aug-ov-donut{width:clamp(96px,10.5vw,152px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none}
 .august-gradebook .aug-ov-donut>div{width:64%;aspect-ratio:1;border-radius:50%;background:var(--gb-surface);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .august-gradebook .aug-ov-donut strong{font-size:26px;color:var(--gb-ink)}
 .august-gradebook .aug-ov-donut small{font-size:11px;color:var(--gb-muted)}
@@ -31,14 +41,14 @@
 .august-gradebook .aug-ov-stack{display:grid;grid-template-columns:40px minmax(0,1fr) 44px;align-items:center;gap:8px;border:0;background:none;text-align:left;color:var(--gb-ink);font:inherit;padding:0;cursor:pointer}
 .august-gradebook .aug-ov-stack:focus-visible{outline:2px solid var(--gb-accent)}
 .august-gradebook .aug-ov-stack strong,.august-gradebook .aug-ov-stack small{font-size:11px}
-.august-gradebook .aug-ov-track{display:flex;overflow:hidden;border-radius:5px;background:#edeae2;height:20px}
-.august-gradebook .aug-ov-track i{font:600 10px/20px var(--gb-font);text-align:center;color:#132d3b;white-space:nowrap;overflow:hidden}
+.august-gradebook .aug-ov-track{display:flex;overflow:hidden;border-radius:7px;background:#edeae2;height:22px}
+.august-gradebook .aug-ov-track i{font:650 11px/22px var(--gb-font);text-align:center;color:#132d3b;white-space:nowrap;overflow:hidden}
 .august-gradebook .aug-ov-track i:first-child[style*="rgb(18, 98, 122)"]{color:white}
 .august-gradebook .aug-ov-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:10px;color:var(--gb-ink)}
 .august-gradebook .aug-ov-legend span{display:flex;align-items:center;gap:4px}
 .august-gradebook .aug-ov-insights{display:grid;gap:0;margin-top:10px}
 .august-gradebook .aug-ov-insights>div{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--gb-border);padding:10px 0;font-size:12px}
-.august-gradebook .aug-ov-insights strong{min-width:55px;font-size:18px;color:var(--gb-ink);font-variant-numeric:tabular-nums}
+.august-gradebook .aug-ov-insights strong{min-width:66px;font-size:22px;color:var(--gb-ink);font-variant-numeric:tabular-nums}
 .august-gradebook .aug-ov-heat-scroll{overflow:auto;max-height:240px}
 .august-gradebook .aug-ov-heat{width:100%;min-width:440px;border-collapse:separate;border-spacing:3px;font-size:11px;text-align:center}
 .august-gradebook .aug-ov-heat thead th{position:sticky;top:0;background:var(--gb-surface);z-index:1}
@@ -46,4 +56,5 @@
 .august-gradebook .aug-ov-heat td span{display:block;border-radius:3px;min-width:30px;padding:4px 2px;font-variant-numeric:tabular-nums}
 .august-gradebook .aug-ov-audit{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
 @media(max-width:1250px){.august-gradebook .aug-ov-charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1023px){.august-gradebook .aug-ov-kpis .aug-metric{padding:10px;gap:8px}.august-gradebook .aug-ov-kpis .aug-metric>svg{width:36px;height:36px;padding:8px}.august-gradebook .aug-ov-kpis .aug-metric strong{font-size:24px}}
 @media(max-width:760px){.august-gradebook .aug-ov-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.august-gradebook .aug-ov-charts,.august-gradebook .aug-ov-middle{grid-template-columns:minmax(0,1fr)}}
