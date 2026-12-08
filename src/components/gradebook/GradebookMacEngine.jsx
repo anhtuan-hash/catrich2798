@@ -852,7 +852,10 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
     setExporting('student');
     try {
       const { exportStudentGradeReportPdf } = await import('../../utils/homeroomGradeReportPdf.js');
+      let gradebookFontBytes;
+      if(onStudioScreen){const response=await fetch(new URL('../../assets/assessment-fonts/NotoSans-Regular.ttf',import.meta.url));if(response.ok)gradebookFontBytes=new Uint8Array(await response.arrayBuffer());}
       const result = await exportStudentGradeReportPdf({
+        fontBytes:gradebookFontBytes,
         workspace,
         students,
         student,

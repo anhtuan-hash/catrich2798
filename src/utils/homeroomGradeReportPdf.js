@@ -10,7 +10,7 @@ const PAGE_HEIGHT = 841.89;
 const PAGE_MARGIN = 36;
 const ROWS_PER_PAGE = 18;
 const PDF_VIETNAMESE_FONT_URLS = Object.freeze([
-  new URL('../assets/assessment-fonts/NotoSans-Regular.ttf', import.meta.url).href,
+  '/bes-fonts/brian-personal-font.ttf',
   'https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSans/NotoSans-Regular.ttf',
 ]);
 

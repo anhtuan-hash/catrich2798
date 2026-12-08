@@ -109,3 +109,27 @@
 .august-gradebook .gb-mock-metrics{margin-left:auto}
 .august-gradebook [hidden]{display:none}
 @media(max-width:900px){.august-gradebook :is(.aug-import-grid,.aug-rubric-layout,.gb-prod-alerts-layout){grid-template-columns:minmax(0,1fr)}}
+
+.august-gradebook .aug-drawer{border:0;background:var(--gb-surface);color:var(--gb-ink);padding:0;position:fixed;inset:0 0 0 auto;margin:0;height:100dvh;max-height:100dvh;width:min(520px,100%);max-width:100%;box-shadow:-12px 0 36px #142f4020}
+.august-gradebook .aug-drawer::backdrop{background:#142f4050}
+.august-gradebook .aug-drawer-inner{display:grid;align-content:start;gap:12px;padding:16px;min-height:100%}
+.august-gradebook .aug-drawer-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--gb-border);padding-bottom:12px;gap:8px}
+.august-gradebook .aug-drawer-head h2{font:650 18px var(--gb-font);margin:0}
+.august-gradebook .aug-drawer .hr-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.august-gradebook .aug-drawer :is(label,.hr-wide-field){display:grid;gap:4px;color:var(--gb-muted);font-size:12px}
+.august-gradebook .aug-drawer :is(input,select,textarea),.august-gradebook .ags-roster .hr-filter-row :is(input,select){width:100%;min-width:0;min-height:36px;border:1px solid var(--gb-border);border-radius:6px;color:var(--gb-ink);background:var(--gb-surface);font:500 13px var(--gb-font);padding:8px}
+.august-gradebook .aug-drawer .hr-panel{border:0;box-shadow:none;background:none;padding:0}
+.august-gradebook .aug-drawer .hr-panel-head{margin:0 0 12px;display:flex;justify-content:flex-end}
+.august-gradebook .ags-roster .hr-panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.august-gradebook .ags-roster .hr-filter-row{display:flex;gap:8px;flex:1 1 240px}
+.august-gradebook .ags-roster .hr-table-wrap{overflow:auto;max-height:48dvh}
+.august-gradebook .ags-roster .hr-table{width:100%;border-collapse:separate;border-spacing:0;font:500 13px var(--gb-font)}
+.august-gradebook .ags-roster .hr-table :is(th,td){padding:8px;border-bottom:1px solid var(--gb-border);text-align:left;background:var(--gb-surface)}
+.august-gradebook .ags-roster .hr-table thead th{position:sticky;top:0;background:var(--gb-surface-secondary)}
+.august-gradebook .ags-roster .hr-person-cell{display:flex;gap:8px;align-items:center}
+.august-gradebook .ags-roster .hr-person-cell p{margin:0;display:grid;gap:4px}
+.august-gradebook .ags-roster .hr-person-cell small{color:var(--gb-muted);font-size:11px}
+.august-gradebook .ags-roster .hr-row-actions{display:flex;flex-wrap:wrap;gap:8px}
+.august-gradebook .ags-roster .hr-row-actions button,.august-gradebook .aug-drawer .hr-head-actions button,.august-gradebook .aug-drawer .hr-panel-head button{border:1px solid var(--gb-border);background:var(--gb-surface);color:var(--gb-ink);padding:6px 10px;min-height:34px;border-radius:6px;font:600 12px var(--gb-font)}
+.august-gradebook .ags-roster .hr-row-actions button.danger{color:var(--gb-danger)}
+.august-gradebook .aug-drawer .hr-panel-head button.primary{background:var(--gb-ink);color:white}

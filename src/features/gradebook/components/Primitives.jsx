@@ -1,4 +1,4 @@
-import React, {forwardRef} from 'react';
+import React, {forwardRef,useEffect,useRef} from 'react';
 const join=(a,b)=>[a,b].filter(Boolean).join(' ');
 export const DataTable=forwardRef(function DataTable({className,children,...props},ref){
  return <div ref={ref} className={join('aug-data-scroll',className)} {...props}>{children}</div>;
@@ -21,3 +21,11 @@ export const PrimaryButton=forwardRef(function PrimaryButton({className,children
 export const SecondaryButton=forwardRef(function SecondaryButton({className,children,...props},ref){
  return <button ref={ref} className={join('aug-button',className)} {...props}>{children}</button>;
 });
+
+export function Drawer({open,onClose,title,children}){
+ const ref=useRef(null);
+ useEffect(()=>{const el=ref.current;if(!el)return;if(open&&!el.open)el.showModal();else if(!open&&el.open)el.close();},[open]);
+ return <dialog ref={ref} className="aug-drawer" aria-label={title} onCancel={ev=>{ev.preventDefault();onClose();}} onClick={ev=>{if(ev.target===ev.currentTarget)onClose();}}>
+   <div className="aug-drawer-inner"><header className="aug-drawer-head"><h2>{title}</h2><SecondaryButton type="button" onClick={onClose}>Đóng</SecondaryButton></header>{children}</div>
+ </dialog>;
+}

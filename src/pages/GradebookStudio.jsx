@@ -41,6 +41,7 @@ import '../styles/GradebookHeroRefined.css';
 import '../styles/GradebookHeroCommand.css';
 import '../styles/GradebookHueEditorial.css';
 import '../features/gradebook/design-system/workspace.css';
+import { Drawer } from '../features/gradebook/components/Primitives.jsx';
 import { GradebookShell, GradebookHero, ScrollArea } from '../features/gradebook/shell/GradebookShell.jsx';
 import '../features/gradebook/design-system/tokens.css';
 import '../features/gradebook/design-system/shell.css';
@@ -636,8 +637,8 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
       <div><b>{lifecycle.label}</b><span>{lifecycleText}</span></div>
     </section> : null}
 
-    {createOpen ? <section className="gradebook-studio-create hr-panel">
-      <div className="hr-panel-head"><div><h2>{vi ? 'Tạo lớp bộ môn mới' : 'Create a subject class'}</h2></div><button type="button" className="primary" disabled={saving} onClick={createClass}>{saving ? 'Đang tạo…' : 'Tạo lớp'}</button></div>
+    <Drawer open={createOpen} title={vi?'Tạo lớp bộ môn mới':'Create a subject class'} onClose={()=>setCreateOpen(false)}><section className="gradebook-studio-create hr-panel">
+      <div className="hr-panel-head"><button type="button" className="primary" disabled={saving} onClick={createClass}>{saving ? 'Đang tạo…' : 'Tạo lớp'}</button></div>
       <div className="hr-form-grid four">
         <label><span>Tên lớp</span><input value={classDraft.className} onChange={(event) => setClassDraft({ ...classDraft, className: event.target.value })} placeholder="11.3" /></label>
         <label><span>Môn dạy</span><input value={classDraft.teachingSubject} onChange={(event) => setClassDraft({ ...classDraft, teachingSubject: event.target.value })} placeholder="Tiếng Anh" /></label>
@@ -646,7 +647,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
         <label><span>Phòng</span><input value={classDraft.room} onChange={(event) => setClassDraft({ ...classDraft, room: event.target.value })} /></label>
         <label><span>Giai đoạn</span><select value={classDraft.semester} onChange={(event) => setClassDraft({ ...classDraft, semester: event.target.value })}><option>Học kỳ I</option><option>Học kỳ II</option><option>Cả năm</option></select></label>
       </div>
-    </section> : null}
+    </section></Drawer>
 
     {message ? <div className="gradebook-studio-message" role="status">✓ {message}</div> : null}
     {saving ? <div className="hr-saving-strip"><i />Đang đồng bộ dữ liệu sổ điểm…</div> : null}
@@ -690,7 +691,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
 
     {workspace && studioScreen === 'students' ? <section className="ags-roster hr-panel">
        
-      {lifecycle.rosterEditable ? <SubjectStudentsTab workspace={workspace} onCommit={commit} /> : <section className="hr-panel gradebook-roster-readonly">
+      {lifecycle.rosterEditable ? <SubjectStudentsTab workspace={workspace} onCommit={commit} gradebookLayout /> : <section className="hr-panel gradebook-roster-readonly">
         <h3>Danh sách học sinh đang ở chế độ chỉ đọc</h3><p>{lifecycleExplanation(lifecycle) || 'Bạn không có quyền chỉnh roster dùng chung của lớp này.'}</p>
         <div className="ags-table-scroll"><table><thead><tr><th>STT</th><th>Mã học sinh</th><th>Họ và tên</th></tr></thead><tbody>{(workspace.students || []).filter(s=>s.active!==false).map((s,i)=><tr key={s.id}><td>{i+1}</td><td>{s.code}</td><td>{s.fullName}</td></tr>)}</tbody></table></div>
       </section>}
