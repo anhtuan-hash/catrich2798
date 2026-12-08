@@ -1,11 +1,9 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Home, BookOpen, CalendarCheck, Users, GraduationCap, FileUp, ChartNoAxesCombined, ShieldAlert, ClipboardList, FileDown, History, Settings, BookOpenCheck, Pencil, Menu, X } from 'lucide-react';
+import { Home, BookOpen, CalendarCheck, Users, GraduationCap, FileDown, History, Settings, BookOpenCheck, Pencil, Menu, X } from 'lucide-react';
 export const SCREENS = [
  ['overview',Home,'Tổng quan','Overview'], ['grades',BookOpen,'Sổ điểm chính khóa','Gradebook'],
  ['classes',CalendarCheck,'Lớp & phân công','Classes'], ['students',Users,'Danh sách học sinh','Students'],
- ['mock',GraduationCap,'Sổ điểm thi thử','Mock exams'], ['import',FileUp,'Nhập điểm hàng loạt','Import'],
- ['analysis',ChartNoAxesCombined,'Phân tích học tập','Analytics'], ['alerts',ShieldAlert,'Cảnh báo & can thiệp','Interventions'],
- ['rubric',ClipboardList,'Đánh giá Rubric','Rubrics'], ['reports',FileDown,'Báo cáo & xuất file','Reports'],
+ ['mock',GraduationCap,'Sổ điểm thi thử','Mock exams'], ['reports',FileDown,'Báo cáo & xuất file','Reports'],
  ['audit',History,'Chốt điểm & nhật ký','Audit & lock'], ['settings',Settings,'Thiết lập','Settings']
 ];
 export function GradebookSidebar({screen,vi,hasWorkspace,onNavigate}) {

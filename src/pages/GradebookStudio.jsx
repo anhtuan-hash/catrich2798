@@ -44,7 +44,7 @@ import '../features/gradebook/design-system/workspace.css';
 import { Drawer } from '../features/gradebook/components/Primitives.jsx';
 import ClassDirectory from '../features/gradebook/components/ClassDirectory.jsx';
 import '../features/gradebook/design-system/classes.css';
-import { GradebookShell, GradebookHero, ScrollArea } from '../features/gradebook/shell/GradebookShell.jsx';
+import { GradebookShell, GradebookHero, ScrollArea, SCREENS } from '../features/gradebook/shell/GradebookShell.jsx';
 import '../features/gradebook/design-system/tokens.css';
 import '../features/gradebook/design-system/shell.css';
 
@@ -522,6 +522,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
     setWorkspaceId(nextId);
   };
   const navigateStudio = (screen) => {
+    if (!SCREENS.some(([id]) => id === screen)) return;
     if (screen === 'students' && gradebookDirty) { window.alert('Hãy lưu hoặc hoàn tác điểm trước khi chỉnh danh sách học sinh.'); return; }
     setRosterOpen(false);
     setView('gradebook');

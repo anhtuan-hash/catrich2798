@@ -21,7 +21,7 @@ import GradebookMockExams from './GradebookMockExams.jsx';
 import { summarizeGradebookProgress } from '../../utils/gradebookProgressDeck.js';
 import { isGrade12Class, normalizeMockExams, createMockExam, mockExamScoreNumber } from '../../utils/gradebookMockExams.js';
 import { semesterProgressSections, semesterProgressSummary, semesterPendingStudents } from '../../utils/gradebookSemesterMission.js';
-import { analyzeGradebook, gradebookAuditChanges, gradebookQualityReport } from '../../utils/gradebookProductivity.js';
+import { gradebookAuditChanges, gradebookQualityReport } from '../../utils/gradebookProductivity.js';
 import { isGradebookFinalized, setFinalizationState, gradebookFinalizationReadiness } from '../../utils/gradebookFinalization.js';
 import { saveGradebookRubric, previewGradebookHistoryRestore, restoreGradebookHistory } from '../../utils/gradebookPhase3.js';
 
@@ -354,7 +354,6 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   const [view, setView] = useState('regular-0');
   useEffect(()=>{
     if(studioScreen==='mock' && showMockExams) setView('mock');
-    else if(studioScreen==='import') setView(v=>v.startsWith('regular-')?v:'regular-0');
     else if(studioScreen==='grades') setView(v=>v==='mock'?'regular-0':v);
   },[studioScreen,showMockExams]);
   const [summaryPage, setSummaryPage] = useState(0);
@@ -1056,22 +1055,13 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   );
 
 
-  const analysis = analyzeGradebook({students, semester:activeSemester, minimum:gradebook.alertSettings?.minimum??5, decline:gradebook.alertSettings?.decline??2, computeRoundScore:(round,id)=>roundScore(round,id,studentIds)});
-  const completeAverages=analysis.rows.filter(r=>r.completed===6).map(r=>(r.rounds.reduce((sum,n)=>sum+n,0)+2*r.midterm+3*r.final)/9);
-  const bands=[['Từ 8',completeAverages.filter(n=>n>=8).length,'#478564'],['7– dưới 8',completeAverages.filter(n=>n>=7&&n<8).length,'#568bb8'],['5– dưới 7',completeAverages.filter(n=>n>=5&&n<7).length,'#d5ab54'],['Dưới 5',completeAverages.filter(n=>n<5).length,'#b64c42']];
-  let bandOffset=0;
-  const bandStops=bands.map(([,count,color])=>{const start=bandOffset;bandOffset+=completeAverages.length?100*count/completeAverages.length:0;return color+' '+start+'% '+bandOffset+'%';}).join(',');
-  const panelTabs=({import:['paste'],analysis:['progress','heatmap','mission'],alerts:['alerts'],rubric:['rubric'],reports:['report'],audit:['quality','finalize','history','recovery']})[studioScreen];
+  const panelTabs=({reports:['report'],audit:['quality','finalize','history','recovery']})[studioScreen];
   const scoreScreen=studioScreen==='grades'||studioScreen==='mock';
   const statusText=savePending?'Đang lưu…':dirty?'Chưa lưu':'Đã lưu';
   const overview=<div className="ags-overview">
-    <div className="ags-kpis">{[[students.length,'Học sinh',UsersRound],[6,'Thành phần điểm',BookOpen],[missionSummary.percent+'%','Tiến độ nhập điểm',BarChart3],[analysis.atRisk.length,'Cần theo dõi',ShieldCheck]].map(([value,label,Icon])=><MetricCard key={label} icon={Icon} value={value} label={label}/>)}</div>
+    <div className="ags-kpis">{[[students.length,'Học sinh',UsersRound],[6,'Thành phần điểm',BookOpen],[missionSummary.percent+'%','Tiến độ nhập điểm',BarChart3]].map(([value,label,Icon])=><MetricCard key={label} icon={Icon} value={value} label={label}/>)}</div>
     <div className="ags-overview-grid">
-      <SectionPanel className="ags-card"><div className="ags-card-head"><h3>Tiến độ nhập điểm</h3><button onClick={()=>onStudioScreen?.('analysis')}>Xem chi tiết →</button></div>{missionSections.map(s=><button className="ags-progress-row" key={s.id} onClick={()=>openMissionSection(s.id)}><span>{s.label}</span><i><b style={{width:s.percent+'%'}}/></i><strong>{s.percent}%</strong></button>)}</SectionPanel>
-      <section className="ags-card"><div className="ags-card-head"><h3 title={'Chỉ tính học sinh đủ 6 thành phần điểm; không phải xếp loại chính thức.'}>Phân bố điểm trung bình</h3></div><div className="ags-distribution"><div className="ags-donut" style={{background:completeAverages.length?'conic-gradient('+bandStops+')':'#e7e5e0'}} aria-hidden="true"><div><strong>{completeAverages.length}</strong><small>/{students.length}</small></div></div><div className="ags-band-list">{bands.map(([label,count,color])=><div key={label}><i style={{background:color}}/><span>{label}</span><strong>{count}</strong></div>)}</div></div></section>
-      <section className="ags-card"><div className="ags-card-head"><h3>Cảnh báo & can thiệp</h3><button onClick={()=>onStudioScreen?.('alerts')}>Xem danh sách →</button></div><div className="ags-risk"><strong>{analysis.rows.filter(r=>r.low).length}</strong><span>Có điểm dưới ngưỡng</span></div><div className="ags-risk ags-risk-warm"><strong>{analysis.rows.filter(r=>r.dropping).length}</strong><span>Điểm TX suy giảm</span></div><p className="ags-muted">Cảnh báo theo quy tắc, không phải dự đoán AI.</p></section>
-    </div>
-    <div className="ags-overview-bottom"><section className="ags-card"><div className="ags-card-head"><h3>Bản đồ điểm lớp {workspace.classProfile?.className||''}</h3><button onClick={()=>onStudioScreen?.('analysis')}>Xem toàn bộ →</button></div><div className="ags-table-scroll"><table className="ags-heat"><thead><tr><th>Học sinh</th>{['TX1','TX2','TX3','TX4','GK','CK'].map(label=><th key={label}>{label}</th>)}</tr></thead><tbody>{analysis.rows.map(r=><tr key={r.id}><th>{r.name}</th>{[...r.rounds,r.midterm,r.final].map((n,i)=><td key={i}><span data-band={n==null?'empty':n<5?'low':n<7?'mid':n<8?'good':'high'}>{n==null?'—':formatScore(n)}</span></td>)}</tr>)}</tbody></table></div></section>
+      <SectionPanel className="ags-card"><div className="ags-card-head"><h3>Tiến độ nhập điểm</h3><button onClick={()=>onStudioScreen?.('grades')}>Mở sổ điểm →</button></div>{missionSections.map(s=><button className="ags-progress-row" key={s.id} onClick={()=>openMissionSection(s.id)}><span>{s.label}</span><i><b style={{width:s.percent+'%'}}/></i><strong>{s.percent}%</strong></button>)}</SectionPanel>
     <section className="ags-card"><div className="ags-card-head"><h3>Hoạt động gần đây</h3><button onClick={()=>onStudioScreen?.('audit')}>Nhật ký →</button></div>{(gradebook.auditHistory||[]).slice(0,5).map((a,i)=><div key={a.id||i} className="ags-activity"><strong>{a.action==='restore'?'Khôi phục điểm':'Lưu sổ điểm'} · {a.count} thay đổi</strong><small>{new Date(a.at).toLocaleString('vi-VN')} · {a.author||'Giáo viên'}</small></div>)}{!gradebook.auditHistory?.length?<p className="ags-muted">Chưa có nhật ký lưu điểm.</p>:null}</section></div>
   </div>;
   const entryToolbar = (<WorkspaceToolbar className={onStudioScreen&&['grades','mock'].includes(studioScreen)?'gbmac-toolbar aug-regular-toolbar':'gbmac-toolbar'}>
@@ -1090,7 +1080,6 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
           </select>
         </label>
         <div className={onStudioScreen&&['grades','mock'].includes(studioScreen)?'aug-regular-actions':'gbmac-primary-actions'}>
-          {onStudioScreen && view.startsWith('regular-') ? <button type="button" className="aug-button" onClick={()=>onStudioScreen('import')}><FileSpreadsheet size={16} aria-hidden="true"/> Nhập nhanh</button> : null}
           {dirty ? <button type="button" className={onStudioScreen?'aug-button':'gbmac-undo'} disabled={savePending} onClick={discard}>Hoàn tác</button> : null}
           <PrimaryButton type="button" className={onStudioScreen?undefined:'gbmac-save'} onClick={save} disabled={!dirty||savePending}>
             <Save size={16} aria-hidden="true"/>{savePending?'Đang lưu…':'Lưu điểm'}
@@ -1152,9 +1141,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
     </WorkspaceToolbar>:null}
 
     {panelTabs?<div className="gbmac-utilities ags-inline ags-productivity"><section className="gbmac-utilities-page" id={studioScreen==='reports'?'aug-report-progress':undefined} tabIndex={studioScreen==='reports'?-1:undefined}>
-      {studioScreen==='import'?<div className="ags-import-select"><label>Đợt điểm cần nhập <select value={roundIndex>=0?view:'regular-0'} onChange={e=>changeView(e.target.value)}>{VIEWS.filter(v=>v.id.startsWith('regular-')).map(v=><option key={v.id} value={v.id}>{v.label}</option>)}</select></label></div>:null}
       <GradebookProductivityPanel embedded initialTab={panelTabs[0]} allowedTabs={panelTabs}
-                missionPanel={studioScreen==='analysis'?<GradebookSemesterMission sections={missionSections} summary={missionSummary} queue={missionQueue} onSelectSection={openMissionSection} onSelectStudent={openMissionStudent} finalized={finalized}/>:null}
                 students={students}
                 semester={activeSemester}
                 activeRound={activeRound}
