@@ -43,7 +43,7 @@ function MockScoreInput({ value, disabled, label, onChange }) {
 
 export default function GradebookMockExams({
   students = [], visibleStudents = [], exams = [], className = '', subjectName = '', workspaceId = '', subjectKey = '',
-  disabled = false, onAdd, onRename, onDate, onRemove, onScoreChange, onBulkPaste, onSetLock, originalStudentPosition,
+  disabled = false, compactStudio = false, onAdd, onRename, onDate, onRemove, onScoreChange, onBulkPaste, onSetLock, originalStudentPosition,
 }) {
   const totalFilled = exams.reduce((sum, exam) => sum + mockExamProgress(students, exam).entered, 0);
   const totalCells = exams.length * students.length;
@@ -104,7 +104,7 @@ export default function GradebookMockExams({
     downloadText(buildMockExamComparisonCsv({ students, exams, className, subjectName }), '-doi-chieu');
   };
 
-  return <section className="gb-mock-book hr-panel" aria-label="Sổ điểm thi thử lớp 12">
+  return <section className={'gb-mock-book hr-panel'+(compactStudio?' ags-mock-compact':'')} aria-label="Sổ điểm thi thử lớp 12">
     <header className="gb-mock-hero">
       <div className="gb-mock-hero-heading">
         <span className="gb-mock-icon"><BookOpenCheck size={25} aria-hidden="true" /></span>
@@ -174,7 +174,9 @@ export default function GradebookMockExams({
         <button type="button" className="gb-mock-paste-apply" disabled={!canApplyPaste} onClick={applyPaste}>Áp dụng {preview.entries.length} điểm vào {targetExam.label || 'lần thi thử'}</button>
       </div> : <p className="gb-mock-paste-note">Bản xem trước sẽ hiển thị số điểm hợp lệ, mã không tìm thấy, điểm trùng và các ô có nguy cơ bị ghi đè. Không thay đổi dữ liệu trước khi nhấn Áp dụng.</p>}
     </section> : null}
-    {comparison.ready ? <section className="gb-mock-trends" aria-label="So sánh hai lần thi thử gần nhất">
+    {comparison.ready ? <details className="gb-mock-trends" open={compactStudio?undefined:true}>
+      <summary className="ags-mock-trend-summary"><TrendingUp size={16}/><strong>Biến động kết quả giữa hai lần thi</strong><span>{comparison.improved} ↑ · {comparison.unchanged} = · {comparison.declined} ↓ · {comparison.incomparable} —</span></summary>
+      <section aria-label="So sánh hai lần thi thử gần nhất">
       <div className="gb-mock-trends-heading"><TrendingUp size={20} aria-hidden="true" /><div><h3>Biến động kết quả giữa hai lần thi</h3>
         <p>{comparison.before.label || 'Lần trước'} → {comparison.after.label || 'Lần mới nhất'} · Đối chiếu điểm từng học sinh, không tính trung bình.</p></div></div>
       <div className="gb-mock-trend-grid">
@@ -183,7 +185,7 @@ export default function GradebookMockExams({
         <div className="is-declined"><ArrowDownRight size={19} /><strong>{comparison.declined}</strong><span>Giảm điểm</span></div>
         <div className="is-unpaired"><ShieldCheck size={19} /><strong>{comparison.incomparable}</strong><span>Thiếu một trong hai điểm</span></div>
       </div>
-    </section> : null}
+    </section></details> : null}
     {!exams.length ? <div className="gb-mock-empty">
       <BookOpenCheck size={35} aria-hidden="true" /><strong>Chưa có lần thi thử nào</strong>
       <p>Nhấn “Thêm lần thi thử” để bắt đầu. Điểm của mỗi lần thi sẽ được lưu thành một cột độc lập.</p>

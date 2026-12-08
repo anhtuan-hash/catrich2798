@@ -629,25 +629,12 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
     <div className="ags-main" data-ags-screen={studioScreen}>
     <section className={'gbmac-shell gbmac-hero-canvas gbmac-hero-refined gbmac-hero-command'+(gradebookHeroHasMedia?' has-custom-media':'')}
       aria-label="Sổ điểm" data-ags-contained-hero="true" data-av-size-exclude="true" data-hero-config={gradebookHeroResolved?'ready':gradebookHeroLoadState} style={gradebookHeroStyle}>
-      <div className="gbmac-hero-media" aria-hidden="true">
-        {!gradebookHeroResolved ? <div className="gbmac-hero-loading-art"/> : gradebookHeroHasMedia
+      <div className="ags-hero-art" aria-hidden="true">
+        {gradebookHeroResolved && gradebookHeroHasMedia
           ? gradebookHero.backgroundType === 'video'
             ? <video src={gradebookHero.backgroundUrl} autoPlay loop muted playsInline preload="metadata"/>
             : <img src={gradebookHero.backgroundUrl} alt="" loading="eager" decoding="async"/>
-          : <>
-            <div className="gbmac-hue-art"/>
-            <div className="gbmac-hero-default-art">
-              <span className="gbmac-art-orb"/>
-              <div className="gbmac-art-window">
-                <span className="gbmac-art-browser-dots"><i/><i/><i/></span>
-                <div className="gbmac-art-icon"><BookOpenCheck size={42}/></div>
-                <span className="gbmac-art-chart"><i/><i/><i/><i/><i/></span>
-                <span className="gbmac-art-line"/><span className="gbmac-art-line is-short"/>
-              </div>
-              <span className="gbmac-art-chip is-blue"><LayoutDashboard size={20}/></span>
-              <span className="gbmac-art-chip is-peach"><BarChart3 size={23}/></span>
-            </div>
-            </>}
+          : <img src="/assets/hue-editorial/collection-2026/04-dien-thai-hoa.webp" srcSet="/assets/hue-editorial/collection-2026/04-dien-thai-hoa.webp 1x, /assets/hue-editorial/collection-2026/04-dien-thai-hoa@2x.webp 2x" alt="" loading="eager" decoding="async"/>}
       </div>
       {canEditGradebookHero ? <button type="button" className="gbmac-hero-edit"
         disabled={!gradebookHeroResolved}
@@ -688,17 +675,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
             setSelectedSemester(event.target.value);
           }}><option value="semester1">{vi ? 'Học kỳ I' : 'Semester I'}</option><option value="semester2">{vi ? 'Học kỳ II' : 'Semester II'}</option></select></label>
         </div>
-        <div className="gbmac-shell-utilities">
-          <button type="button" disabled={!workspace} onClick={openStudentRoster}>
-            <UsersRound size={17} aria-hidden="true"/>{vi ? 'Danh sách học sinh' : 'Student roster'}
-          </button>
-          <button type="button" onClick={()=>setCreateOpen(value=>!value)}>
-            <Plus size={17} aria-hidden="true"/>{createOpen ? (vi ? 'Đóng' : 'Close') : (vi ? 'Thêm lớp' : 'Add class')}
-          </button>
-          <span className={gradebookDirty ? 'gbmac-hero-save-state is-unsaved' : 'gbmac-hero-save-state'} role="status">
-            <i aria-hidden="true"/>{gradebookDirty ? (vi ? 'Chưa lưu' : 'Unsaved') : (vi ? 'Đã lưu' : 'Saved')}
-          </span>
-        </div>
+
       </div>
     </section>
     {canEditGradebookHero ? <React.Suspense fallback={null}><GradebookHeroEditor
@@ -714,6 +691,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
       }}
     /></React.Suspense> : null}
 
+    <div className="ags-workarea">
     {!teachingAssignments.length && assignmentSource === 'assignment-sync-not-installed' ? <section className="gradebook-assignment-note hr-panel">
       <b>Phân công Brian Team chưa được đồng bộ vào tài khoản này.</b>
       <span>Sổ điểm vẫn hoạt động bình thường bằng các lớp bộ môn tự tạo.</span>
@@ -800,6 +778,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
         onSemesterChangeExternal={setSelectedSemester}
       />
     ) : null}
+    </div>
     </div>
   </div>;
 }

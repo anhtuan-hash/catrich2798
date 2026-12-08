@@ -1152,8 +1152,8 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
     </div> : null}
     {exportMessage ? <div className={'gbmac-message is-'+exportMessage.type} role="status">{exportMessage.text}</div> : null}
 
-    <div className="gbmac-workspace" id="gb5-grade-entry">
-      <header className="gbmac-workspace-heading">
+    <div className="gbmac-workspace" id="gb5-grade-entry" data-ags-entry={view==='mock'?'mock':'regular'}>
+      <header className="gbmac-workspace-heading" hidden={view==='mock'&&Boolean(onStudioScreen)}>
         <div>
           <h2>{view==='summary' ? 'Tổng hợp điểm' : view==='mock' ? 'Điểm thi thử' : view.startsWith('regular-') ? 'TX · Đợt '+(roundIndex+1) : labels[view]}</h2>
           <p>{view.startsWith('regular-') ? activeRound.columns.length+' cột điểm · Nhập thang 10 · Điểm đợt tự tính' : view==='summary'?'Điểm trung bình chỉ hiển thị khi đủ thành phần' : 'Nhập điểm theo thang 10'} · {students.length} học sinh</p>
@@ -1184,16 +1184,18 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
           <button type="button" className="gbmac-save" onClick={save} disabled={!dirty||savePending}>
             <Save size={16} aria-hidden="true"/>{savePending?'Đang lưu…':'Lưu điểm'}
           </button>
-          <button type="button" className="gbmac-outline" onClick={openClassGradebook} disabled={!students.length||Boolean(exporting)}>
+          {view!=='mock'?<button type="button" className="gbmac-outline" onClick={openClassGradebook} disabled={!students.length||Boolean(exporting)}>
             <FileSpreadsheet size={16} aria-hidden="true"/> Xuất Excel
-          </button>
-          <button type="button" className="gbmac-outline" onClick={openStudentReport} disabled={!students.length||Boolean(exporting)}>
+          </button>:null}
+          {view!=='mock'?<button type="button" className="gbmac-outline" onClick={openStudentReport} disabled={!students.length||Boolean(exporting)}>
             <FileText size={16} aria-hidden="true"/> Phiếu PDF
-          </button>
+          </button>:null}
+          {view.startsWith('regular-')&&onStudioScreen?<><button type="button" className="gbmac-add-column" disabled={finalized} onClick={addRegularColumn} title="Thêm cột điểm" aria-label="Thêm cột điểm"><Plus size={17} aria-hidden="true"/></button>
+          <button type="button" className="gbmac-outline" disabled={finalized||!visibleStudents.length} onClick={focusNextEmptyScore} title="Ô trống tiếp theo" aria-label="Ô trống tiếp theo"><ArrowDownToLine size={16} aria-hidden="true"/></button></>:null}
         </div>
       </div>
       {view.startsWith('regular-') ? <p className="gbmac-shortcut-hint" role="note"><span aria-hidden="true">⌨</span> Nhập nhanh: <strong>96 → 9,6</strong> · <strong>818 → 8,2</strong> · Điểm có dấu thập phân giữ nguyên. Hoàn tất bằng Enter hoặc Tab.</p> : null}
-      {view.startsWith('regular-') ? <div className="gbmac-table-actions">
+      {view.startsWith('regular-') && !onStudioScreen ? <div className="gbmac-table-actions">
         <button type="button" className="gbmac-add-column" disabled={finalized} onClick={addRegularColumn}>
           <Plus size={17} aria-hidden="true"/> Thêm cột điểm
         </button>
@@ -1211,7 +1213,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
         students={students} visibleStudents={visibleStudents} exams={mockExams}
         className={workspace.classProfile?.className || ''} subjectName={activeSubject?.name || ''}
         workspaceId={workspace.id} subjectKey={activeSubjectKey}
-        originalStudentPosition={originalStudentPosition} disabled={savePending}
+        originalStudentPosition={originalStudentPosition} disabled={savePending} compactStudio={Boolean(onStudioScreen)}
         onAdd={addMockExam} onRename={renameMockExam} onDate={dateMockExam}
         onRemove={removeMockExam} onScoreChange={scoreMockExam}
         onBulkPaste={bulkPasteMockExam} onSetLock={setMockExamLock}
