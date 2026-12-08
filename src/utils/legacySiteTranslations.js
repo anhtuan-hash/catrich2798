@@ -2759,6 +2759,7 @@ export const LEGACY_SITE_EN = Object.freeze({
   "Mỗi đợt gồm nhiều cột và một cột điểm cộng. Điểm thường xuyên = trung bình các cột + điểm cộng, tối đa 10.": "Each round has multiple score columns and a bonus. Regular assessment score = column average plus bonus, capped at 10.",
   "Học kỳ / giai đoạn": "Semester / term",
   "＋ Thêm cột điểm": "＋ Add score column",
+  "Thêm cột điểm": "Add score column",
   "● Có thay đổi chưa lưu": "● Unsaved changes",
   "Điểm TX": "Regular assessment score",
   "TB cột + cộng · tối đa 10": "Column average + bonus · max 10",
