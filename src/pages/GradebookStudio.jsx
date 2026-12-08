@@ -42,6 +42,8 @@ import '../styles/GradebookHeroCommand.css';
 import '../styles/GradebookHueEditorial.css';
 import '../features/gradebook/design-system/workspace.css';
 import { Drawer } from '../features/gradebook/components/Primitives.jsx';
+import ClassDirectory from '../features/gradebook/components/ClassDirectory.jsx';
+import '../features/gradebook/design-system/classes.css';
 import { GradebookShell, GradebookHero, ScrollArea } from '../features/gradebook/shell/GradebookShell.jsx';
 import '../features/gradebook/design-system/tokens.css';
 import '../features/gradebook/design-system/shell.css';
@@ -540,49 +542,32 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
 
 
   // Move existing live actions into the redesigned workspace rather than duplicating them.
-  const teachingOverview = teachingAssignments.length ? (
-    <section className="gradebook-assignment-panel hr-panel gb4-assignment-panel">
-      <div className="gradebook-assignment-head">
-        <div><h2>{vi ? 'Lớp được phân công' : 'Teaching assignments'} · {assignedReadyCount}/{teachingAssignments.length}</h2></div>
-        <span className="gradebook-assignment-sync">✓ Đã đồng bộ</span>
-      </div>
-      <div className="gradebook-assignment-grid">
-        {teachingAssignments.map((assignment) => {
-          const linked = findAssignmentClass(activeClasses, assignment);
-          return <article key={assignment.id} className={linked ? 'is-ready' : ''}>
-            <div className="gradebook-assignment-icon">{assignment.grade || '∑'}</div>
-            <div className="gradebook-assignment-copy">
-              <small>{assignment.departmentShortName || assignment.departmentName}</small>
-              <h3>{assignment.className}</h3>
-              <p>{assignment.subject}{assignment.weeklyPeriods ? ` · ${assignment.weeklyPeriods} tiết/tuần` : ''}</p>
-            </div>
-            <span className="gradebook-assignment-state">{linked ? 'Đã có sổ' : 'Chưa khởi tạo'}</span>
-            <button type="button" disabled={saving} onClick={() => openAssignment(assignment)}>{linked ? 'Mở sổ điểm' : 'Tạo sổ điểm'}</button>
-          </article>;
-        })}
-      </div>
-
-    </section>
-  ) : null;
-  const classManagement = (
-    <section className="gradebook-studio-switcher hr-panel gb4-class-manager">
-      <div className="gb4-manager-heading"><strong>Quản lý lớp &amp; học sinh</strong></div>
-      <div className="gradebook-studio-class-picker">
-        {activeMeta ? <div className="gradebook-studio-class-meta">
-          <b>{activeMeta.className}{activeSubject ? ` · ${activeSubject}` : ''}</b>
-          <span>{activeMeta.schoolYear || '—'} · {activeMeta.semester || '—'} · {getClassTypeLabel(activeMeta.classType)}</span>
-          <em className={`gradebook-roster-status ${rosterCloudReady ? 'is-shared' : 'is-local'}`}>{rosterLabel}</em>
-          <em className={`gradebook-lifecycle-badge is-${lifecycle.status}`}>{lifecycle.label}</em>
-        </div> : null}
-      </div>
-      <div className="gradebook-studio-actions">
-        <button type="button" className={view === 'gradebook' ? 'primary' : 'secondary'} disabled={!workspace} onClick={() => navigateStudio('grades')}>∑ {vi ? 'Sổ điểm' : 'Gradebook'}</button>
-        <button type="button" className={view === 'students' ? 'primary' : 'secondary'} disabled={!workspace} onClick={openStudentRoster}>♙ {vi ? 'Danh sách học sinh' : 'Students'}</button>
-        <button type="button" className="secondary" onClick={() => setCreateOpen((value) => !value)}>＋ {vi ? 'Thêm lớp bộ môn' : 'Add class'}</button>
-      </div>
-
-    </section>
-  );
+  const teachingOverview = null;
+  const openDirectoryClass = (item) => {
+    if (!canLeaveGradebook()) return;
+    setGradebookDirty(false);
+    setRosterOpen(false);
+    setWorkspaceId(item.id);
+    navigateStudio('grades');
+  };
+  const openDirectoryAssignment = async (assignment) => {
+    if (!canLeaveGradebook()) return;
+    setGradebookDirty(false);
+    const linked = findAssignmentClass(activeClasses, assignment);
+    if (linked) {
+      setRosterOpen(false);
+      setWorkspaceId(linked.id);
+      navigateStudio('grades');
+    } else {
+      await openAssignment(assignment);
+    }
+  };
+  const classManagement = <ClassDirectory vi={vi} classes={activeClasses} assignments={teachingAssignments}
+    activeId={workspaceId} activeSubject={activeSubject} studentCount={studentCount}
+    lifecycle={lifecycle} rosterLabel={rosterLabel} saving={saving} assignmentSource={assignmentSource}
+    assignedReadyCount={assignedReadyCount} findLinked={findAssignmentClass}
+    onOpenClass={openDirectoryClass} onOpenAssignment={openDirectoryAssignment}
+    onAdd={()=>setCreateOpen(true)} onRoster={openStudentRoster} hasWorkspace={Boolean(workspace)}/>;
 
   const gradebookHeroResolved=Boolean(gradebookHeroPreview||gradebookHeroPublished);
   const gradebookHero=normalizeGradebookHero(gradebookHeroPreview||gradebookHeroPublished);

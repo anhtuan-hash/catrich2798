@@ -1077,7 +1077,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   return <section className={'gbmac ags-engine'+(density==='compact'?' gbmac-compact':'')+(focusMode?' ags-focus':'')} data-gbmac-view={view} hidden={studioScreen==='students'}>
     {!scoreScreen && studioScreen!=='students' && (dirty||savePending) ? <div className="ags-actionbar"><span role="status">{statusText}</span>{dirty?<button type="button" className="ags-action" onClick={discard} disabled={savePending}>Hoàn tác</button>:null}<button type="button" className="ags-action primary" onClick={save} disabled={!dirty||savePending}><Save size={16}/> Lưu điểm</button></div>:null}
     {studioScreen==='overview'?overview:null}
-    {studioScreen==='classes'?<div className="gbmac-utilities ags-inline ags-classes"><div className="gbmac-utilities-managed">{classManagement}{teachingOverview}</div></div>:null}
+    {studioScreen==='classes'?<div className="aug-class-workspace">{classManagement}{teachingOverview}</div>:null}
     {studioScreen==='settings'?<div className="gbmac-utilities ags-inline ags-settings">              <div className="gbmac-utilities-settings">
                 <section className="gbmac-utilities-settings-card">
                   <h4><BookOpen size={17} aria-hidden="true"/> Quản lý môn học</h4>
