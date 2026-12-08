@@ -1,4 +1,3 @@
-import { refreshSharedFocusWeather } from '../components/BrianFocus/focusWeatherService.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DASHBOARD_SOURCE_EVENTS,
@@ -15,7 +14,7 @@ import '../styles/teacher-dashboard-google-colorful.css';
 import '../styles/teacher-dashboard-editorial-hero.css';
 import '../styles/teacher-dashboard-timeline-v2.css';
 import DashboardNewsHub from '../components/DashboardNewsHub.jsx';
-import DashboardWorkPlanner from '../components/DashboardWorkPlanner.jsx';
+import DashboardWorkPlanner, { category as plannerCategory } from '../components/DashboardWorkPlanner.jsx';
 // Newsroom owns its compact presentation after the six original October 10 design layers.
 import '../styles/dashboard-newsroom-editorial-20261023.css';
 import '../styles/dashboard-hero-cms.css';
@@ -25,7 +24,7 @@ import { isDepartmentLeaderRole } from '../utils/roles.js';
 import {
   DASHBOARD_HERO_UPDATED_EVENT, DEFAULT_DASHBOARD_HERO, normalizeDashboardHero, readDashboardHero,
 } from '../utils/dashboardHeroCms.js';
-import { Pencil } from 'lucide-react';
+import { Pencil, Target, CalendarDays } from 'lucide-react';
 import { dashboardHeroNameLines } from '../utils/dashboardHeroName.js';
 const DashboardHeroEditor = React.lazy(() => import('../components/DashboardHeroEditor.jsx'));
 import { dashboardLocalDayKey, isDashboardTeachingPeriod } from '../utils/dashboardClassification.js';
@@ -33,6 +32,7 @@ const EventPopupHost = React.lazy(() => import('../features/events/dashboard/Eve
 // Last route-local style: align all Dashboard sections to the app-shell/HomeRoom gutters.
 import '../styles/dashboard-align-homeroom-edges.css';
 import '../styles/dashboard-hue-editorial.css';
+import '../styles/dashboard-hero-hue-panorama.css';
 
 const COPY = {
   vi: {
@@ -302,7 +302,6 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [now, setNow] = useState(() => new Date());
-  const [weather, setWeather] = useState({ temperature: null, code: null, loading: true });
   const canEditHero = isDepartmentLeaderRole(currentUser?.role);
   const [heroPublished, setHeroPublished] = useState(() => normalizeDashboardHero(DEFAULT_DASHBOARD_HERO));
   const [heroDraft, setHeroDraft] = useState(null);
@@ -399,7 +398,6 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
     setHeroEditorOpen(true);
   };
   const dashboardRequestRef = useRef(0);
-  const weatherRequestRef = useRef(0);
   const lastRefreshRef = useRef(0);
 
   const refresh = useCallback(async ({ quiet = false } = {}) => {
@@ -418,28 +416,11 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
     }
   }, [currentUser?.id, currentUser?.email, currentUser?.role]);
 
-  const refreshWeather = useCallback(async () => {
-    const requestId = ++weatherRequestRef.current;
-    setWeather((current) => ({ ...current, loading: true }));
-    try {
-      const next = await refreshSharedFocusWeather();
-      if (requestId !== weatherRequestRef.current) return;
-      setWeather({
-        temperature: next.temperature,
-        code: next.code,
-        loading: false,
-      });
-    } catch {
-      if (requestId === weatherRequestRef.current) setWeather((current) => ({ ...current, loading: false }));
-    }
-  }, []);
-
   useEffect(() => { refresh(); return () => { dashboardRequestRef.current += 1; }; }, [refresh]);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60 * 1000);
     return () => window.clearInterval(timer);
   }, []);
-  useEffect(() => { refreshWeather(); return () => { weatherRequestRef.current += 1; }; }, [refreshWeather]);
   useEffect(() => {
     let refreshTimer = 0;
     const queueUpdate = () => { window.clearTimeout(refreshTimer); refreshTimer = window.setTimeout(() => refresh({ quiet: true }), 450); };
@@ -476,10 +457,11 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
   const todayDateLabel = new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'long', year: 'numeric' }).format(todayDate);
   const initialLoading = loading && !snapshot.generatedAt;
   const nextEvent = timeline.find((item) => new Date(item.date).getTime() >= now.getTime()) || null;
-  const heroTime = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(now);
-  const heroDate = new Intl.DateTimeFormat(locale, { weekday: 'long', day: '2-digit', month: 'short' }).format(now);
-  const weatherDescription = weather.code == null ? t.weatherLoading : weatherText(weather.code, language);
-  const weatherTemperature = weather.temperature == null ? '—°C' : `${weather.temperature}°C`;
+  const focusItem = todayEvents.find(item => !item.done && ['urgent','high'].includes(String(item.priority))) || todayEvents.find(item => !item.done && new Date(item.date).getTime() >= now.getTime()) || todayEvents.find(item => !item.done) || null;
+  const todayCount = kind => todayEvents.filter(item => plannerCategory(item) === kind).reduce((total, item) => total + Math.max(1, Number(item.countWeight) || 1), 0);
+  const focusTitle = initialLoading ? (language === 'vi' ? 'Đang tải lịch…' : 'Loading schedule…') : focusItem?.title || (error ? (language === 'vi' ? 'Xem lịch để kiểm tra' : 'Check your schedule') : (language === 'vi' ? 'Không có công việc cần xử lý' : 'No pending tasks'));
+  const scheduleTitle = initialLoading ? (language === 'vi' ? 'Đang tải…' : 'Loading…') : language === 'vi' ? todayCount('work') + ' công việc · ' + todayCount('meeting') + ' cuộc họp' : todayCount('work') + ' tasks · ' + todayCount('meeting') + ' meetings';
+  const initials = String(name).trim().split(/\s+/).slice(-2).map(part => part[0]?.toUpperCase()).join('');
   const hero = normalizeDashboardHero(heroPreview || heroPublished);
   const hasDashboardHeroMedia = hero.backgroundType !== 'none' && Boolean(hero.backgroundUrl);
   const dashboardHeroStyle = {
@@ -536,24 +518,27 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
     /></React.Suspense> : null}
     <div className="gd-shell">
       <section className="gd-top-grid db-hero-minimal-frame">
-        <header className={`editorial-hero is-minimal ${hasDashboardHeroMedia ? 'has-dashboard-custom-hero' : hueEditorial && hero.showArtwork ? 'has-hue-default-art' : ''}`} style={dashboardHeroStyle} ref={heroExclusionRef}>
+        <header className={`editorial-hero is-minimal av-hue-panorama ${hasDashboardHeroMedia ? 'has-dashboard-custom-hero' : hero.showArtwork ? 'has-hue-default-art' : ''}`} style={dashboardHeroStyle} ref={heroExclusionRef}>
           {hasDashboardHeroMedia ? <div className="db-hero-media" aria-hidden="true">
             {hero.backgroundType === 'video'
               ? <video src={hero.backgroundUrl} autoPlay muted loop playsInline preload="metadata"/>
               : <img src={hero.backgroundUrl} alt="" loading="eager" decoding="async" />}
             <div className="db-hero-media-shade" />
-          </div> : null}
+          </div> : hero.showArtwork ? <div className="av-panorama-art" aria-hidden="true"><img src="/assets/hue-editorial/collection-2026/02-chua-thien-mu.webp" srcSet="/assets/hue-editorial/collection-2026/02-chua-thien-mu.webp 1x, /assets/hue-editorial/collection-2026/02-chua-thien-mu@2x.webp 2x" alt="" loading="eager" decoding="async" /></div> : null}
           <div className={`editorial-hero-copy${heroNameLines.length > 1 ? ' has-balanced-name' : ''}`}>
             <div className={`editorial-hero-heading${heroNameLines.length > 1 ? ' is-long-name' : name.length > 13 ? ' is-medium-name' : ''}`}>
               <span className="editorial-hero-hello">{t.hello},</span>
               <h1 aria-label={String(name)}>{heroNameLines.join('\n')}</h1>
             </div>
-            {hueEditorial && <p className="db-hue-lede">{language === 'vi' ? (hero.descriptionVi === DEFAULT_DASHBOARD_HERO.descriptionVi ? 'Cùng kiến tạo môi trường học tập hiệu quả và truyền cảm hứng mỗi ngày.' : hero.descriptionVi) : (hero.descriptionEn === DEFAULT_DASHBOARD_HERO.descriptionEn ? 'Let’s build an inspiring and effective learning environment together.' : hero.descriptionEn)}</p>}
+            <p className="db-hue-lede">{language === 'vi' ? (hero.descriptionVi === DEFAULT_DASHBOARD_HERO.descriptionVi ? 'Chúc bạn một ngày làm việc hiệu quả, cùng đồng hành và tạo nên những chuyển biến tích cực trong học tập của học sinh.' : hero.descriptionVi) : (hero.descriptionEn === DEFAULT_DASHBOARD_HERO.descriptionEn ? 'Wishing you a productive day as we work together to make a positive difference in students’ learning.' : hero.descriptionEn)}</p>
           </div>
-          <div className="db-hero-weather" aria-label={language === 'vi' ? 'Thời tiết hiện tại' : 'Current weather'}>
-            <button type="button" className="editorial-status-card editorial-status-weather" onClick={refreshWeather} title={t.weather}>
-              <span className="editorial-weather-symbol" aria-hidden="true">☀</span>
-              <span><small>{weather.loading ? t.weatherLoading : weatherDescription}</small><strong>TP.HCM · {weatherTemperature}</strong></span>
+          <div className="av-panorama-focus">
+            <span className="av-panorama-avatar" aria-hidden="true">{initials}</span>
+            <button type="button" className="av-panorama-pill" onClick={() => focusItem ? openDashboardTarget(focusItem) : focusToday()} title={focusTitle}>
+              <Target size={23} aria-hidden="true"/><span><small>{language === 'vi' ? 'TRỌNG TÂM HÔM NAY' : 'TODAY’S FOCUS'}</small><strong>{focusTitle}</strong></span>
+            </button>
+            <button type="button" className="av-panorama-pill" onClick={focusToday}>
+              <CalendarDays size={23} aria-hidden="true"/><span><small>{language === 'vi' ? 'LỊCH LÀM VIỆC' : 'WORK SCHEDULE'}</small><strong>{scheduleTitle}</strong></span>
             </button>
           </div>
         {canEditHero ? <button
