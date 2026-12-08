@@ -1,4 +1,4 @@
-/* Approved BRIAN design: compact report/admin icon links and a labeled department-leader link.
+/* Approved BRIAN design: labeled Reports and Department Leader destinations; Admin remains an icon.
    Portalled Reports and TTCM components retain their original state and handlers. */
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-slot{
   position:relative!important;display:inline-flex!important;flex:0 0 44px!important;
@@ -44,36 +44,9 @@ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__pr
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-admin-icon:focus-visible{
   outline:2px solid var(--utility-icon-ink)!important;outline-offset:2px!important;
 }
-/* Hide text visually while preserving accessibility, including the original report aria-label. */
+/* Hide obsolete icon wrappers, retaining real navigation text. */
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary .brian-nav__utility-slot .brian-nav__reports-svg-wrapper-1,
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary .brian-nav__utility-slot .brian-nav__ttcm-tab > svg{display:none!important}
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary .brian-nav__utility-slot .brian-nav__reports-label{
-  position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;
-  margin:-1px!important;padding:0!important;overflow:hidden!important;
-  white-space:nowrap!important;clip-path:inset(50%)!important;
-}
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button::before{
-  content:''!important;display:block!important;position:absolute!important;top:10px!important;left:11px!important;
-  width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;
-  border:0!important;background:currentColor!important;color:inherit!important;
-  box-shadow:none!important;transform:none!important;
-}
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button::before{
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 10v2h9v-2Zm0 4v2h9v-2Zm6-12v4h4z'/%3E%3C/svg%3E") center/contain no-repeat;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 10v2h9v-2Zm0 4v2h9v-2Zm6-12v4h4z'/%3E%3C/svg%3E") center/contain no-repeat;
-}
-
-/* Deadline badge remains live, inside the icon's rail height. */
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button .brian-nav__reports-copy{
-  display:contents!important;opacity:1!important;transform:none!important;
-}
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button .brian-nav__reports-countdown{
-  position:absolute!important;z-index:2!important;top:31px!important;left:50%!important;display:inline-flex!important;
-  width:max-content!important;min-width:0!important;height:15px!important;min-height:15px!important;max-height:15px!important;
-  margin:0!important;padding:0 3px!important;border:1px solid #ead9ac!important;border-radius:5px!important;
-  background:#fff8df!important;color:#805c16!important;font:800 9px/1 system-ui,sans-serif!important;
-  white-space:nowrap!important;transform:translateX(-50%)!important;box-shadow:none!important;
-}
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary .brian-nav__utility-slot .brian-nav__ttcm-badge,
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary .brian-nav__utility-badge{
   box-sizing:border-box!important;position:absolute!important;z-index:3!important;top:-4px!important;right:-5px!important;
@@ -99,36 +72,6 @@ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__pr
   overflow:visible!important;fill:none!important;stroke:currentColor!important;
   transform:none!important;visibility:visible!important;opacity:1!important;
 }
-/* The unset deadline must NEVER produce a floating dash or badge.
-   Keep "Chưa đặt hạn" in the native title and accessible name instead. */
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button.is-deadline-unset .brian-nav__reports-countdown{
-  display:none!important;
-}
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button.is-deadline-expired .brian-nav__reports-countdown{
-  background:#fff1f0!important;border-color:#f0d1cf!important;color:#b9433f!important;
-}
-/* Report status geometry: keep unknown/expired badges INSIDE the 42px
-   icon; when a genuine live countdown exists, widen only this destination
-   enough for its actual remaining time. Do not float status below the rail. */
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button:is(.is-deadline-unset,.is-deadline-expired) .brian-nav__reports-countdown{
-  top:2px!important;right:2px!important;bottom:auto!important;left:auto!important;
-  height:14px!important;min-height:14px!important;max-height:14px!important;
-  padding:0 3px!important;font-size:9px!important;line-height:1!important;
-  transform:none!important;border-radius:5px!important;
-}
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports:has(>button.is-deadline-active){
-  flex:0 0 112px!important;width:112px!important;min-width:112px!important;
-}
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button.is-deadline-active{
-  flex:0 0 108px!important;width:108px!important;min-width:108px!important;max-width:108px!important;
-}
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button.is-deadline-active .brian-nav__reports-countdown{
-  top:50%!important;left:32px!important;right:3px!important;bottom:auto!important;
-  width:auto!important;min-width:0!important;max-width:none!important;
-  height:20px!important;min-height:20px!important;max-height:20px!important;
-  margin:0!important;padding:0 4px!important;font-size:9px!important;
-  transform:translateY(-50%)!important;border-radius:6px!important;
-}
 @media(max-width:1180px){
   html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-slot{
     flex-basis:40px!important;width:40px!important;min-width:40px!important;
@@ -138,12 +81,6 @@ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__pr
     width:38px!important;min-width:38px!important;max-width:38px!important;
     height:38px!important;min-height:38px!important;max-height:38px!important;
   }
-  html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button::before{
-    top:8px!important;left:9px!important;
-  }
-  /* Under 1180px honor the new on-icon/no-overflow status geometry. */
-  html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button:is(.is-deadline-unset,.is-deadline-expired) .brian-nav__reports-countdown{top:1px!important;right:1px!important}
-  html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button.is-deadline-active .brian-nav__reports-countdown{top:50%!important}
 }
 @media(prefers-reduced-motion:reduce){
   html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-slot > button,
@@ -175,3 +112,42 @@ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__pr
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-ttcm > button.brian-nav__ttcm-tab.is-active{
   background:#9c2525!important;color:#fff!important;border-color:#9c2525!important;
 }
+
+/* Reports: text navigation with in-flow live deadline and additional deadline count. */
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-slot.brian-nav__utility-reports{
+  flex:0 0 auto!important;width:auto!important;min-width:0!important;margin-left:0!important;
+}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button.brian-nav__reports-tab{
+  flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;
+  padding:0 13px!important;font:inherit!important;white-space:nowrap!important;
+  border:1px solid transparent!important;border-radius:9px!important;
+  background:transparent!important;color:inherit!important;box-shadow:none!important;
+  grid-template-columns:none!important;gap:0!important;
+}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button.brian-nav__reports-tab::before,
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button.brian-nav__reports-tab::after{
+  content:none!important;display:none!important;
+}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button.brian-nav__reports-tab:is(:hover,:focus-visible){
+  background:#f4efeb!important;color:#9c2525!important;
+}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button.brian-nav__reports-tab.is-active{
+  background:#9c2525!important;color:#fff!important;border-color:#9c2525!important;
+}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button.brian-nav__reports-tab > .brian-nav__reports-copy{
+  display:inline-flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:center!important;gap:5px!important;
+  width:auto!important;height:auto!important;min-width:0!important;overflow:visible!important;transform:none!important;opacity:1!important;
+}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button.brian-nav__reports-tab .brian-nav__reports-label{
+  display:inline!important;position:static!important;clip-path:none!important;width:auto!important;height:auto!important;
+  margin:0!important;padding:0!important;overflow:visible!important;font:inherit!important;color:inherit!important;white-space:nowrap!important;
+}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button.brian-nav__reports-tab :is(.brian-nav__reports-countdown,.brian-nav__reports-more){
+  display:inline-flex!important;position:static!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;
+  width:auto!important;min-width:0!important;max-width:none!important;height:18px!important;min-height:18px!important;max-height:18px!important;
+  margin:0!important;padding:0 5px!important;border:1px solid #ead9ac!important;border-radius:5px!important;
+  background:#fff8df!important;color:#805c16!important;font:700 10px/1 system-ui,sans-serif!important;font-variant-numeric:tabular-nums!important;
+  white-space:nowrap!important;transform:none!important;box-shadow:none!important;letter-spacing:0!important;
+}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button.brian-nav__reports-tab.is-deadline-unset .brian-nav__reports-countdown{display:none!important}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button.brian-nav__reports-tab.is-deadline-expired .brian-nav__reports-countdown{background:#fff1f0!important;border-color:#f0d1cf!important;color:#b9433f!important}
