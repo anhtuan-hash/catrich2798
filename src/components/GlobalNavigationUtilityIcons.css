@@ -1,4 +1,4 @@
-/* Approved BRIAN design: labeled Reports and Department Leader destinations; Admin remains an icon.
+/* Approved BRIAN design: labeled Reports, Department Leader and Settings destinations.
    Portalled Reports and TTCM components retain their original state and handlers. */
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-slot{
   position:relative!important;display:inline-flex!important;flex:0 0 44px!important;
@@ -33,7 +33,7 @@ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__pr
 }
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-admin-icon{
   --utility-icon-ink:#16856f;--utility-icon-border:#cdeadd;--utility-icon-bg:#e6f8ef;
-  order:70!important;margin:0!important;font-size:0!important;
+  order:70!important;margin:0!important;
 }
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-slot > button:is(:hover,:focus-visible,.is-active),
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-admin-icon:is(:hover,:focus-visible,.is-active){
@@ -57,20 +57,6 @@ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__pr
 }
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-admin-icon .brian-nav__utility-badge{
   top:-6px!important;right:-6px!important;
-}
-/* A scoped exception for Admin. Legacy desktop text-only CSS hides SVGs;
-   this selector restores only this icon, without altering neighboring tabs. */
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > button.brian-nav__utility-admin-icon{
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  gap:0!important;margin:0!important;padding:0!important;
-}
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > button.brian-nav__utility-admin-icon > svg.brian-nav__admin-settings-icon{
-  display:block!important;position:static!important;
-  flex:0 0 20px!important;width:20px!important;min-width:20px!important;max-width:20px!important;
-  height:20px!important;min-height:20px!important;max-height:20px!important;
-  margin:0!important;padding:0!important;
-  overflow:visible!important;fill:none!important;stroke:currentColor!important;
-  transform:none!important;visibility:visible!important;opacity:1!important;
 }
 @media(max-width:1180px){
   html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-slot{
@@ -151,3 +137,26 @@ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__pr
 }
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button.brian-nav__reports-tab.is-deadline-unset .brian-nav__reports-countdown{display:none!important}
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-reports > button.brian-nav__reports-tab.is-deadline-expired .brian-nav__reports-countdown{background:#fff1f0!important;border-color:#f0d1cf!important;color:#b9433f!important}
+
+/* Settings: same text destination treatment as Reports and Department Leader. */
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > button.brian-nav__utility-admin-icon{
+  display:inline-flex!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;
+  align-items:center!important;justify-content:center!important;gap:0!important;padding:0 13px!important;
+  font:inherit!important;white-space:nowrap!important;border:1px solid transparent!important;border-radius:9px!important;
+  background:transparent!important;color:inherit!important;box-shadow:none!important;
+}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > button.brian-nav__utility-admin-icon > .brian-nav__admin-settings-label{
+  display:inline!important;position:static!important;width:auto!important;height:auto!important;
+  min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;
+  clip-path:none!important;white-space:nowrap!important;font:inherit!important;color:inherit!important;
+}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > button.brian-nav__utility-admin-icon::before,
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > button.brian-nav__utility-admin-icon::after{
+  content:none!important;display:none!important;
+}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > button.brian-nav__utility-admin-icon:is(:hover,:focus-visible){
+  background:#f4efeb!important;color:#9c2525!important;
+}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > button.brian-nav__utility-admin-icon.is-active{
+  background:#9c2525!important;color:#fff!important;border-color:#9c2525!important;
+}
