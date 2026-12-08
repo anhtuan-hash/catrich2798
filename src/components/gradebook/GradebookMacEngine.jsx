@@ -1071,10 +1071,10 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
     <section className="ags-card"><div className="ags-card-head"><h3>Hoạt động gần đây</h3><button onClick={()=>onStudioScreen?.('audit')}>Nhật ký →</button></div>{(gradebook.auditHistory||[]).slice(0,5).map((a,i)=><div key={a.id||i} className="ags-activity"><strong>{a.action==='restore'?'Khôi phục điểm':'Lưu sổ điểm'} · {a.count} thay đổi</strong><small>{new Date(a.at).toLocaleString('vi-VN')} · {a.author||'Giáo viên'}</small></div>)}{!gradebook.auditHistory?.length?<p className="ags-muted">Chưa có nhật ký lưu điểm.</p>:null}</section></div>
   </div>;
   return <section className={'gbmac ags-engine'+(density==='compact'?' gbmac-compact':'')+(focusMode?' ags-focus':'')} data-gbmac-view={view} hidden={studioScreen==='students'}>
-    {!scoreScreen && studioScreen!=='students' && (studioScreen!=='overview'||dirty||savePending) ? <div className="ags-actionbar"><span role="status">{statusText}</span>{dirty?<button type="button" className="ags-action" onClick={discard} disabled={savePending}>Hoàn tác</button>:null}<button type="button" className="ags-action primary" onClick={save} disabled={!dirty||savePending}><Save size={16}/> Lưu điểm</button></div>:null}
+    {!scoreScreen && studioScreen!=='students' && (dirty||savePending) ? <div className="ags-actionbar"><span role="status">{statusText}</span>{dirty?<button type="button" className="ags-action" onClick={discard} disabled={savePending}>Hoàn tác</button>:null}<button type="button" className="ags-action primary" onClick={save} disabled={!dirty||savePending}><Save size={16}/> Lưu điểm</button></div>:null}
     {studioScreen==='overview'?overview:null}
-    {studioScreen==='classes'?<div className="gbmac-utilities ags-inline"><div className="gbmac-utilities-managed">{classManagement}{teachingOverview}</div></div>:null}
-    {studioScreen==='settings'?<div className="gbmac-utilities ags-inline">              <div className="gbmac-utilities-settings">
+    {studioScreen==='classes'?<div className="gbmac-utilities ags-inline ags-classes"><div className="gbmac-utilities-managed">{classManagement}{teachingOverview}</div></div>:null}
+    {studioScreen==='settings'?<div className="gbmac-utilities ags-inline ags-settings">              <div className="gbmac-utilities-settings">
                 <section className="gbmac-utilities-settings-card">
                   <h4><BookOpen size={17} aria-hidden="true"/> Quản lý môn học</h4>
                   <div className="gbmac-tool-fields">
@@ -1099,7 +1099,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
                     <button type="button" onClick={()=>setFocusMode(x=>!x)}>
                       {focusMode?'Thoát tập trung':'Chế độ tập trung'}
                     </button>
-                    {showMockExams?<button type="button" onClick={()=>{onStudioScreen?.('mock');setView('mock');setInsightsOpen(false);}}>Thi thử lớp 12</button>:null}
+                    {!onStudioScreen&&showMockExams?<button type="button" onClick={()=>{onStudioScreen?.('mock');setView('mock');setInsightsOpen(false);}}>Thi thử lớp 12</button>:null}
                   </div>
                 </section>
                 <section className="gbmac-utilities-settings-card">
@@ -1111,8 +1111,10 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
               </div></div>:null}
     {studioScreen==='analysis'?<div className="gbmac-utilities ags-inline"><GradebookSemesterMission sections={missionSections} summary={missionSummary} queue={missionQueue} onSelectSection={openMissionSection} onSelectStudent={openMissionStudent} finalized={finalized}/></div>:null}
     {studioScreen==='reports'?<div className="ags-export-cards"><section className="ags-card"><h3>Sổ điểm cả lớp</h3><p>Chọn cột điểm và xuất Excel (.xlsx).</p><button className="ags-action primary" onClick={openClassGradebook} disabled={!students.length||Boolean(exporting)}><FileSpreadsheet size={18}/> Xuất Excel</button></section><section className="ags-card"><h3>Phiếu điểm cá nhân</h3><p>Chọn học sinh và cột điểm để xuất PDF.</p><button className="ags-action primary" onClick={openStudentReport} disabled={!students.length||Boolean(exporting)}><FileText size={18}/> Xuất PDF</button></section></div>:null}
-    {studioScreen==='import'?<div className="ags-card ags-import-select"><label>Đợt điểm cần nhập <select value={roundIndex>=0?view:'regular-0'} onChange={e=>changeView(e.target.value)}>{VIEWS.filter(v=>v.id.startsWith('regular-')).map(v=><option key={v.id} value={v.id}>{v.label}</option>)}</select></label></div>:null}
-    {panelTabs?<div className="gbmac-utilities ags-inline"><section className="gbmac-utilities-page">              <GradebookProductivityPanel embedded initialTab={panelTabs[0]} allowedTabs={panelTabs}
+
+    {panelTabs?<div className="gbmac-utilities ags-inline ags-productivity"><section className="gbmac-utilities-page">
+      {studioScreen==='import'?<div className="ags-import-select"><label>Đợt điểm cần nhập <select value={roundIndex>=0?view:'regular-0'} onChange={e=>changeView(e.target.value)}>{VIEWS.filter(v=>v.id.startsWith('regular-')).map(v=><option key={v.id} value={v.id}>{v.label}</option>)}</select></label></div>:null}
+      <GradebookProductivityPanel embedded initialTab={panelTabs[0]} allowedTabs={panelTabs}
                 students={students}
                 semester={activeSemester}
                 activeRound={activeRound}

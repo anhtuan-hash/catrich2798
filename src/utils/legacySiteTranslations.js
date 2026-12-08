@@ -958,6 +958,7 @@ export const LEGACY_SITE_EN = Object.freeze({
   "Chọn tối đa 10 tệp đính kèm": "Select up to 10 attachments",
   "Tìm giáo viên…": "Find teacher…",
   "BRIAN TEAM · PHÂN CÔNG GIẢNG DẠY": "BRIAN TEAM · TEACHING ASSIGNMENTS",
+  "AUGUSTVERSE · PHÂN CÔNG GIẢNG DẠY": "AUGUSTVERSE · TEACHING ASSIGNMENTS",
   "✓ Đã đồng bộ": "✓ Synced",
   "Quản lý lớp &amp; học sinh": "Manage classes & students",
   "Đổi lớp và quản lý danh sách": "Switch classes and manage rosters",

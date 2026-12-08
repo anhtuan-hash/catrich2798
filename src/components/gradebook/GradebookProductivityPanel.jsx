@@ -136,10 +136,10 @@ export default function GradebookProductivityPanel({
       <span className="gb-prod-count">{info.incomplete} học sinh chưa đủ 6 thành phần <span aria-hidden="true">⌄</span></span>
     </summary> : null}
     <div className="gb-prod-body">
-      <div className="gb-prod-tabs" role="tablist" aria-label="Công cụ mở rộng">
+      {(!allowedTabs||allowedTabs.length>1)?<div className="gb-prod-tabs" role="tablist" aria-label="Công cụ mở rộng">
         {TABS.filter(item=>!allowedTabs||allowedTabs.includes(item.id)).map(item=><button key={item.id} type="button" role="tab" aria-selected={tab===item.id}
           className={tab===item.id?'active':''} data-tab={item.id} onClick={()=>{setTab(item.id);setNotice('');}}><span className="gb-prod-tab-art" aria-hidden="true">{item.icon}</span><span className="gb-prod-tab-label">{item.label}</span></button>)}
-      </div>
+      </div>:null}
       {tab==='paste'?<div className="gb-prod-pane" role="tabpanel">
         <h3>Nhập điểm nhanh từ Excel hoặc CSV</h3>
         {finalized?<p className="gb-prod-alert">Học kỳ này đã chốt; cần mở khóa trước khi nhập điểm.</p>:null}

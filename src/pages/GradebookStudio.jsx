@@ -540,7 +540,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
   const teachingOverview = teachingAssignments.length ? (
     <section className="gradebook-assignment-panel hr-panel gb4-assignment-panel">
       <div className="gradebook-assignment-head">
-        <div><small>BRIAN TEAM · PHÂN CÔNG GIẢNG DẠY</small><h2>{vi ? 'Lớp được phân công' : 'Teaching assignments'}</h2><p>{assignedReadyCount}/{teachingAssignments.length} lớp đã có Sổ điểm riêng. Dữ liệu được đồng bộ từ hồ sơ phân công của TTCM.</p></div>
+        <div><small>AUGUSTVERSE · PHÂN CÔNG GIẢNG DẠY</small><h2>{vi ? 'Lớp được phân công' : 'Teaching assignments'}</h2><p>{assignedReadyCount}/{teachingAssignments.length} lớp đã có Sổ điểm riêng. Dữ liệu được đồng bộ từ hồ sơ phân công của TTCM.</p></div>
         <span className="gradebook-assignment-sync">✓ Đã đồng bộ</span>
       </div>
       <div className="gradebook-assignment-grid">

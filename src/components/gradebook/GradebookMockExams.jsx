@@ -132,6 +132,13 @@ export default function GradebookMockExams({
           onClick={() => { setPasteNotice(''); setPasteOpen((open) => !open); }}><ClipboardPaste size={16} /> Dán điểm Excel</button>
         <button type="button" className="gb-mock-add" disabled={disabled || exams.length >= MAX_MOCK_EXAMS} onClick={onAdd}><Plus size={17} /> Thêm lần thi thử</button>
       </div>
+      {compactStudio&&exams.length?<div className="gb-mock-view-controls">
+        <div className="gb-mock-view-title"><strong>Không gian nhập điểm</strong><span>Chọn một lần thi để bảng gọn hơn, hoặc xem toàn bộ lịch sử.</span></div>
+        <label><span>Hiển thị cột</span><select value={activeFocusId} aria-label="Chọn lần thi thử hiển thị" onChange={(event) => setFocusedExamId(event.target.value)}>
+          <option value="">Toàn bộ {exams.length} lần thi thử</option>
+          {exams.map((exam, index) => <option value={exam.id} key={exam.id}>{exam.label || `Thi thử lần ${index + 1}`}{exam.locked ? ' · Đã khóa' : ''}</option>)}
+        </select></label>
+      </div>:null}
     </div>
     {pasteNotice ? <div className="gb-mock-paste-success" role="status">{pasteNotice}</div> : null}
     {pasteOpen && targetExam ? <section className="gb-mock-paste-panel" aria-label="Nhập điểm từ Excel">
@@ -191,13 +198,13 @@ export default function GradebookMockExams({
       <p>Nhấn “Thêm lần thi thử” để bắt đầu. Điểm của mỗi lần thi sẽ được lưu thành một cột độc lập.</p>
       <button type="button" disabled={disabled} onClick={onAdd}><Plus size={17} /> Tạo lần thi thử đầu tiên</button>
     </div> : <>
-      <div className="gb-mock-view-controls">
+      {!compactStudio?<div className="gb-mock-view-controls">
         <div className="gb-mock-view-title"><strong>Không gian nhập điểm</strong><span>Chọn một lần thi để bảng gọn hơn, hoặc xem toàn bộ lịch sử.</span></div>
         <label><span>Hiển thị cột</span><select value={activeFocusId} aria-label="Chọn lần thi thử hiển thị" onChange={(event) => setFocusedExamId(event.target.value)}>
           <option value="">Toàn bộ {exams.length} lần thi thử</option>
           {exams.map((exam, index) => <option value={exam.id} key={exam.id}>{exam.label || `Thi thử lần ${index + 1}`}{exam.locked ? ' · Đã khóa' : ''}</option>)}
         </select></label>
-      </div>
+      </div>:null}
       <div className="gb-mock-progress" aria-label="Số học sinh đã nhập theo từng lần thi">
         {exams.map((exam, index) => {
           const progress = mockExamProgress(students, exam);
