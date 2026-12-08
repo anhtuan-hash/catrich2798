@@ -1,7 +1,10 @@
 /* One Dashboard geometry contract for page-level heroes, including CMS images.
    Home and all editors, dialogs and thumbnail previews are excluded. */
 html body #root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content {
-  --av-dashboard-hero-height:clamp(248px,28vw,382px);
+  /* Desktop: 70% of the original Dashboard hero, with a safe minimum for controls. */
+  --av-dashboard-hero-original-height:clamp(248px,28vw,382px);
+  --av-dashboard-hero-scale:0.7;
+  --av-dashboard-hero-height:max(210px,calc(var(--av-dashboard-hero-original-height) * var(--av-dashboard-hero-scale)));
   --av-dashboard-hero-width:100%;
 }
 @media(max-width:800px) {
