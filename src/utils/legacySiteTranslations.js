@@ -1,5 +1,27 @@
 // Safe, exact-match translations for legacy UI chrome. Personal and authored content is never translated.
 export const LEGACY_SITE_EN = Object.freeze({
+  // Gradebook Studio workspace redesign.
+  "HUẾ · 2026": "HUE · 2026",
+  "Học tập qua từng bước tiến.": "Learning through every step.",
+  "Điều hướng Sổ điểm": "Gradebook navigation",
+  "Phân bố điểm trung bình": "Average score distribution",
+  "Cảnh báo & can thiệp": "Alerts & interventions",
+  "Xem danh sách →": "View list →",
+  "Có điểm dưới ngưỡng": "Scores below threshold",
+  "Điểm TX suy giảm": "Declining regular assessment scores",
+  "Cảnh báo theo quy tắc, không phải dự đoán AI.": "Rule-based alerts, not AI predictions.",
+  "Xem toàn bộ →": "View all →",
+  "Hoạt động gần đây": "Recent activity",
+  "Nhật ký →": "Audit log →",
+  "Chưa có nhật ký lưu điểm.": "No grade-saving history yet.",
+  "Hero & giao diện": "Hero & appearance",
+  "Sổ điểm cả lớp": "Class gradebook",
+  "Chọn cột điểm và xuất Excel (.xlsx).": "Select score columns and export Excel (.xlsx).",
+  "Phiếu điểm cá nhân": "Individual grade report",
+  "Chọn học sinh và cột điểm để xuất PDF.": "Select a student and score columns to export PDF.",
+  "Đợt điểm cần nhập": "Assessment round to import",
+  "Sổ điểm thi thử dành cho lớp 12": "Mock exam gradebook for Grade 12",
+  "Chọn một lớp 12 để quản lý kết quả thi thử.": "Select a Grade 12 class to manage mock exam results.",
   // Student Attendance Profile — full-page bilingual detail view.
   "Chưa có dữ liệu chuyên cần để hiển thị xu hướng.": "No attendance data for a trend yet.",
   "Chưa có môn học trong kỳ được chọn.": "No subjects in the selected period.",
