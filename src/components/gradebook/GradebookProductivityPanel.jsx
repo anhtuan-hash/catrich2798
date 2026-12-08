@@ -11,6 +11,7 @@ const TABS=[
   {id:'paste',icon:<ClipboardPenLine size={18} strokeWidth={2.2}/>,label:'Nhập nhanh'},
   {id:'progress',icon:<ChartNoAxesCombined size={18} strokeWidth={2.2}/>,label:'Tiến độ'},
   {id:'heatmap',icon:<Grid2X2 size={18} strokeWidth={2.2}/>,label:'Bản đồ điểm'},
+  {id:'mission',icon:<ChartNoAxesCombined size={18} strokeWidth={2.2}/>,label:'Tiến độ nhập điểm học kỳ'},
   {id:'alerts',icon:<ShieldAlert size={18} strokeWidth={2.2}/>,label:'Cảnh báo & hỗ trợ'},
   {id:'quality',icon:<ShieldCheck size={18} strokeWidth={2.2}/>,label:'Kiểm tra lỗi'},
   {id:'history',icon:<History size={18} strokeWidth={2.2}/>,label:'Nhật ký'},
@@ -30,7 +31,7 @@ function chipColor(score){
 export default function GradebookProductivityPanel({
   students,semester,activeRound,roundIndex,gradebook,subjectKey,semesterId,
   onPaste,onSetAlertSettings,onSetIntervention,onSetFinalization,onSaveRubric,onRestoreHistory,
-  subjectName,workspace,currentUser,computeRoundScore,dirty,finalized=false,embedded=false,initialTab='paste',allowedTabs=null
+  subjectName,workspace,currentUser,computeRoundScore,dirty,finalized=false,embedded=false,initialTab='paste',allowedTabs=null,missionPanel=null
 }){
   const [tab,setTab]=useState(initialTab);
   useEffect(()=>{setTab(initialTab);setNotice('');},[initialTab]);
@@ -139,7 +140,7 @@ export default function GradebookProductivityPanel({
     </summary> : null}
     <div className="gb-prod-body">
       {(!allowedTabs||allowedTabs.length>1)?<div className="gb-prod-tabs" role="tablist" aria-label="Công cụ mở rộng">
-        {TABS.filter(item=>!allowedTabs||allowedTabs.includes(item.id)).map(item=><button key={item.id} type="button" role="tab" aria-selected={tab===item.id}
+        {TABS.filter(item=>(item.id!=='mission'||missionPanel)&&(!allowedTabs||allowedTabs.includes(item.id))).map(item=><button key={item.id} type="button" role="tab" aria-selected={tab===item.id}
           className={tab===item.id?'active':''} data-tab={item.id} onClick={()=>{setTab(item.id);setNotice('');}}><span className="gb-prod-tab-art" aria-hidden="true">{item.icon}</span><span className="gb-prod-tab-label">{item.label}</span></button>)}
       </div>:null}
       {tab==='paste'?<div className="gb-prod-pane" role="tabpanel">
@@ -234,6 +235,7 @@ export default function GradebookProductivityPanel({
           <tbody>{info.rows.map(r=><tr key={r.id}><th scope="row">{r.name}</th>{[...r.rounds,r.midterm,r.final].map((n,i)=><td key={i} className={'tone-'+chipColor(n)} title={n==null?'Chưa nhập':n.toFixed(2)}>{n==null?'—':n.toFixed(1)}</td>)}</tr>)}</tbody></table></DataTable>
         <p className="gb-prod-legend">Đỏ: dưới 5 · Vàng: 5–6.9 · Xanh nhạt: 7–7.9 · Xanh lá: 8–10 · Xám: chưa nhập</p>
       </div>:null}
+      {tab==='mission'&&missionPanel?<div className="gb-prod-pane" role="tabpanel">{missionPanel}</div>:null}
       {tab==='alerts'?<div className="gb-prod-pane" role="tabpanel">
         <h3>Cảnh báo theo quy tắc & theo dõi hỗ trợ</h3>
         <p>Chỉ phát hiện điểm thấp và mức giảm theo ngưỡng giáo viên đặt ra. Đây không phải đánh giá năng lực hay hoàn cảnh học sinh.</p>

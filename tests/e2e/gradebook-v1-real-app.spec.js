@@ -44,6 +44,17 @@ test.describe('Gradebook V1 actual app browser gate (local QA only)',()=>{
    if(width>=768){if(heroHeight===undefined)heroHeight=dims.hero;expect(Math.abs(dims.hero-heroHeight)).toBeLessThanOrEqual(2)}
    expect(dims.outer).toBeLessThanOrEqual(3);
    expect(dims.scrollTop).toBeLessThanOrEqual(1);
+   if(screens[i]==='analysis'){
+     const tabs=root.locator('.gb-prod-tabs');
+     await expect(tabs.getByRole('tab')).toHaveCount(3);
+     await tabs.locator('[data-tab=mission]').click({timeout:10000});
+     await expect(root.locator('.gb-mission')).toBeVisible();
+     await tabs.locator('[data-tab=heatmap]').click({timeout:10000});
+     await expect(root.locator('.gb-prod-heat')).toBeVisible();
+     await tabs.locator('[data-tab=progress]').click({timeout:10000});
+   }
+   if(screens[i]==='reports')await expect(root.locator('.aug-report-choices button')).toHaveCount(3);
+
    await page.screenshot({path:path.join(out,String(i+1).padStart(2,'0')+'-'+screens[i]+'.png')});
   }
   expect(errors).toEqual([]);

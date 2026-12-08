@@ -1061,7 +1061,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   const bands=[['Từ 8',completeAverages.filter(n=>n>=8).length,'#478564'],['7– dưới 8',completeAverages.filter(n=>n>=7&&n<8).length,'#568bb8'],['5– dưới 7',completeAverages.filter(n=>n>=5&&n<7).length,'#d5ab54'],['Dưới 5',completeAverages.filter(n=>n<5).length,'#b64c42']];
   let bandOffset=0;
   const bandStops=bands.map(([,count,color])=>{const start=bandOffset;bandOffset+=completeAverages.length?100*count/completeAverages.length:0;return color+' '+start+'% '+bandOffset+'%';}).join(',');
-  const panelTabs=({import:['paste'],analysis:['progress','heatmap'],alerts:['alerts'],rubric:['rubric'],reports:['report'],audit:['quality','finalize','history','recovery']})[studioScreen];
+  const panelTabs=({import:['paste'],analysis:['progress','heatmap','mission'],alerts:['alerts'],rubric:['rubric'],reports:['report'],audit:['quality','finalize','history','recovery']})[studioScreen];
   const scoreScreen=studioScreen==='grades'||studioScreen==='mock';
   const statusText=savePending?'Đang lưu…':dirty?'Chưa lưu':'Đã lưu';
   const overview=<div className="ags-overview">
@@ -1113,12 +1113,16 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
                 {onHeroEdit?<section className="gbmac-utilities-settings-card"><h4>Hero & giao diện</h4><button type="button" className="ags-action" onClick={onHeroEdit}>Chỉnh sửa Hero</button></section>:null}
                 {supportPanel?<section className="gbmac-utilities-settings-card"><h4><UsersRound size={17} aria-hidden="true"/> Hồ sơ và hỗ trợ học sinh</h4>{supportPanel}</section>:null}
               </div></div>:null}
-    {studioScreen==='analysis'?<div className="gbmac-utilities ags-inline"><GradebookSemesterMission sections={missionSections} summary={missionSummary} queue={missionQueue} onSelectSection={openMissionSection} onSelectStudent={openMissionStudent} finalized={finalized}/></div>:null}
-    {studioScreen==='reports'?<div className="ags-export-cards"><SectionPanel className="ags-card"><h3>Sổ điểm cả lớp</h3><button className="ags-action primary" onClick={openClassGradebook} disabled={!students.length||Boolean(exporting)}><FileSpreadsheet size={18}/> Xuất Excel</button></SectionPanel><SectionPanel className="ags-card"><h3>Phiếu điểm cá nhân</h3><button className="ags-action primary" onClick={openStudentReport} disabled={!students.length||Boolean(exporting)}><FileText size={18}/> Xuất PDF</button></SectionPanel></div>:null}
+    {studioScreen==='reports'?<WorkspaceToolbar className="aug-report-choices" role="group" aria-label="Báo cáo & xuất file">
+      <SecondaryButton type="button" onClick={openClassGradebook} disabled={!students.length||Boolean(exporting)}><FileSpreadsheet size={18}/> Sổ điểm cả lớp <small>XLSX</small></SecondaryButton>
+      <SecondaryButton type="button" onClick={openStudentReport} disabled={!students.length||Boolean(exporting)}><FileText size={18}/> Phiếu điểm cá nhân <small>PDF</small></SecondaryButton>
+      <PrimaryButton type="button" aria-pressed="true" onClick={()=>document.getElementById('aug-report-progress')?.focus()}><FileText size={18}/> Phiếu tiến bộ học tập <small>PDF</small></PrimaryButton>
+    </WorkspaceToolbar>:null}
 
-    {panelTabs?<div className="gbmac-utilities ags-inline ags-productivity"><section className="gbmac-utilities-page">
+    {panelTabs?<div className="gbmac-utilities ags-inline ags-productivity"><section className="gbmac-utilities-page" id={studioScreen==='reports'?'aug-report-progress':undefined} tabIndex={studioScreen==='reports'?-1:undefined}>
       {studioScreen==='import'?<div className="ags-import-select"><label>Đợt điểm cần nhập <select value={roundIndex>=0?view:'regular-0'} onChange={e=>changeView(e.target.value)}>{VIEWS.filter(v=>v.id.startsWith('regular-')).map(v=><option key={v.id} value={v.id}>{v.label}</option>)}</select></label></div>:null}
       <GradebookProductivityPanel embedded initialTab={panelTabs[0]} allowedTabs={panelTabs}
+                missionPanel={studioScreen==='analysis'?<GradebookSemesterMission sections={missionSections} summary={missionSummary} queue={missionQueue} onSelectSection={openMissionSection} onSelectStudent={openMissionStudent} finalized={finalized}/>:null}
                 students={students}
                 semester={activeSemester}
                 activeRound={activeRound}

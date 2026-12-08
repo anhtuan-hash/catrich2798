@@ -128,3 +128,11 @@
 .august-gradebook .aug-drawer .hr-panel-head button.primary{background:var(--gb-ink);color:white}
 
 @media(min-width:768px){.august-gradebook .aug-scroll-area:is([data-screen=grades],[data-screen=mock]){overflow-y:auto}.august-gradebook .aug-scroll-area:is([data-screen=grades],[data-screen=mock]) .aug-data-scroll{max-height:none;min-height:100px}.august-gradebook .gbmac-workspace-heading[hidden]{display:none}.august-gradebook .gbmac-workspace{min-height:0}.august-gradebook .gbmac-toolbar{flex:0 0 auto}}
+
+/* Report actions occupy one row; the existing dialogs own configuration. */
+.august-gradebook .aug-report-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px;border:1px solid var(--gb-border);border-radius:var(--gb-radius-panel)}
+.august-gradebook .aug-report-choices button{min-width:0;justify-content:flex-start;flex-wrap:wrap;text-align:left;min-height:40px}
+.august-gradebook .aug-report-choices button small{margin-left:auto;color:inherit;font-size:11px}
+.august-gradebook .aug-report-choices svg{flex-shrink:0}
+.august-gradebook .gbmac-utilities-page:focus{outline:2px solid var(--gb-accent);outline-offset:-2px}
+@media(max-width:767px){.august-gradebook .aug-report-choices{grid-template-columns:minmax(0,1fr)}}
