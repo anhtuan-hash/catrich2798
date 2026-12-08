@@ -1,0 +1,30 @@
+/* New shell owns geometry. Legacy screen styling is a separate migration. */
+.august-gradebook,.august-gradebook *{box-sizing:border-box}
+.august-gradebook{display:grid;grid-template-columns:var(--gb-sidebar-width) minmax(0,1fr);gap:var(--gb-space-3);width:100%;min-width:0;max-width:100%;padding:var(--gb-space-3);background:var(--gb-paper);height:calc(100dvh - var(--gb-top,80px));min-height:0}
+.aug-sidebar,.aug-main,.aug-scroll-area{min-width:0;min-height:0}
+.aug-sidebar{display:flex;flex-direction:column;gap:var(--gb-space-3);border:1px solid var(--gb-border);background:var(--gb-surface);border-radius:var(--gb-radius-panel);padding:var(--gb-space-3);overflow:auto}
+.aug-brand{display:flex;gap:8px;align-items:center;padding:4px 4px 12px;border-bottom:1px solid var(--gb-border);font-size:15px;letter-spacing:.025em}
+.aug-sidebar nav{display:grid;gap:4px}
+.aug-sidebar nav button{display:flex;align-items:center;gap:8px;text-align:left;font:600 13px/1.3 var(--gb-font);min-height:38px;padding:8px;border:0;border-radius:6px;color:var(--gb-ink);background:transparent;cursor:pointer}
+.aug-sidebar nav button svg{flex:none}.aug-sidebar nav button span{flex:1}.aug-sidebar nav button small{font-size:11px;color:inherit;opacity:.7}
+.aug-sidebar nav button:hover{background:var(--gb-hover)}.aug-sidebar nav button[aria-current=page]{background:var(--gb-ink);color:var(--gb-surface)}
+.aug-sidebar nav button:disabled{opacity:.45;cursor:default}
+.aug-main{display:grid;grid-template-rows:var(--gb-hero-height) minmax(0,1fr);gap:12px}
+.aug-hero{display:flex;align-items:center;position:relative;isolation:isolate;border:1px solid var(--gb-border);border-radius:8px;background:var(--gb-paper);overflow:hidden;min-width:0}
+.aug-hero-art{position:absolute;inset:0 0 0 auto;width:55%;height:100%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.aug-hero-art img,.aug-hero-art video{width:100%;height:100%;object-fit:contain;object-position:right center;display:block}
+.aug-hero-content{margin:16px 0 16px 24px;padding-left:16px;border-left:2px solid var(--gb-accent);width:48%;min-width:0;display:grid;gap:8px}
+.aug-hero h1{font:700 clamp(28px,3vw,44px)/1.12 var(--gb-font);letter-spacing:-.035em;margin:0;color:var(--gb-ink);overflow-wrap:anywhere}
+.aug-meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--gb-muted);font-size:11px}.aug-meta span+span:before{content:"·";margin-right:8px}
+.aug-hero-selectors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.aug-hero-selectors label{display:grid;gap:2px;font:500 12px/1.25 var(--gb-font);color:var(--gb-muted)}
+.aug-hero-selectors select{width:100%;min-width:0;height:36px;border:1px solid var(--gb-border);border-radius:6px;background:var(--gb-surface);color:var(--gb-ink);padding:0 8px;font:600 13px var(--gb-font)}
+.aug-hero-edit{position:absolute;right:12px;top:12px;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--gb-border);border-radius:6px;background:var(--gb-surface);color:var(--gb-ink)}
+.aug-scroll-area{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:12px}
+.aug-scroll-area> *{min-width:0}
+.aug-scroll-area[data-screen=grades],.aug-scroll-area[data-screen=mock]{overflow:auto}
+.august-gradebook :is(button,input,select,textarea):focus-visible{outline:2px solid var(--gb-accent);outline-offset:2px}
+@media(max-width:1439px){.august-gradebook{--gb-sidebar-width:220px}}
+@media(max-width:1279px){.august-gradebook{--gb-sidebar-width:64px}.aug-brand strong,.aug-sidebar nav button span,.aug-sidebar nav button small{display:none}.aug-sidebar{padding:8px}.aug-brand,.aug-sidebar nav button{justify-content:center}}
+@media(max-width:767px){.august-gradebook{height:auto;grid-template-columns:minmax(0,1fr);padding:8px}.aug-sidebar{overflow:auto}.aug-brand{display:none}.aug-sidebar nav{display:flex;overflow-x:auto}.aug-sidebar nav button{flex:none}.aug-sidebar nav button span{display:block;white-space:nowrap}.aug-main{grid-template-rows:auto auto}.aug-hero{min-height:250px;align-items:flex-start}.aug-hero-content{width:calc(100% - 32px);margin:16px}.aug-hero-art{inset:auto 0 0;width:100%;height:112px;mask-image:linear-gradient(180deg,transparent,#000 30%)}.aug-hero-art img,.aug-hero-art video{object-position:center bottom}.aug-scroll-area{overflow:visible}}
+@media(prefers-reduced-motion:reduce){.august-gradebook *{scroll-behavior:auto;transition:none}}

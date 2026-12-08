@@ -41,7 +41,9 @@ import '../styles/GradebookHeroRefined.css';
 import '../styles/GradebookHeroCommand.css';
 import '../styles/GradebookHueEditorial.css';
 import '../styles/GradebookStudioRedesign.css';
-import { Home, Users, CalendarCheck, ClipboardList, FileUp, FileDown, ChartNoAxesCombined, ShieldAlert, Settings, History, GraduationCap } from 'lucide-react';
+import { GradebookShell, GradebookHero, ScrollArea } from '../features/gradebook/shell/GradebookShell.jsx';
+import '../features/gradebook/design-system/tokens.css';
+import '../features/gradebook/design-system/shell.css';
 
 const EMPTY_CLASS = {
   className: '',
@@ -601,67 +603,12 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
     '--gbmac-left-protect-soft':Math.min(1,.62+gradebookHero.shade/100*.26),
   };
 
-  const studioItems = [
-    ['overview', Home, 'Tổng quan', 'Overview'],
-    ['grades', BookOpen, 'Sổ điểm chính khóa', 'Gradebook'],
-    ['classes', CalendarCheck, 'Lớp & phân công', 'Classes'],
-    ['students', Users, 'Danh sách học sinh', 'Students'],
-    ['mock', GraduationCap, 'Sổ điểm thi thử', 'Mock exams'],
-    ['import', FileUp, 'Nhập điểm hàng loạt', 'Import'],
-    ['analysis', ChartNoAxesCombined, 'Phân tích học tập', 'Analytics'],
-    ['alerts', ShieldAlert, 'Cảnh báo & can thiệp', 'Interventions'],
-    ['rubric', ClipboardList, 'Đánh giá Rubric', 'Rubrics'],
-    ['reports', FileDown, 'Báo cáo & xuất file', 'Reports'],
-    ['audit', History, 'Chốt điểm & nhật ký', 'Audit & lock'],
-    ['settings', Settings, 'Thiết lập', 'Settings'],
-  ];
-  const studioTitle = studioItems.find(item => item[0] === studioScreen)?.[vi ? 2 : 3] || 'Sổ điểm';
-  return <div className="page hr-page gbmac-studio ags-studio">
-    <aside className="ags-sidebar" aria-label="Điều hướng Sổ điểm">
-      <div className="ags-brand"><BookOpenCheck size={30} aria-hidden="true"/><div><strong>AUGUSTVERSE</strong></div></div>
-      <nav>{studioItems.map(([id, Icon, titleVi, titleEn], index) => <button key={id} type="button"
-        disabled={!workspace && !['classes','overview','settings'].includes(id)}
-        className={studioScreen === id ? 'is-active' : ''} aria-current={studioScreen === id ? 'page' : undefined}
-        onClick={() => navigateStudio(id)}><Icon size={19} aria-hidden="true"/><span>{vi ? titleVi : titleEn}</span><small>{String(index+1).padStart(2,'0')}</small></button>)}</nav>
-    </aside>
-    <div className="ags-main" data-ags-screen={studioScreen}>
-    <section className={'gbmac-shell gbmac-hero-canvas gbmac-hero-refined gbmac-hero-command'+(gradebookHeroHasMedia?' has-custom-media':'')}
-      aria-label="Sổ điểm" data-ags-contained-hero="true" data-av-size-exclude="true" data-hero-config={gradebookHeroResolved?'ready':gradebookHeroLoadState} style={gradebookHeroStyle}>
-      <div className="ags-hero-art" aria-hidden="true">
-        {gradebookHeroResolved && gradebookHeroHasMedia
-          ? gradebookHero.backgroundType === 'video'
-            ? <video src={gradebookHero.backgroundUrl} autoPlay loop muted playsInline preload="metadata"/>
-            : <img src={gradebookHero.backgroundUrl} alt="" loading="eager" decoding="async"/>
-          : <img src="/assets/hue-editorial/collection-2026/04-dien-thai-hoa.webp" srcSet="/assets/hue-editorial/collection-2026/04-dien-thai-hoa.webp 1x, /assets/hue-editorial/collection-2026/04-dien-thai-hoa@2x.webp 2x" alt="" loading="eager" decoding="async"/>}
-      </div>
-      {canEditGradebookHero ? <button type="button" className="gbmac-hero-edit"
-        disabled={!gradebookHeroResolved}
-        onClick={()=>setGradebookHeroEditorOpen(true)}
-        title={vi ? 'Chỉnh sửa hình nền Sổ điểm' : 'Customize Gradebook background'}
-        aria-label={vi ? 'Chỉnh sửa hình nền Sổ điểm' : 'Customize Gradebook background'}>
-        <Pencil size={15} aria-hidden="true"/>
-      </button> : null}
-      <div className="gbmac-hero-content">
-        <div className="gbmac-shell-head">
-          <div className="gbmac-shell-identity">
-            <span className="gbmac-shell-icon" aria-hidden="true"><BookOpenCheck size={25}/></span>
-            <div className="gbmac-shell-identity-copy">
-              <div className="gbmac-shell-title">
-                <h1>{studioTitle}</h1>
-              </div>
-              <div className="gbmac-hero-meta">
-                <span>{studentCount} {vi ? 'học sinh' : 'students'}</span>
-                <span className="gbmac-meta-dot" aria-hidden="true"/>
-                <span>{activeSubject || (vi ? 'Chưa có môn' : 'No subject')}</span>
-                <span className="gbmac-meta-dot" aria-hidden="true"/>
-                <span>{activeMeta?.schoolYear || '2026–2027'}</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-        <div className="gbmac-hero-divider" aria-hidden="true" />
-        <div className="gbmac-shell-selectors" role="group" aria-label={vi ? 'Chọn lớp và học kỳ' : 'Select class and semester'}>
+  return <GradebookShell screen={studioScreen} vi={vi} hasWorkspace={Boolean(workspace)} onNavigate={navigateStudio}
+    hero={<GradebookHero screen={studioScreen} vi={vi} studentCount={studentCount} subject={activeSubject}
+      schoolYear={activeMeta?.schoolYear || '2026–2027'} config={gradebookHero} resolved={gradebookHeroResolved}
+      loadState={gradebookHeroLoadState} hasMedia={gradebookHeroHasMedia}
+      canEdit={canEditGradebookHero} onEdit={()=>setGradebookHeroEditorOpen(true)}>
+        <div className="aug-hero-selectors" role="group" aria-label={vi ? 'Chọn lớp và học kỳ' : 'Select class and semester'}>
           <label><span>{vi ? 'Lớp học' : 'Class'}</span><select value={workspaceId}
             disabled={saving || !activeClasses.length} onChange={(event)=>switchGradebookClass(event.target.value)}>
             {!activeClasses.length?<option value="">{vi ? 'Chưa có lớp' : 'No classes'}</option>:null}
@@ -672,9 +619,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
             setSelectedSemester(event.target.value);
           }}><option value="semester1">{vi ? 'Học kỳ I' : 'Semester I'}</option><option value="semester2">{vi ? 'Học kỳ II' : 'Semester II'}</option></select></label>
         </div>
-
-      </div>
-    </section>
+    </GradebookHero>}>
     {canEditGradebookHero ? <React.Suspense fallback={null}><GradebookHeroEditor
       open={gradebookHeroEditorOpen} currentUser={currentUser} language={language}
       initialConfig={gradebookHeroDraft||gradebookHeroPublished}
@@ -688,7 +633,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
       }}
     /></React.Suspense> : null}
 
-    <div className="ags-workarea">
+    <ScrollArea screen={studioScreen}>
     {!teachingAssignments.length && assignmentSource === 'assignment-sync-not-installed' ? <section className="gradebook-assignment-note hr-panel">
       <b>Phân công Brian Team chưa được đồng bộ vào tài khoản này.</b>
       <span>Sổ điểm vẫn hoạt động bình thường bằng các lớp bộ môn tự tạo.</span>
@@ -774,7 +719,6 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
         onSemesterChangeExternal={setSelectedSemester}
       />
     ) : null}
-    </div>
-    </div>
-  </div>;
+    </ScrollArea>
+  </GradebookShell>;
 }
