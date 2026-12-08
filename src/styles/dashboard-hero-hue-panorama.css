@@ -1,18 +1,18 @@
 /* AUGUSTVERSE Dashboard — continuous Huế landscape, no separate photo card.
    The shared Dashboard geometry contract still controls the overall hero size. */
 html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama{
-  --av-panorama-paper:#f8f3eb;--av-panorama-ink:#102f42;--av-panorama-red:#a9211b;
-  position:relative!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:clamp(8px,1vw,15px)!important;
-  padding:clamp(14px,1.7vw,25px) clamp(24px,3.4vw,52px)!important;
+  --av-panorama-paper:#faf2e7;--av-panorama-ink:#102f42;--av-panorama-red:#a9211b;
+  position:relative!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:clamp(8px,1.2vw,17px)!important;
+  padding:clamp(14px,1.7vw,25px) clamp(24px,3vw,46px)!important;
   border:0!important;border-radius:0!important;background:var(--av-panorama-paper)!important;box-shadow:none!important;overflow:hidden!important;isolation:isolate!important;
 }
 html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama::before,html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama::after,html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .editorial-hero-copy::before,html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .editorial-hero-copy::after,html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .editorial-hero-heading::after{content:none!important;display:none!important}
 html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-art,html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .db-hero-media{
-  position:absolute!important;inset:0 0 0 35%!important;width:auto!important;height:auto!important;max-width:none!important;
+  position:absolute!important;inset:0 0 0 34%!important;width:auto!important;height:auto!important;max-width:none!important;
   border:0!important;border-radius:0!important;transform:none!important;rotate:none!important;clip-path:none!important;filter:none!important;box-shadow:none!important;
   z-index:0!important;pointer-events:none!important;overflow:hidden!important;opacity:1!important;
-  mask-image:linear-gradient(to right,transparent 0%,#000 44%,#000 100%)!important;
-  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 44%,#000 100%)!important;
+  mask-image:none!important;
+  -webkit-mask-image:none!important;
 }
 html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-art img,html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .db-hero-media img,html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .db-hero-media video{
   display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
@@ -22,7 +22,7 @@ html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial
 html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .db-hero-media img,html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .db-hero-media video{object-fit:var(--db-media-fit,cover)!important;object-position:var(--db-media-position,50% 50%)!important;opacity:var(--db-media-opacity,1)!important}
 html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .db-hero-media-shade{background:linear-gradient(90deg,var(--av-panorama-paper),transparent 65%)!important;opacity:var(--db-shade-opacity,.16)!important}
 html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .editorial-hero-copy{
-  display:block!important;position:relative!important;z-index:2!important;width:min(64%,820px)!important;max-width:none!important;min-width:0!important;
+  display:block!important;position:relative!important;z-index:2!important;width:min(57%,790px)!important;max-width:none!important;min-width:0!important;
   padding:0 0 0 clamp(15px,2vw,30px)!important;margin:0!important;border:0!important;border-inline-start:2px solid var(--av-panorama-red)!important;
   background:transparent!important;transform:none!important;filter:none!important;box-shadow:none!important;
 }
@@ -36,9 +36,9 @@ html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial
 html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .editorial-hero-heading h1{font-size:clamp(30px,3.9vw,59px)!important;font-weight:500!important;width:100%!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;text-wrap:balance!important}
 html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama.has-dashboard-custom-hero .editorial-hero-heading h1{color:var(--db-heading-color,var(--av-panorama-ink))!important}
 html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .db-hue-lede{display:block!important;margin:8px 0 0!important;padding:0!important;width:min(100%,62ch)!important;max-width:100%!important;color:#4e565a!important;font:400 clamp(11px,1.05vw,15px)/1.45 system-ui,sans-serif!important}
-html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-focus{position:relative;z-index:3;display:flex;align-items:center;gap:clamp(6px,1vw,13px);width:min(66%,840px);min-width:0}
+html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-focus{position:relative;z-index:3;display:flex;align-items:center;gap:clamp(6px,1vw,13px);width:min(63%,840px);min-width:0}
 html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-avatar{position:relative;overflow:hidden;display:grid;place-items:center;flex:0 0 clamp(35px,4vw,60px);width:clamp(35px,4vw,60px);height:clamp(35px,4vw,60px);border:2px solid #b53c30;border-radius:50%;background:linear-gradient(135deg,#f3e1c7,#e8d4bb);color:#87392d;font:700 clamp(13px,1.5vw,21px)/1 system-ui,sans-serif}
-html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-pill{display:flex;align-items:center;gap:9px;min-width:0;max-width:100%;padding:8px 12px;border:1px solid #efd5c6;border-radius:22px;background:#f9e9dcde;color:#a9211b;cursor:pointer;text-align:left;box-shadow:none;transition:background .15s}
+html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-pill{display:flex;align-items:center;gap:9px;min-width:0;max-width:100%;padding:8px 12px;border:1px solid #efd5c6;border-radius:22px;background:#fff2e8ef;color:#a9211b;cursor:pointer;text-align:left;box-shadow:none;transition:background .15s}
 html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-pill:first-of-type{flex:1 1 58%;min-width:0}
 html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-pill:last-of-type{flex:0 1 auto}
 html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-pill>svg{width:22px;height:22px;flex:0 0 22px}
@@ -68,3 +68,20 @@ html body #root#root#root .app-shell[data-route="dashboard"] .gd-top-grid.db-her
  html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-art img{object-position:center bottom!important}
 }
 @media(prefers-reduced-motion:reduce){html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-pill{transition:none}}
+
+/* The panorama owns its art: mask the actual image, not an empty contain box.
+   A separate, full-width landscape extends the original temple scene to the left. */
+html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama.has-panorama-default-art{background:linear-gradient(180deg,#faeee0 0%,#faf4e9 70%,#f8f3eb 100%)!important}
+html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-landscape{position:absolute!important;inset:0!important;z-index:0!important;pointer-events:none!important;background:url('/assets/hue-editorial/dashboard-thien-mu-landscape.svg') center bottom/100% 100% no-repeat!important}
+html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-art{inset:0 0 0 38%!important;display:flex!important;align-items:flex-end!important;justify-content:flex-end!important;z-index:1!important;background:none!important;mask-image:none!important;-webkit-mask-image:none!important}
+html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-art img{position:relative!important;inset:auto!important;width:auto!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:right bottom!important;mask-image:linear-gradient(90deg,transparent 0%,#000 25%,#000 100%),linear-gradient(180deg,transparent 0%,#000 7%,#000 86%,transparent 100%)!important;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 25%,#000 100%),linear-gradient(180deg,transparent 0%,#000 7%,#000 86%,transparent 100%)!important;mask-composite:intersect!important;-webkit-mask-composite:source-in!important;mix-blend-mode:multiply!important}
+html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-art::after{content:none!important;display:none!important}
+html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-focus{z-index:4}
+@media(min-width:801px){
+ html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-art img{height:100%!important;width:auto!important}
+}
+@media(max-width:800px){
+ html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-landscape{background-size:auto 57%!important;background-position:center bottom!important}
+ html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-art{inset:46% 0 0 0!important;align-items:flex-end!important;justify-content:center!important}
+ html body #root#root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.av-hue-panorama .av-panorama-art img{height:auto!important;width:100%!important;max-height:100%!important;object-position:center bottom!important;mask-image:linear-gradient(180deg,transparent,#000 18%,#000 90%,transparent)!important;-webkit-mask-image:linear-gradient(180deg,transparent,#000 18%,#000 90%,transparent)!important}
+}

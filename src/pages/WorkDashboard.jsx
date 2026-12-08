@@ -519,7 +519,8 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
     /></React.Suspense> : null}
     <div className="gd-shell">
       <section className="gd-top-grid db-hero-minimal-frame">
-        <header className={`editorial-hero is-minimal av-hue-panorama ${hasDashboardHeroMedia ? 'has-dashboard-custom-hero' : hero.showArtwork ? 'has-hue-default-art' : ''}`} style={dashboardHeroStyle} ref={heroExclusionRef}>
+        <header className={`editorial-hero is-minimal av-hue-panorama ${hasDashboardHeroMedia ? 'has-dashboard-custom-hero' : hero.showArtwork ? 'has-panorama-default-art' : ''}`} style={dashboardHeroStyle} ref={heroExclusionRef}>
+          {!hasDashboardHeroMedia && hero.showArtwork ? <div className="av-panorama-landscape" aria-hidden="true"/> : null}
           {hasDashboardHeroMedia ? <div className="db-hero-media" aria-hidden="true">
             {hero.backgroundType === 'video'
               ? <video src={hero.backgroundUrl} autoPlay muted loop playsInline preload="metadata"/>
