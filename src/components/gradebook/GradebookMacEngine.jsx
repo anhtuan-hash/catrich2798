@@ -1,3 +1,4 @@
+import { DataTable, ScoreField, WorkspaceToolbar, MetricCard, SectionPanel, PrimaryButton, SecondaryButton } from '../../features/gradebook/components/Primitives.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -269,7 +270,7 @@ function ScoreInput({ value, onChange, label, disabled=false }) {
     if (normalized !== String(value ?? '')) onChange(normalized);
   };
 
-  return <input
+  return <ScoreField
     className="hr-grade-input"
     inputMode="decimal"
     autoComplete="off"
@@ -955,7 +956,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   </>;
 
   const regularTable = () => (
-    <div className="gbmac-table-viewport" ref={scoreTableRef} tabIndex={0} aria-label="Bảng điểm cuộn ngang và dọc">
+    <DataTable className="gbmac-table-viewport" ref={scoreTableRef} tabIndex={0} aria-label="Bảng điểm cuộn ngang và dọc">
       <table className="gbmac-table gbmac-regular-table" style={{ minWidth: Math.max(980, 320 + activeRound.columns.length * 124 + 3 * 122) }}>
         <thead><tr>
           <th className="gbmac-pin-index">STT</th>
@@ -997,11 +998,11 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
           })}
         </tbody>
       </table>
-    </div>
+    </DataTable>
   );
 
   const examTable = (kind,title) => (
-    <div className="gbmac-table-viewport gbmac-exam-viewport">
+    <DataTable className="gbmac-table-viewport gbmac-exam-viewport">
       <table className="gbmac-table gbmac-exam-table">
         <thead><tr><th className="gbmac-pin-index">STT</th><th className="gbmac-pin-name">Học sinh</th><th>{title}</th><th>Trạng thái</th></tr></thead>
         <tbody>{visibleStudents.map((student)=>{
@@ -1015,11 +1016,11 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
           </tr>;
         })}</tbody>
       </table>
-    </div>
+    </DataTable>
   );
 
   const summaryTable = () => (
-    <div className="gbmac-table-viewport" tabIndex={0} aria-label="Bảng tổng hợp điểm học kỳ">
+    <DataTable className="gbmac-table-viewport" tabIndex={0} aria-label="Bảng tổng hợp điểm học kỳ">
       <table className="gbmac-table gbmac-summary-table">
         <thead><tr>
           <th className="gbmac-pin-index">STT</th><th className="gbmac-pin-name">Học sinh</th>
@@ -1048,7 +1049,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
           </tr>;
         })}</tbody>
       </table>
-    </div>
+    </DataTable>
   );
 
 
@@ -1061,13 +1062,13 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   const scoreScreen=studioScreen==='grades'||studioScreen==='mock';
   const statusText=savePending?'Đang lưu…':dirty?'Chưa lưu':'Đã lưu';
   const overview=<div className="ags-overview">
-    <div className="ags-kpis">{[[students.length,'Học sinh',UsersRound],[6,'Thành phần điểm',BookOpen],[missionSummary.percent+'%','Tiến độ nhập điểm',BarChart3],[analysis.atRisk.length,'Cần theo dõi',ShieldCheck]].map(([value,label,Icon])=><article key={label}><Icon size={23}/><div><strong>{value}</strong><span>{label}</span></div></article>)}</div>
+    <div className="ags-kpis">{[[students.length,'Học sinh',UsersRound],[6,'Thành phần điểm',BookOpen],[missionSummary.percent+'%','Tiến độ nhập điểm',BarChart3],[analysis.atRisk.length,'Cần theo dõi',ShieldCheck]].map(([value,label,Icon])=><MetricCard key={label} icon={Icon} value={value} label={label}/>)}</div>
     <div className="ags-overview-grid">
-      <section className="ags-card"><div className="ags-card-head"><h3>Tiến độ nhập điểm</h3><button onClick={()=>onStudioScreen?.('analysis')}>Xem chi tiết →</button></div>{missionSections.map(s=><button className="ags-progress-row" key={s.id} onClick={()=>openMissionSection(s.id)}><span>{s.label}</span><i><b style={{width:s.percent+'%'}}/></i><strong>{s.percent}%</strong></button>)}</section>
+      <SectionPanel className="ags-card"><div className="ags-card-head"><h3>Tiến độ nhập điểm</h3><button onClick={()=>onStudioScreen?.('analysis')}>Xem chi tiết →</button></div>{missionSections.map(s=><button className="ags-progress-row" key={s.id} onClick={()=>openMissionSection(s.id)}><span>{s.label}</span><i><b style={{width:s.percent+'%'}}/></i><strong>{s.percent}%</strong></button>)}</SectionPanel>
       <section className="ags-card"><div className="ags-card-head"><h3 title={'Chỉ tính học sinh đủ 6 thành phần điểm; không phải xếp loại chính thức.'}>Phân bố điểm trung bình</h3></div><div className="ags-distribution"><div className="ags-donut" style={{background:completeAverages.length?'conic-gradient('+bandStops+')':'#e7e5e0'}} aria-hidden="true"><div><strong>{completeAverages.length}</strong><small>/{students.length}</small></div></div><div className="ags-band-list">{bands.map(([label,count,color])=><div key={label}><i style={{background:color}}/><span>{label}</span><strong>{count}</strong></div>)}</div></div></section>
       <section className="ags-card"><div className="ags-card-head"><h3>Cảnh báo & can thiệp</h3><button onClick={()=>onStudioScreen?.('alerts')}>Xem danh sách →</button></div><div className="ags-risk"><strong>{analysis.rows.filter(r=>r.low).length}</strong><span>Có điểm dưới ngưỡng</span></div><div className="ags-risk ags-risk-warm"><strong>{analysis.rows.filter(r=>r.dropping).length}</strong><span>Điểm TX suy giảm</span></div><p className="ags-muted">Cảnh báo theo quy tắc, không phải dự đoán AI.</p></section>
     </div>
-    <div className="ags-overview-bottom"><section className="ags-card"><div className="ags-card-head"><h3>Bản đồ điểm lớp {workspace.classProfile?.className||''}</h3><button onClick={()=>onStudioScreen?.('analysis')}>Xem toàn bộ →</button></div><div className="ags-table-scroll"><table className="ags-heat"><thead><tr><th>Học sinh</th>{['TX1','TX2','TX3','TX4','GK','CK'].map(label=><th key={label}>{label}</th>)}</tr></thead><tbody>{analysis.rows.slice(0,8).map(r=><tr key={r.id}><th>{r.name}</th>{[...r.rounds,r.midterm,r.final].map((n,i)=><td key={i}><span data-band={n==null?'empty':n<5?'low':n<7?'mid':n<8?'good':'high'}>{n==null?'—':formatScore(n)}</span></td>)}</tr>)}</tbody></table></div></section>
+    <div className="ags-overview-bottom"><section className="ags-card"><div className="ags-card-head"><h3>Bản đồ điểm lớp {workspace.classProfile?.className||''}</h3><button onClick={()=>onStudioScreen?.('analysis')}>Xem toàn bộ →</button></div><div className="ags-table-scroll"><table className="ags-heat"><thead><tr><th>Học sinh</th>{['TX1','TX2','TX3','TX4','GK','CK'].map(label=><th key={label}>{label}</th>)}</tr></thead><tbody>{analysis.rows.map(r=><tr key={r.id}><th>{r.name}</th>{[...r.rounds,r.midterm,r.final].map((n,i)=><td key={i}><span data-band={n==null?'empty':n<5?'low':n<7?'mid':n<8?'good':'high'}>{n==null?'—':formatScore(n)}</span></td>)}</tr>)}</tbody></table></div></section>
     <section className="ags-card"><div className="ags-card-head"><h3>Hoạt động gần đây</h3><button onClick={()=>onStudioScreen?.('audit')}>Nhật ký →</button></div>{(gradebook.auditHistory||[]).slice(0,5).map((a,i)=><div key={a.id||i} className="ags-activity"><strong>{a.action==='restore'?'Khôi phục điểm':'Lưu sổ điểm'} · {a.count} thay đổi</strong><small>{new Date(a.at).toLocaleString('vi-VN')} · {a.author||'Giáo viên'}</small></div>)}{!gradebook.auditHistory?.length?<p className="ags-muted">Chưa có nhật ký lưu điểm.</p>:null}</section></div>
   </div>;
   return <section className={'gbmac ags-engine'+(density==='compact'?' gbmac-compact':'')+(focusMode?' ags-focus':'')} data-gbmac-view={view} hidden={studioScreen==='students'}>
@@ -1155,7 +1156,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
     {exportMessage ? <div className={'gbmac-message is-'+exportMessage.type} role="status">{exportMessage.text}</div> : null}
 
     <div className="gbmac-workspace" id="gb5-grade-entry" data-ags-entry={view==='mock'?'mock':'regular'}>
-      <header className="gbmac-workspace-heading" hidden={view==='mock'&&Boolean(onStudioScreen)}>
+      <header className="gbmac-workspace-heading" hidden={Boolean(onStudioScreen)}>
         <div>
           <h2 title={view==='summary'?'Điểm trung bình chỉ hiển thị khi đủ thành phần':undefined}>{view==='summary' ? 'Tổng hợp điểm' : view==='mock' ? 'Điểm thi thử' : view.startsWith('regular-') ? 'TX · Đợt '+(roundIndex+1) : labels[view]}</h2>
           
@@ -1165,7 +1166,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
           {savePending?'Đang lưu…':dirty?'Có thay đổi chưa lưu':'Đã lưu'}
         </div>
       </header>
-      <div className="gbmac-toolbar">
+      <WorkspaceToolbar className="gbmac-toolbar">
         <label className="gbmac-search">
           <Search size={17} aria-hidden="true"/><span className="sr-only">Tìm học sinh</span>
           <input ref={studentSearchRef} type="search" aria-label="Tìm theo tên hoặc mã học sinh"
@@ -1183,19 +1184,19 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
         <div className="gbmac-primary-actions">
           {onStudioScreen && view.startsWith('regular-') ? <button type="button" className="gbmac-outline" onClick={()=>onStudioScreen('import')}><FileSpreadsheet size={16} aria-hidden="true"/> Nhập nhanh</button> : null}
           {dirty ? <button type="button" className="gbmac-undo" disabled={savePending} onClick={discard}>Hoàn tác</button> : null}
-          <button type="button" className="gbmac-save" onClick={save} disabled={!dirty||savePending}>
+          <PrimaryButton type="button" className="gbmac-save" onClick={save} disabled={!dirty||savePending}>
             <Save size={16} aria-hidden="true"/>{savePending?'Đang lưu…':'Lưu điểm'}
-          </button>
-          {view!=='mock'?<button type="button" className="gbmac-outline" onClick={openClassGradebook} disabled={!students.length||Boolean(exporting)}>
+          </PrimaryButton>
+          {view!=='mock'?<SecondaryButton type="button" className="gbmac-outline" onClick={openClassGradebook} disabled={!students.length||Boolean(exporting)}>
             <FileSpreadsheet size={16} aria-hidden="true"/> Xuất Excel
-          </button>:null}
+          </SecondaryButton>:null}
           {view!=='mock'?<button type="button" className="gbmac-outline" onClick={openStudentReport} disabled={!students.length||Boolean(exporting)}>
             <FileText size={16} aria-hidden="true"/> Phiếu PDF
           </button>:null}
           {view.startsWith('regular-')&&onStudioScreen?<><button type="button" className="gbmac-add-column" disabled={finalized} onClick={addRegularColumn} title="Thêm cột điểm" aria-label="Thêm cột điểm"><Plus size={17} aria-hidden="true"/></button>
           <button type="button" className="gbmac-outline" disabled={finalized||!visibleStudents.length} onClick={focusNextEmptyScore} title="Ô trống tiếp theo" aria-label="Ô trống tiếp theo"><ArrowDownToLine size={16} aria-hidden="true"/></button></>:null}
         </div>
-      </div>
+      </WorkspaceToolbar>
       {view.startsWith('regular-') ? <p className="gbmac-shortcut-hint" role="note"><span aria-hidden="true">⌨</span> Nhập nhanh: <strong>96 → 9,6</strong> · <strong>818 → 8,2</strong> · Điểm có dấu thập phân giữ nguyên. Hoàn tất bằng Enter hoặc Tab.</p> : null}
       {view.startsWith('regular-') && !onStudioScreen ? <div className="gbmac-table-actions">
         <button type="button" className="gbmac-add-column" disabled={finalized} onClick={addRegularColumn}>

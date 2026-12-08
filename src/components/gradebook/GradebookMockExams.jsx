@@ -1,3 +1,4 @@
+import { DataTable, ScoreField } from '../../features/gradebook/components/Primitives.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpenCheck, CalendarDays, Download, Plus, ShieldCheck, Trash2, ClipboardPaste, LockKeyhole, UnlockKeyhole, TrendingUp, ArrowUpRight, ArrowDownRight, Minus, FileSpreadsheet } from 'lucide-react';
 import {
@@ -8,7 +9,7 @@ import {
 import './GradebookMockExams.css';
 
 function MockScoreInput({ value, disabled, label, onChange }) {
-  return <input
+  return <ScoreField
     type="text" inputMode="decimal" className="gb-mock-score"
     aria-label={label} placeholder="—" disabled={disabled}
     value={value ?? ''}
@@ -217,7 +218,7 @@ export default function GradebookMockExams({
           </div>;
         })}
       </div>
-      <div className="gb-mock-table-wrap" role="region" aria-label="Bảng điểm thi thử" tabIndex={0}>
+      <DataTable className="gb-mock-table-wrap" role="region" aria-label="Bảng điểm thi thử" tabIndex={0}>
         <table className="hr-grade-table gb-mock-table">
           <thead><tr><th className="gb-mock-stt">STT</th><th className="gb-mock-student">Học sinh</th>
             {displayedExams.map((exam) => { const index = exams.findIndex((item) => item.id === exam.id); return <th key={exam.id} className="gb-mock-exam-head">
@@ -260,7 +261,7 @@ export default function GradebookMockExams({
             </td> : null}
           </tr>)}</tbody>
         </table>
-      </div>
+      </DataTable>
       {!visibleStudents.length ? <p className="gb-mock-no-students">Chưa có học sinh phù hợp với bộ lọc đang chọn.</p> : null}
       <p className="gb-mock-hint">Ô trống = chưa nhập · 0 = điểm 0 hợp lệ · Δ = chênh lệch hai lần gần nhất · Khóa lần thi để tránh sửa nhầm · Nhấn “Lưu bảng điểm” để đồng bộ dữ liệu.</p>
     </>}

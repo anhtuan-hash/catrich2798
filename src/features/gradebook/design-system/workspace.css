@@ -1,0 +1,61 @@
+/* Presentation migration for live gradebook content. Shared semantic tokens,
+   no root-specificity escalation. Legacy component styles remain until their
+   own JSX migration is complete. */
+.august-gradebook .ags-engine:not([hidden]),.august-gradebook .ags-grade-content:not([hidden]){display:flex;flex-direction:column;gap:var(--gb-space-2);min-width:0;min-height:0}
+.august-gradebook [hidden]{display:none}
+.august-gradebook .aug-scroll-area:is([data-screen=grades],[data-screen=mock])>.ags-engine{flex:1}
+.august-gradebook .ags-grade-content:not([hidden]),.august-gradebook .gbmac-workspace{flex:1;min-height:0;min-width:0}
+.august-gradebook .gbmac-workspace{display:flex;flex-direction:column;background:var(--gb-surface);border:1px solid var(--gb-border);border-radius:var(--gb-radius-panel);gap:0}
+.august-gradebook .aug-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--gb-border);background:var(--gb-surface)}
+.august-gradebook .gbmac-primary-actions{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.august-gradebook .gbmac-tabs:not([hidden]){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:4px;background:var(--gb-surface);border:1px solid var(--gb-border);border-radius:8px}
+.august-gradebook .gbmac-tabs button{background:transparent;border:0;border-radius:6px;color:var(--gb-ink);font:600 13px var(--gb-font);min-height:36px}
+.august-gradebook .gbmac-tabs button.is-selected{background:var(--gb-accent);color:white}
+.august-gradebook .aug-data-scroll{min-width:0;min-height:100px;max-width:100%;overflow:auto;flex:1;scrollbar-width:thin;overscroll-behavior:contain}
+.august-gradebook .aug-data-scroll table{border-collapse:separate;border-spacing:0;color:var(--gb-ink);width:100%;font:500 13px/1.4 var(--gb-font)}
+.august-gradebook .aug-data-scroll :is(td,th){padding:4px 8px;border:0;border-bottom:1px solid var(--gb-border);height:42px;background:var(--gb-surface)}
+.august-gradebook .aug-data-scroll tbody tr:nth-child(even) td{background:var(--gb-paper)}
+.august-gradebook .aug-data-scroll thead th{position:sticky;top:0;z-index:3;background:var(--gb-surface-secondary);font-weight:600}
+.august-gradebook .aug-data-scroll :is(.gbmac-pin-index,.gb-mock-stt){position:sticky;left:0;min-width:44px;width:44px;z-index:2}
+.august-gradebook .aug-data-scroll :is(.gbmac-pin-name,.gb-mock-student){position:sticky;left:44px;min-width:200px;width:200px;z-index:2}
+.august-gradebook .aug-data-scroll thead :is(.gbmac-pin-index,.gbmac-pin-name,.gb-mock-stt,.gb-mock-student){z-index:4}
+.august-gradebook .aug-score-field{width:100%;min-width:64px;height:32px;border:1px solid var(--gb-border);border-radius:6px;background:var(--gb-surface);text-align:center;font:500 13px var(--gb-font);color:var(--gb-ink)}
+.august-gradebook .aug-score-field[aria-invalid=true]{border-color:var(--gb-danger)}
+.august-gradebook .aug-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:4px 12px;border:1px solid var(--gb-border);border-radius:6px;background:var(--gb-surface);color:var(--gb-ink);font:600 12px var(--gb-font);cursor:pointer}
+.august-gradebook .aug-button-primary{background:var(--gb-ink);color:white;border-color:var(--gb-ink)}
+.august-gradebook .aug-button:disabled{opacity:.5;cursor:default}
+.august-gradebook .ags-overview{display:grid;gap:12px;min-width:0}
+.august-gradebook .ags-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.august-gradebook .aug-metric{display:flex;gap:12px;align-items:center;padding:12px 16px;min-height:76px;background:var(--gb-surface);border:1px solid var(--gb-border);border-radius:8px}
+.august-gradebook .aug-metric strong{display:block;font-size:28px;line-height:1.1;font-weight:700}
+.august-gradebook .aug-metric span{display:block;color:var(--gb-muted);font-size:12px}
+.august-gradebook .ags-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.august-gradebook .ags-overview-bottom{display:grid;grid-template-columns:minmax(0,65fr) minmax(0,35fr);gap:12px}
+.august-gradebook :is(.aug-panel,.ags-card,.ags-roster,.ags-inline){background:var(--gb-surface);border:1px solid var(--gb-border);border-radius:8px;padding:12px;min-width:0;box-shadow:none}
+.august-gradebook .ags-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.august-gradebook .ags-card-head h3{margin:0;font:650 18px/1.3 var(--gb-font);color:var(--gb-ink)}
+.august-gradebook .ags-card-head button{border:0;background:transparent;color:var(--gb-ink);font:600 12px var(--gb-font)}
+.august-gradebook .ags-progress-row{display:grid;grid-template-columns:76px 1fr 40px;gap:8px;align-items:center;min-height:28px;background:none;border:0;color:var(--gb-ink);font:500 12px var(--gb-font);width:100%}
+.august-gradebook .ags-progress-row i{height:6px;background:var(--gb-surface-secondary);border-radius:4px;overflow:hidden}.august-gradebook .ags-progress-row i b{display:block;height:100%;background:var(--gb-ink)}
+.august-gradebook .ags-distribution{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.august-gradebook .ags-donut{display:grid;place-items:center;width:96px;height:96px;border-radius:50%}.august-gradebook .ags-donut>div{display:grid;place-content:center;text-align:center;width:76px;height:76px;background:var(--gb-surface);border-radius:50%}.august-gradebook .ags-donut strong{font-size:24px}
+.august-gradebook .ags-band-list{flex:1;display:grid;gap:8px}.august-gradebook .ags-band-list>div{display:flex;align-items:center;gap:8px;font-size:12px}.august-gradebook .ags-band-list i{width:8px;height:8px;border-radius:2px}.august-gradebook .ags-band-list strong{margin-left:auto}
+.august-gradebook .ags-risk{display:flex;align-items:center;gap:8px;padding:12px;background:#F7E9E6;color:var(--gb-danger);border-radius:6px;margin-bottom:8px}.august-gradebook .ags-risk-warm{background:#F4EAD6;color:#805C22}.august-gradebook .ags-risk strong{font-size:22px}
+.august-gradebook .ags-muted{font-size:12px;color:var(--gb-muted)}
+.august-gradebook .ags-table-scroll{overflow:auto;max-height:280px}.august-gradebook .ags-heat{border-collapse:collapse;width:100%;font-size:12px}.august-gradebook .ags-heat :is(td,th){padding:6px;border-bottom:1px solid var(--gb-border)}.august-gradebook .ags-heat thead th{position:sticky;top:0;background:var(--gb-surface-secondary)}
+.august-gradebook .ags-heat td span{display:block;min-width:32px;text-align:center;border-radius:4px;padding:4px;background:var(--gb-surface-secondary)}.august-gradebook .ags-heat span[data-band=low]{background:#EACAC6}.august-gradebook .ags-heat span[data-band=mid]{background:#EBDDAD}.august-gradebook .ags-heat span[data-band=good]{background:#CFDFE7}.august-gradebook .ags-heat span[data-band=high]{background:#D2E5D7}
+.august-gradebook .ags-activity{border-left:2px solid var(--gb-border);padding:8px;display:grid;gap:4px;overflow-wrap:anywhere}.august-gradebook .ags-activity small{color:var(--gb-muted)}
+.august-gradebook .ags-export-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.august-gradebook .ags-actionbar{display:flex;align-items:center;gap:8px;padding:8px;background:var(--gb-surface);border:1px solid var(--gb-border);border-radius:8px}.august-gradebook .ags-actionbar span{margin-right:auto}
+.august-gradebook .ags-inline .gbmac-utilities-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.august-gradebook .ags-mock-compact{min-width:0;min-height:0;display:flex;flex-direction:column;flex:1;gap:8px;padding:8px;background:var(--gb-surface)}
+.august-gradebook .ags-mock-compact .gb-mock-hero{display:flex;align-items:center;justify-content:space-between;background:transparent;color:var(--gb-ink);padding:4px;gap:8px}
+.august-gradebook .ags-mock-compact .gb-mock-hero h2{font:650 15px var(--gb-font);color:var(--gb-ink);margin:0}
+.august-gradebook .ags-mock-compact .gb-mock-metrics{display:flex;gap:8px}.august-gradebook .ags-mock-compact .gb-mock-metrics>div{background:var(--gb-paper);color:var(--gb-ink);border:1px solid var(--gb-border);border-radius:6px;padding:4px 8px}
+.august-gradebook .ags-mock-compact :is(.gb-mock-icon,.gb-mock-actions>div:first-child,.gb-mock-view-title){display:none}
+.august-gradebook .ags-mock-compact .gb-mock-progress{display:flex;gap:8px;overflow:auto}
+.august-gradebook .ags-mock-compact .gb-mock-progress-item{background:var(--gb-paper);border:1px solid var(--gb-border);border-radius:6px;min-width:100px}
+.august-gradebook .ags-mock-compact .gb-mock-trends{background:var(--gb-paper);border:1px solid var(--gb-border);border-radius:6px;padding:4px 8px}
+.august-gradebook .ags-mock-compact .ags-mock-trend-summary{display:flex;align-items:center;gap:8px;cursor:pointer}
+.august-gradebook .ags-mock-compact .ags-mock-trend-summary span{margin-left:auto}
+@media(max-width:1100px){.august-gradebook .ags-kpis,.august-gradebook .ags-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){.august-gradebook :is(.ags-overview-grid,.ags-overview-bottom,.ags-export-cards,.ags-inline .gbmac-utilities-settings){grid-template-columns:minmax(0,1fr)}.august-gradebook .aug-data-scroll{max-height:50dvh}.august-gradebook .gbmac-tabs:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}}

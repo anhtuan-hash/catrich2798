@@ -40,7 +40,7 @@ import '../styles/GradebookHeroCanvas.css';
 import '../styles/GradebookHeroRefined.css';
 import '../styles/GradebookHeroCommand.css';
 import '../styles/GradebookHueEditorial.css';
-import '../styles/GradebookStudioRedesign.css';
+import '../features/gradebook/design-system/workspace.css';
 import { GradebookShell, GradebookHero, ScrollArea } from '../features/gradebook/shell/GradebookShell.jsx';
 import '../features/gradebook/design-system/tokens.css';
 import '../features/gradebook/design-system/shell.css';
