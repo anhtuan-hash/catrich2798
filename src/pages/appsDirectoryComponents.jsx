@@ -132,14 +132,28 @@ export function AppsDirectoryHero({ language, isAdmin, editMode, saving, visible
     onBrowse?.();
   };
 
+  const quickFilters = (
+    <div className="editorial-apps-filter-chips" aria-label={vi ? 'Bộ lọc nhanh ứng dụng' : 'Quick app filters'}>
+          {filterOptions.map(({ id, label, icon: FilterIcon }) => (
+            <button key={id} type="button" className={activeFilter === id ? 'is-active' : ''} onClick={() => applyFilter(id)} aria-pressed={activeFilter === id}>
+              <FilterIcon aria-hidden="true" /><span>{label}</span>
+            </button>
+          ))}
+          {onToggleFilters && <button type="button" className="is-search-toggle" onClick={onToggleFilters} aria-expanded={showFilters} aria-controls="apps-directory-filter-panel">
+            <SlidersHorizontal aria-hidden="true"/><span>{vi ? 'Tìm kiếm & lọc' : 'Search & filter'}</span>
+          </button>}
+        </div>
+  );
+
   return (
-    <header className="editorial-apps-hero">
+    <>
+    <header className={`editorial-apps-hero${hueEditorial ? ' av-apps-panorama' : ''}`}>
       <div className="editorial-apps-hero-copy">
         <p className="editorial-apps-eyebrow">BRIAN ENGLISH · APP DIRECTORY</p>
         <h1>{vi ? <><span className="editorial-apps-title-line">Kho <em>ứng dụng</em></span>{!hueEditorial && <><br /><span className="editorial-apps-subtitle-line">dành cho giáo viên</span></>}</> : <><span className="editorial-apps-title-line">{hueEditorial ? <>App <em>directory</em></> : <>Teacher <em>app</em></>}</span>{!hueEditorial && <><br /><span className="editorial-apps-subtitle-line">directory</span></>}</>}</h1>
         <p className="editorial-apps-lede">
           {hueEditorial
-            ? (vi ? 'Hệ sinh thái ứng dụng hỗ trợ dạy · học · quản lí.' : 'Apps for teaching, learning and school management.')
+            ? (vi ? 'Tập hợp các công cụ, học liệu và tiện ích hỗ trợ dạy học, quản lí và chuyên môn trong một không gian thống nhất.' : 'Teaching tools, learning resources and school management utilities in one unified workspace.')
             : (vi ? 'Khám phá và sử dụng các ứng dụng học tập hữu ích dành riêng cho giáo viên Brian English.' : 'Discover and launch useful teaching applications built for the Brian English workspace.')}
         </p>
 
@@ -150,16 +164,7 @@ export function AppsDirectoryHero({ language, isAdmin, editMode, saving, visible
           {isAdmin && editMode && <button type="button" className="is-utility" onClick={onReset} disabled={saving}>{t.reset}</button>}
         </div>
 
-        <div className="editorial-apps-filter-chips" aria-label={vi ? 'Bộ lọc nhanh ứng dụng' : 'Quick app filters'}>
-          {filterOptions.map(({ id, label, icon: FilterIcon }) => (
-            <button key={id} type="button" className={activeFilter === id ? 'is-active' : ''} onClick={() => applyFilter(id)} aria-pressed={activeFilter === id}>
-              <FilterIcon aria-hidden="true" /><span>{label}</span>
-            </button>
-          ))}
-          {onToggleFilters && <button type="button" className="is-search-toggle" onClick={onToggleFilters} aria-expanded={showFilters} aria-controls="apps-directory-filter-panel">
-            <SlidersHorizontal aria-hidden="true"/><span>{vi ? 'Tìm kiếm & lọc' : 'Search & filter'}</span>
-          </button>}
-        </div>
+        {!hueEditorial && quickFilters}
       </div>
 
       <div className="editorial-apps-hero-side">
@@ -203,5 +208,7 @@ export function AppsDirectoryHero({ language, isAdmin, editMode, saving, visible
         </div>
       </div>
     </header>
+    {hueEditorial && <div className="av-apps-filter-rail">{quickFilters}</div>}
+    </>
   );
 }
