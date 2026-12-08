@@ -277,9 +277,9 @@ export default function HomeroomGlassHero({
   >
     {editorial && !hasCustomBackground ? (
       <div className="hr-campus-scene hr-campus-scene--hue" aria-hidden="true">
-        <img src="/assets/hue-editorial/collection-2026/03-cau-truong-tien.webp"
-          srcSet="/assets/hue-editorial/collection-2026/03-cau-truong-tien.webp 1920w, /assets/hue-editorial/collection-2026/03-cau-truong-tien@2x.webp 3840w"
-          sizes="(max-width: 760px) 100vw, 55vw" alt="" width="1920" height="1080" decoding="async" />
+        <img src="/assets/hue-editorial/fine-ink/settings-ngo-mon.webp"
+          srcSet="/assets/hue-editorial/fine-ink/settings-ngo-mon.webp 1152w, /assets/hue-editorial/fine-ink/settings-ngo-mon@2x.webp 2060w"
+          sizes="(max-width: 760px) 100vw, 55vw" alt="" width="1152" height="427" decoding="async" />
       </div>
     ) : <CampusScene />}
     {hasCustomBackground ? <div className="hr-campus-hero__custom-media" aria-hidden="true">
