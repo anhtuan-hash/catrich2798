@@ -1349,7 +1349,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
                     <button type="button" onClick={()=>setFocusMode(x=>!x)}>
                       {focusMode?'Thoát tập trung':'Chế độ tập trung'}
                     </button>
-                    {showMockExams?<button type="button" onClick={()=>{setView('mock');setInsightsOpen(false);}}>Thi thử lớp 12</button>:null}
+                    {showMockExams?<button type="button" onClick={()=>{onStudioScreen?.('mock');setView('mock');setInsightsOpen(false);}}>Thi thử lớp 12</button>:null}
                   </div>
                 </section>
                 <section className="gbmac-utilities-settings-card">
