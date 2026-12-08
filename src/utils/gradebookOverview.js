@@ -1,0 +1,12 @@
+// Read-only dashboard statistics. Missing marks are excluded; zero is valid.
+export function buildOverview(students,semester,roundScore,scoreNumber,semesterAverage){
+ const roster=students.filter(s=>s.active!==false),ids=roster.map(s=>s.id);
+ const valid=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=10?n:null;
+ const mean=values=>values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
+ const band=n=>n>=8.5?0:n>=7?1:n>=5.5?2:3;
+ const buckets=values=>[0,1,2,3].map(i=>values.filter(n=>band(n)===i).length);
+ const rows=roster.map(s=>({id:s.id,name:s.fullName||s.name||'',values:[...Array.from({length:4},(_,i)=>valid(roundScore(semester?.regular?.[i],s.id,ids))),valid(scoreNumber(semester?.midterm?.scores?.[s.id])),valid(scoreNumber(semester?.final?.scores?.[s.id]))],average:valid(semesterAverage(semester,s.id,ids))}));
+ const values=rows.map(r=>r.average).filter(n=>n!==null);
+ const sections=Array.from({length:6},(_,i)=>{const scores=rows.map(r=>r.values[i]).filter(n=>n!==null);return {count:scores.length,mean:mean(scores),bands:buckets(scores)}});
+ return {rows,sections,average:mean(values),count:values.length,bands:buckets(values),complete:rows.filter(r=>r.values.every(n=>n!==null)).length};
+}

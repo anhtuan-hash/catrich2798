@@ -15,6 +15,7 @@ import './GradebookMacUtilities.css';
 import { scoreEntryDraftIsAllowed, normalizeTeacherScoreInput } from '../../utils/gradebookScoreEntry.mjs';
 import { filterGradebookStudentView } from '../../utils/gradebookStudentView.js';
 import { Plus, Search, ArrowDownToLine, ChevronRight, Check, FileSpreadsheet, FileText, Save, SlidersHorizontal, X, ChevronDown, LayoutGrid, GraduationCap, BarChart3, Settings2, BookOpen, ShieldCheck, UsersRound } from 'lucide-react';
+import GradebookOverview from '../../features/gradebook/components/GradebookOverview.jsx';
 import GradebookProductivityPanel from './GradebookProductivityPanel.jsx';
 import GradebookSemesterMission from './GradebookSemesterMission.jsx';
 import GradebookMockExams from './GradebookMockExams.jsx';
@@ -1058,12 +1059,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   const panelTabs=({reports:['report'],audit:['quality','finalize','history','recovery']})[studioScreen];
   const scoreScreen=studioScreen==='grades'||studioScreen==='mock';
   const statusText=savePending?'Đang lưu…':dirty?'Chưa lưu':'Đã lưu';
-  const overview=<div className="ags-overview">
-    <div className="ags-kpis">{[[students.length,'Học sinh',UsersRound],[6,'Thành phần điểm',BookOpen],[missionSummary.percent+'%','Tiến độ nhập điểm',BarChart3]].map(([value,label,Icon])=><MetricCard key={label} icon={Icon} value={value} label={label}/>)}</div>
-    <div className="ags-overview-grid">
-      <SectionPanel className="ags-card"><div className="ags-card-head"><h3>Tiến độ nhập điểm</h3><button onClick={()=>onStudioScreen?.('grades')}>Mở sổ điểm →</button></div>{missionSections.map(s=><button className="ags-progress-row" key={s.id} onClick={()=>openMissionSection(s.id)}><span>{s.label}</span><i><b style={{width:s.percent+'%'}}/></i><strong>{s.percent}%</strong></button>)}</SectionPanel>
-    <section className="ags-card"><div className="ags-card-head"><h3>Hoạt động gần đây</h3><button onClick={()=>onStudioScreen?.('audit')}>Nhật ký →</button></div>{(gradebook.auditHistory||[]).slice(0,5).map((a,i)=><div key={a.id||i} className="ags-activity"><strong>{a.action==='restore'?'Khôi phục điểm':'Lưu sổ điểm'} · {a.count} thay đổi</strong><small>{new Date(a.at).toLocaleString('vi-VN')} · {a.author||'Giáo viên'}</small></div>)}{!gradebook.auditHistory?.length?<p className="ags-muted">Chưa có nhật ký lưu điểm.</p>:null}</section></div>
-  </div>;
+  const overview=<GradebookOverview students={students} semester={activeSemester} progress={missionSummary} sections={missionSections} audit={gradebook.auditHistory||[]} onNavigate={screen=>onStudioScreen?.(screen)} onSection={openMissionSection}/>;
   const entryToolbar = (<WorkspaceToolbar className={onStudioScreen&&['grades','mock'].includes(studioScreen)?'gbmac-toolbar aug-regular-toolbar':'gbmac-toolbar'}>
         <label className={onStudioScreen?'aug-search':'gbmac-search'}>
           <Search size={17} aria-hidden="true"/>{!onStudioScreen?<span className="sr-only">Tìm học sinh</span>:null}
