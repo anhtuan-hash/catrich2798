@@ -520,13 +520,12 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
     <div className="gd-shell">
       <section className="gd-top-grid db-hero-minimal-frame">
         <header className={`editorial-hero is-minimal av-hue-panorama ${hasDashboardHeroMedia ? 'has-dashboard-custom-hero' : hero.showArtwork ? 'has-panorama-default-art' : ''}`} style={dashboardHeroStyle} ref={heroExclusionRef}>
-          {!hasDashboardHeroMedia && hero.showArtwork ? <div className="av-panorama-landscape" aria-hidden="true"/> : null}
           {hasDashboardHeroMedia ? <div className="db-hero-media" aria-hidden="true">
             {hero.backgroundType === 'video'
               ? <video src={hero.backgroundUrl} autoPlay muted loop playsInline preload="metadata"/>
               : <img src={hero.backgroundUrl} alt="" loading="eager" decoding="async" />}
             <div className="db-hero-media-shade" />
-          </div> : hero.showArtwork ? <div className="av-panorama-art" aria-hidden="true"><img src="/assets/hue-editorial/collection-2026/02-chua-thien-mu.webp" srcSet="/assets/hue-editorial/collection-2026/02-chua-thien-mu.webp 1x, /assets/hue-editorial/collection-2026/02-chua-thien-mu@2x.webp 2x" alt="" loading="eager" decoding="async" /></div> : null}
+          </div> : hero.showArtwork ? <div className="av-panorama-art" aria-hidden="true"><img src="/assets/hue-editorial/fine-ink/dashboard-ngo-mon-studio.webp" srcSet="/assets/hue-editorial/fine-ink/dashboard-ngo-mon-studio.webp 1x, /assets/hue-editorial/fine-ink/dashboard-ngo-mon-studio@2x.webp 2x" alt="" loading="eager" decoding="async" /></div> : null}
           <div className={`editorial-hero-copy${heroNameLines.length > 1 ? ' has-balanced-name' : ''}`}>
             <div className={`editorial-hero-heading${heroNameLines.length > 1 ? ' is-long-name' : name.length > 13 ? ' is-medium-name' : ''}`}>
               <span className="editorial-hero-hello">{t.hello},</span>

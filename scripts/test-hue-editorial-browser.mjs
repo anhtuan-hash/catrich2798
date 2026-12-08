@@ -101,7 +101,7 @@ try {
           }
           if (name === 'report') {
             const art = await page.locator('.mr-report-lead').evaluate(el => getComputedStyle(el, '::before').backgroundImage);
-            assert.match(art, /10-phu-van-lau/, 'Monthly report illustration must match the default collection');
+            assert.match(art, /report-citadel/, 'Monthly report illustration must match the restored Fine Ink default');
           }
         }
         assert.deepEqual(errors,[]);

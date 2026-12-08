@@ -61,7 +61,7 @@ html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-nat
 html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-hue-art {
   position:absolute; z-index:-1; inset: -16px clamp(50px, 6vw, 95px) -7px -34%;
   display:block; pointer-events:none;
-  background: var(--brian-hue-editorial-art, image-set(url('/assets/hue-editorial/collection-2026/01-ngo-mon.webp') 1x, url('/assets/hue-editorial/collection-2026/01-ngo-mon@2x.webp') 2x)) center / auto 100% no-repeat;
+  background: var(--brian-hue-editorial-art, url('/assets/login-editorial/ngo-mon.webp')) center / auto 100% no-repeat;
   mask-image:linear-gradient(90deg, transparent, #000 20% 91%, transparent);
 }
 html body :where(.app-shell:not([data-apps-scrapbook="on"])) .apps-directory-native.apps-directory--hue .editorial-apps-stats { display:grid; grid-template-columns:minmax(0,1fr); gap: 9px; }

@@ -37,7 +37,7 @@
   z-index:0!important;
   opacity:1!important;
   pointer-events:none;
-  background-image:image-set(url('/assets/hue-editorial/collection-2026/02-chua-thien-mu.webp') 1x, url('/assets/hue-editorial/collection-2026/02-chua-thien-mu@2x.webp') 2x)!important;
+  background-image:linear-gradient(90deg,var(--dbh-paper) 3%,#f8f4edd0 18%,transparent 36%),image-set(url('/assets/hue-editorial/fine-ink/dashboard-ngo-mon-studio.webp') 1x, url('/assets/hue-editorial/fine-ink/dashboard-ngo-mon-studio@2x.webp') 2x)!important;
   background-repeat:no-repeat!important;
   background-position:center,right center!important;
   background-size:100% 100%,contain!important;
