@@ -544,7 +544,6 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
             <div className="db-hero-media-shade" />
           </div> : null}
           <div className={`editorial-hero-copy${heroNameLines.length > 1 ? ' has-balanced-name' : ''}`}>
-            {hueEditorial && <span className="db-hue-eyebrow">BRIAN ENGLISH</span>}
             <div className={`editorial-hero-heading${heroNameLines.length > 1 ? ' is-long-name' : name.length > 13 ? ' is-medium-name' : ''}`}>
               <span className="editorial-hero-hello">{t.hello},</span>
               <h1 aria-label={String(name)}>{heroNameLines.join('\n')}</h1>
