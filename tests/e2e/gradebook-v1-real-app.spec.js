@@ -26,11 +26,16 @@ test.describe('Gradebook V1 actual app browser gate (local QA only)',()=>{
   await page.goto('/#/tool/gradebook-studio');
   const root=page.locator('[data-gradebook-shell=v1]');
   await expect(root).toBeVisible();
-  if(width<1024){await expect.poll(async()=>root.locator('.aug-nav-trigger').evaluate(el=>{const chrome=document.querySelector('.bes-top-chrome');return Math.round(el.getBoundingClientRect().top-(chrome?.getBoundingClientRect().bottom||0));})).toBeGreaterThanOrEqual(0);}
+  if(width<1024){await expect.poll(async()=>root.locator('.aug-nav-trigger').evaluate(el=>{const chrome=Array.from(document.querySelectorAll('.bes-top-chrome,.bes-top-chrome .brian-nav,.bes-top-chrome .brian-nav__primary,.bes-mobile-topbar')).filter(n=>{const r=n.getBoundingClientRect(),s=getComputedStyle(n);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'});return Math.round(el.getBoundingClientRect().top-Math.max(0,...chrome.map(n=>n.getBoundingClientRect().bottom)));})).toBeGreaterThanOrEqual(0);}
   const out=path.join('reports','gradebook-v1',width+'x'+height);fs.mkdirSync(out,{recursive:true});
   let heroHeight;
   for(let i=0;i<items.length;i++){
-   if(width<1024)await root.locator('.aug-nav-trigger').click({timeout:10000});
+   if(width<1024){
+     const trigger=root.locator('.aug-nav-trigger');
+     await trigger.scrollIntoViewIfNeeded();
+     await expect.poll(()=>trigger.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===el||el.contains(hit);})).toBe(true);
+     await trigger.click({timeout:10000});
+   }
    const nav=root.locator('.aug-sidebar nav');
    const button=nav.getByRole('button',{name:items[i],exact:true});
    await expect(button).toBeEnabled();await button.click({timeout:10000});

@@ -55,12 +55,18 @@ export function GradebookShell({screen,vi,hasWorkspace,onNavigate,hero,children}
  const ref=useRef(null);
  useLayoutEffect(()=>{
    const element=ref.current;if(!element)return;
-   const chrome=document.querySelector('.bes-top-chrome');
+   // The mobile shell can intentionally give the chrome wrapper zero height,
+   // while its fixed/overflowing navigation children still occupy the viewport.
+   const chromeElements=()=>Array.from(document.querySelectorAll('.bes-top-chrome,.bes-top-chrome .brian-nav,.bes-top-chrome .brian-nav__primary,.bes-mobile-topbar')).filter(node=>{
+     const rect=node.getBoundingClientRect(),style=getComputedStyle(node);
+     return rect.width>0&&rect.height>0&&style.display!=='none'&&style.visibility!=='hidden';
+   });
+   let frame=0;
    const measure=()=>{
      const scrollY=window.scrollY;
      const compact=window.matchMedia('(max-width:1023px)').matches;
      const currentGap=parseFloat(element.style.getPropertyValue('--gb-chrome-gap'))||0;
-     const chromeBottom=Math.max(0,chrome?.getBoundingClientRect().bottom||0);
+     const chromeBottom=Math.ceil(Math.max(0,...chromeElements().map(node=>node.getBoundingClientRect().bottom)));
      element.style.setProperty('--gb-chrome-bottom',Math.ceil(chromeBottom)+'px');
      if(compact){
        // A real grid row reserves clearance even when a global stylesheet resets margins.
@@ -77,11 +83,13 @@ export function GradebookShell({screen,vi,hasWorkspace,onNavigate,hero,children}
      element.style.setProperty('--gb-chrome-gap',gap+'px');
      element.style.setProperty('--gb-top',Math.max(0,naturalTop+gap)+'px');
    };
-   measure();window.addEventListener('resize',measure);
-   const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;
+   const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(measure);};
+   measure();schedule();window.addEventListener('resize',schedule);
+   const observer=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
    if(element.parentElement)observer?.observe(element.parentElement);
-   if(chrome)observer?.observe(chrome);
-   return()=>{window.removeEventListener('resize',measure);observer?.disconnect();};
+   chromeElements().forEach(node=>observer?.observe(node));
+   window.visualViewport?.addEventListener('resize',schedule);
+   return()=>{cancelAnimationFrame(frame);window.removeEventListener('resize',schedule);window.visualViewport?.removeEventListener('resize',schedule);observer?.disconnect();};
  },[]);
  return <div ref={ref} className="august-gradebook" data-gradebook-shell="v1">
    <div className="aug-mobile-clearance" aria-hidden="true"/>
