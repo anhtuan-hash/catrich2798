@@ -1,5 +1,6 @@
 // Safe, exact-match translations for legacy UI chrome. Personal and authored content is never translated.
 export const LEGACY_SITE_EN = Object.freeze({
+  "Báo cáo & xuất file": "Reports & exports",
   "Phiếu tiến bộ học tập": "Learning progress report",
   // Gradebook Studio workspace redesign.
   "HUẾ · 2026": "HUE · 2026",
