@@ -626,9 +626,9 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
         onClick={() => navigateStudio(id)}><Icon size={19} aria-hidden="true"/><span>{vi ? titleVi : titleEn}</span><small>{String(index+1).padStart(2,'0')}</small></button>)}</nav>
       <div className="ags-sidebar-note"><span>HUẾ · 2026</span><strong>Học tập qua từng bước tiến.</strong><small>{activeMeta?.schoolYear || '2026–2027'}</small></div>
     </aside>
-    <main className="ags-main" data-ags-screen={studioScreen}>
+    <div className="ags-main" data-ags-screen={studioScreen}>
     <section className={'gbmac-shell gbmac-hero-canvas gbmac-hero-refined gbmac-hero-command'+(gradebookHeroHasMedia?' has-custom-media':'')}
-      aria-label="Sổ điểm" data-hero-config={gradebookHeroResolved?'ready':gradebookHeroLoadState} style={gradebookHeroStyle}>
+      aria-label="Sổ điểm" data-ags-contained-hero="true" data-av-size-exclude="true" data-hero-config={gradebookHeroResolved?'ready':gradebookHeroLoadState} style={gradebookHeroStyle}>
       <div className="gbmac-hero-media" aria-hidden="true">
         {!gradebookHeroResolved ? <div className="gbmac-hero-loading-art"/> : gradebookHeroHasMedia
           ? gradebookHero.backgroundType === 'video'
@@ -800,6 +800,6 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
         onSemesterChangeExternal={setSelectedSemester}
       />
     ) : null}
-    </main>
+    </div>
   </div>;
 }
