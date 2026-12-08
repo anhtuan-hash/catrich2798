@@ -40,6 +40,8 @@ import '../styles/GradebookHeroCanvas.css';
 import '../styles/GradebookHeroRefined.css';
 import '../styles/GradebookHeroCommand.css';
 import '../styles/GradebookHueEditorial.css';
+import '../styles/GradebookStudioRedesign.css';
+import { Home, Users, CalendarCheck, ClipboardList, FileUp, FileDown, ChartNoAxesCombined, ShieldAlert, Settings, History, GraduationCap } from 'lucide-react';
 
 const EMPTY_CLASS = {
   className: '',
@@ -126,6 +128,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
   const workspaceRef = useRef(workspace);
   workspaceRef.current = workspace;
   const [view, setView] = useState('gradebook');
+  const [studioScreen, setStudioScreen] = useState('overview');
   const [rosterOpen, setRosterOpen] = useState(false);
   const [selectedSemester, setSelectedSemester] = useState('semester1');
   const [gradebookAction, setGradebookAction] = useState(null);
@@ -513,14 +516,21 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
     setRosterOpen(false);
     setWorkspaceId(nextId);
   };
+  const navigateStudio = (screen) => {
+    if (screen === 'students' && gradebookDirty) { window.alert('Hãy lưu hoặc hoàn tác điểm trước khi chỉnh danh sách học sinh.'); return; }
+    setRosterOpen(false);
+    setView('gradebook');
+    setStudioScreen(screen);
+  };
   const openStudentRoster = () => {
     if (!canLeaveGradebook()) return;
-    setGradebookDirty(false);
-    setRosterOpen(true);
+    if (gradebookDirty) { window.alert('Hãy lưu hoặc hoàn tác điểm trước khi chỉnh danh sách học sinh.'); return; }
+    navigateStudio('students');
   };
   const requestGradebookAction = (action) => {
     setRosterOpen(false);
     setView('gradebook');
+    setStudioScreen('grades');
     setGradebookAction((current) => ({ action, workspaceId, seq: (current?.seq || 0) + 1 }));
   };
 
@@ -570,7 +580,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
         </div> : null}
       </div>
       <div className="gradebook-studio-actions">
-        <button type="button" className={view === 'gradebook' ? 'primary' : 'secondary'} disabled={!workspace} onClick={() => setView('gradebook')}>∑ {vi ? 'Sổ điểm' : 'Gradebook'}</button>
+        <button type="button" className={view === 'gradebook' ? 'primary' : 'secondary'} disabled={!workspace} onClick={() => navigateStudio('grades')}>∑ {vi ? 'Sổ điểm' : 'Gradebook'}</button>
         <button type="button" className={view === 'students' ? 'primary' : 'secondary'} disabled={!workspace} onClick={openStudentRoster}>♙ {vi ? 'Danh sách học sinh' : 'Students'}</button>
         <button type="button" className="secondary" onClick={() => setCreateOpen((value) => !value)}>＋ {vi ? 'Thêm lớp bộ môn' : 'Add class'}</button>
       </div>
@@ -591,7 +601,32 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
     '--gbmac-left-protect-soft':Math.min(1,.62+gradebookHero.shade/100*.26),
   };
 
-  return <div className="page hr-page gbmac-studio">
+  const studioItems = [
+    ['overview', Home, 'Tổng quan', 'Overview'],
+    ['grades', BookOpen, 'Sổ điểm chính khóa', 'Gradebook'],
+    ['classes', CalendarCheck, 'Lớp & phân công', 'Classes'],
+    ['students', Users, 'Danh sách học sinh', 'Students'],
+    ['mock', GraduationCap, 'Sổ điểm thi thử', 'Mock exams'],
+    ['import', FileUp, 'Nhập điểm hàng loạt', 'Import'],
+    ['analysis', ChartNoAxesCombined, 'Phân tích học tập', 'Analytics'],
+    ['alerts', ShieldAlert, 'Cảnh báo & can thiệp', 'Interventions'],
+    ['rubric', ClipboardList, 'Đánh giá Rubric', 'Rubrics'],
+    ['reports', FileDown, 'Báo cáo & xuất file', 'Reports'],
+    ['audit', History, 'Chốt điểm & nhật ký', 'Audit & lock'],
+    ['settings', Settings, 'Thiết lập', 'Settings'],
+  ];
+  const studioTitle = studioItems.find(item => item[0] === studioScreen)?.[vi ? 2 : 3] || 'Sổ điểm';
+  return <div className="page hr-page gbmac-studio ags-studio">
+    <aside className="ags-sidebar" aria-label="Điều hướng Sổ điểm">
+      <div className="ags-brand"><BookOpenCheck size={30} aria-hidden="true"/><div><strong>AUGUSTVERSE</strong><small>GRADEBOOK STUDIO</small></div></div>
+      <span className="ags-nav-caption">{vi ? 'KHÔNG GIAN LÀM VIỆC' : 'WORKSPACE'}</span>
+      <nav>{studioItems.map(([id, Icon, titleVi, titleEn], index) => <button key={id} type="button"
+        disabled={!workspace && !['classes','overview','settings'].includes(id)}
+        className={studioScreen === id ? 'is-active' : ''} aria-current={studioScreen === id ? 'page' : undefined}
+        onClick={() => navigateStudio(id)}><Icon size={19} aria-hidden="true"/><span>{vi ? titleVi : titleEn}</span><small>{String(index+1).padStart(2,'0')}</small></button>)}</nav>
+      <div className="ags-sidebar-note"><span>HUẾ · 2026</span><strong>Học tập qua từng bước tiến.</strong><small>{activeMeta?.schoolYear || '2026–2027'}</small></div>
+    </aside>
+    <main className="ags-main" data-ags-screen={studioScreen}>
     <section className={'gbmac-shell gbmac-hero-canvas gbmac-hero-refined gbmac-hero-command'+(gradebookHeroHasMedia?' has-custom-media':'')}
       aria-label="Sổ điểm" data-hero-config={gradebookHeroResolved?'ready':gradebookHeroLoadState} style={gradebookHeroStyle}>
       <div className="gbmac-hero-media" aria-hidden="true">
@@ -626,9 +661,9 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
           <div className="gbmac-shell-identity">
             <span className="gbmac-shell-icon" aria-hidden="true"><BookOpenCheck size={25}/></span>
             <div className="gbmac-shell-identity-copy">
-              <span className="gbmac-hero-eyebrow">{vi ? 'BRIAN ENGLISH  /  QUẢN LÝ ĐIỂM' : 'BRIAN ENGLISH  /  ACADEMIC WORKSPACE'}</span>
+              <span className="gbmac-hero-eyebrow">AUGUSTVERSE · GRADEBOOK STUDIO</span>
               <div className="gbmac-shell-title">
-                <h1>{vi ? 'Sổ điểm' : 'Gradebook'}</h1>
+                <h1>{studioTitle}</h1>
               </div>
               <div className="gbmac-hero-meta">
                 <span>{studentCount} {vi ? 'học sinh' : 'students'}</span>
@@ -741,11 +776,22 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
       </div>, document.getElementById('root') || document.body
     ) : null}
 
+    {workspace && studioScreen === 'students' ? <section className="ags-roster hr-panel">
+      <div className="ags-page-title"><h2>{vi ? 'Danh sách học sinh' : 'Student roster'}</h2><p>{studentCount} học sinh · {workspace.classProfile?.className || 'Lớp học'}</p></div>
+      {lifecycle.rosterEditable ? <SubjectStudentsTab workspace={workspace} onCommit={commit} /> : <section className="hr-panel gradebook-roster-readonly">
+        <h3>Danh sách học sinh đang ở chế độ chỉ đọc</h3><p>{lifecycleExplanation(lifecycle) || 'Bạn không có quyền chỉnh roster dùng chung của lớp này.'}</p>
+        <div className="ags-table-scroll"><table><thead><tr><th>STT</th><th>Mã học sinh</th><th>Họ và tên</th></tr></thead><tbody>{(workspace.students || []).filter(s=>s.active!==false).map((s,i)=><tr key={s.id}><td>{i+1}</td><td>{s.code}</td><td>{s.fullName}</td></tr>)}</tbody></table></div>
+      </section>}
+      <GradebookRosterHistoryPanel currentUser={currentUser} workspace={workspace} canRestore={lifecycle.rosterEditable} onRestored={handleRosterRestored}/>
+    </section> : null}
     {workspace && view === 'gradebook' ? (
       <GradebookWorkspace
         workspace={workspace}
         onCommit={commit}
         currentUser={currentUser}
+        studioScreen={studioScreen}
+        onStudioScreen={navigateStudio}
+        onHeroEdit={canEditGradebookHero && gradebookHeroResolved ? ()=>setGradebookHeroEditorOpen(true) : null}
         teachingOverview={teachingOverview}
         classManagement={classManagement}
         gradebookAction={gradebookAction}
@@ -754,5 +800,6 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
         onSemesterChangeExternal={setSelectedSemester}
       />
     ) : null}
+    </main>
   </div>;
 }

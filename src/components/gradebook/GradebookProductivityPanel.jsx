@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { analyzeGradebook, previewGradePaste, gradebookQualityReport } from '../../utils/gradebookProductivity.js';
 import { readGradebookXlsx, previewGradebookExcelImport } from '../../utils/gradebookExcelImport.js';
 import { gradebookFinalizationReadiness, exportGradebookAuditCsv } from '../../utils/gradebookFinalization.js';
@@ -29,9 +29,10 @@ function chipColor(score){
 export default function GradebookProductivityPanel({
   students,semester,activeRound,roundIndex,gradebook,subjectKey,semesterId,
   onPaste,onSetAlertSettings,onSetIntervention,onSetFinalization,onSaveRubric,onRestoreHistory,
-  subjectName,workspace,currentUser,computeRoundScore,dirty,finalized=false,embedded=false
+  subjectName,workspace,currentUser,computeRoundScore,dirty,finalized=false,embedded=false,initialTab='paste',allowedTabs=null
 }){
-  const [tab,setTab]=useState('paste');
+  const [tab,setTab]=useState(initialTab);
+  useEffect(()=>{setTab(initialTab);setNotice('');},[initialTab]);
   const [paste,setPaste]=useState('');
   const [startingStudent,setStartingStudent]=useState('0');
   const [startingColumn,setStartingColumn]=useState('0');
@@ -136,7 +137,7 @@ export default function GradebookProductivityPanel({
     </summary> : null}
     <div className="gb-prod-body">
       <div className="gb-prod-tabs" role="tablist" aria-label="Công cụ mở rộng">
-        {TABS.map(item=><button key={item.id} type="button" role="tab" aria-selected={tab===item.id}
+        {TABS.filter(item=>!allowedTabs||allowedTabs.includes(item.id)).map(item=><button key={item.id} type="button" role="tab" aria-selected={tab===item.id}
           className={tab===item.id?'active':''} data-tab={item.id} onClick={()=>{setTab(item.id);setNotice('');}}><span className="gb-prod-tab-art" aria-hidden="true">{item.icon}</span><span className="gb-prod-tab-label">{item.label}</span></button>)}
       </div>
       {tab==='paste'?<div className="gb-prod-pane" role="tabpanel">
