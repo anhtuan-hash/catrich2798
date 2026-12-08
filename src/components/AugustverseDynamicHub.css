@@ -1,0 +1,60 @@
+/* AUGUSTVERSE Dynamic Hub — indigo glass, compact status pills and retained native controls. */
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub {
+  position:relative; isolation:isolate; display:inline-flex!important; align-items:center!important; gap:8px!important;
+  flex:0 0 auto!important; width:max-content!important; max-width:100%; padding:4px 5px 4px 12px!important; border-radius:999px!important;
+  border:1px solid #7773be!important; background:linear-gradient(125deg,#7668b7 0%,#38387c 43%,#29285e 100%)!important;
+  color:#fff!important; box-shadow:0 3px 12px #30276729,inset 0 1px 0 #ffffff48!important;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif!important; min-height:46px!important; order:4!important;
+}
+.av-dynamic-hub button,.av-dynamic-hub select{font:inherit}
+.av-dynamic-hub .av-hub-summary{display:flex;align-items:center;gap:11px;min-height:36px;padding:0 4px;border:0;background:none;color:#fff;cursor:pointer;border-radius:20px;white-space:nowrap}
+.av-hub-weather,.av-hub-clock{display:flex;align-items:center;justify-content:center;gap:6px}
+.av-hub-weather>span:last-child,.av-hub-clock{flex-direction:column;gap:1px;align-items:center}
+.av-hub-weather>span:last-child{display:flex}
+.av-hub-weather-icon{display:grid;place-items:center;color:#ffe18b}
+.av-hub-weather-icon svg{width:25px;height:25px}
+.av-hub-clock{border-left:1px solid #ffffff4a;padding-left:12px;min-width:72px;font-variant-numeric:tabular-nums}
+.av-hub-summary b{font-size:15px;font-weight:750;line-height:1.1;letter-spacing:0;color:#fff}
+.av-hub-summary small{font-size:9px;font-weight:500;line-height:1.1;color:#efecff;white-space:nowrap}
+.av-hub-compact{display:none}
+.av-hub-ai-slot{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;position:relative!important;min-width:34px}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__ai-wrap{display:inline-flex!important;align-items:center!important;justify-content:center!important;order:0!important;margin:0!important;padding:0!important;position:relative!important}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub :is(.brian-nav__ai-button,.bes-ai-navbar-hard-button){width:37px!important;height:37px!important;min-width:37px!important;min-height:37px!important;max-width:37px!important;max-height:37px!important;padding:3px!important;border-radius:50%!important;background:#fff!important;border:1px solid #c6c2f4!important;box-shadow:0 0 0 2px #e1ddff60!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__account{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:0!important;height:37px!important;min-height:37px!important;gap:6px!important;padding:3px 8px 3px 4px!important;border:1px solid #d9d7ee!important;border-radius:999px!important;background:#fff!important;color:#252650!important;box-shadow:none!important;margin:0!important}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__account>span{width:28px!important;height:28px!important;min-width:28px!important;border-radius:50%!important;background:#17354e!important;color:#fff!important;display:grid!important;place-items:center!important;font:600 12px/1 system-ui,sans-serif!important}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__account>strong{font:500 12px/1 system-ui,sans-serif!important;color:#252650!important;max-width:60px!important}
+.av-dynamic-hub .brian-nav__account>i{color:#565583!important}
+.av-dynamic-hub .brian-nav__popover-wrap{position:relative!important;order:0!important}
+.av-dynamic-hub .brian-nav__account-menu{color:#1c2941!important}
+.av-dynamic-hub button:focus-visible,.av-dynamic-hub select:focus-visible{outline:2px solid #b7afff!important;outline-offset:2px!important}
+.av-hub-panel{position:absolute!important;z-index:100!important;top:calc(100% + 10px)!important;right:0!important;width:min(340px,calc(100vw - 24px))!important;box-sizing:border-box!important;padding:15px!important;display:grid;gap:3px;background:linear-gradient(150deg,#fffdfa,#f9f7fc)!important;border:1px solid #dedbe9;border-radius:23px;color:#202941!important;box-shadow:0 18px 48px #2c275a2c,0 2px 8px #2c275a10;animation:av-hub-enter .18s cubic-bezier(.2,.7,.3,1);transform-origin:top right;font:13px/1.4 system-ui,sans-serif!important}
+.av-hub-panel>header{display:flex;align-items:center;justify-content:space-between;padding:0 2px 10px;border-bottom:1px solid #e7e2ea;margin-bottom:5px}
+.av-hub-panel>header div{display:grid;gap:4px}
+.av-hub-panel>header small{font-size:9px;letter-spacing:.12em;color:#70669b;font-weight:750}
+.av-hub-panel>header strong{font-size:22px;font-weight:750;font-variant-numeric:tabular-nums;color:#29285e}
+.av-hub-panel>header strong span{font-size:12px;font-weight:500;color:#666278}
+.av-hub-panel>header button{border:0;background:#efedf6;color:#514a77;border-radius:50%;width:29px;height:29px;cursor:pointer;font-size:20px;line-height:1}
+.av-hub-weather-detail,.av-hub-row,.av-hub-recent{display:flex!important;align-items:center;gap:10px;width:100%;min-width:0;box-sizing:border-box;padding:10px 2px!important;background:transparent;border:0;border-bottom:1px solid #ede9ef;color:#242840;text-align:left}
+.av-hub-weather-detail>div,.av-hub-row>span:nth-child(2),.av-hub-recent>div{min-width:0;flex:1;display:grid;gap:3px}
+.av-hub-panel b{font-weight:700;font-size:13px;line-height:1.25;color:#252640}
+.av-hub-panel small{font-size:11px;line-height:1.3;color:#777386}
+.av-hub-panel-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:12px;background:#eee9ff;color:#7160c5}
+.av-hub-panel-icon svg{width:21px;height:21px}
+.av-hub-panel-icon img{width:27px;height:27px;object-fit:contain}
+.av-hub-panel-icon.is-weather{background:#fff0d2;color:#ac7818}
+.av-hub-panel-icon.is-calendar{background:#eeeaff;color:#6551bc}
+.av-hub-panel-icon.is-suggestion{background:#fff0d2;color:#aa711c}
+.av-hub-panel-icon.is-apps{background:#e7efff;color:#3865bb}
+.av-hub-weather-detail select{max-width:112px;border:1px solid #e0dce9;border-radius:8px;padding:5px 3px;background:#fff;color:#393653;font-size:11px}
+.av-hub-row{cursor:pointer;border-radius:10px}
+.av-hub-row:hover{background:#f0edf9}
+.av-hub-row>svg{width:15px;height:15px;color:#67617e;flex:0 0 15px}
+.av-hub-recent{border:0;align-items:flex-start;padding-bottom:0!important}
+.av-hub-recent>div>div{display:flex;gap:5px;flex-wrap:wrap}
+.av-hub-recent button{border:1px solid #dfdbea;border-radius:7px;background:#f5f2fc;color:#514883;padding:4px 6px;font-size:11px;cursor:pointer}
+@keyframes av-hub-enter{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-width:1550px){.av-dynamic-hub .av-hub-summary{gap:7px}.av-dynamic-hub .av-hub-clock{padding-left:8px;min-width:58px}.av-hub-weather-icon svg{width:20px;height:20px}}
+@media(max-width:1360px){html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub{gap:5px!important;padding-left:7px!important}.av-hub-weather{display:none}.av-hub-clock{border:0;padding-left:0!important}}
+@media(max-width:1150px){.av-hub-clock{display:none}.av-hub-compact{display:grid;place-items:center;width:25px;height:30px}.av-hub-compact svg{width:20px;height:20px}}
+@media(max-width:1000px){html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__account>strong,html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__account>i{display:none!important}}
+@media(prefers-reduced-motion:reduce){.av-hub-panel{animation:none!important}}
