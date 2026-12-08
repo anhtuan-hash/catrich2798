@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Search, ChevronRight, ExternalLink, RefreshCw, Maximize2, Minimize2, Settings2, X, BookOpen, PenLine, ChartColumn, Lightbulb, Copy, Check, Sparkles, Monitor, Globe, CalendarDays, UsersRound, Languages } from 'lucide-react';
 import {
   aiWebsiteVisibleForUser,
   canManageAiWebsites,
@@ -34,6 +35,19 @@ function AiToolGlyph({ tool }) {
   return <span className="brian-ai-workspace__tool-icon" aria-hidden="true">{tool?.icon || 'AI'}</span>;
 }
 
+function usesExternalLanding(tool) {
+  try {
+    const host = new URL(tool?.url).hostname.toLowerCase();
+    return ['notrack.ai','chatgpt.com','chat.openai.com','claude.ai','gemini.google.com'].some(domain=>host===domain||host.endsWith('.'+domain));
+  } catch { return true; }
+}
+
+function ToolSymbol({tool}) {
+  const name=String(tool?.name||'').toLowerCase();
+  const Icon=/chat|ai|trợ lí|trợ lý/.test(name)?Sparkles:/thời khoá|thời khóa|lịch/.test(name)?CalendarDays:/học sinh|ngẫu nhiên/.test(name)?UsersRound:/english/.test(name)?Languages:/board/.test(name)?Monitor:/giáo án|worksheet|bài tập/.test(name)?BookOpen:Globe;
+  return <Icon size={17} aria-hidden="true"/>;
+}
+
 function preferenceKey(user) {
   return `bes-ai-hide-active-name-${String(user?.id || user?.email || 'guest')}`;
 }
@@ -53,6 +67,10 @@ export default function GlobalAiWebsiteLauncher({ currentUser, language = 'vi' }
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
   const [hideActiveName, setHideActiveName] = useState(false);
+  const [toolQuery, setToolQuery] = useState('');
+  const [landingOverride, setLandingOverride] = useState(null);
+  const [promptDraft, setPromptDraft] = useState('');
+  const [copied, setCopied] = useState(false);
   const rootRef = useRef(null);
 
   const vi = language !== 'en';
@@ -128,6 +146,12 @@ export default function GlobalAiWebsiteLauncher({ currentUser, language = 'vi' }
     () => availableTools.find((tool) => tool.id === activeToolId) || availableTools[0] || null,
     [activeToolId, availableTools],
   );
+
+  const filteredTools = useMemo(() => { const q=toolQuery.trim().toLocaleLowerCase();return q?availableTools.filter(tool=>[tool.name,tool.description,tool.url].some(value=>String(value||'').toLocaleLowerCase().includes(q))):availableTools;},[availableTools,toolQuery]);
+  const showLanding=landingOverride?.id===activeTool?.id?landingOverride.value:usesExternalLanding(activeTool);
+  const openExternal=()=>{const url=safeAiWebsiteUrl(activeTool?.url);if(url)window.open(url,'_blank','noopener,noreferrer');};
+  const copyPrompt=async()=>{if(!promptDraft.trim())return;try{await navigator.clipboard.writeText(promptDraft);setCopied(true);}catch{setNotice(vi?'Không thể sao chép tự động. Hãy chọn và sao chép nội dung.':'Automatic copy failed. Select and copy the text.');}};
+  useEffect(()=>{setCopied(false);},[promptDraft]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -309,7 +333,7 @@ export default function GlobalAiWebsiteLauncher({ currentUser, language = 'vi' }
               <button type="button" onClick={toggleHideActiveName} title={hideActiveName ? (vi ? 'Hiện tên AI' : 'Show AI name') : (vi ? 'Ẩn tên AI' : 'Hide AI name')} aria-label={hideActiveName ? (vi ? 'Hiện tên AI' : 'Show AI name') : (vi ? 'Ẩn tên AI' : 'Hide AI name')}>Aa</button>
             ) : null}
             {!manageMode && activeTool ? (
-              <button type="button" onClick={() => setRefreshKey((value) => value + 1)} title={vi ? 'Tải lại website' : 'Reload website'} aria-label={vi ? 'Tải lại website' : 'Reload website'}>↻</button>
+              <button type="button" onClick={() => setRefreshKey((value) => value + 1)} title={vi ? 'Tải lại website' : 'Reload website'} aria-label={vi ? 'Tải lại website' : 'Reload website'}><RefreshCw size={18}/></button>
             ) : null}
             {!manageMode && activeTool ? (
               <button
@@ -320,39 +344,42 @@ export default function GlobalAiWebsiteLauncher({ currentUser, language = 'vi' }
                 }}
                 title={vi ? 'Mở website trực tiếp trong tab mới' : 'Open website directly in a new tab'}
                 aria-label={vi ? 'Mở website trực tiếp trong tab mới' : 'Open website directly in a new tab'}
-              >↗</button>
+              ><ExternalLink size={18}/></button>
             ) : null}
             {!manageMode ? (
-              <button type="button" onClick={() => setExpanded((value) => !value)} title={vi ? 'Mở rộng bảng' : 'Expand panel'} aria-label={vi ? 'Mở rộng bảng' : 'Expand panel'}>{expanded ? '↙' : '⛶'}</button>
+              <button type="button" onClick={() => setExpanded((value) => !value)} title={vi ? 'Mở rộng bảng' : 'Expand panel'} aria-label={vi ? 'Mở rộng bảng' : 'Expand panel'}>{expanded ? <Minimize2 size={18}/> : <Maximize2 size={18}/>}</button>
             ) : null}
             {isManager ? (
               <button type="button" className={manageMode ? 'is-active' : ''} onClick={() => manageMode ? setManageMode(false) : beginManage()}>
-                {manageMode ? (vi ? 'Xem website' : 'View websites') : (vi ? 'Quản lý' : 'Manage')}
+                <Settings2 size={16}/>{manageMode ? (vi ? 'Xem website' : 'View websites') : (vi ? 'Quản lý' : 'Manage')}
               </button>
             ) : null}
-            <button type="button" className="is-close" onClick={() => setOpen(false)} aria-label={vi ? 'Đóng' : 'Close'}>×</button>
+            <button type="button" className="is-close" onClick={() => setOpen(false)} aria-label={vi ? 'Đóng' : 'Close'}><X size={20}/></button>
           </div>
         </header>
 
         {!manageMode ? (
           <>
             <nav className="brian-ai-workspace__switcher" aria-label={vi ? 'Chọn website AI' : 'Choose AI website'}>
-              {availableTools.map((tool) => (
+              <label className="brian-ai-workspace__search"><Search size={16}/><input type="search" value={toolQuery} onChange={event=>setToolQuery(event.target.value)} placeholder={vi?'Tìm ứng dụng, công cụ…':'Search apps and tools…'} aria-label={vi?'Tìm ứng dụng, công cụ':'Search apps and tools'}/></label>
+              {filteredTools.map((tool) => (
                 <button
                   type="button"
                   key={tool.id}
                   className={tool.id === activeTool?.id ? 'is-active' : ''}
                   onClick={() => {
                     setActiveToolId(tool.id);
+                    setLandingOverride(null);
                     setRefreshKey((value) => value + 1);
                   }}
-                  title={tool.name}
+                  title={tool.name} aria-pressed={tool.id===activeTool?.id}
                 >
                   <AiToolGlyph tool={tool} />
-                  <span><b>{tool.name}</b>{tool.description ? <small>{tool.description}</small> : null}</span>
-                  {tool.pinned ? <em aria-label={vi ? 'Đã ghim' : 'Pinned'}>★</em> : null}
+                  <ToolSymbol tool={tool}/><span className="brian-ai-workspace__tool-name"><b>{tool.name}</b>{tool.description ? <small>{tool.description}</small> : null}</span>
+                  {tool.pinned ? <em aria-label={vi ? 'Đã ghim' : 'Pinned'}>★</em> : <ChevronRight size={15} aria-hidden="true"/>}
                 </button>
               ))}
+              {availableTools.length>0 && !filteredTools.length?<p className="brian-ai-workspace__no-results">{vi?'Không tìm thấy công cụ phù hợp.':'No matching tools.'}</p>:null}
               {!loading && !availableTools.length ? (
                 <div className="brian-ai-workspace__switcher-empty">
                   <span>AI</span>
@@ -371,16 +398,28 @@ export default function GlobalAiWebsiteLauncher({ currentUser, language = 'vi' }
                 <>
                   <div className="brian-ai-workspace__viewer-bar">
                     <div><AiToolGlyph tool={activeTool} /><span className="brian-ai-workspace__active-meta"><b>{activeTool.name}</b><small>{safeAiWebsiteUrl(activeTool.url)}</small></span></div>
-                    <span>{vi ? 'Đã đồng bộ dùng chung' : 'Shared configuration'}</span>
+                    <div className="brian-ai-workspace__viewer-actions"><span className="brian-ai-workspace__sync"><Check size={13}/>{vi ? 'Đã đồng bộ dùng chung' : 'Shared configuration'}</span><button type="button" onClick={()=>setLandingOverride({id:activeTool.id,value:!showLanding})}>{showLanding?(vi?'Thử nhúng':'Try embedding'):(vi?'Trang chào':'Welcome')}</button><button type="button" onClick={openExternal} title={vi?'Mở tab mới':'Open new tab'} aria-label={vi?'Mở tab mới':'Open new tab'}><ExternalLink size={16}/></button></div>
                   </div>
-                  <iframe
+                  {showLanding?<div className="brian-ai-workspace__welcome">
+                    <img className="brian-ai-workspace__illustration" src="/assets/hue-editorial/ai-workspace-editorial.svg" alt="" aria-hidden="true"/>
+                    <h2>{vi?'Bắt đầu với ':'Get started with '}{activeTool.name}</h2>
+                    <p>{vi?'Soạn lời nhắc hoặc mở website để tiếp tục. Nội dung chưa được gửi tự động.':'Draft a prompt or open the website to continue. Nothing is sent automatically.'}</p>
+                    <div className="brian-ai-workspace__suggestions">{[
+                      [PenLine,vi?'Soạn giáo án nhanh chóng':'Plan a lesson',vi?'Hãy giúp tôi soạn kế hoạch bài dạy cho chủ đề: ':'Help me plan a lesson about: '],
+                      [BookOpen,vi?'Tạo bài tập đa dạng':'Create exercises',vi?'Hãy tạo bài tập phù hợp với chủ đề: ':'Create exercises about: '],
+                      [ChartColumn,vi?'Giải thích kiến thức':'Explain a concept',vi?'Hãy giải thích rõ kiến thức sau: ':'Explain this concept clearly: '],
+                      [Lightbulb,vi?'Gợi ý ý tưởng và kế hoạch':'Brainstorm ideas',vi?'Hãy gợi ý ý tưởng và kế hoạch cho: ':'Suggest ideas and a plan for: ']
+                    ].map(([Icon,label,prompt])=><button type="button" key={label} onClick={()=>setPromptDraft(prompt)}><Icon size={24}/><span>{label}</span></button>)}</div>
+                    <div className="brian-ai-workspace__composer"><textarea rows={2} value={promptDraft} onChange={event=>setPromptDraft(event.target.value)} placeholder={vi?'Soạn lời nhắc tại đây…':'Draft your prompt here…'} aria-label={vi?'Lời nhắc':'Prompt'}/><button type="button" disabled={!promptDraft.trim()} onClick={copyPrompt} title={vi?'Sao chép lời nhắc':'Copy prompt'}>{copied?<Check size={17}/>:<Copy size={17}/>}<span>{copied?(vi?'Đã chép':'Copied'):(vi?'Sao chép':'Copy')}</span></button><button type="button" className="is-primary" onClick={openExternal}><ExternalLink size={17}/><span>{vi?'Mở website':'Open website'}</span></button></div>
+                  </div>:<iframe
                     key={`${activeTool.id}-${refreshKey}`}
                     src={safeAiWebsiteUrl(activeTool.url)}
                     title={activeTool.name}
                     allow="clipboard-read; clipboard-write; microphone; camera; fullscreen"
                     sandbox="allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-presentation allow-same-origin allow-scripts allow-downloads allow-top-navigation-by-user-activation"
                     referrerPolicy="strict-origin-when-cross-origin"
-                  />
+                    onError={()=>setLandingOverride({id:activeTool.id,value:true})}
+                  />}
                 </>
               ) : (
                 <div className="brian-ai-workspace__blank">
