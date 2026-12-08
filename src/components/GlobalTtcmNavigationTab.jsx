@@ -461,6 +461,17 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
     };
   }, [currentUser?.id, items, readIds]);
 
+  // Local projections of already-authorized feed/response state; no extra I/O.
+  const upcomingItems = useMemo(() => items.filter(item => item.due_at && new Date(item.due_at).getTime() >= Date.now() && !isDoneItem(item)).sort((a,b) => new Date(a.due_at) - new Date(b.due_at)).slice(0,3), [items]);
+  const recentTeacherFiles = useMemo(() => {
+    if (!manager) return [];
+    const visible = new Map(items.map(item => [String(item.id),item]));
+    return [...responses].sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)).flatMap(entry => {
+      const item = visible.get(String(entry.item_id));
+      return item && Array.isArray(entry.attachments) ? entry.attachments.map((file,index) => ({file,item,entry,key:String(entry.id)+':'+index})) : [];
+    }).slice(0,3);
+  }, [manager,items,responses]);
+  const totalTeacherFiles = useMemo(() => manager ? responses.filter(entry => items.some(item => String(item.id) === String(entry.item_id))).reduce((sum,entry) => sum + (Array.isArray(entry.attachments) ? entry.attachments.length : 0),0) : 0,[manager,items,responses]);
   const feedNeedle = feedQuery.trim().toLowerCase();
   const filteredItems = useMemo(() => {
     const visible = items.filter((item) => {
@@ -482,7 +493,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
     });
   }, [currentUser?.id, feedNeedle, feedSort, filter, items, readIds, selectedItemId]);
 
-  const selectedItem = useMemo(() => selectedItemId ? filteredItems.find((item) => String(item.id) === String(selectedItemId)) || null : null, [filteredItems, selectedItemId]);
+  const selectedItem = useMemo(() => selectedItemId ? filteredItems.find((item) => String(item.id) === String(selectedItemId)) || null : (manager ? filteredItems[0] || null : null), [filteredItems, selectedItemId, manager]);
   const editingAttachments = useMemo(() => {
     if (!editingId) return []; const editingItem = items.find((item) => String(item.id) === String(editingId));
     return Array.isArray(editingItem?.attachments) ? editingItem.attachments : [];
@@ -757,20 +768,19 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
         <div className="ttcm-app-copy">
           <span>{language === 'en' ? 'DEPARTMENT CHANNEL · AUGUSTVERSE' : 'KÊNH CHUYÊN MÔN · AUGUSTVERSE'}</span>
           <h1>{language === 'en' ? 'Department Channel' : 'Kênh TTCM'}</h1>
-          <p>{manager ? 'Điều hành và giao tiếp với tổ chuyên môn' : 'Thông báo, tài liệu và yêu cầu từ TTCM'}</p>
-          <div className="ttcm-app-metrics"><span><b>{items.length}</b> Nội dung</span><span><b>{unseenCount}</b> Chưa đọc</span></div>
-          <button type="button" className="ttcm-app-cta" onClick={() => rootRef.current?.scrollIntoView({block:'start'})}>{language === 'en' ? 'Open workspace' : 'Mở không gian làm việc'} <span aria-hidden="true">↓</span></button>
+          <p>{language === 'en' ? 'Professional communication and department management' : manager ? 'Điều hành và giao tiếp với tổ chuyên môn' : 'Thông báo, tài liệu và yêu cầu từ TTCM'}</p>
+        </div>
+        <div className="ttcm-app-metrics" aria-label={language === 'en' ? 'Department overview' : 'Tổng quan kênh TTCM'}>
+          {[
+            ['campaign',language === 'en' ? 'Contents' : 'Nội dung',counts.all,'all'],
+            ['check',language === 'en' ? 'Unread' : 'Chưa đọc',counts.unread,'unread'],
+            ['task',language === 'en' ? 'Action items' : 'Cần xử lý',counts.action,'action'],
+            ['calendar',language === 'en' ? 'Upcoming' : 'Hạn sắp tới',counts.due,'due'],
+            ...(manager ? [['folder',language === 'en' ? 'Teacher files' : 'Tệp GV',totalTeacherFiles,'history']] : []),
+          ].map(([icon,label,value,target]) => <button key={target} type="button" onClick={() => { if(target === 'history'){setWorkspaceView('history');loadPeople();loadResponses();}else{setWorkspaceView('feed');setFilter(target);setSelectedItemId('');} rootRef.current?.scrollIntoView({block:'start'}); }}><Icon name={icon} size={18}/><small>{label}</small><b>{value}</b></button>)}
         </div>
       </header>
       <section ref={rootRef} className="ttcm-m3-shell ttcm-reader-shell ttcm-app-workspace" aria-label="Kênh TTCM">
-        <header className="ttcm-m3-topbar">
-          <div className="ttcm-m3-title"><span className="ttcm-m3-title-icon"><Icon name="campaign" size={22} /></span><div><h2 className="hue-surface-title">Không gian làm việc</h2><small>{language === 'en' ? 'Department communication and management' : 'Trao đổi và quản lý tổ chuyên môn'}</small></div></div>
-          <div className="ttcm-m3-top-actions">
-            <button type="button" className="ttcm-m3-icon-button" onClick={() => { loadFeed(); if (manager && workspaceView === 'history') { loadPeople(); loadResponses(); } }} title="Làm mới" aria-label="Làm mới"><Icon name="refresh" /></button>
-            {manager && workspaceView === 'feed' ? <button type="button" className="ttcm-m3-filled-button" onClick={beginCompose} aria-label="Tạo nội dung"><Icon name="add" size={18} /><span className="ttcm-m3-compose-label">Tạo nội dung</span></button> : null}
-          </div>
-        </header>
-
         <div className="ttcm-m3-toolbar ttcm-reader-toolbar">
           <div className="ttcm-m3-workspace-tabs" role="group" aria-label="Khu vực TTCM">
             <button type="button" className={workspaceView === 'feed' ? 'is-selected' : ''} aria-pressed={workspaceView === 'feed'} onClick={() => setWorkspaceView('feed')}><Icon name="campaign" size={18} />Trao đổi</button>
@@ -778,13 +788,17 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
             <button type="button" className={workspaceView === 'personnel' ? 'is-selected' : ''} aria-pressed={workspaceView === 'personnel'} onClick={() => setWorkspaceView('personnel')}><Icon name="people" size={18} />Nhân sự</button>
             {manager ? <button type="button" className={workspaceView === 'history' ? 'is-selected' : ''} aria-pressed={workspaceView === 'history'} onClick={() => { setWorkspaceView('history'); loadPeople(); loadResponses(); }}><Icon name="history" size={18} />Lịch sử & File GV</button> : null}
           </div>
+          <div className="ttcm-m3-top-actions">
+            <button type="button" className="ttcm-m3-icon-button" onClick={() => { loadFeed(); if (manager && workspaceView === 'history') { loadPeople(); loadResponses(); } }} title="Làm mới" aria-label="Làm mới"><Icon name="refresh" /></button>
+            {manager && workspaceView === 'feed' ? <button type="button" className="ttcm-m3-filled-button" onClick={beginCompose} aria-label="Tạo nội dung"><Icon name="add" size={18} /><span className="ttcm-m3-compose-label">Tạo nội dung</span></button> : null}
+          </div>
         </div>
 
         {notice ? <div className="ttcm-m3-banner is-success">{notice}</div> : null}
         {error ? <div className="ttcm-m3-banner is-error">{error}</div> : null}
 
         {workspaceView === 'feed' ? (
-          <main className="ttcm-reader-workspace">
+          <div className="ttcm-reader-workspace ttcm-editorial-grid">
             <section className="ttcm-reader-list" aria-label="Danh sách thông báo">
               <header className="ttcm-reader-list-head">
                 <div className="ttcm-reader-list-copy"><span>Thông báo mới nhất</span><small>{filteredItems.length}{feedQuery ? '/' + counts.all : ''} nội dung</small></div>
@@ -871,7 +885,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
                       {responsesForItem(selectedItem.id).length ? (
                         <section className="ttcm-reader-response-preview">
                           <header><div><Icon name="people" size={18} /><strong>Phản hồi ({responsesForItem(selectedItem.id).length})</strong></div><button type="button" onClick={() => { setResponseViewerItem(selectedItem); loadResponses(); }}>Xem tất cả →</button></header>
-                          <div>{responsesForItem(selectedItem.id).slice(0, 2).map((entry) => { const author = responseAuthor(entry.author_id); const initials = author.trim().split(/\s+/).slice(-2).map((part) => part[0] || '').join('').toUpperCase(); return <article key={entry.id || `${entry.author_id}:${entry.created_at}`}><span>{initials || 'GV'}</span><div><b>{author}</b><p>{entry.body || 'Đã phản hồi nội dung này.'}</p></div><time>{formatFullDate(entry.created_at)}</time></article>; })}</div>
+                          <div>{responsesForItem(selectedItem.id).slice(0, 3).map((entry) => { const author = responseAuthor(entry.author_id); const initials = author.trim().split(/\s+/).slice(-2).map((part) => part[0] || '').join('').toUpperCase(); return <article key={entry.id || `${entry.author_id}:${entry.created_at}`}><span>{initials || 'GV'}</span><div><b>{author}</b><p>{entry.body || 'Đã phản hồi nội dung này.'}</p></div><time>{formatFullDate(entry.created_at)}</time></article>; })}</div>
                         </section>
                       ) : null}
                     </article>
@@ -896,7 +910,22 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
                 </>
               ) : <div className="ttcm-reader-detail-empty"><span><Icon name="campaign" size={32} /></span><strong>Chọn một thông báo để đọc</strong><p>Nội dung, tệp đính kèm và phản hồi sẽ hiển thị tại đây.</p></div>}
             </section>
-          </main>
+            <aside className="ttcm-editorial-rail" aria-label={language === 'en' ? 'Workspace overview' : 'Tổng quan công việc'}>
+              <section className="ttcm-rail-section">
+                <header><h3><Icon name="calendar" size={19}/>{language === 'en' ? 'Upcoming deadlines' : 'Hạn xử lý sắp tới'}</h3><button type="button" onClick={() => setWorkspaceView('schedule')}>{language === 'en' ? 'Calendar' : 'Xem lịch'} →</button></header>
+                {upcomingItems.length ? upcomingItems.map(item => <button key={item.id} className="ttcm-rail-entry" type="button" onClick={() => {setFilter('all');setFeedQuery('');openItem(item);}}><span className="ttcm-rail-date"><b>{new Date(item.due_at).getDate()}</b><small>{language === 'en' ? 'M' : 'Th'}{new Date(item.due_at).getMonth()+1}</small></span><span><strong>{item.title}</strong><small>{formatFullDate(item.due_at)}</small></span></button>) : <p className="ttcm-rail-empty">{language === 'en' ? 'No upcoming deadlines' : 'Chưa có hạn xử lý sắp tới.'}</p>}
+              </section>
+              <section className="ttcm-rail-section">
+                <header><h3><Icon name="people" size={19}/>{language === 'en' ? 'Department staff' : 'Nhân sự tổ chuyên môn'}</h3><button type="button" onClick={() => setWorkspaceView('personnel')}>{language === 'en' ? 'Open' : 'Mở'} →</button></header>
+                {manager ? <div className="ttcm-rail-stat"><b>{departmentTeachers.length}</b><span>{language === 'en' ? 'Department members' : 'Tổ viên'}</span></div> : null}
+                <button className="ttcm-rail-link" type="button" onClick={() => setWorkspaceView('personnel')}><Icon name="people" size={17}/>{language === 'en' ? 'Staff directory' : 'Danh sách giáo viên'} <span>→</span></button>
+              </section>
+              {manager ? <section className="ttcm-rail-section">
+                <header><h3><Icon name="folder" size={19}/>{language === 'en' ? 'Recent teacher files' : 'Tệp GV gần đây'}</h3><button type="button" onClick={() => {setWorkspaceView('history');loadPeople();loadResponses();}}>{language === 'en' ? 'View all' : 'Xem tất cả'} →</button></header>
+                {recentTeacherFiles.length ? recentTeacherFiles.map(({file,item,entry,key}) => <div className="ttcm-rail-entry ttcm-rail-file" key={key}><span className="ttcm-rail-date"><Icon name="folder" size={18}/></span><span><strong title={file.name}>{file.name || (language === 'en' ? 'Attachment' : 'Tệp đính kèm')}</strong><small>{responseAuthor(entry.author_id)} · {formatReaderTimestamp(entry.created_at)}</small></span><button type="button" onClick={() => downloadAttachment(item,file)} title={language === 'en' ? 'Download' : 'Tải về'} aria-label={language === 'en' ? 'Download' : 'Tải về'}><Icon name="download" size={18}/></button></div>) : <p className="ttcm-rail-empty">{language === 'en' ? 'No submitted files in loaded responses' : 'Chưa có tệp trong phản hồi đã tải.'}</p>}
+              </section> : null}
+            </aside>
+          </div>
         ) : workspaceView === 'schedule' ? <main className="ttcm-m3-schedule-view"><div className="ttcm-m3-schedule-host v1093-work-hub" data-ttcm-schedule-host="true" /><GlobalWorkScheduleCompatibleCenter currentUser={currentUser} language={language} route="ttcm" embedded mountSelector='[data-ttcm-schedule-host="true"]' /></main>
           : workspaceView === 'history' && manager ? (
             <main className="ttcm-history-view" aria-label="Lịch sử và file giáo viên">

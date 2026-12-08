@@ -15,3 +15,12 @@ assert.equal((ttcm.match(/subscribeTable\(\{ key: `ttcm-feed-/g)||[]).length,1);
 assert.equal((ttcm.match(/subscribeTable\(\{ key: `ttcm-responses-/g)||[]).length,1);
 for(const tab of ['feed','schedule','personnel','history']) assert.ok(ttcm.includes("setWorkspaceView('"+tab+"')"));
 console.log('PASS TTCM standalone route, existing data owner, access host, four tabs and hero');
+
+assert.match(ttcm,/ttcm-editorial-grid/);
+assert.match(ttcm,/ttcm-editorial-rail/);
+assert.match(ttcm,/const recentTeacherFiles = useMemo/);
+assert.match(ttcm,/if \(!manager\) return \[\]/);
+assert.match(css,/grid-template-columns:minmax\(245px,1.05fr\) minmax\(330px,1.5fr\) minmax\(190px,.85fr\)/);
+assert.match(css,/data-mobile-detail-open='true'/);
+assert.doesNotMatch(css,/\.hue-footer|\.brian-nav|\.bes-top-chrome/);
+console.log('PASS TTCM editorial three-column workspace, role-scoped local projections and isolated styling');
