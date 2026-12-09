@@ -1,6 +1,9 @@
 import { getRuntimeClient, subscribeTable } from '../services/runtime/core.js';
 import { getAccessToken } from './resourceLibrary.js';
 
+// Files added during practice stay in the isolated document's memory.
+const simulationFiles=new Map();
+const SIMULATED_FILES_MAX=150*1024*1024;
 export const WORK_HUB_DELIVERY_EVENT = 'bes-work-hub-delivery-updated';
 export const WORK_HUB_BUCKET = 'work-hub-submissions';
 export const WORK_HUB_DRIVE_PROVIDER = 'google-drive';
@@ -128,52 +131,11 @@ export async function uploadWorkHubSubmissionFile({ file, itemId, userId }) {
   const validation = validateWorkHubFile(file);
   if (!validation.ok) return validation;
   if (!itemId || !userId) return { ok: false, message: 'Thiếu thông tin công việc hoặc người nộp.' };
-
-  try {
-    const mimeType = file.type || 'application/octet-stream';
-    const init = await authenticatedJson('/api/work-hub-file-upload', {
-      method: 'POST',
-      body: JSON.stringify({
-        action: 'init_resumable',
-        itemId: String(itemId),
-        fileName: safeFileName(file.name),
-        originalFileName: file.name,
-        fileType: mimeType,
-        fileSize: Number(file.size || 0),
-      }),
-    });
-    const uploadUrl = String(init.uploadUrl || '');
-    if (!uploadUrl) return { ok: false, message: 'Không thể khởi tạo phiên tải tệp Google Drive.' };
-
-    const response = await fetch(uploadUrl, {
-      method: 'PUT',
-      headers: { 'Content-Type': mimeType },
-      body: file,
-    });
-    let data = {};
-    try { data = await response.json(); } catch { /* keep fallback */ }
-    if (!response.ok || !data.id) {
-      return { ok: false, message: data?.error?.message || 'Không thể tải tệp lên Google Drive.' };
-    }
-
-    const attachment = {
-      provider: WORK_HUB_DRIVE_PROVIDER,
-      bucket: WORK_HUB_DRIVE_PROVIDER,
-      path: data.id,
-      drive_file_id: data.id,
-      item_id: itemId,
-      name: file.name,
-      mime: data.mimeType || mimeType,
-      size: Number(data.size || file.size || 0),
-      uploaded_at: new Date().toISOString(),
-      uploaded_by: userId,
-    };
-    return { ok: true, attachment };
-  } catch (error) {
-    return { ok: false, message: error?.message || 'Không thể tải tệp lên Google Drive.' };
-  }
+  const bytes=[...simulationFiles.values()].reduce((sum,f)=>sum+f.size,0);
+  if(bytes+file.size>SIMULATED_FILES_MAX)return {ok:false,message:'Bộ nhớ tệp mô phỏng đã đạt giới hạn 150 MB.'};
+  const path=crypto.randomUUID();simulationFiles.set(path,file);
+  return {ok:true,attachment:{provider:'sandbox-local',path,item_id:itemId,name:file.name,mime:file.type||'application/octet-stream',size:file.size,uploaded_at:new Date().toISOString(),uploaded_by:userId}};
 }
-
 export async function uploadWorkHubSubmissionFiles({ files = [], itemId, userId }) {
   const list = Array.from(files || []).filter(Boolean);
   const validation = validateWorkHubFiles(list);
@@ -197,149 +159,24 @@ export async function uploadWorkHubSubmissionFiles({ files = [], itemId, userId 
 }
 
 export async function removeWorkHubSubmissionFile(attachment) {
-  if (!attachment?.path && !driveFileId(attachment)) return { ok: false };
-  if (isDriveAttachment(attachment)) {
-    try {
-      await authenticatedJson('/api/work-hub-file-action', {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'archive',
-          itemId: attachment.item_id || attachment.itemId || '',
-          fileId: driveFileId(attachment),
-        }),
-      });
-      invalidateSignedUrl(WORK_HUB_DRIVE_PROVIDER, driveFileId(attachment));
-      return { ok: true };
-    } catch (error) {
-      return { ok: false, message: error?.message || 'Không thể lưu trữ tệp Google Drive.' };
-    }
-  }
-
-  const client = getRuntimeClient();
-  if (!client) return { ok: false, message: 'Supabase chưa được cấu hình.' };
-  const bucket = attachment.bucket || WORK_HUB_BUCKET;
-  const { error } = await client.storage.from(bucket).remove([attachment.path]);
-  if (!error) invalidateSignedUrl(bucket, attachment.path);
-  return error ? { ok: false, message: error.message } : { ok: true };
+  if(attachment?.provider==='sandbox-local')simulationFiles.delete(attachment.path);
+  return {ok:true};
+}
+export async function removeWorkHubSubmissionFiles(attachments=[]){
+  for(const attachment of attachments||[])await removeWorkHubSubmissionFile(attachment);
+  return {ok:true,removed:attachments.length};
 }
 
-export async function removeWorkHubSubmissionFiles(attachments = []) {
-  const driveAttachments = (attachments || []).filter(isDriveAttachment);
-  for (const attachment of driveAttachments) {
-    const result = await removeWorkHubSubmissionFile(attachment);
-    if (!result.ok) return result;
-  }
-
-  const legacyAttachments = (attachments || []).filter((attachment) => !isDriveAttachment(attachment));
-  if (!legacyAttachments.length) return { ok: true, removed: driveAttachments.length };
-  const client = getRuntimeClient();
-  if (!client) return { ok: false, message: 'Supabase chưa được cấu hình.' };
-  const grouped = new Map();
-  for (const attachment of legacyAttachments) {
-    if (!attachment?.path) continue;
-    const bucket = attachment.bucket || WORK_HUB_BUCKET;
-    const paths = grouped.get(bucket) || new Set();
-    paths.add(attachment.path);
-    grouped.set(bucket, paths);
-  }
-  for (const [bucket, paths] of grouped.entries()) {
-    if (!paths.size) continue;
-    const pathList = [...paths];
-    const { error } = await client.storage.from(bucket).remove(pathList);
-    if (error) return { ok: false, message: error.message || 'Không thể xoá tệp công việc.' };
-    pathList.forEach((path) => invalidateSignedUrl(bucket, path));
-  }
-  return {
-    ok: true,
-    removed: driveAttachments.length + [...grouped.values()].reduce((sum, paths) => sum + paths.size, 0),
-  };
-}
-
-export async function createWorkHubAttachmentUrl(attachment, expiresIn = 3600) {
-  if (!attachment) return '';
-  if (attachment.url) return attachment.url;
-  if (!attachment.path && !driveFileId(attachment)) return '';
-  const key = attachmentCacheKey(attachment);
-  const cached = signedUrlCache.get(key);
-  if (cached && Date.now() < cached.expiresAt) return cached.url;
-  if (cached) signedUrlCache.delete(key);
-
-  if (isDriveAttachment(attachment)) {
-    try {
-      const data = await authenticatedJson('/api/work-hub-file-access-v2', {
-        method: 'POST',
-        body: JSON.stringify({
-          itemId: attachment.item_id || attachment.itemId || '',
-          fileId: driveFileId(attachment),
-          fileName: attachment.name || '',
-          mimeType: attachment.mime || '',
-          size: Number(attachment.size || 0),
-        }),
-      });
-      const url = data.signedUrl || '';
-      if (url) {
-        const signedUntil = Date.parse(data.signedUntil || '');
-        const expiresAt = Number.isFinite(signedUntil)
-          ? Math.max(Date.now() + 60_000, signedUntil - 60_000)
-          : Date.now() + SIGNED_URL_CACHE_MAX_AGE;
-        signedUrlCache.set(key, { url, expiresAt });
-      }
-      return url;
-    } catch {
-      return '';
-    }
-  }
-
-  const client = getRuntimeClient();
-  if (!client) return '';
-  const bucket = attachment.bucket || WORK_HUB_BUCKET;
-  const { data, error } = await client.storage.from(bucket).createSignedUrl(attachment.path, expiresIn);
-  if (error) return '';
-  const url = data?.signedUrl || '';
-  if (url) {
-    const safeLifetime = Math.min(SIGNED_URL_CACHE_MAX_AGE, Math.max(60_000, Number(expiresIn || 3600) * 800));
-    signedUrlCache.set(key, { url, expiresAt: Date.now() + safeLifetime });
-  }
-  return url;
-}
+export async function createWorkHubAttachmentUrl(){return '';}
 
 export function getWorkHubAttachmentExtension(attachment = {}) {
   return fileExtension(attachment.name || attachment.fileName || attachment.path || '');
 }
 
-export async function fetchWorkHubAttachmentBlob(attachment, { itemId = '', disposition = 'inline' } = {}) {
-  if (!attachment) throw new Error('Không tìm thấy thông tin tệp.');
-  const effectiveItemId = String(itemId || attachment.item_id || attachment.itemId || '').trim();
-
-  if (isDriveAttachment(attachment)) {
-    const token = await getAccessToken();
-    if (!token) throw new Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.');
-    if (!effectiveItemId) throw new Error('Thiếu mã nội dung TTCM của tệp.');
-    const params = new URLSearchParams({
-      itemId: effectiveItemId,
-      fileId: driveFileId(attachment),
-      fileName: attachment.name || 'tai-lieu',
-      mimeType: attachment.mime || 'application/octet-stream',
-      disposition: disposition === 'attachment' ? 'attachment' : 'inline',
-    });
-    const response = await fetch(`/api/work-hub-file-stream?${params.toString()}`, {
-      method: 'GET',
-      headers: { Authorization: `Bearer ${token}` },
-      cache: 'no-store',
-    });
-    if (!response.ok) {
-      let message = 'Không thể tải tệp từ Google Drive.';
-      try { message = (await response.json())?.error || message; } catch { /* binary/empty response */ }
-      throw new Error(message);
-    }
-    return response.blob();
-  }
-
-  const url = await createWorkHubAttachmentUrl(attachment);
-  if (!url) throw new Error('Không thể tạo đường dẫn truy cập tệp.');
-  const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
-  if (!response.ok) throw new Error('Không thể tải tệp đính kèm.');
-  return response.blob();
+export async function fetchWorkHubAttachmentBlob(attachment){
+  const file=attachment?.provider==='sandbox-local'?simulationFiles.get(attachment.path):null;
+  if(!file)throw new Error('Tệp gốc chỉ có thông tin danh mục trong Sandbox. Bạn có thể thêm và xem tệp thực hành mới.');
+  return file;
 }
 
 export async function downloadWorkHubAttachment(attachment, { itemId = '', fileName = '' } = {}) {
@@ -360,26 +197,7 @@ export async function downloadWorkHubAttachment(attachment, { itemId = '', fileN
   }
 }
 
-export async function createWorkHubAttachmentEditUrl(attachment, { itemId = '' } = {}) {
-  if (!attachment || !isDriveAttachment(attachment)) {
-    return { ok: false, message: 'Chỉnh sửa trực tiếp chỉ hỗ trợ tệp đang lưu trên Google Drive.' };
-  }
-  try {
-    const data = await authenticatedJson('/api/work-hub-file-edit-link', {
-      method: 'POST',
-      body: JSON.stringify({
-        itemId: itemId || attachment.item_id || attachment.itemId || '',
-        fileId: driveFileId(attachment),
-        fileName: attachment.name || '',
-      }),
-    });
-    const url = data.editUrl || data.webViewLink || '';
-    if (!url) throw new Error('Google Drive không trả về đường dẫn chỉnh sửa.');
-    return { ok: true, url, warning: data.warning || '', permissionGranted: Boolean(data.permissionGranted) };
-  } catch (error) {
-    return { ok: false, message: error?.message || 'Không thể mở tệp để chỉnh sửa.' };
-  }
-}
+export async function createWorkHubAttachmentEditUrl(){return {ok:false,message:'Chỉnh sửa trực tiếp Google Drive không nằm trong môi trường mô phỏng.'};}
 
 export async function resolveWorkHubCommentAttachments(comments = []) {
   return Promise.all((comments || []).map(async (comment) => {
