@@ -117,3 +117,12 @@ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__pr
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > [data-guest-destination="gradebook"] { order: 45 !important; }
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > [data-guest-destination="assessment"] { order: 47 !important; }
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > [data-guest-destination="attendance"] { order: 48 !important; }
+
+/* Guests have the same eight desktop destinations, without private badges. */
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > [data-guest-destination="reports"] { order:50!important; }
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > [data-guest-destination="ttcm"] { order:60!important; }
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > [data-guest-destination="settings"] { order:70!important; }
+@media(min-width:821px) {
+ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > [data-guest-destination] .brian-nav__guest-lock {display:none!important;}
+ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > [data-guest-destination] {opacity:1!important;}
+}

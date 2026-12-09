@@ -10,6 +10,9 @@ const guestDestinations = [
   { id: 'homeroom', vi: 'Chủ nhiệm', en: 'Homeroom', target: '#/homeroom', color: '#c36589', locked: true },
   { id: 'gradebook', vi: 'Sổ điểm', en: 'Gradebook', target: '#/tool/gradebook-studio', color: '#c77550', locked: true },
   { id: 'assessment', vi: 'Kiểm tra', en: 'Assessment', target: '#/tool/lesson-check-studio', color: '#25957f' },
+  { id: 'reports', vi: 'Báo cáo', en: 'Reports', target: '#/tool/brian-team', color: '#2584a8', locked: true },
+  { id: 'ttcm', vi: 'Tổ trưởng', en: 'Department', target: '#/work-hub', color: '#a63a52', locked: true },
+  { id: 'settings', vi: 'Cài đặt', en: 'Settings', target: '#/admin', color: '#657080', locked: true },
   { id: 'attendance', vi: 'Điểm danh', en: 'Attendance', target: '#/attendance', color: '#35a7cb' },
 ];
 const EXCLUDED_ROUTES = ['login', 'register', 'setup', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join'];
