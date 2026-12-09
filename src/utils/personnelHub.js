@@ -1,5 +1,5 @@
 import { getUsers } from './auth.js';
-import { isSupabaseConfigured, supabase } from './supabase.js';
+import { isSupabaseConfigured, supabase } from '../sandbox/presentation.mjs';
 
 const STORAGE_VERSION = 2;
 const STORAGE_PREFIX = 'bes-brian-team-workspace-v1';
