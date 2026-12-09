@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {isAdminRole} from '../../utils/roles.js';
 import {supabase} from '../../utils/supabase.js';
-import {DEFAULT_MUSIC,loadMusic,parseDriveTrack,driveAudioSource,normalizeMusic,DRIVE_MUSIC_API_KEY} from '../../utils/homeMusicConfig.js';
+import {DEFAULT_MUSIC,loadMusic,acceptMusicConfig,parseDriveTrack,driveAudioSource,normalizeMusic,DRIVE_MUSIC_API_KEY} from '../../utils/homeMusicConfig.js';
 const fieldStyle={padding:10,border:'1px solid #a8a8a8',borderRadius:8,background:'transparent',color:'inherit',width:'100%',minWidth:0};
 export default function HomeMusicSettings({currentUser,language='vi'}){
   const vi=language!=='en';
@@ -20,7 +20,7 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
   const save=async(e)=>{
     e.preventDefault();if(!ready||busy)return;
     const tracks=rows.map(x=>x.trim()).filter(Boolean);
-    if(tracks.some(x=>!parseDriveTrack(x))){setStatus(vi?'Vui lòng nhập link chia sẻ file Google Drive hợp lệ.':'Enter valid Google Drive file links.');return;}
+    if(tracks.some(x=>!parseDriveTrack(x)||parseDriveTrack(x).resourcekey)){setStatus(vi?'Vui lòng nhập link chia sẻ file Google Drive hợp lệ.':'Enter valid Google Drive file links.');return;}
     stopTest();setBusy(true);setStatus('');
     try{
       const {data,error}=await supabase.auth.getSession();
@@ -28,8 +28,8 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
       const r=await fetch('/api/homepage-hero-gateway?handler=music-publish',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session.access_token},body:JSON.stringify({config:normalizeMusic({...config,tracks})})});
       const result=await r.json();
       if(!r.ok)throw Error(result.error||'Publish failed');
-      setConfig(result.config);setRows(result.config.tracks.length?result.config.tracks:['']);
-      setStatus(vi?'Đã gửi cấu hình lên GitHub ('+result.commitSha.slice(0,7)+'). Có hiệu lực sau khi Vercel triển khai thành công.':'Configuration committed ('+result.commitSha.slice(0,7)+'). Effective after successful Vercel deployment.');
+      acceptMusicConfig(result.config);setConfig(result.config);setRows(result.config.tracks.length?result.config.tracks:['']);
+      setStatus(vi?'Đã lưu và đồng bộ. Không cần triển khai lại website.':'Saved and synced. No redeployment required.');
     }catch(e){setStatus(e.message||'Publish failed');}finally{setBusy(false);}
   };
   return <form onSubmit={save} className="settings-m3-card" style={{display:'grid',gap:16,padding:20}}>
@@ -58,7 +58,7 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
     ].map(([key,label])=><label key={key} style={{display:'flex',gap:10,alignItems:'center'}}><input type="checkbox" checked={config[key]} onChange={e=>change(key,e.target.checked)}/>{label}</label>)}
     <div style={{display:'grid',gap:6}}><strong>{vi?'Âm lượng theo trang':'Volume by page'}</strong><span>{vi?'Trang chủ: 100% · Trang làm việc: 25%':'Home: 100% · Work pages: 25%'}</span><small>{vi?'Tự chuyển âm lượng mượt trong 1,5 giây, không gián đoạn bài hát.':'Smooth 1.5-second volume transitions without interrupting the track.'}</small></div>
     <p style={{fontSize:12}}>{vi?'Chỉ nhập file nhạc bạn có quyền phát công khai, bật quyền Bất kỳ ai có đường liên kết và cho phép tải xuống. Dữ liệu nhạc truyền trực tiếp từ Google Drive, không qua máy chủ Augustverse.':'Use only audio you are authorized to share publicly. Enable Anyone with the link and downloads. Audio is delivered directly from Google Drive, not Augustverse servers.'}</p>
-    <button type="submit" disabled={!ready||busy} style={{padding:12,border:0,borderRadius:8,background:'#9d2831',color:'#fff',fontWeight:600}}>{busy?(vi?'Đang công bố…':'Publishing…'):(vi?'Công bố cấu hình':'Publish configuration')}</button>
+    <button type="submit" disabled={!ready||busy} style={{padding:12,border:0,borderRadius:8,background:'#9d2831',color:'#fff',fontWeight:600}}>{busy?(vi?'Đang đồng bộ…':'Syncing…'):(vi?'Lưu và đồng bộ':'Save and sync')}</button>
     {status&&<p role="status" style={{overflowWrap:'anywhere'}}>{status}</p>}
   </form>;
 }
