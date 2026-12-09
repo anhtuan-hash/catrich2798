@@ -485,3 +485,17 @@ export async function createGradebookClass(user, input = {}) {
   const result = await saveGradebookClass(local, user);
   return { ...result, workspace: result.workspace || local };
 }
+
+/** Read-only, owner-scoped portfolio snapshot. No migration, upsert or roster writes. */
+export async function readGradebookOverviewWorkspaces(user, classIds){
+  const ids=[...new Set(classIds.filter(Boolean))];
+  if(!ids.length)return {workspaces:[],offline:false};
+  const local=()=>ids.map(id=>readDedicatedLocalGradebookClass(user,id)||loadLocalHomeroomWorkspace(user,id)).filter(Boolean);
+  if(!isSupabaseConfigured||!supabase||!user?.id)return {workspaces:local(),offline:true};
+  const {data,error}=await supabase.from(GRADEBOOK_TABLE).select('workspace_id,payload').eq('owner_id',user.id).in('workspace_id',ids);
+  if(error)return {workspaces:local(),offline:true};
+  const workspaces=(data||[]).filter(row=>row.payload&&ids.includes(row.workspace_id)).map(row=>normalizeGradebookWorkspace(row.payload,user));
+  const missing=ids.filter(id=>!workspaces.some(w=>w.id===id));
+  const fallback=local().filter(w=>missing.includes(w.id));
+  return {workspaces:[...workspaces,...fallback],offline:fallback.length>0};
+}

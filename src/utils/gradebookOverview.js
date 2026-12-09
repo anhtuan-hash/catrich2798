@@ -10,3 +10,31 @@ export function buildOverview(students,semester,roundScore,scoreNumber,semesterA
  const sections=Array.from({length:6},(_,i)=>{const scores=rows.map(r=>r.values[i]).filter(n=>n!==null);return {count:scores.length,mean:mean(scores),bands:buckets(scores)}});
  return {rows,sections,average:mean(values),count:values.length,bands:buckets(values),complete:rows.filter(r=>r.values.every(n=>n!==null)).length};
 }
+
+/** Aggregate student-subject enrollments; evaluate each class separately so bonus
+ * normalization never crosses class boundaries. Missing scores are not zero. */
+export function buildAssignedOverview(items,roundScore,scoreNumber,semesterAverage,progressSections){
+ const sum=(list,fn)=>list.reduce((n,x)=>n+fn(x),0);
+ const mean=values=>values.length?sum(values,v=>v)/values.length:null;
+ const band=n=>n>=8.5?0:n>=7?1:n>=5.5?2:3;
+ const buckets=values=>[0,1,2,3].map(i=>values.filter(n=>band(n)===i).length);
+ const classes=items.map(item=>{
+   const students=item.students||[], semester=item.semester||{regular:[],midterm:{},final:{}};
+   const data=buildOverview(students,semester,roundScore,scoreNumber,semesterAverage);
+   const raw=progressSections(students,semester);
+   const total=sum(raw,x=>x.total),entered=sum(raw,x=>x.entered);
+   return {...item,data,raw,total,entered,percent:total?Math.round(entered/total*100):0};
+ });
+ const rows=classes.flatMap(c=>c.data.rows.map(r=>({...r,id:c.key+'::'+r.id})));
+ const values=rows.map(r=>r.average).filter(v=>v!==null);
+ const ids=['regular-0','regular-1','regular-2','regular-3','midterm','final'];
+ const labels=['TX1','TX2','TX3','TX4','GK','CK'];
+ const sections=ids.map((id,i)=>{
+   const scores=rows.map(r=>r.values[i]).filter(v=>v!==null);
+   const raw=classes.flatMap(c=>c.raw.filter(s=>s.id===id));
+   const total=sum(raw,s=>s.total),entered=sum(raw,s=>s.entered);
+   return {id,label:labels[i],count:scores.length,mean:mean(scores),bands:buckets(scores),total,entered,percent:total?Math.round(entered/total*100):0};
+ });
+ const total=sum(sections,s=>s.total),entered=sum(sections,s=>s.entered);
+ return {rows,sections,average:mean(values),count:values.length,bands:buckets(values),complete:rows.filter(r=>r.values.every(v=>v!==null)).length,classes,progress:{total,entered,percent:total?Math.round(entered/total*100):0}};
+}

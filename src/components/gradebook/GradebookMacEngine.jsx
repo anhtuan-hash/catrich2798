@@ -204,7 +204,7 @@ function migrateLegacyRecords(book, records = []) {
   return next;
 }
 
-function normalizeGradebook(raw, legacyRecords = []) {
+export function normalizeGradebook(raw, legacyRecords = []) {
   const source = raw && typeof raw === 'object' ? raw : {};
   const subjects = {};
   Object.entries(source.subjects || {}).forEach(([key, subject]) => {
@@ -394,7 +394,7 @@ function QuickGradeImport({scope,students,columns,scores,rounds,disabled,onApply
   </>;
 }
 
-export default function GradebookMacEngine({ workspace, onCommit, currentUser, teachingOverview, classManagement, supportPanel, gradebookAction, onDirtyChange, semesterIdExternal, onSemesterChangeExternal, studioScreen='grades', onStudioScreen, onHeroEdit }) {
+export default function GradebookMacEngine({ workspace, onCommit, currentUser, teachingOverview, classManagement, supportPanel, gradebookAction, onDirtyChange, semesterIdExternal, onSemesterChangeExternal, studioScreen='grades', onStudioScreen, onHeroEdit, assignedOverview }) {
   const students = useMemo(
     () => (workspace.students || []).filter((student) => student.active !== false),
     [workspace.students],
@@ -1181,7 +1181,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
 
   return <section className={'gbmac ags-engine'+(density==='compact'?' gbmac-compact':'')+(focusMode?' ags-focus':'')} data-gbmac-view={view} hidden={studioScreen==='students'}>
     {!scoreScreen && studioScreen!=='students' && (dirty||savePending) ? <div className="ags-actionbar"><span role="status">{statusText}</span>{dirty?<button type="button" className="ags-action" onClick={discard} disabled={savePending}>Hoàn tác</button>:null}<button type="button" className="ags-action primary" onClick={save} disabled={!dirty||savePending}><Save size={16}/> Lưu điểm</button></div>:null}
-    {studioScreen==='overview'?overview:null}
+    {studioScreen==='overview'?(assignedOverview??overview):null}
     {studioScreen==='classes'?<div className="aug-class-workspace">{classManagement}{teachingOverview}</div>:null}
     {studioScreen==='settings'?<div className="gbmac-utilities ags-inline ags-settings">              <div className="gbmac-utilities-settings">
                 <section className="gbmac-utilities-settings-card">

@@ -3,6 +3,11 @@ import { Skeleton } from '../components/ui/Feedback.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import GradebookWorkspace from '../components/gradebook/GradebookWorkspace.jsx';
+import { normalizeGradebook } from '../components/gradebook/GradebookMacEngine.jsx';
+import GradebookOverview from '../features/gradebook/components/GradebookOverview.jsx';
+import { buildAssignedOverview } from '../utils/gradebookOverview.js';
+import { gradeRoundScore,gradeScoreNumber,gradeSemesterAverage } from '../utils/homeroomGradebookExport.js';
+import { semesterProgressSections } from '../utils/gradebookSemesterMission.js';
 import { UsersRound, Plus, BookOpenCheck, Pencil, LayoutDashboard, BookOpen, BarChart3 } from 'lucide-react';
 import { isDepartmentLeaderRole } from '../utils/roles.js';
 import { readGradebookHero, readCachedGradebookHero, normalizeGradebookHero, DEFAULT_GRADEBOOK_HERO, GRADEBOOK_HERO_CHANGED_EVENT } from '../utils/gradebookHeroCms.js';
@@ -14,6 +19,7 @@ import {
   listGradebookClasses,
   listLocalGradebookClasses,
   loadGradebookClass,
+  readGradebookOverviewWorkspaces,
   loadLocalGradebookClass,
   saveGradebookClass,
   saveLocalGradebookClass,
@@ -31,7 +37,7 @@ import {
   listMyGradebookTeachingAssignments,
   matchGradebookClassToAssignment,
 } from '../utils/gradebookTeachingAssignments.js';
-import { attachVerifiedGradebookAssignment, evaluateGradebookAssignmentLifecycle, isAssignedGradebookWorkspace } from '../utils/gradebookAssignmentLifecycle.js';
+import { attachVerifiedGradebookAssignment, evaluateGradebookAssignmentLifecycle, isAssignedGradebookWorkspace, currentSchoolYear, normalizeSchoolYear } from '../utils/gradebookAssignmentLifecycle.js';
 import { makeWorkspaceId } from '../utils/homeroomPhase3.js';
 import { getClassTypeLabel } from '../utils/homeroomClassTypes.js';
 import { flushPendingAssignedStudentRosters, syncAssignedStudentRosterDelta } from '../utils/assignedStudentRosterSync.js';
@@ -147,6 +153,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
   const [classDraft, setClassDraft] = useState(EMPTY_CLASS);
   const [teachingAssignments, setTeachingAssignments] = useState([]);
   const [assignmentSource, setAssignmentSource] = useState('loading');
+  const [portfolioSnapshot,setPortfolioSnapshot]=useState({workspaces:[],loading:true,offline:false,key:''});
   const [rosterSource, setRosterSource] = useState('loading');
   const canEditGradebookHero = isDepartmentLeaderRole(currentUser?.role);
   const [gradebookHeroPublished, setGradebookHeroPublished] = useState(readCachedGradebookHero);
@@ -202,6 +209,32 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
   }, [rosterOpen]);
 
   const activeClasses = useMemo(() => catalog.filter((item) => item.status !== 'archived'), [catalog]);
+  const portfolioYear=currentSchoolYear();
+  const assignedCandidates=useMemo(()=>activeClasses.filter(item=>normalizeSchoolYear(item.schoolYear)===portfolioYear&&teachingAssignments.some(a=>matchGradebookClassToAssignment(item,a))),[activeClasses,teachingAssignments,portfolioYear]);
+  const portfolioKey=JSON.stringify([userIdentity(currentUser),assignmentSource,assignedCandidates.map(c=>[c.id,c.updatedAt]),teachingAssignments.map(a=>a.id)]);
+  useEffect(()=>{
+    if(studioScreen!=='overview'||assignmentSource!=='brian-team-sync')return;
+    let alive=true;
+    setPortfolioSnapshot(previous=>({...previous,loading:true,key:portfolioKey,workspaces:[]}));
+    readGradebookOverviewWorkspaces(currentUser,assignedCandidates.map(c=>c.id)).then(result=>{
+      if(alive)setPortfolioSnapshot({...result,loading:false,key:portfolioKey});
+    }).catch(()=>{if(alive)setPortfolioSnapshot({workspaces:[],loading:false,offline:true,key:portfolioKey});});
+    return ()=>{alive=false;};
+  },[studioScreen,portfolioKey]);
+  const portfolioItems=useMemo(()=>{
+    if(assignmentSource!=='brian-team-sync'||portfolioSnapshot.key!==portfolioKey)return [];
+    const snapshots=portfolioSnapshot.workspaces;
+    const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-');
+    return teachingAssignments.map(a=>{
+      const w=snapshots.find(w=>w.status!=='archived'&&normalizeSchoolYear(w.classProfile?.schoolYear)===portfolioYear&&matchGradebookClassToAssignment(w.classProfile,a));
+      const base={key:a.id,className:a.className,subject:a.subject,workspaceId:w?.id||null,students:w?.students||[]};
+      if(!w)return base;
+      const book=normalizeGradebook(w.learningGradebook,w.learningRecords);
+      const subject=Object.entries(book.subjects).find(([key,v])=>norm(key)===norm(a.subject)||norm(v.name)===norm(a.subject))?.[1];
+      return {...base,semester:subject?.semesters?.[selectedSemester]||{regular:[],midterm:{},final:{}},audit:book.auditHistory||[]};
+    });
+  },[assignmentSource,portfolioSnapshot,portfolioKey,teachingAssignments,portfolioYear,selectedSemester]);
+  const portfolio=useMemo(()=>buildAssignedOverview(portfolioItems,gradeRoundScore,gradeScoreNumber,gradeSemesterAverage,semesterProgressSections),[portfolioItems]);
   const assignedReadyCount = useMemo(() => teachingAssignments.filter(
     (assignment) => Boolean(findAssignmentClass(activeClasses, assignment)),
   ).length, [teachingAssignments, activeClasses]);
@@ -572,6 +605,11 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
     onOpenClass={openDirectoryClass} onOpenAssignment={openDirectoryAssignment}
     onAdd={()=>setCreateOpen(true)} onRoster={openStudentRoster} hasWorkspace={Boolean(workspace)}/>;
 
+  const portfolioLoading=assignmentSource==='loading'||(assignmentSource==='brian-team-sync'&&(portfolioSnapshot.loading||portfolioSnapshot.key!==portfolioKey));
+  const assignedOverview=portfolioLoading?<section className="ags-card" role="status">{vi?'Đang tổng hợp sổ điểm được phân công…':'Loading assigned gradebooks…'}</section>:assignmentSource!=='brian-team-sync'?<section className="ags-card" role="status">{vi?'Chưa xác minh được phân công. Không thể thống kê toàn bộ sổ điểm.':'Assignments could not be verified. The portfolio is unavailable.'}</section>:<div className="ags-overview">
+    {(portfolioSnapshot.offline||portfolioItems.some(item=>!item.workspaceId))&&<p className="ags-muted" role="status">{vi?'Một số sổ điểm chưa được mở hoặc chưa đồng bộ. Chỉ thống kê dữ liệu hiện có.':'Some gradebooks are not initialized or synced. Only available records are counted.'}</p>}
+    <GradebookOverview portfolio={portfolio} progress={portfolio.progress} sections={portfolio.sections} audit={portfolioItems.flatMap(item=>(item.audit||[]).map(a=>({...a,id:item.key+'::'+(a.id||a.at),className:item.className}))).sort((a,b)=>String(b.at).localeCompare(String(a.at)))} onNavigate={navigateStudio} onSection={()=>{}} onOpenClass={item=>openDirectoryClass({id:item.workspaceId})}/>
+  </div>;
   const gradebookHeroResolved=Boolean(gradebookHeroPreview||gradebookHeroPublished);
   const gradebookHero=normalizeGradebookHero(gradebookHeroPreview||gradebookHeroPublished);
   const gradebookHeroHasMedia=gradebookHero.backgroundType!=='none' && Boolean(gradebookHero.backgroundUrl);
@@ -586,16 +624,16 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
   };
 
   return <GradebookShell screen={studioScreen} vi={vi} hasWorkspace={Boolean(workspace)} onNavigate={navigateStudio}
-    hero={<GradebookHero screen={studioScreen} vi={vi} studentCount={studentCount} subject={activeSubject}
+    hero={<GradebookHero screen={studioScreen} vi={vi} studentCount={studioScreen==='overview'?portfolio.rows.length:studentCount} subject={studioScreen==='overview'?(vi?'Toàn bộ phân công':'All assignments'):activeSubject}
       schoolYear={activeMeta?.schoolYear || '2026–2027'} config={gradebookHero} resolved={gradebookHeroResolved}
       loadState={gradebookHeroLoadState} hasMedia={gradebookHeroHasMedia}
       canEdit={canEditGradebookHero} onEdit={()=>setGradebookHeroEditorOpen(true)}>
         <div className="aug-hero-selectors" role="group" aria-label={vi ? 'Chọn lớp và học kỳ' : 'Select class and semester'}>
-          <label><span>{vi ? 'Lớp học' : 'Class'}</span><select value={workspaceId}
+          {studioScreen==='overview'?<label><span>{vi?'Phạm vi':'Scope'}</span><strong>{vi?'Toàn bộ lớp được phân công':'All assigned classes'} · {teachingAssignments.length}</strong></label>:<label><span>{vi ? 'Lớp học' : 'Class'}</span><select value={workspaceId}
             disabled={saving || !activeClasses.length} onChange={(event)=>switchGradebookClass(event.target.value)}>
             {!activeClasses.length?<option value="">{vi ? 'Chưa có lớp' : 'No classes'}</option>:null}
             {activeClasses.map(item=><option key={item.id} value={item.id}>{item.className || classLabel(item)}</option>)}
-          </select></label>
+          </select></label>}
           <label><span>{vi ? 'Học kỳ' : 'Semester'}</span><select value={selectedSemester} onChange={(event)=>{
             if(gradebookDirty){window.alert('Hãy lưu hoặc hoàn tác thay đổi trước khi chuyển học kỳ.');return;}
             setSelectedSemester(event.target.value);
@@ -622,7 +660,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
       <span>Sổ điểm vẫn hoạt động bình thường bằng các lớp bộ môn tự tạo.</span>
     </section> : null}
 
-    {lifecycleText ? <section className={`gradebook-lifecycle-banner is-${lifecycle.status}`}>
+    {studioScreen!=='overview'&&lifecycleText ? <section className={`gradebook-lifecycle-banner is-${lifecycle.status}`}>
       <div><b>{lifecycle.label}</b><span>{lifecycleText}</span></div>
     </section> : null}
 
@@ -641,10 +679,11 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
     {message ? <div className="gradebook-studio-message" role="status">✓ {message}</div> : null}
     {saving ? <div className="hr-saving-strip"><i />Đang đồng bộ dữ liệu sổ điểm…</div> : null}
 
-    {loading && !workspace ? <section className="hr-panel gradebook-studio-empty" role="status" aria-busy="true"><h2>{vi ? 'Đang mở lớp…' : 'Loading class…'}</h2><p>{vi ? '@augustverse đang tải dữ liệu lớp và sổ điểm.' : '@augustverse is loading class and gradebook data.'}</p><div style={{display:'grid',justifyItems:'start',gap:10,marginTop:28}}><BookLoader label={vi?'Đang tải sổ điểm':'Loading gradebook'}/><ShimmerRows/></div></section> : null}
-    {!loading && !workspace ? <section className="hr-panel gradebook-studio-empty"><h2>{vi ? 'Chưa có lớp để mở sổ điểm' : 'No class yet'}</h2><p>{vi ? 'Chọn một lớp được TTCM phân công ở phía trên hoặc tự tạo lớp bộ môn.' : 'Choose an assigned class above or create a subject class.'}</p><button type="button" className="primary" onClick={() => setCreateOpen(true)}>＋ {vi ? 'Tạo lớp đầu tiên' : 'Create first class'}</button></section> : null}
+    {studioScreen!=='overview'&&loading && !workspace ? <section className="hr-panel gradebook-studio-empty" role="status" aria-busy="true"><h2>{vi ? 'Đang mở lớp…' : 'Loading class…'}</h2><p>{vi ? '@augustverse đang tải dữ liệu lớp và sổ điểm.' : '@augustverse is loading class and gradebook data.'}</p><div style={{display:'grid',justifyItems:'start',gap:10,marginTop:28}}><BookLoader label={vi?'Đang tải sổ điểm':'Loading gradebook'}/><ShimmerRows/></div></section> : null}
+    {studioScreen!=='overview'&&!loading && !workspace ? <section className="hr-panel gradebook-studio-empty"><h2>{vi ? 'Chưa có lớp để mở sổ điểm' : 'No class yet'}</h2><p>{vi ? 'Chọn một lớp được TTCM phân công ở phía trên hoặc tự tạo lớp bộ môn.' : 'Choose an assigned class above or create a subject class.'}</p><button type="button" className="primary" onClick={() => setCreateOpen(true)}>＋ {vi ? 'Tạo lớp đầu tiên' : 'Create first class'}</button></section> : null}
 
-    {!workspace && !loading ? <div className="gbmac-setup">{teachingOverview}{classManagement}</div> : null}
+    {studioScreen==='overview'&&!workspace?assignedOverview:null}
+    {studioScreen!=='overview'&&!workspace && !loading ? <div className="gbmac-setup">{teachingOverview}{classManagement}</div> : null}
 
     {workspace && rosterOpen ? createPortal(
       <div className="gbmac-roster-overlay" role="presentation">
@@ -692,6 +731,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
         onCommit={commit}
         currentUser={currentUser}
         studioScreen={studioScreen}
+        assignedOverview={assignedOverview}
         onStudioScreen={navigateStudio}
         onHeroEdit={canEditGradebookHero && gradebookHeroResolved ? ()=>setGradebookHeroEditorOpen(true) : null}
         teachingOverview={teachingOverview}

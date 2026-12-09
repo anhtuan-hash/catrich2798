@@ -1,5 +1,7 @@
 // Safe, exact-match translations for legacy UI chrome. Personal and authored content is never translated.
 export const LEGACY_SITE_EN = Object.freeze({
+  "Môn học": "Subject",
+  "Tiến độ": "Progress",
   "TX1–TX4 (80 cột)": "TX1–TX4 (80 columns)",
   "Phạm vi mẫu nhập điểm": "Score import template scope",
   "Import điểm": "Import scores",
