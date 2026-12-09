@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {supabase} from '../utils/supabase.js';
 import {SANDBOX_ORIGIN,READY_EVENT,LOADED_EVENT,CLOSED_EVENT,SEED_EVENT,PROTOCOL_VERSION,validateSeed,PARENT_ORIGINS,trustedChildEvent} from './isolation.mjs';
 
@@ -19,13 +19,14 @@ export default function SandboxHost({currentUser,language='vi',onExit}){
     begin();
     return()=>{generation.current+=1;seed.current=null;};
   },[eligible,identity]);
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     if(!eligible||!nonce)return;
     const run=generation.current;
     let active=true,sent=false;
     const valid=()=>active&&generation.current===run;
     const fail=()=>{
       if(!valid())return;
+      generation.current+=1;
       seed.current=null;
       setStatus('error');setError(vi?'Không thể xác minh môi trường mô phỏng. Không chuyển dữ liệu.':'Could not verify the sandbox. No snapshot transfer.');
     };
