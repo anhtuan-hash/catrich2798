@@ -100,3 +100,9 @@ html body #root#root#root .brian-newswire.av-cinematic-newswire button:focus-vis
   html body #root#root#root .brian-newswire.av-cinematic-newswire .brian-newswire__story-wrap{overflow-x:auto!important;mask-image:none!important;-webkit-mask-image:none!important;}
   html body #root#root#root .brian-newswire.av-cinematic-newswire .brian-newswire__story-wrap[data-measured="true"] > button.brian-newswire__story{animation:none!important;transform:none!important;}
 }
+
+/* Single-line identity, leaving more room for the running headline. */
+html body #root#root#root .brian-newswire.av-cinematic-newswire .brian-newswire__identity{min-width:0!important;padding-inline:14px!important;gap:7px!important;white-space:nowrap!important;}
+html body #root#root#root .brian-newswire.av-cinematic-newswire .brian-newswire__label{display:flex!important;align-items:center!important;}
+html body #root#root#root .brian-newswire.av-cinematic-newswire .brian-newswire__label strong{font-size:12px!important;white-space:nowrap!important;}
+@media(max-width:620px){html body #root#root#root .brian-newswire.av-cinematic-newswire .brian-newswire__identity{padding-inline:8px!important;}html body #root#root#root .brian-newswire.av-cinematic-newswire .brian-newswire__label strong{font-size:10px!important;}}
