@@ -52,7 +52,7 @@ const ROUTES = [
 
 const copy = {
   vi: {
-    placeholder: 'Tìm ứng dụng, lớp, học sinh hoặc lệnh…', title: 'Brian Command Center',
+    placeholder: 'Tìm ứng dụng, lớp, học sinh hoặc lệnh…', title: '@augustverse Command Center',
     all: 'Tất cả', commands: 'Lệnh', people: 'Người', classes: 'Lớp', apps: 'Ứng dụng',
     suggestions: 'Đề xuất', results: 'Kết quả', recent: 'Gần đây', pinned: 'Đã ghim', frequent: 'Dùng thường xuyên',
     contextCommands: 'Lệnh theo ngữ cảnh', students: 'Học sinh', pages: 'Ứng dụng và trang', help: 'Trợ giúp',
@@ -62,7 +62,7 @@ const copy = {
     localReady: 'Thiết bị', localLoading: 'Đang chuẩn bị', more: 'Thêm tác vụ', less: 'Thu gọn tác vụ',
   },
   en: {
-    placeholder: 'Search apps, classes, students or commands…', title: 'Brian Command Center',
+    placeholder: 'Search apps, classes, students or commands…', title: '@augustverse Command Center',
     all: 'All', commands: 'Commands', people: 'People', classes: 'Classes', apps: 'Apps',
     suggestions: 'Suggested', results: 'Results', recent: 'Recent', pinned: 'Pinned', frequent: 'Frequently used',
     contextCommands: 'Context commands', students: 'Students', pages: 'Apps and pages', help: 'Help',

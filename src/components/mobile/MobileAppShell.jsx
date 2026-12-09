@@ -129,14 +129,14 @@ function MobileNotificationSheet({ open, currentUser, language, onClose }) {
       <section className="bes-mobile-sheet bes-mobile-notifications" role="dialog" aria-modal="true" aria-label={vi ? 'Thông báo' : 'Notifications'}>
         <div className="bes-mobile-sheet__handle" aria-hidden="true" />
         <header className="bes-mobile-sheet__head">
-          <div><small>BRIAN ENGLISH</small><h2>{vi ? 'Thông báo' : 'Notifications'}</h2></div>
+          <div><small>@augustverse</small><h2>{vi ? 'Thông báo' : 'Notifications'}</h2></div>
           <button type="button" className="bes-mobile-icon-button" onClick={onClose} aria-label={vi ? 'Đóng thông báo' : 'Close notifications'}><X size={22} /></button>
         </header>
         <div className="bes-mobile-notifications__list">
           {items.length ? items.map((item) => (
             <article key={item.id || `${item.title}-${item.createdAt}`} className={item.read ? '' : 'is-unread'}>
               <span className="bes-mobile-notifications__icon" aria-hidden="true"><Bell size={18} /></span>
-              <div><strong>{item.title || 'Brian English'}</strong><p>{item.message || item.body || ''}</p></div>
+              <div><strong>{item.title || '@augustverse'}</strong><p>{item.message || item.body || ''}</p></div>
             </article>
           )) : <div className="bes-mobile-empty-state">{vi ? 'Chưa có thông báo mới.' : 'No new notifications.'}</div>}
         </div>
@@ -196,7 +196,7 @@ export default function MobileAppShell({
     [navigation.drawerBaseItems, originalBridgeItems],
   );
 
-  const titlePair = ROUTE_TITLES[route] || [selectedTool?.titleVi || selectedTool?.title || 'Brian English', selectedTool?.title || selectedTool?.titleVi || 'Brian English'];
+  const titlePair = ROUTE_TITLES[route] || [selectedTool?.titleVi || selectedTool?.title || '@augustverse', selectedTool?.title || selectedTool?.titleVi || '@augustverse'];
   const title = language === 'en' ? titlePair[1] : titlePair[0];
   const hasUnread = notifications.some((item) => !item?.read);
   const reportActive = route === 'tool' && selectedTool?.slug === 'brian-team';

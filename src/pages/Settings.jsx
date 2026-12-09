@@ -363,7 +363,7 @@ export default function Settings({
               aria-label={vi ? moduleTitle?.vi || 'Cài đặt' : moduleTitle?.en || 'Settings'}>
               <header className="settings-launcher-drawer-header">
                 <span><M3Icon name={activeModule === 'account' ? 'person' : activeModule === 'notifications' ? 'bell' : activeModule === 'data' ? 'storage' : activeModule === 'security' ? 'shield' : 'settings'} /></span>
-                <div><small>BRIAN ENGLISH · SETTINGS</small><h2 className="hue-surface-title">{vi ? moduleTitle?.vi : moduleTitle?.en}</h2><span className="settings-launcher-drawer-subtitle">{activeModule === 'appearance' ? (vi ? 'Không gian tùy chỉnh giao diện' : 'Personalize the entire experience') : (vi ? 'Quản lý cài đặt' : 'Manage settings')}</span></div>
+                <div><small>@augustverse · SETTINGS</small><h2 className="hue-surface-title">{vi ? moduleTitle?.vi : moduleTitle?.en}</h2><span className="settings-launcher-drawer-subtitle">{activeModule === 'appearance' ? (vi ? 'Không gian tùy chỉnh giao diện' : 'Personalize the entire experience') : (vi ? 'Quản lý cài đặt' : 'Manage settings')}</span></div>
                 <button type="button" className="settings-launcher-expand" onClick={() => setDetailFullscreen(value => !value)} aria-pressed={detailFullscreen} title={vi ? (detailFullscreen ? 'Thu gọn' : 'Mở rộng') : (detailFullscreen ? 'Reduce' : 'Expand')} aria-label={vi ? (detailFullscreen ? 'Thu gọn bảng cài đặt' : 'Mở rộng bảng cài đặt') : (detailFullscreen ? 'Reduce settings panel' : 'Expand settings panel')}>{detailFullscreen ? '↙' : '⤢'}</button>
                 <button ref={drawerCloseRef} type="button" onClick={closeModule} aria-label={vi ? 'Đóng' : 'Close'} title={vi ? 'Đóng' : 'Close'}>✕</button>
               </header>
@@ -402,7 +402,7 @@ export default function Settings({
                     <section className="settings-appearance-panel" role="tabpanel" hidden={appearanceTab !== 'language'}>
                       <div className="settings-appearance-language">
                         <CardHeader icon="globe" tone="orange" title={vi ? 'Ngôn ngữ hiển thị' : 'Display language'}
-                          subtitle={vi ? 'Ngôn ngữ áp dụng cho giao diện Brian English.' : 'Choose the language used across Brian English.'} />
+                          subtitle={vi ? 'Ngôn ngữ áp dụng cho giao diện @augustverse.' : 'Choose the language used across @augustverse.'} />
                         <SettingRow title={vi ? 'Ngôn ngữ' : 'Language'}>
                           <SelectControl value={language} onChange={(event) => setLanguage?.(event.target.value)}>
                             <option value="vi">Tiếng Việt</option><option value="en">English</option>
@@ -451,7 +451,7 @@ export default function Settings({
               </div>
               <div className="settings-v65-profile-panel settings-google-profile-fallback">
                 <div className="settings-v65-avatar">{String(currentUser?.name || currentUser?.email || 'B').slice(0, 1).toUpperCase()}</div>
-                <div className="settings-v65-profile-copy"><strong>{currentUser?.name || currentUser?.email || 'Brian English'}</strong><small>{currentUser?.email || '—'}</small><small>{authProviders.join(' · ') || currentUser?.provider || 'local'}</small></div>
+                <div className="settings-v65-profile-copy"><strong>{currentUser?.name || currentUser?.email || '@augustverse'}</strong><small>{currentUser?.email || '—'}</small><small>{authProviders.join(' · ') || currentUser?.provider || 'local'}</small></div>
               </div>
               <form className="settings-v65-password-form settings-google-password-form" onSubmit={submitPasswordChange}>
                 <div className="settings-google-password-title"><M3Icon name="shield" /><div><strong>{vi ? 'Đổi mật khẩu' : 'Change password'}</strong><small>{vi ? 'Mật khẩu mới cần ít nhất 8 ký tự.' : 'Use at least 8 characters.'}</small></div></div>

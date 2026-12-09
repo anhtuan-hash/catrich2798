@@ -158,12 +158,12 @@ function AuthVisualPanel({ language, title, recoveryMode, isRegister, configured
     ? [
       ['apps', 'Học liệu được cấp quyền', 'Truy cập tài liệu, giáo án và ngân hàng đề.'],
       ['sync', 'Công cụ hỗ trợ giảng dạy', 'Quản lý lớp học, theo dõi tiến độ học viên.'],
-      ['shield', 'Kết nối cộng đồng', 'Đồng hành cùng đội ngũ giáo viên Brian English.'],
+      ['shield', 'Kết nối cộng đồng', 'Đồng hành cùng đội ngũ giáo viên @augustverse.'],
     ]
     : [
       ['apps', 'Authorized resources', 'Access teaching materials, lesson plans, and question banks.'],
       ['sync', 'Teaching tools', 'Manage classes and track learner progress.'],
-      ['shield', 'Teacher community', 'Stay connected with the Brian English teaching team.'],
+      ['shield', 'Teacher community', 'Stay connected with the @augustverse teaching team.'],
     ];
 
   const description = recoveryMode
