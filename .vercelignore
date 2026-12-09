@@ -7,3 +7,9 @@ __MACOSX
 .env.local
 *.zip
 *.log
+
+/api/
+/serverless-handlers/
+/server/
+/supabase/
+.env*
