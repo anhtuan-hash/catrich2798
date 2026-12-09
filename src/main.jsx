@@ -928,8 +928,14 @@ function AccessDenied({ language, currentUser, route, selectedTool, temporarilyH
   );
 }
 
+// Deliberately disabled until the dedicated sandbox deployment and integration
+// checks are complete. Do not grant the simulated account production Admin.
+const SandboxEntry = import.meta.env.VITE_ADMIN_SANDBOX_ENABLED === 'true'
+  ? lazy(() => import('./sandbox/SandboxEntry.jsx'))
+  : null;
+
 createRoot(document.getElementById('root')).render(
   <AppErrorBoundary scope="application-root">
-    <App />
+    {SandboxEntry ? <Suspense fallback={<RouteFallback language="vi" />}><SandboxEntry><App /></SandboxEntry></Suspense> : <App />}
   </AppErrorBoundary>,
 );
