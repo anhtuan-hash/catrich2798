@@ -90,7 +90,7 @@ function ConductTableGuide() {
         <span className="pass">Đạt</span>
         <span className="fail">Chưa đạt</span>
       </div>
-      <small>Cuộn dọc để xem toàn bộ học sinh · Cuộn ngang khi màn hình hẹp</small>
+      
     </div>
   );
 }
@@ -916,10 +916,10 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
 
 
   return (
-    <div className="hr-tab-stack hr-conduct-workspace" data-studio-section={studioSection}>
+    <div className="hr-tab-stack hr-conduct-workspace hrs-conduct-editorial" data-studio-section={studioSection}>
       <nav className="hrs-subnav" aria-label="Phân hệ rèn luyện">
         {[['weekly','Sổ rèn luyện tuần'],['period','Tổng hợp định kỳ'],['settings','Cấu hình & nội quy'],['reference','Văn bản tham chiếu']].map(([key,label],index)=>
-          <button key={key} type="button" aria-pressed={studioSection===key} className={studioSection===key?'active':''} onClick={()=>setStudioSection(key)}><small>{String(index+1).padStart(2,'0')}</small>{label}</button>)}
+          <button key={key} type="button" aria-pressed={studioSection===key} className={studioSection===key?'active':''} onClick={()=>setStudioSection(key)}>{label}</button>)}
       </nav>
       {recordSaveFeedback.status !== 'idle' ? (
         <div className={`hr-conduct-save-overlay ${recordSaveFeedback.status}`} role="status" aria-live="assertive" aria-busy={recordSaveFeedback.status === 'saving'}>
@@ -1105,13 +1105,13 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
       ) : null}
       <section className="hr-panel hr-conduct-hero">
         <div>
-          <small>100 ĐIỂM MỖI TUẦN · KHUNG KẾ HOẠCH PÉTRUS KÝ 2026-2027</small>
-          <h2>Sổ rèn luyện điện tử theo đúng tuần của trường</h2>
-          <p>Mỗi học sinh bắt đầu tuần với 100 điểm. Với lớp 12, bốn tuần hè từ 15/06 đến 11/07/2026 được tính vào trung bình Học kỳ I và cả năm; với các khối khác, các tuần này chỉ dùng để theo dõi riêng. Tuần 0 không tính trung bình.</p>
+          <h2>{'Đợt rèn luyện'}</h2>
+          <div className="hrs-conduct-cycle"><strong>{workspace.conductSettings?.weeklyBaseScore ?? 100}</strong><span>{'điểm mỗi tuần'}</span></div>
+          <dl className="hrs-conduct-cycle-info"><div><dt>{'Năm học'}</dt><dd>{workspace.classProfile?.schoolYear || '—'}</dd></div><div><dt>{'Số tuần'}</dt><dd>{availableWeeks.length}</dd></div><div><dt>{'Học sinh'}</dt><dd>{students.length}</dd></div></dl>
         </div>
         <div className="hr-conduct-week-picker">
           <label><span>Tuần đang theo dõi</span><select value={weekStart} onChange={(event) => { const nextWeek = event.target.value; setWeekStart(nextWeek); setRecordDate(defaultConductEntryDate(workspace, nextWeek)); }}>{availableWeeks.map((week) => <option key={week} value={week}>{weekOptionText(week)}</option>)}</select></label>
-          <b>{selectedPlanRow?.schoolPlanLabel || 'Tuần rèn luyện'} · {formatDate(weekStart)} → {formatDate(selectedWeekEnd)}</b>
+          
           <span className={`hr-conduct-week-state ${selectedWeekLocked ? 'locked' : 'open'}`}>{selectedWeekLocked ? '🔒 Đã tổng kết' : '● Đang mở'}</span>
           <button type="button" className="secondary" onClick={handleSyncAttendance} disabled={selectedWeekLocked}>Đồng bộ từ điểm danh</button>
         </div>
@@ -1121,9 +1121,9 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
         <section className={`hr-panel hr-school-plan-week ${selectedPlanRow.kind}`}>
           <div className="hr-school-plan-week-index"><span>{selectedPlanRow.schoolWeekNumber === null ? '—' : selectedPlanRow.schoolWeekNumber}</span><small>{selectedPlanRow.kind === 'summer-prep' ? 'TUẦN HÈ' : selectedPlanRow.semester === 'ORIENTATION' ? 'TUẦN 0' : selectedPlanRow.semester}</small></div>
           <div className="hr-school-plan-week-main">
-            <small>KHGD NHÀ TRƯỜNG · DÒNG {selectedPlanRow.row} TRONG VĂN BẢN</small>
+            
             <h3>{selectedPlanRow.schoolPlanLabel}</h3>
-            <p>{selectedPlanRow.notes || 'Không có ghi chú hoạt động bổ sung trong tuần này.'}</p>
+            {selectedPlanRow.notes ? <p>{selectedPlanRow.notes}</p> : null}
           </div>
           <div className="hr-school-plan-week-meta">
             <span><b>Thời gian</b>{formatDate(selectedPlanRow.startDate)} – {formatDate(selectedPlanRow.endDate)}</span>
@@ -1135,21 +1135,21 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
 
       <section className="hr-conduct-stat-grid hr-conduct-dashboard-grid">
         <ConductStat label="Điểm trung bình tuần" value={averageWeekScore.toFixed(1)} note={`${weekRows.length} học sinh`} tone="green" />
-        <ConductStat label="Tốt" value={weekCounts.good} note="90–100 điểm" tone="green" />
-        <ConductStat label="Khá" value={weekCounts.fair} note="75–89 điểm" tone="blue" />
-        <ConductStat label="Đạt / Chưa đạt" value={`${weekCounts.pass} / ${weekCounts.fail}`} note="Cần theo dõi" tone="orange" />
+        <ConductStat label="Tốt" value={weekCounts.good} note={`${workspace.conductSettings?.thresholds?.good ?? DEFAULT_CONDUCT_THRESHOLDS.good}–${workspace.conductSettings?.weeklyBaseScore ?? 100} điểm`} tone="green" />
+        <ConductStat label="Khá" value={weekCounts.fair} note={`${workspace.conductSettings?.thresholds?.fair ?? DEFAULT_CONDUCT_THRESHOLDS.fair}–${(workspace.conductSettings?.thresholds?.good ?? DEFAULT_CONDUCT_THRESHOLDS.good)-1} điểm`} tone="blue" />
+        <ConductStat label="Đạt / Chưa đạt" value={`${weekCounts.pass} / ${weekCounts.fail}`} note={weekRows.length ? `${Math.round((weekCounts.pass + weekCounts.fail) / weekRows.length * 100)}%` : "—"} tone="orange" />
         <ConductStat label="Vi phạm / Khen thưởng" value={`${violationCount} / ${rewardCount}`} note={`${weekRecords.filter((item) => item.status === 'pending').length} chờ xác nhận`} tone="orange" />
-        <ConductStat label="Cảnh báo nghiêm trọng" value={criticalCount} note="Cần GVCN xem xét" tone="red" />
+        <ConductStat label="Cảnh báo nghiêm trọng" value={criticalCount} note={weekRows.length ? `${Math.round(criticalCount / weekRows.length * 100)}%` : "—"} tone="red" />
       </section>
 
       <section className={`hr-panel hr-conduct-lock-panel ${selectedWeekLocked ? 'locked' : 'open'}`}>
-        <div><span>{selectedWeekLocked ? '🔒' : '✓'}</span><div><small>{selectedWeekLocked ? 'TUẦN ĐÃ ĐƯỢC CHỐT' : 'TUẦN ĐANG MỞ'}</small><h3>{selectedWeekLocked ? `Khóa lúc ${formatDateTime(selectedWeekSummary?.lockedAt)}` : 'Có thể tiếp tục ghi nhận và điều chỉnh'}</h3><p>{selectedWeekLocked ? `${selectedWeekSummary?.lockedBy || 'Hệ thống'} · ${selectedWeekSummary?.lockReason || 'Tổng kết tuần'}` : 'Sau khi rà soát, hãy tổng kết để cố định kết quả. Tuần đã mở sẽ không tự khóa lại cho đến khi bạn chủ động khóa.'}</p></div></div>
+        <div><span>{selectedWeekLocked ? '🔒' : '✓'}</span><div><small>{selectedWeekLocked ? 'TUẦN ĐÃ ĐƯỢC CHỐT' : 'TUẦN ĐANG MỞ'}</small><h3>{selectedWeekLocked ? `Khóa lúc ${formatDateTime(selectedWeekSummary?.lockedAt)}` : 'Có thể tiếp tục ghi nhận và điều chỉnh'}</h3>{selectedWeekLocked ? <p>{`${selectedWeekSummary?.lockedBy || 'Hệ thống'} · ${selectedWeekSummary?.lockReason || 'Tổng kết tuần'}`}</p> : null}</div></div>
         <div className="hr-conduct-lock-actions"><button type="button" className="secondary" onClick={printWeeklyReport}>In / lưu PDF</button>{selectedWeekLocked ? <button type="button" className="warning" onClick={() => openWeekLockDialog('unlock')}>Mở khóa tuần</button> : <button type="button" className="primary" onClick={() => openWeekLockDialog('lock')}>Tổng kết & khóa tuần</button>}<button type="button" className="danger" onClick={() => openWeekLockDialog('reset')}>Reset dữ liệu tuần khẩn cấp</button></div>
       </section>
 
       <section className="hr-panel hr-conduct-entry">
         <div className="hr-panel-head">
-          <div><small>GHI NHẬN MỚI</small><h2>Chọn học sinh và nội dung vi phạm</h2><p>Danh mục chính thức bám theo Quyết định 95/QĐ-PEK. Vi phạm khác có thể nhập và lưu thành nội quy mới.</p></div>
+          <div><h2>{'Ghi nhận mới'}</h2></div>
           <div className="hr-head-actions"><button type="button" className="secondary" disabled={selectedWeekLocked} onClick={() => { setRewardDraft((current) => ({ ...current, date: defaultConductEntryDate(workspace, weekStart) })); setShowRewardForm(true); }}>＋ Cộng điểm</button><button type="button" className={`primary hr-conduct-save-button ${recordSaveFeedback.status === 'saving' ? 'is-saving' : ''}`} disabled={recordSaveFeedback.status === 'saving' || isConductWeekLocked(workspace, resolveConductWeekStart(workspace, recordDate, { nearest: true }))} onClick={handleRecord}>{recordSaveFeedback.status === 'saving' ? <><i />Đang lưu…</> : <>Ghi nhận & trừ điểm</>}</button></div>
         </div>
         <div className="hr-form-grid four">
@@ -1180,7 +1180,7 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
 
       <section className="hr-panel hr-conduct-week-review">
         <div className="hr-panel-head hr-conduct-week-review-head">
-          <div><small>TỔNG KẾT THEO TUẦN</small><h2>Bảng điểm và lịch sử vi phạm</h2><p>Chọn bất kỳ tuần nào trong năm học để xem điểm, mở lại vi phạm đã ghi nhận và điều chỉnh khi cần.</p></div>
+          <div><h2>{'Tổng kết theo tuần'}</h2></div>
           <div className="hr-conduct-week-nav">
             <button type="button" className="secondary" aria-label="Tuần trước" onClick={() => selectAdjacentWeek(-1)}>←</button>
             <label><span>Tuần cần xem</span><select value={weekStart} onChange={(event) => setWeekStart(event.target.value)}>{availableWeeks.map((week) => <option key={week} value={week}>{weekOptionText(week)}</option>)}</select></label>
@@ -1225,14 +1225,14 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
       </section>
 
       <section className="hr-panel hr-conduct-period">
-        <div className="hr-panel-head"><div><small>TỔNG HỢP ĐỊNH KỲ</small><h2>Tháng · Giữa kỳ · Cuối kỳ · Cả năm</h2><p>Kết quả là trung bình điểm của các tuần thuộc giai đoạn. Riêng lớp 12, bốn tuần hè 15/06–11/07/2026 được tính vào Học kỳ I và cả năm.</p></div><div className="hr-head-actions"><select value={periodMode} onChange={(event) => setPeriodMode(event.target.value)}><option value="month">Theo tháng</option><option value="mid1">Giữa học kỳ I</option><option value="semester1">Cuối học kỳ I</option><option value="mid2">Giữa học kỳ II</option><option value="semester2">Cuối học kỳ II</option><option value="year">Cả năm</option></select>{periodMode === 'month' ? <input type="month" value={monthValue} onChange={(event) => setMonthValue(event.target.value)} /> : null}</div></div>
+        <div className="hr-panel-head"><div><small>TỔNG HỢP ĐỊNH KỲ</small><h2>Tháng · Giữa kỳ · Cuối kỳ · Cả năm</h2></div><div className="hr-head-actions"><select value={periodMode} onChange={(event) => setPeriodMode(event.target.value)}><option value="month">Theo tháng</option><option value="mid1">Giữa học kỳ I</option><option value="semester1">Cuối học kỳ I</option><option value="mid2">Giữa học kỳ II</option><option value="semester2">Cuối học kỳ II</option><option value="year">Cả năm</option></select>{periodMode === 'month' ? <input type="month" value={monthValue} onChange={(event) => setMonthValue(event.target.value)} /> : null}</div></div>
         <div className="hr-conduct-period-label"><b>{periodRange.label}</b><span>{formatDate(periodRange.start)} → {formatDate(periodRange.end)}</span></div>
         <ConductTableGuide />
         <div className="hr-table-wrap hr-conduct-scroll-region hr-conduct-period-scroll" role="region" aria-label="Bảng tổng hợp rèn luyện định kỳ" tabIndex={0}><table className="hr-table"><thead><tr><th>Học sinh</th><th>Số tuần</th><th>Đã khóa</th><th>Điểm trừ</th><th>Điểm cộng</th><th>Điểm trung bình</th><th>Kết quả</th><th>Cảnh báo</th></tr></thead><tbody>{periodRows.map((row) => <tr key={row.student.id} className={`hr-conduct-data-row ${scoreTone(row.classification)}`}><td><b>{row.student.fullName}</b><small>{row.student.code || '—'}</small></td><td>{row.weekCount}</td><td>{row.lockedWeeks || 0}</td><td>−{row.totalDeduction}</td><td className="hr-conduct-plus">+{row.totalBonus || 0}</td><td><strong className={`hr-conduct-score ${scoreTone(row.classification)}`}>{row.average.toFixed(2)}</strong></td><td><span className={`hr-conduct-result ${scoreTone(row.classification)}`}>{row.classification.label}</span></td><td>{row.criticalWeeks ? <span className="hr-conduct-alert">{row.criticalWeeks} tuần</span> : '0'}</td></tr>)}</tbody></table></div>
       </section>
 
       <section className="hr-panel hr-conduct-settings">
-        <div className="hr-panel-head"><div><small>THANG ĐIỂM & LỊCH NĂM HỌC</small><h2>Cấu hình thời gian xét rèn luyện</h2><p>Mặc định dùng chính xác Khung kế hoạch thời gian năm học 2026-2027 của Trường Pétrus Ký. Có thể chuyển sang lịch tùy chỉnh cho năm học khác.</p></div><div className="hr-head-actions"><button type="button" className={settingsDraft.academicCalendarMode === 'school-plan' ? 'primary' : 'secondary'} onClick={applyPetrusKyAcademicPlan}>Áp dụng lịch Pétrus Ký 2026-2027</button><button type="button" className="secondary" onClick={applySchoolYearPreset}>Lịch tùy chỉnh</button><button type="button" className="primary" onClick={handleSaveSettings}>Lưu cấu hình</button></div></div>
+        <div className="hr-panel-head"><div><small>THANG ĐIỂM & LỊCH NĂM HỌC</small><h2>Cấu hình thời gian xét rèn luyện</h2></div><div className="hr-head-actions"><button type="button" className={settingsDraft.academicCalendarMode === 'school-plan' ? 'primary' : 'secondary'} onClick={applyPetrusKyAcademicPlan}>Áp dụng lịch Pétrus Ký 2026-2027</button><button type="button" className="secondary" onClick={applySchoolYearPreset}>Lịch tùy chỉnh</button><button type="button" className="primary" onClick={handleSaveSettings}>Lưu cấu hình</button></div></div>
         <div className={`hr-school-plan-source ${settingsDraft.academicCalendarMode === 'school-plan' ? 'active' : 'custom'}`}>
           <div><span>{settingsDraft.academicCalendarMode === 'school-plan' ? '✓' : '✎'}</span><section><small>NGUỒN TUẦN RÈN LUYỆN</small><h3>{settingsDraft.academicCalendarMode === 'school-plan' ? PETRUS_KY_ACADEMIC_PLAN_2026_2027.title : 'Lịch tùy chỉnh của lớp'}</h3><p>{settingsDraft.academicCalendarMode === 'school-plan' ? isGrade12Workspace(workspace) ? '46 tuần tính trung bình cho lớp 12: 4 tuần hè + 21 tuần HKI + 21 tuần HKII; Tuần 0 theo dõi riêng.' : '42 tuần tính trung bình (21 tuần HKI + 21 tuần HKII); 4 tuần hè khối 12 và Tuần 0 chỉ theo dõi riêng.' : 'Ngày và tuần được tạo từ khoảng thời gian tự nhập; không đối chiếu tự động với văn bản của trường.'}</p></section></div>
           <aside><b>{settingsDraft.academicCalendarMode === 'school-plan' ? 'ĐANG ÁP DỤNG' : 'TÙY CHỈNH'}</b><span>{PETRUS_KY_ACADEMIC_PLAN_2026_2027.schoolYear}</span></aside>
@@ -1309,7 +1309,7 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
       </section>
 
       <section className="hr-panel hr-conduct-custom-catalog">
-        <div className="hr-panel-head"><div><small>NỘI QUY BỔ SUNG</small><h2>Thêm vi phạm mới cho các quy định sau này</h2><p>Điểm trừ tối thiểu là 5. Nội dung mới được lưu riêng trong lớp và xuất hiện ngay trong ô chọn vi phạm.</p></div><button type="button" className="primary" onClick={handleAddCustomRule}>Thêm vào danh mục</button></div>
+        <div className="hr-panel-head"><div><small>NỘI QUY BỔ SUNG</small><h2>Thêm vi phạm mới cho các quy định sau này</h2></div><button type="button" className="primary" onClick={handleAddCustomRule}>Thêm vào danh mục</button></div>
         <div className="hr-form-grid four">
           <label><span>Tên vi phạm mới</span><input value={customDraft.title} onChange={(event) => setCustomDraft((current) => ({ ...current, title: event.target.value }))} placeholder="Nhập nội dung nội quy mới…" /></label>
           <label><span>Nhóm</span><input value={customDraft.category} onChange={(event) => setCustomDraft((current) => ({ ...current, category: event.target.value }))} /></label>
@@ -1326,7 +1326,7 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
       </section>
 
       <section className="hr-panel hr-conduct-document hr-reference-library">
-        <div className="hr-panel-head"><div><small>KHO VĂN BẢN THAM CHIẾU</small><h2>Văn bản nội quy và kế hoạch năm học</h2><p>Hai PDF gốc được lưu ngay trong ứng dụng để GVCN mở, tải xuống và đối chiếu khi ghi nhận hoặc tổng kết rèn luyện.</p></div></div>
+        <div className="hr-panel-head"><div><small>KHO VĂN BẢN THAM CHIẾU</small><h2>Văn bản nội quy và kế hoạch năm học</h2></div></div>
         <div className="hr-reference-document-grid">
           <article>
             <header><span>01</span><div><small>NỘI QUY & THI ĐUA</small><h3>{CONDUCT_DOCUMENT.title}</h3></div></header>
