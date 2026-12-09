@@ -15,6 +15,7 @@ seed.presentation.lesson_check_activities=Array.from({length:141},(_,i)=>({id:'0
 seed.presentation.lesson_check_activity_content=seed.presentation.lesson_check_activities.map(a=>({activity_id:a.id,embed_kind:'url',embed_code:'https://arcade.padlet.com/fixture'}));
 const scheduleTime=new Date();scheduleTime.setHours(10,0,0,0);
 seed.presentation.work_hub_items=[{id:'ttcm-fixture',title:'Sandbox TTCM notice',description:'Synthetic communication',item_type:'ttcm_announcement',status:'completed',priority:'normal',source_module:'ttcm',created_by:'offline-demo-admin',owner_id:'offline-demo-admin',assignee_ids:['offline-demo-admin'],attachments:[],metadata:{ttcm:true,ttcm_kind:'announcement'},created_at:scheduleTime.toISOString()},{id:'schedule-fixture',title:'Sandbox schedule fixture',item_type:'task',status:'assigned',priority:'normal',source_module:'work-schedule-import-v1168',created_by:'offline-demo-admin',owner_id:'offline-demo-admin',assignee_ids:['offline-demo-admin'],metadata:{schedule_event:true,schedule_start_at:scheduleTime.toISOString()},due_at:scheduleTime.toISOString(),created_at:scheduleTime.toISOString()}];
+seed.presentation.assessment_items=Array.from({length:2539},(_,i)=>({id:'bank-'+i,owner_id:'offline-demo-admin',status:'approved',question_type:'mcq',stem:'Sandbox question '+String(i+1).padStart(4,'0'),options:['A','B','C','D'],correct_answer:'A',skill:'Grammar',cefr:'B2',created_at:scheduleTime.toISOString(),updated_at:scheduleTime.toISOString()}));
 const parentHtml='<!doctype html><meta charset="utf-8"><script>window.events=[];window.addEventListener("message",e=>{const f=document.querySelector("iframe");if(e.origin!=='+JSON.stringify(SANDBOX_ORIGIN)+'||e.source!==f?.contentWindow)return;window.events.push(e.data.type);if(e.data.type==='+JSON.stringify(READY_EVENT)+')e.source.postMessage('+JSON.stringify({type:SEED_EVENT,protocol:PROTOCOL_VERSION,nonce,seed})+','+JSON.stringify(SANDBOX_ORIGIN)+');});</script><iframe style="width:100%;height:95vh" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals allow-forms" src="'+SANDBOX_ORIGIN+'/?session='+nonce+'"></iframe>';
 const mime={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'};
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -74,6 +75,8 @@ try{
 
  await frame.locator('.ttcm-m3-workspace-tabs').getByRole('button',{name:'Lịch làm việc'}).click();
  await frame.getByText('Sandbox schedule fixture',{exact:true}).first().waitFor({timeout:25000});
+ await frame.evaluate(()=>{location.hash='#/assessment-core'});
+ await frame.getByText(/trong 2[.,]539 câu hỏi/).first().waitFor({timeout:25000});
  await frame.evaluate(()=>{location.hash='#/settings'});
  const openPermissions=async f=>{
    const tile=f.getByRole('button',{name:/^Phân quyền|^Permissions/}).first();
