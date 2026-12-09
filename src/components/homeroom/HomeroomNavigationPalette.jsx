@@ -96,8 +96,8 @@ export default function HomeroomNavigationPalette({
     return () => window.cancelAnimationFrame(frame);
   }, [active, subjectMode]);
 
-  if (studio) return <nav ref={dockRef} className="hrs-sidebar-nav" aria-label={language === 'vi' ? 'Chức năng quản lý lớp' : 'Class tools'}>
-    <div ref={scrollRef} className="hrs-sidebar-items">
+  if (studio) return <nav ref={dockRef} className="hrs-top-nav" aria-label={language === 'vi' ? 'Chức năng quản lý lớp' : 'Class tools'}>
+    <div ref={scrollRef} className="hrs-top-items">
       {availableTabs.map((tab) => <button key={tab.key} type="button" data-tab-key={tab.key}
         className={active === tab.key ? 'active' : ''} aria-current={active === tab.key ? 'page' : undefined}
         aria-controls="hr-workspace-body" onClick={() => setActive(tab.key)}>

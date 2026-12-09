@@ -6,8 +6,8 @@ export default function HomeroomApplicationShell({ active, language = 'vi', work
   const vi = language === 'vi';
   const tab = HOMEROOM_TABS.find(item => item.key === active);
   const label = isSubjectClass(workspace) && active === 'classes' ? (vi ? 'Quản lý lớp' : 'Class management') : (vi ? tab?.titleVi : tab?.title);
-  return <div className="hrs-shell" data-section={active}>
-    <aside className="hrs-sidebar" aria-label={vi ? 'Điều hướng chủ nhiệm' : 'Homeroom navigation'}>{navigation}</aside>
+  return <div className="hrs-shell hrs-horizontal" data-section={active}>
+    {navigation}
     <div className="hrs-main">
       <header className="hrs-page-heading">
         <div><h2>{label || (vi ? 'Không gian chủ nhiệm' : 'Homeroom studio')}{active === 'attendance' ? <span className="hra-class-title"> {vi ? 'lớp' : 'class'} {workspace?.classProfile?.className || ''}</span> : null}</h2></div>
