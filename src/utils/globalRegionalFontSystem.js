@@ -107,6 +107,8 @@ function restoreRuntimeFontSizes() {
 }
 
 function runtimeNodeExcluded(node, regionId) {
+  // Preserve the fixed editorial typography of the approved homepage artwork.
+  if (node?.closest?.('.av-cinematic-home [data-av-editorial-type]')) return true;
   if (!node?.style || node.closest?.('.regional-font-admin')) return true;
   if (node.matches?.('.material-symbols-outlined,.material-symbols-rounded,.material-symbols-sharp,.material-icons,code,pre,kbd,samp')) return true;
   if (node.closest?.('code,pre,kbd,samp')) return true;

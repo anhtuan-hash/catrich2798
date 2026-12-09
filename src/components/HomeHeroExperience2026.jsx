@@ -54,6 +54,19 @@ function localized(config, language, viKey, enKey, fallback = '') {
   return String(primary || secondary || fallback).trim();
 }
 
+// The approved home title intentionally ignores account-wide handwriting fonts.
+function lockMasterHeadline(node) {
+  if (!node) return;
+  node.style.setProperty('font-family', 'Georgia, "Times New Roman", serif', 'important');
+  node.style.setProperty('font-style', 'italic', 'important');
+  node.style.setProperty('font-weight', '500', 'important');
+  for (const line of node.querySelectorAll('span')) {
+    line.style.setProperty('font-family', 'Georgia, "Times New Roman", serif', 'important');
+    line.style.setProperty('font-style', 'italic', 'important');
+    line.style.setProperty('font-weight', '500', 'important');
+  }
+}
+
 function headlineLines(value) {
   return String(value || '')
     .split(/\n+/)
@@ -353,7 +366,7 @@ export default function HomeHeroExperience2026({
             </span>
           ) : null}
 
-          <h1>{november.enabled ? <><span>{vi ? 'Tri ân' : 'Thank you'}</span><span className="november-hero-teachers">{vi ? 'Thầy cô' : 'Teachers'}</span><span className="november-hero-date">20/11</span></> : halloweenOn ? <><span>Happy</span><span>Halloween!</span></> : headlineLines(headline).map((line) => <span key={line}>{line}</span>)}</h1>
+          <h1 data-av-editorial-type={masterScene ? "headline" : undefined} ref={masterScene ? lockMasterHeadline : undefined}>{november.enabled ? <><span>{vi ? 'Tri ân' : 'Thank you'}</span><span className="november-hero-teachers">{vi ? 'Thầy cô' : 'Teachers'}</span><span className="november-hero-date">20/11</span></> : halloweenOn ? <><span>Happy</span><span>Halloween!</span></> : headlineLines(headline).map((line) => <span key={line} ref={masterScene ? lockMasterHeadline : undefined}>{line}</span>)}</h1>
           {!november.enabled && (halloweenOn ? <h2>Learn · Play · Create · Grow</h2> : highlight && !cinematicDefault ? <h2>{highlight}</h2> : null)}
           {november.enabled ? <>
             <p className="november-hero-poem">{vi ? 'Những người thắp sáng ước mơ,' : 'To those who light our dreams,'}<br />{vi ? 'dẫn lối tri thức và luôn tin tưởng' : 'guide our learning and always believe'}<br />{vi ? 'vào chúng ta.' : 'in us.'}</p>
