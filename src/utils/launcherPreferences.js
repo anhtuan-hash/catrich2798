@@ -117,6 +117,7 @@ export function createDefaultLauncherConfig(itemIds = []) {
     nav: [...DEFAULT_NAV],
     groups: DEFAULT_LAUNCHER_GROUPS.map((group) => ({ ...group })),
     assignments,
+    titles: {},
     updatedAt: Date.now(),
   };
 }
@@ -180,6 +181,7 @@ export function normalizeLauncherConfig(raw, itemIds = []) {
     if ((!safeItemIds.length || allowed.has(cleanItemId)) && groupIds.has(cleanGroupId)) assignments[cleanItemId] = cleanGroupId;
   });
 
+  const titles = Object.fromEntries(Object.entries(source.titles && typeof source.titles === 'object' && !Array.isArray(source.titles) ? source.titles : {}).filter(([id,value]) => id && !RETIRED_LAUNCHER_IDS.has(id) && typeof value === 'string' && value.trim()).slice(0,1000).map(([id,value]) => [id, value.trim().slice(0,100)]));
   return {
     schemaVersion: 5,
     version: 5,
@@ -189,6 +191,7 @@ export function normalizeLauncherConfig(raw, itemIds = []) {
     nav: cleanIdList(source.nav ?? defaults.nav).slice(0, 12),
     groups,
     assignments,
+    titles,
     updatedAt: Number(source.updatedAt) || Date.now(),
   };
 }
