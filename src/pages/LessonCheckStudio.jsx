@@ -1,5 +1,6 @@
 import { heroDisplaySource } from '../utils/egressMediaDelivery.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   BookOpen,
   Check,
@@ -287,16 +288,16 @@ function iframeProps(embed, title) {
 function SandboxActivityPractice({title,source,className}){
   const [stage,setStage]=useState('ready');
   const [note,setNote]=useState('');
-  return <div className={className} style={{display:'grid',alignContent:'center',justifyItems:'center',gap:12,padding:24,textAlign:'center',overflow:'auto'}}>
+  return <div className={`${className} lcs-sandbox-practice`}><div className="lcs-sandbox-practice-card">
     <Gamepad2 size={38}/><strong>{title}</strong>
-    <small>Chế độ diễn tập Lesson Runner · Không kết nối trò chơi gốc</small>
+    <small>Diễn tập điều khiển Lesson Runner · Chưa có bản sao trò chơi Arcade riêng</small>
     <p role="status">{stage==='ready'?'Sẵn sàng chạy thử':stage==='running'?'Đang diễn tập hoạt động':'Đã hoàn thành diễn tập'}</p>
     {stage==='ready'?<button type="button" onClick={()=>setStage('running')}>Bắt đầu diễn tập</button>:null}
     {stage==='running'?<><textarea aria-label="Ghi chú diễn tập" placeholder="Ghi chú thử nghiệm" value={note} onChange={e=>setNote(e.target.value)}/><button type="button" onClick={()=>setStage('done')}>Hoàn thành diễn tập</button></>:null}
     {stage==='done'?<p>{note||'Không có ghi chú'}</p>:null}
     {stage!=='ready'?<button type="button" onClick={()=>{setStage('ready');setNote('')}}>Đặt lại diễn tập</button>:null}
-    <input readOnly value={source} aria-label="URL" onFocus={e=>e.target.select()}/>
-  </div>;
+    <label className="lcs-sandbox-source">Nguồn hoạt động gốc<input readOnly value={source} aria-label="URL" onFocus={e=>e.target.select()}/></label>
+  </div></div>;
 }
 function ActivityFrame({ embed, title, className = '' }) {
   if (!embed || !['url', 'html'].includes(embed.kind)) return null;
@@ -2201,8 +2202,8 @@ export default function LessonCheckStudio({ language = 'vi', currentUser, hueEdi
         }}
         onStart={async()=>{const saved=await updateQueue(queueIds,queueClass,queueMinutes);if(saved)await startTeachingQueue();}}
       />:null}
-      {teachingActivity ? (
-        <div className="lcs-teach-overlay" ref={teachRef}>
+      {teachingActivity ? createPortal(
+        <div className="lcs-teach-overlay lcs-sandbox-teach-overlay" ref={teachRef}>
           <header>
             <div><span>{isVi ? 'CHẾ ĐỘ DẠY' : 'TEACHING MODE'}</span><strong>{teachingActivity.title}</strong><small>Global Success {teachingActivity.grade} · Unit {teachingActivity.unitNo} · {teachingActivity.lessonTitle}</small></div>
             <div>
@@ -2231,7 +2232,7 @@ export default function LessonCheckStudio({ language = 'vi', currentUser, hueEdi
             {teachingLoading ? <LoadingBlock language={language} /> : teachingEmbed ? <ActivityFrame embed={teachingEmbed} title={teachingActivity.title} className="lcs-teach-frame" /> : null}
           </div>
         </div>
-      ) : null}
+      ,document.body) : null}
     </div>
   );
 }

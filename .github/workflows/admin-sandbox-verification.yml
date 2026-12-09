@@ -1,7 +1,7 @@
 name: Admin Sandbox verification
 on:
   push:
-    branches: [feat/admin-sandbox-isolated-runtime]
+    branches: [feat/admin-sandbox-isolated-runtime, fix/sandbox-lesson-runner-viewport]
     paths:
       - 'src/sandbox/**'
       - 'src/components/gradebook/**'
@@ -12,6 +12,7 @@ on:
       - 'src/utils/workHubDelivery.js'
       - 'src/pages/QuestionBank.jsx'
       - 'src/pages/LessonCheckStudio.jsx'
+      - 'src/pages/LessonCheckStudio.css'
       - 'src/components/GlobalTtcmNavigationTab.jsx'
       - 'src/pages/question-bank/**'
       - 'scripts/*admin-sandbox*'

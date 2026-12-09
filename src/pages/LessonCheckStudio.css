@@ -4388,3 +4388,17 @@ html:has(.lcs-page--library) .bes-vn-atmosphere{
     width:100%;justify-content:flex-end;
   }
 }
+
+/* Sandbox-only teaching layer: escape transformed app ancestors and keep the footer label visible. */
+.lcs-sandbox-teach-overlay{position:fixed;inset:0 0 23px;z-index:2147483000;box-sizing:border-box;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.lcs-sandbox-teach-overlay>header{position:relative;min-height:60px;z-index:1;box-sizing:border-box}
+.lcs-sandbox-teach-overlay>header>div:last-child{flex-wrap:wrap;justify-content:flex-end}
+.lcs-sandbox-teach-overlay .lcs-teach-frame-wrap{min-height:0;overflow:hidden}
+.lcs-sandbox-practice{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:0;padding:clamp(12px,3vw,36px);overflow:auto;background:#f7f6f2}
+.lcs-sandbox-practice-card{display:grid;align-content:start;justify-items:center;gap:12px;width:min(100%,540px);box-sizing:border-box;padding:clamp(18px,3vw,36px);background:#fff;border:1px solid #d6ddd7;border-radius:12px;text-align:center;max-height:100%;overflow:auto;color:#18382d}
+.lcs-sandbox-practice-card>strong{font-size:clamp(16px,2vw,22px)}
+.lcs-sandbox-practice-card p{margin:0}
+.lcs-sandbox-practice-card button{border:1px solid #18382d;border-radius:6px;padding:9px 16px;background:#18382d;color:#fff;font:inherit;cursor:pointer}
+.lcs-sandbox-practice-card textarea,.lcs-sandbox-practice-card input{max-width:100%;width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #c6d0c9;border-radius:5px}
+.lcs-sandbox-source{display:grid;gap:6px;width:100%;font-size:12px;text-align:left;color:#53645c}
+@media(max-height:500px){.lcs-sandbox-practice{align-items:flex-start}.lcs-sandbox-practice-card{max-height:none}}

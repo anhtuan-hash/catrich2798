@@ -66,7 +66,10 @@ try{
  await frame.evaluate(()=>{location.hash='#/tool/lesson-check-studio'});
  await frame.getByText('Sandbox activity 001',{exact:true}).first().waitFor({timeout:25000});
  await frame.getByRole('button',{name:/^(Mở|Open) Sandbox activity 001$/}).first().click();
- await frame.getByRole('button',{name:'Bắt đầu diễn tập',exact:true}).click({timeout:15000});
+ await frame.getByRole('button',{name:'Bắt đầu diễn tập',exact:true}).waitFor({timeout:15000});
+ const geometry=await frame.locator('.lcs-sandbox-teach-overlay').evaluate(el=>{const box=el.getBoundingClientRect(),head=el.querySelector('header').getBoundingClientRect();const action=el.querySelector('.lcs-sandbox-practice-card button').getBoundingClientRect();return {top:box.top,bottom:box.bottom,height:innerHeight,headTop:head.top,actionBottom:action.bottom,parent:el.parentNode===document.body}});
+ assert.ok(geometry.parent&&geometry.top>=-1&&geometry.headTop>=-1&&geometry.bottom<=geometry.height&&geometry.actionBottom<=geometry.bottom,'Lesson Runner controls are within the iframe viewport');
+ await frame.getByRole('button',{name:'Bắt đầu diễn tập',exact:true}).click();
  await frame.getByLabel('Ghi chú diễn tập').fill('Synthetic rehearsal');
  await frame.getByRole('button',{name:'Hoàn thành diễn tập',exact:true}).click();
  await frame.getByText('Đã hoàn thành diễn tập',{exact:true}).waitFor();
