@@ -33,6 +33,8 @@ import './features/christmas/christmas-layout.css';
 import GlobalFlatNavigation from './components/GlobalFlatNavigation.jsx';
 import {useDemoObserver, NATIVE_OBSERVER_ENABLED} from './features/observer/useDemoObserver.js';
 const DemoNativeGradebook=lazy(()=>import('./features/observer/DemoNativeGradebook.jsx'));
+const DemoNativeDashboard=lazy(()=>import('./features/observer/DemoNativeDashboard.jsx'));
+const DemoObserverNavigation=lazy(()=>import('./features/observer/DemoObserverNavigation.jsx'));
 const DemoNativeHomeroom=lazy(()=>import('./features/observer/DemoNativeHomeroom.jsx'));
 const AdminObserverEntry = import.meta.env.VITE_ADMIN_OBSERVER_ENABLED === 'true' ? lazy(() => import('./components/AdminObserverEntry.jsx')) : null;
 import { GlobalDriveMusicProvider } from './components/GlobalDriveMusic.jsx';
@@ -620,24 +622,14 @@ function App() {
     const homeroom = currentRoute === 'homeroom';
     return <div className="app-shell metro-shell metro-clean-system" data-route={currentRoute} data-hue-editorial={hueEditorial?'on':undefined} data-tool={selectedTool?.slug||currentRoute} data-observer-mode="true">
       <div className="bes-top-chrome">
-        <div className="brian-nav" style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,padding:'12px 20px',flexWrap:'wrap'}}>
-          <strong>@augustverse</strong>
-          <nav style={{display:'flex',gap:16,flexWrap:'wrap'}}>
-            <a href="#/dashboard">{language==='vi'?'Dashboard':'Dashboard'}</a>
-            <a href="#/homeroom">{language==='vi'?'Chủ nhiệm':'Homeroom'}</a>
-            <a href="#/tool/gradebook-studio">{language==='vi'?'Sổ điểm':'Gradebook'}</a>
-            <a href="#/tool/lesson-check-studio">{language==='vi'?'Kiểm tra':'Assessment'}</a>
-            <a href="#/work-hub">{language==='vi'?'Tổ trưởng':'Department'}</a>
-          </nav>
-          <button type="button" onClick={observer.exit}>{language==='vi'?'Về chế độ cá nhân':'Return to personal mode'}</button>
-        </div>
-        <div role="status" style={{padding:'6px 20px',borderBottom:'1px solid #d8cec2'}}>{language==='vi'?'Quan sát quản trị · Chỉ đọc':'Admin observer · Read only'} · anhtuan@pek.edu.vn</div>
+        <Suspense fallback={null}><DemoObserverNavigation actor={currentUser} route={currentRoute} selectedTool={selectedTool} language={language} onExit={observer.exit} onLogout={async()=>{observer.exit();await logoutUser();setCurrentUser(null);window.location.hash='#/login';}}/></Suspense>
       </div>
       <main id="bes-main-content" className="wp8-page-stage wp8-door-page" data-route={currentRoute}>
         <AppErrorBoundary scope="demo-native-observer" label="DEMO observer">
           <Suspense fallback={<RouteFallback language={language}/>}>
             {gradebook?<DemoNativeGradebook actor={currentUser} language={language} onExit={observer.exit}/>:
              homeroom?<DemoNativeHomeroom actor={currentUser} language={language} onExit={observer.exit}/>:
+             currentRoute==='dashboard'?<DemoNativeDashboard actor={currentUser} language={language} hueEditorial={hueEditorial}/>:
              <RouteNotice title={language==='vi'?'Phân hệ chưa được chuyển đổi':'Module not migrated'} description={language==='vi'?'Chưa có bộ đọc an toàn cho giao diện này.':'A safe read adapter is not available for this screen yet.'}/>}
           </Suspense>
         </AppErrorBoundary>
