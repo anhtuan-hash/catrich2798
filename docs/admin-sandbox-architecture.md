@@ -7,3 +7,7 @@ Do not enable until a server-authorized, password-rotated snapshot source and th
 The snapshot adapter currently supports homeroom and gradebook only. Online administration, external integrations, real account creation, real publication and notifications need explicit local implementations. Unsupported operations must fail closed, not pretend success. The full Admin workspace and data parity are not established.
 
 Required test: real account vanthanhpek receives only its authorized snapshot, a different account cannot request it, production database hashes unchanged after simulated edits, no outbound POST/PUT/PATCH/DELETE, reset restores snapshot, actual Admin unchanged.
+
+## Stage 2: safer transfer and storage
+
+Use protocol v2, per-frame nonce, source/origin validation, a verified ready message before any snapshot RPC, mounted-shell acknowledgement, and cancellation on stale generation or timeout. Local and session storage are replaced with memory-only stores before the original app imports; IndexedDB and service-worker registration are disabled. Reset replaces only the isolated document. Exiting discards the seed. No production activation until an actual build and end-to-end tests succeed. 33 core unit assertions passed in Node.js against Git blob-verified copies. Browser integration remains unverified; local Chromium navigation was blocked by the testing environment. Vercel Git deployment currently fails with HTTP 429.
