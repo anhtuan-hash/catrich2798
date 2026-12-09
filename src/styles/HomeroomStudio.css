@@ -79,3 +79,53 @@
 .hr-page.hr-v4 .hrs-main :is(.hr-panel,.hr4-student-detail,.sr-detail,.hr4-engage-panel) :is(h3,h4){font-size:16px!important}
 .hr-page.hr-v4 .hrs-main .hrs-subnav>button{font-size:14px!important}
 @media(max-width:760px){.hr-page.hr-v4 .hrs-main .hr4-work-grid{grid-template-columns:1fr!important}}
+
+/* Class & school-year workspace — shares the Overview's editorial tokens. */
+.hr-page.hr-v4 .hrs-class-editorial{min-width:0;display:grid;gap:12px}
+.hr-page.hr-v4 .hrs-class-editorial .hr4-metric__copy small{font-size:13px!important}
+.hr-page.hr-v4 .hrs-class-editorial .hr4-panel-header h3{display:flex;align-items:center;gap:8px}
+.hr-page.hr-v4 .hrs-class-editorial .hr4-panel-header h3:before{content:"✣";background:none;width:auto;height:auto;color:var(--hrs-red);font-size:19px;margin:0;line-height:1}
+.hr-page.hr-v4 .hrs-class-link{display:inline-flex;align-items:center;gap:5px;background:transparent!important;color:var(--hrs-red)!important;border:0!important;box-shadow:none!important;padding:5px!important;font-size:13px!important;white-space:nowrap}
+.hr-page.hr-v4 .hrs-class-info{margin:0;display:grid;gap:0}
+.hr-page.hr-v4 .hrs-class-info>div{display:grid;grid-template-columns:minmax(110px,1fr) minmax(0,1fr);align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--hrs-line)}
+.hr-page.hr-v4 .hrs-class-info>div:last-child{border:0}
+.hr-page.hr-v4 .hrs-class-info dt{display:flex;align-items:center;gap:9px;color:var(--hrs-ink);font-size:14px}
+.hr-page.hr-v4 .hrs-class-info dt svg{flex:none}
+.hr-page.hr-v4 .hrs-class-info dd{margin:0;font-weight:650;font-size:14px;overflow-wrap:anywhere}
+.hr-page.hr-v4 .hrs-class-demographics{display:flex;align-items:center;gap:22px;flex:1;flex-wrap:wrap}
+.hr-page.hr-v4 .hrs-class-donut{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;flex:none}
+.hr-page.hr-v4 .hrs-class-donut>div{width:96px;height:96px;border-radius:50%;display:grid;align-content:center;text-align:center;background:var(--hrs-paper);color:var(--hrs-ink)}
+.hr-page.hr-v4 .hrs-class-donut strong{font-size:30px!important;line-height:1.1}
+.hr-page.hr-v4 .hrs-class-donut small{font-size:13px!important;color:var(--hrs-ink)!important}
+.hr-page.hr-v4 .hrs-class-legend{flex:1;min-width:155px}
+.hr-page.hr-v4 .hrs-class-legend>div{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;gap:9px;align-items:center;border-bottom:1px solid var(--hrs-line);padding:9px 0;font-size:14px}
+.hr-page.hr-v4 .hrs-class-legend i{width:9px;height:9px;border-radius:2px}
+.hr-page.hr-v4 .hrs-class-legend small{font-size:12px!important;color:var(--hrs-muted)!important}
+.hr-page.hr-v4 .hrs-class-tasks>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hrs-line);font-size:14px}
+.hr-page.hr-v4 .hrs-class-tasks time{font-variant-numeric:tabular-nums;color:var(--hrs-muted);font-size:12px}
+.hr-page.hr-v4 .hrs-class-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hr-page.hr-v4 .hrs-class-shortcuts button{display:flex;align-items:center;gap:8px;min-height:43px;padding:9px!important;border:1px solid var(--hrs-line)!important;border-radius:6px!important;background:var(--hrs-paper)!important;color:var(--hrs-ink)!important;font-size:14px!important;box-shadow:none!important;text-align:left}
+.hr-page.hr-v4 .hrs-class-shortcuts button span{flex:1;min-width:0}
+.hr-page.hr-v4 .hrs-class-shortcuts button svg{flex:none;color:var(--hrs-red)}
+.hr-page.hr-v4 .hrs-class-count{font-size:13px;color:var(--hrs-muted)}
+.hr-page.hr-v4 .hrs-class-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.hr-page.hr-v4 .hrs-class-filters label{display:flex;align-items:center;gap:8px;flex:1;min-width:160px;padding:0 10px;border:1px solid var(--hrs-line);border-radius:6px;background:var(--hrs-paper)}
+.hr-page.hr-v4 .hrs-class-filters input{min-width:0;width:100%;border:0!important;background:transparent!important;box-shadow:none!important}
+.hr-page.hr-v4 .hrs-class-filters select{width:auto;max-width:100%;border:1px solid var(--hrs-line)!important;border-radius:6px!important;background:var(--hrs-paper)!important;color:var(--hrs-ink)!important}
+.hr-page.hr-v4 .hrs-class-table-wrap{overflow-x:auto;max-width:100%}
+.hr-page.hr-v4 .hrs-class-table{width:100%;min-width:680px;border-collapse:collapse;text-align:left;color:var(--hrs-ink)}
+.hr-page.hr-v4 .hrs-class-table :is(th,td){padding:9px 10px;font-size:13px!important;border-bottom:1px solid var(--hrs-line);vertical-align:middle}
+.hr-page.hr-v4 .hrs-class-table th{background:var(--hrs-sand);font-weight:700;white-space:nowrap}
+.hr-page.hr-v4 .hrs-class-table td small{display:block;font-size:11px!important;color:var(--hrs-muted)!important}
+.hr-page.hr-v4 .hrs-class-table tr[data-current=true]{background:#e9ede7}
+.hr-page.hr-v4 .hrs-class-row-actions,.hr-page.hr-v4 .hrs-class-pagination>div{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.hr-page.hr-v4 .hrs-class-row-actions button,.hr-page.hr-v4 .hrs-class-pagination button{padding:6px 8px!important;background:transparent!important;box-shadow:none!important;border:1px solid var(--hrs-line)!important;border-radius:5px!important;color:var(--hrs-ink)!important;font-size:12px!important}
+.hr-page.hr-v4 .hrs-class-row-actions button.danger{color:var(--hrs-red)!important}
+.hr-page.hr-v4 .hrs-class-current{color:#367568;font-size:12px;font-weight:700}
+.hr-page.hr-v4 .hrs-class-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;font-size:12px;color:var(--hrs-muted)}
+.hr-page.hr-v4 .hrs-class-disclosure{border:1px solid var(--hrs-line);border-radius:8px;background:var(--hrs-paper);padding:13px 16px}
+.hr-page.hr-v4 .hrs-class-disclosure summary{display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;color:var(--hrs-ink)}
+.hr-page.hr-v4 .hrs-class-disclosure summary svg{color:var(--hrs-red)}
+.hr-page.hr-v4 .hrs-class-disclosure[open] summary{margin-bottom:12px}
+.hr-page.hr-v4 .hrs-class-editorial button:focus-visible,.hr-page.hr-v4 .hrs-class-editorial summary:focus-visible{outline:2px solid #254c70!important;outline-offset:2px}
+@media(max-width:520px){.hr-page.hr-v4 .hrs-class-shortcuts{grid-template-columns:1fr}.hr-page.hr-v4 .hrs-class-demographics{gap:12px}.hr-page.hr-v4 .hrs-class-editorial .hr4-panel-header{flex-wrap:wrap}}
