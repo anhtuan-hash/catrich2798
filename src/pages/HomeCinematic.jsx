@@ -23,10 +23,26 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
     if(!node)return;
     const footer=node.closest('.app-shell')?.querySelector('[data-app-shell-footer]');
     let frame=0;
-    const measure=()=>{frame=0;const top=node.getBoundingClientRect().top;const h=footer?.getBoundingClientRect().height||0;const avail=Math.floor((window.visualViewport?.height||window.innerHeight)-top-h-4);node.style.setProperty('--av-scene-height',Math.max(300,avail)+'px');};
+    // One coordinate plane for the 2:1 master image, gates and waterline.
+    // Constrain the panorama to a modest aspect-ratio range; never crop its river.
+    const measure=()=>{
+      frame=0;
+      const rect=node.getBoundingClientRect();
+      const footerHeight=footer?.getBoundingClientRect().height||0;
+      const available=Math.max(300,Math.floor((window.visualViewport?.height||window.innerHeight)-rect.top-footerHeight-4));
+      const width=Math.max(1,rect.width);
+      const sceneHeight=width<=800?Math.max(600,rect.height):available;
+      const artWidth=Math.min(width,sceneHeight*2.2);
+      const artHeight=Math.min(sceneHeight,artWidth/1.8);
+      node.style.setProperty('--av-scene-height',available+'px');
+      node.style.setProperty('--av-art-width',artWidth+'px');
+      node.style.setProperty('--av-art-height',artHeight+'px');
+      node.dataset.avWide=String(width>800 && width/sceneHeight>2.2);
+    };
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(measure);};
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
     if(footer)observer?.observe(footer);
+    observer?.observe(node);
     const chrome=node.closest('.app-shell')?.querySelector('.bes-top-chrome');if(chrome)observer?.observe(chrome);
     window.addEventListener('resize',schedule);window.visualViewport?.addEventListener('resize',schedule);document.fonts?.ready?.then(schedule);measure();
     return()=>{observer?.disconnect();window.removeEventListener('resize',schedule);window.visualViewport?.removeEventListener('resize',schedule);if(frame)cancelAnimationFrame(frame);};
@@ -49,6 +65,7 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
         <img className="av-portal-art" src={'/assets/home/cinematic-v2/0'+(grade-8)+'_portal_grade'+grade+'.webp'} alt="" decoding="async"/>
         <strong className="av-portal-number" data-av-editorial-type="grade" ref={lockPortalNumber}>{grade}</strong>
         <span className="av-portal-arrow"><ArrowRight size={20}/></span>
+        <span className="av-portal-reflection" aria-hidden="true"/>
       </button>)}
     </section>
     <div className="av-scene-tools" data-guest-allow="public-home-navigation"><button type="button" onClick={e=>show('explore',e)}><Compass size={16}/>{vi?'Khám phá':'Explore'}</button></div>
