@@ -1,5 +1,6 @@
 import React,{lazy,Suspense,useEffect,useState} from 'react';
 import {initializeAuthSession,subscribeToAuthChanges,logoutUser} from '../utils/auth.js';
+import TeacherFirstLoginPasswordGate from '../components/TeacherFirstLoginPasswordGate.jsx';
 import {PARENT_ORIGINS} from './isolation.mjs';
 const Host=lazy(()=>import('./SandboxHost.jsx'));
 export default function SandboxEntry({children}){
@@ -18,5 +19,6 @@ export default function SandboxEntry({children}){
   const exit=async()=>{await logoutUser();window.location.hash='#/home';};
   return <Suspense fallback={<div role="status" style={{padding:24}}>Augustverse · Sandbox…</div>}>
     <Host currentUser={user} language="vi" onExit={exit}/>
+    <TeacherFirstLoginPasswordGate currentUser={user} language="vi" />
   </Suspense>;
 }
