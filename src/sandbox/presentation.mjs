@@ -3,6 +3,7 @@ const tables=new Map(), assets=new Map();
 const permitted=new Set(['brian_global_font_settings','brian_global_motion_settings','brian_global_motion_history','brian_global_display_settings','bes_navigation_theme_settings','bes_launcher_settings','app_visibility_settings','vietnam_atmosphere_settings','dashboard_hero_public','dashboard_hero_drafts','gradebook_hero_public','gradebook_hero_drafts','homeroom_hero_public','homeroom_hero_drafts','lesson_check_hero_public','lesson_check_hero_drafts','homepage_hero_public','homepage_hero_settings']);
 for(const name of ['lesson_check_activities','lesson_check_activity_content','lesson_check_activity_attributes','lesson_check_workspace_state','lesson_check_teaching_queue','lesson_check_activity_journal','lesson_check_interventions','lesson_check_grant_audit','lesson_check_activity_versions','lesson_check_session_recovery','lesson_check_activity_requests','lesson_check_activity_grants','resource_items','resource_smart_metadata','resource_user_state','resource_collections','resource_collection_items','work_hub_items','work_hub_comments','profiles','audit_events'])permitted.add(name);
 for(const name of ['assessment_items','assessment_bundles','assessment_blueprints','assessment_tests','assessment_test_items','assessment_import_events','assessment_taxonomy_terms','assessment_exam_batches','assessment_bank_snapshots','assessment_item_versions','assessment_bundle_versions','assessment_practice_sets','assessment_practice_items','assessment_practice_attempts','assessment_practice_responses','question_bank_integrations'])permitted.add(name);
+for(const name of ['department_team_workspaces','department_monthly_reports','department_monthly_report_settings','bes_learning_report_tasks','bes_learning_report_deadlines','bes_learning_report_sessions','report_directory'])permitted.add(name);
 const bankAccess=new Map();
 const receipts=new Map();
 const clone=v=>structuredClone(v);
@@ -18,7 +19,7 @@ export function seedPresentation(seed={}){
 function query(name){
  let action='read',payload,filters=[],sort=[],offset=0,limit=Infinity,columns='*',single=false,required=false,key='id';
  const q={
- select(c='*'){columns=c;return q},eq(k,v){filters.push(r=>r[k]===v);return q},is(k,v){filters.push(r=>(r[k]??null)===v);return q},in(k,vs){filters.push(r=>vs.includes(r[k]));return q},neq(k,v){filters.push(r=>r[k]!==v);return q},order(k,{ascending=true}={}){sort.push([k,ascending]);return q},limit(n){limit=n;return q},range(a,b){offset=a;limit=b-a+1;return q},gte(k,v){filters.push(r=>r[k]>=v);return q},gt(k,v){filters.push(r=>r[k]>v);return q},lt(k,v){filters.push(r=>r[k]<v);return q},lte(k,v){filters.push(r=>r[k]<=v);return q},contains(k,v){filters.push(r=>v&&typeof v==='object'&&Object.keys(v).every(x=>r[k]?.[x]===v[x]));return q},
+ select(c='*'){columns=c;return q},eq(k,v){filters.push(r=>r[k]===v);return q},or(expr){const clauses=String(expr).split(',').map(x=>x.match(/^([a-z_]+)\.eq\.([a-zA-Z0-9_-]+)$/));filters.push(r=>clauses.every(Boolean)&&clauses.some(m=>String(r[m[1]])===m[2]));return q},is(k,v){filters.push(r=>(r[k]??null)===v);return q},in(k,vs){filters.push(r=>vs.includes(r[k]));return q},neq(k,v){filters.push(r=>r[k]!==v);return q},order(k,{ascending=true}={}){sort.push([k,ascending]);return q},limit(n){limit=n;return q},range(a,b){offset=a;limit=b-a+1;return q},gte(k,v){filters.push(r=>r[k]>=v);return q},gt(k,v){filters.push(r=>r[k]>v);return q},lt(k,v){filters.push(r=>r[k]<v);return q},lte(k,v){filters.push(r=>r[k]<=v);return q},contains(k,v){filters.push(r=>v&&typeof v==='object'&&Object.keys(v).every(x=>r[k]?.[x]===v[x]));return q},
  upsert(v,opts={}){action='upsert';payload=v;key=opts.onConflict||'id';return q},
  insert(v){action='insert';payload=v;return q},update(v){action='update';payload=v;return q},delete(){action='delete';return q},
  maybeSingle(){single=true;return q},single(){single=true;required=true;return q},
@@ -41,6 +42,35 @@ function query(name){
 const flags={bes_set_halloween_navbar_enabled:'halloween_enabled',bes_set_halloween_home_enabled:'halloween_home_enabled',bes_set_halloween_footer_enabled:'halloween_footer_enabled',bes_set_november_home_enabled:'november_home_enabled',bes_set_dashboard_scrapbook_enabled:'dashboard_scrapbook_enabled',bes_set_apps_scrapbook_enabled:'apps_scrapbook_enabled',bes_set_attendance_scrapbook_enabled:'attendance_scrapbook_enabled',bes_set_gradebook_scrapbook_enabled:'gradebook_scrapbook_enabled',bes_set_ttcm_scrapbook_enabled:'ttcm_scrapbook_enabled',bes_set_assessment_scrapbook_enabled:'assessment_scrapbook_enabled',bes_set_login_scrapbook_enabled:'login_scrapbook_enabled'};
 async function dispatchRpc(name,args={}){
   const actor='offline-demo-admin',now=new Date().toISOString();
+  if(name==='bes_department_list_teacher_accounts')return ok(tables.get('report_directory')||[]);
+  if(name==='bes_monthly_report_context'){
+    const workspace=(tables.get('department_team_workspaces')||[]).find(w=>w.owner_id===actor)?.payload;
+    return ok((workspace?.departments||[]).flatMap(d=>(d.members||[]).filter(m=>m.teacherAccountId===actor).map(m=>({department_head_id:actor,department_id:d.id,department_name:d.name,department_short_name:d.shortName,teacher_account_id:actor,member:m}))));
+  }
+  if(name==='bes_learning_report_team_dashboard'){
+    const range=r=>r.department_id===args.p_department_id&&r.report_kind===args.p_kind&&r.period>=args.p_from&&r.period<args.p_to;
+    const rows=(tables.get('bes_learning_report_tasks')||[]).filter(range), byId=new Map(rows.map(r=>[r.id,r]));
+    return ok({reports:rows.map(r=>({id:r.id,teacherId:r.teacher_id,period:String(r.period).slice(0,7),status:r.status,dueAt:r.due_at,submittedAt:r.submitted_at,hasRecommendation:Boolean(r.payload?.recommendations),hasAchievement:Boolean(r.payload?.achievements),assessmentCount:Number(r.payload?.assessmentCount)||0,improvedCount:Number(r.payload?.improvedCount)||0,goalMetCount:Number(r.payload?.goalMetCount)||0})),sessions:(tables.get('bes_learning_report_sessions')||[]).filter(s=>byId.has(s.task_id)).map(s=>({id:s.id,teacherId:s.teacher_id,period:String(byId.get(s.task_id).period).slice(0,7),periods:s.periods,expected:s.expected_count,present:s.present_count,absent:Math.max(0,Number(s.expected_count||0)-Number(s.present_count||0)),late:0})),deadlines:(tables.get('bes_learning_report_deadlines')||[]).filter(range).map(r=>({period:String(r.period).slice(0,7),dueAt:r.due_at,cleared:r.cleared}))});
+  }
+  if(name==='bes_set_learning_report_deadline')return query('bes_learning_report_deadlines').upsert({head_id:actor,department_id:args.p_department_id,report_kind:args.p_kind,period:args.p_period,due_at:args.p_due_at,cleared:Boolean(args.p_clear),updated_at:now},{onConflict:'head_id,department_id,report_kind,period'}).select().single();
+  if(name==='bes_issue_learning_reports'){
+    const members=new Set((tables.get('report_directory')||[]).map(p=>p.id));
+    const rows=(tables.get('bes_learning_report_tasks')||[]);let created=0,existing=0;
+    for(const teacher of new Set(args.p_teacher_ids||[])){
+      if(!members.has(teacher))continue;
+      if(rows.some(r=>r.teacher_id===teacher&&r.department_id===args.p_department_id&&r.report_kind===args.p_kind&&r.period===args.p_period)){existing++;continue;}
+      await query('bes_learning_report_tasks').insert({head_id:actor,teacher_id:teacher,department_id:args.p_department_id,report_kind:args.p_kind,period:args.p_period,due_at:args.p_due_at,status:'draft',payload:{},notify_enabled:false,created_at:now,updated_at:now});created++;
+    }
+    return ok({created,existing,simulated:true});
+  }
+  if(name==='bes_learning_report_attendance')return ok({classes:[],sessions:[],totals:{},sandboxUnavailable:true});
+  if(name==='bes_learning_report_class_options')return ok([]);
+  if(name==='bes_revoke_learning_report_assignment'||name==='bes_bulk_revoke_learning_report_assignments'){
+    const ids=name.startsWith('bes_bulk')?(args.p_task_ids||[]):[args.p_task_id],removed=[],skipped=[];
+    for(const id of ids){const row=(tables.get('bes_learning_report_tasks')||[]).find(r=>r.id===id);
+      if(row?.status==='draft'&&!Object.values(row.payload||{}).some(v=>String(v??'').trim())&&!(tables.get('bes_learning_report_sessions')||[]).some(s=>s.task_id===id)){await query('bes_learning_report_tasks').delete().eq('id',id);removed.push({taskId:id});}else skipped.push({taskId:id});}
+    return ok({removed:name.startsWith('bes_bulk')?removed:removed.length>0,skipped,removedCount:removed.length,skippedCount:skipped.length});
+  }
   if(name==='qb_access_state')return ok({can_use:true,can_share:true,can_contribute:true,shared_owner_ids:[actor]});
   if(name==='qb_list_access_users')return ok((tables.get('profiles')||[]).filter(p=>p.id!==actor).map(p=>({user_id:p.id,full_name:p.full_name,role:p.role,assessment_enabled:bankAccess.get(p.id)||false,inherited_leader_access:false})));
   if(name==='qb_set_user_access'){bankAccess.set(args.p_user_id,Boolean(args.p_enabled));return ok(true);}
