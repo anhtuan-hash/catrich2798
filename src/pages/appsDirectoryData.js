@@ -5,7 +5,7 @@ import { ROUTE_APP_SHORTCUTS } from '../data/appVisibilityRegistry.js';
 
 export const APP_ORDER = [
   'hidden-apps-vault', 'gradebook-studio', 'assessment-core', 'lesson-check-studio', 'thpt-practice-hub', 'resource-library-hub', 'textlab-activities',
-  'news-reader', 'vietnam-tax', 'textcare', 'student-practice',
+  'photo-slideshow', 'news-reader', 'vietnam-tax', 'textcare', 'student-practice',
   'ttcm-hub', 'homeroom-hub', 'admin-hub',
 ];
 export const ROUTE_APPS = ROUTE_APP_SHORTCUTS;
@@ -101,7 +101,7 @@ export function defaultGroupOf(item) {
   if (item?.shared || item?.externalUrl) return item.groupId || 'create';
   if (['textcare', 'resource-library-hub'].includes(item.slug)) return 'plan';
   if (['gradebook-studio', 'homeroom-hub'].includes(item.slug)) return 'manage';
-  if (['textlab-activities', 'news-reader', 'vietnam-tax'].includes(item.slug)) return 'create';
+  if (['textlab-activities', 'photo-slideshow', 'news-reader', 'vietnam-tax'].includes(item.slug)) return 'create';
   if (['thpt-practice-hub', 'student-practice', 'lesson-check-studio'].includes(item.slug)) return 'assess';
   return 'manage';
 }
