@@ -1,0 +1,9 @@
+/* Scoped App Launcher controls. Old toolbar selectors intentionally not reused. */
+#root .apps-directory-native > .av-directory-controls{box-sizing:border-box;display:grid;grid-template-columns:minmax(160px,1fr) auto auto;align-items:center;gap:10px;width:min(1480px,calc(100% - 48px));margin:8px auto 12px;padding:8px 0;border:0;background:transparent;color:#142f40}
+#root .av-directory-controls .av-directory-search{min-width:0;width:100%}
+#root .av-directory-controls .av-directory-command{height:42px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;border:1px solid #d9cdbb;border-radius:8px;background:#fffcf6;color:#142f40;font:inherit;font-size:12px;font-weight:650;white-space:nowrap;box-shadow:none;cursor:pointer}
+#root .av-directory-command kbd{font:inherit;font-size:11px;border:1px solid #ded5c6;border-radius:4px;padding:2px 5px;color:#5a635f;background:#f6f0e7}
+#root .av-directory-controls .av-directory-command:hover{border-color:#a51c30;color:#a51c30}
+#root .av-directory-controls .av-directory-command:focus-visible{outline:2px solid #a51c30;outline-offset:2px}
+@media(max-width:760px){#root .apps-directory-native>.av-directory-controls{width:calc(100% - 24px);grid-template-columns:minmax(0,1fr) auto;gap:8px}#root .av-directory-controls .av-directory-search{grid-column:1/-1}#root .av-directory-controls .av-directory-density{justify-self:end}}
+@media(max-width:380px){#root .av-directory-controls .av-directory-command kbd{display:none}}

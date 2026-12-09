@@ -1,3 +1,5 @@
+import './AugustverseDirectoryControls.css';
+import { Search, LayoutGrid, List, Command } from 'lucide-react';
 import { QuickSearch, SegmentedControl } from '../components/ui/AugustverseUI.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import FlatAppIcon from '../components/FlatAppIcon.jsx';
@@ -248,11 +250,11 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
         onEdit={editMode ? cancelEdit : beginEdit} onSave={saveChanges} onReset={restoreDefaults}
       />
 
-      <section id="apps-directory-filter-panel" className="apps-directory-toolbar" aria-label={t.search}>
-        <QuickSearch className="apps-directory-search-box" value={searchQuery} onValueChange={setSearchQuery} placeholder={t.searchPlaceholder} label={t.search} clearLabel={language === 'vi' ? 'Xóa tìm kiếm' : 'Clear search'}/>
-        <button type="button" className="apps-directory-command-button" onClick={() => window.dispatchEvent(new CustomEvent('bes-command-palette-open'))}><span>⌘</span><b>{t.command}</b><small>⌘K</small></button>
-        <SegmentedControl className="apps-directory-density-switch" label={t.density} value={density} onChange={setDensity} items={[{value:'comfortable',label:t.comfortable,icon:<span aria-hidden="true">▦</span>,iconOnly:true},{value:'compact',label:t.compact,icon:<span aria-hidden="true">▦▦</span>,iconOnly:true}]}/>
-      </section>
+      {(!hueMode || showDirectoryFilters || editMode) && <section id="apps-directory-filter-panel" className="av-directory-controls" aria-label={t.search}>
+        <QuickSearch className="av-directory-search" value={searchQuery} onValueChange={setSearchQuery} placeholder={t.searchPlaceholder} label={t.search} clearLabel={language === 'vi' ? 'Xóa tìm kiếm' : 'Clear search'}/>
+        <button type="button" className="av-directory-command" onClick={() => window.dispatchEvent(new CustomEvent('bes-command-palette-open'))}><Command size={16} aria-hidden="true"/><span>{language === 'vi' ? 'Tìm nhanh' : 'Quick search'}</span><kbd>⌘K</kbd></button>
+        <SegmentedControl className="av-directory-density" label={t.density} value={density} onChange={setDensity} items={[{value:'comfortable',label:t.comfortable,icon:<LayoutGrid size={15} aria-hidden="true"/>},{value:'compact',label:t.compact,icon:<List size={15} aria-hidden="true"/>}]}/>
+      </section>}
 
       {editMode && <section className="launcher-admin-panel">
         <div className="launcher-editor-intro"><strong>{t.customize}</strong><p>{t.dragHint}</p></div>

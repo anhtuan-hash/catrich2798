@@ -85,3 +85,12 @@
 
 /* React integration: width and theme only; original border transition retained. */
 .form{--width-of-input:100%;--height-of-input:48px;--input-bg:#fffdf9;--border-color:#a51c30;min-width:0;max-width:100%;box-shadow:inset 0 0 0 1px #d8cbbb}.form .input{min-width:0;color:#142f40;box-shadow:none!important;outline:none!important}.form button{flex:none;display:grid;place-items:center;padding:5px;cursor:pointer}.form .reset{visibility:hidden;opacity:0}.form input:not(:placeholder-shown)~.reset{visibility:visible;opacity:1}.form button:focus-visible{outline:2px solid #a51c30;outline-offset:2px}.form input::-webkit-search-cancel-button{display:none}@media(prefers-reduced-motion:reduce){.form,.form::before{transition:none!important}}
+
+/* Scoped production integration: do not rely on historical launcher classes. */
+.form:global(.av-search-control){box-sizing:border-box;--height-of-input:42px;--width-of-input:100%;--border-radius:8px;--after-border-radius:8px;background:#fffcf6;border:1px solid #d9cdbb;box-shadow:none;display:flex;gap:8px;padding:0 12px;min-width:0;flex:1}
+.form:global(.av-search-control)>span{display:inline-flex;align-items:center;color:#586875;flex:none}
+.form:global(.av-search-control)>.input{display:block!important;visibility:visible!important;opacity:1!important;position:static!important;width:100%!important;min-width:0;flex:1;height:40px!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;line-height:normal!important;color:#142f40!important;font:inherit!important;font-size:14px!important}
+.form:global(.av-search-control)>.input::placeholder{color:#6c706e;opacity:1}
+.form:global(.av-search-control)>.reset{width:26px;height:26px;min-width:26px;padding:2px!important;color:#52616b;background:transparent!important}
+.form:global(.av-search-control)::before{pointer-events:none;bottom:-1px}
+.form:global(.av-search-control):focus-within{border-color:#a51c30}

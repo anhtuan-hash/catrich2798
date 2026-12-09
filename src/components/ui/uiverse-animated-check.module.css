@@ -81,3 +81,10 @@
 
 /* Compact, paper/indigo palette for dense gradebook export rows. */
 .container{display:inline-flex;align-items:center;flex:none;font-size:17px;min-width:23px}.checkmark{background:#ddd5c8;border:1px solid #c4b49c;box-sizing:border-box}.container input:checked~.checkmark{background:#142f40;box-shadow:0 0 7px 1px #52756966;border-color:#142f40}.container .checkmark:after{border-color:#fffdf9;box-sizing:content-box;left:.42em;top:.16em}.container input:focus-visible~.checkmark{outline:2px solid #a51c30;outline-offset:3px}.container input:disabled~.checkmark{opacity:.55;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.checkmark,.checkmark:after{transition:none!important;animation:none!important}}
+
+/* Production: flat, aligned 18px checkboxes. Keep the original checkmark animation. */
+.container:global(.av-export-check){display:inline-flex;align-items:center;justify-content:center;min-width:18px;width:18px;height:18px;font-size:14px;position:relative;flex:none}
+.container:global(.av-export-check) input{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;margin:0!important;opacity:0!important;z-index:2;cursor:pointer}
+.container:global(.av-export-check)>.checkmark{display:block;width:18px;height:18px;margin:0!important;border:1px solid #b5b9ae;border-radius:4px;background:#fffdf9;box-shadow:none!important}
+.container:global(.av-export-check) input:checked~.checkmark{background:#142f40;border-color:#142f40;box-shadow:none!important}
+.container:global(.av-export-check) .checkmark::after{left:5px;top:2px;width:4px;height:8px;border-width:0 2px 2px 0;border-color:#fff}

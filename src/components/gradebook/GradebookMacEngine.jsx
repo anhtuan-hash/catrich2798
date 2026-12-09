@@ -12,6 +12,7 @@ import {
   gradeScoreNumber as scoreNumber,
 } from '../../utils/homeroomGradebookExport.js';
 import './GradebookMacEngine.css';
+import './AugustverseExportDialog.css';
 import './GradebookMacUtilities.css';
 import { scoreEntryDraftIsAllowed, normalizeTeacherScoreInput } from '../../utils/gradebookScoreEntry.mjs';
 import { filterGradebookStudentView } from '../../utils/gradebookStudentView.js';
@@ -1368,20 +1369,20 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
 
     {exportDialogMode ? <div className="gbmac-export-overlay" role="presentation"
       onMouseDown={(event)=>{if(event.target===event.currentTarget&&!exporting)setExportDialogMode('')}}>
-      <section className="gbmac-export-dialog" role="dialog" aria-modal="true" aria-labelledby="gbmac-export-title">
-        <header><div><h2 id="gbmac-export-title">{exportDialogMode==='class'?'Xuất điểm cả lớp':'Xuất phiếu điểm cá nhân'}</h2>
+      <section className="gbmac-export-dialog av-export-dialog" role="dialog" aria-modal="true" aria-labelledby="gbmac-export-title">
+        <header><div><span className="av-export-kicker">@augustverse / {exportDialogMode==='class'?'EXCEL':'PDF'}</span><h2 id="gbmac-export-title">{exportDialogMode==='class'?'Xuất điểm cả lớp':'Xuất phiếu điểm cá nhân'}</h2>
           <p>Chọn các cột điểm cần xuất</p></div>
           <button type="button" aria-label="Đóng" disabled={Boolean(exporting)} onClick={()=>setExportDialogMode('')}><X size={19}/></button></header>
-        <ProgressStepper steps={['Chọn dữ liệu','Xuất tệp']} current={exporting ? 1 : 0} label="Quy trình xuất sổ điểm"/>
+        <div className="av-export-steps"><ProgressStepper steps={['Chọn dữ liệu','Xuất tệp']} current={exporting ? 1 : 0} label="Quy trình xuất sổ điểm"/></div>
         {exportDialogMode==='student' ? <label className="gbmac-export-student">Học sinh
           <select value={selectedStudentId} onChange={(event)=>setSelectedStudentId(event.target.value)}
             disabled={Boolean(exporting)}>
             {students.map(student=><option key={student.id} value={student.id}>{student.fullName}</option>)}
           </select></label> : null}
         <div className="gbmac-export-select">
-          <span>Đã chọn {selectedExportColumns.length}/{exportColumns.length} cột</span>
-          <button type="button" onClick={()=>setSelectedExportColumns(exportColumns.map(column=>column.id))}>Chọn tất cả</button>
-          <button type="button" onClick={()=>setSelectedExportColumns([])}>Bỏ chọn</button>
+          <span className="av-export-count">Đã chọn <strong>{selectedExportColumns.length}/{exportColumns.length}</strong> cột</span>
+          <button type="button" disabled={Boolean(exporting)} onClick={()=>setSelectedExportColumns(exportColumns.map(column=>column.id))}>Chọn tất cả</button>
+          <button type="button" disabled={Boolean(exporting)} onClick={()=>setSelectedExportColumns([])}>Bỏ chọn</button>
         </div>
         <div className="gbmac-export-list">{exportColumnGroups.map(group=><fieldset key={group.label}>
           <legend>{group.label}</legend>{group.columns.map(column=><label key={column.id}>
