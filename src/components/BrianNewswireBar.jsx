@@ -95,6 +95,7 @@ export default function BrianNewswireBar({ language = 'vi' }) {
   const [paused, setPaused] = useState(false);
   const [focused, setFocused] = useState(false);
   const [cycle, setCycle] = useState(0);
+  const [manualSelection, setManualSelection] = useState(false);
   const wrapRef = useRef(null);
   const storyRef = useRef(null);
   const [hovered, setHovered] = useState(false);
@@ -159,9 +160,10 @@ export default function BrianNewswireBar({ language = 'vi' }) {
       const laneWidth = lane.clientWidth;
       const storyWidth = story.scrollWidth;
       if (!laneWidth || !storyWidth) return;
-      lane.style.setProperty('--wire-start', laneWidth + 'px');
+      const start = manualSelection ? 0 : laneWidth;
+      lane.style.setProperty('--wire-start', start + 'px');
       lane.style.setProperty('--wire-end', (-storyWidth - 20) + 'px');
-      lane.style.setProperty('--wire-duration', ((laneWidth + storyWidth + 20) / SCROLL_PX_PER_SECOND) + 's');
+      lane.style.setProperty('--wire-duration', ((start + storyWidth + 20) / SCROLL_PX_PER_SECOND) + 's');
       lane.dataset.measured = 'true';
     };
     measure();
@@ -170,11 +172,12 @@ export default function BrianNewswireBar({ language = 'vi' }) {
     observer?.observe(story);
     window.addEventListener('resize', measure);
     return () => { observer?.disconnect(); window.removeEventListener('resize', measure); delete lane.dataset.measured; };
-  }, [current, cycle]);
+  }, [current, cycle, manualSelection]);
 
-  function move(delta) {
+  function move(delta, manual = true) {
     const length = visibleItems.length;
     if (!length) return;
+    setManualSelection(manual);
     setActiveIndex(index => (index + delta + length) % length);
     setCycle(value => value + 1);
   }
@@ -202,7 +205,7 @@ export default function BrianNewswireBar({ language = 'vi' }) {
       className="brian-newswire__story"
       onClick={() => openItem(item)}
       title={item.title}
-      onAnimationEnd={(event) => { if (event.target === event.currentTarget && event.animationName === "av-wire-cross") move(1); }}
+      onAnimationEnd={(event) => { if (event.target === event.currentTarget && event.animationName === "av-wire-cross") move(1, false); }}
     >
       <span className="brian-newswire__category">{categoryLabel(item, t)}</span>
       <strong>{item.title}</strong>
