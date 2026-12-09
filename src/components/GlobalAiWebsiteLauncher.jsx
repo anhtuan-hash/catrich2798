@@ -148,7 +148,10 @@ export default function GlobalAiWebsiteLauncher({ currentUser, language = 'vi' }
   );
 
   const filteredTools = useMemo(() => { const q=toolQuery.trim().toLocaleLowerCase();return q?availableTools.filter(tool=>[tool.name,tool.description,tool.url].some(value=>String(value||'').toLocaleLowerCase().includes(q))):availableTools;},[availableTools,toolQuery]);
-  const showLanding=landingOverride?.id===activeTool?.id?landingOverride.value:usesExternalLanding(activeTool);
+  // Both optional IDs are undefined on guest/empty-tool startup; require actual objects before reading the override.
+  const showLanding = landingOverride && activeTool && landingOverride.id === activeTool.id
+    ? landingOverride.value
+    : usesExternalLanding(activeTool);
   const openExternal=()=>{const url=safeAiWebsiteUrl(activeTool?.url);if(url)window.open(url,'_blank','noopener,noreferrer');};
   const copyPrompt=async()=>{if(!promptDraft.trim())return;try{await navigator.clipboard.writeText(promptDraft);setCopied(true);}catch{setNotice(vi?'Không thể sao chép tự động. Hãy chọn và sao chép nội dung.':'Automatic copy failed. Select and copy the text.');}};
   useEffect(()=>{setCopied(false);},[promptDraft]);
