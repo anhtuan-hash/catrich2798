@@ -33,7 +33,7 @@ export default async function handler(req,res){
     }
     const role=String(profile?.role||user.app_metadata?.role||'').toLowerCase();
     if(!['admin','administrator'].includes(role)||profile?.approved===false)return send(res,403,{error:'Administrator access required'});
-    const token=process.env.MUSIC_VERCEL_WRITE_TOKEN;
+    const token=String(process.env.MUSIC_VERCEL_WRITE_TOKEN||'').trim();
     if(!validStore()||!token||!/^team_[a-zA-Z0-9]+$/.test(TEAM_ID||''))return send(res,503,{error:'Chưa cấu hình quyền ghi Global Config (MUSIC_VERCEL_WRITE_TOKEN).'});
     const raw=req.body?.config;
     if(!raw||typeof raw!=='object'||Array.isArray(raw)||JSON.stringify(raw).length>120000)return send(res,400,{error:'Invalid configuration'});
@@ -42,7 +42,24 @@ export default async function handler(req,res){
     const item={config,revision:randomUUID()};
     if(Buffer.byteLength(JSON.stringify(item),'utf8')>MAX_BYTES)return send(res,400,{error:'Playlist exceeds the 7 KB configuration budget.'});
     const response=await fetch('https://api.vercel.com/v1/edge-config/'+CONFIG_ID+'/items?teamId='+encodeURIComponent(TEAM_ID),{method:'PATCH',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({items:[{operation:'upsert',key:'music',value:item}]}),signal:AbortSignal.timeout(10000)});
-    if(!response.ok)return send(res,response.status===429?429:502,{error:response.status===429?'Global Config write limit reached.':'Global Config update failed. Check server write permission and usage.'});
+    if(!response.ok){
+      const status=response.status;
+      let reason='';
+      try{const body=await response.json();const candidate=body?.error?.code; if(typeof candidate==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(candidate))reason=candidate;}catch{}
+      // Never log the credential, request headers, or complete upstream response.
+      console.warn('[music-config-write]',{status,reason});
+      const messages={
+        400:'Vercel từ chối nội dung cấu hình (400).',
+        401:'Token ghi Vercel không hợp lệ hoặc đã hết hạn (401).',
+        402:'Vercel yêu cầu kiểm tra gói dịch vụ hoặc thanh toán (402).',
+        403:'Token ghi không có quyền sửa Global Config của team (403). Kiểm tra Scope của token.',
+        404:'Vercel không tìm thấy Global Config trong phạm vi token (404). Kiểm tra team của token.',
+        409:'Cấu hình đang được cập nhật bởi yêu cầu khác (409). Thử lại.',
+        413:'Cấu hình vượt giới hạn dung lượng của Vercel (413).',
+        429:'Đã chạm giới hạn ghi Global Config (429). Thử lại sau.'
+      };
+      return send(res,status===429?429:502,{error:messages[status]||('Vercel từ chối ghi Global Config (HTTP '+status+').'),upstreamStatus:status,...(reason?{upstreamCode:reason}:{})});
+    }
     return send(res,200,item);
   }catch{return send(res,500,{error:'Music configuration could not be saved. Please retry.'});}
 }
