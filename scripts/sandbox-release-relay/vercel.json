@@ -1,0 +1,16 @@
+{
+  "framework": null,
+  "installCommand": "true",
+  "buildCommand": "node -e \"require('fs').mkdirSync('public',{recursive:true})\"",
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/asset?asset=index.html"
+    },
+    {
+      "source": "/:asset*",
+      "destination": "/api/asset?asset=:asset*"
+    }
+  ]
+}
