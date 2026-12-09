@@ -36,3 +36,22 @@ assert.equal((await db.from('assessment_items').select('usage_count').eq('id','0
 await db.from('assessment_items').update({stem:'Local edit'}).eq('id','0');
 assert.equal((await db.from('assessment_items').select('stem').eq('id','0').single()).data.stem,'Local edit');
 console.log('PASS: question bank pagination, local edits and usage counters.');
+
+const actor='offline-demo-admin',dept='fixture-dept',period='2026-12-01';
+const reportFixture={department_team_workspaces:[{owner_id:actor,payload:{departments:[{id:dept,name:'Fixture team',members:[{teacherAccountId:actor,role:'head'}]}]}}],report_directory:[{id:actor,full_name:'Simulation',approved:true},{id:'teacher-fixture',full_name:'Fixture teacher',approved:true}],department_monthly_reports:[{id:'monthly1',department_head_id:actor,department_id:dept,teacher_id:'teacher-fixture',report_month:period,status:'submitted',payload:{}}],bes_learning_report_tasks:[{id:'learning1',head_id:actor,teacher_id:'teacher-fixture',department_id:dept,report_kind:'gifted',period,status:'draft',payload:{}}]};
+seedPresentation(reportFixture);
+assert.equal((await db.rpc('bes_monthly_report_context')).data[0].department_id,dept);
+await db.from('department_monthly_reports').update({status:'approved'}).eq('id','monthly1');
+assert.equal((await db.from('department_monthly_reports').select('*').eq('id','monthly1').single()).data.status,'approved');
+await db.rpc('bes_set_learning_report_deadline',{p_department_id:dept,p_kind:'gifted',p_period:period,p_due_at:'2026-12-30T00:00:00Z',p_clear:false});
+const dashboard=await db.rpc('bes_learning_report_team_dashboard',{p_department_id:dept,p_kind:'gifted',p_from:'2026-08-01',p_to:'2027-08-01'});
+assert.equal(dashboard.data.reports.length,1);
+assert.equal(dashboard.data.deadlines.length,1);
+const issued=await db.rpc('bes_issue_learning_reports',{p_department_id:dept,p_kind:'gifted',p_period:'2027-01-01',p_teacher_ids:['teacher-fixture'],p_due_at:'2027-01-31T00:00:00Z'});
+assert.equal(issued.data.created,1);
+assert.equal((await db.from('bes_learning_report_tasks').select('*').or('teacher_id.eq.teacher-fixture,head_id.eq.offline-demo-admin')).data.length,2);
+assert.equal((await db.rpc('bes_revoke_learning_report_assignment',{p_task_id:'learning1'})).data.removed,true);
+seedPresentation(reportFixture);
+assert.equal((await db.from('department_monthly_reports').select('*').single()).data.status,'submitted');
+assert.equal((await db.from('bes_learning_report_tasks').select('*')).data.length,1);
+console.log('PASS: monthly report review, learning assignments, deadlines, analytics and reset are isolated.');
