@@ -1,3 +1,4 @@
+import ClassObserverPanel from '../components/ClassObserverPanel.jsx';
 import { BookLoader, ShimmerRows } from '../components/ui/AugustverseUI.jsx';
 import { Skeleton } from '../components/ui/Feedback.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -602,6 +603,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
           }}><option value="semester1">{vi ? 'Học kỳ I' : 'Semester I'}</option><option value="semester2">{vi ? 'Học kỳ II' : 'Semester II'}</option></select></label>
         </div>
     </GradebookHero>}>
+    <ClassObserverPanel currentUser={currentUser} kind="gradebook" language={language} />
     {canEditGradebookHero ? <React.Suspense fallback={null}><GradebookHeroEditor
       open={gradebookHeroEditorOpen} currentUser={currentUser} language={language}
       initialConfig={gradebookHeroDraft||gradebookHeroPublished}
