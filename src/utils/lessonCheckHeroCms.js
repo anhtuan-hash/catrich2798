@@ -1,6 +1,6 @@
 import { isOptimizableHeroUrl, makeHeroWebp } from './heroImageDerivative.js';
 import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
-import { isSupabaseConfigured, supabase } from './supabase.js';
+import { isSupabaseConfigured, supabase } from '../sandbox/presentation.mjs';
 
 // Independent from homepageHeroCms / dashboardHeroCms by design.
 // Separate database tables, media bucket, row ID and browser event.
