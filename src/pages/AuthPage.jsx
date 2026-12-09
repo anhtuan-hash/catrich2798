@@ -642,9 +642,9 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
           ) : null}
 
           {editorial ? <p className="hue-register">
-            {!recoveryMode && (vi ? 'Chưa có tài khoản? ' : 'New here? ')}
-            <a href={recoveryMode ? '#/login' : '#/register'} onClick={() => setRecoveryMode(false)}>
-              {recoveryMode ? (vi ? 'Quay lại đăng nhập' : 'Back to sign in') : (vi ? 'Tạo tài khoản' : 'Create account')}
+            {!recoveryMode && (isRegister ? (vi ? 'Đã có tài khoản? ' : 'Already have an account? ') : (vi ? 'Chưa có tài khoản? ' : 'New here? '))}
+            <a href={isRegister || recoveryMode ? '#/login' : '#/register'} onClick={() => setRecoveryMode(false)}>
+              {recoveryMode ? (vi ? 'Quay lại đăng nhập' : 'Back to sign in') : isRegister ? (vi ? 'Đăng nhập' : 'Sign in') : (vi ? 'Tạo tài khoản' : 'Create account')}
             </a>
           </p> : <button
             type="button"
