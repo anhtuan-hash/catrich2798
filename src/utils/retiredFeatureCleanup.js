@@ -110,7 +110,7 @@ function clearRetiredAppearanceDocument() {
 }
 
 function clearRetiredMediaCache() {
-  if (!('caches' in window)) return;
+  if (typeof window.caches?.keys !== 'function') return;
   window.caches.keys()
     .then((keys) => Promise.all(keys.filter((key) => key.startsWith('bes-media-')).map((key) => window.caches.delete(key))))
     .catch(() => {});
