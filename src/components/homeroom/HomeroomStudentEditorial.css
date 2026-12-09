@@ -1,0 +1,57 @@
+/* AUGUSTVERSE — student workspace. Application-local layout, shared editorial tokens.
+   Preserve full-width Hero and shared site chrome. Scroll only inside the roster and detail. */
+#root .hr-page.hr-v4 .hrs-main .hr4-student-hub{--student-ink:#142f40;--student-paper:#fcf9f2;--student-line:#dcd2c3;--student-red:#a51c30;display:grid;gap:10px;min-width:0;color:var(--student-ink);font-size:14px}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-title{display:flex;justify-content:flex-end;align-items:center;min-height:0;padding:0!important;margin:0;border:0!important;background:transparent!important;box-shadow:none!important;gap:0}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-toolbar{gap:8px;justify-content:flex-end}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-hub :is(button,label,input,select,textarea,small,p,.hr4-student-pill,.hr4-student-batchbar){font-size:14px!important;line-height:1.35}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-hub :is(h3,h4){font-size:16px!important;font-weight:700;line-height:1.3;letter-spacing:0;margin:0;color:var(--student-ink)!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-hub :is(.hr4-student-toolbar,.hr4-student-detail-actions,.hr4-student-editor-actions,.hr4-student-decision) button{min-height:36px!important;padding:7px 11px!important;border-radius:7px!important;font-weight:600!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-hub button.primary{background:var(--student-red)!important;border:1px solid var(--student-red)!important;color:#fff!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-hub button.secondary{background:#fffcf6!important;border:1px solid var(--student-line)!important;color:var(--student-ink)!important;box-shadow:none!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-chip{padding:10px 13px;gap:10px;min-height:70px;border:1px solid var(--student-line)!important;border-radius:8px!important;box-shadow:none!important;background:var(--student-paper)!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-chip>span{width:36px;height:36px;border-radius:7px}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-chip strong{font-size:30px!important;line-height:1.05;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-chip small{color:var(--student-ink)!important;font-weight:500}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-application{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr)!important;align-items:stretch;gap:12px;min-width:0;height:var(--student-pane-height,clamp(300px,48dvh,680px));min-height:300px}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-application>:is(.hr4-student-list-panel,.hr4-student-detail,.hr4-student-empty-detail){box-sizing:border-box;min-width:0;min-height:0;height:100%;max-height:100%;padding:13px;border:1px solid var(--student-line)!important;border-radius:9px!important;background:var(--student-paper)!important;box-shadow:none!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-list-panel{display:flex;flex-direction:column;overflow:hidden}
+#root .hr-page.hr-v4 .hrs-main :is(.hr4-student-section-heading,.hr4-student-detail-header){flex:none;gap:10px;margin-bottom:10px}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-section-heading h3{border-left:4px solid var(--student-red);padding-left:9px}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-section-heading>strong{font-size:14px!important;color:var(--student-ink);font-variant-numeric:tabular-nums}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-filters{flex:none;display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:6px}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-filters>:is(.hr4-student-search,.hr4-student-select){display:flex!important;visibility:visible!important;opacity:1!important;min-width:0;gap:6px;padding:0 8px;border:1px solid var(--student-line)!important;border-radius:6px!important;background:#fffcf6!important;grid-column:auto}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-filters svg{flex:none;width:15px;height:15px}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-filters :is(input,select){display:block!important;visibility:visible!important;opacity:1!important;position:static!important;height:36px!important;min-height:36px!important;width:100%!important;min-width:0;background:transparent!important;color:var(--student-ink)!important;border:0!important;box-shadow:none!important;padding:0!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-filters :is(label):focus-within{border-color:var(--student-red)!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-batchbar{flex:none;margin:3px 0 4px;padding:5px 1px;gap:6px}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-batchbar label{gap:6px}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-batchbar>button{padding:5px 8px!important;border-radius:5px!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-directory{display:flex;flex-direction:column;flex:1 1 0;min-height:0;height:auto;max-height:none!important;overflow:auto!important;gap:0;padding:0 5px 0 0;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#b5aa97 transparent}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-row{flex:none;gap:8px;padding:3px 6px;border:0!important;border-bottom:1px solid #e6ded1!important;border-radius:0!important;background:transparent!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-row:hover{background:#f0eade!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-row[data-selected=true]{background:#e9e5db!important;box-shadow:inset 3px 0 var(--student-red)!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-row-open{min-height:46px!important;gap:8px!important;padding:0!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-row-identity{gap:2px}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-row-identity strong{font-size:14px!important;font-weight:650}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-row-identity small{font-size:14px!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-avatar{width:34px;height:34px;border-radius:8px;background:#e3e9eb;color:#142f40;font-size:14px!important;font-weight:700}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-avatar.is-large{width:52px;height:52px;border-radius:10px;font-size:20px!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-pill{padding:3px 7px;border-radius:5px;font-weight:600;font-size:14px!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-detail{position:static!important;overflow:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b5aa97 transparent;scrollbar-gutter:stable}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-detail-header{position:sticky;top:-13px;z-index:2;background:var(--student-paper);padding:8px 0;border-bottom:1px solid var(--student-line)}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-detail-person{padding:6px 0 12px;gap:5px}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-detail-fields{gap:10px;padding:12px 0}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-detail-fields strong{font-size:14px!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-snapshot-grid>div{padding:8px;border-radius:6px}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-snapshot-grid strong{font-size:22px!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-empty-detail{display:grid;align-content:center;justify-items:center;gap:12px;color:var(--student-red);background:radial-gradient(ellipse at 100% 100%,#eee6d7 0%,transparent 60%),var(--student-paper)!important}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-empty-detail>svg{width:44px;height:44px;padding:12px;box-sizing:content-box;border:1px solid #d9b7ac;border-radius:10px;color:var(--student-red)}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-empty-detail h3{font-size:16px!important}
+#root .hr-page.hr-v4 .hrs-main :is(.hr4-student-directory,.hr4-student-detail)::-webkit-scrollbar{width:6px}
+#root .hr-page.hr-v4 .hrs-main :is(.hr4-student-directory,.hr4-student-detail)::-webkit-scrollbar-thumb{background:#b5aa97;border-radius:9px}
+#root .hr-page.hr-v4 .hrs-main :is(.hr4-student-directory,.hr4-student-detail)::-webkit-scrollbar-track{background:transparent}
+#root .hr-page.hr-v4 .hrs-main .hr4-student-editor{background:var(--student-paper);border-color:var(--student-line);border-radius:9px;box-shadow:none}
+@media(max-width:1150px){#root .hr-page.hr-v4 .hrs-main .hr4-student-filters{grid-template-columns:repeat(2,minmax(0,1fr))}#root .hr-page.hr-v4 .hrs-main .hr4-student-filters>.hr4-student-search{grid-column:1/-1}}
+@media(max-width:850px){#root .hr-page.hr-v4 .hrs-main .hr4-student-application{height:auto;grid-template-columns:minmax(0,1fr)!important}#root .hr-page.hr-v4 .hrs-main .hr4-student-application>.hr4-student-list-panel{height:clamp(320px,55dvh,560px)}#root .hr-page.hr-v4 .hrs-main .hr4-student-application>.hr4-student-detail{height:auto;max-height:65dvh}#root .hr-page.hr-v4 .hrs-main .hr4-student-application>.hr4-student-empty-detail{height:130px;min-height:130px}#root .hr-page.hr-v4 .hrs-main .hr4-student-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#root .hr-page.hr-v4 .hrs-main .hr4-student-row-identity small{font-size:12px!important}#root .hr-page.hr-v4 .hrs-main .hr4-student-pill{font-size:12px!important}#root .hr-page.hr-v4 .hrs-main .hr4-student-toolbar button{flex:1 1 auto}}
