@@ -235,7 +235,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
   );
 
   return (
-    <div data-directory-filters={showDirectoryFilters || editMode ? 'open' : undefined} data-public-readonly-apps={publicReadonly ? 'true' : undefined} className={`flat-design-home flat-apps-directory apps-directory-native ${hueMode ? 'apps-directory--hue' : ''} launcher-v10831 launcher-v1136 launcher-command-center launcher-style-radial density-${density} ${editMode ? 'is-launcher-edit-mode' : ''}`} aria-label="Creative apps directory">
+    <div data-directory-filters={'open'} data-public-readonly-apps={publicReadonly ? 'true' : undefined} className={`flat-design-home flat-apps-directory apps-directory-native ${hueMode ? 'apps-directory--hue' : ''} launcher-v10831 launcher-v1136 launcher-command-center launcher-style-radial density-${density} ${editMode ? 'is-launcher-edit-mode' : ''}`} aria-label="Creative apps directory">
       <TopMenu language={language} setLanguage={setLanguage} hasApiKey={hasApiKey} currentUser={currentUser} />
       <AppsDirectoryHero
         language={language} isAdmin={isAdmin} editMode={editMode} saving={saving} visibleItems={visibleItems}
