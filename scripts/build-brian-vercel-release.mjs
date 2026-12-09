@@ -6,6 +6,7 @@ import {resolve} from 'node:path';
 const checks=[
   ['node',['scripts/test-restored-photo-slideshow.mjs']],
   ['node',['scripts/test-home-music.mjs']],
+  ['node',['scripts/test-sandbox-music-channel.mjs']],
   ['node',['scripts/test-ttcm-standalone-app.mjs']],
   ['node',['scripts/test-hue-in-motion.mjs']],
   ['node',['scripts/test-egress-bootstrap.mjs']],
