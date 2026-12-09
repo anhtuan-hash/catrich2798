@@ -283,6 +283,166 @@ async function fetchAllAccessibleRows(table, columns, ownerIds, { order = 'updat
   return { data: rows, error: null };
 }
 
+function QuestionBrowser({pagedQuestions,questionPreview,setSelectedQuestionPreviewId,questionStartIndex,questionPageSize,filteredCount,safeQuestionPage,questionPageCount,setQuestionPage,setQuestionPageSize,accessState,setManageTargetQuestionId,setManageTargetBundleId,setActiveTab}) {
+ return (<div className="qb-v6-question-browser">
+                <div className="qb-v6-question-list">
+                  <div className="qb-question-table" role="table" aria-label="Danh sách câu hỏi">
+                <div className="qb-question-table-head" role="row">
+                  <span>#</span>
+                  <span>Nội dung câu hỏi</span>
+                  <span>Chủ đề</span>
+                  <span>Kỹ năng</span>
+                  <span>Mức độ</span>
+                  <span>Nguồn</span>
+                  <span>Cập nhật</span>
+                  <span />
+                </div>
+                <div className="qb-question-table-body">
+                  {pagedQuestions.map((item, index) => (
+                    <article
+                      className={`qb-question-row is-openable ${questionPreview?.id === item.id ? 'is-selected' : ''}`}
+                      key={item.id}
+                      role="row"
+                      tabIndex={0}
+                      onClick={() => setSelectedQuestionPreviewId(item.id)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          setSelectedQuestionPreviewId(item.id);
+                        }
+                      }}
+                    >
+                      <span className="qb-row-number">{questionStartIndex + index + 1}</span>
+                      <div className="qb-row-question">
+                        <strong>{compact(displayQuestionStem(item.stem, item.bundle_position), 175)}</strong>
+                        <small>Đáp án: <b>{answerLabel(item.correct_answer)}</b>{item.cefr ? ' · ' + item.cefr : ''}{item.status ? ' · ' + statusLabel(item.status) : ''}</small>
+                      </div>
+                      <span><em className="qb-row-pill is-blue">{item.topic || item.grammar_point || 'Chưa gắn'}</em></span>
+                      <span className="qb-row-skill">{item.skill || 'Use of English'}</span>
+                      <span><em className={Number(item.difficulty || 2) >= 4 ? 'qb-row-pill is-red' : Number(item.difficulty || 2) <= 2 ? 'qb-row-pill is-green' : 'qb-row-pill is-amber'}>{cognitiveLabel(item.cognitive_level)}</em></span>
+                      <span><em className={text(item.source_kind).startsWith('chatgpt') ? 'qb-row-pill is-chatgpt' : 'qb-row-pill'}>{text(item.source_kind).startsWith('chatgpt') ? 'ChatGPT' : statusLabel(item.status)}</em></span>
+                      <span className="qb-row-date">{formatShortDate(item.updated_at || item.created_at)}</span>
+                      <span className="qb-row-more" aria-hidden="true"><MoreHorizontal size={18} /></span>
+                    </article>
+                  ))}
+                </div>
+              </div>
+
+              <div className="qb-question-pagination">
+                <span>Hiển thị {questionStartIndex + 1}–{Math.min(questionStartIndex + questionPageSize, filteredCount)} trong {filteredCount.toLocaleString('vi-VN')} câu hỏi</span>
+                <div>
+                  <button type="button" disabled={safeQuestionPage <= 1} onClick={() => setQuestionPage((page) => Math.max(1, page - 1))}>‹</button>
+                  <b>{safeQuestionPage}</b>
+                  <span>/ {questionPageCount}</span>
+                  <button type="button" disabled={safeQuestionPage >= questionPageCount} onClick={() => setQuestionPage((page) => Math.min(questionPageCount, page + 1))}>›</button>
+                  <select value={questionPageSize} onChange={(e) => setQuestionPageSize(Number(e.target.value))} aria-label="Số câu trên mỗi trang">
+                    <option value="10">10 / trang</option>
+                    <option value="20">20 / trang</option>
+                    <option value="50">50 / trang</option>
+                  </select>
+                </div>
+              </div>
+                </div>
+
+                <aside className="qb-v6-question-preview" aria-label="Xem trước câu hỏi">
+                  {questionPreview ? (
+                    <>
+                      <div className="qb-v6-preview-head">
+                        <div><span>XEM TRƯỚC CÂU HỎI</span><strong>Chi tiết nhanh</strong></div>
+                        {accessState.can_contribute ? (
+                          <button
+                            type="button"
+                            aria-label="Mở trong Quản trị"
+                            onClick={() => {
+                              setManageTargetQuestionId(questionPreview.id);
+                              setManageTargetBundleId('');
+                              setActiveTab('manage');
+                            }}
+                          >
+                            <ArrowRight size={16} />
+                          </button>
+                        ) : null}
+                      </div>
+                      <div className="qb-v6-preview-tags">
+                        <span>{questionPreview.skill || 'Use of English'}</span>
+                        <span className="is-success">{cognitiveLabel(questionPreview.cognitive_level)}</span>
+                        {questionPreview.cefr ? <span>{questionPreview.cefr}</span> : null}
+                      </div>
+                      <div className="qb-v6-preview-stem">
+                        {displayQuestionStem(questionPreview.stem, questionPreview.bundle_position)}
+                      </div>
+                      {Array.isArray(questionPreview.options) && questionPreview.options.length ? (
+                        <div className="qb-v6-preview-options">
+                          {questionPreview.options.map((option, optionIndex) => {
+                            const label = String.fromCharCode(65 + optionIndex);
+                            const correct = label === answerLabel(questionPreview.correct_answer).toUpperCase();
+                            return (
+                              <div className={correct ? 'is-correct' : ''} key={optionIndex}>
+                                <b>{label}</b><span>{option}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : null}
+                      <div className="qb-v6-preview-footer">
+                        <span>{questionPreview.topic || questionPreview.grammar_point || 'Chưa gắn chủ đề'}</span>
+                        {accessState.can_contribute ? (
+                          <button
+                            type="button"
+                            className="qb-primary"
+                            onClick={() => {
+                              setManageTargetQuestionId(questionPreview.id);
+                              setManageTargetBundleId('');
+                              setActiveTab('manage');
+                            }}
+                          >
+                            Chỉnh sửa
+                          </button>
+                        ) : <span className="qb-readonly-chip">Chỉ xem</span>}
+                      </div>
+                    </>
+                  ) : null}
+                </aside>
+              </div>);
+}
+
+// Read-only browser uses the exact same native list and preview as the editor.
+// No original management effects, direct table queries or mutation handlers mount.
+export function QuestionBankObserverView({actor,language='vi'}){
+ const vi=language==='vi';
+ const [query,setQuery]=useState(''),[grade,setGrade]=useState(''),[cefr,setCefr]=useState(''),[questionSkill,setQuestionSkill]=useState('');
+ const [questionPage,setQuestionPage]=useState(1),[questionPageSize,setQuestionPageSize]=useState(20);
+ const [selectedId,setSelectedQuestionPreviewId]=useState('');
+ const [data,setData]=useState(null),[failed,setFailed]=useState(false);
+ const eligible=actor?.provider==='supabase'&&actor?.role==='teacher'&&actor?.approved===true&&String(actor?.email||'').toLowerCase()==='demo@accounts.brianenglish.studio';
+ useEffect(()=>{
+  let live=true;setData(null);setFailed(false);
+  if(!eligible)return;
+  supabase.rpc('av_demo_native_question_bank',{p_query:query,p_grade:grade,p_cefr:cefr,p_skill:questionSkill,p_page:questionPage,p_page_size:questionPageSize}).then(({data,error})=>{
+   if(!live)return;
+   if(error||!Array.isArray(data?.rows)){setFailed(true);return;}
+   setData(data);
+  }).catch(()=>{if(live)setFailed(true);});
+  return()=>{live=false};
+ },[eligible,actor?.id,query,grade,cefr,questionSkill,questionPage,questionPageSize]);
+ const filter=(setter,value)=>{setData(null);setSelectedQuestionPreviewId('');setQuestionPage(1);setter(value)};
+ const pagedQuestions=data?.rows||[],sourceStats=data?.stats||{},filteredCount=data?.filteredCount||0;
+ const questionPreview=pagedQuestions.find(q=>q.id===selectedId)||pagedQuestions[0]||null;
+ const questionPageCount=Math.max(1,Math.ceil(filteredCount/questionPageSize)),safeQuestionPage=Math.min(questionPage,questionPageCount),questionStartIndex=(safeQuestionPage-1)*questionPageSize;
+ if(!eligible)return null;
+ return <section className="qb-shell qb-shell-v2 qb-shell-v3 qb-shell-v4 qb-shell-v5 qb-shell-v6 qb-shell-v7" data-qb-tab="questions">
+  <nav className="qb-tabs qb-tabs-horizontal" aria-label={vi?'Ngân hàng câu hỏi':'Question bank'}>{TABS.map(([id,label])=>{const Icon=TAB_ICONS[id]||Database;return <button key={id} type="button" data-tab={id} disabled={id!=='questions'} className={id==='questions'?'active':''}><Icon size={17}/><span>{label}</span></button>})}<span className="qb-tabs-signature">BETTER QUESTIONS · BRIGHTER LEARNERS</span></nav>
+  <header className="qb-v6-hero"><div className="qb-v6-hero-copy"><p className="qb-v6-kicker">BRIAN ENGLISH · {TAB_META.questions.kicker}</p><h1>{TAB_META.questions.title}</h1><p className="qb-v6-subtitle">{TAB_META.questions.subtitle}</p></div><AssessmentCoreHeroGraphic tab="questions"/></header>
+  <div className="qb-readonly-banner" role="status"><ShieldCheck size={18}/><div><strong>{vi?'Quan sát quản trị · Chỉ đọc':'Admin observer · Read only'}</strong><span>{vi?'Kho thuộc tài khoản quản trị; các phân hệ khác chưa được chuyển đổi.':'Owned admin library; other sections are not yet migrated.'}</span></div></div>
+  <div className="qb-v6-metric-grid qb-v6-metric-grid-4">{[[Database,'total','Tổng câu hỏi','Questions','is-blue'],[Layers3,'bundles','Chùm bài','Bundles','is-green'],[FileText,'tests','Đề thi','Tests','is-violet'],[Bot,'chatgpt','Từ ChatGPT','From ChatGPT','is-orange']].map(([Icon,key,v,e,cls])=><article key={key} className={cls}><span><Icon size={21}/></span><div><small>{vi?v:e}</small><strong>{sourceStats[key]?.toLocaleString('vi-VN')??'—'}</strong></div></article>)}</div>
+  <div className="qb-panel qb-question-workspace">
+   <div className="qb-skill-tabs" role="tablist"><button type="button" className={!questionSkill?'active':''} onClick={()=>filter(setQuestionSkill,'')}>{vi?'Tất cả':'All'} <span>{sourceStats.total??'—'}</span></button>{QUESTION_SKILLS.map(skill=><button key={skill} type="button" className={questionSkill===skill?'active':''} onClick={()=>filter(setQuestionSkill,skill)}>{skill} <span>{data?.skills?.[skill]??'—'}</span></button>)}</div>
+   <div className="qb-toolbar qb-toolbar-editorial"><label className="qb-search"><span>{vi?'Tìm kiếm':'Search'}</span><div className="qb-search-control"><Search size={17}/><input value={query} onChange={e=>filter(setQuery,e.target.value)} maxLength={120}/></div></label><label><span>{vi?'Khối lớp':'Grade'}</span><select value={grade} onChange={e=>filter(setGrade,e.target.value)}><option value="">{vi?'Tất cả':'All'}</option>{[10,11,12].map(n=><option key={n}>{n}</option>)}</select></label><label><span>CEFR</span><select value={cefr} onChange={e=>filter(setCefr,e.target.value)}><option value="">{vi?'Tất cả':'All'}</option>{['A2','B1','B2','C1'].map(n=><option key={n}>{n}</option>)}</select></label></div>
+   {failed?<p role="alert">{vi?'Không thể tải dữ liệu.':'Data unavailable.'}</p>:!data?<p role="status">{vi?'Đang tải…':'Loading…'}</p>:pagedQuestions.length?<QuestionBrowser pagedQuestions={pagedQuestions} questionPreview={questionPreview} setSelectedQuestionPreviewId={setSelectedQuestionPreviewId} questionStartIndex={questionStartIndex} questionPageSize={questionPageSize} filteredCount={filteredCount} safeQuestionPage={safeQuestionPage} questionPageCount={questionPageCount} setQuestionPage={setQuestionPage} setQuestionPageSize={value=>filter(setQuestionPageSize,value)} accessState={{can_contribute:false}}/>:<EmptyState title={vi?'Không có câu hỏi phù hợp':'No matching questions'}/>}
+  </div>
+ </section>;
+}
+
 export default function QuestionBank({ currentUser }) {
   const userId = currentUser?.id || '';
   const leaderHint = Boolean(isAdminRole(currentUser?.role) || isDepartmentLeaderRole(currentUser?.role));
@@ -2021,126 +2181,7 @@ OpenAPI: ${openApiUrl}`;
 
           {filteredQuestions.length ? (
             <>
-              <div className="qb-v6-question-browser">
-                <div className="qb-v6-question-list">
-                  <div className="qb-question-table" role="table" aria-label="Danh sách câu hỏi">
-                <div className="qb-question-table-head" role="row">
-                  <span>#</span>
-                  <span>Nội dung câu hỏi</span>
-                  <span>Chủ đề</span>
-                  <span>Kỹ năng</span>
-                  <span>Mức độ</span>
-                  <span>Nguồn</span>
-                  <span>Cập nhật</span>
-                  <span />
-                </div>
-                <div className="qb-question-table-body">
-                  {pagedQuestions.map((item, index) => (
-                    <article
-                      className={`qb-question-row is-openable ${questionPreview?.id === item.id ? 'is-selected' : ''}`}
-                      key={item.id}
-                      role="row"
-                      tabIndex={0}
-                      onClick={() => setSelectedQuestionPreviewId(item.id)}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter' || event.key === ' ') {
-                          event.preventDefault();
-                          setSelectedQuestionPreviewId(item.id);
-                        }
-                      }}
-                    >
-                      <span className="qb-row-number">{questionStartIndex + index + 1}</span>
-                      <div className="qb-row-question">
-                        <strong>{compact(displayQuestionStem(item.stem, item.bundle_position), 175)}</strong>
-                        <small>Đáp án: <b>{answerLabel(item.correct_answer)}</b>{item.cefr ? ' · ' + item.cefr : ''}{item.status ? ' · ' + statusLabel(item.status) : ''}</small>
-                      </div>
-                      <span><em className="qb-row-pill is-blue">{item.topic || item.grammar_point || 'Chưa gắn'}</em></span>
-                      <span className="qb-row-skill">{item.skill || 'Use of English'}</span>
-                      <span><em className={Number(item.difficulty || 2) >= 4 ? 'qb-row-pill is-red' : Number(item.difficulty || 2) <= 2 ? 'qb-row-pill is-green' : 'qb-row-pill is-amber'}>{cognitiveLabel(item.cognitive_level)}</em></span>
-                      <span><em className={text(item.source_kind).startsWith('chatgpt') ? 'qb-row-pill is-chatgpt' : 'qb-row-pill'}>{text(item.source_kind).startsWith('chatgpt') ? 'ChatGPT' : statusLabel(item.status)}</em></span>
-                      <span className="qb-row-date">{formatShortDate(item.updated_at || item.created_at)}</span>
-                      <span className="qb-row-more" aria-hidden="true"><MoreHorizontal size={18} /></span>
-                    </article>
-                  ))}
-                </div>
-              </div>
-
-              <div className="qb-question-pagination">
-                <span>Hiển thị {questionStartIndex + 1}–{Math.min(questionStartIndex + questionPageSize, filteredQuestions.length)} trong {filteredQuestions.length.toLocaleString('vi-VN')} câu hỏi</span>
-                <div>
-                  <button type="button" disabled={safeQuestionPage <= 1} onClick={() => setQuestionPage((page) => Math.max(1, page - 1))}>‹</button>
-                  <b>{safeQuestionPage}</b>
-                  <span>/ {questionPageCount}</span>
-                  <button type="button" disabled={safeQuestionPage >= questionPageCount} onClick={() => setQuestionPage((page) => Math.min(questionPageCount, page + 1))}>›</button>
-                  <select value={questionPageSize} onChange={(e) => setQuestionPageSize(Number(e.target.value))} aria-label="Số câu trên mỗi trang">
-                    <option value="10">10 / trang</option>
-                    <option value="20">20 / trang</option>
-                    <option value="50">50 / trang</option>
-                  </select>
-                </div>
-              </div>
-                </div>
-
-                <aside className="qb-v6-question-preview" aria-label="Xem trước câu hỏi">
-                  {questionPreview ? (
-                    <>
-                      <div className="qb-v6-preview-head">
-                        <div><span>XEM TRƯỚC CÂU HỎI</span><strong>Chi tiết nhanh</strong></div>
-                        {accessState.can_contribute ? (
-                          <button
-                            type="button"
-                            aria-label="Mở trong Quản trị"
-                            onClick={() => {
-                              setManageTargetQuestionId(questionPreview.id);
-                              setManageTargetBundleId('');
-                              setActiveTab('manage');
-                            }}
-                          >
-                            <ArrowRight size={16} />
-                          </button>
-                        ) : null}
-                      </div>
-                      <div className="qb-v6-preview-tags">
-                        <span>{questionPreview.skill || 'Use of English'}</span>
-                        <span className="is-success">{cognitiveLabel(questionPreview.cognitive_level)}</span>
-                        {questionPreview.cefr ? <span>{questionPreview.cefr}</span> : null}
-                      </div>
-                      <div className="qb-v6-preview-stem">
-                        {displayQuestionStem(questionPreview.stem, questionPreview.bundle_position)}
-                      </div>
-                      {Array.isArray(questionPreview.options) && questionPreview.options.length ? (
-                        <div className="qb-v6-preview-options">
-                          {questionPreview.options.map((option, optionIndex) => {
-                            const label = String.fromCharCode(65 + optionIndex);
-                            const correct = label === answerLabel(questionPreview.correct_answer).toUpperCase();
-                            return (
-                              <div className={correct ? 'is-correct' : ''} key={optionIndex}>
-                                <b>{label}</b><span>{option}</span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      ) : null}
-                      <div className="qb-v6-preview-footer">
-                        <span>{questionPreview.topic || questionPreview.grammar_point || 'Chưa gắn chủ đề'}</span>
-                        {accessState.can_contribute ? (
-                          <button
-                            type="button"
-                            className="qb-primary"
-                            onClick={() => {
-                              setManageTargetQuestionId(questionPreview.id);
-                              setManageTargetBundleId('');
-                              setActiveTab('manage');
-                            }}
-                          >
-                            Chỉnh sửa
-                          </button>
-                        ) : <span className="qb-readonly-chip">Chỉ xem</span>}
-                      </div>
-                    </>
-                  ) : null}
-                </aside>
-              </div>
+              <QuestionBrowser pagedQuestions={pagedQuestions} questionPreview={questionPreview} setSelectedQuestionPreviewId={setSelectedQuestionPreviewId} questionStartIndex={questionStartIndex} questionPageSize={questionPageSize} filteredCount={filteredQuestions.length} safeQuestionPage={safeQuestionPage} questionPageCount={questionPageCount} setQuestionPage={setQuestionPage} setQuestionPageSize={setQuestionPageSize} accessState={accessState} setManageTargetQuestionId={setManageTargetQuestionId} setManageTargetBundleId={setManageTargetBundleId} setActiveTab={setActiveTab}/>
             </>
           ) : <EmptyState title="Chưa có câu hỏi phù hợp" hint="Thay đổi bộ lọc, thêm câu thủ công hoặc gửi một đề từ ChatGPT vào Brian." />}
         </div>
