@@ -1,5 +1,10 @@
 // Safe, exact-match translations for legacy UI chrome. Personal and authored content is never translated.
 export const LEGACY_SITE_EN = Object.freeze({
+  // Conduct editorial workspace.
+  "Đợt rèn luyện": "Conduct cycle",
+  "điểm mỗi tuần": "points per week",
+  "Ghi nhận mới": "New entry",
+  "Tổng kết theo tuần": "Weekly summary",
   // Homeroom class and school-year editorial workspace.
   "Thống kê học sinh": "Student demographics",
   "Mở công việc": "Open tasks",
