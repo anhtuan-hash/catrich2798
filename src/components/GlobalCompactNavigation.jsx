@@ -14,6 +14,7 @@ import {
 } from '../utils/workHubDelivery.js';
 import './GlobalCompactNavigation.css';
 import AccountAvatar from './AccountAvatar.jsx';
+import { UserRound, LayoutGrid, EyeOff, Languages, LogOut } from 'lucide-react';
 import AugustverseDynamicHub from './AugustverseDynamicHub.jsx';
 
 const copy = {
@@ -582,11 +583,11 @@ export default function GlobalCompactNavigation({
                 <i aria-hidden="true">⌄</i>
               </button>
               {accountOpen ? (
-                <section className="brian-nav__popover brian-nav__account-menu" aria-label={t.account}>
+                <section className="brian-nav__popover brian-nav__account-menu av-cinematic-account-menu" aria-label={t.account}>
                   <header><AccountAvatar user={currentUser} fallback={initial(currentUser?.name || currentUser?.email)} /><div><strong>{currentUser?.name || accountName}</strong><small>{currentUser?.email || ''}</small></div></header>
-                  <button type="button" onClick={(event) => openRoute('#/settings', t.profile, event)}><span aria-hidden="true">◎</span>{t.profile}</button>
-                  <button type="button" onClick={(event) => openRoute('#/apps', t.manageApps, event)}><span aria-hidden="true">▦</span>{t.manageApps}</button>
-                  {isAdmin ? <button type="button" onClick={(event) => openRoute('#/app-vault', t.hiddenApps, event)}><span aria-hidden="true">HV</span>{t.hiddenApps}</button> : null}
+                  <button type="button" onClick={(event) => openRoute('#/settings', t.profile, event)}><UserRound aria-hidden="true" size={18}/>{t.profile}</button>
+                  <button type="button" onClick={(event) => openRoute('#/apps', t.manageApps, event)}><LayoutGrid aria-hidden="true" size={18}/>{t.manageApps}</button>
+                  {isAdmin ? <button type="button" onClick={(event) => openRoute('#/app-vault', t.hiddenApps, event)}><EyeOff aria-hidden="true" size={18}/>{t.hiddenApps}</button> : null}
 
                   <div className="brian-nav__menu-section">
                     <small>{t.display}</small>
@@ -595,9 +596,9 @@ export default function GlobalCompactNavigation({
                     </div>
                   </div>
 
-                  <button type="button" onClick={() => setLanguage?.(language === 'vi' ? 'en' : 'vi')}><span aria-hidden="true">文</span>{t.language}<b>{language === 'vi' ? 'VI' : 'EN'}</b></button>
+                  <button type="button" onClick={() => setLanguage?.(language === 'vi' ? 'en' : 'vi')}><Languages aria-hidden="true" size={18}/>{t.language}<b>{language === 'vi' ? 'VI' : 'EN'}</b></button>
                   <div className="brian-nav__menu-divider" />
-                  <button type="button" className="is-logout" onClick={onLogout}><span aria-hidden="true">↗</span>{t.logout}</button>
+                  <button type="button" className="is-logout" onClick={onLogout}><LogOut aria-hidden="true" size={18}/>{t.logout}</button>
                 </section>
               ) : null}
             </div>

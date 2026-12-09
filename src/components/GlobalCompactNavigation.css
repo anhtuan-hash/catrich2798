@@ -297,3 +297,68 @@
     top: auto !important;
   }
 }
+
+/* Huế Cinematic — account popover only. The trigger and main nav are unchanged. */
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu {
+  --av-menu-ink:#153245;--av-menu-red:#9f1d29;--av-menu-line:#d9c6a8;
+  position:absolute!important;top:calc(100% + 12px)!important;right:0!important;
+  width:min(330px,calc(100vw - 28px))!important;max-height:calc(100dvh - 100px)!important;
+  overflow:auto!important;overscroll-behavior:contain;box-sizing:border-box!important;
+  padding:12px!important;border:1px solid #c5a36d!important;border-radius:19px!important;
+  background:linear-gradient(145deg,#fffaf0,#f7ecdb)!important;color:var(--av-menu-ink)!important;
+  box-shadow:0 16px 44px #24334125,inset 0 0 0 3px #fffaf080!important;
+  transform-origin:top right!important;animation:av-account-unfold .33s cubic-bezier(.18,.8,.22,1) both!important;
+}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu,html body #root#root#root#root .brian-nav .av-cinematic-account-menu :is(div,section,header,span,strong,small,b,button,label,a,input,select,option,p) {
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+  letter-spacing:0!important;text-transform:none!important;
+}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu > header {
+  display:grid!important;grid-template-columns:47px minmax(0,1fr)!important;align-items:center!important;gap:12px!important;
+  margin:0 0 8px!important;padding:10px 7px 14px!important;
+  border-radius:0!important;background:transparent!important;border-bottom:1px solid var(--av-menu-line)!important;
+}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu > header > .av-account-avatar {
+  width:47px!important;height:47px!important;border-radius:50%!important;overflow:hidden!important;
+  border:1px solid #c7a26b!important;box-shadow:0 0 0 3px #f2e4ce!important;
+  background:#183747!important;color:white!important;
+}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu > header > .av-account-avatar img {width:100%!important;height:100%!important;object-fit:cover!important}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu > header div {min-width:0!important;display:grid!important;gap:4px!important;}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu > header strong {font-size:15px!important;font-weight:700!important;line-height:1.25!important;color:var(--av-menu-ink)!important;}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu > header small {font-size:11px!important;font-weight:400!important;line-height:1.3!important;color:#776b5e!important;}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu > button {
+  width:100%!important;min-height:40px!important;display:grid!important;grid-template-columns:22px minmax(0,1fr) auto!important;
+  gap:10px!important;align-items:center!important;padding:7px 9px!important;margin:1px 0!important;
+  background:transparent!important;border:1px solid transparent!important;border-radius:9px!important;
+  color:var(--av-menu-ink)!important;text-align:left!important;font-size:13px!important;font-weight:550!important;line-height:1.3!important;
+  transition:background .16s ease,border-color .16s ease!important;
+}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu > button > svg {width:17px!important;height:17px!important;stroke-width:1.65!important;color:#8d693c!important;flex:none!important;}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu > button > b {font-size:11px!important;color:#806d52!important;font-weight:650!important;}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu > button:hover {background:#efe1cd!important;border-color:#dec8a5!important;}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu .brian-nav__menu-section {
+  margin:7px 0!important;padding:10px!important;border:1px solid #dfcfb4!important;border-radius:11px!important;
+  background:#f0e6d7!important;box-shadow:none!important;
+}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu .brian-nav__menu-section > small {display:block!important;margin:0 0 7px!important;font-size:11px!important;font-weight:650!important;color:#786750!important;}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu .brian-nav__font-options {display:flex!important;gap:6px!important;align-items:center!important;}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu .brian-nav__font-options > button {
+  flex:1 1 auto!important;min-width:0!important;min-height:32px!important;border-radius:7px!important;padding:4px!important;
+  border:1px solid #d5c1a2!important;background:#fff9ef!important;color:var(--av-menu-ink)!important;
+  font-size:11px!important;font-weight:600!important;box-shadow:none!important;
+}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu .brian-nav__font-options > button.is-selected {background:#e3eadf!important;border-color:#b0bea6!important;color:#355c48!important;}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu .brian-nav__menu-section :is(button,input,select) {font-size:12px!important;}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu .brian-nav__menu-section :is(button,select) {border-color:#d5c1a2!important;}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu .brian-nav__menu-divider {height:1px!important;background:var(--av-menu-line)!important;margin:7px 0!important;}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu > button.is-logout {color:var(--av-menu-red)!important;}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu > button.is-logout > svg {color:var(--av-menu-red)!important;}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu > button.is-logout:hover {background:#f6e2de!important;border-color:#e6c3bb!important;}
+html body #root#root#root#root .brian-nav .av-cinematic-account-menu :is(button,a,input,select):focus-visible {outline:2px solid #a21d28!important;outline-offset:2px!important;}
+@keyframes av-account-unfold {
+  0% {opacity:0;transform:translate(9px,-13px) scale(.88)}
+  78% {opacity:1;transform:translate(0,1px) scale(1.012)}
+  100% {opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce){html body #root#root#root#root .brian-nav .av-cinematic-account-menu{animation:none!important;}}
