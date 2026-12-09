@@ -83,6 +83,22 @@ function InfoValue({ icon: Icon, label, value }) {
   );
 }
 
+// Observer-only presentation: no personnel workspace loading, saving or mutation effects.
+export function PersonnelObserverView({snapshot}) {
+  const [query,setQuery]=useState('');
+  const [memberView,setMemberView]=useState('cards');
+  const department=snapshot?.department;
+  const members=(snapshot?.members||[]).map(m=>({...m,teachingGrades:Array.isArray(m.teachingGrades)?m.teachingGrades:[],teachingClasses:Array.isArray(m.teachingClasses)?m.teachingClasses:[]}));
+  const visibleMembers=members.filter(m=>[m.account?.name,m.account?.email,m.staffCode,m.qualification,m.homeroomClass,...m.teachingClasses].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+  if(!department)return null;
+  return <main className="bt-shell" style={{'--bt-scale':1,'--bt-department-color':'#2F6F78'}}>
+      <header className="bt-topbar"><div className="bt-brand"><span><UsersRound /></span><div><small>BRIAN TEAM</small><h1>Nhân sự tổ chuyên môn</h1></div></div><div className="bt-actions"><div className="bt-department-picker"><button type="button" disabled><b>{department.name}</b></button></div><div className="bt-save"><ShieldCheck/><span>Chỉ đọc</span></div></div></header>
+      <section className="bt-hero"><div><span><Sparkles/> Không gian điều hành của TTCM</span><h2>{department.name}</h2><p>Quản lí thành viên, phân công, hồ sơ và đánh giá của tổ chuyên môn.</p><div><button className="is-primary" disabled><UserPlus/> Thêm giáo viên</button><button disabled><Plus/> Giao nhiệm vụ</button><button disabled><Download/> Xuất danh sách</button></div></div><aside><UsersRound/><strong>{members.length}</strong><span>thành viên</span></aside></section>
+      <nav className="bt-tabs">{TABS.map(([id,label,Icon])=><button key={id} type="button" className={id==='members'?'is-active':''} disabled={id!=='members'}><Icon/><span>{label}</span></button>)}</nav>
+      <section className="bt-content"><Members members={visibleMembers} query={query} setQuery={setQuery} view={memberView} setView={setMemberView} observerReadOnly/></section>
+  </main>;
+}
+
 export default function PersonnelHub({ currentUser }) {
   const canManage = isDepartmentLeaderRole(currentUser?.role);
   const [workspace, setWorkspace] = useState(null);
@@ -342,10 +358,10 @@ function Overview({ members, tasks, documents, absences, lateTasks, pendingDocum
   );
 }
 
-function Members({ members, query, setQuery, view, setView, onAdd, onEdit, onRemove }) {
+function Members({ members, query, setQuery, view, setView, onAdd, onEdit, onRemove, observerReadOnly=false }) {
   return (
     <div>
-      <PageHead eyebrow="THÀNH VIÊN" title="Danh bạ Tổ Tiếng Anh" text="Hồ sơ được liên kết với tài khoản Brian; Admin đã duyệt cũng có thể được thêm như một giáo viên hoặc TTCM." action={<button className="is-primary" onClick={onAdd}><UserPlus /> Thêm giáo viên</button>} />
+      <PageHead eyebrow="THÀNH VIÊN" title="Danh bạ Tổ Tiếng Anh" text="Hồ sơ được liên kết với tài khoản Brian; Admin đã duyệt cũng có thể được thêm như một giáo viên hoặc TTCM." action={<button className="is-primary" disabled={observerReadOnly} onClick={observerReadOnly?undefined:onAdd}><UserPlus /> Thêm giáo viên</button>} />
       <div className="bt-toolbar">
         <label><Search /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm tên, mã GV, điện thoại, trình độ, lớp dạy…" /></label>
         <div><button className={view === 'cards' ? 'is-active' : ''} onClick={() => setView('cards')}><LayoutGrid /></button><button className={view === 'table' ? 'is-active' : ''} onClick={() => setView('table')}><List /></button></div>
@@ -370,8 +386,8 @@ function Members({ members, query, setQuery, view, setView, onAdd, onEdit, onRem
               <footer className="bt-member-card-actions">
                 <span><b>{contractLabel(item.contractType)}</b><small>Vào tổ: {dateLabel(item.joinedAt)}</small></span>
                 <div>
-                  <button className="is-edit" onClick={() => onEdit(item.id)}><PencilLine /> Chỉnh sửa hồ sơ</button>
-                  <button className="is-delete" title="Xóa khỏi tổ" onClick={() => onRemove(item.id)}><Trash2 /></button>
+                  <button className="is-edit" disabled={observerReadOnly} onClick={observerReadOnly?undefined:()=>onEdit(item.id)}><PencilLine /> Chỉnh sửa hồ sơ</button>
+                  <button className="is-delete" title="Xóa khỏi tổ" disabled={observerReadOnly} onClick={observerReadOnly?undefined:()=>onRemove(item.id)}><Trash2 /></button>
                 </div>
               </footer>
             </article>
@@ -391,13 +407,13 @@ function Members({ members, query, setQuery, view, setView, onAdd, onEdit, onRem
                   <td>{[item.teachingGrades.join(', '), item.teachingClasses.join(', ')].filter(Boolean).join(' · ') || '—'}</td>
                   <td>{item.weeklyPeriods}</td>
                   <td>{statusLabel(item.status)}</td>
-                  <td><div className="bt-table-actions"><button className="is-edit" onClick={() => onEdit(item.id)}><PencilLine /></button><button className="is-delete" onClick={() => onRemove(item.id)}><Trash2 /></button></div></td>
+                  <td><div className="bt-table-actions"><button className="is-edit" disabled={observerReadOnly} onClick={observerReadOnly?undefined:()=>onEdit(item.id)}><PencilLine /></button><button className="is-delete" disabled={observerReadOnly} onClick={observerReadOnly?undefined:()=>onRemove(item.id)}><Trash2 /></button></div></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      ) : <Empty Icon={UsersRound} title="Chưa có thành viên phù hợp" text="Thêm giáo viên hoặc tài khoản Admin đã được duyệt vào tổ." action={<button className="is-primary" onClick={onAdd}><UserPlus /> Thêm giáo viên</button>} />}
+      ) : <Empty Icon={UsersRound} title="Chưa có thành viên phù hợp" text="Thêm giáo viên hoặc tài khoản Admin đã được duyệt vào tổ." action={<button className="is-primary" disabled={observerReadOnly} onClick={observerReadOnly?undefined:onAdd}><UserPlus /> Thêm giáo viên</button>} />}
     </div>
   );
 }
