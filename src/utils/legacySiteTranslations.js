@@ -3278,4 +3278,12 @@ export const LEGACY_SITE_EN = Object.freeze({
   "sự tiến bộ!": "progress!",
   "Điều hướng tháng báo cáo": "Navigate reporting month",
   "Bồi dưỡng và Phụ đạo": "Enrichment and remedial teaching",
+  "@augustverse · CHỦ NHIỆM": "@augustverse · HOMEROOM",
+  "Bảo mật mật khẩu": "Password security",
+  "Đổi mật khẩu mặc định trước khi sử dụng. Không hiển thị mật khẩu trên màn hình.": "Change the default password before use. Passwords are not displayed on screen.",
+  "Phân hệ rèn luyện": "Conduct workspace",
+  "Sổ rèn luyện tuần": "Weekly conduct record",
+  "Tổng hợp định kỳ": "Periodic summary",
+  "Cấu hình & nội quy": "Settings & rules",
+  "Văn bản tham chiếu": "Reference documents",
 });
