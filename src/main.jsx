@@ -33,6 +33,7 @@ import './features/christmas/christmas-layout.css';
 import GlobalFlatNavigation from './components/GlobalFlatNavigation.jsx';
 import {useDemoObserver, NATIVE_OBSERVER_ENABLED} from './features/observer/useDemoObserver.js';
 const DemoNativeGradebook=lazy(()=>import('./features/observer/DemoNativeGradebook.jsx'));
+const DemoNativeApps=lazy(()=>import('./features/observer/DemoNativeApps.jsx'));
 const DemoNativeReports=lazy(()=>import('./features/observer/DemoNativeReports.jsx'));
 const DemoNativeQuestionBank=lazy(()=>import('./pages/QuestionBank.jsx').then(mod=>({default:mod.QuestionBankObserverView})));
 const DemoNativeAssessment=lazy(()=>import('./features/observer/DemoNativeAssessment.jsx'));
@@ -634,6 +635,7 @@ function App() {
             {gradebook?<DemoNativeGradebook actor={currentUser} language={language} onExit={observer.exit}/>:
              homeroom?<DemoNativeHomeroom actor={currentUser} language={language} onExit={observer.exit}/>:
              currentRoute==='dashboard'?<DemoNativeDashboard actor={currentUser} language={language} hueEditorial={hueEditorial}/>:
+             (currentRoute==='apps'||currentRoute==='home')?<DemoNativeApps actor={currentUser} apps={APPS.filter(item=>item.slug!=='immersive-gallery'||galleryEnabled)} language={language} hueEditorial={hueEditorial} appVisibility={appVisibility}/>:
              (currentRoute==='tool'&&selectedTool?.slug==='lesson-check-studio')?<DemoNativeAssessment actor={currentUser} language={language} hueEditorial={hueEditorial}/>:
              currentRoute==='assessment-core'?<DemoNativeQuestionBank actor={currentUser} language={language}/>:
              (currentRoute==='tool'&&selectedTool?.slug==='brian-team')?<DemoNativeReports actor={currentUser} language={language}/>:
