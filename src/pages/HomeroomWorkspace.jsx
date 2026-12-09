@@ -56,6 +56,8 @@ import '../styles/homeroom-4-tokens.css';
 import '../styles/homeroom-4-expressive.css';
 import '../styles/homeroom-4-loading.css';
 import '../styles/homeroom-hero-cms.css';
+import '../styles/HomeroomStudio.css';
+import HomeroomApplicationShell from '../components/homeroom/HomeroomApplicationShell.jsx';
 
 // Homeroom 4.0 final pass: keep the initial assigned-class shell light.
 // Large feature modules are downloaded only after their tab is requested.
@@ -713,7 +715,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
   if (workspace.__besAwaitingCloudClass === true) {
     return <div className="page hr-page hr-v4 is-homeroom-class">
       <section className="hr-panel" role="status" aria-live="polite" style={{ padding: '28px', marginTop: '16px' }}>
-        <small>BRIAN • CHỦ NHIỆM</small>
+        <small>@augustverse · CHỦ NHIỆM</small>
         <h1>Lớp {workspace.classProfile.className}</h1>
         <p>Đang tải dữ liệu lớp đã phân công…</p>
       </section>
@@ -743,7 +745,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
       onEditHero={openHeroEditor}
     />
 
-    <HomeroomNavigationPalette key={currentUser?.id || currentUser?.authId || currentUser?.email || 'guest'} active={visibleTab} setActive={setActiveTab} language={language} currentUser={currentUser} workspace={workspace} />
+    <HomeroomApplicationShell active={visibleTab} language={language} workspace={workspace} navigation={<HomeroomNavigationPalette key={currentUser?.id || currentUser?.authId || currentUser?.email || 'guest'} active={visibleTab} setActive={setActiveTab} language={language} currentUser={currentUser} workspace={workspace} studio />}>
     {message ? <div className="hr-toast"><span>✓</span>{message}</div> : null}
     {saving ? <div className="hr-saving-strip"><i />Đang đồng bộ dữ liệu lớp…</div> : null}
 
@@ -760,5 +762,6 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
       {visibleTab === 'safety' ? <DataSafetyTab workspace={workspace} onCommit={commit} currentUser={currentUser} /> : null}
       </main>
     </Suspense>
+    </HomeroomApplicationShell>
   </div>;
 }

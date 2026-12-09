@@ -293,7 +293,7 @@ export default function HomeroomGlassHero({
       title={vi ? 'Chỉnh sửa hình nền Hero' : 'Edit Hero background'}><Pencil size={17} strokeWidth={1.9} aria-hidden="true" /></button> : null}
 
     <div className="hr-campus-hero__copy">
-      <p className="hr-campus-hero__eyebrow">{vi ? 'Chào mừng đến với Brian English' : 'Welcome to Brian English'}</p>
+      <p className="hr-campus-hero__eyebrow">{vi ? 'Chào mừng đến với @augustverse' : 'Welcome to @augustverse'}</p>
       <h1 id="hr-campus-hero-title">{vi ? 'Lớp' : 'Class'} <em id="hr-material-hero-title">{className}</em></h1>
       <span className="hr-campus-hero__accent" />
 
@@ -320,7 +320,7 @@ export default function HomeroomGlassHero({
     {!editorial && <div className="hr-campus-hero__art-copy" aria-hidden="true">
       <span className="hr-campus-hero__class-mark">• &nbsp; {className} &nbsp; •</span>
       <span className="hr-campus-hero__motto">DISCIPLINE<br />CREATES<br />FREEDOM</span>
-      <span className="hr-campus-hero__brand">BRIAN ENGLISH</span>
+      <span className="hr-campus-hero__brand">@augustverse</span>
     </div>}
 
     <aside className="hr-campus-profile" aria-label={roleLong}>

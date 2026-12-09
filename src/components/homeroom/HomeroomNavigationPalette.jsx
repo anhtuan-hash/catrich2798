@@ -23,6 +23,7 @@ export default function HomeroomNavigationPalette({
   language = 'vi',
   currentUser,
   workspace,
+  studio = false,
 }) {
   const subjectMode = isSubjectClass(workspace);
   const availableTabs = useMemo(
@@ -94,6 +95,20 @@ export default function HomeroomNavigationPalette({
 
     return () => window.cancelAnimationFrame(frame);
   }, [active, subjectMode]);
+
+  if (studio) return <nav ref={dockRef} className="hrs-sidebar-nav" aria-label={language === 'vi' ? 'Chức năng quản lý lớp' : 'Class tools'}>
+    <div className="hrs-sidebar-label">{language === 'vi' ? 'KHÔNG GIAN LÀM VIỆC' : 'WORKSPACE'}</div>
+    <div ref={scrollRef} className="hrs-sidebar-items">
+      {availableTabs.map((tab, index) => <button key={tab.key} type="button" data-tab-key={tab.key}
+        className={active === tab.key ? 'active' : ''} aria-current={active === tab.key ? 'page' : undefined}
+        aria-controls="hr-workspace-body" onClick={() => setActive(tab.key)}>
+        <NavigationIcon tabKey={tab.key}/>
+        <span>{subjectMode && tab.key === 'classes' ? (language === 'vi' ? 'Quản lý lớp' : 'Class management') : (language === 'vi' ? tab.titleVi : tab.title)}</span>
+        <small aria-hidden="true">{String(index + 1).padStart(2,'0')}</small>
+      </button>)}
+    </div>
+    <div className="hrs-sidebar-foot"><span>HOMEROOM</span><b>STUDIO</b></div>
+  </nav>;
 
   return <div ref={dockRef} className="hr-tabs-dock is-expanded is-pinned">
     <nav className="hr-tabs" aria-label={language === 'vi' ? 'Chức năng quản lý lớp' : 'Class tools'}>

@@ -225,6 +225,7 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
   const [periodMode, setPeriodMode] = useState('month');
   const [monthValue, setMonthValue] = useState(today().slice(0, 7));
   const [weekReviewMode, setWeekReviewMode] = useState('scores');
+  const [studioSection, setStudioSection] = useState('weekly');
   const [showRewardForm, setShowRewardForm] = useState(false);
   const [rewardDraft, setRewardDraft] = useState({ studentId: '', date: initialConductWeek, title: '', bonus: 5, note: '', evidence: '' });
   const [studentProfileId, setStudentProfileId] = useState('');
@@ -915,7 +916,11 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
 
 
   return (
-    <div className="hr-tab-stack hr-conduct-workspace">
+    <div className="hr-tab-stack hr-conduct-workspace" data-studio-section={studioSection}>
+      <nav className="hrs-subnav" aria-label="Phân hệ rèn luyện">
+        {[['weekly','Sổ rèn luyện tuần'],['period','Tổng hợp định kỳ'],['settings','Cấu hình & nội quy'],['reference','Văn bản tham chiếu']].map(([key,label],index)=>
+          <button key={key} type="button" aria-pressed={studioSection===key} className={studioSection===key?'active':''} onClick={()=>setStudioSection(key)}><small>{String(index+1).padStart(2,'0')}</small>{label}</button>)}
+      </nav>
       {recordSaveFeedback.status !== 'idle' ? (
         <div className={`hr-conduct-save-overlay ${recordSaveFeedback.status}`} role="status" aria-live="assertive" aria-busy={recordSaveFeedback.status === 'saving'}>
           <div className="hr-conduct-save-dialog">
@@ -1251,7 +1256,7 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
             <div><small>BẢO MẬT KHÓA TỔNG KẾT</small><h3>Mật khẩu khóa và mở kết quả tuần</h3><p>Hệ thống yêu cầu mật khẩu khi tổng kết thủ công và khi mở khóa để sửa dữ liệu.</p></div>
             <aside><small>TRẠNG THÁI</small><b>{workspace.conductSettings?.lockPasswordHash ? 'Đã đổi mật khẩu' : 'Đang dùng mặc định'}</b></aside>
           </div>
-          <div className="hr-lock-default-password"><span>Mật khẩu mặc định</span><code>{DEFAULT_CONDUCT_LOCK_PASSWORD}</code><small>Chỉ GVCN và quản trị viên nên biết mật khẩu này.</small></div>
+          <div className="hr-lock-default-password"><span>Bảo mật mật khẩu</span><small>Đổi mật khẩu mặc định trước khi sử dụng. Không hiển thị mật khẩu trên màn hình.</small></div>
           <div className="hr-form-grid three">
             <label><span>Mật khẩu hiện tại</span><input type="password" autoComplete="current-password" value={lockPasswordDraft.current} onChange={(event) => setLockPasswordDraft((current) => ({ ...current, current: event.target.value }))} /></label>
             <label><span>Mật khẩu mới</span><input type="password" autoComplete="new-password" value={lockPasswordDraft.next} onChange={(event) => setLockPasswordDraft((current) => ({ ...current, next: event.target.value }))} placeholder="Tối thiểu 6 ký tự" /></label>
