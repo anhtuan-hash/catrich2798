@@ -25,6 +25,7 @@ import '../styles/SettingsLauncherDrawerRedesign.css';
 import '../styles/SettingsLauncherPortalCompat.css';
 import '../styles/SettingsAccountDrawerRefinement.css';
 import SettingsLauncherHome, { SETTINGS_LAUNCHER_TILES } from '../components/settings/SettingsLauncherHome.jsx';
+const HomeMusicSettings = lazy(() => import('../components/settings/HomeMusicSettings.jsx'));
 const SettingsHeroManager = lazy(() => import('../components/settings/SettingsHeroManager.jsx'));
 const SettingsTeacherManagement = lazy(() => import('../components/settings/SettingsTeacherManagement.jsx'));
 const EventManagerPage = lazy(() => import('../features/events/admin/EventManagerPage.jsx'));
@@ -152,7 +153,7 @@ export default function Settings({
   const moduleTitle = SETTINGS_LAUNCHER_TILES.find(item => item.id === activeModule);
   const openModule = (id) => {
     if (!SETTINGS_LAUNCHER_TILES.some(item => item.id === id)) return;
-    if (['permissions','teacher-create','events','hero'].includes(id) && !isAdminRole(currentUser?.role)) return;
+    if (['permissions','teacher-create','events','hero','music'].includes(id) && !isAdminRole(currentUser?.role)) return;
     previousTriggerRef.current = document.activeElement;
     setDetailFullscreen(['appearance','permissions','teacher-create','events','hero'].includes(id));
     setAppearanceTab(['admin','administrator'].includes(String(currentUser?.role||'').toLowerCase()) ? 'global-font' : 'language');
@@ -411,6 +412,7 @@ export default function Settings({
                     </section>
                   </div>
                 ) : null}
+                {activeModule === 'music' && isAdminRole(currentUser?.role) ? <Suspense fallback={null}><HomeMusicSettings currentUser={currentUser} language={language}/></Suspense> : null}
                 {activeModule === 'hero' && isAdminRole(currentUser?.role) ? (
                   <Suspense fallback={<p>{vi ? 'Đang mở quản lý Hero…' : 'Loading hero manager…'}</p>}>
                     <SettingsHeroManager currentUser={currentUser} language={language} />
