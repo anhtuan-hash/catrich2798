@@ -3,6 +3,8 @@ import {Volume2,VolumeX} from 'lucide-react';
 import {subscribeMusicConfig,driveAudioSource,DRIVE_MUSIC_API_KEY,routeMusicVolume,interpolateMusicVolume,MUSIC_FADE_MS} from '../utils/homeMusicConfig.js';
 import {loadDriveAudioBlob} from '../utils/driveAudioFallback.js';
 import './GlobalDriveMusic.css';
+import {PARENT_ORIGINS,SANDBOX_ORIGIN,PROTOCOL_VERSION} from '../sandbox/isolation.mjs';
+import {MUSIC_COMMAND,MUSIC_STATE,musicState} from '../sandbox/musicChannel.mjs';
 
 const MusicContext=createContext(null);
 const OFF_KEY='av-drive-music-off-v1';
@@ -14,7 +16,34 @@ function orderTracks(tracks,shuffle){
   return ordered;
 }
 export function useGlobalDriveMusic(){return useContext(MusicContext);}
-export function GlobalDriveMusicProvider({children,currentUser,route='home',sessionOnly=false}){
+// The child has no Google key and no external network permission. Only the
+// verified parent session owns the native player.
+function RemoteMusicProvider({children,route}){
+ const [state,setState]=useState({available:false,playing:false,blocked:false,count:0});
+ const nonce=new URLSearchParams(location.search).get('session')||'';
+ const parentOrigin=useRef('');
+ const send=(action,extra={})=>{
+  const message={type:MUSIC_COMMAND,protocol:PROTOCOL_VERSION,nonce,action,...extra};
+  const targets=parentOrigin.current?[parentOrigin.current]:PARENT_ORIGINS;
+  for(const origin of targets)window.parent.postMessage(message,origin);
+ };
+ useEffect(()=>{
+  const receive=e=>{
+   if(e.source!==window.parent||!PARENT_ORIGINS.includes(e.origin)||e.data?.nonce!==nonce||e.data?.protocol!==PROTOCOL_VERSION||e.data?.type!==MUSIC_STATE)return;
+   const next=musicState(e.data);if(!next)return;
+   parentOrigin.current=e.origin;setState(next);
+  };
+  window.addEventListener('message',receive);
+  send('sync');send('route',{route:route==='home'?'home':'other'});
+  return()=>window.removeEventListener('message',receive);
+ },[nonce,route]);
+ return <MusicContext.Provider value={{...state,toggle:()=>send('toggle'),next:()=>send('next')}}>{children}</MusicContext.Provider>;
+}
+export function GlobalDriveMusicProvider(props){
+ const remote=props.currentUser?.sandbox===true&&props.currentUser?.provider==='offline-demo'&&typeof window!=='undefined'&&window.location.origin===SANDBOX_ORIGIN&&window.parent!==window;
+ return remote?<RemoteMusicProvider {...props}/>:<NativeDriveMusicProvider {...props}/>;
+}
+function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly=false}){
   const [config,setConfig]=useState(null),[tracks,setTracks]=useState([]),[off,setOff]=useState(()=>sessionOnly?false:readOff()),[playing,setPlaying]=useState(false),[blocked,setBlocked]=useState(false);
   const sessionOff=useRef(false);
   const readPlaybackOff=()=>sessionOnly?sessionOff.current:readOff();
