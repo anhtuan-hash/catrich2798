@@ -2,6 +2,8 @@ import React,{useState} from 'react';
 import {LogOut,UserRound} from 'lucide-react';
 import GlobalEditorialBriefBar from '../../components/GlobalEditorialBriefBar.jsx';
 import '../../components/GlobalCompactNavigation.css';
+// Proper name is the same in both supported UI languages.
+const subjectName='Nguyễn Anh Tuấn';
 const destinations=[
  ['apps','#/apps','Ứng dụng','Apps',''],
  ['dashboard','#/dashboard','Dashboard','Dashboard','dashboard'],
@@ -26,7 +28,7 @@ export default function DemoObserverNavigation({actor,route,selectedTool,languag
   <div className="brian-nav__actions"><div className="brian-nav__popover-wrap">
    <button type="button" className={'brian-nav__account '+(open?'is-open':'')} aria-expanded={open} onClick={()=>setOpen(v=>!v)}><span className="av-account-avatar" aria-hidden="true">AT</span><strong>{vi?'Quan sát':'Observer'}</strong><i>⌄</i></button>
    {open&&<section className="brian-nav__popover brian-nav__account-menu av-cinematic-account-menu">
-    <header><span className="av-account-avatar">AT</span><div><strong>Nguyễn Anh Tuấn</strong><small>anhtuan@pek.edu.vn</small></div></header>
+    <header><span className="av-account-avatar">AT</span><div><strong>{subjectName}</strong><small>anhtuan@pek.edu.vn</small></div></header>
     <button type="button" onClick={onExit}><UserRound size={18}/>{vi?'Về chế độ cá nhân':'Return to personal mode'}</button>
     <button type="button" className="is-logout" onClick={onLogout}><LogOut size={18}/>{vi?'Đăng xuất':'Log out'}</button>
    </section>}
