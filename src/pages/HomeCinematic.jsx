@@ -5,7 +5,7 @@ const GRADES=[10,11,12];
 function lockPortalNumber(node) {
   if (!node) return;
   node.style.setProperty('font-family', '"Times New Roman", Georgia, serif', 'important');
-  node.style.setProperty('font-weight', '500', 'important');
+  node.style.setProperty('font-weight', '600', 'important');
   node.style.setProperty('font-style', 'normal', 'important');
 }
 
@@ -39,9 +39,9 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
       <img src="/assets/home/cinematic-v2/05_light_platform.webp" alt="" decoding="async"/>
       <svg className="av-waterlight-ring" viewBox="0 0 1000 145" preserveAspectRatio="none" fill="none">
         <defs><linearGradient id="av-ring-gold" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#fff3c4"/><stop offset=".47" stopColor="#fffdf3"/><stop offset="1" stopColor="#efb66b" stopOpacity=".6"/></linearGradient><filter id="av-ring-glow" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="3"/></filter></defs>
-        <ellipse cx="500" cy="62" rx="488" ry="43" transform="rotate(2 500 62)" stroke="#ffda91" strokeWidth="7" opacity=".55" filter="url(#av-ring-glow)"/>
-        <ellipse cx="500" cy="62" rx="488" ry="43" transform="rotate(2 500 62)" stroke="url(#av-ring-gold)" strokeWidth="1.8"/>
-        <path d="M15 65 C145 123 790 135 985 91" stroke="url(#av-ring-gold)" strokeWidth="1.4" opacity=".85"/>
+        <ellipse cx="500" cy="62" rx="488" ry="43" transform="rotate(2 500 62)" stroke="#ffda91" strokeWidth="10" opacity=".75" filter="url(#av-ring-glow)"/>
+        <ellipse cx="500" cy="62" rx="488" ry="43" transform="rotate(2 500 62)" stroke="url(#av-ring-gold)" strokeWidth="1.5" opacity=".87"/>
+        <path d="M15 65 C145 123 790 135 985 91" stroke="url(#av-ring-gold)" strokeWidth="1.2" opacity=".64"/>
       </svg>
     </div>
     <section className="av-scene-portals" data-guest-allow="public-weekly-practice" aria-label={vi?'Bài tập tiếng Anh theo khối':'English practice by grade'}>
