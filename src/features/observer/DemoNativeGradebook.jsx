@@ -1,17 +1,17 @@
 import React,{useEffect,useMemo,useState} from 'react';
-import {supabase} from '../utils/supabase.js';
-import {GradebookShell,GradebookHero,ScrollArea} from '../features/gradebook/shell/GradebookShell.jsx';
-import GradebookOverview from '../features/gradebook/components/GradebookOverview.jsx';
-import {normalizeGradebook} from '../components/gradebook/GradebookMacEngine.jsx';
-import {buildAssignedOverview} from '../utils/gradebookOverview.js';
-import {gradeRoundScore,gradeScoreNumber,gradeSemesterAverage} from '../utils/homeroomGradebookExport.js';
-import {semesterProgressSections} from '../utils/gradebookSemesterMission.js';
-import {currentSchoolYear,normalizeSchoolYear} from '../utils/gradebookAssignmentLifecycle.js';
-import {matchGradebookClassToAssignment} from '../utils/gradebookTeachingAssignments.js';
-import {readGradebookHero,normalizeGradebookHero,DEFAULT_GRADEBOOK_HERO} from '../utils/gradebookHeroCms.js';
-import '../features/gradebook/design-system/tokens.css';
-import '../features/gradebook/design-system/shell.css';
-import '../features/gradebook/design-system/workspace.css';
+import {supabase} from '../../utils/supabase.js';
+import {GradebookShell,GradebookHero,ScrollArea} from '../gradebook/shell/GradebookShell.jsx';
+import GradebookOverview from '../gradebook/components/GradebookOverview.jsx';
+import {normalizeGradebook} from '../../components/gradebook/GradebookMacEngine.jsx';
+import {buildAssignedOverview} from '../../utils/gradebookOverview.js';
+import {gradeRoundScore,gradeScoreNumber,gradeSemesterAverage} from '../../utils/homeroomGradebookExport.js';
+import {semesterProgressSections} from '../../utils/gradebookSemesterMission.js';
+import {currentSchoolYear,normalizeSchoolYear} from '../../utils/gradebookAssignmentLifecycle.js';
+import {matchGradebookClassToAssignment} from '../../utils/gradebookTeachingAssignments.js';
+import {readGradebookHero,normalizeGradebookHero,DEFAULT_GRADEBOOK_HERO} from '../../utils/gradebookHeroCms.js';
+import '../gradebook/design-system/tokens.css';
+import '../gradebook/design-system/shell.css';
+import '../gradebook/design-system/workspace.css';
 
 const demoEmail='demo@accounts.brianenglish.studio';
 const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-');
@@ -53,7 +53,7 @@ export default function DemoNativeGradebook({actor,language='vi',onExit}){
       }
     };
     load();
-    const timer=window.setInterval(load,60000);
+    const timer=window.setInterval(async()=>{try{const {data,error}=await supabase.rpc('av_admin_observer_read',{p_module:'access'});if(error||data?.allowed!==true){if(live){setSnapshot(null);setError('denied');}}}catch{if(live){setSnapshot(null);setError('denied');}}},60000);
     return()=>{live=false;sequence++;window.clearInterval(timer);};
   },[eligible,actor?.id]);
   useEffect(()=>{
@@ -82,7 +82,7 @@ export default function DemoNativeGradebook({actor,language='vi',onExit}){
     <ScrollArea screen={screen}>
       <div className="ags-card" role="status">{tr('Quan sát quản trị · Chỉ đọc','Admin observer · Read only')} <button type="button" onClick={onExit}>{tr('Về chế độ cá nhân','Return to personal mode')}</button></div>
       {screen==='overview'?<GradebookOverview portfolio={portfolio} progress={portfolio.progress} sections={portfolio.sections} audit={[]} onNavigate={navigate} onSection={()=>{}} onOpenClass={c=>{setSelected(c.key);setScreen('grades')}}/>:
-        screen==='grades'&&active?<GradebookOverview students={active.students} semester={active.semester} progress={{percent:active.percent}} sections={active.raw} audit={[]} onNavigate={navigate} onSection={()=>{}}/>:
+        ['grades','students','classes'].includes(screen)&&active?<section className="ags-card"><div className="aug-ov-heat-scroll"><table className="aug-ov-heat"><thead><tr><th>{tr('Họ tên','Name')}</th>{screen==='grades'&&['TX1','TX2','TX3','TX4','GK','CK','TB'].map(n=><th key={n}>{n}</th>)}</tr></thead><tbody>{(screen==='grades'?active.data.rows:active.students).map(row=><tr key={row.id}><th>{row.name||row.fullName}</th>{screen==='grades'&&[...row.values,row.average].map((n,i)=><td key={i}>{n==null?'—':n.toFixed(1)}</td>)}</tr>)}</tbody></table></div></section>:
         <section className="ags-card">{tr('Màn hình này chưa được chuyển sang chế độ quan sát gốc.','This screen is not yet migrated to native observer mode.')}</section>}
     </ScrollArea>
   </GradebookShell>;
