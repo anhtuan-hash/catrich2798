@@ -209,6 +209,7 @@ export default function HomeHeroExperience2026({
   onStart,
   onGuide,
   onLaunch,
+  cinematic = false,
 }) {
   const [bootstrap] = useState(readHeroBootstrapCache);
   const [settings, setSettings] = useState(bootstrap.settings);
@@ -265,7 +266,10 @@ export default function HomeHeroExperience2026({
     };
   }, [bootstrap.cached, canEdit]);
 
-  const headline = localized(activeConfig.content, language, 'headlineVi', 'headlineEn', t.headline);
+  const originalHeadline = localized(activeConfig.content, language, 'headlineVi', 'headlineEn', t.headline);
+  const legacyDefault = originalHeadline.replace(/\s+/g,' ') === localized(DEFAULT_HOME_HERO_CONFIG.content, language, 'headlineVi', 'headlineEn', '').replace(/\s+/g,' ');
+  const cinematicDefault = cinematic && legacyDefault && !previewConfig;
+  const headline = cinematicDefault ? (vi ? 'Học tập.\nKết nối.\nKhám phá.' : 'Learn.\nConnect.\nExplore.') : originalHeadline;
   const highlight = localized(activeConfig.content, language, 'highlightVi', 'highlightEn', t.highlight);
   const description = localized(activeConfig.content, language, 'descriptionVi', 'descriptionEn', t.subtitle);
   const badgeText = localized(activeConfig.badge, language, 'textVi', 'textEn', t.badge);
@@ -348,11 +352,11 @@ export default function HomeHeroExperience2026({
           ) : null}
 
           <h1>{november.enabled ? <><span>{vi ? 'Tri ân' : 'Thank you'}</span><span className="november-hero-teachers">{vi ? 'Thầy cô' : 'Teachers'}</span><span className="november-hero-date">20/11</span></> : halloweenOn ? <><span>Happy</span><span>Halloween!</span></> : headlineLines(headline).map((line) => <span key={line}>{line}</span>)}</h1>
-          {!november.enabled && (halloweenOn ? <h2>Learn · Play · Create · Grow</h2> : highlight ? <h2>{highlight}</h2> : null)}
+          {!november.enabled && (halloweenOn ? <h2>Learn · Play · Create · Grow</h2> : highlight && !cinematicDefault ? <h2>{highlight}</h2> : null)}
           {november.enabled ? <>
             <p className="november-hero-poem">{vi ? 'Những người thắp sáng ước mơ,' : 'To those who light our dreams,'}<br />{vi ? 'dẫn lối tri thức và luôn tin tưởng' : 'guide our learning and always believe'}<br />{vi ? 'vào chúng ta.' : 'in us.'}</p>
             <p className="november-hero-dedication">{vi ? <>{'Cùng '}<strong>BRIAN ENGLISH</strong>{' lan tỏa lòng biết ơn đến những người thầy, người cô – những người đã và đang làm nên những thế hệ tương lai.'}</> : <>Join <strong>BRIAN ENGLISH</strong> in celebrating the teachers who inspire us and shape brighter futures.</>}</p>
-          </> : halloweenOn ? <p>{vi ? 'Khám phá không gian dạy học tiếng Anh đầy sáng tạo, tương tác và truyền cảm hứng mỗi ngày cùng BRIAN.' : 'Turn your English classroom into a world of creativity, curiosity and confidence. Explore interactive tools, fun activities and real learning experiences with BRIAN.'}</p> : description ? <p>{description}</p> : null}
+          </> : halloweenOn ? <p>{vi ? 'Khám phá không gian dạy học tiếng Anh đầy sáng tạo, tương tác và truyền cảm hứng mỗi ngày cùng BRIAN.' : 'Turn your English classroom into a world of creativity, curiosity and confidence. Explore interactive tools, fun activities and real learning experiences with BRIAN.'}</p> : description && !cinematicDefault ? <p>{description}</p> : null}
 
           <div className="hero-cms__actions" data-guest-allow="public-home-navigation">
             {november.enabled ? <>
