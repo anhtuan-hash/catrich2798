@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import WebAppsRedesign from './WebAppsRedesign.jsx';
 import { canPublishDepartment } from '../utils/permissions.js';
-import { CUSTOM_GAMES_EVENT, isCustomGameOwner, listCustomGames } from '../utils/customGames.js';
+import { CUSTOM_GAMES_EVENT, canEditCustomGame, isCustomGameOwner, listCustomGames } from '../utils/customGames.js';
 // Functional route layers retained: permissions, list behavior/performance and
 // the single current editorial authority. Older V3/V4/V6/V7 visuals are retired.
 import '../styles/apps-permission-request-material.css';
@@ -61,7 +61,7 @@ export default function WebAppsAndroidDrawer(props) {
           (Array.isArray(games) ? games : [])
             .filter((game) => game?.label && game?.home)
             .filter((game) => game.status === 'approved' || leader || isCustomGameOwner(currentUser, game))
-            .map(customGameAsApp),
+            .map(game => ({ ...customGameAsApp(game), canDeleteAddedApp: canEditCustomGame(currentUser, game) })),
         );
       } catch (error) {
         console.warn('[Apps] Could not load migrated game apps:', error);
