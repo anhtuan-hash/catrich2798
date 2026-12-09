@@ -29,6 +29,7 @@ import {
 } from '../utils/workScheduleImport.js';
 import './GlobalWorkScheduleCenter.css';
 
+const SIMULATED_WORK_SESSION=Object.freeze({user:Object.freeze({id:'offline-demo-admin'})});
 const SCHEDULE_UPDATE_EVENT = 'bes-work-schedule-updated';
 
 const deleteI18n = {
@@ -454,7 +455,8 @@ export default function GlobalWorkScheduleCenter({
   embedded = false,
   mountSelector = '',
 }) {
-  const runtime = useRuntimeCore();
+  const liveRuntime = useRuntimeCore();
+  const runtime = currentUser?.sandbox===true ? {...liveRuntime,ready:true,session:SIMULATED_WORK_SESSION} : liveRuntime;
   const client = getRuntimeClient();
   const leader = isLeader(currentUser);
   const fileInputRef = useRef(null);
@@ -578,7 +580,7 @@ export default function GlobalWorkScheduleCenter({
         .order('due_at', { ascending: true })
         .limit(MAX_EVENTS);
 
-      if (result.error) {
+      if (result.error || (currentUser?.sandbox===true && !result.data?.length)) {
         result = await client
           .from('work_hub_items')
           .select(SCHEDULE_COLUMNS)
