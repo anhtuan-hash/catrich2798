@@ -325,7 +325,12 @@ export default function HomeHeroExperience2026({
   };
 
   const editorPreviewConfig = previewConfig || settings.draft || settings.published;
-  const buttons = activeConfig.buttons.map((button) =>
+  const buttons = activeConfig.buttons.filter((button) => {
+    const isGuide = (button.id === 'secondary' && (!button.target || button.target === '#/apps'))
+      || /^(xem hướng dẫn|view guide)$/i.test(String(button.labelVi || '').trim())
+      || /^(xem hướng dẫn|view guide)$/i.test(String(button.labelEn || '').trim());
+    return !isGuide;
+  }).map((button) =>
     <HeroButton key={button.id} button={button} language={language} onActivate={handleButton} />);
   const info = visibleInfoItems.length > 0 && (
     <div className={`hero-cms__info hero-cms__info--${visibleInfoItems.length}`}>
@@ -376,7 +381,6 @@ export default function HomeHeroExperience2026({
           <div className="hero-cms__actions" data-guest-allow="public-home-navigation">
             {november.enabled ? <>
               <button type="button" className="hero-cms__button is-primary" onClick={onStart}><Rocket size={18} /><span>{vi ? 'Bắt đầu ngay' : 'Get started'}</span><ArrowRight size={17} /></button>
-              <button type="button" className="hero-cms__button is-secondary" onClick={onGuide}><Play size={18} /><span>{vi ? 'Xem hướng dẫn' : 'View guide'}</span></button>
             </> : buttons}
           </div>
 
