@@ -32,19 +32,22 @@ if(origin!==SANDBOX_ORIGIN||!framed||!validNonce){
       if(a&&!allowedRequest(a.href,'GET',origin)&&!a.href.startsWith('blob:')&&!a.href.startsWith('data:')){event.preventDefault();event.stopImmediatePropagation();}
     },true);
     document.addEventListener('submit',event=>event.preventDefault(),true);
-  }catch(e){storage=null;fail('Không thể thiết lập cách ly an toàn. / Safe isolation unavailable.');}
+  }catch(e){console.error('[sandbox] isolation setup failed:',e?.name||'Error');storage=null;fail('Không thể thiết lập cách ly an toàn. / Safe isolation unavailable.');}
   if(storage){
     let started=false,parentOrigin='',readyTimer=null;
     const send=(type,target)=>window.parent.postMessage({type,nonce,protocol:PROTOCOL_VERSION},target);
     const start=async(event)=>{
       if(started||!trustedSeedEvent(event,window.parent,origin,nonce))return;
+      let stage='validate';
       try{
         const seed=validateSeed(event.data.seed);
         started=true;parentOrigin=event.origin;clearInterval(readyTimer);
         // Load the real application's adapters only after isolation is active.
+        stage='import-adapters';
         const [{saveLocalHomeroomWorkspace},{saveLocalGradebookClass},{setCurrentHomeroomWorkspaceId},{rememberAssignedHomeroom},{OFFLINE_DEMO_SESSION_KEY}]=await Promise.all([
           import('../utils/homeroomClassWorkspaceStore.js'),import('../utils/gradebookWorkspaceStore.js'),import('../utils/homeroomStore.js'),import('../utils/homeroomFastEntry.js'),import('../utils/auth.js')
         ]);
+        stage='seed-storage';
         storage.local.clear();storage.session.clear();
         const user=simulatedUser();
         storage.local.setItem(OFFLINE_DEMO_SESSION_KEY,JSON.stringify(user));
@@ -61,6 +64,7 @@ if(origin!==SANDBOX_ORIGIN||!framed||!validNonce){
         Object.assign(badge.style,{position:'fixed',bottom:'0',left:'0',right:'0',zIndex:'2147483647',background:'#9d2831',color:'#fff',textAlign:'center',padding:'5px',font:'11px system-ui',pointerEvents:'none'});
         document.body.append(badge);
         location.hash='#/dashboard';
+        stage='import-application';
         await import('../main.jsx');
         const expires=performance.now()+10000;
         const check=()=>{
@@ -69,7 +73,7 @@ if(origin!==SANDBOX_ORIGIN||!framed||!validNonce){
           else{storage.local.clear();storage.session.clear();send(CLOSED_EVENT,parentOrigin);fail('Ứng dụng chưa khởi động. / Application did not mount.');}
         };
         check();
-      }catch(e){storage.local.clear();storage.session.clear();fail('Không thể mở bản mô phỏng. / Sandbox initialization failed.');if(parentOrigin)send(CLOSED_EVENT,parentOrigin);}
+      }catch(e){console.error('[sandbox] startup failed at',stage,e?.name||'Error');storage.local.clear();storage.session.clear();fail('Không thể mở bản mô phỏng. / Sandbox initialization failed.');if(parentOrigin)send(CLOSED_EVENT,parentOrigin);}
     };
     window.addEventListener('pagehide',()=>{clearInterval(readyTimer);storage.local.clear();storage.session.clear();if(parentOrigin)send(CLOSED_EVENT,parentOrigin);},{once:true});
     window.addEventListener('message',start);
