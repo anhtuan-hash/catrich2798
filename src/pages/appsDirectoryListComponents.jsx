@@ -1,6 +1,6 @@
 import { BookmarkButton, FolderGlyph } from '../components/ui/AugustverseUI.jsx';
 import React from 'react';
-import { ChevronRight, EyeOff, LockKeyhole, Pin, PinOff, Star } from 'lucide-react';
+import { ChevronRight, EyeOff, LockKeyhole, Pin, PinOff, Star, Pencil } from 'lucide-react';
 import PermissionRequestButton from '../components/PermissionRequestButton.jsx';
 import FlatAppIcon from '../components/FlatAppIcon.jsx';
 import { getAppDesignProfile } from '../data/designProfiles.js';
@@ -46,6 +46,7 @@ export default function AppListRow({
   onAssignGroup,
   onDragStart,
   onDrop,
+  onRename,
 }) {
   const t = copy[language] || copy.vi;
   const profile = getAppDesignProfile(item.slug);
@@ -65,7 +66,7 @@ export default function AppListRow({
 
   const openItem = (event) => {
     if (locked || editMode) return;
-    launch(targetFor(item), item.icon || itemTitle.slice(0, 2), profile.accent, event.currentTarget);
+    launch(targetFor(item), itemTitle, profile.accent, event.currentTarget);
   };
 
   return (
@@ -105,6 +106,8 @@ export default function AppListRow({
           {locked ? <><LockKeyhole /><b>{language === 'vi' ? 'Cần quyền' : 'Access'}</b></> : <><b>{language === 'vi' ? 'Mở ứng dụng' : 'Open app'}</b><ChevronRight /></>}
         </span>
       </button>
+
+      {onRename && !item.isHiddenFolder && <button type="button" className="av-app-rename" aria-label={`${language === 'vi' ? 'Đổi tên' : 'Rename'}: ${itemTitle}`} title={language === 'vi' ? 'Đổi tên' : 'Rename'} onClick={() => onRename(item)}><Pencil size={15}/></button>}
 
       {locked && permissionId && !editMode ? (
         <div className="editorial-app-card-permission">
