@@ -65,6 +65,16 @@ try{
  assert.deepEqual(blocked,[true,true,true]);
  await frame.evaluate(()=>{location.hash='#/tool/lesson-check-studio'});
  await frame.getByText('Sandbox activity 001',{exact:true}).first().waitFor({timeout:25000});
+ await frame.getByRole('button',{name:/^(Mở|Open) Sandbox activity 001$/}).first().click();
+ await frame.getByRole('button',{name:'Bắt đầu diễn tập',exact:true}).click({timeout:15000});
+ await frame.getByLabel('Ghi chú diễn tập').fill('Synthetic rehearsal');
+ await frame.getByRole('button',{name:'Hoàn thành diễn tập',exact:true}).click();
+ await frame.getByText('Đã hoàn thành diễn tập',{exact:true}).waitFor();
+ await frame.getByRole('button',{name:'Đặt lại diễn tập',exact:true}).click();
+ await frame.getByText('Sẵn sàng chạy thử',{exact:true}).waitFor();
+ await frame.evaluate(()=>{location.hash='#/dashboard'});
+ await frame.evaluate(()=>{location.hash='#/tool/lesson-check-studio'});
+ await frame.getByText('Sandbox activity 001',{exact:true}).first().waitFor({timeout:25000});
  const duplicate=frame.getByRole('button',{name:/^Nhân bản$|^Duplicate$/}).first();
  if(await duplicate.count()&&await duplicate.isVisible()) {await duplicate.click();await frame.getByText(/Sandbox activity.*Bản sao|Sandbox activity.*Copy/).first().waitFor({timeout:15000});}
  await frame.evaluate(()=>{location.hash='#/work-hub'});
@@ -77,6 +87,15 @@ try{
  await compose.getByRole('button',{name:'Gửi đến người nhận'}).click();
  await frame.locator('.ttcm-reader-card').filter({hasText:'Sandbox attachment fixture'}).first().waitFor({timeout:20000});
  assert.equal(await frame.evaluate(()=>JSON.parse(localStorage.getItem('bes-ttcm-feed-v1:offline-demo-admin')||'[]').find(x=>x.title==='Sandbox attachment fixture')?.attachments?.[0]?.provider),'sandbox-local');
+ await frame.locator('.ttcm-reader-card').filter({hasText:'Sandbox attachment fixture'}).first().click();
+ await frame.locator('button[title="Sửa trực tiếp"]').first().click({timeout:15000});
+ await frame.getByLabel('Nội dung tệp mô phỏng').fill('Edited synthetic sandbox file');
+ await frame.getByRole('button',{name:'Lưu bản mô phỏng',exact:true}).click();
+ await frame.getByText('Đã lưu bản tệp mô phỏng',{exact:true}).waitFor();
+ await frame.locator('.ttcm-m3-file-viewer').getByRole('button',{name:'Đóng',exact:true}).click();
+ await frame.locator('button[title="Xem trước"]').first().click();
+ await frame.getByText('Edited synthetic sandbox file',{exact:true}).waitFor();
+ await frame.locator('.ttcm-m3-file-viewer').getByRole('button',{name:'Đóng',exact:true}).click();
 
  await frame.locator('.ttcm-m3-workspace-tabs').getByRole('button',{name:'Lịch làm việc'}).click();
  await frame.getByText('Sandbox schedule fixture',{exact:true}).first().waitFor({timeout:25000});
