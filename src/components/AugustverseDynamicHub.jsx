@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { hasRouteAccess, hasToolAccess } from '../utils/permissions.js';
 import './AugustverseDynamicHub.css';
+import { GlobalDriveMusicControls } from './GlobalDriveMusic.jsx';
 
 const ZONE = 'Asia/Ho_Chi_Minh';
 const CITIES = {
@@ -125,6 +126,7 @@ export default function AugustverseDynamicHub({ currentUser, language = 'vi', ro
       <span className="av-hub-clock"><b>{clock}</b><small>{date}</small></span>
       <span className="av-hub-compact"><Glyph name="clock"/></span>
     </button>
+    <GlobalDriveMusicControls language={language}/>
     <div className="av-hub-ai-slot" ref={slot} onClickCapture={() => { setOpen(false); closeAccount?.(); }}>
       {!currentUser && <button type="button" className="av-hub-guest-ai brian-nav__ai-button" title={vi ? 'AI · Cần đăng nhập' : 'AI · Sign in required'} aria-label={vi ? 'Đăng nhập để sử dụng AI' : 'Sign in to use AI'} onClick={event => openRoute('#/login', vi ? 'Đăng nhập' : 'Sign in', event)}><img src="/ai-navbar-orbit-icon.svg" alt="" width="29" height="29"/></button>}
     </div>
