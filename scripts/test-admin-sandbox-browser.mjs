@@ -63,6 +63,15 @@ try{
  if(await duplicate.count()&&await duplicate.isVisible()) {await duplicate.click();await frame.getByText(/Sandbox activity.*Bản sao|Sandbox activity.*Copy/).first().waitFor({timeout:15000});}
  await frame.evaluate(()=>{location.hash='#/work-hub'});
  await frame.locator('.ttcm-reader-card').filter({hasText:'Sandbox TTCM notice'}).first().waitFor({timeout:25000});
+ await frame.getByRole('button',{name:'Tạo nội dung',exact:true}).click();
+ const compose=frame.locator('form.ttcm-m3-compose');
+ await compose.getByPlaceholder('Nhập tiêu đề ngắn gọn').fill('Sandbox attachment fixture');
+ await compose.getByPlaceholder('Mô tả nội dung, yêu cầu hoặc hướng dẫn cần thiết').fill('Local-only file test');
+ await compose.locator('input[type=file]').setInputFiles({name:'fixture.txt',mimeType:'text/plain',buffer:Buffer.from('Synthetic sandbox file')});
+ await compose.getByRole('button',{name:'Gửi đến người nhận'}).click();
+ await frame.locator('.ttcm-reader-card').filter({hasText:'Sandbox attachment fixture'}).first().waitFor({timeout:20000});
+ assert.equal(await frame.evaluate(()=>JSON.parse(localStorage.getItem('bes-ttcm-feed-v1:offline-demo-admin')||'[]').find(x=>x.title==='Sandbox attachment fixture')?.attachments?.[0]?.provider),'sandbox-local');
+
  await frame.locator('.ttcm-m3-workspace-tabs').getByRole('button',{name:'Lịch làm việc'}).click();
  await frame.getByText('Sandbox schedule fixture',{exact:true}).first().waitFor({timeout:25000});
  await frame.evaluate(()=>{location.hash='#/settings'});
