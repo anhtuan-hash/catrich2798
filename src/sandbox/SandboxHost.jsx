@@ -8,11 +8,12 @@ export default function SandboxHost({currentUser,language='vi',onExit}){
   const frame=useRef(null),seed=useRef(null),generation=useRef(0);
   const [nonce,setNonce]=useState(''),[status,setStatus]=useState('idle'),[error,setError]=useState('');
   const identity=currentUser?.id;
+  const [sourceVersion,setSourceVersion]=useState('');
   function begin(reset=false){
     if(!eligible)return;
     generation.current+=1;
     if(!reset)seed.current=null;
-    setError('');setStatus('connecting');setNonce(crypto.randomUUID());
+    setError('');setSourceVersion('');setStatus('connecting');setNonce(crypto.randomUUID());
   }
   useEffect(()=>{
     if(!eligible)return;
@@ -24,13 +25,13 @@ export default function SandboxHost({currentUser,language='vi',onExit}){
     const run=generation.current;
     let active=true,sent=false;
     const valid=()=>active&&generation.current===run;
-    const fail=()=>{
+    const fail=(message)=>{
       if(!valid())return;
       generation.current+=1;
       seed.current=null;
-      setStatus('error');setError(vi?'Không thể xác minh môi trường mô phỏng. Không chuyển dữ liệu.':'Could not verify the sandbox. No snapshot transfer.');
+      setStatus('error');setError(message||(vi?'Không thể xác minh môi trường mô phỏng. Không chuyển dữ liệu.':'Could not verify the sandbox. No snapshot transfer.'));
     };
-    const deadline=setTimeout(fail,45000);
+    const deadline=setTimeout(()=>fail(),45000);
     async function onMessage(e){
       const child=frame.current?.contentWindow;
       if(!valid())return;
@@ -44,6 +45,18 @@ export default function SandboxHost({currentUser,language='vi',onExit}){
       sent=true;
       try{
         setStatus('loading');
+        // Always compare against the currently served production release, not
+        // this browser's bundled commit or the latest GitHub branch.
+        const releaseResponse=await fetch('/av-live-release.json?check='+encodeURIComponent(nonce),{cache:'no-store',credentials:'omit',redirect:'error'});
+        if(!releaseResponse.ok)throw Error('Release manifest unavailable');
+        const release=await releaseResponse.json();
+        if(!valid())return;
+        if(release.sandboxReady!==true||release.protocol!==PROTOCOL_VERSION||!(/^[a-f0-9]{40}$/).test(release.sourceCommit)||e.data.sourceCommit!==release.sourceCommit){
+          clearTimeout(deadline);
+          fail(vi?'Phiên bản mô phỏng chưa khớp Production. Không nạp bản cũ; hãy nhấn Đồng bộ lại.':'Simulation is not on the live production release. No stale snapshot loaded; resync again.');
+          return;
+        }
+        setSourceVersion(release.sourceCommit.slice(0,7));
         // Do not request student data until the isolated child is available.
         if(!seed.current){
           const {data,error}=await supabase.rpc(e.data.snapshotV2===true?'av_admin_sandbox_seed_v2':'av_admin_sandbox_seed');
@@ -67,6 +80,7 @@ export default function SandboxHost({currentUser,language='vi',onExit}){
       <button disabled={status==='loading'||status==='connecting'} onClick={()=>{if(window.confirm(vi?'Thay bản sao bằng dữ liệu mới nhất?':'Replace with the latest snapshot?'))begin()}}>{vi?'Đồng bộ lại':'Resync'}</button>
       <button onClick={()=>{generation.current+=1;seed.current=null;onExit?.()}}>{vi?'Thoát mô phỏng':'Exit simulation'}</button>
       {(status==='connecting'||status==='loading')&&<span>{vi?'Đang kiểm tra môi trường mô phỏng…':'Checking simulation environment…'}</span>}
+      {status==='ready'&&sourceVersion&&<small title={vi?'Phiên bản Production đã xác minh':'Verified production version'}>Production · {sourceVersion}</small>}
       {error&&<span role="alert">{error}</span>}
     </div>
     {nonce&&status!=='error'&&<iframe key={nonce} ref={frame} src={SANDBOX_ORIGIN+'/?session='+encodeURIComponent(nonce)} title={vi?'Không gian mô phỏng Admin':'Admin sandbox'} sandbox="allow-scripts allow-same-origin allow-downloads allow-modals allow-forms" referrerPolicy="no-referrer" style={{width:'100%',flex:1,border:0,minHeight:0}}/>}
