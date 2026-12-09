@@ -1,6 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { Building2, GraduationCap, Landmark, Phone, ShieldCheck } from 'lucide-react';
+import { Building2, GraduationCap, Landmark, Phone, ShieldCheck, UserRound } from 'lucide-react';
 import './FooterPortfolio.css';
 import './SiteFooter.css';
 
@@ -203,14 +203,14 @@ export default function Footer({ language, home = false }) {
           </>}
         </div>
         <section className="hue-profile">
-          <h2>Mr {teacherName}</h2>
+          <h2>{home && <UserRound aria-hidden="true" size={16}/>}Mr {teacherName}</h2>
           <ul>{(home ? [profile[0],profile[2],profile[1]] : profile).map(([Icon, text, href]) => <li key={text}>
             <Icon aria-hidden="true" strokeWidth={1.8} />
             {href ? <a href={href}>{text}</a> : <span>{text}</span>}
           </li>)}</ul>
         </section>
         <section className="hue-qualifications">
-          <h2>Academic Qualifications</h2>
+          <h2>{home && <GraduationCap aria-hidden="true" size={17}/>}Academic Qualifications</h2>
           <ul>{qualifications.map(text => <li key={text}>{text}</li>)}</ul>
         </section>
         {home && <section className="av-home-signature">
