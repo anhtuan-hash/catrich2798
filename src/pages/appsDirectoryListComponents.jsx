@@ -48,10 +48,11 @@ export default function AppListRow({
   onDrop,
   onRename,
   onDelete,
+  observerOpen = null,
 }) {
   const t = copy[language] || copy.vi;
   const profile = getAppDesignProfile(item.slug);
-  const locked = lockedFor(item, currentUser);
+  const locked = observerOpen ? false : lockedFor(item, currentUser);
   const permissionId = permissionFor(item);
   const itemId = launcherItemId(item);
   const navId = launcherNavId(item);
@@ -67,6 +68,7 @@ export default function AppListRow({
 
   const openItem = (event) => {
     if (locked || editMode) return;
+    if (observerOpen) { observerOpen(item); return; }
     launch(targetFor(item), itemTitle, profile.accent, event.currentTarget);
   };
 
