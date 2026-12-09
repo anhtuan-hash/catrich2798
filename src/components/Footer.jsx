@@ -192,15 +192,9 @@ export default function Footer({ language, home = false }) {
     <footer className={`hue-footer${home ? " av-home-signature-footer" : ""}`} data-app-shell-footer="true" lang="en" aria-label="@augustverse">
       <div className="hue-footer-grid">
         <div className="hue-partners">
-          {home ? <>
-            <img src="/assets/home/cinematic-v2/logo-so-gddt-tphcm.webp" width="299" height="300" alt="Sở Giáo dục và Đào tạo Thành phố Hồ Chí Minh" />
-            <img src="/assets/home/cinematic-v2/logo-petrus-ky.webp" width="1682" height="2048" alt="Pétrus Ký School" />
-            <img className="hue-cambridge-crest av-cambridge-assessment" src="/assets/home/cinematic-v2/logo-cambridge-assessment.webp" width="185" height="260" alt="Cambridge Assessment English" />
-          </> : <>
-          <img src="/assets/login-editorial/partners/so-gddt-tphcm.jpg" width="299" height="300" alt="Sở Giáo dục và Đào tạo Thành phố Hồ Chí Minh" />
-          <img src="/assets/login-editorial/partners/petrus-ky.webp" width="421" height="512" alt="Pétrus Ký School" />
-          <img className="hue-cambridge-crest" src="/assets/login-editorial/partners/cambridge-crest.png" width="320" height="320" alt="University of Cambridge" />
-          </>}
+          <img className="hue-partner-transparent" src="/assets/home/cinematic-v2/logo-so-gddt-tphcm.webp" width="299" height="300" alt="Sở Giáo dục và Đào tạo Thành phố Hồ Chí Minh" />
+          <img className="hue-partner-transparent" src="/assets/home/cinematic-v2/logo-petrus-ky.webp" width="1682" height="2048" alt="Pétrus Ký School" />
+          <img className="hue-partner-transparent hue-cambridge-crest av-cambridge-assessment" src="/assets/home/cinematic-v2/logo-cambridge-assessment.webp" width="185" height="260" alt="Cambridge Assessment English" />
         </div>
         <section className="hue-profile">
           <h2>{home && <UserRound aria-hidden="true" size={16}/>}Mr {teacherName}</h2>
