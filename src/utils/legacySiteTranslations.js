@@ -3310,4 +3310,13 @@ export const LEGACY_SITE_EN = Object.freeze({
   "Tổng hợp định kỳ": "Periodic summary",
   "Cấu hình & nội quy": "Settings & rules",
   "Văn bản tham chiếu": "Reference documents",
+  "Tiết học": "Period",
+  "Thống kê phiên điểm danh": "Attendance session statistics",
+  "Phân tích chuyên cần": "Attendance insights",
+  "Trễ": "Late",
+  "Vắng P": "Excused",
+  "1 tiết": "1 period",
+  "2 tiết": "2 periods",
+  "Vắng KP": "Unexcused",
+  "Về sớm": "Left early",
 });

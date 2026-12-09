@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import StudentRosterImportPanel from '../StudentRosterImportPanel.jsx';
+import { CalendarDays, Clock3, Check, RotateCcw, Lock, Unlock, ChevronRight, BarChart3, UsersRound } from 'lucide-react';
+import './HomeroomAttendanceStudio.css';
 import {
   addScheduleItem,
   addStudent,
@@ -145,11 +147,12 @@ export function StudentsTab({ workspace, onCommit }) {
   </div>;
 }
 
-export function AttendanceTab({ workspace, onCommit, currentUser }) {
+export function AttendanceTab({ workspace, onCommit, currentUser, insights }) {
   const [date, setDate] = useState(todayIso());
   const [session, setSession] = useState('morning');
   const [period, setPeriod] = useState('');
   const [sessionNote, setSessionNote] = useState('');
+  const [showAllHistory, setShowAllHistory] = useState(false);
   const [rows, setRows] = useState({});
   const students = (workspace.students || []).filter((item) => item.active !== false);
   const sessionKey = attendanceSessionKey(date, session, period);
@@ -180,15 +183,64 @@ export function AttendanceTab({ workspace, onCommit, currentUser }) {
   const historyKeys = Object.keys(workspace.attendance || {}).sort().reverse().slice(0, 40);
   const labelSession = (value) => value === 'morning' ? 'Buổi sáng' : value === 'afternoon' ? 'Buổi chiều' : value === 'evening' ? 'Buổi tối' : 'Cả ngày';
 
-  return <div className="hr-tab-stack">
-    <section className="hr-panel"><div className="hr-panel-head"><div><small>Điểm danh theo buổi / tiết</small><h2>{formatViDate(date)} · {labelSession(session)}{period ? ` · Tiết ${period}` : ''}</h2></div><div className="hr-head-actions"><input type="date" value={date} onChange={(event) => setDate(event.target.value)} /><select value={session} onChange={(event) => setSession(event.target.value)}><option value="morning">Buổi sáng</option><option value="afternoon">Buổi chiều</option><option value="evening">Buổi tối</option><option value="day">Cả ngày</option></select><input className="hr-period-input" placeholder="Tiết" value={period} onChange={(event) => setPeriod(event.target.value)} /><button type="button" className="secondary" disabled={locked} onClick={() => markAll('present')}>Tất cả có mặt</button><button type="button" className="primary" disabled={locked} onClick={save}>Lưu điểm danh</button></div></div>
-      <div className={`hr-attendance-lock ${locked ? 'is-locked' : ''}`}><span>{locked ? '🔒 Phiên đã chốt' : '🔓 Phiên đang mở'}</span><input placeholder="Ghi chú phiên" value={sessionNote} disabled={locked} onChange={(event) => setSessionNote(event.target.value)} /><button type="button" className="secondary" onClick={toggleLock}>{locked ? 'Mở khóa' : 'Chốt phiên'}</button>{locked ? <button type="button" className="secondary" onClick={requestCorrection}>Yêu cầu chỉnh sửa</button> : null}</div>
-      <div className="hr-attendance-summary">{ATTENDANCE_STATUSES.map((item) => <span key={item.id} className={item.id}><b>{counts[item.id] || 0}</b><small>{item.labelVi}</small></span>)}</div>
-      {students.length ? <div className="hr-attendance-grid">{students.map((student, index) => { const row = rows[student.id] || { status: 'present' }; return <article key={student.id} className={`hr-attendance-card is-${row.status} ${locked ? 'locked' : ''}`}><div className="hr-attendance-name"><span>{index + 1}</span><p><b>{student.fullName}</b><small>{student.code || student.parentPhone || '—'}</small></p></div><div className="hr-status-switch">{ATTENDANCE_STATUSES.map((item) => <button key={item.id} type="button" disabled={locked} className={row.status === item.id ? 'active' : ''} title={item.labelVi} onClick={() => setStatus(student.id, item.id)}>{item.symbol}</button>)}</div>{row.status !== 'present' ? <div className="hr-attendance-detail"><input disabled={locked} placeholder="Lý do / ghi chú" value={row.reason || ''} onChange={(event) => setRows({ ...rows, [student.id]: { ...row, reason: event.target.value } })} /><label><span>Minh chứng</span><input disabled={locked} type="file" accept="image/*,.pdf,.doc,.docx" onChange={(event) => setRows({ ...rows, [student.id]: { ...row, evidenceName: event.target.files?.[0]?.name || '' } })} /></label>{row.evidenceName ? <small>📎 {row.evidenceName}</small> : null}</div> : null}</article>; })}</div> : <EmptyState title="Chưa có danh sách lớp" text="Cần thêm học sinh trước khi điểm danh." />}
+  const resetDraft = () => {
+    if (locked || !window.confirm('Khôi phục nội dung phiên đã lưu? Thay đổi chưa lưu sẽ bị bỏ.')) return;
+    const existing = workspace.attendance?.[sessionKey] || {};
+    setRows(Object.fromEntries(students.map(student => [student.id, existing[student.id] || { status: 'present', reason: '', note: '', evidenceName: '', markedAt: '' }])));
+    setSessionNote(workspace.attendanceSessions?.[sessionKey]?.note || '');
+  };
+  const abbreviations = { present: 'Có mặt', late: 'Trễ', excused: 'Vắng P', absent_one_period: '1 tiết', absent_two_periods: '2 tiết', unexcused: 'Vắng KP', early: 'Về sớm' };
+  const initials = name => String(name || '').trim().split(/\s+/).slice(-2).map(part => part[0]?.toUpperCase()).join('');
+  const visibleHistory = showAllHistory ? historyKeys : historyKeys.slice(0, 6);
+
+  return <div className="hra-studio">
+    <section className="hra-toolbar">
+      <div className="hra-toolbar-title"><CalendarDays size={19} aria-hidden="true"/><strong>{formatViDate(date)} · {labelSession(session)}{period ? ` · Tiết ${period}` : ''}</strong></div>
+      <div className="hra-toolbar-controls">
+        <input type="date" aria-label="Ngày điểm danh" value={date} onChange={event => setDate(event.target.value)}/>
+        <select aria-label="Buổi học" value={session} onChange={event => setSession(event.target.value)}><option value="morning">Buổi sáng</option><option value="afternoon">Buổi chiều</option><option value="evening">Buổi tối</option><option value="day">Cả ngày</option></select>
+        <input className="hra-period" aria-label="Tiết học" placeholder="Tiết" value={period} onChange={event => setPeriod(event.target.value)}/>
+        <button type="button" disabled={locked} onClick={() => markAll('present')}><UsersRound size={15}/>Tất cả có mặt</button>
+        <button type="button" disabled={locked} onClick={resetDraft}><RotateCcw size={15}/>Đặt lại</button>
+        <button type="button" className="hra-primary" disabled={locked} onClick={save}><Check size={17}/>Lưu điểm danh</button>
+      </div>
+      <div className="hra-session" data-locked={locked}>
+        <span>{locked ? <Lock size={14}/> : <Unlock size={14}/>} {locked ? 'Phiên đã chốt' : 'Phiên đang mở'}</span>
+        <input placeholder="Ghi chú phiên" aria-label="Ghi chú phiên" disabled={locked} value={sessionNote} onChange={event => setSessionNote(event.target.value)}/>
+        <button type="button" onClick={toggleLock}>{locked ? 'Mở khóa' : 'Chốt phiên'}</button>
+        {locked ? <button type="button" onClick={requestCorrection}>Yêu cầu chỉnh sửa</button> : null}
+      </div>
     </section>
-    <section className="hr-panel"><div className="hr-panel-head"><div><small>40 phiên gần nhất</small><h2>Lịch sử chuyên cần</h2></div></div>{historyKeys.length ? <div className="hr-history-list">{historyKeys.map((key) => { const data = workspace.attendance[key] || {}; const parsed = parseAttendanceSessionKey(key); return <button key={key} type="button" onClick={() => { setDate(parsed.date); setSession(parsed.session); setPeriod(parsed.period); }}><time>{formatViDate(parsed.date)}<small>{labelSession(parsed.session)}{parsed.period ? ` · Tiết ${parsed.period}` : ''}</small></time><span><b>{Object.values(data).filter((entry) => entry.status === 'present').length}/{Object.keys(data).length} có mặt</b><small>{Object.values(data).filter((entry) => ['excused', 'unexcused'].includes(entry.status)).length} vắng · {Object.values(data).filter((entry) => entry.status === 'late').length} trễ</small></span><i>{workspace.attendanceLocks?.[key]?.locked ? '🔒' : '→'}</i></button>; })}</div> : <p className="hr-muted">Chưa có dữ liệu chuyên cần.</p>}
-      {(workspace.correctionRequests || []).length ? <div className="hr-correction-list"><h3>Yêu cầu chỉnh sửa</h3>{workspace.correctionRequests.slice(0, 20).map((item) => <article key={item.id}><b>{item.sessionKey}</b><span>{item.reason}</span><small>{item.requestedBy} · {item.status}</small>{item.status === 'pending' ? <div className="hr-row-actions"><button type="button" onClick={() => resolveRequest(item, true)}>Chấp thuận</button><button type="button" className="danger" onClick={() => resolveRequest(item, false)}>Từ chối</button></div> : null}</article>)}</div> : null}
-    </section>
+    <div className="hra-metrics" aria-label="Thống kê phiên điểm danh">{ATTENDANCE_STATUSES.map(item => <article key={item.id} data-status={item.id}><span className="hra-metric-icon" aria-hidden="true">{item.symbol}</span><div><small>{item.labelVi}</small><strong>{counts[item.id] || 0}</strong></div></article>)}</div>
+    <div className="hra-body">
+      <section className="hra-panel hra-roster">
+        <header><div><span className="hra-kicker">ATTENDANCE / 01</span><h3>Danh sách học sinh</h3></div><span className="hra-count">{students.length} học sinh</span></header>
+        {students.length ? <div className="hra-roster-scroll" tabIndex={0} aria-label="Danh sách học sinh">
+          <div className="hra-cards">{students.map((student,index) => {
+            const row = rows[student.id] || { status: 'present' };
+            return <article key={student.id} className="hra-card" data-status={row.status}>
+              <div className="hra-student"><span className="hra-avatar" aria-hidden="true">{initials(student.fullName) || index+1}</span><div><b>{student.fullName}</b><small>{student.code || '—'}</small></div></div>
+              <div className="hra-statuses">{ATTENDANCE_STATUSES.map(item => <button key={item.id} type="button" data-status={item.id} disabled={locked} aria-pressed={row.status===item.id} aria-label={item.labelVi + ' · ' + student.fullName} title={item.labelVi} onClick={() => setStatus(student.id,item.id)}><span aria-hidden="true">{item.symbol}</span><small>{abbreviations[item.id]}</small></button>)}</div>
+              {row.status !== 'present' ? <div className="hra-detail"><input disabled={locked} placeholder="Lý do / ghi chú" value={row.reason || ''} onChange={event => {const reason=event.target.value;setRows(current => ({...current,[student.id]:{...current[student.id],reason}}));}}/><label><span>Minh chứng</span><input disabled={locked} type="file" accept="image/*,.pdf,.doc,.docx" onChange={event => {const evidenceName=event.target.files?.[0]?.name || '';setRows(current=>({...current,[student.id]:{...current[student.id],evidenceName}}));}}/></label>{row.evidenceName ? <small>📎 {row.evidenceName}</small> : null}</div> : null}
+            </article>;
+          })}</div>
+        </div> : <EmptyState title="Chưa có danh sách lớp" text="Cần thêm học sinh trước khi điểm danh."/>}
+      </section>
+      <section className="hra-panel hra-history">
+        <header><div><span className="hra-kicker">ATTENDANCE / 02</span><h3>Lịch sử điểm danh</h3></div>{historyKeys.length > 6 ? <button type="button" className="hra-text" onClick={() => setShowAllHistory(v => !v)}>{showAllHistory ? 'Thu gọn' : 'Xem tất cả'}</button> : null}</header>
+        <div className="hra-history-scroll" tabIndex={0} aria-label="Lịch sử điểm danh">
+          {visibleHistory.length ? visibleHistory.map(key => {
+            const data=workspace.attendance[key] || {}, parsed=parseAttendanceSessionKey(key), entries=Object.values(data);
+            const present=entries.filter(entry=>entry.status==='present').length, late=entries.filter(entry=>entry.status==='late').length, absent=entries.filter(entry=>['excused','unexcused','absent_one_period','absent_two_periods'].includes(entry.status)).length;
+            return <button key={key} type="button" className="hra-history-row" aria-pressed={sessionKey===key} onClick={()=>{setDate(parsed.date);setSession(parsed.session);setPeriod(parsed.period);}}>
+              <time dateTime={parsed.date}>{formatViDate(parsed.date)}</time><div><b>{labelSession(parsed.session)}{parsed.period ? ` · Tiết ${parsed.period}` : ''}</b><small>{present}/{entries.length} · {late} trễ · {absent} vắng</small></div>{workspace.attendanceLocks?.[key]?.locked ? <Lock size={14}/> : <ChevronRight size={16}/>}
+            </button>;
+          }) : <p className="hra-muted">Chưa có dữ liệu chuyên cần.</p>}
+        </div>
+        {(workspace.correctionRequests || []).length ? <details className="hra-corrections"><summary>Yêu cầu chỉnh sửa ({workspace.correctionRequests.length})</summary><div className="hra-correction-scroll">{workspace.correctionRequests.slice(0,20).map(item=><article key={item.id}><b>{item.sessionKey}</b><span>{item.reason}</span><small>{item.requestedBy} · {item.status}</small>{item.status==='pending' ? <div><button type="button" onClick={()=>resolveRequest(item,true)}>Chấp thuận</button><button type="button" onClick={()=>resolveRequest(item,false)}>Từ chối</button></div> : null}</article>)}</div></details> : null}
+      </section>
+    </div>
+    {insights ? <details className="hra-insights"><summary><BarChart3 size={16}/> <span>Phân tích chuyên cần</span><ChevronRight size={15}/></summary>{insights}</details> : null}
   </div>;
 }
 
