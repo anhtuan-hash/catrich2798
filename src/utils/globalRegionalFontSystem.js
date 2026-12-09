@@ -110,6 +110,8 @@ function runtimeNodeExcluded(node, regionId) {
   // Preserve the fixed editorial typography of the approved homepage artwork.
   if (node?.closest?.('.av-cinematic-home [data-av-editorial-type]')) return true;
   if (node?.closest?.('.av-cinematic-account-menu')) return true;
+  // Fixed-height TTCM hero has its own responsive, legible type scale.
+  if (node?.closest?.('.ttcm-app-hero')) return true;
   // Dynamic Island uses independent compact status typography to preserve header width.
   if (node?.closest?.('.av-hub-summary')) return true;
   if (!node?.style || node.closest?.('.regional-font-admin')) return true;
