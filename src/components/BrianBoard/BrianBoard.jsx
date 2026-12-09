@@ -375,7 +375,7 @@ export default function BrianBoard({currentUser,language='vi'}){
  const start=useCallback(async()=>{
   if(!allowed||open||animating.current)return;
   if(document.querySelector('.bfc-overlay')){
-   window.alert(vi?'Hãy đóng Brian Focus trước khi mở Bảng dạy học. Video nền vẫn tiếp tục phát.':'Close Brian Focus before opening Board. Background audio will continue.');
+   window.alert(vi?'Hãy đóng AUGUSTVERSE Focus trước khi mở Bảng dạy học. Video nền vẫn tiếp tục phát.':'Close AUGUSTVERSE Focus before opening Board. Background audio will continue.');
    return;
   }
   animating.current=true;lastFocusRef.current=document.activeElement;
@@ -1051,14 +1051,14 @@ export default function BrianBoard({currentUser,language='vi'}){
  if(new URLSearchParams(window.location.search).get('bbd_remote_tv')==='1')
   return createPortal(<BoardRemoteTV ownerId={ownerId} vi={vi}/>,document.body);
  const button=<button type="button" className="bbd-board-fab" ref={launchRef}
-   aria-label={vi?'Mở bảng giảng dạy Brian Board':'Open Brian Teaching Board'} title="Brian Board"
-   onClick={()=>void start()}><Presentation size={25} strokeWidth={1.8}/><span className="bbd-board-fab__tooltip">Brian Board</span></button>;
+   aria-label={vi?'Mở bảng giảng dạy AUGUSTVERSE Board':'Open AUGUSTVERSE Teaching Board'} title="AUGUSTVERSE Board"
+   onClick={()=>void start()}><Presentation size={25} strokeWidth={1.8}/><span className="bbd-board-fab__tooltip">AUGUSTVERSE Board</span></button>;
  return <>
   {!open&&createPortal(button,document.body)}
   {open&&createPortal(<section ref={enterRef} className={'bbd-shell bbd-theme-'+theme+(studentView?' is-student-view':'')+(cleanMode?' is-clean-mode':'')} data-phase={phase} data-motion={motion}
-   role="dialog" aria-modal="true" aria-label="Brian Teaching Board">
+   role="dialog" aria-modal="true" aria-label="AUGUSTVERSE Teaching Board">
    <header className="bbd-head">
-    <div className="bbd-brand"><span className="bbd-brand__mark">B</span><span><strong>BRIAN BOARD</strong>
+    <div className="bbd-brand"><span className="bbd-brand__mark">A</span><span><strong>AUGUSTVERSE BOARD</strong>
       <small>THE LIVING CLASSROOM</small></span></div>
     <input className="bbd-lesson-name" aria-label="Lesson title" value={lesson?.title||''}
      onChange={e=>mutate(d=>({...d,title:e.target.value.slice(0,180)}))}/>
@@ -1575,7 +1575,7 @@ export default function BrianBoard({currentUser,language='vi'}){
      <span>{lesson.pages.findIndex(p=>p.id===lesson.activePageId)+1} / {lesson.pages.length}</span>
      <button onClick={()=>pageAt(Math.min(lesson.pages.length-1,lesson.pages.findIndex(p=>p.id===lesson.activePageId)+1))}><ChevronRight size={17}/></button>
     </div>
-    <button onClick={toggleInspector}>{vi?'Brian Board · Bản nháp cá nhân':'Brian Board · Personal draft'}</button>
+    <button onClick={toggleInspector}>{vi?'AUGUSTVERSE Board · Bản nháp cá nhân':'AUGUSTVERSE Board · Personal draft'}</button>
    </footer>
   </section>,document.body)}
  </>;
