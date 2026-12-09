@@ -218,9 +218,10 @@ export async function deleteCustomGame(user, id) {
   if (isSupabaseConfigured && supabase && user?.id) {
     let query = supabase.from(CUSTOM_GAMES_TABLE).delete().eq('id', id);
     if (!canPublishDepartment(user)) query = query.eq('owner_id', user.id).neq('status', 'approved');
-    const { error } = await query;
-    if (!error) {
-      emitUpdate();
+    const { data, error } = await query.select('id');
+    if (!error && Array.isArray(data) && data.some(row => String(row.id) === String(id))) {
+      // Remove cached copies only after the server confirms the deletion.
+      try { writeLocalAll(readLocalAll().filter(item => item.id !== id)); } catch { emitUpdate(); }
       return { ok: true, cloud: true };
     }
     return { ok: false, message: error?.message || 'Could not delete the custom game.' };
