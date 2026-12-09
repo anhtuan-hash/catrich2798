@@ -4,9 +4,15 @@ import {eligibleObserver} from './useDemoObserver.js';
 import HomeroomGlassHero from '../../components/homeroom/HomeroomGlassHero.jsx';
 import HomeroomApplicationShell from '../../components/homeroom/HomeroomApplicationShell.jsx';
 import HomeroomNavigationPalette from '../../components/homeroom/HomeroomNavigationPalette.jsx';
+import {AttendanceTab} from '../../components/homeroom/HomeroomCoreTabs.jsx';
+import {ClassLifecycleTab} from '../../components/HomeroomPhase3Tabs.jsx';
+import HomeroomEngagement from '../../components/homeroom/HomeroomEngagement.jsx';
 import HomeroomOverviewCompactTab from '../../components/homeroom/HomeroomOverviewCompactTab.jsx';
 import {readHomeroomHero,DEFAULT_HOMEROOM_HERO} from '../../utils/homeroomHeroCms.js';
 import '../../styles/homeroom-complete.css';
+import '../../components/GlobalHomeroomGoogleRedesign.css';
+import '../../components/GlobalHomeroomGoogleColorPolish.css';
+import '../../components/GlobalHomeroomGoogleReadabilityPolish.css';
 import '../../styles/homeroom-4-tokens.css';
 import '../../styles/homeroom-4-expressive.css';
 import '../../styles/homeroom-hero-cms.css';
@@ -35,6 +41,7 @@ export default function DemoNativeHomeroom({actor,language='vi',onExit}){
  const workspace=workspaces.find(w=>w.id===selected)||workspaces[0];
  if(!workspace)return <section className="hr-panel">{tr('Không có lớp chủ nhiệm được phân công.','No assigned homeroom.')}</section>;
  const students=(workspace.students||[]).filter(s=>s.active!==false);
+ const catalog=workspaces.map(w=>({...w.classProfile,id:w.id,status:w.status,semester:w.semester,studentCount:(w.students||[]).filter(s=>s.active!==false).length,updatedAt:w.updatedAt}));
  const names=new Map(students.map(s=>[s.id,s.fullName]));
  return <div className="page hr-page hr-v4 is-homeroom-class" data-homeroom-hydrated="true">
    <HomeroomGlassHero workspace={workspace} syncState="cloud" language={language} classTypeLabel={tr('Chủ nhiệm','Homeroom')} activeStudents={students.length}
@@ -44,9 +51,9 @@ export default function DemoNativeHomeroom({actor,language='vi',onExit}){
     <label>{tr('Lớp chủ nhiệm','Homeroom')} <select value={workspace.id} onChange={e=>{setSelected(e.target.value);setTab('overview');}}>{workspaces.map(w=><option key={w.id} value={w.id}>{w.classProfile?.className} · {w.classProfile?.schoolYear}</option>)}</select></label>
     {tab==='overview'?<HomeroomOverviewCompactTab workspace={workspace} goTab={setTab} syncState="cloud" readOnly/>:
      tab==='students'?<section className="hr-panel"><table><thead><tr><th>{tr('Họ tên','Name')}</th><th>{tr('Giới tính','Gender')}</th></tr></thead><tbody>{students.map(s=><tr key={s.id}><td>{s.fullName}</td><td>{s.gender||'—'}</td></tr>)}</tbody></table></section>:
-     tab==='classes'?<section className="hr-panel"><dl>{Object.entries(workspace.classProfile||{}).map(([k,v])=><React.Fragment key={k}><dt>{k}</dt><dd>{String(v??'—')}</dd></React.Fragment>)}</dl></section>:
-     tab==='attendance'?<section className="hr-panel"><table><thead><tr><th>{tr('Ngày','Date')}</th><th>{tr('Học sinh','Student')}</th><th>{tr('Trạng thái','Status')}</th></tr></thead><tbody>{Object.entries(workspace.attendance||{}).flatMap(([day,cells])=>Object.entries(cells||{}).map(([id,cell])=><tr key={day+':'+id}><td>{day}</td><td>{names.get(id)||'—'}</td><td>{cell?.status||'—'}</td></tr>))}</tbody></table></section>:
-     tab==='conduct'?<section className="hr-panel"><table><thead><tr><th>{tr('Ngày','Date')}</th><th>{tr('Học sinh','Student')}</th><th>{tr('Nội dung','Description')}</th><th>{tr('Trạng thái','Status')}</th></tr></thead><tbody>{(workspace.conductRecords||[]).map((r,i)=><tr key={r.id||i}><td>{r.date}</td><td>{names.get(r.studentId)||'—'}</td><td>{r.title}</td><td>{r.status}</td></tr>)}</tbody></table></section>:
+     tab==='classes'?<ClassLifecycleTab workspace={workspace} catalog={catalog} currentId={workspace.id} onSwitch={setSelected} currentUser={actor} goTab={setTab} observerReadOnly/>:
+     tab==='attendance'?<AttendanceTab workspace={workspace} currentUser={actor} observerReadOnly insights={<HomeroomEngagement workspace={workspace} mode="attendance"/>}/>:
+     tab==='conduct'?<><HomeroomEngagement workspace={workspace} mode="conduct"/><section className="hr-panel"><table><thead><tr><th>{tr('Ngày','Date')}</th><th>{tr('Học sinh','Student')}</th><th>{tr('Nội dung','Description')}</th><th>{tr('Trạng thái','Status')}</th></tr></thead><tbody>{(workspace.conductRecords||[]).map((r,i)=><tr key={r.id||i}><td>{r.date}</td><td>{names.get(r.studentId)||'—'}</td><td>{r.title}</td><td>{r.status}</td></tr>)}</tbody></table></section></>:
      <section className="hr-panel">{tr('Phân hệ này chưa có bộ đọc an toàn.','This section does not yet have a safe read adapter.')}</section>}
     </div>
    </HomeroomApplicationShell>
