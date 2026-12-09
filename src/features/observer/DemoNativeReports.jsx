@@ -1,5 +1,6 @@
-import React,{useState} from 'react';
+import React,{useState,useEffect} from 'react';
 import {Award,BarChart3,BookOpenCheck,CalendarRange,FileText,UsersRound} from 'lucide-react';
+import {PersonnelObserverView} from '../../pages/PersonnelHub.jsx';
 import MonthlyReportsHistory from '../../pages/MonthlyReportsHistory.jsx';
 import {supabase} from '../../utils/supabase.js';
 import {eligibleObserver} from './useDemoObserver.js';
@@ -12,6 +13,9 @@ async function readHistory(year){
 }
 export default function DemoNativeReports({actor,language='vi'}){
  const [view,setView]=useState('history');
+ const [snapshot,setSnapshot]=useState(null),[failed,setFailed]=useState(false);
+ const eligible=eligibleObserver(actor);
+ useEffect(()=>{if(!eligible||view!=='team')return;let live=true;setSnapshot(null);setFailed(false);const now=new Date();const y=now.getMonth()>=7?now.getFullYear():now.getFullYear()-1;readHistory(y+'–'+(y+1)).then(d=>{if(live)setSnapshot(d);}).catch(()=>{if(live)setFailed(true)});return()=>{live=false};},[eligible,actor?.id,view]);
  if(!eligibleObserver(actor))return null;
  const vi=language==='vi';
  return <div className="btp-shell">
@@ -23,8 +27,8 @@ export default function DemoNativeReports({actor,language='vi'}){
   <button type="button" disabled><FileText/>{vi?'Báo cáo của tôi':'My reports'}</button>
   <button type="button" disabled><BarChart3/>{vi?'Tổng hợp tổ':'Department overview'}</button>
   <button type="button" className={view==='history'?'is-active':''} onClick={()=>setView('history')}><CalendarRange/>{vi?'Thống kê tháng':'Monthly history'}</button>
-  <button type="button" disabled><UsersRound/>{vi?'Nhân sự & quản lý tổ':'Personnel'}</button>
+  <button type="button" className={view==='team'?'is-active':''} onClick={()=>setView('team')}><UsersRound/>{vi?'Nhân sự & quản lý tổ':'Personnel'}</button>
  </nav>
- <MonthlyReportsHistory currentUser={actor} observerLoader={readHistory}/>
+ {view==='history'?<MonthlyReportsHistory currentUser={actor} observerLoader={readHistory}/>:snapshot?<PersonnelObserverView snapshot={snapshot}/>:<p role={failed?'alert':'status'}>{failed?(vi?'Không tải được danh bạ.':'Directory unavailable.'):(vi?'Đang tải danh bạ…':'Loading directory…')}</p>}
  </div>;
 }
