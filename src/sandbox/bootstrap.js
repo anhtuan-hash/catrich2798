@@ -55,6 +55,8 @@ if(origin!==SANDBOX_ORIGIN||!framed||!validNonce){
         const user=simulatedUser();
         storage.local.setItem(OFFLINE_DEMO_SESSION_KEY,JSON.stringify(user));
         if(font){storage.local.setItem('bes-global-font-restore-migration-v1','1');storage.local.setItem('bes-global-font-preset-v1',font.font_preset||'system');storage.local.setItem('bes-global-font-preset-source-v2','sandbox-snapshot');storage.local.setItem('bes-regional-font-settings-v1',JSON.stringify(font.region_fonts||{}));if(font.custom_font_url)storage.local.setItem('bes-global-custom-font-v1',JSON.stringify(font));}
+        const {seedSandboxResources}=await import('../utils/resourceLibrary.js');
+        seedSandboxResources(seed.presentation?.resource_items||[]);
         const vis=seed.presentation?.app_visibility_settings||[];storage.local.setItem('bes-app-visibility-v1132',JSON.stringify({records:Object.fromEntries(vis.map(r=>[r.app_id,r])),source:'sandbox-snapshot'}));
         const chrome=seed.presentation?.brian_global_display_settings?.[0];if(chrome)storage.local.setItem('bes-global-chrome-settings-v1',JSON.stringify({showActionDock:chrome.show_action_dock!==false,showNewswire:chrome.show_newswire!==false,updatedAt:chrome.updated_at}));
         const motion=seed.presentation?.brian_global_motion_settings?.[0];if(motion?.config)storage.local.setItem('bes-global-motion-config-v2',JSON.stringify(motion.config));
