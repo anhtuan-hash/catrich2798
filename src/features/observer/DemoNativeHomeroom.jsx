@@ -6,6 +6,7 @@ import HomeroomApplicationShell from '../../components/homeroom/HomeroomApplicat
 import HomeroomNavigationPalette from '../../components/homeroom/HomeroomNavigationPalette.jsx';
 import {AttendanceTab} from '../../components/homeroom/HomeroomCoreTabs.jsx';
 import {ClassLifecycleTab} from '../../components/HomeroomPhase3Tabs.jsx';
+import HomeroomConductTab from '../../components/HomeroomConductTab.jsx';
 import HomeroomEngagement from '../../components/homeroom/HomeroomEngagement.jsx';
 import HomeroomOverviewCompactTab from '../../components/homeroom/HomeroomOverviewCompactTab.jsx';
 import {readHomeroomHero,DEFAULT_HOMEROOM_HERO} from '../../utils/homeroomHeroCms.js';
@@ -53,7 +54,7 @@ export default function DemoNativeHomeroom({actor,language='vi',onExit}){
      tab==='students'?<section className="hr-panel"><table><thead><tr><th>{tr('Họ tên','Name')}</th><th>{tr('Giới tính','Gender')}</th></tr></thead><tbody>{students.map(s=><tr key={s.id}><td>{s.fullName}</td><td>{s.gender||'—'}</td></tr>)}</tbody></table></section>:
      tab==='classes'?<ClassLifecycleTab workspace={workspace} catalog={catalog} currentId={workspace.id} onSwitch={setSelected} currentUser={actor} goTab={setTab} observerReadOnly/>:
      tab==='attendance'?<AttendanceTab workspace={workspace} currentUser={actor} observerReadOnly insights={<HomeroomEngagement workspace={workspace} mode="attendance"/>}/>:
-     tab==='conduct'?<><HomeroomEngagement workspace={workspace} mode="conduct"/><section className="hr-panel"><table><thead><tr><th>{tr('Ngày','Date')}</th><th>{tr('Học sinh','Student')}</th><th>{tr('Nội dung','Description')}</th><th>{tr('Trạng thái','Status')}</th></tr></thead><tbody>{(workspace.conductRecords||[]).map((r,i)=><tr key={r.id||i}><td>{r.date}</td><td>{names.get(r.studentId)||'—'}</td><td>{r.title}</td><td>{r.status}</td></tr>)}</tbody></table></section></>:
+     tab==='conduct'?<HomeroomConductTab key={workspace.id} workspace={workspace} currentUser={actor} observerReadOnly/>:
      <section className="hr-panel">{tr('Phân hệ này chưa có bộ đọc an toàn.','This section does not yet have a safe read adapter.')}</section>}
     </div>
    </HomeroomApplicationShell>
