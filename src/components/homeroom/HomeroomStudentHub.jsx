@@ -18,6 +18,7 @@ import {
   getStudentHubCounts, filterStudentHub, findStudentHubDuplicate, studentHubSummary,
 } from '../../utils/homeroom4StudentHub.js';
 import './HomeroomStudentHub.css';
+import './HomeroomStudentEditorial.css';
 
 const EMPTY_STUDENT = {
   code: '', fullName: '', birthDate: '', gender: '', phone: '', parentName: '',
@@ -71,10 +72,10 @@ function ParentZaloBox({ student, className }) {
   </section>;
 }
 
-function StudentDetail({ workspace, student, summary, close, edit, requestAction, openSupport, requestPermanentDelete, decisionForm }) {
-  return <aside className="hr4-student-detail" aria-label={`Hồ sơ học sinh ${student.fullName}`}>
+function StudentDetail({ workspace, student, summary, close, edit, requestAction, openSupport, requestPermanentDelete, decisionForm, detailRef }) {
+  return <aside ref={detailRef} className="hr4-student-detail" aria-label={`Hồ sơ học sinh ${student.fullName}`}>
     <header className="hr4-student-detail-header">
-      <div><small>STUDENT 360°</small><h3>Hồ sơ học sinh</h3></div>
+      <h3>Hồ sơ học sinh</h3>
       <button type="button" className="hr4-student-icon-btn" aria-label="Đóng hồ sơ" onClick={close}><X size={19}/></button>
     </header>
     <div className="hr4-student-detail-person">
@@ -123,10 +124,35 @@ function StudentDetail({ workspace, student, summary, close, edit, requestAction
   </aside>;
 }
 export default function HomeroomStudentHub({ workspace, onCommit }) {
+  const applicationRef = useRef(null);
+  const detailRef = useRef(null);
+  useEffect(() => {
+    const node = applicationRef.current;
+    if (!node) return undefined;
+    let frame = 0;
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const available = window.innerHeight - node.getBoundingClientRect().top - 24;
+        node.style.setProperty('--student-pane-height', Math.max(300, Math.min(680, Math.round(available))) + 'px');
+      });
+    };
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    const hub = node.closest('.hr4-student-hub');
+    const shell = node.closest('.hrs-shell');
+    if (hub) observer?.observe(hub);
+    if (shell) observer?.observe(shell);
+    window.addEventListener('resize', measure, {passive:true});
+    measure();
+    return () => { cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener('resize',measure); };
+  }, []);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('active');
   const [order, setOrder] = useState('name');
   const [selectedId, setSelectedId] = useState('');
+  useEffect(() => {
+    if (detailRef.current) detailRef.current.scrollTop = 0;
+  }, [selectedId]);
   const [editingId, setEditingId] = useState('');
   const [draft, setDraft] = useState(EMPTY_STUDENT);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -365,7 +391,7 @@ export default function HomeroomStudentHub({ workspace, onCommit }) {
 
   return <div className="hr4-student-hub" aria-label="Student Hub 360">
     <header className="hr4-student-title">
-      <div><span>STUDENT HUB 360°</span><h2>Quản lý học sinh</h2><p>Danh sách, hồ sơ và hoạt động của lớp {workspace.classProfile?.className || 'chưa đặt tên'}.</p></div>
+      
       <div className="hr4-student-toolbar">
         <button type="button" className="secondary" onClick={() => setShowImporter((v) => !v)} aria-expanded={showImporter}><FileUp size={17}/> Nhập Excel/CSV</button>
         <button type="button" className="secondary" onClick={() => exportRoster(workspace.students || [])}><Download size={17}/> Xuất danh sách</button>
@@ -385,7 +411,7 @@ export default function HomeroomStudentHub({ workspace, onCommit }) {
 
     {editorOpen ? <section className="hr4-student-editor" aria-label={editingId ? 'Chỉnh sửa học sinh' : 'Thêm học sinh'}>
       <div className="hr4-student-section-heading">
-        <div><small>{editingId ? 'CHỈNH SỬA' : 'HỒ SƠ MỚI'}</small><h3>{editingId ? 'Cập nhật thông tin học sinh' : 'Thêm học sinh vào lớp'}</h3></div>
+        <div><h3>{editingId ? 'Cập nhật thông tin học sinh' : 'Thêm học sinh vào lớp'}</h3></div>
         <button type="button" className="hr4-student-icon-btn" aria-label="Đóng biểu mẫu" onClick={closeEditor}><X size={19}/></button>
       </div>
       <div className="hr4-student-form-grid">
@@ -406,11 +432,11 @@ export default function HomeroomStudentHub({ workspace, onCommit }) {
       </div>
     </section> : null}
 
-    <div className="hr4-student-application">
+    <div ref={applicationRef} className="hr4-student-application">
       <section className="hr4-student-list-panel">
         <div className="hr4-student-section-heading">
-          <div><small>DANH SÁCH LỚP</small><h3>Danh sách học sinh</h3></div>
-          <strong>{visible.length} / {counts.total} hồ sơ</strong>
+          <h3>Danh sách học sinh</h3>
+          <strong>{visible.length} / {counts.total}</strong>
         </div>
         <div className="hr4-student-filters">
           <label className="hr4-student-search"><Search size={17} aria-hidden="true"/><input aria-label="Tìm học sinh" placeholder="Tìm họ tên, mã HS, phụ huynh…" value={query} onChange={(event)=>setQuery(event.target.value)}/></label>
@@ -427,7 +453,7 @@ export default function HomeroomStudentHub({ workspace, onCommit }) {
           {selectedRows.length ? <button type="button" onClick={() => exportRoster(selectedExport,'danh-sach-da-chon')}><Download size={15}/> Xuất mục đã chọn</button> : null}
           {status === 'inactive' && archivedSelected.length > 0 ? <button type="button" className="hr4-student-delete-bulk" disabled={busy} onClick={() => requestPermanentDelete(archivedSelected)}><Trash2 size={15}/> Xóa vĩnh viễn ({archivedSelected.length})</button> : null}
         </div>
-        {visible.length ? <div className="hr4-student-directory" role="list">
+        {visible.length ? <div className="hr4-student-directory" role="list" tabIndex={0} aria-label="Danh sách học sinh">
           {visible.map((student) => <div key={student.id} className="hr4-student-row" data-selected={String(student.id) === String(selectedId)}>
             <input type="checkbox" aria-label={`Chọn ${student.fullName}`} checked={selectedRows.includes(String(student.id))} onChange={(event)=>toggleSelected(student.id,event.target.checked)}/>
             <button type="button" className="hr4-student-row-open" onClick={() => {setSelectedId(String(student.id));setDecision(null);setError('');}} aria-label={`Xem hồ sơ ${student.fullName}`}>
@@ -442,7 +468,7 @@ export default function HomeroomStudentHub({ workspace, onCommit }) {
       </section>
 
       {selectedStudent && summary ? <StudentDetail
-        workspace={workspace} student={selectedStudent} summary={summary}
+        workspace={workspace} student={selectedStudent} summary={summary} detailRef={detailRef}
         close={() => {setSelectedId('');setDecision(null);setError('');}}
         edit={edit} requestAction={requestAction} openSupport={openSupport} requestPermanentDelete={requestPermanentDelete}
         decisionForm={decision && String(decision.studentId) === String(selectedStudent.id) ? <section className="hr4-student-decision" aria-label="Xác nhận thay đổi trạng thái" role="group">
@@ -458,7 +484,7 @@ export default function HomeroomStudentHub({ workspace, onCommit }) {
       /> : <aside className="hr4-student-empty-detail" aria-label="Hướng dẫn xem hồ sơ">
         <ContactRound size={39}/>
         <h3>Chọn một học sinh</h3>
-        <p>Xem thông tin, tình trạng chuyên cần và rèn luyện trong sổ chủ nhiệm; sửa hoặc chuyển lớp khi cần.</p>
+        
       </aside>}
     </div>
     {deleteRequest ? createPortal(<div className="hr4-permanent-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setDeleteRequest(null); }}>
