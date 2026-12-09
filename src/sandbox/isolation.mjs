@@ -6,7 +6,7 @@ export const READY_EVENT='av-sandbox-ready-v1';
 export const LOADED_EVENT='av-sandbox-loaded-v1';
 export const CLOSED_EVENT='av-sandbox-closed-v1';
 export const PROTOCOL_VERSION=2;
-export const MAX_SEED_BYTES=4*1024*1024;
+export const MAX_SEED_BYTES=12*1024*1024;
 export const SIM_ID='offline-demo-admin';
 const blocked=/^\/(?:api|rest\/v1|auth\/v1|storage\/v1|functions\/v1|realtime\/v1)(?:\/|$)/i;
 export function allowedRequest(raw,method='GET',origin=SANDBOX_ORIGIN){

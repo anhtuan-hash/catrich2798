@@ -46,7 +46,7 @@ export default function SandboxHost({currentUser,language='vi',onExit}){
         setStatus('loading');
         // Do not request student data until the isolated child is available.
         if(!seed.current){
-          const {data,error}=await supabase.rpc('av_admin_sandbox_seed');
+          const {data,error}=await supabase.rpc(e.data.snapshotV2===true?'av_admin_sandbox_seed_v2':'av_admin_sandbox_seed');
           if(error)throw error;
           if(!valid())return;
           seed.current=validateSeed(data);
@@ -62,7 +62,7 @@ export default function SandboxHost({currentUser,language='vi',onExit}){
   return <div style={{height:'100dvh',display:'flex',flexDirection:'column',background:'#f8f4ec'}}>
     <div style={{display:'flex',alignItems:'center',gap:12,padding:'8px 16px',flexWrap:'wrap'}}>
       <strong>{vi?'Mô phỏng Admin':'Admin simulation'}</strong>
-      <small>{vi?'Bản thử nghiệm: Chủ nhiệm, Sổ điểm và tài khoản thực hành. Các chức năng trực tuyến chưa hỗ trợ không ghi dữ liệu thật.':'Pilot: Homeroom, Gradebook and practice accounts. Unsupported online actions cannot write live data.'}</small>
+      <small>{vi?'Bản sao thực hành · Mọi thay đổi chỉ thuộc phiên mô phỏng; dịch vụ trực tuyến không ghi dữ liệu thật.':'Practice snapshot · Changes remain in this simulation; online services cannot write live data.'}</small>
       <button disabled={status!=='ready'||!seed.current} onClick={()=>{if(window.confirm(vi?'Khôi phục bản sao ban đầu?':'Reset to the original snapshot?'))begin(true)}}>{vi?'Khôi phục':'Reset'}</button>
       <button disabled={status==='loading'||status==='connecting'} onClick={()=>{if(window.confirm(vi?'Thay bản sao bằng dữ liệu mới nhất?':'Replace with the latest snapshot?'))begin()}}>{vi?'Đồng bộ lại':'Resync'}</button>
       <button onClick={()=>{generation.current+=1;seed.current=null;onExit?.()}}>{vi?'Thoát mô phỏng':'Exit simulation'}</button>
