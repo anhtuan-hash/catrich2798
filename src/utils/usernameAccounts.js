@@ -1,3 +1,5 @@
+import {getCurrentUser,createOfflineDemoUser,USERS_EVENT} from './auth.js';
+import {isSimulationSession,simulateTeacherAccounts} from '../sandbox/adminSimulation.mjs';
 import { supabase } from './supabase.js';
 
 export const INTERNAL_USERNAME_DOMAIN = 'accounts.brianenglish.studio';
@@ -136,6 +138,14 @@ async function invokeEdgeTeacherAccounts(body) {
 }
 
 export async function invokeTeacherAccounts(body = {}) {
+  if(!supabase){
+    const user=await getCurrentUser();
+    if(isSimulationSession(user)){
+      const result=simulateTeacherAccounts(user,createOfflineDemoUser('teacher'),body);
+      if(result.ok)window.dispatchEvent(new CustomEvent(USERS_EVENT));
+      return result;
+    }
+  }
   const primary = await invokeVercelTeacherAccounts(body);
   if (!primary.unavailable) return primary;
 
