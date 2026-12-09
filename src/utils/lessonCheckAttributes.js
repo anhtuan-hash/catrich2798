@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, supabase } from './supabase.js';
+import { isSupabaseConfigured, supabase } from '../sandbox/presentation.mjs';
 export async function listActivityAttributes() {
   if (!isSupabaseConfigured || !supabase) return {ok:false,items:[],message:'Supabase unavailable'};
   const {data,error}=await supabase.from('lesson_check_activity_attributes').select('*').limit(1000);
