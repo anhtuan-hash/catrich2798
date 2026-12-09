@@ -182,3 +182,23 @@
 .august-gradebook .aug-scroll-area:is([data-screen=grades],[data-screen=mock]) .gbmac-table-footer{background:transparent;border:0;color:var(--gb-muted);padding:2px 4px;font-size:11px;min-height:0}
 @media(min-width:1440px){.august-gradebook .aug-regular-toolbar{flex-wrap:nowrap}.august-gradebook .aug-regular-actions{flex-wrap:nowrap;flex-shrink:0}.august-gradebook .aug-regular-toolbar .aug-search{max-width:190px}}
 @media(max-width:767px){.august-gradebook .aug-regular-actions{margin:0;padding:0;border:0}.august-gradebook .aug-regular-toolbar .aug-search{max-width:none;flex:1 1 100%}.august-gradebook .aug-scroll-area[data-screen=grades] .gbmac-table :is(td,th).gbmac-pin-name{min-width:170px;width:170px;max-width:170px}.august-gradebook .aug-scroll-area[data-screen=grades] .aug-data-scroll{max-height:50dvh;flex:auto}}
+
+/* Excel import: allow the action group to wrap, not overflow the grade table. */
+.august-gradebook .aug-regular-toolbar:has(.aug-quick-grade-upload){flex-wrap:wrap!important}
+.august-gradebook .aug-regular-toolbar:has(.aug-quick-grade-upload) .aug-regular-actions{flex-wrap:wrap!important;flex:0 1 auto;max-width:100%}
+.august-gradebook .aug-regular-actions .aug-quick-grade-upload{color:#245d47!important;border-color:#b8cebf!important;background:#edf5ec!important}
+.aug-quick-grade-dialog{box-sizing:border-box;width:min(530px,calc(100vw - 28px));max-height:85dvh;overflow:auto;padding:22px;border:1px solid #d7c3a1;border-radius:14px;background:#fffbf3;color:#153245;box-shadow:0 18px 60px #102b3d30;font:14px/1.5 system-ui,sans-serif}
+.aug-quick-grade-dialog::backdrop{background:#132b4055}
+.aug-quick-grade-dialog header,.aug-quick-grade-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.aug-quick-grade-dialog h2{margin:0;color:#153245;font:700 21px/1.25 system-ui,sans-serif}
+.aug-quick-grade-dialog header button{background:transparent;border:0;color:#153245;cursor:pointer}
+.aug-quick-grade-dialog footer{justify-content:flex-end;border-top:1px solid #e3d6c2;padding-top:12px;margin-top:18px}
+.aug-quick-grade-dialog .aug-button{padding:9px 14px;border:1px solid #d5c1a2;border-radius:7px;background:#fffaf1;color:#153245;cursor:pointer}
+.aug-quick-grade-dialog .aug-button-primary{background:#9e2029;color:white;border-color:#9e2029}
+.aug-quick-grade-dialog button:disabled{opacity:.45;cursor:not-allowed}
+.aug-quick-grade-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.aug-quick-grade-stats span{padding:10px;background:#f3ebdc;border:1px solid #ded0b8;border-radius:8px;font-size:12px}
+.aug-quick-grade-stats b{display:block;font-size:24px;color:#9e2029}
+.aug-quick-grade-error{color:#9e2029;overflow-wrap:anywhere}
+.aug-quick-grade-error ul{max-height:220px;overflow:auto;padding-left:20px}
+.aug-quick-grade-file{overflow-wrap:anywhere;color:#68717a}
