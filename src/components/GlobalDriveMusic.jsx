@@ -13,8 +13,12 @@ function orderTracks(tracks,shuffle){
   if(shuffle)for(let i=ordered.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ordered[i],ordered[j]]=[ordered[j],ordered[i]];}
   return ordered;
 }
-export function GlobalDriveMusicProvider({children,currentUser,route='home'}){
-  const [config,setConfig]=useState(null),[tracks,setTracks]=useState([]),[off,setOff]=useState(readOff),[playing,setPlaying]=useState(false),[blocked,setBlocked]=useState(false);
+export function useGlobalDriveMusic(){return useContext(MusicContext);}
+export function GlobalDriveMusicProvider({children,currentUser,route='home',sessionOnly=false}){
+  const [config,setConfig]=useState(null),[tracks,setTracks]=useState([]),[off,setOff]=useState(()=>sessionOnly?false:readOff()),[playing,setPlaying]=useState(false),[blocked,setBlocked]=useState(false);
+  const sessionOff=useRef(false);
+  const readPlaybackOff=()=>sessionOnly?sessionOff.current:readOff();
+  const savePlaybackOff=value=>{if(sessionOnly)sessionOff.current=value;else saveOff(value);};
   const audio=useRef(null),index=useRef(0),failures=useRef(0),intent=useRef(false),fallback=useRef(false),lastConfig=useRef(null),wasEligible=useRef(false),activeTrack=useRef(null),blobRequest=useRef(null),blobUrl=useRef(null);
   function releaseBlob(){blobRequest.current?.abort();blobRequest.current=null;if(blobUrl.current){URL.revokeObjectURL(blobUrl.current);blobUrl.current=null;}}
   useEffect(()=>()=>releaseBlob(),[]);
@@ -106,7 +110,7 @@ export function GlobalDriveMusicProvider({children,currentUser,route='home'}){
     index.current=currentSrc?tracks.findIndex(t=>t===activeTrack.current):0;
     // Keep the current source and time, even if its playlist entry was removed.
     // When it ends or Next is pressed, select from the updated list.
-    if(!previouslyEligible){intent.current=config.autoplay&&!readOff();if(intent.current)play();}
+    if(!previouslyEligible){intent.current=config.autoplay&&!readPlaybackOff();if(intent.current)play();}
     else if(intent.current&&!currentSrc)play();
     // The persistent provider deliberately does not depend on route or user identity.
   },[eligible,config,tracks]);
@@ -114,19 +118,20 @@ export function GlobalDriveMusicProvider({children,currentUser,route='home'}){
     if(!eligible||!blocked||off)return;
     function retry(e){
       if(e.target?.closest?.('[data-av-music-control]'))return;
-      if(intent.current&&!readOff())play();
+      if(intent.current&&!readPlaybackOff())play();
     }
     document.addEventListener('pointerdown',retry,true);document.addEventListener('keydown',retry,true);
     return()=>{document.removeEventListener('pointerdown',retry,true);document.removeEventListener('keydown',retry,true)};
   },[eligible,blocked,off,tracks]);
   useEffect(()=>{
+    if(sessionOnly)return;
     function sync(e){if(e.key!==OFF_KEY)return;const next=readOff();setOff(next);if(next){intent.current=false;audio.current?.pause();}else if(eligible){intent.current=true;failures.current=0;play();}}
     window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync);
-  },[eligible,tracks]);
+  },[eligible,tracks,sessionOnly]);
   function toggle(){
     if(!eligible)return;
-    if(playing||(intent.current&&!blocked&&!audio.current?.paused)){intent.current=false;saveOff(true);setOff(true);setBlocked(false);audio.current?.pause();}
-    else{intent.current=true;saveOff(false);setOff(false);failures.current=0;if(blobRequest.current)return;if(audio.current?.error)assign(Math.max(0,index.current));play();}
+    if(playing||(intent.current&&!blocked&&!audio.current?.paused)){intent.current=false;savePlaybackOff(true);setOff(true);setBlocked(false);audio.current?.pause();}
+    else{intent.current=true;savePlaybackOff(false);setOff(false);failures.current=0;if(blobRequest.current)return;if(audio.current?.error)assign(Math.max(0,index.current));play();}
   }
   function next(){if(!eligible)return;advance(true);}
   return <MusicContext.Provider value={{available:eligible,playing,blocked,toggle,next,count:tracks.length}}>
