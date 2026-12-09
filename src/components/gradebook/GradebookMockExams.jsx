@@ -46,11 +46,11 @@ function MockScoreInput({ value, disabled, label, onChange }) {
 
 export default function GradebookMockExams({
   students = [], visibleStudents = [], exams = [], className = '', subjectName = '', workspaceId = '', subjectKey = '',
-  disabled = false, compactStudio = false, toolbar = null, onAdd, onRename, onDate, onRemove, onScoreChange, onBulkPaste, onSetLock, originalStudentPosition,
+  disabled = false, compactStudio = false, toolbar = null, onAdd, onRename, onDate, onRemove, onScoreChange, onBulkPaste, onSetLock, originalStudentPosition, observerReadOnly = false,
 }) {
   const totalFilled = exams.reduce((sum, exam) => sum + mockExamProgress(students, exam).entered, 0);
   const totalCells = exams.length * students.length;
-  const canExport = exams.length > 0 && students.length > 0;
+  const canExport = !observerReadOnly && exams.length > 0 && students.length > 0;
   const [pasteOpen, setPasteOpen] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
   const ledgerRef = useRef(null);
@@ -77,7 +77,7 @@ export default function GradebookMockExams({
   const comparison = useMemo(() => compareMockExamAttempts(students, exams), [students, exams]);
   const activeFocusId = exams.some((exam) => exam.id === focusedExamId) ? focusedExamId : '';
   const displayedExams = useMemo(() => selectVisibleMockExams(exams, activeFocusId), [exams, activeFocusId]);
-  const canApplyPaste = Boolean(targetExam && !disabled && preview.entries.length && !preview.issues.length);
+  const canApplyPaste = Boolean(!observerReadOnly && targetExam && !disabled && preview.entries.length && !preview.issues.length);
   const applyPaste = () => {
     if (!canApplyPaste) return;
     onBulkPaste(targetExam.id, preview.entries);
@@ -88,7 +88,7 @@ export default function GradebookMockExams({
   };
 
   const downloadText = (content, suffix = '') => {
-    if (!content || typeof document === 'undefined') return;
+    if (observerReadOnly || !content || typeof document === 'undefined') return;
     const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -118,8 +118,9 @@ export default function GradebookMockExams({
     return values.length ? [Number((values.reduce((sum,n)=>sum+n,0)/values.length).toFixed(2)),Math.max(...values)] : [null,null];
   };
   const reportRows=()=>[['STT','Mã học sinh','Học sinh',...exams.map((exam,i)=>exam.label||'Lần '+(i+1)),'Trung bình','Điểm cao nhất'],...students.map((student,i)=>[i+1,student.code||'',student.fullName||student.name||'',...exams.map(exam=>mockExamScoreNumber(exam.scores?.[student.id])),...statsFor(student)])];
-  const exportExcel=async()=>{try{await downloadXlsx({fileName:'AUGUSTVERSE-Thi-thu-'+className,sheets:[{name:'Thi thử',rows:reportRows(),freezeRows:1,columnWidths:[7,16,32,...exams.map(()=>15),16,16]}]});}catch(error){setPasteNotice(String(error?.message||error));}};
+  const exportExcel=async()=>{if(observerReadOnly)return;try{await downloadXlsx({fileName:'AUGUSTVERSE-Thi-thu-'+className,sheets:[{name:'Thi thử',rows:reportRows(),freezeRows:1,columnWidths:[7,16,32,...exams.map(()=>15),16,16]}]});}catch(error){setPasteNotice(String(error?.message||error));}};
   const printReport=()=>{
+    if(observerReadOnly)return;
     const win=window.open('','_blank');
     if(!win){setPasteNotice('Không thể mở cửa sổ in.');return;}
     win.opener=null;
@@ -133,8 +134,8 @@ export default function GradebookMockExams({
     const fields=Array.from(ledgerRef.current?.querySelectorAll('input.gb-mock-score:not(:disabled)')||[]);
     const next=fields.find(input=>input.value.trim()===''&&input!==document.activeElement);if(next){next.focus();next.select();}
   };
-  const openPaste=()=>{setPasteNotice('');setSelectedExamId(currentExam?.locked?'':currentExam?.id||'');setPasteOpen(true);};
-  const toolbarActions=<>
+  const openPaste=()=>{if(observerReadOnly)return;setPasteNotice('');setSelectedExamId(currentExam?.locked?'':currentExam?.id||'');setPasteOpen(true);};
+  const toolbarActions=observerReadOnly?<></>:<>
     <SecondaryButton type="button" disabled={disabled||!exams.some(exam=>!exam.locked)} onClick={openPaste}><ClipboardPaste size={16}/> Nhập nhanh</SecondaryButton>
     <SecondaryButton type="button" disabled={!canExport} onClick={exportExcel}><FileSpreadsheet size={16}/> Xuất Excel</SecondaryButton>
     <SecondaryButton type="button" disabled={!canExport} onClick={printReport}><FileText size={16}/> Phiếu PDF</SecondaryButton>
@@ -153,13 +154,13 @@ export default function GradebookMockExams({
       <DataTable className="aug-mock-ledger-scroll" role="region" aria-label="Bảng điểm thi thử" tabIndex={0}>
       <table className="aug-mock-ledger-table" style={{'--mock-count':exams.length}}>
       <colgroup><col className="mock-index-col"/><col className="mock-name-col"/>{exams.map(exam=><col key={exam.id} className="mock-score-col"/>)}<col className="mock-stat-col"/><col className="mock-stat-col"/></colgroup>
-      <thead><tr><th className="mock-pin-index">STT</th><th className="mock-pin-name">Học sinh</th>{exams.map((exam,index)=><th key={exam.id}><button className="mock-column-head" type="button" title={exam.label} onClick={()=>{setFocusedExamId(exam.id);setManageOpen(true);}}>{'Lần '+(index+1)}{exam.locked?<LockKeyhole size={12}/>:null}</button></th>)}<th>Trung bình</th><th>Điểm cao nhất</th></tr></thead>
+      <thead><tr><th className="mock-pin-index">STT</th><th className="mock-pin-name">Học sinh</th>{exams.map((exam,index)=><th key={exam.id}><button className="mock-column-head" type="button" title={exam.label} onClick={()=>{setFocusedExamId(exam.id);if(!observerReadOnly)setManageOpen(true);}}>{'Lần '+(index+1)}{exam.locked?<LockKeyhole size={12}/>:null}</button></th>)}<th>Trung bình</th><th>Điểm cao nhất</th></tr></thead>
       <tbody>{visibleStudents.map(student=>{const [mean,highest]=statsFor(student);return <tr key={student.id}>
       <td className="mock-pin-index">{originalStudentPosition?.get(student.id)||students.indexOf(student)+1}</td><td className="mock-pin-name"><b>{student.fullName||student.name||'Học sinh'}</b><small>{student.code||''}</small></td>
       {exams.map(exam=><td key={exam.id}><MockScoreInput value={exam.scores?.[student.id]??''} disabled={disabled||exam.locked} label={(student.fullName||student.name)+' · '+exam.label} onChange={score=>onScoreChange(exam.id,student.id,score)}/></td>)}
       <td><span className="mock-stat mock-mean">{mean===null?'—':mean.toFixed(2)}</span></td><td><span className="mock-stat mock-high">{highest===null?'—':highest.toFixed(2)}</span></td>
       </tr>})}</tbody></table></DataTable>}
-    <Drawer open={pasteOpen} onClose={()=>setPasteOpen(false)} title="Nhập nhanh"><div className="aug-mock-drawer-content">{pasteOpen && targetExam ? <section className="gb-mock-paste-panel" aria-label="Nhập điểm từ Excel">
+    <Drawer open={!observerReadOnly&&pasteOpen} onClose={()=>setPasteOpen(false)} title="Nhập nhanh"><div className="aug-mock-drawer-content">{pasteOpen && targetExam ? <section className="gb-mock-paste-panel" aria-label="Nhập điểm từ Excel">
       <div className="gb-mock-paste-title">
         <div><h3>Nhập điểm hàng loạt an toàn</h3><p>Dán hai cột <b>Mã học sinh</b> và <b>Điểm</b> từ Excel hoặc Google Sheets. Cũng hỗ trợ bốn cột STT, Mã HS, Họ tên, Điểm. Dữ liệu được khớp theo mã học sinh, không phụ thuộc thứ tự hàng.</p></div>
         <button type="button" className="gb-mock-paste-close" onClick={() => setPasteOpen(false)}>Đóng</button>
@@ -199,7 +200,7 @@ export default function GradebookMockExams({
         <button type="button" className="gb-mock-paste-apply" disabled={!canApplyPaste} onClick={applyPaste}>Áp dụng {preview.entries.length} điểm vào {targetExam.label || 'lần thi thử'}</button>
       </div> : <p className="gb-mock-paste-note">Bản xem trước sẽ hiển thị số điểm hợp lệ, mã không tìm thấy, điểm trùng và các ô có nguy cơ bị ghi đè. Không thay đổi dữ liệu trước khi nhấn Áp dụng.</p>}
     </section> : null}</div></Drawer>
-    <Drawer open={manageOpen} onClose={()=>setManageOpen(false)} title="Các lần thi thử">
+    <Drawer open={!observerReadOnly&&manageOpen} onClose={()=>setManageOpen(false)} title="Các lần thi thử">
       <div className="aug-mock-manager"><div className="aug-mock-manager-actions"><SecondaryButton type="button" onClick={downloadTemplate} disabled={!students.length}>Mẫu nhập điểm</SecondaryButton><SecondaryButton type="button" onClick={downloadCsv} disabled={!canExport}>Xuất bảng điểm</SecondaryButton><SecondaryButton type="button" onClick={downloadComparison} disabled={!comparison.ready}>Xuất đối chiếu</SecondaryButton></div>
       <div className="aug-mock-manager-count">{totalFilled}/{totalCells} · {students.length} học sinh</div>
       {exams.map((exam,index)=><div className="aug-mock-manager-item" key={exam.id}><input aria-label={'Tên lần thi thử '+(index+1)} value={exam.label} maxLength={100} disabled={disabled||exam.locked} onChange={ev=>onRename(exam.id,ev.target.value)}/><input type="date" aria-label={'Ngày thi thử lần '+(index+1)} value={exam.date||''} disabled={disabled||exam.locked} onChange={ev=>onDate(exam.id,ev.target.value)}/><div><SecondaryButton type="button" disabled={disabled} onClick={()=>{if(window.confirm(exam.locked?'Mở khóa '+exam.label+'?':'Khóa '+exam.label+'?'))onSetLock(exam.id,!exam.locked)}}>{exam.locked?<LockKeyhole size={14}/>:<UnlockKeyhole size={14}/>} {exam.locked?'Đã khóa':'Khóa'}</SecondaryButton><SecondaryButton type="button" disabled={disabled||exam.locked} onClick={()=>{if(window.confirm('Xóa '+exam.label+' và toàn bộ điểm đã nhập?'))onRemove(exam.id)}}><Trash2 size={14}/> Xóa</SecondaryButton></div></div>)}
