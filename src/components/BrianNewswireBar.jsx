@@ -1,9 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './BrianNewswireBar.css';
 
 const FEED_TTL = 8 * 60 * 1000;
-const ROTATE_MS = 6500;
-const TRANSITION_MS = 640;
+const SCROLL_PX_PER_SECOND = 65;
 const CACHE_KEY = 'bes-news-feed-v2:vi:all';
 const OPEN_ITEM_KEY = 'bes-newswire-open-item-v1';
 
@@ -94,16 +93,14 @@ export default function BrianNewswireBar({ language = 'vi' }) {
   const [items, setItems] = useState(() => readCache()?.items || []);
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [cycle, setCycle] = useState(0);
+  const wrapRef = useRef(null);
+  const storyRef = useRef(null);
   const [hovered, setHovered] = useState(false);
   const [loading, setLoading] = useState(() => !readCache()?.items?.length);
   const [now, setNow] = useState(() => new Date());
   const requestRef = useRef(0);
-  const activeIndexRef = useRef(0);
-  const transitionRef = useRef(null);
-  const transitionTimerRef = useRef(null);
-  const transitionTokenRef = useRef(0);
-  const [transition, setTransition] = useState(null);
-
   const visibleItems = useMemo(
     () => items.filter((item) => item?.title).slice(0, 12),
     [items],
@@ -113,14 +110,6 @@ export default function BrianNewswireBar({ language = 'vi' }) {
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60 * 1000);
     return () => window.clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    activeIndexRef.current = activeIndex;
-  }, [activeIndex]);
-
-  useEffect(() => () => {
-    if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
   }, []);
 
   useEffect(() => {
@@ -157,54 +146,38 @@ export default function BrianNewswireBar({ language = 'vi' }) {
   }, []);
 
   useEffect(() => {
-    if (activeIndex < visibleItems.length) return;
-    activeIndexRef.current = 0;
-    transitionRef.current = null;
-    setTransition(null);
-    setActiveIndex(0);
+    if (activeIndex >= visibleItems.length && activeIndex !== 0) setActiveIndex(0);
   }, [activeIndex, visibleItems.length]);
+
+  // Read the actual headline and lane widths, so the entire title passes
+  // through at a stable reading speed, even on ultra-wide displays.
+  useLayoutEffect(() => {
+    const lane = wrapRef.current;
+    const story = storyRef.current;
+    if (!lane || !story || !current) return;
+    const measure = () => {
+      const laneWidth = lane.clientWidth;
+      const storyWidth = story.scrollWidth;
+      if (!laneWidth || !storyWidth) return;
+      lane.style.setProperty('--wire-start', laneWidth + 'px');
+      lane.style.setProperty('--wire-end', (-storyWidth - 20) + 'px');
+      lane.style.setProperty('--wire-duration', ((laneWidth + storyWidth + 20) / SCROLL_PX_PER_SECOND) + 's');
+      lane.dataset.measured = 'true';
+    };
+    measure();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    observer?.observe(lane);
+    observer?.observe(story);
+    window.addEventListener('resize', measure);
+    return () => { observer?.disconnect(); window.removeEventListener('resize', measure); delete lane.dataset.measured; };
+  }, [current, cycle]);
 
   function move(delta) {
     const length = visibleItems.length;
-    if (length < 2 || transitionRef.current) return;
-
-    const fromIndex = Math.min(activeIndexRef.current, length - 1);
-    const toIndex = (fromIndex + delta + length) % length;
-    const from = visibleItems[fromIndex];
-    const to = visibleItems[toIndex];
-    if (!from || !to || from === to) return;
-
-    activeIndexRef.current = toIndex;
-    setActiveIndex(toIndex);
-
-    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (prefersReducedMotion) return;
-
-    const token = ++transitionTokenRef.current;
-    const nextTransition = {
-      from,
-      to,
-      direction: delta < 0 ? 'backward' : 'forward',
-      token,
-    };
-    transitionRef.current = nextTransition;
-    setTransition(nextTransition);
-
-    if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
-    transitionTimerRef.current = window.setTimeout(() => {
-      if (transitionRef.current?.token !== token) return;
-      transitionRef.current = null;
-      setTransition(null);
-    }, TRANSITION_MS);
+    if (!length) return;
+    setActiveIndex(index => (index + delta + length) % length);
+    setCycle(value => value + 1);
   }
-
-  useEffect(() => {
-    if (paused || hovered || visibleItems.length < 2) return undefined;
-    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    const delay = prefersReducedMotion ? 10000 : ROTATE_MS;
-    const timer = window.setInterval(() => move(1), delay);
-    return () => window.clearInterval(timer);
-  }, [hovered, paused, visibleItems.length]);
 
   const openItem = (item = current) => {
     if (!item) return;
@@ -221,15 +194,15 @@ export default function BrianNewswireBar({ language = 'vi' }) {
     window.location.hash = '#/news';
   };
 
-  const renderStory = (item, extraClass = '', options = {}) => (
+  const renderStory = (item) => (
     <button
-      key={options.key || item.id || item.link || item.title}
+      key={`${item.id || item.link || item.title}-${cycle}`}
+      ref={storyRef}
       type="button"
-      className={`brian-newswire__story${extraClass ? ` ${extraClass}` : ''}`}
+      className="brian-newswire__story"
       onClick={() => openItem(item)}
       title={item.title}
-      aria-hidden={options.hidden || undefined}
-      tabIndex={options.hidden ? -1 : undefined}
+      onAnimationEnd={(event) => { if (event.target === event.currentTarget && event.animationName === "av-wire-cross") move(1); }}
     >
       <span className="brian-newswire__category">{categoryLabel(item, t)}</span>
       <strong>{item.title}</strong>
@@ -242,13 +215,12 @@ export default function BrianNewswireBar({ language = 'vi' }) {
 
   return (
     <section
-      className="brian-newswire"
+      className="brian-newswire av-cinematic-newswire"
       aria-label={language === 'vi' ? 'Thanh tin vắn Brian' : 'Brian newswire'}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+
     >
       <div className="brian-newswire__identity">
-        <span className="brian-newswire__live" aria-hidden="true" />
+        <svg className="av-wire-megaphone" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h7l14-6v20l-14-6H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Zm7 8 3 8h4l-2-8M25 13c4 0 4 6 0 6"/></svg>
         <span className="brian-newswire__label">
           <strong>{t.label}</strong>
           <small>{t.sublabel}</small>
@@ -263,24 +235,19 @@ export default function BrianNewswireBar({ language = 'vi' }) {
 
       <div className="brian-newswire__divider is-short" aria-hidden="true" />
 
-      <div
-        className={`brian-newswire__story-wrap${transition ? ` is-transitioning is-${transition.direction}` : ''}`}
-        aria-live="polite"
-        aria-atomic="true"
+      <div ref={wrapRef}
+        className={`brian-newswire__story-wrap${paused || hovered || focused ? ' is-paused' : ''}`}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
       >
-        {loading && !current ? (
-          <div className="brian-newswire__story is-loading">{t.loading}</div>
-        ) : transition ? (
-          <>
-            {renderStory(transition.from, 'is-motion-layer is-exit', { hidden: true, key: `${transition.token}-from` })}
-            {renderStory(transition.to, 'is-motion-layer is-enter', { key: `${transition.token}-to` })}
-          </>
-        ) : current ? renderStory(current) : null}
+        {loading && !current ? <div className="brian-newswire__story is-loading">{t.loading}</div> : current ? renderStory(current) : null}
       </div>
 
       <div className="brian-newswire__controls">
         <button type="button" onClick={() => move(-1)} aria-label={t.prev} title={t.prev} disabled={visibleItems.length < 2}><Icon name="prev" /></button>
-        <button type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? t.play : t.pause} title={paused ? t.play : t.pause} className={paused ? 'is-paused' : ''}><Icon name={paused ? 'play' : 'pause'} /></button>
+        <button type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? t.play : t.pause} title={paused ? t.play : t.pause} aria-pressed={paused} className={paused ? 'is-paused' : ''}><Icon name={paused ? 'play' : 'pause'} /></button>
         <button type="button" onClick={() => move(1)} aria-label={t.next} title={t.next} disabled={visibleItems.length < 2}><Icon name="next" /></button>
       </div>
 
