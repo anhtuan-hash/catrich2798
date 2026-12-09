@@ -26,7 +26,7 @@ const labels = {
     admin: 'Admin',
     login: 'Sign in',
     register: 'Register',
-    subtitle: 'Brian English',
+    subtitle: '@augustverse',
     logout: 'Logout',
     account: 'Account',
     guest: 'Guest',
@@ -83,10 +83,10 @@ export default function Navbar({ route, language, setLanguage, hasApiKey, curren
   return (
     <header className="topbar metro-topbar bes-navbar" aria-label="Main navigation">
       <div className="nav-wrap bes-navbar-inner">
-        <button className="brand bes-brand" onClick={(event) => navTo('home', event.currentTarget)} aria-label="Brian English Studio">
-          <img className="brand-logo bes-brand-logo" src="/logo-brian-english.png" alt="Brian English logo" />
+        <button className="brand bes-brand" onClick={(event) => navTo('home', event.currentTarget)} aria-label="@augustverse Studio">
+          <img className="brand-logo bes-brand-logo" src="/augustverse-mark.svg" alt="@augustverse logo" />
           <span className="bes-brand-text">
-            <strong>Brian English</strong>
+            <strong>@augustverse</strong>
             <small>{t.subtitle}</small>
           </span>
         </button>

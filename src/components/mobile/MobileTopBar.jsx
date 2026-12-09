@@ -60,7 +60,7 @@ export default function MobileTopBar({
         title={vi ? 'Trang chủ' : 'Home'}
       >
         <span className="bes-mobile-brand__mark" aria-hidden="true">
-          <img className="bes-mobile-brand__logo" src="/brian-english-brand-logo.png" alt="" />
+          <img className="bes-mobile-brand__logo" src="/augustverse-mark.svg" alt="" />
         </span>
       </button>
 

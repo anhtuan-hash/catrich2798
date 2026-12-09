@@ -218,7 +218,7 @@ export function externalAppFromTool(tool = {}) {
     title: tool.name,
     titleVi: tool.name,
     desc: tool.description || (isHtml ? 'Approved HTML application.' : 'Embedded website application.'),
-    descVi: tool.description || (isHtml ? 'Ứng dụng HTML đã được TTCM duyệt.' : 'Ứng dụng website chạy trực tiếp trong Brian.'),
+    descVi: tool.description || (isHtml ? 'Ứng dụng HTML đã được TTCM duyệt.' : 'Ứng dụng website chạy trực tiếp trong @augustverse.'),
     status: isHtml ? 'Approved HTML' : 'Embedded website',
     statusVi: isHtml ? 'Ứng dụng HTML · Đã duyệt' : 'Website nhúng · Đã duyệt',
     icon: tool.icon || (isHtml ? 'HTM' : 'WEB'),

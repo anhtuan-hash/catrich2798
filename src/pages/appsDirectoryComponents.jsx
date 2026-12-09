@@ -152,12 +152,12 @@ export function AppsDirectoryHero({ language, isAdmin, editMode, saving, visible
         <img src="/assets/hue-editorial/fine-ink/ngo-mon-blossoms.webp" srcSet="/assets/hue-editorial/fine-ink/ngo-mon-blossoms.webp 1x, /assets/hue-editorial/fine-ink/ngo-mon-blossoms@2x.webp 2x" alt="" loading="eager" decoding="async"/>
       </div>}
       <div className="editorial-apps-hero-copy">
-        <p className="editorial-apps-eyebrow">{hueEditorial ? 'AUGUSTVERSE · APP DIRECTORY' : 'BRIAN ENGLISH · APP DIRECTORY'}</p>
+        <p className="editorial-apps-eyebrow">{hueEditorial ? '@augustverse · APP DIRECTORY' : '@augustverse · APP DIRECTORY'}</p>
         <h1>{vi ? <><span className="editorial-apps-title-line">Kho <em>ứng dụng</em></span>{!hueEditorial && <><br /><span className="editorial-apps-subtitle-line">dành cho giáo viên</span></>}</> : <><span className="editorial-apps-title-line">{hueEditorial ? <>App <em>directory</em></> : <>Teacher <em>app</em></>}</span>{!hueEditorial && <><br /><span className="editorial-apps-subtitle-line">directory</span></>}</>}</h1>
         <p className="editorial-apps-lede">
           {hueEditorial
             ? (vi ? 'Tập hợp các công cụ, học liệu và tiện ích hỗ trợ dạy học, quản lí và chuyên môn trong một không gian thống nhất.' : 'Teaching tools, learning resources and school management utilities in one unified workspace.')
-            : (vi ? 'Khám phá và sử dụng các ứng dụng học tập hữu ích dành riêng cho giáo viên Brian English.' : 'Discover and launch useful teaching applications built for the Brian English workspace.')}
+            : (vi ? 'Khám phá và sử dụng các ứng dụng học tập hữu ích dành riêng cho giáo viên @augustverse.' : 'Discover and launch useful teaching applications built for the @augustverse workspace.')}
         </p>
 
         <div className="editorial-apps-hero-actions">

@@ -46,8 +46,8 @@ export function WebsiteAppCard({ app, onOpen, language = 'vi' }) {
   const accent = app.accent || group?.accent || tone(app.externalUrl || app.fileName || app.title);
   const appTitle = app.title || (language === 'vi' ? 'Ứng dụng đã duyệt' : 'Approved application');
   const description = app.descVi || app.description || (language === 'vi'
-    ? 'Ứng dụng đã được TTCM duyệt và có thể chạy trực tiếp trong Brian.'
-    : 'Approved by the department head and available directly in Brian.');
+    ? 'Ứng dụng đã được TTCM duyệt và có thể chạy trực tiếp trong @augustverse.'
+    : 'Approved by the department head and available directly in @augustverse.');
   const sourceLabel = htmlApp ? 'HTML' : 'Website';
   const groupLabel = group?.label || (htmlApp ? 'Ứng dụng HTML' : 'Ứng dụng website');
 
@@ -97,10 +97,10 @@ export function WebsiteAppCard({ app, onOpen, language = 'vi' }) {
           className="external-approved-embed-preview"
           onClick={() => onOpen(app)}
           title={language === 'vi'
-            ? 'Xem trò chơi công khai trong Brian (không đăng nhập Google)'
-            : 'Preview public activities in Brian without Google sign-in'}
+            ? 'Xem trò chơi công khai trong @augustverse (không đăng nhập Google)'
+            : 'Preview public activities in @augustverse without Google sign-in'}
         >
-          {language === 'vi' ? 'Xem trong Brian' : 'Preview in Brian'}
+          {language === 'vi' ? 'Xem trong @augustverse' : 'Preview in @augustverse'}
         </button>
       ) : null}
     </article>
