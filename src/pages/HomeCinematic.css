@@ -207,3 +207,97 @@ html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-h
 @media (prefers-reduced-motion:reduce) {
   html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-grade-portal {transition:none!important;}
 }
+
+/* V3: an independent, full-bleed scene. No legacy .bha-hero/.hero-cms
+   background, geometry, cached source or default-image CSS can select it. */
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero:has(.av-cinematic-master-hero) {
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+  padding:0!important;margin:0!important;border:0!important;background:none!important;overflow:hidden!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero {
+  box-sizing:border-box!important;position:absolute!important;inset:0!important;isolation:isolate!important;display:block!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;background:#f7eedf!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .av-master-scene-image {
+  display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;max-width:none!important;
+  object-fit:cover!important;object-position:center center!important;transform:none!important;opacity:1!important;filter:none!important;clip-path:none!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;pointer-events:none!important;z-index:0!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero::before {
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse 42% 62% at 4% 27%,#fff4e6ec 0%,#fff4e6aa 40%,transparent 100%);
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .av-master-scene-content {
+  position:absolute!important;z-index:2!important;top:6%!important;left:3.3%!important;
+  width:40%!important;max-width:40%!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  gap:clamp(7px,1.6vh,16px)!important;padding:0!important;margin:0!important;transform:none!important;color:#102b3d!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .av-master-seal {display:grid;place-items:center;width:clamp(32px,3.4vw,54px);height:clamp(32px,3.4vw,54px);background:#970f18;color:#fff1dc;border:1px solid #fff1dc;outline:2px solid #980d18;outline-offset:1px;border-radius:5px;margin-left:2px;}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .av-master-seal svg {width:85%;height:85%;}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .av-master-scene-content h1 {
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  margin:0 0 0 2.1vw!important;padding:0 0 0 1.9vw!important;border-left:2px solid #a21d28!important;
+  font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(36px,min(5.95vw,10.9vh),98px)!important;
+  font-style:italic!important;font-weight:500!important;line-height:.99!important;letter-spacing:-.052em!important;color:#102b3d!important;
+  background:none!important;filter:none!important;text-shadow:none!important;white-space:normal!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .av-master-scene-content h1 span {
+  display:block!important;font:inherit!important;letter-spacing:inherit!important;color:inherit!important;line-height:inherit!important;white-space:nowrap!important;
+  -webkit-text-fill-color:currentColor!important;background:none!important;filter:none!important;text-shadow:none!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .av-master-scene-content h1 span:last-child {color:#9c101a!important;}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .av-master-scene-content :is(h2,p) {font:500 clamp(11px,1.05vw,15px)/1.4 system-ui,sans-serif!important;max-width:35ch!important;margin:0 0 0 4vw!important;}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .hero-cms__actions {display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important;margin:clamp(5px,1.4vh,14px) 0 0 1.6vw!important;}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .hero-cms__button {display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;cursor:pointer!important;min-height:35px!important;white-space:nowrap!important;box-shadow:none!important;}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .hero-cms__button.is-primary {
+  font:500 clamp(15px,1.65vw,26px)/1.1 system-ui,sans-serif!important;color:#fff7e7!important;
+  background:linear-gradient(120deg,#ba1922,#8f0f18)!important;border:2px solid #e7bb70!important;border-radius:999px!important;
+  padding:clamp(9px,1.4vh,15px) clamp(18px,2.7vw,42px)!important;box-shadow:0 2px 8px #70241d32!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .hero-cms__button.is-secondary {font:600 12px/1.2 system-ui,sans-serif!important;background:#fff8e9c7!important;color:#102b3d!important;border:1px solid #c9ab7c!important;border-radius:999px!important;padding:8px 12px!important;}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .hero-cms__edit {position:absolute!important;z-index:5!important;top:12px!important;right:18px!important;display:flex!important;align-items:center!important;gap:7px!important;padding:10px 13px!important;background:#fffaf1!important;color:#102b3d!important;border:1px solid #d9c9b5!important;border-radius:10px!important;font:600 12px/1.2 system-ui,sans-serif!important;}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-portals {right:12.8%!important;width:50.5%!important;bottom:11%!important;height:45.5%!important;gap:clamp(8px,1.8vw,30px)!important;}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-light-platform {right:3%!important;bottom:2%!important;width:72%!important;max-height:23%!important;opacity:.96!important;}
+/* Actual fourth column, not a relocated CSS-only credit line. */
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer {background:#f7eedf!important;padding:5px 1.8% 10px!important;margin:0!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-footer-grid {
+  display:grid!important;grid-template-columns:25% 24% 32% 19%!important;gap:0!important;align-items:center!important;
+  padding:clamp(8px,1.25vh,14px) 1.1%!important;border:1px solid #b99a61!important;border-radius:20px!important;
+  position:relative!important;isolation:isolate!important;background:#faefdd!important;box-shadow:inset 0 0 0 2px #fff7e9!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-footer-grid::before {content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;width:100%!important;height:100%!important;background:url('/assets/home/cinematic-v2/06_footer_ornament.webp') center/100% 100% no-repeat!important;opacity:.24!important;border-radius:inherit!important;pointer-events:none!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-footer-grid section {min-width:0!important;border-left:1px solid #be9e6c!important;padding:0 clamp(9px,1.3vw,22px)!important;align-self:stretch!important;display:flex!important;flex-direction:column!important;justify-content:center!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-partners {display:flex!important;align-items:center!important;justify-content:center!important;gap:clamp(7px,1.2vw,18px)!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-partners img {width:clamp(35px,5.1vw,79px)!important;height:clamp(40px,8.1vh,85px)!important;object-fit:contain!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;filter:none!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-footer-grid h2 {font:700 clamp(10px,1.05vw,16px)/1.16 system-ui,sans-serif!important;margin:0 0 5px!important;color:#102b3d!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-footer-grid li {font:400 clamp(9px,.76vw,12px)/1.22 system-ui,sans-serif!important;padding:1px 0!important;border:0!important;color:#172c35!important;white-space:normal!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-profile li {grid-template-columns:15px minmax(0,1fr)!important;gap:7px!important;align-items:start!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-profile li svg {width:13px!important;height:13px!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .av-home-signature button {display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;width:100%!important;min-width:0!important;border:0!important;background:transparent!important;color:#102b3d!important;text-align:center!important;cursor:pointer!important;padding:0!important;margin:0!important;box-shadow:none!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .av-home-signature button svg {width:clamp(56px,7.3vw,115px)!important;height:auto!important;color:#a67834!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .av-home-signature button span {font:400 clamp(9px,.82vw,13px)/1.2 system-ui,sans-serif!important;color:#4c473d!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .av-home-signature button strong {font:700 clamp(10px,.95vw,15px)/1.2 system-ui,sans-serif!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .av-home-signature button:focus-visible {outline:2px solid #a21d28!important;outline-offset:3px!important;}
+@media(max-width:1050px) and (min-width:801px) {
+ html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .av-master-scene-content {left:3%!important;width:43%!important;max-width:43%!important;}
+ html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .av-master-scene-content h1 {font-size:clamp(34px,5.9vw,70px)!important;}
+ html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-portals {right:7%!important;width:53%!important;}
+}
+@media(max-height:650px) and (min-width:801px) {
+ html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .av-master-scene-content {top:4%!important;gap:7px!important;}
+ html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .av-master-scene-content h1 {font-size:clamp(30px,8.6vh,66px)!important;}
+ html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .av-master-seal {width:29px!important;height:29px!important;}
+ html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-footer-grid {padding:5px 1%!important;}
+ html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-partners img {height:45px!important;}
+}
+@media(max-width:800px) {
+ html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .av-master-scene-image {object-position:66% center!important;}
+ html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .av-master-scene-content {top:5%!important;left:5%!important;width:90%!important;max-width:90%!important;}
+ html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-master-hero .av-master-scene-content h1 {font-size:clamp(33px,8vw,54px)!important;}
+ html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-portals {width:94%!important;right:3%!important;height:42%!important;bottom:7%!important;}
+ html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-light-platform {width:100%!important;right:0!important;}
+ html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-footer-grid {grid-template-columns:1fr!important;gap:10px!important;padding:12px!important;}
+ html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-footer-grid section {border-left:0!important;padding:8px 0!important;border-top:1px solid #dec5a0!important;}
+ html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-footer-grid li {font-size:12px!important;}
+}
