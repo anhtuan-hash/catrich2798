@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {isAdminRole} from '../../utils/roles.js';
 import {supabase} from '../../utils/supabase.js';
-import {DEFAULT_MUSIC,loadMusic,parseDriveTrack,driveAudioSource,normalizeMusic} from '../../utils/homeMusicConfig.js';
+import {DEFAULT_MUSIC,loadMusic,parseDriveTrack,driveAudioSource,normalizeMusic,DRIVE_MUSIC_API_KEY} from '../../utils/homeMusicConfig.js';
 const fieldStyle={padding:10,border:'1px solid #a8a8a8',borderRadius:8,background:'transparent',color:'inherit',width:'100%',minWidth:0};
 export default function HomeMusicSettings({currentUser,language='vi'}){
   const vi=language!=='en';
@@ -14,7 +14,7 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
   const stopTest=()=>{if(tester.current){tester.current.pause();tester.current.removeAttribute('src');tester.current.load();}setTest(null);};
   const checkTrack=(row,i)=>{
     const source=driveAudioSource(row);
-    if(!source){setStatus(vi?'Link Google Drive không hợp lệ.':'Invalid Google Drive file URL.');return;}
+    if(!source){setStatus(!DRIVE_MUSIC_API_KEY?(vi?'Chưa cấu hình Google Drive API cho website.':'Google Drive API key not configured.'):(vi?'Link này cần resource key hoặc không hợp lệ; hãy dùng file công khai không cần resource key.':'Invalid or resource-key-protected file.'));return;}
     stopTest();setTest({row:i,source,state:'loading'});
   };
   const save=async(e)=>{
@@ -36,6 +36,7 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
     <div><small>AUGUSTVERSE MUSIC</small><h3>{vi?'Nhạc nền toàn website':'Sitewide background music'}</h3></div>
     <div style={{display:'grid',gap:8}}>
       <strong>{vi?'Danh sách phát Google Drive':'Google Drive playlist'}</strong>
+      {!DRIVE_MUSIC_API_KEY&&<p role="status">{vi?'Chưa cấu hình API key Google Drive (VITE_GOOGLE_DRIVE_MUSIC_API_KEY) trên Vercel. Chưa thể phát thử.':'Google Drive API key is not configured on Vercel. Playback is unavailable.'}</p>}
       {rows.map((row,i)=><div key={i} style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}}>
         <input style={{...fieldStyle,flex:'1 1 170px',width:'auto'}} type="url" aria-label={(vi?'Link bài ':'Track URL ')+(i+1)} placeholder="https://drive.google.com/file/d/…/view" value={row} onChange={e=>{stopTest();setRows(old=>old.map((x,j)=>j===i?e.target.value:x))}}/>
         <button type="button" onClick={()=>checkTrack(row,i)} disabled={!parseDriveTrack(row)}>{vi?'Thử':'Test'}</button>
@@ -44,7 +45,7 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
       <button type="button" disabled={rows.length>=100} onClick={()=>setRows(old=>[...old,''])}>{vi?'+ Thêm bài hát':'+ Add track'}</button>
       {test&&<div style={{display:'grid',gap:5}}>
         <audio key={test.source} ref={tester} src={test.source} preload="metadata" controls onLoadedMetadata={()=>setTest(old=>old?{...old,state:'ready'}:old)} onError={()=>setTest(old=>old?{...old,state:'error'}:old)}/>
-        <small role="status">{test.state==='ready'?(vi?'Đã đọc được âm thanh. Nhấn phát để thử.':'Audio metadata loaded. Press play to test.'):test.state==='error'?(vi?'Không đọc được file. Kiểm tra quyền chia sẻ và tải xuống.':'Cannot read file. Check sharing and download access.'):(vi?'Đang kiểm tra file…':'Checking file…')}</small>
+        <small role="status">{test.state==='ready'?(vi?'Đã đọc được âm thanh. Nhấn phát để thử.':'Audio metadata loaded. Press play to test.'):test.state==='error'?(vi?'Không phát được qua Drive API. Kiểm tra quyền tải xuống, API key, giới hạn API hoặc định dạng âm thanh.':'Drive API playback failed. Check download permission, API key, quota or audio format.'):(vi?'Đang kiểm tra file…':'Checking file…')}</small>
         <button type="button" onClick={stopTest}>{vi?'Đóng thử nhạc':'Close test'}</button>
       </div>}
     </div>
