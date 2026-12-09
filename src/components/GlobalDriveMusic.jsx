@@ -31,7 +31,9 @@ function RemoteMusicProvider({children,route}){
   const receive=e=>{
    if(e.source!==window.parent||!PARENT_ORIGINS.includes(e.origin)||e.data?.nonce!==nonce||e.data?.protocol!==PROTOCOL_VERSION||e.data?.type!==MUSIC_STATE)return;
    const next=musicState(e.data);if(!next)return;
+   const first=!parentOrigin.current;
    parentOrigin.current=e.origin;setState(next);
+   if(first)send('route',{route:route==='home'?'home':'other'});
   };
   window.addEventListener('message',receive);
   send('sync');send('route',{route:route==='home'?'home':'other'});
