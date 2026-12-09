@@ -184,9 +184,10 @@ html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #ro
 /* Reports and settings align with Apps, using its actual Ngo Mon artwork. */
 html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .btp-shell .mr-report-lead,
 html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .sl2-hue-editorial .sl2-heading {
-  padding:var(--av-hero-gutter)!important;
-  justify-content:center;
-  align-items:flex-start;
+  padding:clamp(16px,2vw,30px) var(--av-hero-gutter)!important;
+  justify-content:flex-start!important;
+  align-items:center!important;
+  text-align:start!important;
 }
 html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .btp-shell .mr-report-lead::before,
 html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .sl2-hue-editorial .sl2-heading::before {
@@ -207,8 +208,16 @@ html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #ro
   border-inline-start:2px solid var(--av-hero-red)!important;
 }
 html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .sl2-hue-editorial .sl2-heading > div {
+  flex:0 1 56%!important;
+  width:56%!important;
   max-width:56%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:4px 0 4px clamp(13px,2vw,26px)!important;
   border-inline-start:2px solid var(--av-hero-red)!important;
+  position:relative;
+  z-index:2;
+  text-align:start!important;
 }
 html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .blr-shell .blr-editorial-hero {
   background-image:none!important;
@@ -282,4 +291,26 @@ html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #ro
 html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root .app-shell:not([data-route="apps"],[data-route="dashboard"],[data-route="home"],[data-route="auth"],[data-route="login"],[data-gradebook-scrapbook="on"],[data-assessment-scrapbook="on"],[data-halloween-home-v4="on"]) .external-app-editorial-shell .external-app-editorial-feature {
   border-color:#ddd4c8!important;
   box-shadow:0 2px 6px #57413912!important;
+}
+
+/* Settings: retain shared outer geometry; align the title with the other Huế heroes. */
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root#root .app-shell[data-route="settings"] .sl2-hue-editorial .sl2-heading > div > h1 {
+  max-width:none!important;
+  font-size:clamp(32px,4.4vw,66px)!important;
+  line-height:1.1!important;
+  text-wrap:wrap;
+  margin:0!important;
+}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root#root .app-shell[data-route="settings"] .sl2-hue-editorial .sl2-heading > div > p {max-width:46ch;margin:10px 0 0!important;line-height:1.45!important;}
+html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root#root .app-shell[data-route="settings"] .sl2-hue-editorial .sl2-heading::before {
+  inset:0 0 0 36%!important;
+  background:var(--av-hero-art) right center / contain no-repeat!important;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 40%)!important;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 40%)!important;
+}
+@media(max-width:800px){
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root#root .app-shell[data-route="settings"] .sl2-hue-editorial .sl2-heading{align-items:flex-start!important;align-content:flex-start!important;}
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root#root .app-shell[data-route="settings"] .sl2-hue-editorial .sl2-heading > div{flex-basis:100%!important;width:100%!important;max-width:100%!important;}
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root#root .app-shell[data-route="settings"] .sl2-hue-editorial .sl2-heading > div > h1{font-size:clamp(32px,7vw,49px)!important;}
+  html[data-brian-design="hue"]:not([data-theme="dark"]) body:not(.theme-dark) #root#root#root#root .app-shell[data-route="settings"] .sl2-hue-editorial .sl2-heading::before{inset:42% 0 0 0!important;background-position:center bottom!important;mask-image:linear-gradient(180deg,transparent,#000 35%)!important;-webkit-mask-image:linear-gradient(180deg,transparent,#000 35%)!important;opacity:1!important;}
 }
