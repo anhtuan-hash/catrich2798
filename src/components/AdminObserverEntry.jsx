@@ -2,9 +2,15 @@ import React, {useEffect,useRef,useState} from 'react';
 import {supabase} from '../utils/supabase.js';
 const DEMO_EMAIL='demo@accounts.brianenglish.studio';
 const OWNER='anhtuan@pek.edu.vn';
-const request=async(module,workspace)=>{
+const MODULES=[
+  ['ttcm','Tổ chuyên môn'],['reports','Báo cáo tháng'],['learning-reports','Báo cáo học tập'],
+  ['lesson-check','Kiểm tra, đánh giá'],['question-bank','Ngân hàng câu hỏi'],['tests','Đề kiểm tra'],
+  ['work-hub','Kênh công việc'],['resources','Kho học liệu']
+];
+const request=async(module,workspace,offset=0)=>{
   const {data,error}=await supabase.rpc('av_admin_observer_read',{
-    p_module:module,p_workspace_id:workspace?.workspace_id??null,p_class_name:workspace?.class_name??null
+    p_module:module,p_workspace_id:workspace?.workspace_id??null,p_class_name:workspace?.class_name??null,
+    p_school_year:workspace?.school_year??null,p_offset:offset
   });
   if(error)throw error;
   return data;
@@ -43,11 +49,11 @@ export default function AdminObserverEntry({currentUser}){
     }catch{if(generation.current===run)setError('Không thể xác minh quyền hoặc tải dữ liệu.');}
     finally{if(generation.current===run)setBusy(false)}
   }
-  async function select(module,workspace){
+  async function select(module,workspace=null,offset=0){
     const run=++generation.current;
-    setSelected({module,workspace});setDetail(null);setBusy(true);setError('');
+    setSelected({module,workspace,offset});setDetail(null);setBusy(true);setError('');
     try{
-      const data=await request(module,workspace);
+      const data=await request(module,workspace,offset);
       if(generation.current===run)setDetail(data);
     }catch{if(generation.current===run){setClasses(null);setSelected(null);setError('Quyền đọc hoặc dữ liệu không còn khả dụng.');}}
     finally{if(generation.current===run)setBusy(false)}
@@ -58,7 +64,7 @@ export default function AdminObserverEntry({currentUser}){
     {open&&<dialog ref={dialog} onCancel={e=>{e.preventDefault();close()}} onClose={close}
       aria-label="Quan sát quản trị — chỉ đọc" style={{width:'min(1120px,95vw)',maxHeight:'90dvh',border:'1px solid #ded5c8',borderRadius:12,padding:20,background:'#faf8f4',color:'#202020',overflow:'auto'}}>
       <header style={{display:'flex',justifyContent:'space-between',gap:16,alignItems:'center',borderBottom:'1px solid #d9d0c2',paddingBottom:12}}>
-        <div><strong>Quan sát quản trị · CHỈ ĐỌC</strong><div>{OWNER}</div><small>Bản thử nghiệm: Sổ điểm và Chủ nhiệm</small></div>
+        <div><strong>Quan sát quản trị · CHỈ ĐỌC</strong><div>{OWNER}</div><small>Không gian quan sát dữ liệu được cấp quyền</small></div>
         <button type="button" onClick={close}>Về chế độ cá nhân</button>
       </header>
       {busy&&<p role="status">Đang tải dữ liệu…</p>}
@@ -68,15 +74,27 @@ export default function AdminObserverEntry({currentUser}){
           <h3>{module==='gradebook'?'Sổ điểm':'Chủ nhiệm'}</h3>
           {(classes[module]||[]).map((w,i)=><button type="button" key={module+'-'+i} onClick={()=>select(module,w)}
             style={{display:'block',width:'100%',marginBottom:6,textAlign:'left'}}>{w.class_name} · {w.school_year}</button>)}
-        </section>)}</nav>
+        </section>)}<section><h3>Quản lý chuyên môn</h3>{MODULES.map(([id,label])=><button type="button" key={id} onClick={()=>select(id)} style={{display:'block',width:'100%',marginBottom:6,textAlign:'left'}}>{label}</button>)}</section></nav>
         <main aria-busy={busy}>
-          {selected&&<h2>{selected.workspace.class_name} · {selected.workspace.school_year}</h2>}
-          {detail&&<>
+          {selected&&<h2>{selected.workspace ? selected.workspace.class_name+' · '+selected.workspace.school_year : MODULES.find(([id])=>id===selected.module)?.[1]}</h2>}
+          {detail&&selected?.workspace&&<>
             <p>{detail.students?.length??0} học sinh</p>
             <table style={{width:'100%',textAlign:'left'}}><thead><tr><th>STT</th><th>Họ tên</th><th>Trạng thái</th></tr></thead>
             <tbody>{(detail.students||[]).map((s,i)=><tr key={s.id??i}><td>{i+1}</td><td>{s.fullName}</td><td>{s.active===false?'Không hoạt động':'Đang học'}</td></tr>)}</tbody></table>
             {['learningGradebook','attendance','conductRecords'].map((field,i)=><details key={field} style={{padding:12,borderBottom:'1px solid #ddd'}}>
               <summary>{['Kết quả học tập','Điểm danh','Rèn luyện'][i]}</summary><Value value={detail[field]}/>
+            </details>)}
+          </>}
+          {detail&&selected&&!selected.workspace&&Array.isArray(detail.rows)&&<>
+            <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}>
+              <span>{detail.total} bản ghi · Trang {Math.floor(selected.offset/50)+1}</span>
+              <button type="button" disabled={busy||selected.offset===0} onClick={()=>select(selected.module,null,Math.max(0,selected.offset-50))}>Trang trước</button>
+              <button type="button" disabled={busy||selected.offset+50>=detail.total} onClick={()=>select(selected.module,null,selected.offset+50)}>Trang sau</button>
+              <button type="button" disabled={busy} onClick={()=>select(selected.module,null,selected.offset)}>Làm mới</button>
+            </div>
+            {detail.rows.map((item,i)=><details key={item.id??i} style={{padding:12,borderBottom:'1px solid #ddd'}}>
+              <summary>{item.title||item.stem||item.department_name||item.report_month||item.period||('Bản ghi '+(selected.offset+i+1))}</summary>
+              <Value value={item}/>
             </details>)}
           </>}
         </main>
