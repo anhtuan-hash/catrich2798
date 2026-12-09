@@ -42,6 +42,9 @@ if(origin!==SANDBOX_ORIGIN||!framed||!validNonce){
       try{
         const seed=validateSeed(event.data.seed);
         started=true;parentOrigin=event.origin;clearInterval(readyTimer);
+        const {seedPresentation}=await import('./presentation.mjs');
+        seedPresentation(seed.presentation||{});
+        const font=seed.presentation?.brian_global_font_settings?.[0];
         // Load the real application's adapters only after isolation is active.
         stage='import-adapters';
         const [{saveLocalHomeroomWorkspace},{saveLocalGradebookClass},{setCurrentHomeroomWorkspaceId},{rememberAssignedHomeroom},{OFFLINE_DEMO_SESSION_KEY}]=await Promise.all([
@@ -51,6 +54,10 @@ if(origin!==SANDBOX_ORIGIN||!framed||!validNonce){
         storage.local.clear();storage.session.clear();
         const user=simulatedUser();
         storage.local.setItem(OFFLINE_DEMO_SESSION_KEY,JSON.stringify(user));
+        if(font){storage.local.setItem('bes-global-font-restore-migration-v1','1');storage.local.setItem('bes-global-font-preset-v1',font.font_preset||'system');storage.local.setItem('bes-global-font-preset-source-v2','sandbox-snapshot');storage.local.setItem('bes-regional-font-settings-v1',JSON.stringify(font.region_fonts||{}));if(font.custom_font_url)storage.local.setItem('bes-global-custom-font-v1',JSON.stringify(font));}
+        const vis=seed.presentation?.app_visibility_settings||[];storage.local.setItem('bes-app-visibility-v1132',JSON.stringify({records:Object.fromEntries(vis.map(r=>[r.app_id,r])),source:'sandbox-snapshot'}));
+        const chrome=seed.presentation?.brian_global_display_settings?.[0];if(chrome)storage.local.setItem('bes-global-chrome-settings-v1',JSON.stringify({showActionDock:chrome.show_action_dock!==false,showNewswire:chrome.show_newswire!==false,updatedAt:chrome.updated_at}));
+        const motion=seed.presentation?.brian_global_motion_settings?.[0];if(motion?.config)storage.local.setItem('bes-global-motion-config-v2',JSON.stringify(motion.config));
         const h=seed.homeroom.map(w=>({...w,classProfile:{...w.classProfile,classType:'homeroom'},settings:{...w.settings,privacyMode:'device-only'},syncMeta:{}}));
         const g=seed.gradebook.map(w=>({...w,classProfile:{...w.classProfile,classType:'subject'},settings:{...w.settings,privacyMode:'device-only'},syncMeta:{}}));
         h.forEach(w=>saveLocalHomeroomWorkspace(w,user));
