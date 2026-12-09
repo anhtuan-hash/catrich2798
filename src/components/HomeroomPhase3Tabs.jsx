@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { UsersRound, UserCheck, Award, ChartNoAxesColumnIncreasing, GraduationCap, CalendarDays, UserRound, Mail, MapPin, FolderOpen, ClipboardList, ArrowUpRight, Pencil, Search, ChevronLeft, ChevronRight, Plus, Copy, Layers3 } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { UsersRound, UserCheck, Award, ChartNoAxesColumnIncreasing, GraduationCap, CalendarDays, UserRound, Mail, MapPin, FolderOpen, ClipboardList, ArrowUpRight, Pencil, Search, ChevronLeft, ChevronRight, Plus, Copy, Layers3, DatabaseBackup, Archive, ClockAlert, ShieldCheck, KeyRound, Eye, EyeOff } from 'lucide-react';
 import './homeroom/HomeroomCommandCenter.css';
+import './homeroom/HomeroomSafetyEditorial.css';
 import {
   addReminder,
   regenerateStudentPortalPin,
@@ -144,6 +145,23 @@ export function StudentSupportTab({ workspace, onCommit, currentUser }) {
 export function DataSafetyTab({ workspace, onCommit, currentUser }) {
   const [backupLabel, setBackupLabel] = useState('');
   const [security, setSecurity] = useState({ ...workspace.portalConfig });
+  const [section, setSection] = useState('pins');
+  const [query, setQuery] = useState('');
+  const [revealedId, setRevealedId] = useState(null);
+  useEffect(() => { setRevealedId(null); setQuery(''); }, [workspace.id, currentUser?.id]);
+  useEffect(() => {
+    if (!revealedId) return undefined;
+    const timer = window.setTimeout(() => setRevealedId(null), 15000);
+    const hide = () => setRevealedId(null);
+    window.addEventListener('blur', hide);
+    document.addEventListener('visibilitychange', hide);
+    return () => { window.clearTimeout(timer); window.removeEventListener('blur', hide); document.removeEventListener('visibilitychange', hide); };
+  }, [revealedId]);
+  const normalize = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d');
+  const term = normalize(query.trim());
+  const students = workspace.students.filter(item => item.active !== false);
+  const visibleStudents = students.filter(item => normalize(item.fullName+' '+(item.code||item.id)).includes(term));
+  const visibleLogs = workspace.auditLogs.filter(item => normalize([item.action,item.summary,item.actorName,item.source,formatDateTime(item.createdAt)].join(' ')).includes(term));
   const summary = buildClassSummary(workspace);
   const createBackup = () => onCommit(createManualBackup(workspace, currentUser, backupLabel), 'Đã tạo bản sao lưu thủ công.').then(() => setBackupLabel(''));
   const restore = (id) => {
@@ -151,23 +169,41 @@ export function DataSafetyTab({ workspace, onCommit, currentUser }) {
     onCommit(restoreWorkspaceBackup(workspace, id, currentUser), 'Đã khôi phục bản sao lưu an toàn; cấu hình truy cập hiện tại được giữ nguyên.');
   };
   const saveSecurity = () => onCommit({ ...workspace, portalConfig: { ...workspace.portalConfig, ...security }, settings: { ...workspace.settings, privacyMode: security.privacyMode || workspace.settings.privacyMode, inactivityLogoutMinutes: Number(security.inactivityLogoutMinutes || workspace.settings.inactivityLogoutMinutes) } }, 'Đã lưu cấu hình an toàn dữ liệu.');
-  const resetPin = (studentId) => onCommit(regenerateStudentPortalPin(workspace, studentId), 'Đã tạo PIN mới cho học sinh.');
+  const resetPin = (studentId) => { setRevealedId(null); return onCommit(regenerateStudentPortalPin(workspace, studentId), 'Đã tạo PIN mới cho học sinh.'); };
   const revoke = () => {
     if (!window.confirm('Thu hồi toàn bộ mã cổng và tạo lại PIN cho tất cả học sinh?')) return;
+    setRevealedId(null);
     onCommit(revokeAllPortalAccess(workspace), 'Đã thu hồi toàn bộ quyền truy cập cổng.');
   };
-  return <div className="hr-tab-stack">
-    <section className="hr-stat-grid"><article className="hr-stat tone-blue"><span>⟲</span><div><small>Bản sao lưu</small><strong>{workspace.backups.length}</strong><em>Tối đa 30 phiên bản</em></div></article><article className="hr-stat tone-green"><span>☷</span><div><small>Nhật ký thay đổi</small><strong>{workspace.auditLogs.length}</strong><em>Ai sửa, lúc nào, nội dung gì</em></div></article><article className="hr-stat tone-orange"><span>♙</span><div><small>Hồ sơ lưu trữ</small><strong>{summary.archivedStudents}</strong><em>Không xóa vĩnh viễn</em></div></article><article className="hr-stat tone-red"><span>!</span><div><small>Việc quá hạn</small><strong>{summary.dueReminders}</strong><em>Nhắc việc chưa hoàn thành</em></div></article></section>
+  return <div className="hr-tab-stack hrs-safety-editorial">
+    <section className="hr-stat-grid"><article className="hr-stat tone-blue"><span><DatabaseBackup size={20} aria-hidden="true"/></span><div><small>Bản sao lưu</small><strong>{workspace.backups.length}</strong></div></article><article className="hr-stat tone-green"><span><ClipboardList size={20} aria-hidden="true"/></span><div><small>Nhật ký thay đổi</small><strong>{workspace.auditLogs.length}</strong></div></article><article className="hr-stat tone-orange"><span><Archive size={20} aria-hidden="true"/></span><div><small>Hồ sơ lưu trữ</small><strong>{summary.archivedStudents}</strong></div></article><article className="hr-stat tone-red"><span><ClockAlert size={20} aria-hidden="true"/></span><div><small>Việc quá hạn</small><strong>{summary.dueReminders}</strong></div></article></section>
 
-    <section className="hr-two-column">
-      <article className="hr-panel"><div className="hr-panel-head"><div><small>Sao lưu & khôi phục</small><h2>Điểm phục hồi dữ liệu</h2></div><button type="button" className="primary" onClick={createBackup}>Tạo sao lưu</button></div><label className="hr-wide-field"><span>Tên bản sao lưu</span><input value={backupLabel} onChange={(e) => setBackupLabel(e.target.value)} placeholder="Ví dụ: Trước khi nhập điểm học kỳ" /></label><div className="hr-backup-list">{workspace.backups.map((item) => <article key={item.id}><div><b>{item.label}</b><small>{formatDateTime(item.createdAt)} · {item.kind === 'automatic' ? 'Tự động' : 'Thủ công'}</small></div><button type="button" onClick={() => restore(item.id)}>Khôi phục</button><button type="button" className="danger" onClick={() => onCommit(removeBackup(workspace, item.id), 'Đã xóa điểm sao lưu.')}>Xóa</button></article>)}</div></article>
+    <section className="hrs-safety-settings">
+      <article className="hr-panel"><div className="hr-panel-head"><h2><DatabaseBackup size={18} aria-hidden="true"/> Sao lưu & khôi phục</h2><button type="button" className="primary" onClick={createBackup}>Tạo sao lưu</button></div><label className="hr-wide-field"><span>Tên bản sao lưu</span><input value={backupLabel} onChange={(e) => setBackupLabel(e.target.value)} /></label><div className="hr-backup-list hrs-safety-scroll" tabIndex={0} aria-label="Sao lưu & khôi phục">{workspace.backups.map((item) => <article key={item.id}><div><b>{item.label}</b><small>{formatDateTime(item.createdAt)} · {item.kind === 'automatic' ? 'Tự động' : 'Thủ công'}</small></div><button type="button" onClick={() => restore(item.id)}>Khôi phục</button><button type="button" className="danger" onClick={() => onCommit(removeBackup(workspace, item.id), 'Đã xóa điểm sao lưu.')}>Xóa</button></article>)}</div></article>
 
-      <article className="hr-panel"><div className="hr-panel-head"><div><small>Bảo mật cổng</small><h2>PIN, khóa truy cập và quyền riêng tư</h2></div><button type="button" className="primary" onClick={saveSecurity}>Lưu bảo mật</button></div><div className="hr-form-grid two"><label><span>Số lần nhập sai tối đa</span><input type="number" min="3" max="10" value={security.maxFailedAttempts || 5} onChange={(e) => setSecurity({ ...security, maxFailedAttempts: Number(e.target.value) })} /></label><label><span>Khóa tạm thời (phút)</span><input type="number" min="5" max="120" value={security.lockMinutes || 15} onChange={(e) => setSecurity({ ...security, lockMinutes: Number(e.target.value) })} /></label><label><span>Phiên truy cập (phút)</span><input type="number" min="10" max="240" value={security.sessionMinutes || 30} onChange={(e) => setSecurity({ ...security, sessionMinutes: Number(e.target.value) })} /></label><label><span>Tự đăng xuất GVCN (phút)</span><input type="number" min="5" max="240" value={security.inactivityLogoutMinutes || workspace.settings.inactivityLogoutMinutes || 30} onChange={(e) => setSecurity({ ...security, inactivityLogoutMinutes: Number(e.target.value) })} /></label><label><span>Chế độ dữ liệu cục bộ</span><select value={security.privacyMode || workspace.settings.privacyMode || 'balanced'} onChange={(e) => setSecurity({ ...security, privacyMode: e.target.value })}><option value="balanced">Cân bằng: lưu local + cloud</option><option value="cloud-only">Ưu tiên cloud, hạn chế local</option><option value="device-only">Chỉ thiết bị hiện tại</option></select></label><label className="hr-check-label"><input type="checkbox" checked={security.requireStrongPin !== false} onChange={(e) => setSecurity({ ...security, requireStrongPin: e.target.checked })} /><span>Bắt buộc PIN 6 chữ số</span></label></div><button type="button" className="danger wide" onClick={revoke}>Thu hồi toàn bộ quyền truy cập</button></article>
+      <article className="hr-panel"><div className="hr-panel-head"><h2><ShieldCheck size={18} aria-hidden="true"/> Bảo mật cổng</h2><button type="button" className="primary" onClick={saveSecurity}>Lưu bảo mật</button></div><div className="hr-form-grid two"><label><span>Số lần nhập sai tối đa</span><input type="number" min="3" max="10" value={security.maxFailedAttempts || 5} onChange={(e) => setSecurity({ ...security, maxFailedAttempts: Number(e.target.value) })} /></label><label><span>Khóa tạm thời (phút)</span><input type="number" min="5" max="120" value={security.lockMinutes || 15} onChange={(e) => setSecurity({ ...security, lockMinutes: Number(e.target.value) })} /></label><label><span>Phiên truy cập (phút)</span><input type="number" min="10" max="240" value={security.sessionMinutes || 30} onChange={(e) => setSecurity({ ...security, sessionMinutes: Number(e.target.value) })} /></label><label><span>Tự đăng xuất GVCN (phút)</span><input type="number" min="5" max="240" value={security.inactivityLogoutMinutes || workspace.settings.inactivityLogoutMinutes || 30} onChange={(e) => setSecurity({ ...security, inactivityLogoutMinutes: Number(e.target.value) })} /></label><label><span>Chế độ dữ liệu cục bộ</span><select value={security.privacyMode || workspace.settings.privacyMode || 'balanced'} onChange={(e) => setSecurity({ ...security, privacyMode: e.target.value })}><option value="balanced">Cân bằng: lưu local + cloud</option><option value="cloud-only">Ưu tiên cloud, hạn chế local</option><option value="device-only">Chỉ thiết bị hiện tại</option></select></label><label className="hr-check-label"><input type="checkbox" checked={security.requireStrongPin !== false} onChange={(e) => setSecurity({ ...security, requireStrongPin: e.target.checked })} /><span>Bắt buộc PIN 6 chữ số</span></label></div><button type="button" className="danger wide" onClick={revoke}>Thu hồi toàn bộ quyền truy cập</button></article>
     </section>
 
-    <section className="hr-panel"><div className="hr-panel-head"><div><small>PIN cá nhân</small><h2>Quản lý quyền truy cập học sinh</h2></div></div><div className="hr-preview-table"><table><thead><tr><th>Học sinh</th><th>Mã</th><th>PIN</th><th>Cập nhật</th><th /></tr></thead><tbody>{workspace.students.filter((item) => item.active !== false).map((student) => <tr key={student.id}><td>{student.fullName}</td><td>{student.code || student.id}</td><td><b className="hr-pin">{student.portalPin}</b></td><td>{formatDateTime(student.pinUpdatedAt)}</td><td><button type="button" className="secondary" onClick={() => resetPin(student.id)}>Tạo PIN mới</button></td></tr>)}</tbody></table></div></section>
-
-    <section className="hr-panel"><div className="hr-panel-head"><div><small>{workspace.auditLogs.length} thay đổi gần nhất</small><h2>Nhật ký hoạt động</h2></div></div>{workspace.auditLogs.length ? <div className="hr-audit-list">{workspace.auditLogs.map((item) => <article key={item.id}><span>{item.action.slice(0, 1)}</span><div><b>{item.action}</b><p>{item.summary}</p><small>{item.actorName} · {formatDateTime(item.createdAt)} · {item.source}</small></div></article>)}</div> : <p className="hr-muted">Nhật ký sẽ được tạo từ lần lưu dữ liệu tiếp theo.</p>}</section>
+    <section className="hr-panel hrs-safety-data">
+      <div className="hrs-safety-data-head">
+        <div className="hrs-safety-tabs" role="group" aria-label="Data safety">
+          <button type="button" aria-pressed={section==='pins'} onClick={()=>{setSection('pins');setQuery('');setRevealedId(null);}}><KeyRound size={17} aria-hidden="true"/> PIN cá nhân <b>{students.length}</b></button>
+          <button type="button" aria-pressed={section==='logs'} onClick={()=>{setSection('logs');setQuery('');setRevealedId(null);}}><ClipboardList size={17} aria-hidden="true"/> Nhật ký hoạt động <b>{workspace.auditLogs.length}</b></button>
+        </div>
+        <label className="hrs-safety-search"><Search size={16} aria-hidden="true"/><input aria-label={section==='pins'?'Tìm học sinh':'Tìm kiếm'} placeholder={section==='pins'?'Tìm học sinh':'Tìm kiếm'} value={query} onChange={e=>{setRevealedId(null);setQuery(e.target.value);}}/></label>
+      </div>
+      {section==='pins' ? <div className="hrs-safety-table hrs-safety-scroll" tabIndex={0} aria-label="Quản lý quyền truy cập học sinh">
+        <table><thead><tr><th>Học sinh</th><th>Mã</th><th>PIN</th><th>Cập nhật</th><th>Thao tác</th></tr></thead><tbody>
+          {visibleStudents.map(student=><tr key={student.id}><td>{student.fullName}</td><td>{student.code || student.id}</td><td><button type="button" className="hrs-pin-reveal" aria-pressed={revealedId===student.id} aria-label={revealedId===student.id?'Ẩn':'Hiển thị'} title={revealedId===student.id?'Ẩn':'Hiển thị'} onClick={()=>setRevealedId(prev=>prev===student.id?null:student.id)}><b className="hr-pin">{revealedId===student.id?(student.portalPin||'—'):'••••••'}</b>{revealedId===student.id?<EyeOff size={16} aria-hidden="true"/>:<Eye size={16} aria-hidden="true"/>}</button></td><td>{formatDateTime(student.pinUpdatedAt)}</td><td><button type="button" className="secondary" onClick={()=>resetPin(student.id)}>Tạo PIN mới</button></td></tr>)}
+          {!visibleStudents.length?<tr><td colSpan={5} className="hrs-safety-empty">Không có dữ liệu</td></tr>:null}
+        </tbody></table>
+      </div> : <div className="hrs-safety-table hrs-safety-scroll" tabIndex={0} aria-label="Nhật ký hoạt động">
+        <table><thead><tr><th>Người dùng</th><th>Thời gian</th><th>Thao tác</th><th>Nội dung</th><th>Nguồn</th></tr></thead><tbody>
+          {visibleLogs.map(item=><tr key={item.id}><td>{item.actorName||'—'}</td><td>{formatDateTime(item.createdAt)}</td><td><b>{item.action}</b></td><td>{item.summary}</td><td>{item.source||'—'}</td></tr>)}
+          {!visibleLogs.length?<tr><td colSpan={5} className="hrs-safety-empty">Không có dữ liệu</td></tr>:null}
+        </tbody></table>
+      </div>}
+    </section>
   </div>;
 }
 
