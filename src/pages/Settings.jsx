@@ -1,3 +1,4 @@
+import { CompactSwitch, DownloadGlyph } from '../components/ui/AugustverseUI.jsx';
 import LoginScrapbookSetting from '../features/login-scrapbook/LoginScrapbookSetting.jsx';
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -84,9 +85,7 @@ function downloadJson(name, data) {
 
 function Toggle({ checked, onChange, label }) {
   return (
-    <button type="button" className={`settings-m3-toggle ${checked ? 'is-on' : ''}`} onClick={() => onChange(!checked)} aria-pressed={checked} aria-label={label}>
-      <span />
-    </button>
+    <CompactSwitch checked={checked} onChange={onChange} label={label}/>
   );
 }
 
@@ -511,7 +510,7 @@ export default function Settings({
                 <SettingRow title={vi ? 'Hiển thị trạng thái hoạt động' : 'Show active status'}><Toggle checked={activeStatus} onChange={toggleBoolean(setActiveStatus, 'bes-active-status')} label="Active status" /></SettingRow>
                 <SettingRow title={vi ? 'Cho phép tìm kiếm qua email' : 'Allow email discovery'}><Toggle checked={emailDiscovery} onChange={toggleBoolean(setEmailDiscovery, 'bes-email-discovery')} label="Email discovery" /></SettingRow>
                 <SettingRow title={vi ? 'Bảo vệ dữ liệu' : 'Data protection'} description={vi ? 'Cơ chế bảo vệ do dịch vụ xác thực và lưu trữ quản lý.' : 'Managed by the authentication and storage providers.'}><span className="settings-m3-status-chip">{vi ? 'Theo nhà cung cấp' : 'Provider managed'}</span></SettingRow>
-                <SettingRow title={vi ? 'Xuất cài đặt thiết bị' : 'Export device preferences'}><button type="button" className="settings-m3-outlined-button" onClick={exportSettings}>{vi ? 'Xuất cấu hình' : 'Export configuration'}</button></SettingRow>
+                <SettingRow title={vi ? 'Xuất cài đặt thiết bị' : 'Export device preferences'}><button type="button" className="settings-m3-outlined-button" onClick={exportSettings}><DownloadGlyph/>{vi ? 'Xuất cấu hình' : 'Export configuration'}</button></SettingRow>
               </article>
             ) : null}
 

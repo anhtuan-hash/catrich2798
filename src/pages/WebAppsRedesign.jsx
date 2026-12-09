@@ -1,3 +1,4 @@
+import { QuickSearch, SegmentedControl } from '../components/ui/AugustverseUI.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import FlatAppIcon from '../components/FlatAppIcon.jsx';
 import '../styles/launcher-app-hub-v1167.css';
@@ -248,9 +249,9 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
       />
 
       <section id="apps-directory-filter-panel" className="apps-directory-toolbar" aria-label={t.search}>
-        <label className="apps-directory-search-box"><span aria-hidden="true">⌕</span><input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder={t.searchPlaceholder} aria-label={t.search} />{searchQuery ? <button type="button" onClick={() => setSearchQuery('')} aria-label={language === 'vi' ? 'Xóa tìm kiếm' : 'Clear search'}>×</button> : null}</label>
+        <QuickSearch className="apps-directory-search-box" value={searchQuery} onValueChange={setSearchQuery} placeholder={t.searchPlaceholder} label={t.search} clearLabel={language === 'vi' ? 'Xóa tìm kiếm' : 'Clear search'}/>
         <button type="button" className="apps-directory-command-button" onClick={() => window.dispatchEvent(new CustomEvent('bes-command-palette-open'))}><span>⌘</span><b>{t.command}</b><small>⌘K</small></button>
-        <div className="apps-directory-density-switch" aria-label={t.density}><span>{t.density}</span><button type="button" className={density === 'comfortable' ? 'active' : ''} onClick={() => setDensity('comfortable')} title={t.comfortable}>▦</button><button type="button" className={density === 'compact' ? 'active' : ''} onClick={() => setDensity('compact')} title={t.compact}>▦▦</button></div>
+        <SegmentedControl className="apps-directory-density-switch" label={t.density} value={density} onChange={setDensity} items={[{value:'comfortable',label:t.comfortable,icon:<span aria-hidden="true">▦</span>,iconOnly:true},{value:'compact',label:t.compact,icon:<span aria-hidden="true">▦▦</span>,iconOnly:true}]}/>
       </section>
 
       {editMode && <section className="launcher-admin-panel">

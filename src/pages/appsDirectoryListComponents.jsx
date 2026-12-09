@@ -1,3 +1,4 @@
+import { BookmarkButton, FolderGlyph } from '../components/ui/AugustverseUI.jsx';
 import React from 'react';
 import { ChevronRight, EyeOff, LockKeyhole, Pin, PinOff, Star } from 'lucide-react';
 import PermissionRequestButton from '../components/PermissionRequestButton.jsx';
@@ -91,7 +92,7 @@ export default function AppListRow({
       >
         <span className="editorial-app-card-top">
           <span className="editorial-app-card-icon" aria-hidden="true">
-            {item.shared ? <span>{item.icon || '🎮'}</span> : <FlatAppIcon type={profile.icon} slug={item.slug} />}
+            {item.isHiddenFolder ? <FolderGlyph/> : item.shared ? <span>{item.icon || '🎮'}</span> : <FlatAppIcon type={profile.icon} slug={item.slug} />}
           </span>
           <span className="editorial-app-card-top-actions">
             {badgeText ? <span className={`editorial-app-card-badge is-${badge.tone || 'default'}`}>{badgeText}</span> : null}
@@ -113,7 +114,7 @@ export default function AppListRow({
 
       {editMode && !item.isHiddenFolder ? (
         <div className="editorial-app-card-admin" role="group" aria-label={`${t.customize}: ${itemTitle}`}>
-          <button type="button" className={pinned ? 'active' : ''} onClick={() => onTogglePin(itemId)} title={pinned ? t.unpin : t.pin}>{pinned ? <PinOff /> : <Pin />}<span>{pinned ? t.unpin : t.pin}</span></button>
+          <BookmarkButton checked={pinned} onClick={() => onTogglePin(itemId)} label={pinned ? t.unpin : t.pin}><span>{pinned ? t.unpin : t.pin}</span></BookmarkButton>
           <button type="button" className={hidden ? 'active danger' : ''} onClick={() => onToggleHidden(itemId, navId)} title={hidden ? t.show : t.hide}><EyeOff /><span>{hidden ? t.show : t.hide}</span></button>
           <button type="button" className={inNav ? 'active' : ''} onClick={() => onToggleNav(navId)} title={inNav ? t.navOff : t.navOn}><Star /><span>{inNav ? t.navOff : t.navOn}</span></button>
           <label><span>{t.group}</span><select value={groupId} onChange={(event) => onAssignGroup(itemId, event.target.value)} aria-label={t.group}>{groupOptions.map((option) => <option key={option.id} value={option.id}>{language === 'vi' ? option.labelVi : option.label}</option>)}</select></label>

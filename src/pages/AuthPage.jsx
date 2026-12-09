@@ -1,3 +1,4 @@
+import { SignatureLoader } from '../components/ui/AugustverseUI.jsx';
 import { LoginPaperMasthead, LoginPaperEditorial } from '../features/login-scrapbook/LoginPaperArtwork.jsx';
 import '../features/login-scrapbook/login-paper.css';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -597,7 +598,7 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
             aria-busy={submitLoading}
           >
             <span className={formClass('submit-label')}>
-              {submitLoading ? <span className="auth-google-submit-spinner" aria-hidden="true" /> : null}
+              {submitLoading ? (editorial ? <SignatureLoader decorative/> : <span className="auth-google-submit-spinner" aria-hidden="true"/>) : null}
               <span>
                 {submitLoading
                   ? recoveryMode

@@ -1,3 +1,4 @@
+import { Skeleton } from '../components/ui/Feedback.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import GradebookWorkspace from '../components/gradebook/GradebookWorkspace.jsx';
@@ -638,7 +639,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
     {message ? <div className="gradebook-studio-message" role="status">✓ {message}</div> : null}
     {saving ? <div className="hr-saving-strip"><i />Đang đồng bộ dữ liệu sổ điểm…</div> : null}
 
-    {loading && !workspace ? <section className="hr-panel gradebook-studio-empty"><h2>Đang mở lớp…</h2><p>Brian đang tải dữ liệu lớp, roster dùng chung và sổ điểm.</p></section> : null}
+    {loading && !workspace ? <section className="hr-panel gradebook-studio-empty" role="status" aria-busy="true"><h2>{vi ? 'Đang mở lớp…' : 'Loading class…'}</h2><p>{vi ? '@augustverse đang tải dữ liệu lớp và sổ điểm.' : '@augustverse is loading class and gradebook data.'}</p><div style={{display:'grid',gap:10,marginTop:14}}>{Array.from({length:4},(_,index)=><Skeleton key={index} height={32}/>)}</div></section> : null}
     {!loading && !workspace ? <section className="hr-panel gradebook-studio-empty"><h2>{vi ? 'Chưa có lớp để mở sổ điểm' : 'No class yet'}</h2><p>{vi ? 'Chọn một lớp được TTCM phân công ở phía trên hoặc tự tạo lớp bộ môn.' : 'Choose an assigned class above or create a subject class.'}</p><button type="button" className="primary" onClick={() => setCreateOpen(true)}>＋ {vi ? 'Tạo lớp đầu tiên' : 'Create first class'}</button></section> : null}
 
     {!workspace && !loading ? <div className="gbmac-setup">{teachingOverview}{classManagement}</div> : null}
