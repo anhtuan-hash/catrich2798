@@ -26,6 +26,12 @@ export default async function handler(req,res){
  const asset=assetPath(req.query?.asset??'');
  if(!asset){res.status(404).end();return;}
  try{
+   if(asset.raw==='index.html'){
+     const manifest=await fetch(LIVE+'/av-live-release.json',{redirect:'error',signal:AbortSignal.timeout(8000),headers:{accept:'application/json','cache-control':'no-cache'}});
+     if(!manifest.ok||!/^application\/json\b/i.test(manifest.headers.get('content-type')||'')){res.status(503).end('Sandbox release unavailable');return;}
+     const release=await manifest.json();
+     if(release.sandboxReady!==true||release.protocol!==2||!(/^[a-f0-9]{40}$/).test(release.sourceCommit)){res.status(503).end('Sandbox release unavailable');return;}
+   }
    const response=await fetch(asset.url,{method:req.method,redirect:'error',signal:AbortSignal.timeout(20000),headers:{accept:'*/*','cache-control':'no-cache'}});
    if(!response.ok||!types[asset.ext].test(response.headers.get('content-type')||'')){res.status(404).end();return;}
    res.setHeader('Content-Type',response.headers.get('content-type'));
