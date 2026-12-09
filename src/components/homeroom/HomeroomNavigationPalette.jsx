@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { HOMEROOM_TABS } from '../../data/homeroom.js';
-import { LayoutDashboard, Layers3, UsersRound, FolderOpen, CalendarCheck2, Award, ShieldCheck } from 'lucide-react';
+import { groupHomeroomTabs } from '../../utils/homeroomNavigationGroups.js';
+import { LayoutDashboard, Layers3, UsersRound, FolderOpen, CalendarCheck2, Award, ShieldCheck, ChevronDown, ChevronRight, ChartNoAxesCombined } from 'lucide-react';
 
 const HOMEROOM4_ICONS = Object.freeze({
   overview: LayoutDashboard,
@@ -34,12 +35,16 @@ export default function HomeroomNavigationPalette({
     [workspace?.id, workspace?.classProfile?.classType, currentUser?.role],
   );
 
+  const groups = useMemo(()=>groupHomeroomTabs(availableTabs),[availableTabs]);
+  const activeGroup = groups.find(group=>group.items.some(tab=>tab.key===active))?.key;
+  const [expanded,setExpanded] = useState(activeGroup);
+  useEffect(()=>{setExpanded(activeGroup);},[activeGroup]);
   const dockRef = useRef(null);
   const scrollRef = useRef(null);
 
   useEffect(() => {
     const dock = dockRef.current;
-    if (!dock || typeof document === 'undefined') return undefined;
+    if (studio || !dock || typeof document === 'undefined') return undefined;
 
     const chrome = document.querySelector('.app-shell[data-route="homeroom"] > .bes-top-chrome');
     let frame = 0;
@@ -77,7 +82,7 @@ export default function HomeroomNavigationPalette({
   useEffect(() => {
     const scroller = scrollRef.current;
     const activeButton = scroller?.querySelector('button.active');
-    if (!scroller || !activeButton || scroller.scrollWidth <= scroller.clientWidth) return undefined;
+    if (studio || !scroller || !activeButton || scroller.scrollWidth <= scroller.clientWidth) return undefined;
 
     const frame = window.requestAnimationFrame(() => {
       const scrollerRect = scroller.getBoundingClientRect();
@@ -96,15 +101,23 @@ export default function HomeroomNavigationPalette({
     return () => window.cancelAnimationFrame(frame);
   }, [active, subjectMode]);
 
-  if (studio) return <nav ref={dockRef} className="hrs-top-nav" aria-label={language === 'vi' ? 'Chức năng quản lý lớp' : 'Class tools'}>
-    <div ref={scrollRef} className="hrs-top-items">
-      {availableTabs.map((tab) => <button key={tab.key} type="button" data-tab-key={tab.key}
-        className={active === tab.key ? 'active' : ''} aria-current={active === tab.key ? 'page' : undefined}
-        aria-controls="hr-workspace-body" onClick={() => setActive(tab.key)}>
-        <NavigationIcon tabKey={tab.key}/>
-        <span>{subjectMode && tab.key === 'classes' ? (language === 'vi' ? 'Quản lý lớp' : 'Class management') : (language === 'vi' ? tab.titleVi : tab.title)}</span>
-      </button>)}
-    </div>
+  if (studio) return <nav className="hrs-group-nav" aria-label={language === 'vi' ? 'Chức năng quản lý lớp' : 'Class tools'}>
+    {groups.map(group=>{
+      const selected=group.key===activeGroup;
+      const open=group.key===expanded;
+      const grouped=group.items.length>1;
+      const Icon=group.key==='tracking'?ChartNoAxesCombined:group.key==='management'?Layers3:group.key==='admin'?ShieldCheck:LayoutDashboard;
+      const label=language==='vi'?group.labelVi:group.label;
+      return <div className="hrs-nav-group" key={group.key}>
+        <button type="button" className={'hrs-group-button'+(selected?' active':'')} aria-expanded={grouped?open:undefined} aria-current={!grouped&&selected?'page':undefined} onClick={()=>{
+          if(!grouped){setActive(group.items[0].key);return;}
+          if(open){setExpanded(null);return;}
+          setExpanded(group.key);
+          if(!selected)setActive(group.items[0].key);
+        }}><Icon size={19} aria-hidden="true"/><span>{label}</span>{grouped?(open?<ChevronDown size={15}/>:<ChevronRight size={15}/>):null}</button>
+        {grouped&&open?<div className="hrs-group-children">{group.items.map(tab=><button key={tab.key} type="button" data-tab-key={tab.key} className={active===tab.key?'active':''} aria-current={active === tab.key ? 'page' : undefined} aria-controls="hr-workspace-body" onClick={()=>setActive(tab.key)}><span className="hrs-nav-dot" aria-hidden="true"/><span>{tab.key==='classes'?(language==='vi'?'Thông tin lớp':'Class information'):language==='vi'?tab.titleVi:tab.title}</span></button>)}</div>:null}
+      </div>;
+    })}
   </nav>;
 
   return <div ref={dockRef} className="hr-tabs-dock is-expanded is-pinned">

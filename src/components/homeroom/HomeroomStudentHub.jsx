@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   UsersRound, Search, UserRoundCheck, UserRoundPlus, UserRoundX, AlertTriangle,
@@ -19,6 +19,7 @@ import {
 } from '../../utils/homeroom4StudentHub.js';
 import './HomeroomStudentHub.css';
 import './HomeroomStudentEditorial.css';
+const InlineStudentRecords = lazy(()=>import('./StudentRecordsTab.jsx'));
 
 const EMPTY_STUDENT = {
   code: '', fullName: '', birthDate: '', gender: '', phone: '', parentName: '',
@@ -72,7 +73,11 @@ function ParentZaloBox({ student, className }) {
   </section>;
 }
 
-function StudentDetail({ workspace, student, summary, close, edit, requestAction, openSupport, requestPermanentDelete, decisionForm, detailRef }) {
+function StudentDetail({ workspace, student, summary, close, edit, requestAction, openSupport, requestPermanentDelete, decisionForm, detailRef, onCommit, currentUser, language }) {
+  const [section,setSection]=useState('info');
+  useEffect(()=>{setSection('info');},[student.id]);
+  useEffect(()=>{if(decisionForm)setSection('info');},[Boolean(decisionForm)]);
+  const vi=language!=='en';
   return <aside ref={detailRef} className="hr4-student-detail" aria-label={`Hồ sơ học sinh ${student.fullName}`}>
     <header className="hr4-student-detail-header">
       <h3>Hồ sơ học sinh</h3>
@@ -84,6 +89,13 @@ function StudentDetail({ workspace, student, summary, close, edit, requestAction
       <small>{student.code || 'Chưa có mã học sinh'} · {workspace.classProfile?.className || 'Chưa đặt tên lớp'}</small>
       <span className="hr4-student-pill" data-state={student.active === false ? 'inactive' : (student.supportLevel || 'normal')}>{statusLabel(student)}</span>
     </div>
+    <nav className="hrs-student-tabs" aria-label={vi?'Hồ sơ học sinh':'Student profile'}>{[
+      ['info',vi?'Thông tin':'Information',UserRound],
+      ['records',vi?'Hồ sơ':'Records',ClipboardCheck],
+      ['attendance',vi?'Chuyên cần':'Attendance',CalendarDays],
+      ['conduct',vi?'Rèn luyện':'Conduct',Award],
+    ].filter(([key])=>key!=='records'||student.active!==false).map(([key,label,Icon])=><button key={key} type="button" aria-pressed={section===key} className={section===key?'active':''} onClick={()=>setSection(key)}><Icon size={16} aria-hidden="true"/>{label}</button>)}</nav>
+    {section==='info'?<>
     <div className="hr4-student-detail-fields">
       {[
         ['Ngày sinh', student.birthDate ? formatViDate(student.birthDate) : 'Chưa cập nhật'],
@@ -94,17 +106,17 @@ function StudentDetail({ workspace, student, summary, close, edit, requestAction
         ['Địa chỉ', student.address || 'Chưa cập nhật'],
       ].map(([label,value]) => <div key={label}><small>{label}</small><strong>{value}</strong></div>)}
     </div>
-    <section className="hr4-student-snapshot" aria-label="Tình trạng đã ghi nhận">
+    </>:null}
+    {section==='records'&&student.active!==false?<div className="hrs-student-record-inline"><Suspense fallback={<p role="status">{vi?'Đang tải…':'Loading…'}</p>}><InlineStudentRecords key={student.id} workspace={workspace} onCommit={onCommit} currentUser={currentUser} embeddedStudentId={student.id}/></Suspense></div>:null}
+    {section==='attendance'||section==='conduct'?<section className="hr4-student-snapshot" aria-label="Tình trạng đã ghi nhận">
       <h4><ClipboardCheck size={17}/> Tình trạng trong sổ chủ nhiệm</h4>
       <div className="hr4-student-snapshot-grid">
-        <div><strong>{summary.attendanceSessions}</strong><small>Lượt điểm danh</small></div>
-        <div><strong>{summary.attendanceLate}</strong><small>Lượt trễ</small></div>
-        <div><strong>{summary.attendanceUnexcused}</strong><small>Vắng không phép</small></div>
-        <div><strong>{summary.conductRecords}</strong><small>Ghi nhận rèn luyện</small></div>
+        {section==='attendance'?<><div><strong>{summary.attendanceSessions}</strong><small>Lượt điểm danh</small></div><div><strong>{summary.attendanceLate}</strong><small>Lượt trễ</small></div><div><strong>{summary.attendanceUnexcused}</strong><small>Vắng không phép</small></div></>:<><div><strong>{summary.conductRecords}</strong><small>Ghi nhận rèn luyện</small></div><div><strong>{summary.pendingConduct}</strong><small>{vi?'Chờ xác nhận':'Pending'}</small></div></>}
       </div>
       <p>{summary.paperVerified ? 'Hồ sơ đối chiếu đã xác nhận' : summary.paperRecordExists ? 'Đã có hồ sơ đối chiếu, chưa xác nhận hoàn tất' : 'Chưa có hồ sơ đối chiếu'}</p>
       {summary.pendingConduct > 0 ? <p className="hr4-student-pending">{summary.pendingConduct} ghi nhận rèn luyện đang chờ xác nhận.</p> : null}
-    </section>
+    </section>:null}
+    {section==='info'?<>
     {student.active === false ? null : <ParentZaloBox student={student} className={workspace.classProfile?.className || ''} />}
     {student.notes ? <section className="hr4-student-note"><small>GHI CHÚ</small><p>{student.notes}</p></section> : null}
     <div className="hr4-student-detail-actions">
@@ -120,10 +132,10 @@ function StudentDetail({ workspace, student, summary, close, edit, requestAction
           <button type="button" className="secondary" onClick={() => requestAction(student,'archive')}><Archive size={16}/> Lưu trữ</button>
         </>}
     </div>
-    {decisionForm}
+    {decisionForm}</>:null}
   </aside>;
 }
-export default function HomeroomStudentHub({ workspace, onCommit }) {
+export default function HomeroomStudentHub({ workspace, onCommit, currentUser, language }) {
   const applicationRef = useRef(null);
   const detailRef = useRef(null);
   useEffect(() => {
@@ -133,8 +145,10 @@ export default function HomeroomStudentHub({ workspace, onCommit }) {
     const measure = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const available = window.innerHeight - node.getBoundingClientRect().top - 24;
-        node.style.setProperty('--student-pane-height', Math.max(300, Math.min(680, Math.round(available))) + 'px');
+        const main = node.closest('.hrs-main');
+        const available = (main?.getBoundingClientRect().bottom || window.innerHeight) - node.getBoundingClientRect().top - 8;
+        const next = Math.max(230,Math.min(680,Math.round(available)))+'px';
+        if(node.style.getPropertyValue('--student-pane-height')!==next)node.style.setProperty('--student-pane-height',next);
       });
     };
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
@@ -468,7 +482,7 @@ export default function HomeroomStudentHub({ workspace, onCommit }) {
       </section>
 
       {selectedStudent && summary ? <StudentDetail
-        workspace={workspace} student={selectedStudent} summary={summary} detailRef={detailRef}
+        workspace={workspace} student={selectedStudent} summary={summary} detailRef={detailRef} onCommit={onCommit} currentUser={currentUser} language={language}
         close={() => {setSelectedId('');setDecision(null);setError('');}}
         edit={edit} requestAction={requestAction} openSupport={openSupport} requestPermanentDelete={requestPermanentDelete}
         decisionForm={decision && String(decision.studentId) === String(selectedStudent.id) ? <section className="hr4-student-decision" aria-label="Xác nhận thay đổi trạng thái" role="group">

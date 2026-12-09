@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {groupHomeroomTabs} from '../src/utils/homeroomNavigationGroups.js';
+import {HOMEROOM_TABS} from '../src/data/homeroom.js';
+import {isClassTabAllowed} from '../src/utils/homeroomClassTypes.js';
+const all=groupHomeroomTabs(HOMEROOM_TABS);
+assert.deepEqual(all.map(g=>g.items.map(t=>t.key)),[['overview'],['classes','students','studentRecords'],['attendance','conduct'],['safety']]);
+const subject=groupHomeroomTabs(HOMEROOM_TABS.filter(t=>isClassTabAllowed(t.key,{classProfile:{classType:'subject'}})));
+assert.deepEqual(subject.map(g=>g.items.map(t=>t.key)),[['classes','students']]);
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+assert.match(read('src/components/homeroom/HomeroomApplicationShell.jsx'),/hrs-shell hrs-grouped/);
+assert.match(read('src/components/homeroom/HomeroomStudentHub.jsx'),/embeddedStudentId=\{student.id\}/);
+assert.match(read('src/components/homeroom/StudentRecordsTab.jsx'),/embeddedStudentId\|\|activeStudents/);
+console.log('Grouped homeroom navigation, permissions and embedded student identity passed.');
