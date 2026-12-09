@@ -159,3 +159,12 @@ assert.equal(mapLogin('  VanThanhPek  '), 'vanthanhpek@accounts.brianenglish.stu
 assert.equal(mapLogin('gv.001'), 'gv.001@accounts.brianenglish.studio');
 assert.equal(mapLogin('Teacher@example.com'), 'teacher@example.com');
 assert.equal(mapLogin(''), '');
+
+// Deferring the first-login reminder is UI-only, scoped to the mounted account.
+const firstGate=read('src/components/TeacherFirstLoginPasswordGate.jsx');
+assert.match(firstGate,/deferredFor !== userId/);
+assert.match(firstGate,/setDeferredFor\(userId\)/);
+assert.match(firstGate,/type="button" className="bes-first-password-defer"/);
+assert.match(firstGate,/mustChange && !checking && !saving && !passwordChanged/);
+const deferBody=firstGate.slice(firstGate.indexOf('const defer ='),firstGate.indexOf('useEffect(() => { setDeferredFor'));
+assert.doesNotMatch(deferBody,/invokeTeacherAccounts|changeCurrentPassword|setProfile|dispatchEvent|localStorage/);
