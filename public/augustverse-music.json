@@ -4,5 +4,7 @@
   "autoplay": true,
   "loop": true,
   "volume": 75,
-  "url": "https://www.youtube.com/watch?v=B6tfL7AN5Rw&list=RDB6tfL7AN5Rw"
+  "url": "https://www.youtube.com/watch?v=B6tfL7AN5Rw&list=RDB6tfL7AN5Rw",
+  "tracks": [],
+  "shuffle": false
 }
