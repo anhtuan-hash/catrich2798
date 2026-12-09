@@ -12,7 +12,7 @@ export const ROUTE_APPS = ROUTE_APP_SHORTCUTS;
 
 export const copy = {
   vi: {
-    brand: 'Brian English', kicker: 'Creative App Directory', titleA: 'cửa sổ', titleB: 'ứng dụng', titleC: 'sáng tạo',
+    brand: '@augustverse', kicker: 'Creative App Directory', titleA: 'cửa sổ', titleB: 'ứng dụng', titleC: 'sáng tạo',
     subtitle: 'Khám phá, sắp xếp và mở nhanh toàn bộ công cụ dạy học trong một không gian trực quan, gọn gàng và đồng nhất.',
     open: 'Mở ứng dụng', locked: 'Cần quyền', aiOn: 'Hệ thống sẵn sàng', aiOff: 'Cài AI', role: 'Vai trò', total: 'Công cụ',
     browse: 'Duyệt ứng dụng', browseHint: 'Xem toàn bộ công cụ', pinned: 'Ứng dụng đã ghim', flow: 'Các ứng dụng yêu thích được truy cập nhanh tại đây.',
@@ -32,7 +32,7 @@ export const copy = {
     nav: { home: 'Trang chủ', apps: 'Ứng dụng', admin: 'Quản trị' },
   },
   en: {
-    brand: 'Brian English', kicker: 'Creative App Directory', titleA: 'creative', titleB: 'app', titleC: 'windows',
+    brand: '@augustverse', kicker: 'Creative App Directory', titleA: 'creative', titleB: 'app', titleC: 'windows',
     subtitle: 'Discover, organize and launch every teaching tool from one polished, consistent workspace.',
     open: 'Open app', locked: 'Locked', aiOn: 'AI ready', aiOff: 'Set up AI', role: 'Role', total: 'Tools',
     browse: 'Browse apps', browseHint: 'View every tool', pinned: 'Pinned apps', flow: 'Favorite apps stay within quick reach.',

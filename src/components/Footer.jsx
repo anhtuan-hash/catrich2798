@@ -135,7 +135,7 @@ function FooterPortfolioDialog({ isVi, onClose }) {
             </span>
             <h2 id="bes-portfolio-dialog-title">Portfolio · Nguyễn Anh Tuấn</h2>
             <p id="bes-portfolio-dialog-hint">
-              {isVi ? 'Khám phá hồ sơ và các dự án ngay trong ESL Brian' : 'Explore the original website without leaving ESL Brian'}
+              {isVi ? 'Khám phá hồ sơ và các dự án ngay trong @augustverse' : 'Explore the original website without leaving @augustverse'}
             </p>
           </div>
           {!isMobileViewport && (
@@ -189,7 +189,7 @@ export default function Footer({ language }) {
   }, []);
 
   return <>
-    <footer className="hue-footer" data-app-shell-footer="true" lang="en" aria-label="Brian English">
+    <footer className="hue-footer" data-app-shell-footer="true" lang="en" aria-label="@augustverse">
       <div className="hue-footer-grid">
         <div className="hue-partners">
           <img src="/assets/login-editorial/partners/so-gddt-tphcm.jpg" width="299" height="300" alt="Sở Giáo dục và Đào tạo Thành phố Hồ Chí Minh" />

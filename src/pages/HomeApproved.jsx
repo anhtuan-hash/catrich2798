@@ -351,8 +351,8 @@ export default function HomeApproved({ currentUser, language = 'vi', appVisibili
 
   return (
     <div className={`bha-home bha-home--editorial-v3${hueEditorial ? ' bha-home--hue-editorial' : ''}`} aria-label="English Hub homepage">
-      <div className="bha-editorial-dateline" aria-label={language === 'en' ? 'Brian English teaching studio' : 'Brian English — không gian dạy học'}>
-        <span>BRIAN ENGLISH</span>
+      <div className="bha-editorial-dateline" aria-label={language === 'en' ? '@augustverse teaching studio' : '@augustverse — không gian dạy học'}>
+        <span>@augustverse</span>
         <i aria-hidden="true" />
         <span>{language === 'en' ? 'TEACHING STUDIO' : 'KHÔNG GIAN DẠY HỌC'}</span>
         <strong>2026—2027</strong>

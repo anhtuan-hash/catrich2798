@@ -120,7 +120,7 @@ function notificationCategory(detail = {}) {
 function normalizeNotification(detail = {}) {
   return {
     id: String(detail.id || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`),
-    title: String(detail.title || detail.subject || 'Brian English'),
+    title: String(detail.title || detail.subject || '@augustverse'),
     message: String(detail.message || detail.body || detail.description || ''),
     target: String(detail.target || detail.href || ''),
     createdAt: detail.createdAt || detail.created_at || new Date().toISOString(),
@@ -395,7 +395,7 @@ export default function GlobalCompactNavigation({
     <>
       <nav ref={rootRef} className="brian-nav" data-halloween-nav={seasonalHome.enabled && (route === "home" || seasonalNavbar.enabled) ? "true" : "false"} aria-label={language === 'vi' ? 'Điều hướng chính' : 'Main navigation'}>
         <button type="button" className="brian-nav__brand" onClick={(event) => openRoute('#/home', 'BE', event)}>
-          <img src="/brian-english-brand-mark.png" alt="" aria-hidden="true" />
+          <img src="/augustverse-mark.svg" alt="" aria-hidden="true" />
           <span>@augustverse</span>
         </button>
 

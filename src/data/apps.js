@@ -10,7 +10,7 @@ export const APPS = [
   },
   {
     slug: 'sync-doctor', icon: 'SD', tone: 'blue', group: 'Operations', groupVi: 'Vận hành & dữ liệu',
-    title: 'Brian Sync Doctor', titleVi: 'Sync Doctor · Chẩn đoán đồng bộ',
+    title: '@augustverse Sync Doctor', titleVi: 'Sync Doctor · Chẩn đoán đồng bộ',
     desc: 'Read-only integrity checks across authorized class rosters, homeroom, gradebook and assessment sources.',
     descVi: 'Đối soát danh sách học sinh, chủ nhiệm, sổ điểm và kiểm tra trong phạm vi được cấp quyền. Không thay đổi dữ liệu.',
     status: 'Read only · Evidence · RLS', statusVi: 'Chỉ đọc · Có bằng chứng · Phân quyền',
@@ -18,7 +18,7 @@ export const APPS = [
   },
   {
     slug: 'questatlas', icon: 'QA', tone: 'blue', group: 'Teaching Design', groupVi: 'Thiết kế dạy học',
-    title: 'BRIAN QuestAtlas', titleVi: 'QuestAtlas · Bản đồ tri thức & Escape Room',
+    title: '@augustverse QuestAtlas', titleVi: 'QuestAtlas · Bản đồ tri thức & Escape Room',
     desc: 'Connect reusable knowledge nodes to teacher-authored classroom escape quests. Deterministic and no AI.',
     descVi: 'Kết nối bản đồ kiến thức với trò chơi giải mã do giáo viên thiết kế. Không sử dụng AI.',
     status: 'Atlas · Quest Builder · Teacher Preview', statusVi: 'Atlas · Tạo Quest · Xem thử', api: false, featured: true,
@@ -46,7 +46,7 @@ export const APPS = [
   },
   {
     slug: 'brian-team', icon: 'BT', tone: 'mint', group: 'Management', groupVi: 'Quản lý',
-    title: 'Brian Team', titleVi: 'Nhân sự tổ chuyên môn',
+    title: '@augustverse Team', titleVi: 'Nhân sự tổ chuyên môn',
     desc: 'Manage department members, assignments, professional records, absences, evaluations and reports through linked approved teacher accounts.',
     descVi: 'Quản lí thành viên tổ, phân công, hồ sơ chuyên môn, nghỉ–vắng, đánh giá và báo cáo bằng tài khoản giáo viên đã được duyệt.',
     status: 'Department head · Linked accounts', statusVi: 'Dành cho TTCM · Liên kết tài khoản',
@@ -70,7 +70,7 @@ export const APPS = [
   {
     slug: 'thpt-practice-hub', icon: 'TH', tone: 'orange', group: 'Exam Preparation', groupVi: 'Luyện thi THPT',
     title: 'THPT Interactive Practice Hub', titleVi: 'Luyện thi THPT',
-    desc: 'Upload, review, organize and run interactive HTML exam-preparation lessons directly inside Brian.',
+    desc: 'Upload, review, organize and run interactive HTML exam-preparation lessons directly inside @augustverse.',
     descVi: 'Tải lên, duyệt, quản lý và chạy trực tiếp các bài luyện thi THPT tương tác dạng HTML.',
     status: 'HTML library · TTCM approval', statusVi: 'Kho HTML · TTCM duyệt', api: true, featured: true,
   },
@@ -104,7 +104,7 @@ export const APPS = [
   },
   {
     slug: 'resource-library-hub', route: 'resource-library', icon: 'RL', tone: 'blue', group: 'Teaching Resources', groupVi: 'Học liệu dùng chung',
-    title: 'Brian Resource Library', titleVi: 'Kho học liệu Tổ Tiếng Anh',
+    title: '@augustverse Resource Library', titleVi: 'Kho học liệu Tổ Tiếng Anh',
     desc: 'A shared English teaching-resource library backed by the department leader’s Google Drive, search, classification and approval workflows.',
     descVi: 'Kho sách và học liệu dùng chung, tự lưu lên Google Drive của TTCM, có phân loại, tìm kiếm và quy trình duyệt.',
     status: 'Google Drive · Collections', statusVi: 'Google Drive · Bộ sưu tập', api: true, featured: true,
@@ -125,7 +125,7 @@ export const APPS = [
   },
   {
     slug: 'textlab-activities', icon: 'TL', tone: 'blue', group: 'Teaching Design', groupVi: 'Tạo hoạt động',
-    title: 'Brian TextLab Activities', titleVi: 'Brian TextLab Activities',
+    title: '@augustverse TextLab Activities', titleVi: '@augustverse TextLab Activities',
     desc: 'Turn text into 18 interactive classroom activities with live preview and offline export.',
     descVi: 'Biến văn bản thành 18 dạng hoạt động tương tác, xem trước trực tiếp và xuất gói dùng offline.',
     status: '18 templates · Offline', statusVi: '18 mẫu · Offline', api: true, featured: true,

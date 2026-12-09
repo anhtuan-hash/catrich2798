@@ -5,9 +5,9 @@ import './hue-login.css';
 export function HueMasthead({ language }) {
   const [expanded, setExpanded] = React.useState(false);
   return <header className="hue-masthead">
-    <a href="#/home" aria-label={language === 'vi' ? '@brianverse · Trang chủ' : '@brianverse · Home'}>
-      <img src="/brian-english-brand-mark.png" width="50" height="54" alt="" />
-      <span>@brianverse</span>
+    <a href="#/home" aria-label={language === 'vi' ? '@augustverse · Trang chủ' : '@augustverse · Home'}>
+      <img src="/augustverse-mark.svg" width="50" height="54" alt="" />
+      <span>@augustverse</span>
     </a>
     <button type="button" className="hue-nav-trigger" aria-controls="hue-site-navigation"
       aria-label={language === 'vi' ? 'Điều hướng' : 'Navigation'} aria-expanded={expanded}

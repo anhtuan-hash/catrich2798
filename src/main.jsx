@@ -677,19 +677,19 @@ function App() {
         ) : null}
         {currentUser && canAccessRoute && !['login', 'register', 'setup', 'homeroom-portal', 'classroom-join', 'quest-join', 'slideshow'].includes(currentRoute) ? (
           <Suspense fallback={null}>
-            <AppErrorBoundary compact scope="global-brian-focus" label="Brian Focus">
+            <AppErrorBoundary compact scope="global-brian-focus" label="@augustverse Focus">
               <BrianFocus currentUser={currentUser} language={language} performance={resolvedPerformance} />
             </AppErrorBoundary>
-            <AppErrorBoundary compact scope="global-brian-teaching-board" label="Brian Board">
+            <AppErrorBoundary compact scope="global-brian-teaching-board" label="@augustverse Board">
               <BrianBoard currentUser={currentUser} language={language}/>
             </AppErrorBoundary>
-            <AppErrorBoundary compact scope="global-brian-bomb-arena" label="Brian Bomb Arena">
+            <AppErrorBoundary compact scope="global-brian-bomb-arena" label="@augustverse Bomb Arena">
               <BrianBombArena currentUser={currentUser} language={language}/>
             </AppErrorBoundary>
-            <AppErrorBoundary compact scope="global-brian-family-feud" label="Brian Family Feud">
+            <AppErrorBoundary compact scope="global-brian-family-feud" label="@augustverse Family Feud">
               <BrianFamilyFeud key={currentUser.id} currentUser={currentUser} language={language}/>
             </AppErrorBoundary>
-            <AppErrorBoundary compact scope="global-brian-instant-tools" label="Brian Instant Tools">
+            <AppErrorBoundary compact scope="global-brian-instant-tools" label="@augustverse Instant Tools">
               <BrianInstantTools key={currentUser.id} currentUser={currentUser} language={language}/>
             </AppErrorBoundary>
           </Suspense>
@@ -767,7 +767,7 @@ function App() {
           <div className="brian-guest-lock-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setGuestHomeNotice(false); }}>
             <section className="brian-guest-lock-dialog" role="dialog" aria-modal="true" aria-labelledby="guest-home-notice-title">
               <h2 id="guest-home-notice-title">{language === 'vi' ? 'Chế độ xem trước' : 'Preview mode'}</h2>
-              <p>{language === 'vi' ? 'Bạn có thể xem và cuộn nội dung. Vui lòng đăng nhập để sử dụng các chức năng của BRIAN.' : 'You can browse and scroll the content. Sign in to use BRIAN features.'}</p>
+              <p>{language === 'vi' ? 'Bạn có thể xem và cuộn nội dung. Vui lòng đăng nhập để sử dụng các chức năng của @augustverse.' : 'You can browse and scroll the content. Sign in to use @augustverse features.'}</p>
               <div className="brian-guest-lock-dialog__actions">
                 <button type="button" onClick={() => setGuestHomeNotice(false)}>{language === 'vi' ? 'Tiếp tục xem' : 'Keep browsing'}</button>
                 <a href="#/login" onClick={() => setGuestHomeNotice(false)}>{language === 'vi' ? 'Đăng nhập' : 'Sign in'}</a>

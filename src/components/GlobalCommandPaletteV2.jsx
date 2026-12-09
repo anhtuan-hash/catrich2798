@@ -52,7 +52,7 @@ const ROUTES = [
 
 const copy = {
   vi: {
-    placeholder: 'Tìm ứng dụng, lớp, học sinh hoặc lệnh…', title: 'Brian Command Center',
+    placeholder: 'Tìm ứng dụng, lớp, học sinh hoặc lệnh…', title: '@augustverse Command Center',
     hint: '↑↓ chọn · Enter mở · Tab tác vụ · ⌘P ghim · > @ # / để lọc',
     recent: 'Gần đây', pinned: 'Đã ghim', frequent: 'Dùng thường xuyên', commands: 'Lệnh theo ngữ cảnh',
     empty: 'Không tìm thấy kết quả phù hợp.', current: 'Đang mở', route: 'Trang', tool: 'Ứng dụng', command: 'Lệnh',
@@ -61,7 +61,7 @@ const copy = {
     confirm: 'Xác nhận', cancel: 'Hủy', undo: 'Hoàn tác', historyCleared: 'Đã xóa lịch sử Command K.',
   },
   en: {
-    placeholder: 'Search apps, classes, students or commands…', title: 'Brian Command Center',
+    placeholder: 'Search apps, classes, students or commands…', title: '@augustverse Command Center',
     hint: '↑↓ select · Enter open · Tab actions · ⌘P pin · > @ # / to filter',
     recent: 'Recent', pinned: 'Pinned', frequent: 'Frequently used', commands: 'Context commands',
     empty: 'No matching results.', current: 'Current', route: 'Page', tool: 'App', command: 'Command',

@@ -238,7 +238,7 @@ export default function MobileHomeView({
   const legacyHero = (
     <section className="bes-mobile-home__premium-hero" data-mobile-home-hero aria-labelledby="mobile-home-premium-heading">
           {seasonalHome.enabled ? <div className="bes-mobile-halloween-hero">
-            <span className="bes-mobile-halloween-hero__kicker">🎃 BRIAN ENGLISH • HALLOWEEN 2026</span>
+            <span className="bes-mobile-halloween-hero__kicker">🎃 @augustverse • HALLOWEEN 2026</span>
             <h1><span>Happy</span><span>Halloween!</span></h1>
             <strong className="bes-mobile-halloween-hero__motto">Learn · Play · Create · Grow</strong>
             <p>{vi ? "Cùng khám phá lớp học tiếng Anh nhiệm màu." : "Discover a magical world of English learning."}</p>
@@ -302,7 +302,7 @@ export default function MobileHomeView({
   );
 
   return (
-    <main className={`bes-mobile-home is-premium${editorialHero ? ' bes-mobile-home--hue-editorial' : ''}`} data-bes-mobile-home="true" aria-label={vi ? 'Trang chủ Brian English' : 'Brian English home'}>
+    <main className={`bes-mobile-home is-premium${editorialHero ? ' bes-mobile-home--hue-editorial' : ''}`} data-bes-mobile-home="true" aria-label={vi ? 'Trang chủ @augustverse' : '@augustverse home'}>
       <div className="bes-mobile-home__premium" data-mobile-home-premium>
         {christmas !== 'off' ? (
           <ChristmasHero language={language} onEdit={canEditHero ? () => setHeroEditorOpen(true) : undefined}

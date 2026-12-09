@@ -47,9 +47,9 @@ export default function TextLabActivities({ language = 'vi', fontScale = 100, cu
         addHistoryEntry({
           kind: 'textlab-activity',
           toolSlug: 'textlab-activities',
-          toolTitle: 'Brian TextLab Activities',
+          toolTitle: '@augustverse TextLab Activities',
           sourceApp: 'textlab-activities',
-          sourceAppTitle: 'Brian TextLab Activities',
+          sourceAppTitle: '@augustverse TextLab Activities',
           title: item.title || 'TextLab Activity',
           content: item.content || '',
           templateId: item.templateId || '',
@@ -174,7 +174,7 @@ export default function TextLabActivities({ language = 'vi', fontScale = 100, cu
         <iframe
           ref={frameRef}
           className="textlab-integrated-frame textlab-direct-frame"
-          title="Brian TextLab Activities"
+          title="@augustverse TextLab Activities"
           src={appUrl}
           style={{ height: `${frameHeight}px` }}
           scrolling="no"
