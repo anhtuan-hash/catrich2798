@@ -38,7 +38,7 @@ function MonthCard({ item, active, onClick }) {
   );
 }
 
-export default function MonthlyReportsHistory({ currentUser }) {
+export default function MonthlyReportsHistory({ currentUser, observerLoader = null }) {
   const yearOptions = useMemo(() => schoolYearOptions(5), []);
   const [schoolYear, setSchoolYear] = useState(yearOptions[0]);
   const [department, setDepartment] = useState(null);
@@ -48,6 +48,8 @@ export default function MonthlyReportsHistory({ currentUser }) {
   const [loading, setLoading] = useState(true);
   const [warning, setWarning] = useState('');
 
+  const observerView = typeof observerLoader === 'function';
+  const [observerRevision,setObserverRevision] = useState(0);
   const loadBase = async () => {
     setLoading(true);
     const [workspaceResult, accounts] = await Promise.all([
@@ -75,6 +77,7 @@ export default function MonthlyReportsHistory({ currentUser }) {
   };
 
   const loadHistory = async (targetDepartment = department) => {
+    if(observerView){setObserverRevision(n=>n+1);return;}
     if (!targetDepartment?.id) return;
     setLoading(true);
     const result = await listDepartmentReportHistory(currentUser, targetDepartment.id, schoolYear);
@@ -84,6 +87,7 @@ export default function MonthlyReportsHistory({ currentUser }) {
   };
 
   useEffect(() => {
+    if(observerView)return;
     let alive = true;
     loadBase().then((result) => {
       if (!alive || !result.department) return;
@@ -99,10 +103,10 @@ export default function MonthlyReportsHistory({ currentUser }) {
       setLoading(false);
     });
     return () => { alive = false; };
-  }, [currentUser?.id]);
+  }, [currentUser?.id,observerView]);
 
   useEffect(() => {
-    if (!department?.id) return;
+    if (observerView || !department?.id) return;
     let alive = true;
     setLoading(true);
     listDepartmentReportHistory(currentUser, department.id, schoolYear).then((result) => {
@@ -112,7 +116,18 @@ export default function MonthlyReportsHistory({ currentUser }) {
       setLoading(false);
     });
     return () => { alive = false; };
-  }, [schoolYear, department?.id, currentUser?.id]);
+  }, [schoolYear, department?.id, currentUser?.id,observerView]);
+
+  useEffect(()=>{
+    if(!observerView)return;
+    let alive=true;
+    setLoading(true);setDepartment(null);setMembers([]);setReports([]);setWarning('');
+    observerLoader(schoolYear).then(data=>{
+      if(!alive)return;
+      setDepartment(data.department||null);setMembers(data.members||[]);setReports(data.reports||[]);
+    }).catch(()=>{if(alive)setWarning('Không tải được dữ liệu quan sát.');}).finally(()=>{if(alive)setLoading(false);});
+    return()=>{alive=false;};
+  },[observerView,observerLoader,schoolYear,observerRevision,currentUser?.id]);
 
   const summary = useMemo(() => summarizeDepartmentReportHistory(reports, members, schoolYear), [reports, members, schoolYear]);
   useEffect(() => {
@@ -125,6 +140,7 @@ export default function MonthlyReportsHistory({ currentUser }) {
   const reportMap = useMemo(() => new Map((selected?.reports || []).map((report) => [String(report.teacherId), report])), [selected]);
   const activityTotal = summary.totals.observations + summary.totals.demonstrations + summary.totals.seminars;
 
+  if (observerView && !loading && !department) return <main className="mrh-shell"><div role="alert" className="mrh-warning">{warning || 'Không có dữ liệu tổ được cấp quyền.'}</div><button type="button" onClick={()=>setObserverRevision(n=>n+1)}>Thử lại</button></main>;
   if (loading && !department) {
     return <main className="mrh-shell"><div className="mrh-loading"><LoaderCircle className="spin" /><h2>Đang tải thống kê báo cáo…</h2></div></main>;
   }
