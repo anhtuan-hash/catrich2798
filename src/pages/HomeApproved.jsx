@@ -15,6 +15,7 @@ import { usePresentedNovemberTheme } from '../features/christmas/presentation.js
 import { getHalloweenHomeTheme } from '../utils/halloweenHomeTheme.js';
 import usePresentationMode from '../hooks/usePresentationMode.js';
 import HomeHeroExperience2026 from '../components/HomeHeroExperience2026.jsx';
+import HomeCinematic from './HomeCinematic.jsx';
 import HomePublishedSlideshow from '../components/HomePublishedSlideshow.jsx';
 import MobileHomeView from '../components/mobile/MobileHomeView.jsx';
 import WorldExplorer from '../features/world-explorer/WorldExplorer.jsx';
@@ -306,8 +307,10 @@ export default function HomeApproved({ currentUser, language = 'vi', appVisibili
     12: practiceItems.filter((item) => inferGrade(item) === 12),
   }), [practiceItems]);
 
+  const cinematic = hueEditorial && presentation.presentationMode !== 'mobile';
   const hero = (
     <HomeHeroExperience2026
+      cinematic={cinematic}
       currentUser={currentUser}
       language={language}
       t={t}
@@ -341,6 +344,8 @@ export default function HomeApproved({ currentUser, language = 'vi', appVisibili
       />
     );
   }
+
+  if (cinematic) return <HomeCinematic hero={hero} language={language} practicesByGrade={practicesByGrade} practiceLoading={practiceLoading} practiceError={practiceError} onRetry={()=>refreshPractice()} onOpenPractice={item=>openLegacyPractice(item,language)} isOpen={isAlreadyOpen} canManagePractice={canManagePractice} onManage={()=>openLegacyManager(language)} onStatistics={()=>window.dispatchEvent(new CustomEvent('bes-open-weekly-statistics'))} explorer={<WorldExplorer currentUser={currentUser} language={language}/>} slideshow={<HomePublishedSlideshow language={language}/>}/>;
 
   const toolCards = (
       <section className="bha-tools">
