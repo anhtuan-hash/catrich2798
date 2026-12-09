@@ -205,7 +205,7 @@ const EMPTY_CUSTOM = {
   title: '', category: 'Nội quy bổ sung', personalDeduction: 5, description: '', reference: '', effectiveDate: today(),
 };
 
-export default function HomeroomConductTab({ workspace, onCommit, currentUser }) {
+export default function HomeroomConductTab({ workspace, onCommit, currentUser, observerReadOnly = false }) {
   const initialConductWeek = resolveConductWeekStart(workspace, today(), { nearest: true });
   const [weekStart, setWeekStart] = useState(() => initialConductWeek);
   const [studentId, setStudentId] = useState('');
@@ -286,13 +286,14 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
   useEffect(() => () => window.clearTimeout(recordSaveTimer.current), []);
 
   useEffect(() => {
+    if(observerReadOnly)return;
     const token = `${workspace.id}:${workspace.updatedAt || ''}`;
     if (autoLockToken.current === token) return;
     autoLockToken.current = token;
     const result = applyAutomaticConductWeekClosures(workspace, 'Hệ thống');
     if (!result.lockedWeeks.length) return;
     onCommit(result.workspace, `Đã tự động tổng kết ${result.lockedWeeks.length} tuần đã qua theo lịch rèn luyện.`);
-  }, [workspace.id, workspace.updatedAt, onCommit]);
+  }, [workspace.id, workspace.updatedAt, onCommit, observerReadOnly]);
 
   const showRecordSaveFeedback = (status, title, detail, duration = 2200) => {
     window.clearTimeout(recordSaveTimer.current);
@@ -915,6 +916,84 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
   };
 
 
+  const weeklyLedger = (      <section className="avc-card avc-ledger">
+        <div className="avc-panel-head avc-ledger-head">
+          <h2><BarChart3 size={19}/>{'Tổng kết theo tuần'}</h2>
+          <div className="avc-week-nav">
+            <button type="button" className="secondary" aria-label="Tuần trước" onClick={() => selectAdjacentWeek(-1)}>←</button>
+            <label><select aria-label="Tuần cần xem" value={weekStart} onChange={(event) => setWeekStart(event.target.value)}>{availableWeeks.map((week) => <option key={week} value={week}>{weekOptionText(week)}</option>)}</select></label>
+            <button type="button" className="secondary" aria-label="Tuần sau" onClick={() => selectAdjacentWeek(1)}>→</button>
+            <button type="button" className="secondary current" onClick={() => setWeekStart(resolveConductWeekStart(workspace, today(), { nearest: true }))}>Tuần hiện tại</button>
+          </div>
+        </div>
+
+        <div className="avc-ledger-tabs" role="tablist" aria-label="Nội dung tổng kết tuần">
+          <button type="button" role="tab" aria-selected={weekReviewMode === 'scores'} className={weekReviewMode === 'scores' ? 'active' : ''} onClick={() => setWeekReviewMode('scores')}>Bảng điểm tuần</button>
+          <button type="button" role="tab" aria-selected={weekReviewMode === 'records'} className={weekReviewMode === 'records' ? 'active' : ''} onClick={() => setWeekReviewMode('records')}>Ghi nhận <span>{allWeekRecords.length}</span></button>
+          <button type="button" role="tab" aria-selected={weekReviewMode === 'timeline'} className={weekReviewMode === 'timeline' ? 'active' : ''} onClick={() => setWeekReviewMode('timeline')}>Dòng thời gian</button>
+          <button type="button" role="tab" aria-selected={weekReviewMode === 'audit'} className={weekReviewMode === 'audit' ? 'active' : ''} onClick={() => setWeekReviewMode('audit')}>Nhật ký sửa đổi <span>{weekAuditTrail.length}</span></button>
+          <div><b>{selectedPlanRow?.schoolPlanLabel || 'Tuần rèn luyện'} · {formatDate(weekStart)} → {formatDate(selectedWeekEnd)}</b><small>{selectedWeekLocked ? 'Đã khóa' : 'Đang mở'} · {selectedWeekRecordCount} xác nhận · {allWeekRecords.filter((item) => item.status === 'pending').length} chờ · {allWeekRecords.filter((item) => item.status === 'cancelled').length} hủy</small></div>
+        </div>
+
+        {weekReviewMode === 'scores' ? (
+          <>
+            <ConductTableGuide />
+            <div className="hr-table-wrap hr-conduct-scroll-region hr-conduct-score-scroll" role="region" aria-label="Bảng điểm rèn luyện theo tuần" tabIndex={0}><table className="hr-table hr-conduct-score-table"><thead><tr><th>Học sinh</th><th>Điểm đầu</th><th>Điểm trừ</th><th>Điểm cộng</th><th>Điểm cuối</th><th>Kết quả</th><th>Ghi nhận</th><th>Cảnh báo</th></tr></thead><tbody>{weekRows.map((row) => <tr key={row.student.id} className={`hr-conduct-data-row ${scoreTone(row.classification)}`}><td><button type="button" className="hr-conduct-student-link" onClick={() => setStudentProfileId(row.student.id)}><span>{row.student.fullName.slice(0, 1)}</span><p><b>{row.student.fullName}</b><small>{row.student.code || 'Chưa có mã học sinh'} · Xem hồ sơ</small></p></button></td><td>{row.baseScore}</td><td><b className="hr-conduct-minus">−{row.totalDeduction}</b></td><td><b className="hr-conduct-plus">+{row.totalBonus || 0}</b></td><td><strong className={`hr-conduct-score ${scoreTone(row.classification)}`}>{row.score}</strong></td><td><span className={`hr-conduct-result ${scoreTone(row.classification)}`}>{row.classification.label}</span></td><td><button type="button" className="hr-conduct-record-count" onClick={() => { setRecordFilterStudentId(row.student.id); setRecordFilterStatus('active'); setWeekReviewMode('records'); }}>{row.records.length} lượt</button></td><td>{row.critical ? <span className="hr-conduct-alert">Cần xem xét</span> : <span className="hr-conduct-clear">Bình thường</span>}</td></tr>)}</tbody></table></div>
+          </>
+        ) : weekReviewMode === 'records' ? (
+          <div className="hr-conduct-record-review">
+            <div className="hr-conduct-record-filters">
+              <input value={recordQuery} onChange={(event) => setRecordQuery(event.target.value)} placeholder="Tìm học sinh, mã, nội dung hoặc minh chứng…" />
+              <select value={recordFilterStudentId} onChange={(event) => setRecordFilterStudentId(event.target.value)}><option value="all">Tất cả học sinh</option>{students.map((student) => <option key={student.id} value={student.id}>{student.code ? `${student.code} · ` : ''}{student.fullName}</option>)}</select>
+              <select value={recordFilterStatus} onChange={(event) => setRecordFilterStatus(event.target.value)}><option value="active">Đang tính điểm</option><option value="confirmed">Đã xác nhận</option><option value="pending">Chờ xác nhận</option><option value="cancelled">Đã hủy</option><option value="all">Tất cả trạng thái</option></select>
+              <button type="button" className="secondary" onClick={() => { setRecordQuery(''); setRecordFilterStudentId('all'); setRecordFilterStatus('active'); }}>Xóa bộ lọc</button>
+            </div>
+            {selectedWeekLocked && !observerReadOnly ? <div className="hr-conduct-locked-note">🔒 Tuần đã khóa. Nhấn “Mở khóa tuần”, nhập lý do và mật khẩu để tạo dấu vết kiểm toán trước khi chỉnh sửa.</div> : null}
+            {filteredWeekRecords.length ? <div className="hr-conduct-record-list">{filteredWeekRecords.map((record) => {
+              const student = students.find((item) => item.id === record.studentId) || workspace.students.find((item) => item.id === record.studentId);
+              const isReward = record.entryType === 'reward';
+              return <article key={record.id} className={`${record.status} ${isReward ? 'reward' : ''}`}><time>{formatDate(record.date)}<small>{record.code || (isReward ? 'BONUS' : 'OTHER')}</small></time><div><b>{student?.fullName || 'Học sinh đã lưu trữ'}</b><strong>{record.title}</strong><p>{record.note || 'Không có mô tả bổ sung.'}</p><small>{record.source === 'attendance' ? 'Đồng bộ từ điểm danh' : isReward ? 'Khen thưởng / khắc phục' : 'Ghi nhận thủ công'} · {record.createdBy || 'GVCN'}{record.evidence ? ` · Minh chứng: ${record.evidence}` : ''}{record.history?.length ? ` · Đã sửa ${record.history.length} lần` : ''}</small>{record.status === 'cancelled' && record.cancelReason ? <em>Lý do hủy: {record.cancelReason}</em> : null}</div><aside>{isReward ? <span className="hr-conduct-severity positive">Khen thưởng</span> : <SeverityBadge severity={record.severity} />}<b className={isReward ? 'hr-conduct-plus' : ''}>{isReward ? `+${record.bonus || 0}` : `−${record.deduction}`}</b><span className={`hr-conduct-status ${record.status}`}>{recordStatusLabel(record.status)}</span>{!observerReadOnly && <div className="hr-conduct-record-actions"><button type="button" className="edit" disabled={selectedWeekLocked} onClick={() => openRecordEditor(record)}>{selectedWeekLocked ? 'Đã khóa' : 'Xem / điều chỉnh'}</button>{record.status !== 'cancelled' ? <button type="button" disabled={selectedWeekLocked} onClick={(event) => handleCancel(record, event)}>Hủy ghi nhận</button> : null}</div>}</aside></article>;
+            })}</div> : <div className="hr-empty"><span>⌕</span><h3>Không tìm thấy ghi nhận phù hợp</h3><p>Hãy đổi tuần hoặc xóa bộ lọc để xem toàn bộ dữ liệu.</p></div>}
+          </div>
+        ) : weekReviewMode === 'timeline' ? (
+          <div className="hr-conduct-timeline">{[...allWeekRecords].sort((a, b) => `${a.date}${a.createdAt}`.localeCompare(`${b.date}${b.createdAt}`)).map((record) => { const student = workspace.students.find((item) => item.id === record.studentId); const isReward = record.entryType === 'reward'; return <article key={record.id} className={`${record.status} ${isReward ? 'reward' : ''}`}><time>{formatDate(record.date)}</time><i /><div><small>{student?.fullName || 'Học sinh đã lưu trữ'} · {recordStatusLabel(record.status)}</small><b>{record.title}</b><p>{isReward ? `+${record.bonus || 0}` : `−${record.deduction || 0}`} điểm · {record.createdBy || 'GVCN'}</p></div></article>;})}{!allWeekRecords.length ? <div className="hr-empty"><span>✓</span><h3>Tuần chưa có ghi nhận</h3><p>Tất cả học sinh đang ở mức điểm khởi tạo.</p></div> : null}</div>
+        ) : (
+          <div className="hr-conduct-audit"><div className="hr-conduct-audit-search"><input value={auditQuery} onChange={(event) => setAuditQuery(event.target.value)} placeholder="Tìm người sửa, học sinh, nội dung hoặc lý do…" /><span>{filteredAuditTrail.length} sự kiện</span></div>{filteredAuditTrail.length ? filteredAuditTrail.map((event) => { const student = workspace.students.find((item) => item.id === event.studentId); return <article key={event.id}><time>{formatDateTime(event.at)}</time><span className={`action ${event.action}`}>{auditActionLabel(event.action)}</span><div><b>{event.title}</b><p>{student ? `${student.fullName} · ` : ''}{event.recordDate ? `Ngày vi phạm: ${formatDate(event.recordDate)} · ` : ''}{event.detail || 'Không có ghi chú'}{event.automatic ? ' · Tự động' : ''}</p></div><strong>{event.by || 'Hệ thống'}</strong></article>; }) : <div className="hr-empty"><span>⌁</span><h3>Chưa có lịch sử thay đổi</h3><p>Các thao tác ghi nhận, chỉnh sửa, khóa và mở khóa sẽ xuất hiện ở đây.</p></div>}</div>
+        )}
+      </section>);
+  const periodLedger = (      <section className="hr-panel hr-conduct-period">
+        <div className="hr-panel-head"><div><small>TỔNG HỢP ĐỊNH KỲ</small><h2>Tháng · Giữa kỳ · Cuối kỳ · Cả năm</h2></div><div className="hr-head-actions"><select value={periodMode} onChange={(event) => setPeriodMode(event.target.value)}><option value="month">Theo tháng</option><option value="mid1">Giữa học kỳ I</option><option value="semester1">Cuối học kỳ I</option><option value="mid2">Giữa học kỳ II</option><option value="semester2">Cuối học kỳ II</option><option value="year">Cả năm</option></select>{periodMode === 'month' ? <input type="month" value={monthValue} onChange={(event) => setMonthValue(event.target.value)} /> : null}</div></div>
+        <div className="hr-conduct-period-label"><b>{periodRange.label}</b><span>{formatDate(periodRange.start)} → {formatDate(periodRange.end)}</span></div>
+        <ConductTableGuide />
+        <div className="hr-table-wrap hr-conduct-scroll-region hr-conduct-period-scroll" role="region" aria-label="Bảng tổng hợp rèn luyện định kỳ" tabIndex={0}><table className="hr-table"><thead><tr><th>Học sinh</th><th>Số tuần</th><th>Đã khóa</th><th>Điểm trừ</th><th>Điểm cộng</th><th>Điểm trung bình</th><th>Kết quả</th><th>Cảnh báo</th></tr></thead><tbody>{periodRows.map((row) => <tr key={row.student.id} className={`hr-conduct-data-row ${scoreTone(row.classification)}`}><td><b>{row.student.fullName}</b><small>{row.student.code || '—'}</small></td><td>{row.weekCount}</td><td>{row.lockedWeeks || 0}</td><td>−{row.totalDeduction}</td><td className="hr-conduct-plus">+{row.totalBonus || 0}</td><td><strong className={`hr-conduct-score ${scoreTone(row.classification)}`}>{row.average.toFixed(2)}</strong></td><td><span className={`hr-conduct-result ${scoreTone(row.classification)}`}>{row.classification.label}</span></td><td>{row.criticalWeeks ? <span className="hr-conduct-alert">{row.criticalWeeks} tuần</span> : '0'}</td></tr>)}</tbody></table></div>
+      </section>);
+  const profileDialog = studentProfile ? (
+        <div className="hr-conduct-edit-overlay" role="dialog" aria-modal="true" aria-labelledby="conduct-profile-title" onMouseDown={() => setStudentProfileId('')}>
+          <section className="hr-conduct-edit-dialog hr-conduct-profile-dialog" onMouseDown={(event) => event.stopPropagation()}>
+            <header><div><small>HỒ SƠ RÈN LUYỆN HỌC SINH</small><h2 id="conduct-profile-title">{studentProfile.fullName}</h2><p>{studentProfile.code || 'Chưa có mã học sinh'} · Xu hướng từ đầu năm học đến tuần đang xem.</p></div><button type="button" onClick={() => setStudentProfileId('')}>×</button></header>
+            <div className="hr-conduct-edit-body">
+              <TrendChart points={studentTrend} />
+              <div className="hr-conduct-profile-summary">
+                <article><small>Điểm mới nhất</small><b>{studentTrend.at(-1)?.score ?? 100}</b></article>
+                <article><small>Điểm trung bình</small><b>{studentTrend.length ? (studentTrend.reduce((sum, item) => sum + item.score, 0) / studentTrend.length).toFixed(1) : '100.0'}</b></article>
+                <article><small>Tổng điểm trừ</small><b>−{studentTrend.reduce((sum, item) => sum + item.totalDeduction, 0)}</b></article>
+                <article><small>Tổng điểm cộng</small><b>+{studentTrend.reduce((sum, item) => sum + item.totalBonus, 0)}</b></article>
+              </div>
+              <div className="hr-table-wrap"><table className="hr-table"><thead><tr><th>Tuần</th><th>Trừ</th><th>Cộng</th><th>Điểm</th><th>Kết quả</th><th>Trạng thái</th></tr></thead><tbody>{[...studentTrend].reverse().map((item) => <tr key={item.weekStart}><td>{formatDate(item.weekStart)} – {formatDate(item.weekEnd)}</td><td>−{item.totalDeduction}</td><td>+{item.totalBonus}</td><td><b>{item.score}</b></td><td><span className={`hr-conduct-result ${scoreTone(item.classification)}`}>{item.classification.label}</span></td><td>{item.locked ? 'Đã khóa' : 'Đang mở'}</td></tr>)}</tbody></table></div>
+            </div>
+            <footer><button type="button" className="primary" onClick={() => setStudentProfileId('')}>Đóng</button></footer>
+          </section>
+        </div>
+      ) : null;
+  if(observerReadOnly)return <div className="hr-tab-stack hr-conduct-workspace avc-studio" data-studio-section={studioSection}>
+      <nav className="avc-tabs" aria-label="Conduct">
+        {[['weekly','Sổ rèn luyện tuần'],['period','Tổng hợp định kỳ']].map(([key,label],index)=><button key={key} type="button" aria-pressed={studioSection===key} className={studioSection===key?'active':''} onClick={()=>setStudioSection(key)}>{React.createElement([CalendarDays,BarChart3][index],{size:17,"aria-hidden":true})}{label}</button>)}
+      </nav>
+      {profileDialog}
+      <div className="avc-weekly">{weeklyLedger}</div>
+      {periodLedger}
+    </div>;
+
   return (
     <div className="hr-tab-stack hr-conduct-workspace avc-studio" data-studio-section={studioSection}>
       <nav className="avc-tabs" aria-label="Phân hệ rèn luyện">
@@ -1085,24 +1164,7 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
           </section>
         </div>
       ) : null}
-      {studentProfile ? (
-        <div className="hr-conduct-edit-overlay" role="dialog" aria-modal="true" aria-labelledby="conduct-profile-title" onMouseDown={() => setStudentProfileId('')}>
-          <section className="hr-conduct-edit-dialog hr-conduct-profile-dialog" onMouseDown={(event) => event.stopPropagation()}>
-            <header><div><small>HỒ SƠ RÈN LUYỆN HỌC SINH</small><h2 id="conduct-profile-title">{studentProfile.fullName}</h2><p>{studentProfile.code || 'Chưa có mã học sinh'} · Xu hướng từ đầu năm học đến tuần đang xem.</p></div><button type="button" onClick={() => setStudentProfileId('')}>×</button></header>
-            <div className="hr-conduct-edit-body">
-              <TrendChart points={studentTrend} />
-              <div className="hr-conduct-profile-summary">
-                <article><small>Điểm mới nhất</small><b>{studentTrend.at(-1)?.score ?? 100}</b></article>
-                <article><small>Điểm trung bình</small><b>{studentTrend.length ? (studentTrend.reduce((sum, item) => sum + item.score, 0) / studentTrend.length).toFixed(1) : '100.0'}</b></article>
-                <article><small>Tổng điểm trừ</small><b>−{studentTrend.reduce((sum, item) => sum + item.totalDeduction, 0)}</b></article>
-                <article><small>Tổng điểm cộng</small><b>+{studentTrend.reduce((sum, item) => sum + item.totalBonus, 0)}</b></article>
-              </div>
-              <div className="hr-table-wrap"><table className="hr-table"><thead><tr><th>Tuần</th><th>Trừ</th><th>Cộng</th><th>Điểm</th><th>Kết quả</th><th>Trạng thái</th></tr></thead><tbody>{[...studentTrend].reverse().map((item) => <tr key={item.weekStart}><td>{formatDate(item.weekStart)} – {formatDate(item.weekEnd)}</td><td>−{item.totalDeduction}</td><td>+{item.totalBonus}</td><td><b>{item.score}</b></td><td><span className={`hr-conduct-result ${scoreTone(item.classification)}`}>{item.classification.label}</span></td><td>{item.locked ? 'Đã khóa' : 'Đang mở'}</td></tr>)}</tbody></table></div>
-            </div>
-            <footer><button type="button" className="primary" onClick={() => setStudentProfileId('')}>Đóng</button></footer>
-          </section>
-        </div>
-      ) : null}
+      {profileDialog}
       <div className="avc-weekly">
       <div className="avc-cycle-row">
         <section className="avc-card avc-cycle">
@@ -1166,60 +1228,11 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
         </div>
       </section>
 
-      <section className="avc-card avc-ledger">
-        <div className="avc-panel-head avc-ledger-head">
-          <h2><BarChart3 size={19}/>{'Tổng kết theo tuần'}</h2>
-          <div className="avc-week-nav">
-            <button type="button" className="secondary" aria-label="Tuần trước" onClick={() => selectAdjacentWeek(-1)}>←</button>
-            <label><select aria-label="Tuần cần xem" value={weekStart} onChange={(event) => setWeekStart(event.target.value)}>{availableWeeks.map((week) => <option key={week} value={week}>{weekOptionText(week)}</option>)}</select></label>
-            <button type="button" className="secondary" aria-label="Tuần sau" onClick={() => selectAdjacentWeek(1)}>→</button>
-            <button type="button" className="secondary current" onClick={() => setWeekStart(resolveConductWeekStart(workspace, today(), { nearest: true }))}>Tuần hiện tại</button>
-          </div>
-        </div>
-
-        <div className="avc-ledger-tabs" role="tablist" aria-label="Nội dung tổng kết tuần">
-          <button type="button" role="tab" aria-selected={weekReviewMode === 'scores'} className={weekReviewMode === 'scores' ? 'active' : ''} onClick={() => setWeekReviewMode('scores')}>Bảng điểm tuần</button>
-          <button type="button" role="tab" aria-selected={weekReviewMode === 'records'} className={weekReviewMode === 'records' ? 'active' : ''} onClick={() => setWeekReviewMode('records')}>Ghi nhận <span>{allWeekRecords.length}</span></button>
-          <button type="button" role="tab" aria-selected={weekReviewMode === 'timeline'} className={weekReviewMode === 'timeline' ? 'active' : ''} onClick={() => setWeekReviewMode('timeline')}>Dòng thời gian</button>
-          <button type="button" role="tab" aria-selected={weekReviewMode === 'audit'} className={weekReviewMode === 'audit' ? 'active' : ''} onClick={() => setWeekReviewMode('audit')}>Nhật ký sửa đổi <span>{weekAuditTrail.length}</span></button>
-          <div><b>{selectedPlanRow?.schoolPlanLabel || 'Tuần rèn luyện'} · {formatDate(weekStart)} → {formatDate(selectedWeekEnd)}</b><small>{selectedWeekLocked ? 'Đã khóa' : 'Đang mở'} · {selectedWeekRecordCount} xác nhận · {allWeekRecords.filter((item) => item.status === 'pending').length} chờ · {allWeekRecords.filter((item) => item.status === 'cancelled').length} hủy</small></div>
-        </div>
-
-        {weekReviewMode === 'scores' ? (
-          <>
-            <ConductTableGuide />
-            <div className="hr-table-wrap hr-conduct-scroll-region hr-conduct-score-scroll" role="region" aria-label="Bảng điểm rèn luyện theo tuần" tabIndex={0}><table className="hr-table hr-conduct-score-table"><thead><tr><th>Học sinh</th><th>Điểm đầu</th><th>Điểm trừ</th><th>Điểm cộng</th><th>Điểm cuối</th><th>Kết quả</th><th>Ghi nhận</th><th>Cảnh báo</th></tr></thead><tbody>{weekRows.map((row) => <tr key={row.student.id} className={`hr-conduct-data-row ${scoreTone(row.classification)}`}><td><button type="button" className="hr-conduct-student-link" onClick={() => setStudentProfileId(row.student.id)}><span>{row.student.fullName.slice(0, 1)}</span><p><b>{row.student.fullName}</b><small>{row.student.code || 'Chưa có mã học sinh'} · Xem hồ sơ</small></p></button></td><td>{row.baseScore}</td><td><b className="hr-conduct-minus">−{row.totalDeduction}</b></td><td><b className="hr-conduct-plus">+{row.totalBonus || 0}</b></td><td><strong className={`hr-conduct-score ${scoreTone(row.classification)}`}>{row.score}</strong></td><td><span className={`hr-conduct-result ${scoreTone(row.classification)}`}>{row.classification.label}</span></td><td><button type="button" className="hr-conduct-record-count" onClick={() => { setRecordFilterStudentId(row.student.id); setRecordFilterStatus('active'); setWeekReviewMode('records'); }}>{row.records.length} lượt</button></td><td>{row.critical ? <span className="hr-conduct-alert">Cần xem xét</span> : <span className="hr-conduct-clear">Bình thường</span>}</td></tr>)}</tbody></table></div>
-          </>
-        ) : weekReviewMode === 'records' ? (
-          <div className="hr-conduct-record-review">
-            <div className="hr-conduct-record-filters">
-              <input value={recordQuery} onChange={(event) => setRecordQuery(event.target.value)} placeholder="Tìm học sinh, mã, nội dung hoặc minh chứng…" />
-              <select value={recordFilterStudentId} onChange={(event) => setRecordFilterStudentId(event.target.value)}><option value="all">Tất cả học sinh</option>{students.map((student) => <option key={student.id} value={student.id}>{student.code ? `${student.code} · ` : ''}{student.fullName}</option>)}</select>
-              <select value={recordFilterStatus} onChange={(event) => setRecordFilterStatus(event.target.value)}><option value="active">Đang tính điểm</option><option value="confirmed">Đã xác nhận</option><option value="pending">Chờ xác nhận</option><option value="cancelled">Đã hủy</option><option value="all">Tất cả trạng thái</option></select>
-              <button type="button" className="secondary" onClick={() => { setRecordQuery(''); setRecordFilterStudentId('all'); setRecordFilterStatus('active'); }}>Xóa bộ lọc</button>
-            </div>
-            {selectedWeekLocked ? <div className="hr-conduct-locked-note">🔒 Tuần đã khóa. Nhấn “Mở khóa tuần”, nhập lý do và mật khẩu để tạo dấu vết kiểm toán trước khi chỉnh sửa.</div> : null}
-            {filteredWeekRecords.length ? <div className="hr-conduct-record-list">{filteredWeekRecords.map((record) => {
-              const student = students.find((item) => item.id === record.studentId) || workspace.students.find((item) => item.id === record.studentId);
-              const isReward = record.entryType === 'reward';
-              return <article key={record.id} className={`${record.status} ${isReward ? 'reward' : ''}`}><time>{formatDate(record.date)}<small>{record.code || (isReward ? 'BONUS' : 'OTHER')}</small></time><div><b>{student?.fullName || 'Học sinh đã lưu trữ'}</b><strong>{record.title}</strong><p>{record.note || 'Không có mô tả bổ sung.'}</p><small>{record.source === 'attendance' ? 'Đồng bộ từ điểm danh' : isReward ? 'Khen thưởng / khắc phục' : 'Ghi nhận thủ công'} · {record.createdBy || 'GVCN'}{record.evidence ? ` · Minh chứng: ${record.evidence}` : ''}{record.history?.length ? ` · Đã sửa ${record.history.length} lần` : ''}</small>{record.status === 'cancelled' && record.cancelReason ? <em>Lý do hủy: {record.cancelReason}</em> : null}</div><aside>{isReward ? <span className="hr-conduct-severity positive">Khen thưởng</span> : <SeverityBadge severity={record.severity} />}<b className={isReward ? 'hr-conduct-plus' : ''}>{isReward ? `+${record.bonus || 0}` : `−${record.deduction}`}</b><span className={`hr-conduct-status ${record.status}`}>{recordStatusLabel(record.status)}</span><div className="hr-conduct-record-actions"><button type="button" className="edit" disabled={selectedWeekLocked} onClick={() => openRecordEditor(record)}>{selectedWeekLocked ? 'Đã khóa' : 'Xem / điều chỉnh'}</button>{record.status !== 'cancelled' ? <button type="button" disabled={selectedWeekLocked} onClick={(event) => handleCancel(record, event)}>Hủy ghi nhận</button> : null}</div></aside></article>;
-            })}</div> : <div className="hr-empty"><span>⌕</span><h3>Không tìm thấy ghi nhận phù hợp</h3><p>Hãy đổi tuần hoặc xóa bộ lọc để xem toàn bộ dữ liệu.</p></div>}
-          </div>
-        ) : weekReviewMode === 'timeline' ? (
-          <div className="hr-conduct-timeline">{[...allWeekRecords].sort((a, b) => `${a.date}${a.createdAt}`.localeCompare(`${b.date}${b.createdAt}`)).map((record) => { const student = workspace.students.find((item) => item.id === record.studentId); const isReward = record.entryType === 'reward'; return <article key={record.id} className={`${record.status} ${isReward ? 'reward' : ''}`}><time>{formatDate(record.date)}</time><i /><div><small>{student?.fullName || 'Học sinh đã lưu trữ'} · {recordStatusLabel(record.status)}</small><b>{record.title}</b><p>{isReward ? `+${record.bonus || 0}` : `−${record.deduction || 0}`} điểm · {record.createdBy || 'GVCN'}</p></div></article>;})}{!allWeekRecords.length ? <div className="hr-empty"><span>✓</span><h3>Tuần chưa có ghi nhận</h3><p>Tất cả học sinh đang ở mức điểm khởi tạo.</p></div> : null}</div>
-        ) : (
-          <div className="hr-conduct-audit"><div className="hr-conduct-audit-search"><input value={auditQuery} onChange={(event) => setAuditQuery(event.target.value)} placeholder="Tìm người sửa, học sinh, nội dung hoặc lý do…" /><span>{filteredAuditTrail.length} sự kiện</span></div>{filteredAuditTrail.length ? filteredAuditTrail.map((event) => { const student = workspace.students.find((item) => item.id === event.studentId); return <article key={event.id}><time>{formatDateTime(event.at)}</time><span className={`action ${event.action}`}>{auditActionLabel(event.action)}</span><div><b>{event.title}</b><p>{student ? `${student.fullName} · ` : ''}{event.recordDate ? `Ngày vi phạm: ${formatDate(event.recordDate)} · ` : ''}{event.detail || 'Không có ghi chú'}{event.automatic ? ' · Tự động' : ''}</p></div><strong>{event.by || 'Hệ thống'}</strong></article>; }) : <div className="hr-empty"><span>⌁</span><h3>Chưa có lịch sử thay đổi</h3><p>Các thao tác ghi nhận, chỉnh sửa, khóa và mở khóa sẽ xuất hiện ở đây.</p></div>}</div>
-        )}
-      </section>
+      {weeklyLedger}
 
       </div>
 
-      <section className="hr-panel hr-conduct-period">
-        <div className="hr-panel-head"><div><small>TỔNG HỢP ĐỊNH KỲ</small><h2>Tháng · Giữa kỳ · Cuối kỳ · Cả năm</h2></div><div className="hr-head-actions"><select value={periodMode} onChange={(event) => setPeriodMode(event.target.value)}><option value="month">Theo tháng</option><option value="mid1">Giữa học kỳ I</option><option value="semester1">Cuối học kỳ I</option><option value="mid2">Giữa học kỳ II</option><option value="semester2">Cuối học kỳ II</option><option value="year">Cả năm</option></select>{periodMode === 'month' ? <input type="month" value={monthValue} onChange={(event) => setMonthValue(event.target.value)} /> : null}</div></div>
-        <div className="hr-conduct-period-label"><b>{periodRange.label}</b><span>{formatDate(periodRange.start)} → {formatDate(periodRange.end)}</span></div>
-        <ConductTableGuide />
-        <div className="hr-table-wrap hr-conduct-scroll-region hr-conduct-period-scroll" role="region" aria-label="Bảng tổng hợp rèn luyện định kỳ" tabIndex={0}><table className="hr-table"><thead><tr><th>Học sinh</th><th>Số tuần</th><th>Đã khóa</th><th>Điểm trừ</th><th>Điểm cộng</th><th>Điểm trung bình</th><th>Kết quả</th><th>Cảnh báo</th></tr></thead><tbody>{periodRows.map((row) => <tr key={row.student.id} className={`hr-conduct-data-row ${scoreTone(row.classification)}`}><td><b>{row.student.fullName}</b><small>{row.student.code || '—'}</small></td><td>{row.weekCount}</td><td>{row.lockedWeeks || 0}</td><td>−{row.totalDeduction}</td><td className="hr-conduct-plus">+{row.totalBonus || 0}</td><td><strong className={`hr-conduct-score ${scoreTone(row.classification)}`}>{row.average.toFixed(2)}</strong></td><td><span className={`hr-conduct-result ${scoreTone(row.classification)}`}>{row.classification.label}</span></td><td>{row.criticalWeeks ? <span className="hr-conduct-alert">{row.criticalWeeks} tuần</span> : '0'}</td></tr>)}</tbody></table></div>
-      </section>
+      {periodLedger}
 
       <section className="hr-panel hr-conduct-settings">
         <div className="hr-panel-head"><div><small>THANG ĐIỂM & LỊCH NĂM HỌC</small><h2>Cấu hình thời gian xét rèn luyện</h2></div><div className="hr-head-actions"><button type="button" className={settingsDraft.academicCalendarMode === 'school-plan' ? 'primary' : 'secondary'} onClick={applyPetrusKyAcademicPlan}>Áp dụng lịch Pétrus Ký 2026-2027</button><button type="button" className="secondary" onClick={applySchoolYearPreset}>Lịch tùy chỉnh</button><button type="button" className="primary" onClick={handleSaveSettings}>Lưu cấu hình</button></div></div>
