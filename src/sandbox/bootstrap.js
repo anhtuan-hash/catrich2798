@@ -35,7 +35,7 @@ if(origin!==SANDBOX_ORIGIN||!framed||!validNonce){
   }catch(e){console.error('[sandbox] isolation setup failed:',e?.name||'Error');storage=null;fail('Không thể thiết lập cách ly an toàn. / Safe isolation unavailable.');}
   if(storage){
     let started=false,parentOrigin='',readyTimer=null;
-    const send=(type,target)=>window.parent.postMessage({type,nonce,protocol:PROTOCOL_VERSION},target);
+    const send=(type,target)=>window.parent.postMessage({type,nonce,protocol:PROTOCOL_VERSION,snapshotV2:true},target);
     const start=async(event)=>{
       if(started||!trustedSeedEvent(event,window.parent,origin,nonce))return;
       let stage='validate';
