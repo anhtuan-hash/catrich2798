@@ -25,7 +25,7 @@ export function GlobalDriveMusicProvider({children,currentUser}){
     el.play().then(()=>setBlocked(false)).catch(err=>{
       if(el.getAttribute('src')!==src||!intent.current||err?.name==='AbortError')return;
       if(err?.name==='NotAllowedError')setBlocked(true);
-      else if(!el.error)handleFailure();
+      else if(!el.error&&err?.name==='NotSupportedError')handleFailure();
     });
   }
   function assign(position,alternate=false){
@@ -78,13 +78,13 @@ export function GlobalDriveMusicProvider({children,currentUser}){
   },[eligible,tracks]);
   function toggle(){
     if(!eligible)return;
-    if(playing){intent.current=false;saveOff(true);setOff(true);setBlocked(false);audio.current?.pause();}
+    if(playing||(intent.current&&!blocked&&!audio.current?.paused)){intent.current=false;saveOff(true);setOff(true);setBlocked(false);audio.current?.pause();}
     else{intent.current=true;saveOff(false);setOff(false);failures.current=0;if(audio.current?.error)assign(index.current);play();}
   }
   function next(){if(!eligible)return;advance(true);}
   return <MusicContext.Provider value={{available:eligible,playing,blocked,toggle,next,count:tracks.length}}>
     {children}
-    <audio ref={audio} preload="none" onPlaying={()=>{failures.current=0;setPlaying(true);setBlocked(false)}} onPause={()=>setPlaying(false)} onEnded={()=>{setPlaying(false);advance()}} onError={handleFailure}/>
+    <audio ref={audio} preload="none" onPlaying={()=>{failures.current=0;setPlaying(true);setBlocked(false)}} onPause={()=>setPlaying(false)} onEnded={()=>{setPlaying(false);advance()}} onError={e=>{if(e.currentTarget.error)handleFailure()}}/>
   </MusicContext.Provider>;
 }
 export function GlobalDriveMusicControls({language='vi',mobile=false}){
