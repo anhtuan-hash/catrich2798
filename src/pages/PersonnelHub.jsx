@@ -84,7 +84,7 @@ function InfoValue({ icon: Icon, label, value }) {
 }
 
 // Observer-only presentation: no personnel workspace loading, saving or mutation effects.
-export function PersonnelObserverView({snapshot}) {
+export function PersonnelObserverView({snapshot,language='vi'}) {
   const [query,setQuery]=useState('');
   const [memberView,setMemberView]=useState('cards');
   const department=snapshot?.department;
@@ -92,8 +92,8 @@ export function PersonnelObserverView({snapshot}) {
   const visibleMembers=members.filter(m=>[m.account?.name,m.account?.email,m.staffCode,m.qualification,m.homeroomClass,...m.teachingClasses].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   if(!department)return null;
   return <main className="bt-shell" style={{'--bt-scale':1,'--bt-department-color':'#2F6F78'}}>
-      <header className="bt-topbar"><div className="bt-brand"><span><UsersRound /></span><div><small>BRIAN TEAM</small><h1>Nhân sự tổ chuyên môn</h1></div></div><div className="bt-actions"><div className="bt-department-picker"><button type="button" disabled><b>{department.name}</b></button></div><div className="bt-save"><ShieldCheck/><span>Chỉ đọc</span></div></div></header>
-      <section className="bt-hero"><div><span><Sparkles/> Không gian điều hành của TTCM</span><h2>{department.name}</h2><p>Quản lí thành viên, phân công, hồ sơ và đánh giá của tổ chuyên môn.</p><div><button className="is-primary" disabled><UserPlus/> Thêm giáo viên</button><button disabled><Plus/> Giao nhiệm vụ</button><button disabled><Download/> Xuất danh sách</button></div></div><aside><UsersRound/><strong>{members.length}</strong><span>thành viên</span></aside></section>
+      <header className="bt-topbar"><div className="bt-brand"><span><UsersRound /></span><div><small>BRIAN TEAM</small><h1>Nhân sự tổ chuyên môn</h1></div></div><div className="bt-actions"><div className="bt-department-picker"><button type="button" disabled><b>{department.name}</b></button></div><div className="bt-save"><ShieldCheck/><span>{language==='vi'?'Chỉ đọc':'Read only'}</span></div></div></header>
+      <section className="bt-hero"><div><span><Sparkles/> Không gian điều hành của TTCM</span><h2>{department.name}</h2><p>{language==='vi'?'Quản lí thành viên, phân công, hồ sơ và đánh giá của tổ chuyên môn.':'Manage department members, assignments, records and evaluations.'}</p><div><button className="is-primary" disabled><UserPlus/> Thêm giáo viên</button><button disabled><Plus/> Giao nhiệm vụ</button><button disabled><Download/> Xuất danh sách</button></div></div><aside><UsersRound/><strong>{members.length}</strong><span>thành viên</span></aside></section>
       <nav className="bt-tabs">{TABS.map(([id,label,Icon])=><button key={id} type="button" className={id==='members'?'is-active':''} disabled={id!=='members'}><Icon/><span>{label}</span></button>)}</nav>
       <section className="bt-content"><Members members={visibleMembers} query={query} setQuery={setQuery} view={memberView} setView={setMemberView} observerReadOnly/></section>
   </main>;
