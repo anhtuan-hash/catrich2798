@@ -442,10 +442,13 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
 
         <form className={formClass('form')} id="teacher-login-form" onSubmit={submit} aria-label={title}>
           {editorial ? (
+            <>
+            <p className="hue-login-kicker">@augustverse / WORKSPACE</p>
             <h1 className="hue-title">
               {recoveryMode ? (vi ? 'Đặt lại' : 'Reset') : isRegister ? (vi ? 'Tạo' : 'Create') : (vi ? 'Đăng nhập' : 'Teacher')}
-              <span>{recoveryMode ? (vi ? 'mật khẩu' : 'password') : isRegister ? (vi ? 'tài khoản' : 'an account') : (vi ? 'giáo viên' : 'sign in')}</span>
+              <span>{recoveryMode ? (vi ? 'mật khẩu' : 'password') : isRegister ? (vi ? 'tài khoản' : 'an account') : (vi ? 'giáo viên.' : 'sign in.')}</span>
             </h1>
+            </>
           ) : <header className="auth-google-form-header">
             <span className="auth-google-form-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24">

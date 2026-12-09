@@ -17,7 +17,9 @@ export function HueMasthead({ language }) {
 
 export function HueIllustration({ language }) {
   return <div className="hue-illustration">
-    <img src="/assets/login-editorial/ngo-mon.webp" width="876" height="538" fetchPriority="high"
+    <img src="/assets/hue-editorial/fine-ink/ngo-mon-blossoms.webp"
+      srcSet="/assets/hue-editorial/fine-ink/ngo-mon-blossoms.webp 1x, /assets/hue-editorial/fine-ink/ngo-mon-blossoms@2x.webp 2x"
+      width="1152" height="404" fetchPriority="high" decoding="async"
       alt={language === 'vi' ? 'Ngọ Môn, Huế qua tranh nét mực' : 'Ink drawing of the Meridian Gate in Huế'} />
   </div>;
 }
