@@ -26,5 +26,5 @@ export default function DemoNativeAssessment({actor,language='vi',hueEditorial})
  if(!eligible)return null;
  if(failed)return <div className="lcs-page" role="alert">{vi?'Không thể tải kho hoạt động.':'Activity library unavailable.'} <button type="button" onClick={()=>setRevision(n=>n+1)}>{vi?'Thử lại':'Retry'}</button></div>;
  if(!activities)return <div className="lcs-page" role="status">{vi?'Đang tải kho hoạt động…':'Loading activity library…'}</div>;
- return <LessonCheckObserverLibrary activities={activities} language={language} hueEditorial={hueEditorial} onReports={()=>{window.location.hash='#/tool/brian-team';}}/>;
+ return <LessonCheckObserverLibrary activities={activities} language={language} hueEditorial={hueEditorial}/>;
 }
