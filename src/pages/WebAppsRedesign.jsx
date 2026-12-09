@@ -1,5 +1,5 @@
 import './AugustverseDirectoryControls.css';
-import { Search, LayoutGrid, List, Command } from 'lucide-react';
+import { Search, LayoutGrid, List, Command, ArrowLeft, RefreshCw, Pencil } from 'lucide-react';
 import { QuickSearch, SegmentedControl } from '../components/ui/AugustverseUI.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import FlatAppIcon from '../components/FlatAppIcon.jsx';
@@ -43,6 +43,22 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
   const appVisibility = externalAppVisibility || { snapshot: {}, hiddenIds: [] };
   const globallyHiddenIds = useMemo(() => new Set(appVisibility?.hiddenIds || getHiddenAppIds(appVisibility?.snapshot)), [appVisibility?.hiddenIds?.join('|'), appVisibility?.snapshot]);
   const [editMode, setEditMode] = useState(false);
+  const [inlineApp,setInlineApp] = useState(null);
+  const [frameRevision,setFrameRevision] = useState(0);
+  const [renameItem,setRenameItem] = useState(null);
+  const [renameValue,setRenameValue] = useState('');
+  const renameDialog = useRef(null);
+  const directoryScroll = useRef(0);
+  const canRename = isAdmin && !publicReadonly;
+  useEffect(()=>{
+    const open = (event)=>{
+      const href=event.detail?.href;
+      try { const url=new URL(href); if(!['http:','https:'].includes(url.protocol)) return; directoryScroll.current=window.scrollY; setInlineApp({href:url.href,label:event.detail?.label||url.hostname,host:url.hostname,sameOrigin:url.origin===window.location.origin}); setFrameRevision(0); window.scrollTo(0,0); } catch { /* invalid URL */ }
+    };
+    window.addEventListener('bes-launcher-inline-app',open);
+    return ()=>window.removeEventListener('bes-launcher-inline-app',open);
+  },[]);
+  useEffect(()=>{ if(renameItem && renameDialog.current && !renameDialog.current.open) renameDialog.current.showModal(); },[renameItem]);
   const [activeGroup, setActiveGroup] = useState('all');
   const [newGroupName, setNewGroupName] = useState('');
   const [newGroupColor, setNewGroupColor] = useState('#00A6A6');
@@ -112,7 +128,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
 
   const workingConfig = normalizeLauncherConfig(publicReadonly ? createDefaultLauncherConfig(itemIds) : editMode ? draftConfig : config, itemIds);
   const orderMap = useMemo(() => new Map(workingConfig.order.map((id, index) => [id, index])), [workingConfig.order]);
-  const orderedItems = useMemo(() => [...baseItems].sort((a, b) => (orderMap.get(launcherItemId(a)) ?? 999) - (orderMap.get(launcherItemId(b)) ?? 999)), [baseItems, orderMap]);
+  const orderedItems = useMemo(() => baseItems.map(item=>{ const title=workingConfig.titles?.[launcherItemId(item)]; return title ? {...item,title,titleVi:title} : item; }).sort((a,b)=>(orderMap.get(launcherItemId(a))??999)-(orderMap.get(launcherItemId(b))??999)), [baseItems, orderMap, workingConfig.titles]);
   const visibleItems = orderedItems.filter((item) => publicReadonly || editMode || !workingConfig.hidden.includes(launcherItemId(item)));
   const groupOptions = Array.isArray(workingConfig.groups) && workingConfig.groups.length ? workingConfig.groups : DEFAULT_LAUNCHER_GROUPS;
   const groupForItem = (item) => workingConfig.assignments[launcherItemId(item)] || defaultGroupOf(item);
@@ -218,6 +234,16 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
     return () => window.removeEventListener('bes-launcher-edit', openEditor);
   }, [isAdmin, config, itemIds.join('|')]);
 
+  const openRename = item => { if(!canRename) return; setRenameItem(item); setRenameValue(titleOf(item,language)||''); };
+  const closeRename = ()=>{ renameDialog.current?.close(); setRenameItem(null); };
+  const commitRename = async (reset=false)=>{
+    if(!canRename || !renameItem || saving || (!reset && !renameValue.trim())) return;
+    const id=launcherItemId(renameItem);
+    const change=current=>{ const titles={...current.titles}; if(reset) delete titles[id]; else titles[id]=renameValue.trim().slice(0,100); return {...current,titles}; };
+    if(editMode){ patchDraft(change); closeRename(); return; }
+    setSaving(true);
+    try { const result=await saveLauncherConfigToCloud(change(config),itemIds); setConfig(result.config);setDraftConfig(result.config);setNotice(result.cloud?t.saved:t.savedLocal);closeRename(); } finally {setSaving(false);}
+  };
   const renderAppRow = (item, keyPrefix = '') => (
     <AppListRow
       key={`${keyPrefix}${item.route || 'tool'}-${item.slug}`}
@@ -233,11 +259,16 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
       onAssignGroup={assignGroup}
       onDragStart={onDragStart}
       onDrop={onDrop}
+      onRename={canRename ? openRename : undefined}
     />
   );
 
+  if(inlineApp) return <section className="av-inline-app" aria-label={inlineApp.label}><header><button type="button" onClick={()=>{setInlineApp(null);requestAnimationFrame(()=>window.scrollTo(0,directoryScroll.current));}}><ArrowLeft size={18}/>{language==='vi'?'Ứng dụng':'Apps'}</button><div><strong>{inlineApp.label}</strong><small>{inlineApp.host}</small></div><button type="button" onClick={()=>setFrameRevision(v=>v+1)} aria-label={language==='vi'?'Tải lại':'Reload'}><RefreshCw size={18}/></button></header><iframe key={`${inlineApp.href}-${frameRevision}`} title={inlineApp.label} src={inlineApp.href} referrerPolicy="strict-origin-when-cross-origin" sandbox={inlineApp.sameOrigin?'allow-scripts allow-forms allow-downloads':'allow-scripts allow-forms allow-same-origin allow-downloads allow-presentation'} allow="fullscreen" allowFullScreen/><p>{language==='vi'?'Nếu nội dung không hiển thị, website có thể không cho phép nhúng.':'If content does not appear, the website may prohibit embedding.'}</p></section>;
+
   return (
     <div data-directory-filters={showDirectoryFilters || editMode ? 'open' : undefined} data-public-readonly-apps={publicReadonly ? 'true' : undefined} className={`flat-design-home flat-apps-directory apps-directory-native ${hueMode ? 'apps-directory--hue' : ''} launcher-v10831 launcher-v1136 launcher-command-center launcher-style-radial density-${density} ${editMode ? 'is-launcher-edit-mode' : ''}`} aria-label="Creative apps directory">
+      {renameItem && <dialog ref={renameDialog} className="av-rename-dialog" onCancel={e=>{e.preventDefault();closeRename();}}><form onSubmit={e=>{e.preventDefault();commitRename();}}><h2><Pencil size={19}/>{language==='vi'?'Đổi tên ứng dụng':'Rename application'}</h2><input autoFocus required maxLength={100} value={renameValue} onChange={e=>setRenameValue(e.target.value)} aria-label={language==='vi'?'Tên hiển thị':'Display name'}/><footer><button type="button" disabled={saving} onClick={()=>commitRename(true)}>{language==='vi'?'Tên mặc định':'Default name'}</button><button type="button" onClick={closeRename}>{language==='vi'?'Hủy':'Cancel'}</button><button type="submit" disabled={saving||!renameValue.trim()}>{language==='vi'?'Lưu':'Save'}</button></footer></form></dialog>}
+      {notice && !editMode && <div className="av-rename-notice" role="status">{notice}<button type="button" onClick={()=>setNotice('')} aria-label={language==='vi'?'Đóng':'Close'}>×</button></div>}
       <TopMenu language={language} setLanguage={setLanguage} hasApiKey={hasApiKey} currentUser={currentUser} />
       <AppsDirectoryHero
         language={language} isAdmin={isAdmin} editMode={editMode} saving={saving} visibleItems={visibleItems}
@@ -301,7 +332,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
         <div><strong>{t.pinned}</strong><small>{t.flow}</small></div>
         <div className="flat-chip-row">{pinnedItems.map((item) => {
           const profile = getAppDesignProfile(item.slug);
-          return <button key={`pin-${item.slug}`} type="button" className="flat-app-chip" style={{ '--chip-bg': profile.accent }} onClick={(event) => launch(targetFor(item), item.icon || 'AP', profile.accent, event.currentTarget)}><FlatAppIcon type={profile.icon} slug={item.slug} /><span>{titleOf(item, language)}</span></button>;
+          return <button key={`pin-${item.slug}`} type="button" className="flat-app-chip" style={{ '--chip-bg': profile.accent }} onClick={(event) => launch(targetFor(item), titleOf(item, language), profile.accent, event.currentTarget)}><FlatAppIcon type={profile.icon} slug={item.slug} /><span>{titleOf(item, language)}</span></button>;
         })}</div>
       </aside>}
     </div>

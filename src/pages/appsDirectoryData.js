@@ -86,7 +86,11 @@ export function targetFor(item) {
 export function launch(target, label, color, sourceEl = null) {
   const href = String(target || '').trim();
   if (/^https?:\/\//i.test(href)) {
-    if (typeof window !== 'undefined') window.open(href, '_blank', 'noopener,noreferrer');
+    if (typeof window !== 'undefined') {
+      const url = new URL(href);
+      if (url.origin === window.location.origin && url.hash.startsWith('#/')) { launchRoute({target:url.hash,label,color,sourceEl}); return; }
+      window.dispatchEvent(new CustomEvent('bes-launcher-inline-app', {detail:{href:url.href,label:String(label||url.hostname)}}));
+    }
     sourceEl?.blur?.();
     return;
   }

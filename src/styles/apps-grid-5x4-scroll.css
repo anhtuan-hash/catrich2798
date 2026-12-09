@@ -248,3 +248,26 @@ html body .apps-directory-native #apps-directory-grid.apps-directory-list-native
     max-height: none !important;
   }
 }
+
+/* Rename controls and same-page embedded app viewer. */
+html body .apps-directory-native .editorial-app-card{position:relative!important}
+html body .apps-directory-native .av-app-rename{position:absolute!important;right:12px!important;bottom:12px!important;z-index:3;display:grid!important;place-items:center;width:29px;height:29px;padding:0!important;border:1px solid #ded4c6!important;border-radius:6px!important;background:#fffdf7!important;color:#a51c30!important;box-shadow:none!important;cursor:pointer}
+html body .apps-directory-native .editorial-app-card.is-locked .av-app-rename{bottom:auto!important;top:46px!important}
+html body .apps-directory-native .is-editing .av-app-rename{bottom:auto!important;top:46px!important}
+html body .apps-directory-native .editorial-app-card:has(.av-app-rename) .editorial-app-card-cta{padding-right:35px!important}
+html body .av-rename-dialog{position:fixed!important;inset:0!important;margin:auto!important;width:min(440px,calc(100vw - 32px));max-width:100%;height:fit-content;padding:22px;border:1px solid #dcd2c3;border-radius:10px;background:#fffdf8;color:#142f40;box-shadow:0 18px 70px #142f4026;z-index:10000}
+.av-rename-dialog::backdrop{background:#142f4066}
+.av-rename-dialog form{display:grid;gap:16px}
+.av-rename-dialog h2{display:flex;align-items:center;gap:8px;font-size:19px;margin:0;color:#142f40}
+.av-rename-dialog input{box-sizing:border-box;width:100%;padding:10px;border:1px solid #dcd2c3;border-radius:5px;font-size:15px}
+.av-rename-dialog footer{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.av-rename-dialog button,.av-inline-app header button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;border:1px solid #dcd2c3;background:#fffdf8;color:#142f40;border-radius:6px;font-size:14px;cursor:pointer}
+.av-rename-dialog button[type=submit]{background:#a51c30;color:white;border-color:#a51c30}
+.av-rename-notice{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;background:#e5efe4;color:#235740;border-radius:6px}
+.av-rename-notice button{background:none;border:0;cursor:pointer}
+html body .av-inline-app{width:100%;box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;min-width:0;background:#fffdf8;border:1px solid #dcd2c3;border-radius:9px;padding:10px}
+.av-inline-app header{display:flex;align-items:center;gap:12px;padding:4px;color:#142f40}
+.av-inline-app header>div{display:grid;flex:1;min-width:0;gap:2px}
+.av-inline-app header strong{font-size:17px;overflow-wrap:anywhere}
+.av-inline-app header small,.av-inline-app p{font-size:12px;color:#64727a;margin:0}
+.av-inline-app iframe{display:block;width:100%;height:clamp(420px,76dvh,1100px);background:#fff;border:1px solid #ded4c6;border-radius:6px}
