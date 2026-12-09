@@ -73,7 +73,7 @@ if(origin!==SANDBOX_ORIGIN||!framed||!validNonce){
           else{storage.local.clear();storage.session.clear();send(CLOSED_EVENT,parentOrigin);fail('Ứng dụng chưa khởi động. / Application did not mount.');}
         };
         check();
-      }catch(e){console.error('[sandbox] startup failed at',stage,e?.name||'Error');storage.local.clear();storage.session.clear();fail('Không thể mở bản mô phỏng. / Sandbox initialization failed.');if(parentOrigin)send(CLOSED_EVENT,parentOrigin);}
+      }catch(e){console.error('[sandbox] startup failed at',stage,e?.name||'Error',String(e?.message||'').replace(/https?:\/\/[^\s]+/g,'[url]').slice(0,160));storage.local.clear();storage.session.clear();fail('Không thể mở bản mô phỏng. / Sandbox initialization failed.');if(parentOrigin)send(CLOSED_EVENT,parentOrigin);}
     };
     window.addEventListener('pagehide',()=>{clearInterval(readyTimer);storage.local.clear();storage.session.clear();if(parentOrigin)send(CLOSED_EVENT,parentOrigin);},{once:true});
     window.addEventListener('message',start);
