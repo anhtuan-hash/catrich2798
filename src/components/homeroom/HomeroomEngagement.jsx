@@ -43,14 +43,11 @@ export default function HomeroomEngagement({workspace,mode}){
   }
   if(mode==='conduct'){
     const c=insights.conduct;
-    return <section className="hr4-engage-panel hrs-conduct-insights" aria-label="Tình trạng rèn luyện từ ghi nhận thực">
-      <div className="hr4-engage-kpis">
-        <Stat icon={CheckCircle2} tone="teal" label="Đã xác nhận" value={c.confirmed} description="Ghi nhận hợp lệ"/>
-        <Stat icon={AlertTriangle} tone="coral" label="Chờ xác nhận" value={c.pending} description="Cần giáo viên xử lý"/>
-        <Stat icon={Award} tone="violet" label="Khen thưởng" value={c.rewards} description="Đã xác nhận"/>
-        <Stat icon={ShieldCheck} tone="blue" label="Tuần đã khóa" value={c.lockedWeeks} description="Theo trạng thái lưu"/>
+    return <section className="avc-insights" aria-label="Tình trạng rèn luyện từ ghi nhận thực">
+      <div className="avc-kpis">
+        {[[CheckCircle2,'Đã xác nhận',c.confirmed,'green'],[AlertTriangle,'Chờ xác nhận',c.pending,'red'],[Award,'Khen thưởng',c.rewards,'violet'],[ShieldCheck,'Tuần đã khóa',c.lockedWeeks,'navy']].map(([Icon,label,value,tone])=><article className="avc-kpi" data-tone={tone} key={label}><span className="avc-kpi-icon"><Icon size={24} strokeWidth={1.8}/></span><div><span>{label}</span><strong>{value}</strong></div></article>)}
       </div>
-      <details className="hr4-engage-bottom hr4-engage-weeks"><summary className="hr4-engage-chart-title"><CalendarDays size={19}/><strong>Các tuần gần đây trong sổ</strong></summary>
+      <details className="avc-recent"><summary><CalendarDays size={19}/><strong>Các tuần gần đây trong sổ</strong></summary>
         {c.recent.length?<div className="hr4-engage-week-list">
           {c.recent.map(week=><div key={week.weekStart}><time dateTime={week.weekStart}>Tuần {shortDate(week.weekStart)}</time>
             <span data-locked={week.status==='locked'}>{week.status==='locked'?'Đã khóa':'Chưa khóa'}</span></div>)}

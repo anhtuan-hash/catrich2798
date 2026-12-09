@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { CalendarDays, Layers3, Pencil, BarChart3, Printer, LockKeyhole, RefreshCw, Plus, CheckCircle2, FileText, ArrowLeft, ArrowRight, History, ListChecks, ShieldCheck } from 'lucide-react';
 import './HomeroomConductScrollColor.css';
 import {
   CONDUCT_CATEGORIES,
@@ -193,10 +194,9 @@ function SeverityBadge({ severity }) {
 
 function ConductStat({ label, value, note, tone = 'green' }) {
   return (
-    <article className={`hr-conduct-stat ${tone}`}>
-      <small>{label}</small>
+    <article className="avc-metric" data-tone={tone} title={note}>
+      <span>{label}</span>
       <strong>{value}</strong>
-      <span>{note}</span>
     </article>
   );
 }
@@ -916,10 +916,10 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
 
 
   return (
-    <div className="hr-tab-stack hr-conduct-workspace hrs-conduct-editorial" data-studio-section={studioSection}>
-      <nav className="hrs-subnav" aria-label="Phân hệ rèn luyện">
+    <div className="hr-tab-stack hr-conduct-workspace avc-studio" data-studio-section={studioSection}>
+      <nav className="avc-tabs" aria-label="Phân hệ rèn luyện">
         {[['weekly','Sổ rèn luyện tuần'],['period','Tổng hợp định kỳ'],['settings','Cấu hình & nội quy'],['reference','Văn bản tham chiếu']].map(([key,label],index)=>
-          <button key={key} type="button" aria-pressed={studioSection===key} className={studioSection===key?'active':''} onClick={()=>setStudioSection(key)}>{label}</button>)}
+          <button key={key} type="button" aria-pressed={studioSection===key} className={studioSection===key?'active':''} onClick={()=>setStudioSection(key)}>{React.createElement([CalendarDays,BarChart3,Layers3,FileText][index],{size:17,"aria-hidden":true})}{label}</button>)}
       </nav>
       {recordSaveFeedback.status !== 'idle' ? (
         <div className={`hr-conduct-save-overlay ${recordSaveFeedback.status}`} role="status" aria-live="assertive" aria-busy={recordSaveFeedback.status === 'saving'}>
@@ -1103,56 +1103,44 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
           </section>
         </div>
       ) : null}
-      <section className="hr-panel hr-conduct-hero">
-        <div>
-          <h2>{'Đợt rèn luyện'}</h2>
-          <div className="hrs-conduct-cycle"><strong>{workspace.conductSettings?.weeklyBaseScore ?? 100}</strong><span>{'điểm mỗi tuần'}</span></div>
-          <dl className="hrs-conduct-cycle-info"><div><dt>{'Số tuần'}</dt><dd>{availableWeeks.length}</dd></div></dl>
-        </div>
-        <div className="hr-conduct-week-picker">
-          <label><span>Tuần đang theo dõi</span><select value={weekStart} onChange={(event) => { const nextWeek = event.target.value; setWeekStart(nextWeek); setRecordDate(defaultConductEntryDate(workspace, nextWeek)); }}>{availableWeeks.map((week) => <option key={week} value={week}>{weekOptionText(week)}</option>)}</select></label>
-          
-          <span className={`hr-conduct-week-state ${selectedWeekLocked ? 'locked' : 'open'}`}>{selectedWeekLocked ? '🔒 Đã tổng kết' : '● Đang mở'}</span>
-          <button type="button" className="secondary" onClick={handleSyncAttendance} disabled={selectedWeekLocked}>Đồng bộ từ điểm danh</button>
-        </div>
-      </section>
-
-      {selectedPlanRow ? (
-        <section className={`hr-panel hr-school-plan-week ${selectedPlanRow.kind}`}>
-          <div className="hr-school-plan-week-index"><span>{selectedPlanRow.schoolWeekNumber === null ? '—' : selectedPlanRow.schoolWeekNumber}</span><small>{selectedPlanRow.kind === 'summer-prep' ? 'TUẦN HÈ' : selectedPlanRow.semester === 'ORIENTATION' ? 'TUẦN 0' : selectedPlanRow.semester}</small></div>
-          <div className="hr-school-plan-week-main">
-            
-            <h3>{selectedPlanRow.schoolPlanLabel}</h3>
-            {selectedPlanRow.notes ? <p>{selectedPlanRow.notes}</p> : null}
-          </div>
-          <div className="hr-school-plan-week-meta">
-            <span><b>Thời gian</b>{formatDate(selectedPlanRow.startDate)} – {formatDate(selectedPlanRow.endDate)}</span>
-            <span><b>KHGD chính khóa</b>{selectedPlanRow.curriculumPlanLabel || 'Chưa bắt đầu / không ghi tuần'}</span>
-            <span><b>Tính trung bình</b>{selectedPlanRow.includeInAverage ? 'Có' : 'Không (tuần ổn định tổ chức)'}</span>
-          </div>
+      <div className="avc-weekly">
+      <div className="avc-cycle-row">
+        <section className="avc-card avc-cycle">
+          <h2><Layers3 size={18}/>{'Đợt rèn luyện'}</h2>
+          <div><strong>{workspace.conductSettings?.weeklyBaseScore ?? 100}</strong><span>{'điểm mỗi tuần'}</span></div>
+          <footer><span>{'Số tuần'}</span><b>{availableWeeks.length}</b></footer>
         </section>
-      ) : null}
-
-      <section className="hr-conduct-stat-grid hr-conduct-dashboard-grid">
+        <section className="avc-card avc-week-select">
+          <label><span><CalendarDays size={18}/>Tuần đang theo dõi</span><select value={weekStart} onChange={(event) => { const nextWeek = event.target.value; setWeekStart(nextWeek); setRecordDate(defaultConductEntryDate(workspace, nextWeek)); }}>{availableWeeks.map((week) => <option key={week} value={week}>{weekOptionText(week)}</option>)}</select></label>
+          <div className="avc-week-actions"><span className="avc-status" data-locked={selectedWeekLocked}>{selectedWeekLocked ? '🔒 Đã tổng kết' : '● Đang mở'}</span><button type="button" onClick={handleSyncAttendance} disabled={selectedWeekLocked}><RefreshCw size={16}/>Đồng bộ từ điểm danh</button></div>
+        </section>
+      </div>
+      {selectedPlanRow ? <section className="avc-card avc-plan">
+        <div className="avc-week-number"><strong>{selectedPlanRow.schoolWeekNumber === null ? '—' : selectedPlanRow.schoolWeekNumber}</strong><span>{selectedPlanRow.kind === 'summer-prep' ? 'TUẦN HÈ' : selectedPlanRow.semester === 'ORIENTATION' ? 'TUẦN 0' : selectedPlanRow.semester}</span></div>
+        <div className="avc-plan-title"><h3>{selectedPlanRow.schoolPlanLabel}</h3>{selectedPlanRow.notes ? <p>{selectedPlanRow.notes}</p> : null}</div>
+        <dl><div><dt>Thời gian</dt><dd>{formatDate(selectedPlanRow.startDate)} – {formatDate(selectedPlanRow.endDate)}</dd></div><div><dt>KHGD chính khóa</dt><dd>{selectedPlanRow.curriculumPlanLabel || 'Chưa bắt đầu / không ghi tuần'}</dd></div><div><dt>Tính trung bình</dt><dd>{selectedPlanRow.includeInAverage ? 'Có' : 'Không (tuần ổn định tổ chức)'}</dd></div></dl>
+      </section> : null}
+      <section className="avc-metrics">
         <ConductStat label="Điểm trung bình tuần" value={averageWeekScore.toFixed(1)} note={`${weekRows.length} học sinh`} tone="green" />
         <ConductStat label="Tốt" value={weekCounts.good} note={`${workspace.conductSettings?.thresholds?.good ?? DEFAULT_CONDUCT_THRESHOLDS.good}–${workspace.conductSettings?.weeklyBaseScore ?? 100} điểm`} tone="green" />
         <ConductStat label="Khá" value={weekCounts.fair} note={`${workspace.conductSettings?.thresholds?.fair ?? DEFAULT_CONDUCT_THRESHOLDS.fair}–${(workspace.conductSettings?.thresholds?.good ?? DEFAULT_CONDUCT_THRESHOLDS.good)-1} điểm`} tone="blue" />
         <ConductStat label="Đạt / Chưa đạt" value={`${weekCounts.pass} / ${weekCounts.fail}`} note={weekRows.length ? `${Math.round((weekCounts.pass + weekCounts.fail) / weekRows.length * 100)}%` : "—"} tone="orange" />
-        <ConductStat label="Vi phạm / Khen thưởng" value={`${violationCount} / ${rewardCount}`} note={`${weekRecords.filter((item) => item.status === 'pending').length} chờ xác nhận`} tone="orange" />
+        <ConductStat label="Vi phạm / Khen thưởng" value={`${violationCount} / ${rewardCount}`} note={`${weekRecords.filter((item) => item.status === 'pending').length} chờ xác nhận`} tone="violet" />
         <ConductStat label="Cảnh báo nghiêm trọng" value={criticalCount} note={weekRows.length ? `${Math.round(criticalCount / weekRows.length * 100)}%` : "—"} tone="red" />
       </section>
 
-      <section className={`hr-panel hr-conduct-lock-panel ${selectedWeekLocked ? 'locked' : 'open'}`}>
-        <div><span>{selectedWeekLocked ? '🔒' : '✓'}</span><div><small>{selectedWeekLocked ? 'TUẦN ĐÃ ĐƯỢC CHỐT' : 'TUẦN ĐANG MỞ'}</small><h3>{selectedWeekLocked ? `Khóa lúc ${formatDateTime(selectedWeekSummary?.lockedAt)}` : 'Có thể tiếp tục ghi nhận và điều chỉnh'}</h3>{selectedWeekLocked ? <p>{`${selectedWeekSummary?.lockedBy || 'Hệ thống'} · ${selectedWeekSummary?.lockReason || 'Tổng kết tuần'}`}</p> : null}</div></div>
-        <div className="hr-conduct-lock-actions"><button type="button" className="secondary" onClick={printWeeklyReport}>In / lưu PDF</button>{selectedWeekLocked ? <button type="button" className="warning" onClick={() => openWeekLockDialog('unlock')}>Mở khóa tuần</button> : <button type="button" className="primary" onClick={() => openWeekLockDialog('lock')}>Tổng kết & khóa tuần</button>}<button type="button" className="danger" onClick={() => openWeekLockDialog('reset')}>Reset dữ liệu tuần khẩn cấp</button></div>
+      <section className="avc-card avc-lock" data-locked={selectedWeekLocked}>
+        <span className="avc-lock-icon">{selectedWeekLocked?<LockKeyhole size={23}/>:<CheckCircle2 size={25}/>}</span>
+        <div className="avc-lock-copy"><b>{selectedWeekLocked ? 'TUẦN ĐÃ ĐƯỢC CHỐT' : 'TUẦN ĐANG MỞ'}</b><span>{selectedWeekLocked ? `Khóa lúc ${formatDateTime(selectedWeekSummary?.lockedAt)}` : 'Có thể tiếp tục ghi nhận và điều chỉnh'}</span>{selectedWeekLocked ? <small>{`${selectedWeekSummary?.lockedBy || 'Hệ thống'} · ${selectedWeekSummary?.lockReason || 'Tổng kết tuần'}`}</small> : null}</div>
+        <div className="avc-lock-actions"><button type="button" onClick={printWeeklyReport}><Printer size={16}/>In / lưu PDF</button>{selectedWeekLocked ? <button type="button" onClick={() => openWeekLockDialog('unlock')}>Mở khóa tuần</button> : <button type="button" className="avc-primary" onClick={() => openWeekLockDialog('lock')}><LockKeyhole size={16}/>Tổng kết & khóa tuần</button>}<button type="button" className="avc-danger" onClick={() => openWeekLockDialog('reset')}><RefreshCw size={14}/>Reset dữ liệu tuần khẩn cấp</button></div>
       </section>
 
-      <section className="hr-panel hr-conduct-entry">
-        <div className="hr-panel-head">
-          <div><h2>{'Ghi nhận mới'}</h2></div>
-          <div className="hr-head-actions"><button type="button" className="secondary" disabled={selectedWeekLocked} onClick={() => { setRewardDraft((current) => ({ ...current, date: defaultConductEntryDate(workspace, weekStart) })); setShowRewardForm(true); }}>＋ Cộng điểm</button><button type="button" className={`primary hr-conduct-save-button ${recordSaveFeedback.status === 'saving' ? 'is-saving' : ''}`} disabled={recordSaveFeedback.status === 'saving' || isConductWeekLocked(workspace, resolveConductWeekStart(workspace, recordDate, { nearest: true }))} onClick={handleRecord}>{recordSaveFeedback.status === 'saving' ? <><i />Đang lưu…</> : <>Ghi nhận & trừ điểm</>}</button></div>
+      <section className="avc-card avc-entry">
+        <div className="avc-panel-head">
+          <h2><Pencil size={19}/>{'Ghi nhận mới'}</h2>
+          <div className="avc-actions"><button type="button" disabled={selectedWeekLocked} onClick={() => { setRewardDraft((current) => ({ ...current, date: defaultConductEntryDate(workspace, weekStart) })); setShowRewardForm(true); }}><Plus size={16}/>Cộng điểm</button><button type="button" className={`avc-primary hr-conduct-save-button ${recordSaveFeedback.status === 'saving' ? 'is-saving' : ''}`} disabled={recordSaveFeedback.status === 'saving' || isConductWeekLocked(workspace, resolveConductWeekStart(workspace, recordDate, { nearest: true }))} onClick={handleRecord}>{recordSaveFeedback.status === 'saving' ? <><i />Đang lưu…</> : <>Ghi nhận & trừ điểm</>}</button></div>
         </div>
-        <div className="hr-form-grid four">
+        <div className="avc-fields avc-fields-four">
           <label><span>Học sinh</span><select value={studentId} onChange={(event) => setStudentId(event.target.value)}><option value="">— Chọn học sinh —</option>{students.map((student) => <option key={student.id} value={student.id}>{student.code ? `${student.code} · ` : ''}{student.fullName}</option>)}</select></label>
           <label><span>Ngày vi phạm</span><input type="date" min={activeAcademicPlan?.calendar.schoolYearStart || ''} max={activeAcademicPlan?.calendar.semester2End || ''} value={recordDate} onChange={(event) => { const value = event.target.value; setRecordDate(value); try { setWeekStart(resolveConductWeekStart(workspace, value)); } catch { /* giữ tuần hiện tại và báo khi lưu */ } }} /></label>
           <label className="hr-conduct-rule-select"><span>Nội dung vi phạm</span><select value={ruleId} onChange={(event) => setRuleId(event.target.value)}>{rules.map((rule) => <option key={rule.id} value={rule.id}>{rule.code} · {rule.title} (−{rule.personalDeduction})</option>)}<option value="__other__">＋ Vi phạm khác / nội quy mới</option></select></label>
@@ -1166,30 +1154,30 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
             <label className="hr-check-label"><input type="checkbox" checked={saveOtherRule} onChange={(event) => setSaveOtherRule(event.target.checked)} /><span>Lưu vào danh mục để dùng cho các tuần sau</span></label>
           </div>
         ) : selectedRule ? (
-          <div className={`hr-conduct-rule-preview ${selectedRule.severity || 'normal'}`}>
+          <div className={`avc-rule-preview ${selectedRule.severity || 'normal'}`}>
             <div><b>{selectedRule.code} · {selectedRule.title}</b><p>{selectedRule.description}</p><small>{selectedRule.reference}</small></div>
             <aside><SeverityBadge severity={selectedRule.severity} /><strong>−{selectedRule.personalDeduction}</strong><span>điểm rèn luyện</span>{selectedRule.schoolPoint !== null && selectedRule.schoolPoint !== undefined ? <small>Điểm thi đua trường: {selectedRule.schoolPoint}</small> : null}</aside>
           </div>
         ) : null}
 
-        <div className="hr-form-grid two">
+        <div className="avc-fields avc-fields-two">
           <label><span>Mô tả / giải trình</span><textarea value={note} onChange={(event) => setNote(event.target.value)} placeholder="Thời gian, tiết học, diễn biến, ý kiến học sinh…" /></label>
           <label><span>Minh chứng / biên bản</span><textarea value={evidence} onChange={(event) => setEvidence(event.target.value)} placeholder="Tên file, đường dẫn, người chứng kiến hoặc số biên bản…" /></label>
         </div>
       </section>
 
-      <section className="hr-panel hr-conduct-week-review">
-        <div className="hr-panel-head hr-conduct-week-review-head">
-          <div><h2>{'Tổng kết theo tuần'}</h2></div>
-          <div className="hr-conduct-week-nav">
+      <section className="avc-card avc-ledger">
+        <div className="avc-panel-head avc-ledger-head">
+          <h2><BarChart3 size={19}/>{'Tổng kết theo tuần'}</h2>
+          <div className="avc-week-nav">
             <button type="button" className="secondary" aria-label="Tuần trước" onClick={() => selectAdjacentWeek(-1)}>←</button>
-            <label><span>Tuần cần xem</span><select value={weekStart} onChange={(event) => setWeekStart(event.target.value)}>{availableWeeks.map((week) => <option key={week} value={week}>{weekOptionText(week)}</option>)}</select></label>
+            <label><select aria-label="Tuần cần xem" value={weekStart} onChange={(event) => setWeekStart(event.target.value)}>{availableWeeks.map((week) => <option key={week} value={week}>{weekOptionText(week)}</option>)}</select></label>
             <button type="button" className="secondary" aria-label="Tuần sau" onClick={() => selectAdjacentWeek(1)}>→</button>
             <button type="button" className="secondary current" onClick={() => setWeekStart(resolveConductWeekStart(workspace, today(), { nearest: true }))}>Tuần hiện tại</button>
           </div>
         </div>
 
-        <div className="hr-conduct-week-tabs" role="tablist" aria-label="Nội dung tổng kết tuần">
+        <div className="avc-ledger-tabs" role="tablist" aria-label="Nội dung tổng kết tuần">
           <button type="button" role="tab" aria-selected={weekReviewMode === 'scores'} className={weekReviewMode === 'scores' ? 'active' : ''} onClick={() => setWeekReviewMode('scores')}>Bảng điểm tuần</button>
           <button type="button" role="tab" aria-selected={weekReviewMode === 'records'} className={weekReviewMode === 'records' ? 'active' : ''} onClick={() => setWeekReviewMode('records')}>Ghi nhận <span>{allWeekRecords.length}</span></button>
           <button type="button" role="tab" aria-selected={weekReviewMode === 'timeline'} className={weekReviewMode === 'timeline' ? 'active' : ''} onClick={() => setWeekReviewMode('timeline')}>Dòng thời gian</button>
@@ -1223,6 +1211,8 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
           <div className="hr-conduct-audit"><div className="hr-conduct-audit-search"><input value={auditQuery} onChange={(event) => setAuditQuery(event.target.value)} placeholder="Tìm người sửa, học sinh, nội dung hoặc lý do…" /><span>{filteredAuditTrail.length} sự kiện</span></div>{filteredAuditTrail.length ? filteredAuditTrail.map((event) => { const student = workspace.students.find((item) => item.id === event.studentId); return <article key={event.id}><time>{formatDateTime(event.at)}</time><span className={`action ${event.action}`}>{auditActionLabel(event.action)}</span><div><b>{event.title}</b><p>{student ? `${student.fullName} · ` : ''}{event.recordDate ? `Ngày vi phạm: ${formatDate(event.recordDate)} · ` : ''}{event.detail || 'Không có ghi chú'}{event.automatic ? ' · Tự động' : ''}</p></div><strong>{event.by || 'Hệ thống'}</strong></article>; }) : <div className="hr-empty"><span>⌁</span><h3>Chưa có lịch sử thay đổi</h3><p>Các thao tác ghi nhận, chỉnh sửa, khóa và mở khóa sẽ xuất hiện ở đây.</p></div>}</div>
         )}
       </section>
+
+      </div>
 
       <section className="hr-panel hr-conduct-period">
         <div className="hr-panel-head"><div><small>TỔNG HỢP ĐỊNH KỲ</small><h2>Tháng · Giữa kỳ · Cuối kỳ · Cả năm</h2></div><div className="hr-head-actions"><select value={periodMode} onChange={(event) => setPeriodMode(event.target.value)}><option value="month">Theo tháng</option><option value="mid1">Giữa học kỳ I</option><option value="semester1">Cuối học kỳ I</option><option value="mid2">Giữa học kỳ II</option><option value="semester2">Cuối học kỳ II</option><option value="year">Cả năm</option></select>{periodMode === 'month' ? <input type="month" value={monthValue} onChange={(event) => setMonthValue(event.target.value)} /> : null}</div></div>
