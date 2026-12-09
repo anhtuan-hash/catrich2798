@@ -56,7 +56,7 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
       ['shuffle',vi?'Phát ngẫu nhiên':'Shuffle'],
       ['loop',vi?'Lặp lại danh sách phát':'Repeat playlist']
     ].map(([key,label])=><label key={key} style={{display:'flex',gap:10,alignItems:'center'}}><input type="checkbox" checked={config[key]} onChange={e=>change(key,e.target.checked)}/>{label}</label>)}
-    <label style={{display:'grid',gap:6}}>{vi?'Âm lượng mặc định':'Default volume'} · {config.volume}%<input type="range" min="0" max="100" step="5" value={config.volume} onChange={e=>change('volume',Number(e.target.value))}/></label>
+    <div style={{display:'grid',gap:6}}><strong>{vi?'Âm lượng theo trang':'Volume by page'}</strong><span>{vi?'Trang chủ: 100% · Trang làm việc: 25%':'Home: 100% · Work pages: 25%'}</span><small>{vi?'Tự chuyển âm lượng mượt trong 1,5 giây, không gián đoạn bài hát.':'Smooth 1.5-second volume transitions without interrupting the track.'}</small></div>
     <p style={{fontSize:12}}>{vi?'Chỉ nhập file nhạc bạn có quyền phát công khai, bật quyền Bất kỳ ai có đường liên kết và cho phép tải xuống. Dữ liệu nhạc truyền trực tiếp từ Google Drive, không qua máy chủ Augustverse.':'Use only audio you are authorized to share publicly. Enable Anyone with the link and downloads. Audio is delivered directly from Google Drive, not Augustverse servers.'}</p>
     <button type="submit" disabled={!ready||busy} style={{padding:12,border:0,borderRadius:8,background:'#9d2831',color:'#fff',fontWeight:600}}>{busy?(vi?'Đang công bố…':'Publishing…'):(vi?'Công bố cấu hình':'Publish configuration')}</button>
     {status&&<p role="status" style={{overflowWrap:'anywhere'}}>{status}</p>}
