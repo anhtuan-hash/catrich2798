@@ -1,6 +1,6 @@
 import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
 import {Volume2,VolumeX,SkipForward} from 'lucide-react';
-import {loadMusic,driveAudioSource,DRIVE_MUSIC_API_KEY,routeMusicVolume,interpolateMusicVolume,MUSIC_FADE_MS} from '../utils/homeMusicConfig.js';
+import {subscribeMusicConfig,driveAudioSource,DRIVE_MUSIC_API_KEY,routeMusicVolume,interpolateMusicVolume,MUSIC_FADE_MS} from '../utils/homeMusicConfig.js';
 import './GlobalDriveMusic.css';
 
 const MusicContext=createContext(null);
@@ -14,13 +14,18 @@ function orderTracks(tracks,shuffle){
 }
 export function GlobalDriveMusicProvider({children,currentUser,route='home'}){
   const [config,setConfig]=useState(null),[tracks,setTracks]=useState([]),[off,setOff]=useState(readOff),[playing,setPlaying]=useState(false),[blocked,setBlocked]=useState(false);
-  const audio=useRef(null),index=useRef(0),failures=useRef(0),intent=useRef(false),fallback=useRef(false);
+  const audio=useRef(null),index=useRef(0),failures=useRef(0),intent=useRef(false),fallback=useRef(false),lastConfig=useRef(null),wasEligible=useRef(false);
   const eligible=Boolean(config?.enabled&&DRIVE_MUSIC_API_KEY&&(config.guest||currentUser)&&tracks.some(t=>driveAudioSource(t)));
-  useEffect(()=>{let alive=true;loadMusic().then(c=>{if(alive){setConfig(c);setTracks(orderTracks(c.tracks.filter(t=>driveAudioSource(t)),c.shuffle));}}).catch(()=>{});return()=>{alive=false}},[]);
+  useEffect(()=>subscribeMusicConfig(c=>{
+    if(JSON.stringify(c)===JSON.stringify(lastConfig.current))return;
+    const old=lastConfig.current;lastConfig.current=c;
+    setConfig(c);
+    if(!old||old.shuffle!==c.shuffle||JSON.stringify(old.tracks)!==JSON.stringify(c.tracks))setTracks(orderTracks(c.tracks.filter(t=>driveAudioSource(t)),c.shuffle));
+  }),[]);
   function play(){
     const el=audio.current;
     if(!el||!eligible||!intent.current)return;
-    if(!el.getAttribute('src'))assign(index.current);
+    if(!el.getAttribute('src'))assign(Math.max(0,index.current));
     const src=el.getAttribute('src');
     el.play().then(()=>setBlocked(false)).catch(err=>{
       if(el.getAttribute('src')!==src||!intent.current||err?.name==='AbortError')return;
@@ -70,11 +75,14 @@ export function GlobalDriveMusicProvider({children,currentUser,route='home'}){
   },[eligible,targetVolume]);
   useEffect(()=>{
     const el=audio.current;if(!el)return;
+    const previouslyEligible=wasEligible.current;wasEligible.current=eligible;
     if(!eligible){intent.current=false;el.pause();el.removeAttribute('src');el.load();setPlaying(false);return;}
-    if(!el.getAttribute('src'))index.current=0;
-    intent.current=config.autoplay&&!readOff();
-    if(intent.current)play();
-    else el.pause();
+    const currentSrc=el.getAttribute('src');
+    index.current=currentSrc?tracks.findIndex(t=>driveAudioSource(t)===currentSrc):0;
+    // Keep the current source and time, even if its playlist entry was removed.
+    // When it ends or Next is pressed, select from the updated list.
+    if(!previouslyEligible){intent.current=config.autoplay&&!readOff();if(intent.current)play();}
+    else if(intent.current&&!currentSrc)play();
     // The persistent provider deliberately does not depend on route or user identity.
   },[eligible,config,tracks]);
   useEffect(()=>{
@@ -93,7 +101,7 @@ export function GlobalDriveMusicProvider({children,currentUser,route='home'}){
   function toggle(){
     if(!eligible)return;
     if(playing||(intent.current&&!blocked&&!audio.current?.paused)){intent.current=false;saveOff(true);setOff(true);setBlocked(false);audio.current?.pause();}
-    else{intent.current=true;saveOff(false);setOff(false);failures.current=0;if(audio.current?.error)assign(index.current);play();}
+    else{intent.current=true;saveOff(false);setOff(false);failures.current=0;if(audio.current?.error)assign(Math.max(0,index.current));play();}
   }
   function next(){if(!eligible)return;advance(true);}
   return <MusicContext.Provider value={{available:eligible,playing,blocked,toggle,next,count:tracks.length}}>
