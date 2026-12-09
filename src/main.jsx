@@ -31,6 +31,7 @@ import { ChristmasDisplay, useChristmasDisplay } from './features/christmas/pres
 import './features/christmas/christmas.css';
 import './features/christmas/christmas-layout.css';
 import GlobalFlatNavigation from './components/GlobalFlatNavigation.jsx';
+const AdminObserverEntry = import.meta.env.VITE_ADMIN_OBSERVER_ENABLED === 'true' ? lazy(() => import('./components/AdminObserverEntry.jsx')) : null;
 import { GlobalDriveMusicProvider } from './components/GlobalDriveMusic.jsx';
 import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import Footer from './components/Footer.jsx';
@@ -659,6 +660,7 @@ function App() {
             <AppErrorBoundary compact scope="global-navigation" label={language === 'vi' ? 'thanh điều hướng' : 'navigation'}>
               <GlobalFlatNavigation ttcmPageAllowed={canAccessRoute && authReady} route={currentRoute} assessmentScrapbookActive={assessmentScrapbookActive} selectedTool={selectedTool} chromeSettings={chromeSettings} onLogout={async () => { await logoutUser(); setCurrentUser(null); window.location.hash = '#/login'; }} {...context} />
             </AppErrorBoundary>
+            {AdminObserverEntry && currentUser?.id && <Suspense fallback={null}><AdminObserverEntry key={currentUser.id} currentUser={currentUser} language={language} /></Suspense>}
           </>}
         </div> : null}
 
