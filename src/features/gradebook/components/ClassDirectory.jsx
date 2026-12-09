@@ -2,7 +2,7 @@ import React,{useMemo,useState} from 'react';
 import {UsersRound,GraduationCap,BookOpen,CalendarDays,Search,Plus,ArrowUpRight,Check} from 'lucide-react';
 import {PrimaryButton,SecondaryButton,DataTable} from './Primitives.jsx';
 
-export default function ClassDirectory({vi,classes,assignments,activeId,activeSubject,studentCount,lifecycle,rosterLabel,saving,assignmentSource,assignedReadyCount,findLinked,onOpenClass,onOpenAssignment,onAdd,onRoster,hasWorkspace}){
+export default function ClassDirectory({vi,classes,assignments,activeId,activeSubject,studentCount,lifecycle,rosterLabel,saving,assignmentSource,assignedReadyCount,findLinked,onOpenClass,onOpenAssignment,onAdd,onRoster,hasWorkspace,readOnly=false}){
  const [tab,setTab]=useState('managed');
  const [query,setQuery]=useState('');
  const L=(v,en)=>vi?v:en;
@@ -46,7 +46,7 @@ export default function ClassDirectory({vi,classes,assignments,activeId,activeSu
       <h2>{label} <span>({current.length})</span></h2>
       <div className="aug-class-controls">
         <label className="aug-search"><Search size={16} aria-hidden="true"/><input type="search" value={query} onChange={ev=>setQuery(ev.target.value)} placeholder={L('Tìm lớp học…','Find a class…')} aria-label={L('Tìm lớp học','Find a class')}/></label>
-        <PrimaryButton type="button" onClick={onAdd} disabled={saving}><Plus size={16}/>{L('Thêm lớp bộ môn','Add subject class')}</PrimaryButton>
+        <PrimaryButton type="button" onClick={readOnly?undefined:onAdd} disabled={readOnly||saving}><Plus size={16}/>{L('Thêm lớp bộ môn','Add subject class')}</PrimaryButton>
       </div>
     </div>
     {tab==='teaching'&&assignmentSource==='brian-team-sync'?<div className="aug-class-sync"><Check size={14}/>{L('Đã đồng bộ','Synced')} · {assignedReadyCount}/{assignments.length}</div>:null}
@@ -59,7 +59,7 @@ export default function ClassDirectory({vi,classes,assignments,activeId,activeSu
           <td>{r.homeroom?<span className="aug-class-yes"><Check size={14}/>{L('Có','Yes')}</span>:'—'}</td>
           <td><span className={'aug-class-status '+(r.item?'is-ready':'is-pending')}>{r.item?L('Đã có sổ','Ready'):L('Chưa khởi tạo','Not created')}</span></td>
           <td><div className="aug-class-row-actions">
-            {r.item?<SecondaryButton type="button" disabled={saving} onClick={()=>onOpenClass(r.item)}>{L('Mở sổ điểm','Open gradebook')}<ArrowUpRight size={14}/></SecondaryButton>:r.assignment?<SecondaryButton type="button" disabled={saving} onClick={()=>onOpenAssignment(r.assignment)}>{L('Tạo sổ điểm','Create gradebook')}</SecondaryButton>:'—'}
+            {r.item?<SecondaryButton type="button" disabled={saving} onClick={()=>onOpenClass(r.item)}>{L('Mở sổ điểm','Open gradebook')}<ArrowUpRight size={14}/></SecondaryButton>:r.assignment?<SecondaryButton type="button" disabled={readOnly||saving} onClick={readOnly?undefined:()=>onOpenAssignment(r.assignment)}>{L('Tạo sổ điểm','Create gradebook')}</SecondaryButton>:'—'}
           </div></td>
         </tr>)}
         {!shown.length?<tr><td colSpan={7} className="aug-class-empty">{L('Không có lớp phù hợp.','No matching classes.')}</td></tr>:null}
