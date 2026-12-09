@@ -110,6 +110,8 @@ function runtimeNodeExcluded(node, regionId) {
   // Preserve the fixed editorial typography of the approved homepage artwork.
   if (node?.closest?.('.av-cinematic-home [data-av-editorial-type]')) return true;
   if (node?.closest?.('.av-cinematic-account-menu')) return true;
+  // Dynamic Island uses independent compact status typography to preserve header width.
+  if (node?.closest?.('.av-hub-summary')) return true;
   if (!node?.style || node.closest?.('.regional-font-admin')) return true;
   if (node.matches?.('.material-symbols-outlined,.material-symbols-rounded,.material-symbols-sharp,.material-icons,code,pre,kbd,samp')) return true;
   if (node.closest?.('code,pre,kbd,samp')) return true;
