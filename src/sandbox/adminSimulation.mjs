@@ -36,3 +36,30 @@ export function updateSimulationRequest(admin,id,status){
  write(REQUESTS_KEY,rows.map(r=>r.id===id?{...r,status,updated_at:new Date().toISOString()}:r));
  return {ok:true,simulated:true};
 }
+
+export function simulateTeacherAccounts(admin,teacher,body){
+ if(!isSimulationSession(admin))return {ok:false,message:'Simulation session required.'};
+ const rows=simulationAccounts(admin,teacher);
+ if(body?.action==='bulk_create'){
+   const input=Array.isArray(body.accounts)?body.accounts:[];
+   if(!input.length||input.length>50)return {ok:false,message:'Invalid simulation account count.'};
+   const results=input.map((item,index)=>{
+     const username=String(item?.username||'').trim().toLowerCase(),fullName=String(item?.fullName||'').trim();
+     if(!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(username)||!fullName||String(item?.password||'').length<8||String(item?.password||'').length>128||rows.some(u=>u.username===username||u.email===username+'@example.invalid'))return {index,username,ok:false,message:'Tên đăng nhập trùng hoặc dữ liệu không hợp lệ / Duplicate username or invalid data.'};
+     const id='sandbox-'+crypto.randomUUID(),email=username+'@example.invalid';
+     rows.push({id,authId:id,username,name:fullName,school:String(item.school||''),email,role:'teacher',approved:true,permissions:{mode:'all',allowed:[]},provider:'offline-demo',sandbox:true,mustChangePassword:true,createdAt:new Date().toISOString()});
+     return {index,username,fullName,internalEmail:email,ok:true,simulated:true};
+   });
+   write(KEY,rows);
+   const createdCount=results.filter(x=>x.ok).length;
+   return {ok:createdCount>0,createdCount,failedCount:results.length-createdCount,results,simulated:true,message:createdCount?'Đã tạo tài khoản mô phỏng / Simulation accounts created.':'Không tạo được tài khoản / No accounts created.'};
+ }
+ if(body?.action==='reset_password'){
+   const target=rows.find(u=>u.username===body.username&&u.id!==admin.id);
+   const length=String(body.password||'').length;
+   if(!target||length<8||length>128)return {ok:false,message:'Invalid simulation reset.'};
+   write(KEY,rows.map(u=>u.id===target.id?{...u,mustChangePassword:true}:u));
+   return {ok:true,username:body.username,simulated:true};
+ }
+ return {ok:false,message:'This action is not implemented in the simulation.'};
+}
