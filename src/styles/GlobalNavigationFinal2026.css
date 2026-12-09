@@ -607,3 +607,58 @@ html body #root .app-shell[data-route] .brian-nav__popover {
   }
   html body #root .app-shell[data-route] .brian-nav__actions { gap: 4px !important; }
 }
+
+/* Geometry contract: the island and destination rail occupy separate grid
+   tracks on every desktop route. The rail can scroll, but never overlap. */
+@media (min-width: 821px) {
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav {
+    display:grid!important;grid-template-columns:max-content minmax(0,1fr) max-content!important;
+    grid-template-areas:"brand destinations utilities"!important;grid-auto-flow:row!important;
+    column-gap:12px!important;box-sizing:border-box!important;
+  }
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav > .brian-nav__brand {
+    grid-area:brand!important;grid-column:1!important;grid-row:1!important;justify-self:start!important;
+  }
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav > .brian-nav__primary {
+    grid-area:destinations!important;grid-column:2!important;grid-row:1!important;
+    width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
+    justify-self:stretch!important;justify-content:flex-start!important;gap:3px!important;padding:0 4px!important;
+    overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;
+    overscroll-behavior-inline:contain;scroll-padding-inline:6px;isolation:isolate;
+  }
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav > .brian-nav__primary::-webkit-scrollbar {display:none!important;}
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav > .brian-nav__primary > :is(button,a,[role="button"]) {
+    flex:0 0 auto!important;padding-inline:8px!important;white-space:nowrap!important;
+  }
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav > .brian-nav__actions {
+    grid-area:utilities!important;grid-column:3!important;grid-row:1!important;
+    position:relative!important;inset:auto!important;transform:none!important;
+    width:max-content!important;min-width:max-content!important;max-width:none!important;
+    justify-self:end!important;flex-wrap:nowrap!important;overflow:visible!important;
+  }
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub {
+    position:relative!important;inset:auto!important;transform:none!important;
+    box-sizing:border-box!important;gap:5px!important;padding:4px 5px 4px 9px!important;
+    width:max-content!important;max-width:none!important;flex:0 0 auto!important;
+  }
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .av-hub-summary {gap:7px!important;padding:0 2px!important;min-width:0!important;}
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .av-hub-summary :is(b,small) {font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif!important;line-height:1.12!important;letter-spacing:0!important;}
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .av-hub-summary b {font-size:15px!important;font-weight:650!important;}
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .av-hub-summary small {font-size:9px!important;font-weight:450!important;}
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .av-hub-weather > span:last-child {max-width:82px!important;min-width:0!important;}
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .av-hub-weather small {max-width:82px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;}
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .av-hub-clock {min-width:61px!important;padding-left:7px!important;}
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .av-hub-ai-slot {min-width:32px!important;}
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub :is(.brian-nav__ai-button,.bes-ai-navbar-hard-button) {width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;}
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__account {min-width:0!important;width:auto!important;gap:4px!important;}
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__account > strong {max-width:48px!important;overflow:hidden!important;text-overflow:ellipsis!important;font:500 12px/1 system-ui,sans-serif!important;}
+}
+@media (min-width:821px) and (max-width:1600px) {
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav {column-gap:10px!important;padding-inline:10px!important;}
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav > .brian-nav__primary {gap:2px!important;}
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav > .brian-nav__primary > :is(button,a,[role="button"]) {padding-inline:7px!important;}
+}
+@media (min-width:821px) and (max-width:1180px) {
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav > .brian-nav__brand > span {display:none!important;}
+  html body #root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav > .brian-nav__primary > :is(button,a,[role="button"]) {padding-inline:6px!important;}
+}
