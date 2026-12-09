@@ -1,5 +1,5 @@
 import './AugustverseDirectoryControls.css';
-import { Search, LayoutGrid, List, Command, ArrowLeft, RefreshCw, Pencil } from 'lucide-react';
+import { Search, LayoutGrid, List, Command, ArrowLeft, RefreshCw, Pencil, Trash2 } from 'lucide-react';
 import { QuickSearch, SegmentedControl } from '../components/ui/AugustverseUI.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import FlatAppIcon from '../components/FlatAppIcon.jsx';
@@ -29,6 +29,7 @@ import {
   subscribeLauncherConfig,
 } from '../utils/launcherPreferences.js';
 import { hasRouteAccess } from '../utils/permissions.js';
+import { deleteCustomGame } from '../utils/customGames.js';
 import { isRetiredApp } from '../data/retiredApps.js';
 import { HIDDEN_APPS_FOLDER, appVisibilityId } from '../data/appVisibilityRegistry.js';
 import { getHiddenAppIds } from '../utils/appVisibility.js';
@@ -48,6 +49,10 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
   const [renameItem,setRenameItem] = useState(null);
   const [renameValue,setRenameValue] = useState('');
   const renameDialog = useRef(null);
+  const [deleteConfirm,setDeleteConfirm] = useState(false);
+  const [deleteError,setDeleteError] = useState('');
+  const [deletedAppIds,setDeletedAppIds] = useState([]);
+  const deletingRef = useRef(false);
   const directoryScroll = useRef(0);
   const canRename = isAdmin && !publicReadonly;
   useEffect(()=>{
@@ -87,7 +92,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
     const merged = [...folder, ...safeApps, ...routeApps];
     const seen = new Set();
     return merged.filter((item) => {
-      if (isRetiredApp(item)) return false;
+      if (isRetiredApp(item) || deletedAppIds.includes(launcherItemId(item))) return false;
       const key = launcherItemId(item);
       if (!key || seen.has(key)) return false;
       seen.add(key);
@@ -96,7 +101,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
       const ai = APP_ORDER.indexOf(a.slug); const bi = APP_ORDER.indexOf(b.slug);
       return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
     });
-  }, [safeApps, isAdmin, globallyHiddenIds, currentUser]);
+  }, [safeApps, isAdmin, globallyHiddenIds, currentUser, deletedAppIds]);
 
   const baseItems = useMemo(() => allBaseItems.filter((item) => item.isHiddenFolder || !globallyHiddenIds.has(appVisibilityId(item))), [allBaseItems, globallyHiddenIds]);
   const itemIds = useMemo(() => allBaseItems.map(launcherItemId), [allBaseItems]);
@@ -109,7 +114,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
     if (publicReadonly) return undefined;
     let active = true;
     const normalized = normalizeLauncherConfig(loadLauncherConfig(itemIds), itemIds);
-    setConfig(normalized); setDraftConfig(normalized);
+    setConfig(normalized); if (!editModeRef.current) setDraftConfig(normalized); else setDraftConfig(previous=>normalizeLauncherConfig(previous,itemIds));
     loadLauncherConfigFromCloud(itemIds)
       .then(({ config: cloudConfig }) => {
         if (!active) return;
@@ -234,8 +239,28 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
     return () => window.removeEventListener('bes-launcher-edit', openEditor);
   }, [isAdmin, config, itemIds.join('|')]);
 
-  const openRename = item => { if(!canRename) return; setRenameItem(item); setRenameValue(titleOf(item,language)||''); };
-  const closeRename = ()=>{ renameDialog.current?.close(); setRenameItem(null); };
+  const canDelete = item => Boolean(currentUser && !publicReadonly && item?.sharedGameId && item?.canDeleteAddedApp && !item?.isHiddenFolder);
+  const openRename = item => { if(!canRename && !canDelete(item)) return; setDeleteError(''); setDeleteConfirm(!canRename); setRenameItem(item); setRenameValue(titleOf(item,language)||''); };
+  const closeRename = ()=>{ if(deletingRef.current) return; renameDialog.current?.close(); setRenameItem(null); setDeleteConfirm(false); setDeleteError(''); };
+  const commitDelete = async ()=>{
+    if (!deleteConfirm || !canDelete(renameItem) || saving || deletingRef.current) return;
+    deletingRef.current=true; setSaving(true); setDeleteError('');
+    const item=renameItem, id=launcherItemId(item), navId=launcherNavId(item);
+    const clean=current=>{
+      const titles={...current.titles},assignments={...current.assignments};
+      delete titles[id]; delete assignments[id];
+      return {...current,titles,assignments,order:current.order.filter(x=>x!==id),pinned:current.pinned.filter(x=>x!==id),hidden:current.hidden.filter(x=>x!==id),nav:current.nav.filter(x=>x!==navId)};
+    };
+    try {
+      const result=await deleteCustomGame(currentUser,item.sharedGameId);
+      if(!result.ok){setDeleteError(result.message || (language==='vi'?'Không thể xóa ứng dụng.':'Could not delete application.'));return;}
+      setDeletedAppIds(previous=>[...previous,id]);
+      setConfig(clean); setDraftConfig(clean);
+      setNotice(language==='vi'?'Đã xóa ứng dụng khỏi kho.':'Application removed from directory.');
+      deletingRef.current=false; closeRename();
+    } catch(error) { setDeleteError(language==='vi'?'Không thể xóa ứng dụng. Vui lòng thử lại.':'Could not delete application. Please retry.'); }
+    finally {deletingRef.current=false;setSaving(false);}
+  };
   const commitRename = async (reset=false)=>{
     if(!canRename || !renameItem || saving || (!reset && !renameValue.trim())) return;
     const id=launcherItemId(renameItem);
@@ -260,6 +285,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
       onDragStart={onDragStart}
       onDrop={onDrop}
       onRename={canRename ? openRename : undefined}
+      onDelete={!canRename && canDelete(item) ? openRename : undefined}
     />
   );
 
@@ -267,7 +293,15 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
 
   return (
     <div data-directory-filters={showDirectoryFilters || editMode ? 'open' : undefined} data-public-readonly-apps={publicReadonly ? 'true' : undefined} className={`flat-design-home flat-apps-directory apps-directory-native ${hueMode ? 'apps-directory--hue' : ''} launcher-v10831 launcher-v1136 launcher-command-center launcher-style-radial density-${density} ${editMode ? 'is-launcher-edit-mode' : ''}`} aria-label="Creative apps directory">
-      {renameItem && <dialog ref={renameDialog} className="av-rename-dialog" onCancel={e=>{e.preventDefault();closeRename();}}><form onSubmit={e=>{e.preventDefault();commitRename();}}><h2><Pencil size={19}/>{language==='vi'?'Đổi tên ứng dụng':'Rename application'}</h2><input autoFocus required maxLength={100} value={renameValue} onChange={e=>setRenameValue(e.target.value)} aria-label={language==='vi'?'Tên hiển thị':'Display name'}/><footer><button type="button" disabled={saving} onClick={()=>commitRename(true)}>{language==='vi'?'Tên mặc định':'Default name'}</button><button type="button" onClick={closeRename}>{language==='vi'?'Hủy':'Cancel'}</button><button type="submit" disabled={saving||!renameValue.trim()}>{language==='vi'?'Lưu':'Save'}</button></footer></form></dialog>}
+      {renameItem && <dialog ref={renameDialog} className="av-rename-dialog av-app-management-dialog" onCancel={e=>{e.preventDefault();closeRename();}}>
+        <form onSubmit={e=>{e.preventDefault();if(deleteConfirm)commitDelete();else commitRename();}}>
+          <h2>{deleteConfirm?<Trash2 size={19}/>:<Pencil size={19}/>} {deleteConfirm?(language==='vi'?'Xóa ứng dụng':'Delete application'):(language==='vi'?'Chỉnh sửa ứng dụng':'Edit application')}</h2>
+          {deleteConfirm ? <div className="av-app-delete-copy"><strong>{titleOf(renameItem,language)}</strong><p>{language==='vi'?'Xóa liên kết này khỏi kho ứng dụng? Thao tác không thể hoàn tác. Website gốc và dữ liệu trên website đó không bị xóa.':'Remove this link from the directory? This cannot be undone. The external website and its data are unaffected.'}</p></div> : <input autoFocus required maxLength={100} value={renameValue} onChange={e=>setRenameValue(e.target.value)} aria-label={language==='vi'?'Tên hiển thị':'Display name'}/>}
+          {deleteError && <p className="av-app-delete-error" role="alert">{deleteError}</p>}
+          {!deleteConfirm && canDelete(renameItem) && <button type="button" className="av-app-delete-action" disabled={saving} onClick={()=>{setDeleteConfirm(true);setDeleteError('');}}><Trash2 size={16}/>{language==='vi'?'Xóa ứng dụng':'Delete application'}</button>}
+          <footer>{!deleteConfirm && <button type="button" disabled={saving} onClick={()=>commitRename(true)}>{language==='vi'?'Tên mặc định':'Default name'}</button>}<button type="button" disabled={saving} onClick={()=>{if(deleteConfirm&&canRename){setDeleteConfirm(false);setDeleteError('');}else closeRename();}}>{language==='vi'?'Hủy':'Cancel'}</button><button type="submit" className={deleteConfirm?'av-app-delete-confirm':''} disabled={saving|| (deleteConfirm?!canDelete(renameItem):!renameValue.trim())}>{deleteConfirm?(saving?(language==='vi'?'Đang xóa…':'Deleting…'):(language==='vi'?'Xác nhận xóa':'Confirm deletion')):(language==='vi'?'Lưu':'Save')}</button></footer>
+        </form>
+      </dialog>}
       {notice && !editMode && <div className="av-rename-notice" role="status">{notice}<button type="button" onClick={()=>setNotice('')} aria-label={language==='vi'?'Đóng':'Close'}>×</button></div>}
       <TopMenu language={language} setLanguage={setLanguage} hasApiKey={hasApiKey} currentUser={currentUser} />
       <AppsDirectoryHero
