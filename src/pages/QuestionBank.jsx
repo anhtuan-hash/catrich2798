@@ -18,7 +18,7 @@ import {
   ArrowRight,
   Users,
 } from 'lucide-react';
-import { supabase } from '../utils/supabase.js';
+import { supabase } from '../sandbox/presentation.mjs';
 import { isAdminRole, isDepartmentLeaderRole } from '../utils/roles.js';
 import { parseQuestionBankPaste } from '../utils/questionBankPasteParser.js';
 import {
@@ -1740,6 +1740,7 @@ OpenAPI: ${openApiUrl}`;
   };
 
   const createChatGptKey = async () => {
+    setMessage('Kết nối API thật không khả dụng trong Sandbox.');return;
     if (!accessState.can_contribute) {
       setMessage('Chỉ Admin/TTCM được tạo kết nối ghi dữ liệu vào Question Bank.');
       return;
@@ -1791,6 +1792,7 @@ OpenAPI: ${openApiUrl}`;
   };
 
   const testConnection = async () => {
+    setMessage('API trực tuyến không khả dụng trong Sandbox.');return;
     if (!generatedKey) {
       setMessage('Hãy tạo khóa mới trong phiên này để kiểm tra kết nối.');
       return;
