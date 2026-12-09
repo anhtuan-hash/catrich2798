@@ -43,22 +43,19 @@ export default function HomeroomEngagement({workspace,mode}){
   }
   if(mode==='conduct'){
     const c=insights.conduct;
-    return <section className="hr4-engage-panel" aria-label="Tình trạng rèn luyện từ ghi nhận thực">
-      <header className="hr4-engage-header"><div><small>CONDUCT INSIGHTS</small><h2>Theo dõi rèn luyện</h2><p>Thống kê các ghi nhận đã lưu. Điểm số và cơ chế khóa tuần không thay đổi.</p></div><Award size={31} aria-hidden="true"/></header>
+    return <section className="hr4-engage-panel hrs-conduct-insights" aria-label="Tình trạng rèn luyện từ ghi nhận thực">
       <div className="hr4-engage-kpis">
         <Stat icon={CheckCircle2} tone="teal" label="Đã xác nhận" value={c.confirmed} description="Ghi nhận hợp lệ"/>
         <Stat icon={AlertTriangle} tone="coral" label="Chờ xác nhận" value={c.pending} description="Cần giáo viên xử lý"/>
         <Stat icon={Award} tone="violet" label="Khen thưởng" value={c.rewards} description="Đã xác nhận"/>
         <Stat icon={ShieldCheck} tone="blue" label="Tuần đã khóa" value={c.lockedWeeks} description="Theo trạng thái lưu"/>
       </div>
-      <div className="hr4-engage-bottom hr4-engage-weeks">
-        <div className="hr4-engage-chart-title"><CalendarDays size={19}/><strong>Các tuần gần đây trong sổ</strong></div>
+      <details className="hr4-engage-bottom hr4-engage-weeks"><summary className="hr4-engage-chart-title"><CalendarDays size={19}/><strong>Các tuần gần đây trong sổ</strong></summary>
         {c.recent.length?<div className="hr4-engage-week-list">
           {c.recent.map(week=><div key={week.weekStart}><time dateTime={week.weekStart}>Tuần {shortDate(week.weekStart)}</time>
             <span data-locked={week.status==='locked'}>{week.status==='locked'?'Đã khóa':'Chưa khóa'}</span></div>)}
         </div>:<p className="hr4-engage-empty">Chưa có tuần tổng kết được lưu.</p>}
-        <p className="hr4-engage-note">Có {c.violations} ghi nhận vi phạm đã xác nhận và {c.rewards} khen thưởng đã xác nhận.</p>
-      </div>
+      </details>
     </section>;
   }
   return null;
