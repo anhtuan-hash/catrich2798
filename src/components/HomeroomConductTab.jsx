@@ -1107,7 +1107,7 @@ export default function HomeroomConductTab({ workspace, onCommit, currentUser })
         <div>
           <h2>{'Đợt rèn luyện'}</h2>
           <div className="hrs-conduct-cycle"><strong>{workspace.conductSettings?.weeklyBaseScore ?? 100}</strong><span>{'điểm mỗi tuần'}</span></div>
-          <dl className="hrs-conduct-cycle-info"><div><dt>{'Năm học'}</dt><dd>{workspace.classProfile?.schoolYear || '—'}</dd></div><div><dt>{'Số tuần'}</dt><dd>{availableWeeks.length}</dd></div><div><dt>{'Học sinh'}</dt><dd>{students.length}</dd></div></dl>
+          <dl className="hrs-conduct-cycle-info"><div><dt>{'Số tuần'}</dt><dd>{availableWeeks.length}</dd></div></dl>
         </div>
         <div className="hr-conduct-week-picker">
           <label><span>Tuần đang theo dõi</span><select value={weekStart} onChange={(event) => { const nextWeek = event.target.value; setWeekStart(nextWeek); setRecordDate(defaultConductEntryDate(workspace, nextWeek)); }}>{availableWeeks.map((week) => <option key={week} value={week}>{weekOptionText(week)}</option>)}</select></label>
