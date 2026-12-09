@@ -37,7 +37,8 @@ import { APP_ORDER, ROUTE_APPS, copy, defaultGroupOf, descOf, launch, shortDesc,
 import { AppsDirectoryHero, GroupRail, TopMenu } from './appsDirectoryComponents.jsx';
 import AppListRow from './appsDirectoryListComponents.jsx';
 
-export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, currentUser, setLanguage, appVisibility: externalAppVisibility, publicReadonly = false, hueEditorial = false }) {
+export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, currentUser, setLanguage, appVisibility: externalAppVisibility, publicReadonly = false, hueEditorial = false, observerConfig = null, observerOpen = null }) {
+  const observing = typeof observerOpen === 'function';
   const t = copy[language] || copy.vi;
   const hueMode = hueEditorial && !publicReadonly;
   const isAdmin = currentUser?.role === 'admin';
@@ -54,15 +55,16 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
   const [deletedAppIds,setDeletedAppIds] = useState([]);
   const deletingRef = useRef(false);
   const directoryScroll = useRef(0);
-  const canRename = isAdmin && !publicReadonly;
+  const canRename = isAdmin && !publicReadonly && !observing;
   useEffect(()=>{
+    if(observing)return;
     const open = (event)=>{
       const href=event.detail?.href;
       try { const url=new URL(href); if(!['http:','https:'].includes(url.protocol)) return; directoryScroll.current=window.scrollY; setInlineApp({href:url.href,label:event.detail?.label||url.hostname,host:url.hostname,sameOrigin:url.origin===window.location.origin}); setFrameRevision(0); window.scrollTo(0,0); } catch { /* invalid URL */ }
     };
     window.addEventListener('bes-launcher-inline-app',open);
     return ()=>window.removeEventListener('bes-launcher-inline-app',open);
-  },[]);
+  },[observing]);
   useEffect(()=>{ if(renameItem && renameDialog.current && !renameDialog.current.open) renameDialog.current.showModal(); },[renameItem]);
   const [activeGroup, setActiveGroup] = useState('all');
   const [newGroupName, setNewGroupName] = useState('');
@@ -72,6 +74,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
   const [showDirectoryFilters, setShowDirectoryFilters] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [density, setDensity] = useState(() => {
+    if(observing)return 'comfortable';
     try { return localStorage.getItem('bes-launcher-density') === 'compact' ? 'compact' : 'comfortable'; } catch { return 'comfortable'; }
   });
   const dragItemRef = useRef('');
@@ -79,9 +82,9 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
 
   const safeApps = Array.isArray(apps) ? apps : [];
   const allBaseItems = useMemo(() => {
-    const routeApps = ROUTE_APPS.filter((item) => (!item.adminOnly || isAdmin) && (item.route !== 'work-hub' || hasRouteAccess(currentUser, 'work-hub')));
+    const routeApps = ROUTE_APPS.filter((item) => (!item.adminOnly || isAdmin || observing) && (item.route !== 'work-hub' || observing || hasRouteAccess(currentUser, 'work-hub')));
     const hiddenCount = globallyHiddenIds.size;
-    const folder = isAdmin ? [{
+    const folder = (isAdmin || observing) ? [{
       ...HIDDEN_APPS_FOLDER,
       desc: `${hiddenCount} app${hiddenCount === 1 ? '' : 's'} are currently hidden from teachers.`,
       descVi: `${hiddenCount} ứng dụng hiện đang được ẩn khỏi tài khoản giáo viên.`,
@@ -101,17 +104,17 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
       const ai = APP_ORDER.indexOf(a.slug); const bi = APP_ORDER.indexOf(b.slug);
       return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
     });
-  }, [safeApps, isAdmin, globallyHiddenIds, currentUser, deletedAppIds]);
+  }, [safeApps, isAdmin, globallyHiddenIds, currentUser, deletedAppIds,observing]);
 
   const baseItems = useMemo(() => allBaseItems.filter((item) => item.isHiddenFolder || !globallyHiddenIds.has(appVisibilityId(item))), [allBaseItems, globallyHiddenIds]);
   const itemIds = useMemo(() => allBaseItems.map(launcherItemId), [allBaseItems]);
-  const [config, setConfig] = useState(() => loadLauncherConfig(itemIds));
+  const [config, setConfig] = useState(() => observing ? createDefaultLauncherConfig(itemIds) : loadLauncherConfig(itemIds));
   const [draftConfig, setDraftConfig] = useState(() => loadLauncherConfig(itemIds));
 
   useEffect(() => { editModeRef.current = editMode; }, [editMode]);
-  useEffect(() => { if (publicReadonly) return; try { localStorage.setItem('bes-launcher-density', density); } catch { /* optional */ } }, [density, publicReadonly]);
+  useEffect(() => { if (publicReadonly || observing) return; try { localStorage.setItem('bes-launcher-density', density); } catch { /* optional */ } }, [density, publicReadonly,observing]);
   useEffect(() => {
-    if (publicReadonly) return undefined;
+    if (publicReadonly || observing) return undefined;
     let active = true;
     const normalized = normalizeLauncherConfig(loadLauncherConfig(itemIds), itemIds);
     setConfig(normalized); if (!editModeRef.current) setDraftConfig(normalized); else setDraftConfig(previous=>normalizeLauncherConfig(previous,itemIds));
@@ -129,9 +132,9 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
       if (!editModeRef.current) setDraftConfig(clean);
     }, itemIds);
     return () => { active = false; unsubscribe(); };
-  }, [itemIds.join('|'), publicReadonly]);
+  }, [itemIds.join('|'), publicReadonly,observing]);
 
-  const workingConfig = normalizeLauncherConfig(publicReadonly ? createDefaultLauncherConfig(itemIds) : editMode ? draftConfig : config, itemIds);
+  const workingConfig = normalizeLauncherConfig(observing ? observerConfig || createDefaultLauncherConfig(itemIds) : publicReadonly ? createDefaultLauncherConfig(itemIds) : editMode ? draftConfig : config, itemIds);
   const orderMap = useMemo(() => new Map(workingConfig.order.map((id, index) => [id, index])), [workingConfig.order]);
   const orderedItems = useMemo(() => baseItems.map(item=>{ const title=workingConfig.titles?.[launcherItemId(item)]; return title ? {...item,title,titleVi:title} : item; }).sort((a,b)=>(orderMap.get(launcherItemId(a))??999)-(orderMap.get(launcherItemId(b))??999)), [baseItems, orderMap, workingConfig.titles]);
   const visibleItems = orderedItems.filter((item) => publicReadonly || editMode || !workingConfig.hidden.includes(launcherItemId(item)));
@@ -214,7 +217,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
   };
 
   const saveChanges = async () => {
-    if (saving) return;
+    if (observing || saving) return;
     setSaving(true);
     const result = await saveLauncherConfigToCloud(draftConfig, itemIds);
     const saved = result.config;
@@ -230,16 +233,16 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
     setConfig(next); setDraftConfig(next); setActiveGroup('all'); setNotice(result.cloud ? t.saved : t.savedLocal);
     setSaving(false);
   };
-  const beginEdit = () => { setDraftConfig(normalizeLauncherConfig(config, itemIds)); setEditMode(true); setActiveGroup('all'); setNotice(''); };
+  const beginEdit = () => { if(observing)return;setDraftConfig(normalizeLauncherConfig(config, itemIds)); setEditMode(true); setActiveGroup('all'); setNotice(''); };
   const cancelEdit = () => { setDraftConfig(config); setEditMode(false); setActiveGroup('all'); setNotice(''); };
 
   useEffect(() => {
-    const openEditor = () => { if (isAdmin) beginEdit(); };
+    const openEditor = () => { if (isAdmin && !observing) beginEdit(); };
     window.addEventListener('bes-launcher-edit', openEditor);
     return () => window.removeEventListener('bes-launcher-edit', openEditor);
-  }, [isAdmin, config, itemIds.join('|')]);
+  }, [isAdmin, config, itemIds.join('|'),observing]);
 
-  const canDelete = item => Boolean(currentUser && !publicReadonly && item?.sharedGameId && item?.canDeleteAddedApp && !item?.isHiddenFolder);
+  const canDelete = item => Boolean(currentUser && !publicReadonly && !observing && item?.sharedGameId && item?.canDeleteAddedApp && !item?.isHiddenFolder);
   const openRename = item => { if(!canRename && !canDelete(item)) return; setDeleteError(''); setDeleteConfirm(!canRename); setRenameItem(item); setRenameValue(titleOf(item,language)||''); };
   const closeRename = ()=>{ if(deletingRef.current) return; renameDialog.current?.close(); setRenameItem(null); setDeleteConfirm(false); setDeleteError(''); };
   const commitDelete = async ()=>{
@@ -284,6 +287,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
       onAssignGroup={assignGroup}
       onDragStart={onDragStart}
       onDrop={onDrop}
+      observerOpen={observerOpen}
       onRename={canRename ? openRename : undefined}
       onDelete={!canRename && canDelete(item) ? openRename : undefined}
     />
@@ -303,7 +307,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
         </form>
       </dialog>}
       {notice && !editMode && <div className="av-rename-notice" role="status">{notice}<button type="button" onClick={()=>setNotice('')} aria-label={language==='vi'?'Đóng':'Close'}>×</button></div>}
-      <TopMenu language={language} setLanguage={setLanguage} hasApiKey={hasApiKey} currentUser={currentUser} />
+      {!observing && <TopMenu language={language} setLanguage={setLanguage} hasApiKey={hasApiKey} currentUser={currentUser} />}
       <AppsDirectoryHero
         language={language} isAdmin={isAdmin} editMode={editMode} saving={saving} visibleItems={visibleItems}
         pinnedCount={workingConfig.pinned.length} navCount={workingConfig.nav.length} previewItems={heroPreviewItems}
@@ -317,7 +321,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
 
       {(!hueMode || showDirectoryFilters || editMode) && <section id="apps-directory-filter-panel" className="av-directory-controls" aria-label={t.search}>
         <QuickSearch className="av-directory-search" value={searchQuery} onValueChange={setSearchQuery} placeholder={t.searchPlaceholder} label={t.search} clearLabel={language === 'vi' ? 'Xóa tìm kiếm' : 'Clear search'}/>
-        <button type="button" className="av-directory-command" onClick={() => window.dispatchEvent(new CustomEvent('bes-command-palette-open'))}><Command size={16} aria-hidden="true"/><span>{language === 'vi' ? 'Tìm nhanh' : 'Quick search'}</span><kbd>⌘K</kbd></button>
+        <button type="button" className="av-directory-command" disabled={observing} onClick={() => window.dispatchEvent(new CustomEvent('bes-command-palette-open'))}><Command size={16} aria-hidden="true"/><span>{language === 'vi' ? 'Tìm nhanh' : 'Quick search'}</span><kbd>⌘K</kbd></button>
         <SegmentedControl className="av-directory-density" label={t.density} value={density} onChange={setDensity} items={[{value:'comfortable',label:t.comfortable,icon:<LayoutGrid size={15} aria-hidden="true"/>},{value:'compact',label:t.compact,icon:<List size={15} aria-hidden="true"/>}]}/>
       </section>}
 
@@ -366,7 +370,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
         <div><strong>{t.pinned}</strong><small>{t.flow}</small></div>
         <div className="flat-chip-row">{pinnedItems.map((item) => {
           const profile = getAppDesignProfile(item.slug);
-          return <button key={`pin-${item.slug}`} type="button" className="flat-app-chip" style={{ '--chip-bg': profile.accent }} onClick={(event) => launch(targetFor(item), titleOf(item, language), profile.accent, event.currentTarget)}><FlatAppIcon type={profile.icon} slug={item.slug} /><span>{titleOf(item, language)}</span></button>;
+          return <button key={`pin-${item.slug}`} type="button" className="flat-app-chip" style={{ '--chip-bg': profile.accent }} onClick={(event) => observing ? observerOpen(item) : launch(targetFor(item), titleOf(item, language), profile.accent, event.currentTarget)}><FlatAppIcon type={profile.icon} slug={item.slug} /><span>{titleOf(item, language)}</span></button>;
         })}</div>
       </aside>}
     </div>
