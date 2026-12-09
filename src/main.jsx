@@ -793,7 +793,7 @@ function App() {
             <SyncQueueIndicator currentUser={currentUser} language={language} externalLauncher />
           </Suspense>
         </> : null}
-        <Footer language={language} />
+        <Footer language={language} home={currentRoute === 'home'} />
       </div>
     </ChristmasDisplay.Provider>
   );
