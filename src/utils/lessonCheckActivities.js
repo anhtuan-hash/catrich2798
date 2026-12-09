@@ -50,150 +50,17 @@ export async function listLessonCheckActivities() {
 }
 
 export async function ensureLessonCheckActivityThumbnail(activityId) {
-  if (!isSupabaseConfigured || !supabase || !activityId) {
-    return { ok: false, thumbnailUrl: '', fallback: 'live', message: 'Activity is missing.' };
-  }
-
-  let accessToken = '';
-  try {
-    const { data } = await supabase.auth.getSession();
-    accessToken = String(data?.session?.access_token || '');
-  } catch {
-    accessToken = '';
-  }
-
-  if (!accessToken) {
-    return { ok: false, thumbnailUrl: '', fallback: 'live', message: 'Authentication required.' };
-  }
-
-  try {
-    const response = await fetch('/api/lesson-check-thumbnail', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({ activityId: String(activityId) }),
-      credentials: 'same-origin',
-      cache: 'no-store',
-    });
-
-    let payload = {};
-    try {
-      payload = await response.json();
-    } catch {
-      payload = {};
-    }
-
-    return {
-      ok: response.ok && payload?.ok === true && Boolean(payload?.thumbnailUrl),
-      thumbnailUrl: String(payload?.thumbnailUrl || ''),
-      cached: payload?.cached === true,
-      generatedAt: payload?.generatedAt || '',
-      fallback: String(payload?.fallback || ''),
-      message: String(payload?.message || (!response.ok ? `HTTP ${response.status}` : '')),
-    };
-  } catch (error) {
-    return {
-      ok: false,
-      thumbnailUrl: '',
-      fallback: 'live',
-      message: error?.message || 'Không thể tạo hình xem trước.',
-    };
-  }
+  const {data}=await supabase.from('lesson_check_activities').select('thumbnail_url').eq('id',activityId).maybeSingle();
+  return {ok:Boolean(data?.thumbnail_url),thumbnailUrl:data?.thumbnail_url||'',fallback:'local',message:data?.thumbnail_url?'':'No saved thumbnail; use a local image.'};
 }
-
-export async function uploadLessonCheckActivityThumbnail(activityId, dataUrl) {
-  if (!isSupabaseConfigured || !supabase || !activityId || !dataUrl) {
-    return { ok: false, thumbnailUrl: '', message: 'Thumbnail image is missing.' };
-  }
-
-  let accessToken = '';
-  try {
-    const { data } = await supabase.auth.getSession();
-    accessToken = String(data?.session?.access_token || '');
-  } catch {
-    accessToken = '';
-  }
-  if (!accessToken) return { ok: false, thumbnailUrl: '', message: 'Authentication required.' };
-
-  try {
-    const response = await fetch('/api/lesson-check-thumbnail-upload', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({
-        activityId: String(activityId),
-        action: 'upload',
-        dataUrl: String(dataUrl),
-      }),
-      credentials: 'same-origin',
-      cache: 'no-store',
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok || payload?.ok !== true) {
-      return {
-        ok: false,
-        thumbnailUrl: '',
-        message: String(payload?.message || `HTTP ${response.status}`),
-      };
-    }
-    emitUpdate({ type: 'thumbnail-updated', activityId });
-    return {
-      ok: true,
-      thumbnailUrl: String(payload.thumbnailUrl || ''),
-      generatedAt: payload.generatedAt || '',
-    };
-  } catch (error) {
-    return {
-      ok: false,
-      thumbnailUrl: '',
-      message: error?.message || 'Không thể tải thumbnail lên.',
-    };
-  }
+export async function uploadLessonCheckActivityThumbnail(activityId,dataUrl){
+  if(!/^data:image\/(?:png|jpeg|webp);base64,/i.test(String(dataUrl))||String(dataUrl).length>8*1024*1024)return {ok:false,message:'Invalid image'};
+  const generatedAt=new Date().toISOString();const {error}=await supabase.from('lesson_check_activities').update({thumbnail_url:dataUrl,thumbnail_generated_at:generatedAt}).eq('id',activityId);
+  if(error)return resultError(error,'Thumbnail update failed');emitUpdate({type:'thumbnail-updated',activityId});return {ok:true,thumbnailUrl:dataUrl,generatedAt};
 }
-
-export async function removeLessonCheckActivityThumbnail(activityId) {
-  if (!isSupabaseConfigured || !supabase || !activityId) {
-    return { ok: false, message: 'Activity is missing.' };
-  }
-
-  let accessToken = '';
-  try {
-    const { data } = await supabase.auth.getSession();
-    accessToken = String(data?.session?.access_token || '');
-  } catch {
-    accessToken = '';
-  }
-  if (!accessToken) return { ok: false, message: 'Authentication required.' };
-
-  try {
-    const response = await fetch('/api/lesson-check-thumbnail-upload', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({
-        activityId: String(activityId),
-        action: 'remove',
-      }),
-      credentials: 'same-origin',
-      cache: 'no-store',
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok || payload?.ok !== true) {
-      return { ok: false, message: String(payload?.message || `HTTP ${response.status}`) };
-    }
-    emitUpdate({ type: 'thumbnail-removed', activityId });
-    return { ok: true };
-  } catch (error) {
-    return { ok: false, message: error?.message || 'Không thể xóa thumbnail.' };
-  }
+export async function removeLessonCheckActivityThumbnail(activityId){
+  const {error}=await supabase.from('lesson_check_activities').update({thumbnail_url:'',thumbnail_generated_at:null}).eq('id',activityId);if(error)return resultError(error,'Thumbnail remove failed');emitUpdate({type:'thumbnail-removed',activityId});return {ok:true};
 }
-
 export async function getLessonCheckActivityContent(activityId) {
   if (!isSupabaseConfigured || !supabase || !activityId) {
     return { ok: false, content: null, message: 'Activity is missing.' };
