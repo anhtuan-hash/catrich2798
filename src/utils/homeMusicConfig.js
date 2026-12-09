@@ -14,11 +14,15 @@ export function parseDriveTrack(input){
     return {id,resourcekey,url};
   }catch{return null;}
 }
-export function driveAudioSource(input,alternate=false){
-  const track=parseDriveTrack(input);if(!track)return '';
-  const u=new URL(alternate?'https://drive.google.com/uc':'https://drive.usercontent.google.com/download');
-  u.searchParams.set('id',track.id);u.searchParams.set('export','download');
-  if(track.resourcekey)u.searchParams.set('resourcekey',track.resourcekey);
+// A browser-restricted Google Cloud API key, never an OAuth token or service-account secret.
+export const DRIVE_MUSIC_API_KEY=String(import.meta.env?.VITE_GOOGLE_DRIVE_MUSIC_API_KEY||'').trim();
+export function driveAudioSource(input,apiKey=DRIVE_MUSIC_API_KEY){
+  const track=parseDriveTrack(input);if(!track||typeof apiKey!=='string'||!apiKey.trim())return '';
+  // Resource-key protected files require an HTTP header; the native audio element
+  // cannot set it. Do not attempt to bypass Google's access requirements.
+  if(track.resourcekey)return '';
+  const u=new URL('https://www.googleapis.com/drive/v3/files/'+track.id);
+  u.searchParams.set('alt','media');u.searchParams.set('key',apiKey.trim());
   return u.href;
 }
 export function normalizeMusic(value={}){
