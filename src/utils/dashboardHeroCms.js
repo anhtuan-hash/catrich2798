@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, supabase } from './supabase.js';
+import { isSupabaseConfigured, supabase } from '../sandbox/presentation.mjs';
 
 export const DASHBOARD_HERO_UPDATED_EVENT = 'bes-dashboard-hero-cms-updated';
 export const DEFAULT_DASHBOARD_HERO = Object.freeze({
