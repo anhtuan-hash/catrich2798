@@ -84,7 +84,7 @@ try{
  await frame.getByText(/trong 2[.,]539 câu hỏi/).first().waitFor({timeout:25000});
  await frame.evaluate(()=>{location.hash='#/tool/brian-team'});
  await frame.getByRole('button',{name:'Tổng hợp tổ',exact:true}).click({timeout:25000});
- await frame.getByText('Tổ thử nghiệm',{exact:true}).first().waitFor({timeout:25000});
+ await frame.locator('.mr-manager-head p').filter({hasText:'Tổ thử nghiệm'}).waitFor({timeout:25000});
  await frame.getByRole('button',{name:'Bồi dưỡng & Phụ đạo',exact:true}).click();
  await frame.locator('.btp-specialist-portal').waitFor({timeout:15000});
  await frame.evaluate(()=>{location.hash='#/settings'});
