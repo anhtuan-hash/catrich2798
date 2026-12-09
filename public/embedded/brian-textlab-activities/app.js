@@ -2273,7 +2273,7 @@ function makeZip(files){
   return new Blob([...localParts,...centralParts,end], {type:"application/zip"});
 }
 function standaloneIndex(){
-  return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(selectedTemplate.name)} - Brian Activity</title><link rel="stylesheet" href="style.css"></head><body><main class="standalone"><section class="activity-stage" id="stage"></section></main><script src="activity.js"><\/script></body></html>`;
+  return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(selectedTemplate.name)} - AUGUSTVERSE Activity</title><link rel="stylesheet" href="style.css"></head><body><main class="standalone"><section class="activity-stage" id="stage"></section></main><script src="activity.js"><\/script></body></html>`;
 }
 function standaloneJs(){
   const id=selectedTemplate.id, raw=input.value.trim(), title=selectedTemplate.name;
@@ -2283,7 +2283,7 @@ function standaloneJs(){
 function standaloneSingleHtml(){
   const css=(document.querySelector("style")?.textContent || EXPORT_CSS).replace(/<\/style/gi,"<\\/style");
   const js=standaloneJs().replace(/<\/script/gi,"<\\/script");
-  return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(selectedTemplate.name)} - Brian Activity</title><style>${css}</style></head><body><main class="standalone"><section class="activity-stage" id="stage"></section></main><script>${js}<\/script></body></html>`;
+  return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(selectedTemplate.name)} - AUGUSTVERSE Activity</title><style>${css}</style></head><body><main class="standalone"><section class="activity-stage" id="stage"></section></main><script>${js}<\/script></body></html>`;
 }
 function showLibraryAlert(message,type="success"){
   const box=$("#libraryAlert");

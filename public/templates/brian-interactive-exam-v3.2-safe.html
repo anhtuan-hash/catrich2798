@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:;">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Brian English · Interactive Assessment</title>
+<title>AUGUSTVERSE · Interactive Assessment</title>
 <style>
 :root{
   --blue:#0A84FF;--blue2:#0066D6;--indigo:#5E5CE6;--green:#20B26B;--red:#E5484D;--amber:#F5A524;
@@ -84,7 +84,7 @@ body.motion-none{--fast:0ms;--med:0ms;--slow:0ms}body.motion-none .stage,body.mo
 <body class="motion-soft font-medium" data-interactive-export="brian-v3.2-safe">
 <div class="app">
 <header class="topbar">
-  <div class="brand"><div class="logo">B</div><div class="brand-copy"><strong id="examTitle">Brian English · Interactive Assessment</strong><small id="examMeta">V3.2 SAFE · Offline Practice Player · Immediate Feedback</small></div></div>
+  <div class="brand"><div class="logo">A</div><div class="brand-copy"><strong id="examTitle">AUGUSTVERSE · Interactive Assessment</strong><small id="examMeta">V3.2 SAFE · Offline Practice Player · Immediate Feedback</small></div></div>
   <div class="progress-top"><span id="topProgressLabel">Câu 1 / 1</span><div class="progress-line"><i id="topProgress"></i></div></div>
   <div class="toolbar">
     <div class="font-controls" aria-label="Cỡ chữ"><button id="fontMinus" type="button">A−</button><button id="fontReset" type="button">A</button><button id="fontPlus" type="button">A+</button></div>
@@ -121,7 +121,7 @@ body.motion-none{--fast:0ms;--med:0ms;--slow:0ms}body.motion-none .stage,body.mo
 </div>
 <div class="overlay" id="overlay">
   <div class="setup">
-    <div class="eyebrow">BRIAN ENGLISH · INTERACTIVE HTML</div>
+    <div class="eyebrow">AUGUSTVERSE · INTERACTIVE HTML</div>
     <h2 id="setupTitle">Practice Player</h2>
     <p>Mỗi màn hình chỉ hiển thị một câu hỏi. Chọn đáp án để nhận phản hồi đúng/sai ngay lập tức. File chạy độc lập, không tải font, CSS hay JavaScript từ Internet.</p>
     <div class="setup-grid">
@@ -240,8 +240,8 @@ function applyFont(){var classes=['font-small','font-medium','font-large','font-
 function ensureDurationOption(value){var select=$('timeSelect');var exists=Array.from(select.options).some(function(option){return Number(option.value)===Number(value);});if(!exists){var option=document.createElement('option');option.value=String(value);option.textContent=String(value)+' phút';select.appendChild(option);}select.value=String(value);}
 function initialize(){
   var test=DATA.test||{},defaults=DATA.defaults||{};
-  document.title=(test.title||'Brian English Exam')+' · Interactive';
-  $('examTitle').textContent=test.title||'Brian English · Interactive Assessment';
+  document.title=(test.title||'AUGUSTVERSE Exam')+' · Interactive';
+  $('examTitle').textContent=test.title||'AUGUSTVERSE · Interactive Assessment';
   var meta=['Khối '+(test.grade||12),test.schoolYear,test.examCode?'Mã '+test.examCode:''].filter(Boolean);$('examMeta').textContent=meta.join(' · ')||'V3.2 SAFE · Offline Practice Player · Immediate Feedback';$('setupTitle').textContent=test.title||'Practice Player';
   ensureDurationOption(Number(defaults.durationMinutes||50));$('shuffle').checked=defaults.shuffleOptions===true;$('startExplain').checked=defaults.showExplanation!==false;$('startSound').checked=defaults.sound!==false;$('motionSelect').value=defaults.motion||'soft';setMotion(defaults.motion||'soft');
   if(!document.documentElement.requestFullscreen)$('fullscreen').style.display='none';prepare();answers=Array(BASE.length).fill(null);marked=Array(BASE.length).fill(false);syncToggles();applyFont();render();

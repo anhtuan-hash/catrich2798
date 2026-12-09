@@ -50,7 +50,7 @@
   };
 
   const BRAND_LOGO = `
-    <svg class="brian-logo-svg" viewBox="0 0 72 72" role="img" aria-label="Brian English Studio logo">
+    <svg class="brian-logo-svg" viewBox="0 0 72 72" role="img" aria-label="AUGUSTVERSE logo">
       <defs>
         <linearGradient id="brianLogoGradient" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stop-color="#123c69"/>
@@ -421,7 +421,7 @@ button,input,select,textarea{font-family:inherit}
   const buildHtml = async (options = {}) => {
     const raw = String(document.querySelector("#contentInput")?.value || "").trim();
     const templateId = selectedTemplate?.id || "activity";
-    const templateName = selectedTemplate?.name || "Brian Activity";
+    const templateName = selectedTemplate?.name || "AUGUSTVERSE Activity";
     const title = String(options.titleOverride || templateName).trim();
     const [appSource, extraSource] = await Promise.all([
       readSource("app.js"),
@@ -443,14 +443,14 @@ button,input,select,textarea{font-family:inherit}
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#123c69">
-  <meta name="description" content="Hoạt động tương tác được tạo bằng Brian TextLab Activities">
-  <title>${safeTitle} · Brian English Studio</title>
+  <meta name="description" content="Hoạt động tương tác được tạo bằng AUGUSTVERSE TextLab Activities">
+  <title>${safeTitle} · AUGUSTVERSE</title>
   <style>${escapeInlineStyle(activityCss)}\n${escapeInlineStyle(PREMIUM_CSS)}</style>
 </head>
 <body>
   <div class="brian-export-app" data-motion="on">
     <header class="brian-topbar">
-      <div class="brian-brand">${logo}<div class="brian-brand-copy"><strong>Brian English Studio</strong><span>Teach Smarter · Learn Better</span></div></div>
+      <div class="brian-brand">${logo}<div class="brian-brand-copy"><strong>AUGUSTVERSE</strong><span>Teach Smarter · Learn Better</span></div></div>
       <div class="brian-toolbar" aria-label="Tùy chỉnh hoạt động">
         <button class="brian-tool" id="brianSound" type="button" aria-pressed="true"><span data-icon>🔊</span><span class="brian-tool-label" data-label>Âm thanh</span></button>
         <button class="brian-tool" id="brianMotion" type="button" aria-pressed="true"><span>✨</span><span class="brian-tool-label" data-label>Hiệu ứng</span></button>
@@ -469,13 +469,13 @@ button,input,select,textarea{font-family:inherit}
       <section class="brian-stage-card" aria-label="Nội dung hoạt động"><div class="activity-stage" id="stage" tabindex="-1" aria-live="polite"></div></section>
     </main>
 
-    <footer class="brian-footer"><div class="brian-footer-brand">${logo}<span>Created with <strong>Brian TextLab Activities</strong></span></div><span>Hoạt động tự chứa · Chạy trực tiếp không cần Internet</span></footer>
+    <footer class="brian-footer"><div class="brian-footer-brand">${logo}<span>Created with <strong>AUGUSTVERSE TextLab Activities</strong></span></div><span>Hoạt động tự chứa · Chạy trực tiếp không cần Internet</span></footer>
   </div>
 
   <div class="brian-welcome" id="brianWelcome" role="dialog" aria-modal="true" aria-labelledby="brianWelcomeTitle">
     <div class="brian-welcome-card">
       <div class="brian-welcome-logo">${logo}</div>
-      <span class="brian-welcome-eyebrow">Brian English Studio</span>
+      <span class="brian-welcome-eyebrow">AUGUSTVERSE</span>
       <h1 id="brianWelcomeTitle">${safeTitle}</h1>
       <p>${safeTemplate} · Hoạt động tương tác có hiệu ứng, âm thanh và tùy chỉnh hiển thị.</p>
       <button class="brian-start-button" id="brianStart" type="button"><span>▶</span> Bắt đầu hoạt động</button>

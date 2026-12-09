@@ -43,7 +43,7 @@ const FONT_SIZE_RUNTIME_SELECTORS = Object.freeze({
 });
 
 export const GLOBAL_FONT_REGIONS = Object.freeze([
-  { id: 'navigation', labelVi: 'Thanh điều hướng', label: 'Navigation', descriptionVi: 'Logo chữ, menu chính, tài khoản và nhãn trên thanh điều hướng.', description: 'Brand text, primary navigation, account and navigation labels.', sample: 'Brian English · Trang chủ · Dashboard' },
+  { id: 'navigation', labelVi: 'Thanh điều hướng', label: 'Navigation', descriptionVi: 'Logo chữ, menu chính, tài khoản và nhãn trên thanh điều hướng.', description: 'Brand text, primary navigation, account and navigation labels.', sample: 'AUGUSTVERSE · Trang chủ · Dashboard' },
   { id: 'newswire', labelVi: 'Tin vắn / Newswire', label: 'Newswire', descriptionVi: 'Nhãn TIN VẮN, nguồn báo và tiêu đề chạy dưới thanh điều hướng.', description: 'Newswire label, sources and scrolling headlines.', sample: 'TIN VẮN · Tuổi Trẻ · Giáo dục hôm nay' },
   { id: 'pageTitle', labelVi: 'Tiêu đề trang / Hero', label: 'Page title / Hero', descriptionVi: 'H1, tiêu đề hero và tiêu đề lớn đầu trang.', description: 'H1, hero titles and large page headings.', sample: 'Xin chào, Nguyễn Anh Tuấn' },
   { id: 'sectionHeading', labelVi: 'Tiêu đề khu vực', label: 'Section headings', descriptionVi: 'H2–H4 và tiêu đề các section nội dung.', description: 'H2–H4 and content-section headings.', sample: 'Lịch làm việc tuần này' },

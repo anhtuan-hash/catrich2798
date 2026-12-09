@@ -184,8 +184,8 @@
       ? selectedTemplate?.id || "activity"
       : "activity";
     const title = typeof selectedTemplate !== "undefined"
-      ? selectedTemplate?.name || "Brian Activity"
-      : "Brian Activity";
+      ? selectedTemplate?.name || "AUGUSTVERSE Activity"
+      : "AUGUSTVERSE Activity";
     const appSource = await getAppSource();
     const bootstrap = buildOfflineBootstrap(templateId, raw, title);
     const completeScript = `${appSource}\n${bootstrap}`;
@@ -202,7 +202,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>${String(title).replace(/[&<>\"]/g, (character) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[character]))} - Brian Activity</title>
+  <title>${String(title).replace(/[&<>\"]/g, (character) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[character]))} - AUGUSTVERSE Activity</title>
   <style>${escapeInlineStyle(css)}</style>
 </head>
 <body>

@@ -189,7 +189,7 @@ function renderClassroomLive(snapshot){
   activityBox.appendChild(el);return el;
  };
  if(!snapshot||!['poll','cloud','wall'].includes(snapshot.kind))return;
- addText('span','BRIAN CLASSROOM LIVE · '+(snapshot.status==='live'?'LIVE':
+ addText('span','AUGUSTVERSE CLASSROOM LIVE · '+(snapshot.status==='live'?'LIVE':
   snapshot.status==='paused'?'PAUSED':'ENDED'),'tv-live-label');
  addText('h2',snapshot.title||'Classroom Live');
  if(snapshot.question)addText('p',snapshot.question,'tv-live-question');
@@ -281,7 +281,7 @@ function render(data){
  document.body.style.background=data.theme==='midnight'?'#101f29':'#e2ebe6';
  document.getElementById('board').style.background=data.theme==='midnight'?'#15252d':
   data.theme==='classroom'?'#eaf2ec':'#fbfaf6';
- title.textContent=String(data.title||'Brian Board').slice(0,180);
+ title.textContent=String(data.title||'AUGUSTVERSE Board').slice(0,180);
  if(data.classroom)renderClassroomLive(data.classroom);
  else renderPublicActivity(data.page?data.activity:null,data.live);
  if(!data.page){notice.style.display='block';notice.textContent='This page is hidden from students.';}

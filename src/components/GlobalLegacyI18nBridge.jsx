@@ -27,7 +27,33 @@ const EXCLUDED_ELEMENTS = new Set([
   'SCRIPT','STYLE','NOSCRIPT','TEXTAREA','PRE','CODE','SVG','MATH','IFRAME',
   'CANVAS','VIDEO','AUDIO'
 ]);
-const LABEL_ATTRIBUTES = ['placeholder','aria-label','title'];
+const LABEL_ATTRIBUTES = ['placeholder','aria-label','title','alt'];
+// Display-only migration: do not rename routes, CSS classes, storage keys,
+// filenames, account identities, user content, URLs or original news text.
+const BRAND_DATA_EXCLUSIONS = [
+  'article', 'tbody', 'td', '[data-user-content]', '[data-student-id]',
+  '.student-name', '.student-fullname', '.teacher-name', '.user-name',
+  '.brian-newswire__story strong', '.news-g4-reader', '.newsroom-v824-reader-article',
+  '.qb-question-text', '.document-preview', 'pre', 'code', 'script', 'style',
+  '[contenteditable]', '[role="textbox"]', 'textarea', 'input'
+].join(',');
+const BRAND_UI = 'header, nav, footer, button, label, h1, h2, h3, h4, [role="button"], [role="menuitem"], [role="tab"], [role="status"], [role="alert"], .app-title, .app-name, .brian-newswire__label';
+function displayBrand(value, element, knownLabel = false, attribute = false) {
+  if (typeof value !== 'string' || !/brian/i.test(value)) return value;
+  if (!attribute && element?.closest?.(BRAND_DATA_EXCLUSIONS)) return value;
+  // Keep literal URLs and email addresses unchanged even in labels.
+  const pieces = value.split(/((?:https?:\/\/|www\.)[^\s<>]+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\besl-brian\.vercel\.app\b)/gi);
+  return pieces.map((part, index) => {
+    if (index % 2) return part;
+    let next = part.replace(/@brian(?:verse|\.universe)?\b/gi, '@augustverse')
+      .replace(/\b(?:esl\s+brian|brian\s+english(?:\s+studio)?|brianverse)\b/gi, 'AUGUSTVERSE')
+      .replace(/\brian\s+(?=newswire\b|newsroom\b|team\b|focus\b|board\b|textlab\b|attendance\b|gradebook\b|bomb\b|family\b|instant\b|classroom\b|question\b|resource\b|activity\b|studio\b|ai\b|hub\b|music\b|challenge\b)/gi, 'AUGUSTVERSE ');
+    if (knownLabel || attribute || element?.closest?.(BRAND_UI) || element?.tagName === 'TITLE') {
+      next = next.replace(/(?<![\w@-])brian(?![\w-])/gi, 'AUGUSTVERSE');
+    }
+    return next;
+  }).join('');
+}
 const textMemory = new WeakMap();
 const attributesMemory = new WeakMap();
 function eligible(element) {
@@ -54,16 +80,10 @@ function updateText(node, language) {
   const normalized = source.trim();
   if (!normalized) return;
   const english = lookupLegacyUiEnglish(normalized);
-  if (english == null || english === normalized) {
-    if (language === 'vi' && previous && visible === previous.display) {
-      node.nodeValue = previous.source;
-      textMemory.delete(node);
-    }
-    return;
-  }
-  const next = language === 'en' ? localizedContent(source, english) : source;
+  const localized = language === 'en' && english != null ? localizedContent(source, english) : source;
+  const next = displayBrand(localized, node.parentElement, english != null);
   if (visible !== next) node.nodeValue = next;
-  if (language === 'en') textMemory.set(node, { source, display: next });
+  if (next !== source) textMemory.set(node, { source, display: next });
   else textMemory.delete(node);
 }
 
@@ -76,16 +96,10 @@ function updateAttribute(element, attr, language) {
   const remembered = state?.get(attr);
   const source = remembered && remembered.display === value ? remembered.source : value;
   const english = lookupLegacyUiEnglish(source.trim());
-  if (!english || english === source.trim()) {
-    if (language === 'vi' && remembered && value === remembered.display) {
-      element.setAttribute(attr, remembered.source);
-      state.delete(attr);
-    }
-    return;
-  }
-  const next = language === 'en' ? localizedContent(source, english) : source;
+  const localized = language === 'en' && english != null ? localizedContent(source, english) : source;
+  const next = displayBrand(localized, element, english != null, true);
   if (value !== next) element.setAttribute(attr, next);
-  if (language === 'en') {
+  if (next !== source) {
     const map = state || new Map();
     map.set(attr, { source, display: next });
     if (!state) attributesMemory.set(element, map);
@@ -121,6 +135,8 @@ export default function GlobalLegacyI18nBridge({ language = 'vi' }) {
     const pending = new Set();
     // Also covers portals outside .app-shell, such as drawers and dialogs.
     syncSubtree(document.body, language);
+    const title = document.querySelector('head > title');
+    if (title) syncSubtree(title, language);
     const schedule = node => {
       if (node) pending.add(node);
       if (frame) return;
@@ -149,6 +165,7 @@ export default function GlobalLegacyI18nBridge({ language = 'vi' }) {
       childList: true, characterData: true, subtree: true,
       attributes: true, attributeFilter: LABEL_ATTRIBUTES,
     });
+    if (title) observer.observe(title, { childList: true, characterData: true, subtree: true });
     return () => {
       observer.disconnect();
       if (frame) window.cancelAnimationFrame(frame);

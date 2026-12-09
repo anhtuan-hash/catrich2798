@@ -14,7 +14,7 @@ import ArenaEffects from './ArenaEffects.jsx';
 import {readBubbleMotion} from '../../utils/bubbleMotion.js';
 
 const COLORS=['#ef6577','#61a9f6','#f4c265','#60d5b0','#ad8ff4','#f39b68','#8ed8ee','#d49bbd'];
-const MODE_NAMES={classic:['Cổ điển','Classic'],chaos:['Hỗn loạn','Total Chaos'],luck:['Thử vận may','Press Your Luck'],challenge:['Thử thách Brian','Brian Challenge']};
+const MODE_NAMES={classic:['Cổ điển','Classic'],chaos:['Hỗn loạn','Total Chaos'],luck:['Thử vận may','Press Your Luck'],challenge:['Thử thách AUGUSTVERSE','AUGUSTVERSE Challenge']};
 const MODE_EMOJI={classic:'⭐',chaos:'⚡',luck:'🎲',challenge:'🎓'};
 const CHAOS_FEATURE_LABELS={
  defuse:['✂️ Gỡ bom · dây A–D','✂️ Defuse · A–D wires'],
@@ -327,7 +327,7 @@ export default function BrianBombArena({currentUser,language='vi'}){
     if(screen==='setup'||!session)return <div className="bba-setup">
       <div className="bba-hero">
         <span className="bba-hero-icon" aria-hidden="true">💣</span>
-        <div><span className="bba-eyebrow">BRIAN CLASSROOM GAMES</span><h2>{tr('Biến mỗi ô thành một bất ngờ','Every tile is a surprise')}</h2>
+        <div><span className="bba-eyebrow">AUGUSTVERSE CLASSROOM GAMES</span><h2>{tr('Biến mỗi ô thành một bất ngờ','Every tile is a surprise')}</h2>
           <p>{tr('Chọn chế độ, chia đội và mở màn một cuộc thi đầy kịch tính.','Pick a mode, form your teams and start the challenge.')}</p></div>
       </div>
       <div className="bba-setup-grid">
@@ -599,14 +599,14 @@ export default function BrianBombArena({currentUser,language='vi'}){
     portalExitPending.current=false;setPortalExiting(false);
     setOpen(true);if(session?.phase==='finished')setScreen('results');
   }}
-    title={tr('Mở Brian Bomb Arena','Open Brian Bomb Arena')} aria-label={tr('Mở Brian Bomb Arena','Open Brian Bomb Arena')}>
+    title={tr('Mở AUGUSTVERSE Bomb Arena','Open AUGUSTVERSE Bomb Arena')} aria-label={tr('Mở AUGUSTVERSE Bomb Arena','Open AUGUSTVERSE Bomb Arena')}>
     <Bomb size={27} strokeWidth={1.75}/><span className="bba-bubble-tip">Bomb Arena</span></button>;
   return <>
     {!open&&createPortal(bubble,document.body)}
     {open&&createPortal(<section className={'bba-shell bba-theme-'+(session?.theme||theme)+(fx?.type==='bomb'?' is-exploding':'')+(forceFx?' bba-allow-fx':'')}
-       role="dialog" aria-modal="true" aria-label="Brian Bomb Arena"
+       role="dialog" aria-modal="true" aria-label="AUGUSTVERSE Bomb Arena"
        data-bubble-phase={portalExiting?'exit':'enter'} ref={shellRef}>
-      <header className="bba-header"><div className="bba-brand"><span>💣</span><div><strong>BRIAN BOMB ARENA</strong><small>THE EXPLOSIVE CLASSROOM</small></div></div>
+      <header className="bba-header"><div className="bba-brand"><span>💣</span><div><strong>AUGUSTVERSE BOMB ARENA</strong><small>THE EXPLOSIVE CLASSROOM</small></div></div>
         <div className="bba-header-actions">
           {session&&screen==='arena'&&<button type="button" onClick={()=>setPresenter(x=>!x)}
              disabled={Boolean(chaos?.features.timer&&session.selectedTile!==null&&session.phase==='running')}

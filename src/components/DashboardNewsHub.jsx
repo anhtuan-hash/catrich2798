@@ -6,7 +6,7 @@ import './DashboardNewsHubExpanded.css';
 
 const COPY = {
   vi: {
-    eyebrow: 'BRIAN NEWSROOM', title: 'Tin tức & Đọc báo', subtitle: 'Điểm tin giáo dục và English News ngay trong Dashboard.',
+    eyebrow: 'AUGUSTVERSE NEWSROOM', title: 'Tin tức & Đọc báo', subtitle: 'Điểm tin giáo dục và English News ngay trong Dashboard.',
     vi: 'Tin Việt Nam', en: 'English News', latest: 'Tin mới', viewAll: 'Xem tất cả tin', collapse: 'Thu gọn', read: 'Đọc toàn văn',
     loading: 'Đang cập nhật tin mới…', empty: 'Chưa có tin mới.', retry: 'Tải lại', close: 'Đóng',
     reader: 'Chế độ đọc tập trung', source: 'Nguồn', fullLoading: 'Đang tải toàn văn…', fallback: 'Đang hiển thị nội dung tốt nhất hiện có.',
@@ -14,7 +14,7 @@ const COPY = {
     fullFeedSub: 'Toàn bộ dòng tin được giữ ngay tại Dashboard, không mở ứng dụng khác.', loadMore: 'Tải thêm tin', showing: 'Đang hiển thị', articles: 'tin',
   },
   en: {
-    eyebrow: 'BRIAN NEWSROOM', title: 'News & Reading', subtitle: 'Education headlines and English News inside your Dashboard.',
+    eyebrow: 'AUGUSTVERSE NEWSROOM', title: 'News & Reading', subtitle: 'Education headlines and English News inside your Dashboard.',
     vi: 'Vietnam News', en: 'English News', latest: 'Latest', viewAll: 'View all news', collapse: 'Collapse', read: 'Read full article',
     loading: 'Updating headlines…', empty: 'No recent stories.', retry: 'Retry', close: 'Close',
     reader: 'Focused reader', source: 'Source', fullLoading: 'Loading full article…', fallback: 'Showing the best content currently available.',
