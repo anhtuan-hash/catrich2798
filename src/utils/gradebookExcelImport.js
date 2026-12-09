@@ -90,3 +90,35 @@ export async function readGradebookXlsx(file,{sheet}={}){
     throw new Error('Bảng Excel vượt giới hạn 350 dòng hoặc 60 cột. Hãy chia file thành nhiều đợt.');
   return {sheetNames,selectedSheet:chosen,rows:rows.map(row=>row.map(cell=>cell==null?'':cell)),fileName:file.name};
 }
+
+/** Round-trip template: exact workspace/subject/semester/component binding.
+ *  Student and column IDs are stable even when the teacher sorts the roster. */
+export function quickGradeTemplateRows({scope,students,columns}){
+  return [
+    ['AUGUSTVERSE SCORE TEMPLATE V1',scope.workspaceId,scope.subjectKey,scope.semesterId,scope.view,scope.className,scope.subjectName],
+    ['ID cột (không sửa)','','','',...columns.map(c=>String(c.id))],
+    ['STT','Mã học sinh','Họ và tên','ID học sinh (không sửa)',...columns.map(c=>c.label)],
+    ...students.map((s,i)=>[i+1,String(s.code||''),s.fullName||'',String(s.id),...columns.map(()=> '')]),
+  ];
+}
+export async function downloadQuickGradeTemplate(context){
+  if(!context.students.length||!context.columns.length)throw new Error('Chưa có học sinh hoặc cột điểm.');
+  if(context.students.length>347||context.columns.length>56)throw new Error('Mẫu vượt giới hạn 347 học sinh hoặc 56 cột điểm.');
+  const {downloadXlsx,xlsxCell}=await import('./xlsxExport.js');
+  const raw=quickGradeTemplateRows(context);
+  return downloadXlsx({creator:'AUGUSTVERSE',fileName:'Mau-nhap-diem-'+context.scope.className+'-'+context.scope.semesterId+'-'+context.scope.view+'.xlsx',sheets:[{
+    name:'Nhập điểm',rows:raw.map((row,i)=>row.map((v,j)=>xlsxCell(v,i===2?'header':i<2?'metaLabel':j>=4?'number':'text',typeof v==='number'?'number':'text'))),
+    columnWidths:[8,19,32,35,...context.columns.map(()=>15)],freezeRows:3,
+  },{name:'Hướng dẫn',rows:[['Chỉ điền các ô điểm từ cột E.'],['Điểm từ 0 đến 10, tối đa hai chữ số thập phân.'],['Ô trống không xóa điểm hiện có.'],['Không sửa ba dòng đầu, mã định danh học sinh hoặc cột điểm.'],['Import vào đúng lớp, môn, học kỳ và thành phần điểm.'],['Kiểm tra kết quả rồi bấm Lưu điểm trên website.']],columnWidths:[60]}]});
+}
+export function previewQuickGradeTemplate({rows,scope,students,columns,scores}){
+  const fail=reason=>({entries:[],errors:[{row:0,reason}],matched:0,overwrites:0});
+  const metadata=rows?.[0]||[];
+  if(metadata[0]!=='AUGUSTVERSE SCORE TEMPLATE V1')return fail('Không đúng file mẫu. Hãy tải mẫu từ thanh công cụ.');
+  if([scope.workspaceId,scope.subjectKey,scope.semesterId,scope.view].some((v,i)=>String(metadata[i+1]??'')!==String(v??'')))return fail('File thuộc lớp, môn, học kỳ hoặc thành phần điểm khác.');
+  const ids=(rows[1]||[]).slice(4).map(String);
+  if(ids.length!==columns.length||ids.some((v,i)=>v!==String(columns[i].id)))return fail('Cột điểm đã thay đổi hoặc bị sắp xếp lại. Hãy tải mẫu mới.');
+  if(rows[2]?.[3]!=='ID học sinh (không sửa)')return fail('Thiếu cột định danh học sinh.');
+  // Reuse strict numeric validation, never interpret shorthand (e.g. 96).
+  return previewGradebookExcelImport({rows,students:students.map(s=>({...s,code:String(s.id)})),columns,scores,firstDataRow:3,studentColumn:3,scoreColumn:4,matchBy:'code'});
+}
