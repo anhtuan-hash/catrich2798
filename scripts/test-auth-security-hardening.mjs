@@ -148,3 +148,14 @@ assert.match(automationGuard, /'warning',CASE WHEN leader THEN sqlerrm ELSE 'Clo
 assert.match(automationGuard, /'available',true/);
 
 console.log('PASS: BRIAN account authorization, password rotation, audit, and staged Admin MFA contracts are hardened.');
+
+// Username-based teacher accounts must authenticate using the same deterministic domain as account creation.
+assert.match(auth, /email: normalizeLoginIdentifier\(email\)/);
+assert.match(auth, /@accounts\.brianenglish\.studio/);
+const loginMapper = auth.match(/export function normalizeLoginIdentifier\(value\) \{[\s\S]*?\n\}/)?.[0];
+assert.ok(loginMapper);
+const mapLogin = new Function('normalizeEmail', loginMapper.replace('export ', '') + '\nreturn normalizeLoginIdentifier;')(value => String(value || '').trim().toLowerCase());
+assert.equal(mapLogin('  VanThanhPek  '), 'vanthanhpek@accounts.brianenglish.studio');
+assert.equal(mapLogin('gv.001'), 'gv.001@accounts.brianenglish.studio');
+assert.equal(mapLogin('Teacher@example.com'), 'teacher@example.com');
+assert.equal(mapLogin(''), '');

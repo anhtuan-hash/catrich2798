@@ -91,6 +91,12 @@ function normalizeEmail(email) {
   return String(email || '').trim().toLowerCase();
 }
 
+// Admin-created username accounts have a deterministic internal email.
+export function normalizeLoginIdentifier(value) {
+  const clean = normalizeEmail(value);
+  return /^[a-z0-9][a-z0-9._-]{2,31}$/.test(clean) ? clean + '@accounts.brianenglish.studio' : clean;
+}
+
 function getAuthProviders(user) {
   const appProviders = Array.isArray(user?.app_metadata?.providers) ? user.app_metadata.providers : [];
   const identityProviders = Array.isArray(user?.identities)
@@ -424,7 +430,7 @@ export async function loginUser({ email, password }) {
   }
 
   const { data, error } = await supabase.auth.signInWithPassword({
-    email: normalizeEmail(email),
+    email: normalizeLoginIdentifier(email),
     password: String(password || ''),
   });
 
