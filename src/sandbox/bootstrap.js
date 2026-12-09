@@ -34,13 +34,13 @@ if(origin!==SANDBOX_ORIGIN||!framed||!validNonce){
     document.addEventListener('submit',event=>event.preventDefault(),true);
   }catch(e){storage=null;fail('Không thể thiết lập cách ly an toàn. / Safe isolation unavailable.');}
   if(storage){
-    let started=false,parentOrigin='';
+    let started=false,parentOrigin='',readyTimer=null;
     const send=(type,target)=>window.parent.postMessage({type,nonce,protocol:PROTOCOL_VERSION},target);
     const start=async(event)=>{
       if(started||!trustedSeedEvent(event,window.parent,origin,nonce))return;
       try{
         const seed=validateSeed(event.data.seed);
-        started=true;parentOrigin=event.origin;
+        started=true;parentOrigin=event.origin;clearInterval(readyTimer);
         // Load the real application's adapters only after isolation is active.
         const [{saveLocalHomeroomWorkspace},{saveLocalGradebookClass},{setCurrentHomeroomWorkspaceId},{rememberAssignedHomeroom},{OFFLINE_DEMO_SESSION_KEY}]=await Promise.all([
           import('../utils/homeroomClassWorkspaceStore.js'),import('../utils/gradebookWorkspaceStore.js'),import('../utils/homeroomStore.js'),import('../utils/homeroomFastEntry.js'),import('../utils/auth.js')
@@ -62,12 +62,20 @@ if(origin!==SANDBOX_ORIGIN||!framed||!validNonce){
         document.body.append(badge);
         location.hash='#/dashboard';
         await import('../main.jsx');
-        send(LOADED_EVENT,parentOrigin);
+        const expires=performance.now()+10000;
+        const check=()=>{
+          if(root.querySelector('.app-shell'))send(LOADED_EVENT,parentOrigin);
+          else if(performance.now()<expires)requestAnimationFrame(check);
+          else{storage.local.clear();storage.session.clear();send(CLOSED_EVENT,parentOrigin);fail('Ứng dụng chưa khởi động. / Application did not mount.');}
+        };
+        check();
       }catch(e){storage.local.clear();storage.session.clear();fail('Không thể mở bản mô phỏng. / Sandbox initialization failed.');if(parentOrigin)send(CLOSED_EVENT,parentOrigin);}
     };
-    window.addEventListener('pagehide',()=>{storage.local.clear();storage.session.clear();if(parentOrigin)send(CLOSED_EVENT,parentOrigin);},{once:true});
+    window.addEventListener('pagehide',()=>{clearInterval(readyTimer);storage.local.clear();storage.session.clear();if(parentOrigin)send(CLOSED_EVENT,parentOrigin);},{once:true});
     window.addEventListener('message',start);
-    for(const target of PARENT_ORIGINS)send(READY_EVENT,target);
+    const signalReady=()=>{for(const target of PARENT_ORIGINS)send(READY_EVENT,target)};
+    signalReady();readyTimer=setInterval(signalReady,500);
+    setTimeout(()=>clearInterval(readyTimer),25000);
     fail('Đang chờ bản sao được cấp quyền… / Waiting for authorized snapshot…');
   }
 }
