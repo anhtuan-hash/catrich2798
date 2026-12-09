@@ -23,7 +23,7 @@ function MetricTile({ icon: Icon, label, value, description, tone }) {
     </span>
   </article>;
 }
-export default function HomeroomOverviewCompactTab({ workspace, goTab, onCommit, syncState, subjectMode = false }) {
+export default function HomeroomOverviewCompactTab({ workspace, goTab, onCommit, syncState, subjectMode = false, readOnly = false }) {
   const date = todayIso();
   const data = useMemo(() => buildHomeroomDashboard(workspace, date), [workspace, date]);
 
@@ -80,6 +80,6 @@ export default function HomeroomOverviewCompactTab({ workspace, goTab, onCommit,
       </section>
     </div>
 
-    {!subjectMode ? <HomeroomOperationsCenter workspace={workspace} onCommit={onCommit} goTab={goTab} syncState={syncState} /> : null}
+    {!subjectMode && !readOnly ? <HomeroomOperationsCenter workspace={workspace} onCommit={onCommit} goTab={goTab} syncState={syncState} /> : null}
   </div>;
 }
