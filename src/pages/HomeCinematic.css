@@ -476,3 +476,91 @@ html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home
  html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-waterlight {bottom:3%!important;}
  html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-footer-grid {grid-template-columns:1fr!important;}
 }
+
+/* V6 — one responsive artwork plane, not independent viewport-relative layers.
+   The 1774:887 panorama is always shown in full on desktop. Only modest
+   1.8–2.2 aspect adjustment is allowed; very wide screens extend the paper/sky
+   instead of cropping the river. All water features share the same plane. */
+@media (min-width:801px) {
+  html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) {--av-art-width:100%;--av-art-height:100%;}
+  html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-cinematic-master-hero .av-master-scene-image {
+    inset:auto 0 0 auto!important;width:var(--av-art-width)!important;height:var(--av-art-height)!important;
+    object-fit:fill!important;object-position:right bottom!important;
+  }
+  html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero)[data-av-wide="true"] .av-cinematic-master-hero::after {
+    content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:linear-gradient(90deg,#f9efe0f2 0%,#f8eee1dc 23%,#f8eee183 50%,transparent 76%),url('/assets/home/cinematic-v2/01_hue_panorama.webp') left bottom / 100% 100% no-repeat;
+    filter:blur(15px);transform:scale(1.04);
+  }
+  html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero)[data-av-wide="true"] .av-master-scene-image {
+    mask-image:linear-gradient(90deg,transparent 0%,#000 11%)!important;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 11%)!important;
+  }
+  html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-scene-portals {
+    width:calc(var(--av-art-width) * .53)!important;right:calc(var(--av-art-width) * .114)!important;
+    height:calc(var(--av-art-height) * .45)!important;bottom:calc(var(--av-art-height) * .146)!important;
+    gap:clamp(9px,1.6vw,26px)!important;
+  }
+  html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero)[data-av-wide="true"] .av-scene-portals {
+    width:calc(var(--av-art-width) * .60)!important;right:calc(var(--av-art-width) * .105)!important;
+    height:calc(var(--av-art-height) * .51)!important;
+    gap:clamp(9px,1.25vw,22px)!important;
+  }
+  html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-scene-waterlight {
+    right:calc(var(--av-art-width) * .05)!important;bottom:calc(var(--av-art-height) * .048)!important;
+    width:calc(var(--av-art-width) * .70)!important;height:calc(var(--av-art-height) * .172)!important;
+  }
+  html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-cinematic-master-hero .av-master-scene-content h1 {font-size:clamp(36px,min(6vw,calc(var(--av-art-height) * .145)),98px)!important;}
+  html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero)[data-av-wide="true"] .av-master-scene-content h1 {font-size:clamp(38px,min(6vw,calc(var(--av-art-height) * .16)),98px)!important;}
+  html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal > .av-portal-number {font-size:clamp(38px,calc(var(--av-art-height) * .145),122px)!important;}
+  html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero)[data-av-wide="true"] .av-grade-portal > .av-portal-number {font-size:clamp(38px,calc(var(--av-art-height) * .16),110px)!important;}
+}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal::before {
+  border:1.2px solid #fff6d9!important;
+  box-shadow:0 0 8px #ffe8b7aa,inset 0 0 11px #fff9ed48!important;
+  background:linear-gradient(155deg,#fff9f0d9,color-mix(in srgb,var(--av-glass) 77%,transparent) 42%,color-mix(in srgb,var(--av-glass) 58%,transparent))!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal .av-portal-art {
+  clip-path:inset(9% 9% 10% 9% round 45% 45% 2% 2% / 32% 32% 2% 2%)!important;
+  mask-image:linear-gradient(180deg,#0003, #0002 36%,#0001 45%,#0009 69%,#000 83%,transparent 100%)!important;
+  -webkit-mask-image:linear-gradient(180deg,#0003,#0002 36%,#0001 45%,#0009 69%,#000 83%,transparent 100%)!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal.grade-11 .av-portal-art {
+  mask-image:linear-gradient(180deg,#000d,#0008 25%,#0001 45%,#0006 69%,#000 83%,transparent 100%)!important;
+  -webkit-mask-image:linear-gradient(180deg,#000d,#0008 25%,#0001 45%,#0006 69%,#000 83%,transparent 100%)!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal::after {box-shadow:none!important;border:0!important;background:linear-gradient(140deg,#fffdf32c,transparent 26%,transparent 78%,#fff5d725)!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-portal-reflection {
+  position:absolute!important;z-index:-3;pointer-events:none!important;left:2%;width:96%;top:98.7%;height:32%;
+  background:
+    radial-gradient(ellipse 55% 12% at 50% 0%,#fff8d4e8,transparent 100%),
+    repeating-linear-gradient(0deg,transparent 0 4px,color-mix(in srgb,var(--av-contact) 52%,transparent) 5px 6px,transparent 7px 9px),
+    linear-gradient(180deg,var(--av-contact),transparent);
+  opacity:.59;mix-blend-mode:screen;filter:blur(1px);
+  mask-image:linear-gradient(#000c, #0005 34%,transparent 100%);
+  -webkit-mask-image:linear-gradient(#000c,#0005 34%,transparent 100%);
+}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal > .av-portal-number {text-shadow:0 1px 5px #fffaf2bc!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal {transition:transform .22s ease,filter .22s ease!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal:hover {filter:brightness(1.045)!important;transform:translateY(-4px)!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-cinematic-master-hero .hero-cms__edit {padding:7px 10px!important;gap:6px!important;background:#fff8eac9!important;border-color:#d6b98b88!important;box-shadow:none!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) :is(.av-scene-tools,.av-scene-admin) button {background:#fffaf1b3!important;font-size:clamp(10px,.75vw,12px)!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-footer-grid {grid-template-columns:24% 24% 33% 19%!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-partners {justify-content:center!important;gap:clamp(9px,1.15vw,18px)!important;padding:0 5px!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-partners img {width:clamp(45px,5.5vw,84px)!important;height:clamp(48px,8.2vh,84px)!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-partners img.av-cambridge-assessment {width:clamp(40px,5vw,76px)!important;height:clamp(48px,8.2vh,84px)!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .av-home-signature button svg {stroke-width:1.1!important;}
+@media (min-width:801px) and (min-aspect-ratio:2/1) {
+  html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-footer-grid {padding:6px 1.2%!important;}
+  html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-partners img,html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-partners img.av-cambridge-assessment {height:clamp(48px,9vh,70px)!important;}
+  html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-footer-grid h2 {font-size:clamp(11px,1vw,15px)!important;}
+  html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-footer-grid li {font-size:clamp(10px,.73vw,12px)!important;line-height:1.2!important;}
+}
+@media (max-width:800px) {
+  html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home-signature-footer .hue-footer-grid {grid-template-columns:1fr!important;}
+  html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-portal-reflection {display:none!important;}
+}
+@media(prefers-reduced-motion:reduce) {
+  html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal {transition:none!important;}
+  html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal:hover {transform:none!important;}
+}
