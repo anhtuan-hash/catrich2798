@@ -68,6 +68,6 @@ export default function SandboxHost({currentUser,language='vi',onExit}){
       {(status==='connecting'||status==='loading')&&<span>{vi?'Đang kiểm tra môi trường mô phỏng…':'Checking simulation environment…'}</span>}
       {error&&<span role="alert">{error}</span>}
     </div>
-    {nonce&&status!=='error'&&<iframe key={nonce} ref={frame} src={SANDBOX_ORIGIN+'/?session='+encodeURIComponent(nonce)} title={vi?'Không gian mô phỏng Admin':'Admin sandbox'} sandbox="allow-scripts allow-same-origin allow-downloads allow-modals" referrerPolicy="no-referrer" style={{width:'100%',flex:1,border:0,minHeight:0}}/>}
+    {nonce&&status!=='error'&&<iframe key={nonce} ref={frame} src={SANDBOX_ORIGIN+'/?session='+encodeURIComponent(nonce)} title={vi?'Không gian mô phỏng Admin':'Admin sandbox'} sandbox="allow-scripts allow-same-origin allow-downloads allow-modals allow-forms" referrerPolicy="no-referrer" style={{width:'100%',flex:1,border:0,minHeight:0}}/>}
   </div>;
 }
