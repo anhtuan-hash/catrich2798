@@ -1,319 +1,35 @@
 {
-  "installCommand": "npm ci --no-audit --no-fund --registry=https://registry.npmjs.org",
-  "buildCommand": "node scripts/build-brian-vercel-release.mjs",
-  "outputDirectory": "dist",
-  "redirects": [
-    {
-      "source": "/museum-lesson-guide.html",
-      "destination": "/#/tool/immersive-gallery",
-      "permanent": false
-    },
-    {
-      "source": "/museum-lesson-worksheet.html",
-      "destination": "/#/tool/immersive-gallery",
-      "permanent": false
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/api/client-error-report",
-      "destination": "/api/gateway?handler=client-error-report"
-    },
-    {
-      "source": "/bes-fonts/brian-personal-font.ttf",
-      "destination": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSans/NotoSans-Regular.ttf"
-    },
-    {
-      "source": "/api/briefing-weather",
-      "destination": "/api/gateway?handler=briefing-weather"
-    },
-    {
-      "source": "/api/check-embed",
-      "destination": "/api/gateway?handler=check-embed"
-    },
-    {
-      "source": "/api/google-drive-homeroom-backup",
-      "destination": "/api/gateway?handler=google-drive-homeroom-backup"
-    },
-    {
-      "source": "/api/weekly-practice-drive-action",
-      "destination": "/api/gateway?handler=weekly-practice-drive-action"
-    },
-    {
-      "source": "/api/weekly-practice-file",
-      "destination": "/api/gateway?handler=weekly-practice-file"
-    },
-    {
-      "source": "/api/work-hub-archive-resource",
-      "destination": "/api/gateway?handler=work-hub-archive-resource"
-    },
-    {
-      "source": "/api/work-hub-file-access",
-      "destination": "/api/gateway?handler=work-hub-file-access"
-    },
-    {
-      "source": "/api/work-hub-file-action",
-      "destination": "/api/gateway?handler=work-hub-file-action"
-    },
-    {
-      "source": "/api/work-hub-file",
-      "destination": "/api/gateway?handler=work-hub-file"
-    },
-    {
-      "source": "/api/google-drive-connect",
-      "destination": "/api/google-drive-gateway?handler=connect"
-    },
-    {
-      "source": "/api/google-drive-callback",
-      "destination": "/api/google-drive-gateway?handler=connect&scope=callback"
-    },
-    {
-      "source": "/api/google-drive-delete",
-      "destination": "/api/google-drive-gateway?handler=delete"
-    },
-    {
-      "source": "/api/google-drive-move",
-      "destination": "/api/google-drive-gateway?handler=delete&scope=move"
-    },
-    {
-      "source": "/api/google-drive-file",
-      "destination": "/api/google-drive-gateway?handler=file"
-    },
-    {
-      "source": "/api/google-drive-preview-session",
-      "destination": "/api/google-drive-gateway?handler=preview-session"
-    },
-    {
-      "source": "/api/homepage-hero-publish",
-      "destination": "/api/homepage-hero-gateway?handler=publish"
-    },
-    {
-      "source": "/api/homepage-mobile-hero-publish",
-      "destination": "/api/homepage-hero-gateway?handler=mobile-publish"
-    },
-    {
-      "source": "/api/work-hub-file-access-v2",
-      "destination": "/api/work-hub-gateway?handler=access-v2"
-    },
-    {
-      "source": "/api/work-hub-file-edit-link",
-      "destination": "/api/work-hub-gateway?handler=edit-link"
-    },
-    {
-      "source": "/api/work-hub-file-signed",
-      "destination": "/api/work-hub-gateway?handler=signed"
-    },
-    {
-      "source": "/api/work-hub-file-stream",
-      "destination": "/api/work-hub-gateway?handler=stream"
-    },
-    {
-      "source": "/api/external-app-requests",
-      "destination": "/api/resource-sync?scope=external-app-requests"
-    },
-    {
-      "source": "/api/news-article",
-      "destination": "/api/news-feed?scope=article"
-    },
-    {
-      "source": "/api/question-bank/get-exam",
-      "destination": "/api/gateway?handler=question-bank&action=get_exam"
-    },
-    {
-      "source": "/api/question-bank/search-questions",
-      "destination": "/api/gateway?handler=question-bank&action=search_questions"
-    },
-    {
-      "source": "/api/question-bank/save-exam",
-      "destination": "/api/gateway?handler=question-bank&action=save_exam"
-    },
-    {
-      "source": "/api/question-bank/save-questions",
-      "destination": "/api/gateway?handler=question-bank&action=save_questions"
-    },
-    {
-      "source": "/api/question-bank",
-      "destination": "/api/gateway?handler=question-bank"
-    },
-    {
-      "source": "/api/youtube-search",
-      "destination": "/api/gateway?handler=youtube-search"
-    },
-    {
-      "source": "/api/lesson-check-thumbnail-upload",
-      "destination": "/api/lesson-check-thumbnail?mode=upload"
-    },
-    {
-      "source": "/api/questatlas-live",
-      "destination": "/api/gateway?handler=questatlas-live"
-    },
-    {
-      "source": "/api/gallery-guest/live",
-      "destination": "/api/gateway?handler=museum-live"
-    },
-    {
-      "source": "/api/gallery-guest/artwork",
-      "destination": "/api/gateway?handler=museum-artwork"
-    },
-    {
-      "source": "/api/gallery-guest",
-      "destination": "/api/gateway?handler=gallery-guest"
-    },
-    {
-      "source": "/api/gallery-staff",
-      "destination": "/api/gateway?handler=gallery-staff"
-    },
-    {
-      "source": "/api/museum-live",
-      "destination": "/api/gateway?handler=museum-live"
-    },
-    {
-      "source": "/api/museum-artwork",
-      "destination": "/api/gateway?handler=museum-artwork"
-    },
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
-  ],
+  "buildCommand": "node scripts/build-admin-sandbox.mjs",
+  "outputDirectory": "dist-sandbox",
+  "framework": "vite",
   "headers": [
     {
-      "source": "/",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-store, no-cache, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/index.html",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-store, no-cache, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/manifest.webmanifest",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/assets/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
-    {
-      "source": "/bes-fonts/brian-personal-font.ttf",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        },
-        {
-          "key": "Content-Type",
-          "value": "font/ttf"
-        }
-      ]
-    },
-    {
-      "source": "/hero/media/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
-    {
-      "source": "/hero/hero-current.json",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=86400"
-        }
-      ]
-    },
-    {
-      "source": "/egress-fonts/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        },
-        {
-          "key": "Content-Type",
-          "value": "font/woff2"
-        }
-      ]
-    },
-    {
-      "source": "/egress-media/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        },
-        {
-          "key": "Content-Type",
-          "value": "image/webp"
-        }
-      ]
-    },
-    {
       "source": "/(.*)",
       "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors https://esl-brian.vercel.app https://esl-pek.vercel.app"
+        },
         {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
         },
         {
           "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
+          "value": "no-referrer"
         },
         {
-          "key": "Strict-Transport-Security",
-          "value": "max-age=63072000; includeSubDomains; preload"
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         },
         {
           "key": "Permissions-Policy",
-          "value": "camera=(self), microphone=(self), display-capture=(self), geolocation=(), payment=(), usb=()"
-        },
-        {
-          "key": "X-Permitted-Cross-Domain-Policies",
-          "value": "none"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "SAMEORIGIN"
-        },
-        {
-          "key": "Cross-Origin-Opener-Policy",
-          "value": "same-origin-allow-popups"
-        },
-        {
-          "key": "Cross-Origin-Resource-Policy",
-          "value": "same-site"
-        },
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self' https: data: blob:; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; connect-src 'self' https: wss:; img-src 'self' https: data: blob:; font-src 'self' data: https://fonts.gstatic.com https://*.supabase.co; frame-src 'self' https: blob:; media-src 'self' https: blob:; worker-src 'self' blob:"
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
         }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": false
+  }
 }
