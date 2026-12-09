@@ -846,3 +846,8 @@ html.bes-ttcm-hub-open body { overflow: hidden; }
   .ttcm-m3-manager-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ttcm-m3-manager-button { justify-content: center; }
 }
+
+/* Standalone simulation dialogs must stay within the viewport, not the page height. */
+body > .ttcm-m3-compose-layer {position:fixed!important;inset:0!important;z-index:2147483000!important;display:grid!important;place-items:center!important;padding:16px!important;overflow:auto!important;box-sizing:border-box!important;}
+body > .ttcm-m3-compose-layer > :is(.ttcm-m3-compose,.ttcm-m3-response-dialog,.ttcm-m3-file-viewer){max-height:calc(100dvh - 48px)!important;overflow-y:auto!important;overscroll-behavior:contain;box-sizing:border-box;min-height:0;background:var(--ttcm-paper);font-family:inherit;}
+body > .ttcm-m3-file-viewer-layer{z-index:2147483100!important;}
