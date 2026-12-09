@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {parseMusicUrl,normalizeMusic} from '../src/utils/homeMusicConfig.js';
+import {parseMusicUrl,parseAudioUrl,normalizeMusic} from '../src/utils/homeMusicConfig.js';
 assert.equal(parseMusicUrl('https://youtu.be/abcdefghijk').videoId,'abcdefghijk');
 assert.equal(parseMusicUrl('https://www.youtube.com/playlist?list=PL1234567890').playlistId,'PL1234567890');
 assert.equal(parseMusicUrl('https://youtube.com.evil.test/watch?v=abcdefghijk'),null);
@@ -8,4 +8,9 @@ assert.equal(normalizeMusic({volume:150}).volume,100);
 assert.equal(normalizeMusic({volume:-5}).volume,0);
 assert.equal(normalizeMusic({}).guest,true);
 assert.equal(normalizeMusic({}).url,'');
+assert.equal(parseAudioUrl('https://cdn.example.com/track.mp3'),'https://cdn.example.com/track.mp3');
+assert.equal(parseAudioUrl('https://youtu.be/abcdefghijk'),'');
+assert.equal(parseAudioUrl('https://example.supabase.co/track.mp3'),'');
+assert.equal(parseAudioUrl('https://example.vercel.app/track.mp3'),'');
+assert.equal(normalizeMusic({}).audioUrl,'');
 console.log('Home music configuration tests passed');
