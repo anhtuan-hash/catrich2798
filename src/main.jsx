@@ -123,6 +123,7 @@ const ResourceLibrary = lazy(() => import('./pages/ResourceLibrary.jsx'));
 const NewsReader = lazy(() => import('./pages/NewsReader.jsx'));
 const QAHealthCheck = lazy(() => import('./pages/QAHealthCheck.jsx'));
 const AuthPage = lazy(() => import('./pages/AuthPage.jsx'));
+const CinematicAuthDialog = lazy(() => import('./components/CinematicAuthDialog.jsx'));
 const GalleryCreatorGuestPage = lazy(() => import('./features/immersive-gallery/v3/MuseumLabStudent.jsx'));
 const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
 const SupabaseSetup = lazy(() => import('./pages/SupabaseSetup.jsx'));
@@ -171,6 +172,20 @@ const ROUTES = ['home', 'apps', 'news', 'tools', 'homeroom', 'attendance', 'home
 // for entries that no longer have a mounted workspace.
 const UNAVAILABLE_ROUTES = new Set(['automation-center', 'collaboration-hub', 'content-ecosystem']);
 const PUBLIC_ROUTES = new Set(['not-found', 'home', 'resources', 'contact', 'login', 'register', 'setup', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'qb-practice', 'gallery-create']);
+
+// Only known internal destinations can be resumed after successful sign-in.
+const AUTH_DIALOG_DESTINATIONS = new Set(['apps','dashboard','homeroom','tool/gradebook-studio','tool/lesson-check-studio','tool/brian-team','work-hub','admin','settings']);
+const AUTH_DIALOG_RETURN_KEY = 'av-auth-dialog-return-v1';
+function authDialogTarget(value) {
+  const target = String(value || '').replace(/^#\/?/, '').split('?')[0].split('&')[0];
+  return AUTH_DIALOG_DESTINATIONS.has(target) ? target : '';
+}
+function authDialogRoute(user, target, tools) {
+  if (!target) return 'home';
+  const tool = target.startsWith('tool/') ? tools.find(item => item.slug === target.slice(5)) : null;
+  const route = tool ? 'tool' : target;
+  return hasRouteAccess(user, route, tool) ? target : getFirstAllowedRoute(user);
+}
 
 const LEGACY_CONTEST_PATH = '/nguyen-anh-tuan-bai-du-thi-stem-steam-day-hoc-so-2026-2027';
 
@@ -267,6 +282,9 @@ function App() {
   const chromeSettings = useGlobalChromeSettings(currentUser);
   const [authReady, setAuthReady] = useState(false);
   const [guestHomeNotice, setGuestHomeNotice] = useState(false);
+  const [authDialog, setAuthDialog] = useState(null);
+  const authDialogContextRef = useRef({ route, currentUser });
+  authDialogContextRef.current = { route, currentUser };
   const [loadingState, setLoadingState] = useState({ active: false, label: '' });
   const [aiOperationState, setAiOperationState] = useState({ active: false, label: '', provider: '' });
   const aiOperationIdsRef = useRef(new Set());
@@ -281,8 +299,25 @@ function App() {
 
   useEffect(() => {
     let alive = true;
-    const onHashChange = () => setRoute(getInitialRoute());
+    const openAuth = (event) => {
+      const { route: activeRoute, currentUser: user } = authDialogContextRef.current;
+      if (user || activeRoute !== 'home') return;
+      setGuestHomeNotice(false);
+      setAuthDialog({ mode: event.detail?.mode === 'register' ? 'register' : 'login', target: authDialogTarget(event.detail?.target) });
+    };
+    const onHashChange = () => {
+      const next = getInitialRoute();
+      const { route: activeRoute, currentUser: user } = authDialogContextRef.current;
+      const recovery = /(?:type=recovery|recovery=1|access_token=|code=)/.test(window.location.href);
+      if (!user && activeRoute === 'home' && !recovery && (['login','register'].includes(next) || (mainSiteModulesDisabled && authDialogTarget(next)))) {
+        window.history.replaceState(window.history.state, '', '#/home');
+        openAuth({ detail: { mode: next === 'register' ? 'register' : 'login', target: next } });
+        return;
+      }
+      setRoute(next);
+    };
     window.addEventListener('hashchange', onHashChange);
+    window.addEventListener('av-open-auth-dialog', openAuth);
 
     initializeAuthSession().then((user) => {
       if (!alive) return;
@@ -299,6 +334,7 @@ function App() {
     return () => {
       alive = false;
       window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('av-open-auth-dialog', openAuth);
       unsubscribe?.();
     };
   }, []);
@@ -402,6 +438,21 @@ function App() {
   const allTools = useMemo(() => [...APPS, ...SPECIAL_TOOLS], []);
   const toolSlug = route.startsWith('tool/') ? route.replace('tool/', '') : '';
   const mainGuestBlocked = mainSiteModulesDisabled && !currentUser && !['home', 'login', 'register'].includes(route);
+  // Successful authentication still goes through the normal route/visibility
+  // and MFA gates. Never mount protected content for guests.
+  useEffect(() => {
+    if (!authReady || !currentUser || currentUser.approved === false) return;
+    let pending = null;
+    try {
+      const raw = sessionStorage.getItem(AUTH_DIALOG_RETURN_KEY);
+      if (raw) { pending = JSON.parse(raw); sessionStorage.removeItem(AUTH_DIALOG_RETURN_KEY); }
+    } catch { /* storage may be disabled */ }
+    if (!authDialog && !(pending && Date.now() - pending.at < 15 * 60 * 1000 && route === 'home')) return;
+    const target = authDialogTarget(authDialog?.target || pending?.target);
+    setAuthDialog(null);
+    const next = authDialogRoute(currentUser, target, allTools);
+    if (next !== 'home') window.location.hash = '#/' + next;
+  }, [authReady, currentUser, authDialog, allTools, route]);
   const selectedTool = mainGuestBlocked ? undefined : allTools.find((item) => item.slug === toolSlug);
   // Resolve the effective route before mounting any protected page, including during session hydration.
   const usesHueSite = mainSiteModulesDisabled || import.meta.env.DEV;
@@ -468,8 +519,7 @@ function App() {
     if (event.type === 'keydown' && !['Enter', ' '].includes(event.key) && !action.matches('input, select, textarea, [contenteditable="true"]')) return;
     event.preventDefault();
     event.stopPropagation();
-    if (mainSiteModulesDisabled) { window.location.hash = '#/login'; return; }
-    setGuestHomeNotice(true);
+    window.dispatchEvent(new CustomEvent('av-open-auth-dialog'));
   };
 
   // Quick Access is a desktop/web-only affordance. The mobile presentation owns
@@ -762,6 +812,16 @@ function App() {
           </Suspense>
           </div>
         </main>
+
+        {authDialog && !currentUser && currentRoute === 'home' && <Suspense fallback={null}>
+          <CinematicAuthDialog mode={authDialog.mode} language={language}
+            onModeChange={mode => setAuthDialog(previous => previous ? {...previous, mode} : null)}
+            onClose={() => setAuthDialog(null)}
+            onLogin={user => { if (user && user.approved !== false) setCurrentUser(user); }}
+            onBeforeGoogle={() => { try { sessionStorage.setItem(AUTH_DIALOG_RETURN_KEY, JSON.stringify({target: authDialog.target, at: Date.now()})); } catch {} }}
+            onGoogleFailure={() => { try { sessionStorage.removeItem(AUTH_DIALOG_RETURN_KEY); } catch {} }}
+          />
+        </Suspense>}
 
         {guestHomeNotice && !currentUser && currentRoute === 'home' && (
           <div className="brian-guest-lock-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setGuestHomeNotice(false); }}>

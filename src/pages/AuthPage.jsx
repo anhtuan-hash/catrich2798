@@ -215,8 +215,9 @@ function AuthVisualPanel({ language, title, recoveryMode, isRegister, configured
   );
 }
 
-export default function AuthPage({ mode = 'login', language, onLogin, setGlobalLoading, scrapbookActive = false, editorial = false }) {
+export default function AuthPage({ mode = 'login', language, onLogin, setGlobalLoading, scrapbookActive = false, editorial = false, popup = false, onModeChange, onBeforeGoogle, onGoogleFailure, onBusyChange }) {
   const isRegister = mode === 'register';
+  const resetRequest = popup && mode === 'reset';
   const configured = isAuthConfigured();
   const [form, setForm] = useState({ name: '', school: '', email: '', password: '', confirm: '' });
   const [msg, setMsg] = useState('');
@@ -245,11 +246,15 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
     else setMsg(notice.message);
   }, []);
 
+  useEffect(() => { if (popup) { setMsg(''); setOkMsg(''); setForm(previous => ({ ...previous, password: '', confirm: '' })); setShowPassword(false); } }, [mode, popup]);
+  useEffect(() => { onBusyChange?.(submitLoading || googleLoading); }, [submitLoading, googleLoading, onBusyChange]);
+
   const title = useMemo(() => {
+    if (resetRequest) return language === 'vi' ? 'Quên mật khẩu' : 'Forgot password';
     if (recoveryMode) return language === 'vi' ? 'Đặt lại mật khẩu' : 'Reset password';
     if (isRegister) return language === 'vi' ? 'Tạo tài khoản giáo viên' : 'Create teacher account';
     return language === 'vi' ? 'Đăng nhập giáo viên' : 'Teacher sign in';
-  }, [isRegister, language, recoveryMode]);
+  }, [isRegister, language, recoveryMode, resetRequest]);
 
   const runPrimaryAction = async (loadingMessage, action) => {
     setSubmitLoading(true);
@@ -278,6 +283,8 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
         : 'Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Vercel.');
       return;
     }
+
+    if (resetRequest) { await resetPassword(); return; }
 
     if (recoveryMode) {
       if (!form.password || !form.confirm) {
@@ -376,9 +383,7 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
       return;
     }
 
-    setGlobalLoading?.(true, language === 'vi' ? 'Đang gửi email đặt lại mật khẩu...' : 'Sending password reset email...');
-    const res = await requestPasswordReset(form.email);
-    setGlobalLoading?.(false);
+    const res = await runPrimaryAction(language === 'vi' ? 'Đang gửi email đặt lại mật khẩu...' : 'Sending password reset email...', () => requestPasswordReset(form.email));
 
     if (!res.ok) {
       setMsg(res.message || (language === 'vi' ? 'Không thể gửi email đặt lại mật khẩu.' : 'Could not send reset email.'));
@@ -399,9 +404,12 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
 
     setGoogleLoading(true);
     setGlobalLoading?.(true, language === 'vi' ? 'Đang chuyển đến Google...' : 'Redirecting to Google...');
-    const res = await loginWithGoogle();
+    onBeforeGoogle?.();
+    let res;
+    try { res = await loginWithGoogle(); } catch (error) { res = { ok: false, message: error instanceof Error ? error.message : String(error) }; }
 
     if (!res.ok) {
+      onGoogleFailure?.();
       setGoogleLoading(false);
       setGlobalLoading?.(false);
       setMsg(language === 'vi' ? translateLoginError(res.message) : res.message);
@@ -421,10 +429,10 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
     onLogin?.(res.user);
   };
 
-  const formClass = (name) => (editorial ? 'hue-' : 'auth-google-') + name;
+  const formClass = (name) => (popup ? 'av-auth-' : editorial ? 'hue-' : 'auth-google-') + name;
   const vi = language === 'vi';
   return (
-    <div className={editorial ? 'hue-page' : 'page auth-page auth-page-v51 auth-google-page'} data-login-paper={scrapbookActive ? "on" : undefined}>
+    <div className={popup ? 'av-auth-content' : editorial ? 'hue-page' : 'page auth-page auth-page-v51 auth-google-page'} data-login-paper={scrapbookActive ? "on" : undefined}>
       {scrapbookActive && <LoginPaperMasthead language={language} />}
       {!editorial && <div className="auth-aurora-field" aria-hidden="true">
         <span className="auth-aurora auth-aurora-one" />
@@ -433,7 +441,7 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
         <span className="auth-aurora-glow" />
       </div>}
       <section className={formClass('stage')}>
-        {editorial ? <HueIllustration language={language} /> : scrapbookActive ? <LoginPaperEditorial language={language} /> : <AuthVisualPanel
+        {popup ? null : editorial ? <HueIllustration language={language} /> : scrapbookActive ? <LoginPaperEditorial language={language} /> : <AuthVisualPanel
           language={language}
           title={title}
           recoveryMode={recoveryMode}
@@ -444,10 +452,10 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
         <form className={formClass('form')} id="teacher-login-form" onSubmit={submit} aria-label={title}>
           {editorial ? (
             <>
-            <p className="hue-login-kicker">@augustverse / WORKSPACE</p>
-            <h1 className="hue-title">
-              {recoveryMode ? (vi ? 'Đặt lại' : 'Reset') : isRegister ? (vi ? 'Tạo' : 'Create') : (vi ? 'Đăng nhập' : 'Teacher')}
-              <span>{recoveryMode ? (vi ? 'mật khẩu' : 'password') : isRegister ? (vi ? 'tài khoản' : 'an account') : (vi ? 'giáo viên.' : 'sign in.')}</span>
+            <p className={popup ? "av-auth-kicker" : "hue-login-kicker"}>@augustverse / WORKSPACE</p>
+            <h1 className={popup ? "av-auth-title" : "hue-title"}>
+              {resetRequest ? (vi ? "Quên" : "Forgot") : popup && !isRegister && !recoveryMode ? (vi ? "Chào mừng" : "Welcome") : recoveryMode ? (vi ? 'Đặt lại' : 'Reset') : isRegister ? (vi ? 'Tạo' : 'Create') : (vi ? 'Đăng nhập' : 'Teacher')}
+              <span>{resetRequest ? (vi ? 'mật khẩu?' : 'password?') : popup && !isRegister && !recoveryMode ? (vi ? 'trở lại.' : 'back.') : recoveryMode ? (vi ? 'mật khẩu' : 'password') : isRegister ? (vi ? 'tài khoản' : 'an account') : (vi ? 'giáo viên.' : 'sign in.')}</span>
             </h1>
             </>
           ) : <header className="auth-google-form-header">
@@ -511,15 +519,15 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
 
             {!recoveryMode && (
               <label className={formClass('field')} htmlFor="auth-email">
-                <span>{isRegister ? 'Email' : (language === 'vi' ? 'Tên đăng nhập hoặc email' : 'Username or email')}</span>
+                <span>{isRegister || resetRequest ? 'Email' : (language === 'vi' ? 'Tên đăng nhập hoặc email' : 'Username or email')}</span>
                 <div>
                   <i aria-hidden="true">@</i>
                   <input
                     id="auth-email"
-                    type={isRegister ? 'email' : 'text'}
+                    type={isRegister || resetRequest ? 'email' : 'text'}
                     value={form.email}
                     onChange={(event) => setForm({ ...form, email: event.target.value })}
-                    autoComplete={isRegister ? 'email' : 'username'}
+                    autoComplete={isRegister || resetRequest ? 'email' : 'username'}
                     inputMode={isRegister ? 'email' : 'text'}
                     dir="ltr"
                     autoCapitalize="none"
@@ -540,11 +548,11 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
               </label>
             )}
 
-            <label className={formClass('field')} htmlFor="auth-password">
+            {!resetRequest && <label className={formClass('field')} htmlFor="auth-password">
               <span className={formClass('label-row')}>
                 <b>{recoveryMode ? (language === 'vi' ? 'Mật khẩu mới' : 'New password') : (language === 'vi' ? 'Mật khẩu' : 'Password')}</b>
                 {!isRegister && !recoveryMode && configured && (
-                  <button type="button" aria-label={language === 'vi' ? 'Quên mật khẩu?' : 'Forgot password?'} onClick={resetPassword}>{language === 'vi' ? 'Quên mật khẩu?' : 'Forgot password?'}</button>
+                  <button type="button" aria-label={language === 'vi' ? 'Quên mật khẩu?' : 'Forgot password?'} onClick={popup ? () => onModeChange?.('reset') : resetPassword}>{language === 'vi' ? 'Quên mật khẩu?' : 'Forgot password?'}</button>
                 )}
               </span>
               <div>
@@ -568,7 +576,7 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
                   {showPassword ? (language === 'vi' ? 'Ẩn' : 'Hide') : (language === 'vi' ? 'Hiện' : 'Show')}
                 </button>
               </div>
-            </label>
+            </label>}
 
             {(isRegister || recoveryMode) && (
               <label className={formClass('field')} htmlFor="auth-confirm">
@@ -600,7 +608,7 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
             <span className={formClass('submit-label')}>
               {submitLoading ? (editorial ? <SignatureLoader decorative/> : <span className="auth-google-submit-spinner" aria-hidden="true"/>) : null}
               <span>
-                {submitLoading
+                {resetRequest ? (submitLoading ? (vi ? 'Đang gửi...' : 'Sending...') : (vi ? 'Gửi email đặt lại' : 'Send reset email')) : submitLoading
                   ? recoveryMode
                     ? (language === 'vi' ? 'Đang cập nhật...' : 'Updating...')
                     : isRegister
@@ -616,7 +624,7 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
             <span className={formClass('submit-arrow')} aria-hidden="true">{submitLoading ? '…' : '→'}</span>
           </button>
 
-          {!recoveryMode && configured ? (
+          {!recoveryMode && !resetRequest && configured ? (
             <>
               <div className={formClass('divider')}><span>{language === 'vi' ? 'hoặc' : 'or'}</span></div>
               <button
@@ -645,7 +653,10 @@ export default function AuthPage({ mode = 'login', language, onLogin, setGlobalL
             </>
           ) : null}
 
-          {editorial ? <p className="hue-register">
+          {popup ? <p className="av-auth-register">
+            {!resetRequest && !recoveryMode && (isRegister ? (vi ? 'Đã có tài khoản? ' : 'Already have an account? ') : (vi ? 'Chưa có tài khoản? ' : 'New here? '))}
+            <button type="button" disabled={submitLoading || googleLoading} onClick={() => onModeChange?.(isRegister || resetRequest || recoveryMode ? 'login' : 'register')}>{isRegister || resetRequest || recoveryMode ? (vi ? 'Quay lại đăng nhập' : 'Back to sign in') : (vi ? 'Tạo tài khoản' : 'Create account')}</button>
+          </p> : editorial ? <p className="hue-register">
             {!recoveryMode && (isRegister ? (vi ? 'Đã có tài khoản? ' : 'Already have an account? ') : (vi ? 'Chưa có tài khoản? ' : 'New here? '))}
             <a href={isRegister || recoveryMode ? '#/login' : '#/register'} onClick={() => setRecoveryMode(false)}>
               {recoveryMode ? (vi ? 'Quay lại đăng nhập' : 'Back to sign in') : isRegister ? (vi ? 'Đăng nhập' : 'Sign in') : (vi ? 'Tạo tài khoản' : 'Create account')}
