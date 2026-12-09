@@ -394,7 +394,7 @@ function QuickGradeImport({scope,students,columns,scores,rounds,disabled,onApply
   </>;
 }
 
-export default function GradebookMacEngine({ workspace, onCommit, currentUser, teachingOverview, classManagement, supportPanel, gradebookAction, onDirtyChange, semesterIdExternal, onSemesterChangeExternal, studioScreen='grades', onStudioScreen, onHeroEdit, assignedOverview, observerReadOnly=false }) {
+export default function GradebookMacEngine({ workspace, onCommit, currentUser, teachingOverview, classManagement, supportPanel, gradebookAction, onDirtyChange, semesterIdExternal, onSemesterChangeExternal, studioScreen='grades', onStudioScreen, onHeroEdit, assignedOverview, observerReadOnly=false, observerLanguage="vi" }) {
   const students = useMemo(
     () => (workspace.students || []).filter((student) => student.active !== false),
     [workspace.students],
@@ -1194,8 +1194,10 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
         </div>
       </WorkspaceToolbar>);
 
+  const observerVi=observerLanguage!=='en';
   // Read-only branch intentionally mounts only the original score tables and
   // viewing controls. No editors, importers, exports, finalization or restore.
+  if(observerReadOnly&&studioScreen==='mock')return <section className="gbmac ags-engine">{showMockExams?<GradebookMockExams students={students} visibleStudents={visibleStudents} exams={mockExams} className={workspace.classProfile?.className||''} subjectName={activeSubject?.name||''} workspaceId={workspace.id} subjectKey={activeSubjectKey} originalStudentPosition={originalStudentPosition} disabled compactStudio observerReadOnly/>:<section className="ags-card">{observerVi?'Sổ thi thử dành cho lớp 12.':'Mock exam ledger is for grade 12.'}</section>}</section>;
   if(observerReadOnly)return <section className="gbmac ags-engine" data-gbmac-view={view}>
     <div className="ags-grade-content">
       <nav className="aug-tabs aug-tabs-scores" role="group" aria-label="Score components">
@@ -1203,9 +1205,9 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
       </nav>
       <div className="gbmac-workspace" id="gb5-grade-entry" data-ags-entry="regular">
         <WorkspaceToolbar className="gbmac-toolbar aug-regular-toolbar">
-          <label className="aug-search"><Search size={17}/><input type="search" value={studentQuery} ref={studentSearchRef} onChange={e=>setStudentQuery(e.target.value)} placeholder={labels.summary} aria-label="Search students"/></label>
-          <label className="aug-regular-filter"><input type="checkbox" checked={missingOnly} onChange={e=>setMissingOnly(e.target.checked)}/><span>{'Chỉ còn thiếu'}</span></label>
-          <select value={sortBy} aria-label="Sort students" onChange={e=>setSortBy(e.target.value)}><option value="original">{'Theo STT'}</option><option value="name">{'Tên A–Z'}</option><option value="missing-first">{'Thiếu điểm trước'}</option></select>
+          <label className="aug-search"><Search size={17}/><input type="search" value={studentQuery} ref={studentSearchRef} onChange={e=>setStudentQuery(e.target.value)} placeholder={observerVi?'Tìm học sinh':'Find students'} aria-label={observerVi?'Tìm học sinh':'Find students'}/></label>
+          <label className="aug-regular-filter"><input type="checkbox" checked={missingOnly} onChange={e=>setMissingOnly(e.target.checked)}/><span>{observerVi?'Chỉ còn thiếu':'Missing only'}</span></label>
+          <select value={sortBy} aria-label="Sort students" onChange={e=>setSortBy(e.target.value)}><option value="original">{observerVi?'Theo STT':'Roster order'}</option><option value="name">{observerVi?'Tên A–Z':'Name A–Z'}</option><option value="missing-first">{observerVi?'Thiếu điểm trước':'Missing first'}</option></select>
         </WorkspaceToolbar>
         {view.startsWith('regular-')?regularTable():view==='midterm'?examTable('midterm','Điểm giữa kỳ'):view==='final'?examTable('final','Điểm cuối kỳ'):summaryTable()}
         <div className="gbmac-table-footer"><span>{visibleStudents.length}/{students.length}</span></div>
