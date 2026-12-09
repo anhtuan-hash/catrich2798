@@ -11,5 +11,17 @@ export function isMainSiteDisabledPath(path) {
   const normalized = String(path || '').trim().toLowerCase()
     .replace(/^#?\/?/, '').split(/[?&]/)[0].replace(/\/+$/, '')
     .replace(/^(?:route|tool)[/:]/, '');
-  return ['attendance', 'slideshow', 'photo-slideshow', 'immersive-gallery', 'gallery-create', 'museum-lab', 'nguyen-anh-tuan-bai-du-thi-stem-steam-day-hoc-so-2026-2027'].some(key => normalized === key || normalized.startsWith(key + '/'));
+  return ['attendance', 'immersive-gallery', 'gallery-create', 'museum-lab', 'nguyen-anh-tuan-bai-du-thi-stem-steam-day-hoc-so-2026-2027'].some(key => normalized === key || normalized.startsWith(key + '/'));
+}
+
+// Restore the standalone slideshow only. The homepage slideshow remains off;
+// slideshow requests outside its own route stay blocked to avoid background egress.
+export function isSlideshowRoute(hash='') {
+  return /^#\/?slideshow(?:[?&]|$)/i.test(String(hash));
+}
+export function isLegacyModuleRequestBlocked(path,hash='') {
+  const storage=/^\/storage\/v1\/(?:object|render\/image)\/(?:public\/|sign\/|authenticated\/)?(brian-slideshows|brian-slideshow-html|brian-gallery-private|museum-artwork-private)(?:\/|$)/.exec(path);
+  if(storage)return ['brian-slideshows','brian-slideshow-html'].includes(storage[1])?!isSlideshowRoute(hash):true;
+  if(/^\/rest\/v1\/(?:rpc\/)?bes_slideshow(?:_|$)/.test(path))return !isSlideshowRoute(hash);
+  return /^\/rest\/v1\/(?:rpc\/)?(?:bes_|brian_)?(?:museum|gallery)_/.test(path);
 }

@@ -9,7 +9,7 @@ export const ROUTE_APP_SHORTCUTS = [
     group: 'Creative Studio', groupVi: 'Trình chiếu & sáng tạo',
     title: 'Photo Slideshow', titleVi: 'Trình chiếu ảnh',
     desc: 'Present school photos in an immersive slideshow. Guests can view published albums without signing in.',
-    descVi: 'Tạo album, trình chiếu ảnh toàn màn hình và chia sẻ cho người xem không cần đăng nhập.',
+    descVi: 'Trình chiếu ảnh, Halloween Showcase, bình chọn và trao giải.',
     status: 'Public viewer', statusVi: 'Xem công khai · Không cần đăng nhập', hideable: false,
   },
   {
