@@ -52,8 +52,8 @@ try{
  },SANDBOX_ORIGIN);
  assert.deepEqual(blocked,[true,true,true]);
  await frame.evaluate(()=>{location.hash='#/admin'});
- await frame.getByText('Giáo viên mô phỏng',{exact:true}).first().waitFor({timeout:25000});
  const card=frame.locator('.admin-user-card').filter({hasText:'Giáo viên mô phỏng'}).first();
+ await card.waitFor({timeout:25000});
  await card.getByRole('button',{name:/Đặt quản trị|Make admin/}).click();
  await card.getByRole('button',{name:/Hạ quyền|Make teacher/}).waitFor({timeout:10000});
  const updated=await frame.evaluate(()=>JSON.parse(localStorage.getItem('av-sandbox-admin-users-v1')||'[]').find(x=>x.id==='sandbox-teacher-1')?.role);
@@ -63,10 +63,11 @@ try{
  await page.waitForFunction(type=>window.events.includes(type),LOADED_EVENT,{timeout:45000});
  const fresh=page.frames().find(f=>f.url().startsWith(SANDBOX_ORIGIN));
  await fresh.evaluate(()=>{location.hash='#/admin'});
- await fresh.getByText('Giáo viên mô phỏng',{exact:true}).first().waitFor({timeout:25000});
+ await fresh.locator('.admin-user-card').filter({hasText:'Giáo viên mô phỏng'}).first().waitFor({timeout:25000});
  const reset=await fresh.evaluate(()=>JSON.parse(localStorage.getItem('av-sandbox-admin-users-v1')||'[]').find(x=>x.id==='sandbox-teacher-1')?.role);
  assert.equal(reset,'teacher');
  assert.deepEqual(writeRequests,[],'No outgoing mutation request');
+ assert.equal(errors.length,0,'No uncaught browser errors');
  console.log('PASS: actual compiled app mounted, one homeroom and four gradebooks seeded, admin role mutation and reset, no outbound write requests.');
  console.log('Blocked external GET requests:',unexpected.length,'Browser errors:',errors.length);
  await ctx.close();
