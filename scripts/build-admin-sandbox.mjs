@@ -1,0 +1,11 @@
+import {build} from 'vite';
+import {readFile,readdir,writeFile} from 'node:fs/promises';
+import path from 'node:path';
+if(process.env.ADMIN_SANDBOX_BUILD!=='1')throw Error('Sandbox build must run in dedicated project');
+if(Object.entries(process.env).some(([k,v])=>v&&/^(?:VITE_SUPABASE_|SUPABASE_|MUSIC_VERCEL_WRITE_TOKEN|GITHUB_TOKEN|VERCEL_TOKEN)/.test(k)))throw Error('Production credentials present; refusing sandbox build');
+await import('./test-admin-sandbox-isolation.mjs');
+await build({configFile:'vite.sandbox.config.mjs'});
+const html=await readFile('dist-sandbox/index.html','utf8');
+if(!html.includes('type="module"'))throw Error('Missing application bundle');
+await writeFile('dist-sandbox/sandbox-build.json',JSON.stringify({kind:'isolated-static-sandbox',sourceCommit:process.env.VERCEL_GIT_COMMIT_SHA||'local',database:'none',externalWrites:'blocked',snapshot:'authenticated handoff required'},null,2));
+console.log('Sandbox static build complete');
