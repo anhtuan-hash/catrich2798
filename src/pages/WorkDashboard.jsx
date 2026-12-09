@@ -25,7 +25,7 @@ import { isDepartmentLeaderRole } from '../utils/roles.js';
 import {
   DASHBOARD_HERO_UPDATED_EVENT, DEFAULT_DASHBOARD_HERO, normalizeDashboardHero, readDashboardHero,
 } from '../utils/dashboardHeroCms.js';
-import { Pencil, Target, CalendarDays } from 'lucide-react';
+import { Pencil, Target, CalendarDays, ChevronRight } from 'lucide-react';
 import { dashboardHeroNameLines } from '../utils/dashboardHeroName.js';
 const DashboardHeroEditor = React.lazy(() => import('../components/DashboardHeroEditor.jsx'));
 import { dashboardLocalDayKey, isDashboardTeachingPeriod } from '../utils/dashboardClassification.js';
@@ -446,6 +446,9 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
   const timeline = useMemo(() => (snapshot.timeline || []).filter((item) => !isDashboardTeachingPeriod(item)).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()), [snapshot.timeline]);
   const name = currentUser?.name || currentUser?.full_name || currentUser?.email?.split('@')[0] || t.teacher;
   const heroNameLines = dashboardHeroNameLines(name);
+  const heroNameWords = String(name).trim().split(/\s+/);
+  const heroNameFirst = heroNameWords.shift() || '';
+  const heroNameRest = heroNameWords.join(' ');
   const locale = language === 'vi' ? 'vi-VN' : 'en-US';
   const todayKey = dateKey(now);
   const todayDate = useMemo(() => {
@@ -525,22 +528,24 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
               ? <video src={hero.backgroundUrl} autoPlay muted loop playsInline preload="metadata"/>
               : <img src={hero.backgroundUrl} alt="" loading="eager" decoding="async" />}
             <div className="db-hero-media-shade" />
-          </div> : hero.showArtwork ? <div className="av-panorama-art" aria-hidden="true"><img src="/assets/hue-editorial/fine-ink/dashboard-ngo-mon-studio.webp" srcSet="/assets/hue-editorial/fine-ink/dashboard-ngo-mon-studio.webp 1x, /assets/hue-editorial/fine-ink/dashboard-ngo-mon-studio@2x.webp 2x" alt="" loading="eager" decoding="async" /></div> : null}
+          </div> : hero.showArtwork ? <div className="av-panorama-art" aria-hidden="true"><img src="/assets/hue-editorial/fine-ink/settings-ngo-mon.webp" srcSet="/assets/hue-editorial/fine-ink/settings-ngo-mon.webp 1x, /assets/hue-editorial/fine-ink/settings-ngo-mon@2x.webp 2x" alt="" loading="eager" decoding="async" /></div> : null}
+          <div className="av-dashboard-hero-content">
           <div className={`editorial-hero-copy${heroNameLines.length > 1 ? ' has-balanced-name' : ''}`}>
             <div className={`editorial-hero-heading${heroNameLines.length > 1 ? ' is-long-name' : name.length > 13 ? ' is-medium-name' : ''}`}>
               <span className="editorial-hero-hello">{t.hello},</span>
-              <h1 aria-label={String(name)}>{heroNameLines.join('\n')}</h1>
+              <h1 aria-label={String(name)}>{heroNameFirst}{heroNameRest ? <> <span className="av-hero-name-accent">{heroNameRest}</span></> : null}</h1>
             </div>
             <p className="db-hue-lede">{language === 'vi' ? (hero.descriptionVi === DEFAULT_DASHBOARD_HERO.descriptionVi ? 'Chúc bạn một ngày làm việc hiệu quả, cùng đồng hành và tạo nên những chuyển biến tích cực trong học tập của học sinh.' : hero.descriptionVi) : (hero.descriptionEn === DEFAULT_DASHBOARD_HERO.descriptionEn ? 'Wishing you a productive day as we work together to make a positive difference in students’ learning.' : hero.descriptionEn)}</p>
           </div>
           <div className="av-panorama-focus">
             <AccountAvatar user={currentUser} fallback={initials} className="av-panorama-avatar"/>
             <button type="button" className="av-panorama-pill" onClick={() => focusItem ? openDashboardTarget(focusItem) : focusToday()} title={focusTitle}>
-              <Target size={23} aria-hidden="true"/><span><small>{language === 'vi' ? 'TRỌNG TÂM HÔM NAY' : 'TODAY’S FOCUS'}</small><strong>{focusTitle}</strong></span>
+              <Target size={23} aria-hidden="true"/><span><small>{language === 'vi' ? 'TRỌNG TÂM HÔM NAY' : 'TODAY’S FOCUS'}</small><strong>{focusTitle}</strong></span><ChevronRight className="av-pill-arrow" size={19} aria-hidden="true"/>
             </button>
             <button type="button" className="av-panorama-pill" onClick={focusToday}>
-              <CalendarDays size={23} aria-hidden="true"/><span><small>{language === 'vi' ? 'LỊCH LÀM VIỆC' : 'WORK SCHEDULE'}</small><strong>{scheduleTitle}</strong></span>
+              <CalendarDays size={23} aria-hidden="true"/><span><small>{language === 'vi' ? 'LỊCH LÀM VIỆC' : 'WORK SCHEDULE'}</small><strong>{scheduleTitle}</strong></span><ChevronRight className="av-pill-arrow" size={19} aria-hidden="true"/>
             </button>
+          </div>
           </div>
         {canEditHero ? <button
           type="button"
