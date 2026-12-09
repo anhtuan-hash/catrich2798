@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react';
+import { UsersRound, UserCheck, Award, ChartNoAxesColumnIncreasing, GraduationCap, CalendarDays, UserRound, Mail, MapPin, FolderOpen, ClipboardList, ArrowUpRight, Pencil, Search, ChevronLeft, ChevronRight, Plus, Copy, Layers3 } from 'lucide-react';
+import './homeroom/HomeroomCommandCenter.css';
 import {
   addReminder,
   regenerateStudentPortalPin,
@@ -30,7 +32,7 @@ function formatDateTime(value) {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString('vi-VN');
 }
 
-export function ClassLifecycleTab({ workspace, catalog, currentId, onSwitch, onCreate, onDuplicate, onStatusChange, currentUser }) {
+export function ClassLifecycleTab({ workspace, catalog, currentId, onSwitch, onCreate, onDuplicate, onStatusChange, currentUser, goTab, profileEditor }) {
   const [draft, setDraft] = useState({ className: '', schoolYear: workspace.classProfile.schoolYear || '', semester: 'Học kỳ I', grade: workspace.classProfile.grade || '12', room: '', classType: SUBJECT_CLASS_TYPE });
   const [copy, setCopy] = useState({ className: `${workspace.classProfile.className || 'Lớp'} · Năm học mới`, schoolYear: workspace.classProfile.schoolYear || '', semester: 'Học kỳ I', classType: SUBJECT_CLASS_TYPE, keepHistory: false });
   const active = catalog.filter((item) => item.status !== 'archived');
@@ -45,19 +47,64 @@ export function ClassLifecycleTab({ workspace, catalog, currentId, onSwitch, onC
     if (!safeText(copy.className)) return;
     await onDuplicate(copy);
   };
-  return <div className="hr-tab-stack">
-    <section className="hr-panel hr-phase3-banner"><div><small>PHÂN LOẠI LỚP GIẢNG DẠY</small><h2>Một lớp chủ nhiệm, nhiều lớp bộ môn</h2><p>Mỗi lớp có không gian riêng. Lớp bộ môn chỉ giữ danh sách học sinh và sổ điểm; dữ liệu GVCN được ẩn nhưng không bị xóa.</p></div><span>{homeroom ? `GVCN · ${homeroom.className}` : 'Chưa chọn lớp chủ nhiệm'}<small>{active.length} lớp đang hoạt động</small></span></section>
-
-    <section className="hr-panel">
-      <div className="hr-panel-head"><div><small>Không gian hiện có</small><h2>Chuyển nhanh giữa các lớp</h2></div></div>
-      <div className="hr-class-catalog">{active.map((item) => <article key={item.id} className={`${item.id === currentId ? 'current ' : ''}is-${item.classType || SUBJECT_CLASS_TYPE}`}><header><span>{item.grade || 'Lớp'}</span><div><div className={`hr-class-type-badge ${item.classType || SUBJECT_CLASS_TYPE}`}>{getClassTypeLabel(item.classType)}</div><h3>{item.className}</h3><small>{item.schoolYear || '—'} · {item.semester || '—'}</small></div></header><div className="hr-class-card-stats"><b>{item.studentCount || 0}<small>học sinh</small></b><b>{formatDateTime(item.updatedAt)}<small>cập nhật</small></b></div><footer>{item.id === currentId ? <strong>Đang mở</strong> : <button type="button" onClick={() => onSwitch(item.id)}>Mở lớp</button>}<button type="button" className="danger" disabled={item.id === currentId && active.length <= 1} onClick={() => onStatusChange(item.id, 'archived')}>Lưu trữ</button></footer></article>)}</div>
-      {!active.length ? <p className="hr-muted">Chưa có lớp đang hoạt động.</p> : null}
+  const profile = workspace.classProfile || {};
+  const subjectMode = profile.classType === SUBJECT_CLASS_TYPE;
+  const allStudents = (workspace.students || []).filter(Boolean);
+  const students = allStudents.filter(s => s.active !== false);
+  const genderOf = s => {
+    const value = String(s.gender || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return ['nam','male','m'].includes(value) ? 'male' : ['nu','female','f'].includes(value) ? 'female' : 'unknown';
+  };
+  const genders = [{label:'Nam',value:students.filter(s=>genderOf(s)==='male').length,color:'#a51c30'},{label:'Nữ',value:students.filter(s=>genderOf(s)==='female').length,color:'#e6a29c'},{label:'Chưa xác định',value:students.filter(s=>genderOf(s)==='unknown').length,color:'#d9d2c5'}];
+  const percent = n => students.length ? n / students.length * 100 : 0;
+  const ids = new Set(students.map(s=>String(s.id)));
+  const attendance = Object.values(workspace.attendance || {}).flatMap(rows=>Object.entries(rows || {}).filter(([id,row])=>ids.has(String(id)) && ['present','late','early','excused','unexcused','absent_one_period','absent_two_periods'].includes(row?.status)).map(([,row])=>row.status));
+  const rate = attendance.length ? (attendance.filter(s=>['present','late','early'].includes(s)).length / attendance.length * 100).toLocaleString('vi-VN',{maximumFractionDigits:1})+'%' : '—';
+  const confirmed = (workspace.conductRecords || []).filter(r=>r.status==='confirmed' && ids.has(String(r.studentId))).length;
+  const [query,setQuery]=useState('');
+  const [typeFilter,setTypeFilter]=useState('all');
+  const [page,setPage]=useState(0);
+  const [editing,setEditing]=useState(false);
+  const filtered=active.filter(item => (typeFilter==='all'||item.classType===typeFilter) && [item.className,item.schoolYear,item.semester,item.grade].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+  const pageSize=6, lastPage=Math.max(0,Math.ceil(filtered.length/pageSize)-1), currentPage=Math.min(page,lastPage);
+  const tasks=(workspace.schedule||[]).filter(t=>t?.title && !['Hoàn thành','Đã hủy'].includes(t.status)).sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999'))).slice(0,3);
+  const metrics=[
+    [UsersRound,'Sĩ số trong danh sách',allStudents.length,'blue'],
+    [UserCheck,'Đang theo học',students.length,'teal'],
+    subjectMode ? [Layers3,'Lớp đang hoạt động',active.length,'coral'] : [Award,'Ghi nhận rèn luyện đã xác nhận',confirmed,'coral'],
+    subjectMode ? [CalendarDays,'Lớp đã lưu trữ',archived.length,'violet'] : [ChartNoAxesColumnIncreasing,'Tỷ lệ có mặt theo lượt đã ghi',rate,'violet'],
+  ];
+  const info=[[GraduationCap,'Khối học',profile.grade],[CalendarDays,'Năm học',profile.schoolYear],[UserRound,subjectMode?'Giáo viên bộ môn':'Giáo viên chủ nhiệm',profile.adviserName],[Mail,'Email liên hệ',profile.adviserEmail],[MapPin,'Phòng học',profile.room]];
+  const shortcuts=[[UsersRound,'Danh sách học sinh','students'],...(!subjectMode?[[FolderOpen,'Quản lý hồ sơ','studentRecords'],[CalendarDays,'Điểm danh','attendance'],[Award,'Rèn luyện','conduct']]:[])];
+  return <div className="hr4-command-center hrs-class-editorial">
+    <section className="hr4-metric-grid" aria-label="Thống kê lớp">{metrics.map(([Icon,label,value,tone])=><article className="hr4-metric" data-tone={tone} key={label}><span className="hr4-metric__icon"><Icon size={23} aria-hidden="true"/></span><span className="hr4-metric__copy"><small>{label}</small><strong>{value}</strong></span></article>)}</section>
+    <div className="hr4-work-grid">
+      <section className="hr4-work-panel"><div className="hr4-panel-header"><h3>Thông tin lớp</h3><button type="button" className="hrs-class-link" onClick={()=>setEditing(v=>!v)} aria-expanded={editing}><Pencil size={15}/>{editing?'Đóng chỉnh sửa':'Chỉnh sửa'}</button></div>
+        <dl className="hrs-class-info">{info.map(([Icon,label,value])=><div key={label}><dt><Icon size={17}/>{label}</dt><dd>{value||'—'}</dd></div>)}</dl>
+      </section>
+      <section className="hr4-work-panel"><div className="hr4-panel-header"><h3>Thống kê học sinh</h3></div><div className="hrs-class-demographics">
+        <div className="hrs-class-donut" role="img" aria-label={genders.map(g=>g.label+': '+g.value).join(', ')} style={{background:students.length?'conic-gradient('+genders[0].color+' 0 '+percent(genders[0].value)+'%, '+genders[1].color+' '+percent(genders[0].value)+'% '+percent(genders[0].value+genders[1].value)+'%, '+genders[2].color+' '+percent(genders[0].value+genders[1].value)+'% 100%)':'#e5ded2'}}><div><strong>{students.length}</strong><small>học sinh</small></div></div>
+        <div className="hrs-class-legend">{genders.filter(g=>g.value||g.label!=='Chưa xác định').map(g=><div key={g.label}><i style={{background:g.color}}/><span>{g.label}</span><b>{g.value}</b><small>{percent(g.value).toLocaleString('vi-VN',{maximumFractionDigits:1})}%</small></div>)}</div>
+      </div></section>
+    </div>
+    {editing || !profile.className ? profileEditor : null}
+    <div className="hr4-work-grid">
+      <section className="hr4-work-panel"><div className="hr4-panel-header"><h3>{subjectMode?'Thông tin giảng dạy':'Công việc của lớp'}</h3>{!subjectMode&&<button type="button" className="hrs-class-link" onClick={()=>goTab('overview')}>Mở công việc <ArrowUpRight size={15}/></button>}</div>
+        {subjectMode?<p className="hr-muted">{getClassTypeLabel(profile.classType)} · {workspace.semester||'—'}</p>:tasks.length?<div className="hrs-class-tasks">{tasks.map((t,i)=><div key={t.id||i}><ClipboardList size={17}/><span>{t.title}</span><time>{t.date||'—'}</time></div>)}</div>:<p className="hr-muted">Chưa có công việc sắp tới.</p>}
+      </section>
+      <section className="hr4-work-panel"><div className="hr4-panel-header"><h3>Quản lý nhanh</h3></div><div className="hrs-class-shortcuts">{shortcuts.map(([Icon,label,key])=><button type="button" key={key} onClick={()=>goTab(key)}><Icon size={19}/><span>{label}</span><ArrowUpRight size={15}/></button>)}</div></section>
+    </div>
+    <section className="hr4-work-panel hrs-class-catalog-panel">
+      <div className="hr4-panel-header"><h3>Danh sách lớp</h3><span className="hrs-class-count">{active.length} lớp · {homeroom?'GVCN '+homeroom.className:'Chưa chọn GVCN'}</span></div>
+      <div className="hrs-class-filters"><label><Search size={17}/><input aria-label="Tìm lớp" placeholder="Tìm lớp, năm học…" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/></label><select aria-label="Lọc loại lớp" value={typeFilter} onChange={e=>{setTypeFilter(e.target.value);setPage(0);}}><option value="all">Tất cả loại lớp</option><option value="homeroom">Lớp chủ nhiệm</option><option value="subject">Lớp bộ môn</option></select></div>
+      <div className="hrs-class-table-wrap"><table className="hrs-class-table"><thead><tr><th>Lớp</th><th>Loại lớp</th><th>Năm học / học kỳ</th><th>Học sinh</th><th>Cập nhật</th><th>Thao tác</th></tr></thead><tbody>{filtered.slice(currentPage*pageSize,(currentPage+1)*pageSize).map(item=><tr key={item.id} data-current={item.id===currentId}><td><strong>{item.className}</strong></td><td>{getClassTypeLabel(item.classType)}</td><td>{item.schoolYear||'—'}<small>{item.semester||'—'}</small></td><td>{item.studentCount??'—'}</td><td>{formatDateTime(item.updatedAt)}</td><td><div className="hrs-class-row-actions">{item.id===currentId?<span className="hrs-class-current">Đang mở</span>:<button type="button" onClick={()=>onSwitch(item.id)}>Mở lớp</button>}<button type="button" className="danger" disabled={item.id===currentId && active.length<=1} onClick={()=>onStatusChange(item.id,'archived')}>Lưu trữ</button></div></td></tr>)}</tbody></table>{!filtered.length&&<p className="hr-muted">Không có lớp phù hợp.</p>}</div>
+      <div className="hrs-class-pagination"><span>{filtered.length?currentPage*pageSize+1:0}–{Math.min((currentPage+1)*pageSize,filtered.length)} / {filtered.length} lớp</span><div><button type="button" aria-label="Trang trước" disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}><ChevronLeft size={17}/></button><span>{currentPage+1} / {lastPage+1}</span><button type="button" aria-label="Trang sau" disabled={currentPage>=lastPage} onClick={()=>setPage(currentPage+1)}><ChevronRight size={17}/></button></div></div>
     </section>
 
-    <section className="hr-two-column">
+    <details className="hrs-class-disclosure"><summary><Plus size={18}/> Tạo lớp & chuyển năm học</summary><section className="hr-two-column">
       <article className="hr-panel"><div className="hr-panel-head"><div><small>Tạo mới</small><h2>Thêm lớp giảng dạy</h2></div><button type="button" className="primary" onClick={create}>Tạo lớp</button></div><div className="hr-form-grid two"><label><span>Loại lớp</span><select value={draft.classType} onChange={(e) => setDraft({ ...draft, classType: e.target.value })}>{HOMEROOM_CLASS_TYPE_OPTIONS.map((item) => <option key={item.value} value={item.value}>{item.labelVi}</option>)}</select></label><label><span>Tên lớp</span><input value={draft.className} onChange={(e) => setDraft({ ...draft, className: e.target.value })} placeholder="12.6" /></label><label><span>Năm học</span><input value={draft.schoolYear} onChange={(e) => setDraft({ ...draft, schoolYear: e.target.value })} /></label><label><span>Học kỳ</span><select value={draft.semester} onChange={(e) => setDraft({ ...draft, semester: e.target.value })}><option>Học kỳ I</option><option>Học kỳ II</option><option>Cả năm</option><option>Hè</option></select></label><label><span>Khối</span><input value={draft.grade} onChange={(e) => setDraft({ ...draft, grade: e.target.value })} /></label><label><span>Phòng</span><input value={draft.room} onChange={(e) => setDraft({ ...draft, room: e.target.value })} /></label><label><span>Giáo viên</span><input value={currentUser?.name || currentUser?.email || ''} readOnly /></label></div><p className="hr-security-note">Nếu chọn lớp chủ nhiệm khi đã có một lớp chủ nhiệm khác, hệ thống sẽ hỏi trước khi chuyển lớp cũ thành lớp bộ môn.</p></article>
       <article className="hr-panel"><div className="hr-panel-head"><div><small>Chuyển năm học</small><h2>Sao chép lớp hiện tại</h2></div><button type="button" className="primary" onClick={duplicate}>Tạo bản sao</button></div><div className="hr-form-grid two"><label><span>Loại lớp mới</span><select value={copy.classType} onChange={(e) => setCopy({ ...copy, classType: e.target.value })}>{HOMEROOM_CLASS_TYPE_OPTIONS.map((item) => <option key={item.value} value={item.value}>{item.labelVi}</option>)}</select></label><label><span>Tên lớp mới</span><input value={copy.className} onChange={(e) => setCopy({ ...copy, className: e.target.value })} /></label><label><span>Năm học mới</span><input value={copy.schoolYear} onChange={(e) => setCopy({ ...copy, schoolYear: e.target.value })} /></label><label><span>Học kỳ</span><select value={copy.semester} onChange={(e) => setCopy({ ...copy, semester: e.target.value })}><option>Học kỳ I</option><option>Học kỳ II</option><option>Cả năm</option></select></label><label className="hr-check-label"><input type="checkbox" checked={copy.keepHistory} onChange={(e) => setCopy({ ...copy, keepHistory: e.target.checked })} /><span>Giữ điểm, chuyên cần và lịch sử cũ</span></label></div><p className="hr-security-note">Mặc định hệ thống chỉ sao chép danh sách học sinh và cấu hình lớp; dữ liệu lịch sử không được mang sang năm học mới.</p></article>
-    </section>
+    </section></details>
 
     {archived.length ? <section className="hr-panel"><div className="hr-panel-head"><div><small>{archived.length} lớp</small><h2>Kho lớp đã lưu trữ</h2></div></div><div className="hr-archive-list">{archived.map((item) => <article key={item.id}><div><span className={`hr-class-type-badge ${item.classType || SUBJECT_CLASS_TYPE}`}>{getClassTypeLabel(item.classType)}</span><b>{item.className}</b><small>{item.schoolYear} · lưu trữ {formatDateTime(item.archivedAt)}</small></div><button type="button" onClick={() => onStatusChange(item.id, 'active')}>Khôi phục</button><button type="button" onClick={() => onSwitch(item.id)}>Xem dữ liệu</button></article>)}</div></section> : null}
   </div>;
