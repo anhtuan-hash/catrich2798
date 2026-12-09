@@ -1,4 +1,3 @@
-import ClassObserverPanel from '../components/ClassObserverPanel.jsx';
 import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { fastPreferredHomeroom, listFastHomeroomCatalog } from '../utils/homeroomFastEntry.js';
@@ -751,7 +750,6 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
       onEditHero={openHeroEditor}
     />
 
-    <ClassObserverPanel currentUser={currentUser} kind="homeroom" language={language} />
     <HomeroomApplicationShell active={visibleTab} language={language} workspace={workspace} navigation={<HomeroomNavigationPalette key={currentUser?.id || currentUser?.authId || currentUser?.email || 'guest'} active={visibleTab} setActive={setActiveTab} language={language} currentUser={currentUser} workspace={workspace} studio />}>
     {message ? <div className="hr-toast"><span>✓</span>{message}</div> : null}
     {saving ? <div className="hr-saving-strip"><i />Đang đồng bộ dữ liệu lớp…</div> : null}
