@@ -16,6 +16,11 @@ seed.presentation.lesson_check_activity_content=seed.presentation.lesson_check_a
 const scheduleTime=new Date();scheduleTime.setHours(10,0,0,0);
 seed.presentation.work_hub_items=[{id:'ttcm-fixture',title:'Sandbox TTCM notice',description:'Synthetic communication',item_type:'ttcm_announcement',status:'completed',priority:'normal',source_module:'ttcm',created_by:'offline-demo-admin',owner_id:'offline-demo-admin',assignee_ids:['offline-demo-admin'],attachments:[],metadata:{ttcm:true,ttcm_kind:'announcement'},created_at:scheduleTime.toISOString()},{id:'schedule-fixture',title:'Sandbox schedule fixture',item_type:'task',status:'assigned',priority:'normal',source_module:'work-schedule-import-v1168',created_by:'offline-demo-admin',owner_id:'offline-demo-admin',assignee_ids:['offline-demo-admin'],metadata:{schedule_event:true,schedule_start_at:scheduleTime.toISOString()},due_at:scheduleTime.toISOString(),created_at:scheduleTime.toISOString()}];
 seed.presentation.assessment_items=Array.from({length:2539},(_,i)=>({id:'bank-'+i,owner_id:'offline-demo-admin',status:'approved',question_type:'mcq',stem:'Sandbox question '+String(i+1).padStart(4,'0'),options:['A','B','C','D'],correct_answer:'A',skill:'Grammar',cefr:'B2',created_at:scheduleTime.toISOString(),updated_at:scheduleTime.toISOString()}));
+const period=String(scheduleTime.getFullYear())+'-'+String(scheduleTime.getMonth()+1).padStart(2,'0')+'-01';
+seed.presentation.department_team_workspaces=[{owner_id:'offline-demo-admin',payload:{version:2,activeDepartmentId:'fixture-dept',departments:[{id:'fixture-dept',name:'Tổ thử nghiệm',shortName:'Fixture',headAccountId:'offline-demo-admin',members:[{id:'member-fixture',teacherAccountId:'offline-demo-admin',role:'head',teachingClasses:['12.6']},{id:'teacher-member',teacherAccountId:'sandbox-teacher-1',role:'teacher',teachingClasses:['11.3']}]}]}}];
+seed.presentation.report_directory=[{id:'offline-demo-admin',full_name:'Simulation',role:'admin',approved:true},{id:'sandbox-teacher-1',full_name:'Giáo viên mô phỏng',role:'teacher',approved:true}];
+seed.presentation.department_monthly_reports=[{id:'fixture-monthly',department_head_id:'offline-demo-admin',department_id:'fixture-dept',teacher_id:'sandbox-teacher-1',report_month:period,school_year:'2026-2027',status:'submitted',payload:{}}];
+seed.presentation.bes_learning_report_tasks=[{id:'fixture-learning',head_id:'offline-demo-admin',department_id:'fixture-dept',teacher_id:'sandbox-teacher-1',report_kind:'gifted',period,status:'draft',payload:{},due_at:new Date(scheduleTime.getTime()+86400000).toISOString()}];
 const parentHtml='<!doctype html><meta charset="utf-8"><script>window.events=[];window.addEventListener("message",e=>{const f=document.querySelector("iframe");if(e.origin!=='+JSON.stringify(SANDBOX_ORIGIN)+'||e.source!==f?.contentWindow)return;window.events.push(e.data.type);if(e.data.type==='+JSON.stringify(READY_EVENT)+')e.source.postMessage('+JSON.stringify({type:SEED_EVENT,protocol:PROTOCOL_VERSION,nonce,seed})+','+JSON.stringify(SANDBOX_ORIGIN)+');});</script><iframe style="width:100%;height:95vh" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals allow-forms" src="'+SANDBOX_ORIGIN+'/?session='+nonce+'"></iframe>';
 const mime={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'};
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -77,6 +82,11 @@ try{
  await frame.getByText('Sandbox schedule fixture',{exact:true}).first().waitFor({timeout:25000});
  await frame.evaluate(()=>{location.hash='#/assessment-core'});
  await frame.getByText(/trong 2[.,]539 câu hỏi/).first().waitFor({timeout:25000});
+ await frame.evaluate(()=>{location.hash='#/tool/brian-team'});
+ await frame.getByRole('button',{name:'Tổng hợp tổ',exact:true}).click({timeout:25000});
+ await frame.getByText('Tổ thử nghiệm',{exact:true}).first().waitFor({timeout:25000});
+ await frame.getByRole('button',{name:'Bồi dưỡng & Phụ đạo',exact:true}).click();
+ await frame.locator('.btp-specialist-portal').waitFor({timeout:15000});
  await frame.evaluate(()=>{location.hash='#/settings'});
  const openPermissions=async f=>{
    const tile=f.getByRole('button',{name:/^Phân quyền|^Permissions/}).first();
