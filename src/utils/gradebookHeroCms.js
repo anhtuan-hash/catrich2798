@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, supabase } from './supabase.js';
+import { isSupabaseConfigured, supabase } from '../sandbox/presentation.mjs';
 import { DEFAULT_DASHBOARD_HERO, normalizeDashboardHero } from './dashboardHeroCms.js';
 
 // This configuration deliberately lives in independent Gradebook-only tables.
