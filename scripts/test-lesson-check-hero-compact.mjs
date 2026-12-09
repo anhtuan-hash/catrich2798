@@ -14,8 +14,13 @@ check('Lesson Check Hero now uses isolated compact class', begin>=0 && hero.incl
 check('large return arrow is removed without changing app top navigation', !hero.includes('lcs-library-back') && !hero.includes('ArrowLeft'));
 check('all three functional actions and handlers remain',
   hero.includes('onClick={openNewActivity}') &&
-  hero.includes("setAssessmentWorkspaceView('reports')") &&
-  hero.includes("setAssessmentWorkspaceView('session')"));
+  hero.includes('onClick={onReports}') &&
+  hero.includes('onClick={onStart}') &&
+  page.includes("onReports={()=>{setAssessmentWorkspaceView('reports');setAssessmentWorkspaceVisible(true);}}") &&
+  page.includes("onStart={()=>{setAssessmentWorkspaceView('session');setAssessmentWorkspaceVisible(true);}}"));
+check('observer cannot create, edit or start a session',hero.includes('disabled={observerReadOnly} className="lch-hero-edit"') &&
+  hero.includes('className="lcs-arcade-create" type="button" disabled={observerReadOnly}') &&
+  hero.includes('disabled={observerReadOnly} onClick={onStart}'));
 check('leader-only create and customize permissions remain',hero.includes('isLeader && <button') && hero.includes('canEdit') === false &&
   hero.includes('onClick={openLessonHeroEditor}'));
 check('live library stats remain data-backed', ['activities.length','focusCounts.vocabulary','focusCounts.grammar','focusCounts.skills'].every(x=>hero.includes(x)));
