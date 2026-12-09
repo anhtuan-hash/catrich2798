@@ -127,3 +127,12 @@
 /* Integration: allow existing toolbar width; keep text readable. */
 .body{min-width:0}.tabs .label{font-size:12px;white-space:nowrap}.tabs .label svg{display:block}.tabs .input:disabled+.label{cursor:not-allowed;opacity:.5}
 @media(prefers-reduced-motion:reduce){.tabs::after,.tabs .label{transition:none!important}}
+
+/* Editorial integration: original moving indicator, no black/white blend-mode. */
+.body:global(.av-segment-control){display:block;min-width:0;font:inherit}
+.body:global(.av-segment-control) .tabs{--radius:8px;--border:3px;--height:36px;box-sizing:content-box;background:#eae3d7;border:3px solid #eae3d7;border-radius:8px;isolation:isolate}
+.body:global(.av-segment-control) .tabs::after{background:#142f40;mix-blend-mode:normal;z-index:0}
+.body:global(.av-segment-control) .label{display:flex;justify-content:center;align-items:center;gap:6px;position:relative;z-index:1;color:#344552;padding:0 12px;font:inherit;font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
+.body:global(.av-segment-control) .input:checked+.label{color:#fffdf9;background:transparent}
+.body:global(.av-segment-control) .input:not(:checked)+.label:hover{background:#ded5c6}
+.body:global(.av-segment-control) .tabs:has(:focus-visible)::after{outline-color:#a51c30}

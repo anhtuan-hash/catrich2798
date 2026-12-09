@@ -1,0 +1,25 @@
+/* Export dialog only. Keep the real selection/export handlers. */
+#root .gbmac-export-dialog.av-export-dialog{box-sizing:border-box;display:flex;flex-direction:column;width:min(880px,calc(100vw - 36px));max-height:min(82dvh,780px);background:#fcf8f0;color:#142f40;border:1px solid #d8cbbb;border-radius:12px;box-shadow:0 18px 60px #142f4033;overflow:hidden}
+#root .av-export-dialog>header{flex:none;padding:17px 24px 13px;background:transparent;border-bottom:1px solid #ddd4c6;align-items:center}
+#root .av-export-dialog .av-export-kicker{display:block;color:#a51c30;font-size:10px;letter-spacing:.12em;font-weight:700;text-transform:uppercase;margin-bottom:5px}
+#root .av-export-dialog>header h2{font-size:24px;line-height:1.2;color:#142f40;margin:0 0 4px}
+#root .av-export-dialog>header p{font-size:13px;color:#62685f;margin:0}
+#root .av-export-dialog>header button{width:34px;height:34px;min-height:34px;border:1px solid #d8cbbb;border-radius:6px;background:#fffcf6;color:#142f40;display:grid;place-items:center;padding:0}
+#root .av-export-dialog .av-export-steps{flex:none;padding:10px 24px 0}
+#root .av-export-dialog .avui-stepper{margin:0;gap:12px;font-size:12px}
+#root .av-export-dialog .gbmac-export-select{padding:10px 24px;flex:none;gap:8px;color:#62685f}
+#root .av-export-dialog .av-export-count{font-size:13px}
+#root .av-export-dialog .av-export-count strong{color:#142f40}
+#root .av-export-dialog .gbmac-export-select button,#root .av-export-dialog>footer button:not(.av-export-primary){min-height:34px;padding:7px 12px;border:1px solid #d8cbbb;background:#fffcf6;color:#142f40;border-radius:7px;font-size:12px;font-weight:600}
+#root .av-export-dialog .gbmac-export-student{flex:none;padding:8px 24px;color:#142f40}
+#root .av-export-dialog .gbmac-export-student select{background:#fffcf6;border-color:#d8cbbb;color:#142f40}
+#root .av-export-dialog .gbmac-export-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;align-content:start;gap:10px 12px;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:3px 24px 16px;scrollbar-gutter:stable}
+#root .av-export-dialog .gbmac-export-list fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:5px 10px;border:1px solid #ded4c5;border-radius:8px;background:#fffcf6;padding:8px 10px 10px;min-width:0;margin:0}
+#root .av-export-dialog .gbmac-export-list legend{padding:0 5px;color:#a51c30;font-size:12px;font-weight:700}
+#root .av-export-dialog .gbmac-export-list label{display:flex;align-items:center;gap:7px;min-height:27px;font-size:12px;line-height:1.3;color:#142f40;cursor:pointer}
+#root .av-export-dialog .gbmac-export-list label>span:last-child{min-width:0;overflow-wrap:anywhere}
+#root .av-export-dialog>footer{flex:none;display:flex;justify-content:flex-end;align-items:center;gap:10px;border-top:1px solid #ddd4c6;background:#f5eee3;padding:12px 24px}
+#root .av-export-dialog>footer .av-export-primary{background:#142f40!important;border-color:#142f40!important;color:#fffdf9!important}
+#root .av-export-dialog>footer .av-export-primary:hover:not(:disabled){background:#a51c30!important;border-color:#a51c30!important}
+#root .av-export-dialog>footer .av-export-primary:disabled{background:#e5dfd6!important;border-color:#d6cbbb!important}
+@media(max-width:760px){#root .gbmac-export-dialog.av-export-dialog{width:calc(100vw - 20px);max-height:88dvh;border-radius:10px}#root .av-export-dialog .gbmac-export-list{grid-template-columns:1fr;padding-inline:14px}#root .av-export-dialog>header,#root .av-export-dialog>footer,#root .av-export-dialog .gbmac-export-select,#root .av-export-dialog .av-export-steps,#root .av-export-dialog .gbmac-export-student{padding-inline:14px}}
