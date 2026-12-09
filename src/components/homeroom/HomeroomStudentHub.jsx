@@ -113,8 +113,7 @@ function StudentDetail({ workspace, student, summary, close, edit, requestAction
       <div className="hr4-student-snapshot-grid">
         {section==='attendance'?<><div><strong>{summary.attendanceSessions}</strong><small>Lượt điểm danh</small></div><div><strong>{summary.attendanceLate}</strong><small>Lượt trễ</small></div><div><strong>{summary.attendanceUnexcused}</strong><small>Vắng không phép</small></div></>:<><div><strong>{summary.conductRecords}</strong><small>Ghi nhận rèn luyện</small></div><div><strong>{summary.pendingConduct}</strong><small>{vi?'Chờ xác nhận':'Pending'}</small></div></>}
       </div>
-      <p>{summary.paperVerified ? 'Hồ sơ đối chiếu đã xác nhận' : summary.paperRecordExists ? 'Đã có hồ sơ đối chiếu, chưa xác nhận hoàn tất' : 'Chưa có hồ sơ đối chiếu'}</p>
-      {summary.pendingConduct > 0 ? <p className="hr4-student-pending">{summary.pendingConduct} ghi nhận rèn luyện đang chờ xác nhận.</p> : null}
+      {section==='conduct'&&summary.pendingConduct > 0 ? <p className="hr4-student-pending">{summary.pendingConduct} ghi nhận rèn luyện đang chờ xác nhận.</p> : null}
     </section>:null}
     {section==='info'?<>
     {student.active === false ? null : <ParentZaloBox student={student} className={workspace.classProfile?.className || ''} />}
@@ -163,7 +162,7 @@ export default function HomeroomStudentHub({ workspace, onCommit, currentUser, l
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('active');
   const [order, setOrder] = useState('name');
-  const [selectedId, setSelectedId] = useState('');
+  const [selectedId, setSelectedId] = useState(()=>String((workspace.students||[]).find(student=>student.active!==false)?.id||''));
   useEffect(() => {
     if (detailRef.current) detailRef.current.scrollTop = 0;
   }, [selectedId]);

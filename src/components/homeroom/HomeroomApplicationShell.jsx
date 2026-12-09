@@ -15,10 +15,9 @@ export default function HomeroomApplicationShell({ active, language = 'vi', work
     const measure = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const page = node.closest('.hr-page');
-        const top = node.offsetTop + (page?.getBoundingClientRect().top || 0) + window.scrollY;
+        const top = node.getBoundingClientRect().top + window.scrollY;
         const footer = document.querySelector('.app-shell > footer, .app-shell .site-footer, .hue-footer');
-        const reserve = footer ? Math.min(160,footer.getBoundingClientRect().height) : 0;
+        const reserve = footer ? footer.getBoundingClientRect().height : 0;
         const available = window.innerHeight - Math.max(0,top) - reserve - 20;
         node.style.setProperty('--hrs-work-height', Math.max(350,Math.min(780,Math.round(available)))+'px');
       });
@@ -26,6 +25,8 @@ export default function HomeroomApplicationShell({ active, language = 'vi', work
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
     const hero = node.previousElementSibling;
     if (hero) observer?.observe(hero);
+    const footer = document.querySelector('.app-shell > footer, .app-shell .site-footer, .hue-footer');
+    if (footer) observer?.observe(footer);
     window.addEventListener('resize',measure,{passive:true});
     measure();
     return () => { cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener('resize',measure); };

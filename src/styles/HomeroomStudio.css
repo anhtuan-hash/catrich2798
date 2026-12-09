@@ -386,3 +386,9 @@
 .hr-page.hr-v4 .hrs-grouped>.hrs-main::-webkit-scrollbar-thumb,.hr-page.hr-v4 .hrs-group-nav::-webkit-scrollbar-thumb{background:#b5aa97;border-radius:8px}
 @media(max-width:1000px){.hr-page.hr-v4 .hrs-shell.hrs-grouped{grid-template-columns:175px minmax(0,1fr);gap:10px}}
 @media(max-width:850px){.hr-page.hr-v4 .hrs-shell.hrs-grouped{height:auto;min-height:0;grid-template-columns:minmax(0,1fr)}.hr-page.hr-v4 .hrs-grouped>.hrs-main{overflow:visible;padding:0}.hr-page.hr-v4 .hrs-group-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.hr-page.hr-v4 .hrs-grouped>.hrs-main>.hrs-page-heading{position:static}#root .hr-page.hr-v4 .hrs-grouped .hr4-student-application{height:auto;grid-template-columns:minmax(0,1fr)!important}}
+
+/* Embedded records retain original import and verification actions. */
+.hr-page.hr-v4 .hrs-student-record-inline .sr-title[hidden]{display:none!important}
+.hr-page.hr-v4 .hrs-student-record-inline .sr-student-hero{display:none!important}
+.hr-page.hr-v4 .hrs-student-record-inline .sr-workspace{min-width:0;max-width:100%;height:auto!important;overflow:visible!important}
+.hr-page.hr-v4 .hrs-student-record-inline .sr-modal-layer{z-index:1300!important}
