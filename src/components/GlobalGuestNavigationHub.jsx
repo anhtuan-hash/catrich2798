@@ -57,6 +57,7 @@ export default function GlobalGuestNavigationHub({ currentUser, language = 'vi',
 
   const en = language === 'en';
   const go = (item, event) => {
+    if (route === 'home' && item.id !== 'home' && (mainSiteModulesDisabled || item.locked)) { window.dispatchEvent(new CustomEvent('av-open-auth-dialog', { detail: { target: item.target } })); return; }
     if (mainSiteModulesDisabled && item.id !== 'home') { window.location.hash = '#/login'; return; }
     if (item.locked) { setLockedItem(item); return; }
     launchRoute({ target: item.target, label: item.id.slice(0, 2).toUpperCase(), color: item.color, sourceEl: event.currentTarget });
