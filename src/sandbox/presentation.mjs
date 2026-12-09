@@ -2,12 +2,14 @@
 const tables=new Map(), assets=new Map();
 const permitted=new Set(['brian_global_font_settings','brian_global_motion_settings','brian_global_motion_history','brian_global_display_settings','bes_navigation_theme_settings','bes_launcher_settings','app_visibility_settings','vietnam_atmosphere_settings','dashboard_hero_public','dashboard_hero_drafts','gradebook_hero_public','gradebook_hero_drafts','homeroom_hero_public','homeroom_hero_drafts','lesson_check_hero_public','lesson_check_hero_drafts','homepage_hero_public','homepage_hero_settings']);
 for(const name of ['lesson_check_activities','lesson_check_activity_content','lesson_check_activity_attributes','lesson_check_workspace_state','lesson_check_teaching_queue','lesson_check_activity_journal','lesson_check_interventions','lesson_check_grant_audit','lesson_check_activity_versions','lesson_check_session_recovery','lesson_check_activity_requests','lesson_check_activity_grants','resource_items','resource_smart_metadata','resource_user_state','resource_collections','resource_collection_items','work_hub_items','work_hub_comments','profiles','audit_events'])permitted.add(name);
+for(const name of ['assessment_items','assessment_bundles','assessment_blueprints','assessment_tests','assessment_test_items','assessment_import_events','assessment_taxonomy_terms','assessment_exam_batches','assessment_bank_snapshots','assessment_item_versions','assessment_bundle_versions','assessment_practice_sets','assessment_practice_items','assessment_practice_attempts','assessment_practice_responses','question_bank_integrations'])permitted.add(name);
+const bankAccess=new Map();
 const receipts=new Map();
 const clone=v=>structuredClone(v);
 const ok=data=>({data:clone(data),error:null});
 const bad=()=>({data:null,error:{message:'This operation is not supported in the isolated simulation.'}});
 export function seedPresentation(seed={}){
- tables.clear();assets.clear();receipts.clear();
+ tables.clear();assets.clear();receipts.clear();bankAccess.clear();
  for(const name of permitted)tables.set(name,Array.isArray(seed[name])?clone(seed[name]):[]);
  for(const [dest,source] of [['dashboard_hero_drafts','dashboard_hero_public'],['gradebook_hero_drafts','gradebook_hero_public'],['homeroom_hero_drafts','homeroom_hero_public'],['lesson_check_hero_drafts','lesson_check_hero_public'],['homepage_hero_settings','homepage_hero_public']]){
    if(!tables.get(dest).length)tables.set(dest,tables.get(source).map(r=>({id:r.id,draft_config:r.published_config,updated_at:r.updated_at})));
@@ -24,7 +26,7 @@ function query(name){
  if(!permitted.has(name)||(name==='profiles'&&action!=='read'))return bad();
  let rows=tables.get(name)||[], matched=rows.filter(r=>filters.every(f=>f(r))), result=matched;
  if(action==='upsert'||action==='insert'){
-   result=(Array.isArray(payload)?payload:[payload]).map(v=>{const val=clone(v);if(action==='upsert'){const idx=rows.findIndex(r=>key.split(',').every(k=>val[k]!==undefined&&r[k]===val[k]));if(idx>=0){rows[idx]={...rows[idx],...val};return rows[idx];}}if(val.id==null)val.id=crypto.randomUUID();if(!val.created_at)val.created_at=new Date().toISOString();rows.push(val);return val;});
+   result=(Array.isArray(payload)?payload:[payload]).map(v=>{const val=clone(v);if(action==='upsert'){const idx=rows.findIndex(r=>key.split(',').every(k=>val[k]!==undefined&&r[k]===val[k]));if(idx>=0){rows[idx]={...rows[idx],...val};return rows[idx];}}if(val.id==null)val.id=crypto.randomUUID();if(name.startsWith('assessment_')&&!val.updated_at)val.updated_at=new Date().toISOString();if(!val.created_at)val.created_at=new Date().toISOString();rows.push(val);return val;});
  }else if(action==='update'){result=matched.map(r=>Object.assign(r,clone(payload)));}
  else if(action==='delete'){rows=rows.filter(r=>!matched.includes(r));if(name==='work_hub_items'){const ids=new Set(matched.map(r=>r.id));tables.set('work_hub_comments',(tables.get('work_hub_comments')||[]).filter(r=>!ids.has(r.item_id)));}}
  tables.set(name,rows);
@@ -39,6 +41,11 @@ function query(name){
 const flags={bes_set_halloween_navbar_enabled:'halloween_enabled',bes_set_halloween_home_enabled:'halloween_home_enabled',bes_set_halloween_footer_enabled:'halloween_footer_enabled',bes_set_november_home_enabled:'november_home_enabled',bes_set_dashboard_scrapbook_enabled:'dashboard_scrapbook_enabled',bes_set_apps_scrapbook_enabled:'apps_scrapbook_enabled',bes_set_attendance_scrapbook_enabled:'attendance_scrapbook_enabled',bes_set_gradebook_scrapbook_enabled:'gradebook_scrapbook_enabled',bes_set_ttcm_scrapbook_enabled:'ttcm_scrapbook_enabled',bes_set_assessment_scrapbook_enabled:'assessment_scrapbook_enabled',bes_set_login_scrapbook_enabled:'login_scrapbook_enabled'};
 async function dispatchRpc(name,args={}){
   const actor='offline-demo-admin',now=new Date().toISOString();
+  if(name==='qb_access_state')return ok({can_use:true,can_share:true,can_contribute:true,shared_owner_ids:[actor]});
+  if(name==='qb_list_access_users')return ok((tables.get('profiles')||[]).filter(p=>p.id!==actor).map(p=>({user_id:p.id,full_name:p.full_name,role:p.role,assessment_enabled:bankAccess.get(p.id)||false,inherited_leader_access:false})));
+  if(name==='qb_set_user_access'){bankAccess.set(args.p_user_id,Boolean(args.p_enabled));return ok(true);}
+  if(name==='bes_assessment_increment_usage'){const ids=new Set(args.p_item_ids||[]);for(const r of tables.get('assessment_items')||[])if(ids.has(r.id))r.usage_count=Number(r.usage_count||0)+1;return ok(true);}
+  if(name==='qb_department_contributor_stats')return ok([]);
   if(name==='lesson_check_list_activities')return ok((tables.get('lesson_check_activities')||[]).map(r=>({...r,has_access:true,grant_count:(tables.get('lesson_check_activity_grants')||[]).filter(g=>g.activity_id===r.id).length})));
   if(name==='lesson_check_get_activity_content')return ok((tables.get('lesson_check_activity_content')||[]).filter(r=>r.activity_id===args.target_activity));
   if(['lesson_check_save_activity','lesson_check_save_activity_reliable'].includes(name)){
