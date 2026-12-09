@@ -11,6 +11,8 @@ on:
       - 'src/components/GlobalTtcmNavigationTab.*'
       - 'src/utils/workHubDelivery.js'
       - 'src/pages/QuestionBank.jsx'
+      - 'src/pages/LessonCheckStudio.jsx'
+      - 'src/components/GlobalTtcmNavigationTab.jsx'
       - 'src/pages/question-bank/**'
       - 'scripts/*admin-sandbox*'
       - 'vite.sandbox.config.mjs'

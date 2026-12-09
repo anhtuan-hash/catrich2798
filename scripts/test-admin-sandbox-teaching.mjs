@@ -55,3 +55,15 @@ seedPresentation(reportFixture);
 assert.equal((await db.from('department_monthly_reports').select('*').single()).data.status,'submitted');
 assert.equal((await db.from('bes_learning_report_tasks').select('*')).data.length,1);
 console.log('PASS: monthly report review, learning assignments, deadlines, analytics and reset are isolated.');
+
+seedPresentation({bes_learning_report_tasks:[{id:'task-local'}],bes_learning_report_sessions:[{id:'session-local',task_id:'task-local',periods:2,expected_count:20,present_count:18},{id:'other',task_id:'other',expected_count:99}],work_hub_notifications:[{id:'local-note',user_id:actor,read_at:null}]});
+const attendance=await db.rpc('bes_learning_report_attendance',{p_task_id:'task-local'});
+assert.equal(attendance.data.sessions.length,1);
+assert.equal(attendance.data.totals.expected,20);
+assert.equal(attendance.data.totals.present,18);
+assert.equal(attendance.data.classes.length,0);
+assert.equal(attendance.data.source,'local-report-journal');
+assert.ok((await db.rpc('bes_learning_report_attendance',{p_task_id:'missing'})).error);
+await db.from('work_hub_notifications').update({read_at:'2026-12-09'}).eq('id','local-note');
+assert.equal((await db.from('work_hub_notifications').select('*').is('read_at',null)).data.length,0);
+console.log('PASS: local attendance journal totals and notification state, no external roster invented.');

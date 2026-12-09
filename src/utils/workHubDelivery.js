@@ -198,6 +198,17 @@ export async function downloadWorkHubAttachment(attachment, { itemId = '', fileN
 }
 
 export async function createWorkHubAttachmentEditUrl(){return {ok:false,message:'Chỉnh sửa trực tiếp Google Drive không nằm trong môi trường mô phỏng.'};}
+export async function replaceSandboxAttachment(attachment,file){
+  if(attachment?.provider!=='sandbox-local'||!simulationFiles.has(attachment.path))return {ok:false,message:'Chỉ có thể chỉnh sửa bản tệp đã tải vào phiên mô phỏng.'};
+  const old=simulationFiles.get(attachment.path);
+  const validation=validateWorkHubFile(file);
+  if(!validation.ok)return validation;
+  if(fileExtension(file.name)!==fileExtension(old.name))return {ok:false,message:'Tệp thay thế phải cùng định dạng.'};
+  const bytes=[...simulationFiles.values()].reduce((sum,f)=>sum+f.size,0)-old.size+file.size;
+  if(bytes>SIMULATED_FILES_MAX)return {ok:false,message:'Bộ nhớ tệp mô phỏng đã đạt giới hạn 150 MB.'};
+  simulationFiles.set(attachment.path,new File([file],old.name,{type:file.type||old.type}));
+  return {ok:true,simulated:true};
+}
 
 export async function resolveWorkHubCommentAttachments(comments = []) {
   return Promise.all((comments || []).map(async (comment) => {

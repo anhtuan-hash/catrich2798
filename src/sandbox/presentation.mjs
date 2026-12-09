@@ -1,7 +1,7 @@
 // In-memory presentation database. No credentials, network, or live mutations.
 const tables=new Map(), assets=new Map();
 const permitted=new Set(['brian_global_font_settings','brian_global_motion_settings','brian_global_motion_history','brian_global_display_settings','bes_navigation_theme_settings','bes_launcher_settings','app_visibility_settings','vietnam_atmosphere_settings','dashboard_hero_public','dashboard_hero_drafts','gradebook_hero_public','gradebook_hero_drafts','homeroom_hero_public','homeroom_hero_drafts','lesson_check_hero_public','lesson_check_hero_drafts','homepage_hero_public','homepage_hero_settings']);
-for(const name of ['lesson_check_activities','lesson_check_activity_content','lesson_check_activity_attributes','lesson_check_workspace_state','lesson_check_teaching_queue','lesson_check_activity_journal','lesson_check_interventions','lesson_check_grant_audit','lesson_check_activity_versions','lesson_check_session_recovery','lesson_check_activity_requests','lesson_check_activity_grants','resource_items','resource_smart_metadata','resource_user_state','resource_collections','resource_collection_items','work_hub_items','work_hub_comments','profiles','audit_events'])permitted.add(name);
+for(const name of ['lesson_check_activities','lesson_check_activity_content','lesson_check_activity_attributes','lesson_check_workspace_state','lesson_check_teaching_queue','lesson_check_activity_journal','lesson_check_interventions','lesson_check_grant_audit','lesson_check_activity_versions','lesson_check_session_recovery','lesson_check_activity_requests','lesson_check_activity_grants','resource_items','resource_smart_metadata','resource_user_state','resource_collections','resource_collection_items','work_hub_items','work_hub_comments','work_hub_notifications','profiles','audit_events'])permitted.add(name);
 for(const name of ['assessment_items','assessment_bundles','assessment_blueprints','assessment_tests','assessment_test_items','assessment_import_events','assessment_taxonomy_terms','assessment_exam_batches','assessment_bank_snapshots','assessment_item_versions','assessment_bundle_versions','assessment_practice_sets','assessment_practice_items','assessment_practice_attempts','assessment_practice_responses','question_bank_integrations'])permitted.add(name);
 for(const name of ['department_team_workspaces','department_monthly_reports','department_monthly_report_settings','bes_learning_report_tasks','bes_learning_report_deadlines','bes_learning_report_sessions','report_directory'])permitted.add(name);
 const bankAccess=new Map();
@@ -63,7 +63,14 @@ async function dispatchRpc(name,args={}){
     }
     return ok({created,existing,simulated:true});
   }
-  if(name==='bes_learning_report_attendance')return ok({classes:[],sessions:[],totals:{},sandboxUnavailable:true});
+  if(name==='bes_learning_report_attendance'){
+    const task=(tables.get('bes_learning_report_tasks')||[]).find(t=>t.id===args.p_task_id);
+    if(!task)return bad();
+    const sessions=(tables.get('bes_learning_report_sessions')||[]).filter(s=>s.task_id===task.id);
+    // A journal snapshot is not the external attendance roster. Do not invent linked classes.
+    const totals=sessions.reduce((a,s)=>({sessions:a.sessions+1,periods:a.periods+(Number(s.periods)||0),expected:a.expected+(Number(s.expected_count)||0),present:a.present+(Number(s.present_count)||0)}),{sessions:0,periods:0,expected:0,present:0});
+    return ok({classes:[],sessions,totals,sandboxUnavailable:true,source:'local-report-journal'});
+  }
   if(name==='bes_learning_report_class_options')return ok([]);
   if(name==='bes_revoke_learning_report_assignment'||name==='bes_bulk_revoke_learning_report_assignments'){
     const ids=name.startsWith('bes_bulk')?(args.p_task_ids||[]):[args.p_task_id],removed=[],skipped=[];

@@ -284,9 +284,23 @@ function iframeProps(embed, title) {
   };
 }
 
+function SandboxActivityPractice({title,source,className}){
+  const [stage,setStage]=useState('ready');
+  const [note,setNote]=useState('');
+  return <div className={className} style={{display:'grid',alignContent:'center',justifyItems:'center',gap:12,padding:24,textAlign:'center',overflow:'auto'}}>
+    <Gamepad2 size={38}/><strong>{title}</strong>
+    <small>Chế độ diễn tập Lesson Runner · Không kết nối trò chơi gốc</small>
+    <p role="status">{stage==='ready'?'Sẵn sàng chạy thử':stage==='running'?'Đang diễn tập hoạt động':'Đã hoàn thành diễn tập'}</p>
+    {stage==='ready'?<button type="button" onClick={()=>setStage('running')}>Bắt đầu diễn tập</button>:null}
+    {stage==='running'?<><textarea aria-label="Ghi chú diễn tập" placeholder="Ghi chú thử nghiệm" value={note} onChange={e=>setNote(e.target.value)}/><button type="button" onClick={()=>setStage('done')}>Hoàn thành diễn tập</button></>:null}
+    {stage==='done'?<p>{note||'Không có ghi chú'}</p>:null}
+    {stage!=='ready'?<button type="button" onClick={()=>{setStage('ready');setNote('')}}>Đặt lại diễn tập</button>:null}
+    <input readOnly value={source} aria-label="URL" onFocus={e=>e.target.select()}/>
+  </div>;
+}
 function ActivityFrame({ embed, title, className = '' }) {
   if (!embed || !['url', 'html'].includes(embed.kind)) return null;
-  if(embed.kind==='url')return <div className={className} style={{display:'grid',placeContent:'center',padding:24,textAlign:'center',overflow:'auto'}}><strong>{title}</strong><p>Padlet Arcade · Nội dung bên ngoài Sandbox / External activity</p><p>Chơi trực tiếp trên dịch vụ gốc không được mô phỏng. / Live play is outside this simulation.</p><input readOnly value={embed.source} aria-label="URL" onFocus={e=>e.target.select()} /></div>;
+  if(embed.kind==='url')return <SandboxActivityPractice key={embed.source} title={title} source={embed.source} className={className}/>;
   return <iframe className={className} {...iframeProps(embed, title)} />;
 }
 

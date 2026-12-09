@@ -8,6 +8,7 @@ import {
   WORK_HUB_ATTACHMENT_ACCEPT,
   WORK_HUB_MAX_ATTACHMENTS,
   createWorkHubAttachmentEditUrl,
+  replaceSandboxAttachment,
   createWorkHubAttachmentUrl,
   downloadWorkHubAttachment,
   fetchWorkHubAttachmentBlob,
@@ -727,10 +728,26 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
     }
   }
   async function editAttachment(item, attachment) {
-    markRead(item.id); setError(''); const popup = window.open('', '_blank', 'noopener,noreferrer');
+    markRead(item.id); setError('');
+    if(attachment?.provider==='sandbox-local'){
+      try{
+        const blob=await fetchWorkHubAttachmentBlob(attachment);
+        const ext=getWorkHubAttachmentExtension(attachment);
+        setFileViewer({item,attachment,name:attachment.name,ext,kind:'sandbox-edit',loading:false,text:['txt','csv'].includes(ext)?await blob.text():null});
+      }catch(e){setError(e.message);}
+      return;
+    }
+    const popup = window.open('', '_blank', 'noopener,noreferrer');
     const result = await createWorkHubAttachmentEditUrl({ ...attachment, item_id: item.id }, { itemId: item.id });
     if (!result.ok) { if (popup) popup.close(); setError(result.message || 'Không thể mở tệp để chỉnh sửa.'); return; }
     if (popup) popup.location.href = result.url; else window.open(result.url, '_blank', 'noopener,noreferrer');
+  }
+  async function saveSandboxAttachment(file){
+    if(!fileViewer||fileViewer.kind!=='sandbox-edit')return;
+    const result=await replaceSandboxAttachment(fileViewer.attachment,file);
+    if(!result.ok){setFileViewer(v=>({...v,error:result.message}));return;}
+    setNotice('Đã lưu bản tệp mô phỏng trong phiên này.');
+    setFileViewer(v=>({...v,kind:'sandbox-saved',error:''}));
   }
   function beginResponse(item) { markRead(item.id); setResponseItem(item); setResponseText(''); setResponseFiles([]); setError(''); }
 
@@ -981,6 +998,13 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
               <div className={`ttcm-m3-file-viewer-body is-${fileViewer.kind || 'loading'}`}>
                 {fileViewer.loading ? <div className="ttcm-m3-file-viewer-state"><span className="ttcm-m3-file-spinner" /><strong>Đang chuẩn bị bản xem trước…</strong></div> : null}
                 {!fileViewer.loading && fileViewer.kind === 'error' ? <div className="ttcm-m3-file-viewer-state is-error"><Icon name="folder" size={30} /><strong>Chưa thể xem trước tệp này</strong><small>{fileViewer.error}</small></div> : null}
+                {fileViewer.kind==='sandbox-edit'?<div style={{padding:20,display:'grid',gap:12}}>
+                  <strong>Chỉnh sửa bản tệp mô phỏng</strong><small>Chỉ thay đổi bản sao trong bộ nhớ, không gửi lên Google Drive.</small>
+                  {fileViewer.text!==null?<><textarea aria-label="Nội dung tệp mô phỏng" rows={12} value={fileViewer.text} onChange={e=>setFileViewer(v=>({...v,text:e.target.value}))}/><button className="ttcm-m3-filled-button" onClick={()=>saveSandboxAttachment(new File([fileViewer.text],fileViewer.name,{type:'text/plain'}))}>Lưu bản mô phỏng</button></>:null}
+                  <label>Thay thế bằng bản đã chỉnh sửa <input type="file" accept={'.'+fileViewer.ext} onChange={e=>{if(e.target.files?.[0])saveSandboxAttachment(e.target.files[0])}}/></label>
+                  {fileViewer.error?<p role="alert">{fileViewer.error}</p>:null}
+                </div>:null}
+                {fileViewer.kind==='sandbox-saved'?<div className="ttcm-m3-file-viewer-state"><strong>Đã lưu bản tệp mô phỏng</strong><small>Không thay đổi tệp gốc.</small></div>:null}
                 {!fileViewer.loading && fileViewer.kind === 'text' ? <pre className="ttcm-m3-text-preview">{fileViewer.text || ''}</pre> : null}
                 {!fileViewer.loading && fileViewer.kind === 'image' ? <img className="ttcm-m3-image-preview" src={fileViewer.url} alt={fileViewer.name || 'Tài liệu'} /> : null}
                 {!fileViewer.loading && fileViewer.kind === 'audio' ? <audio className="ttcm-m3-media-preview" controls src={fileViewer.url} /> : null}
