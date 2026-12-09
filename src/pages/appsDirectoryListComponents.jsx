@@ -1,6 +1,6 @@
 import { BookmarkButton, FolderGlyph } from '../components/ui/AugustverseUI.jsx';
 import React from 'react';
-import { ChevronRight, EyeOff, LockKeyhole, Pin, PinOff, Star, Pencil } from 'lucide-react';
+import { ChevronRight, EyeOff, LockKeyhole, Pin, PinOff, Star, Pencil, Trash2 } from 'lucide-react';
 import PermissionRequestButton from '../components/PermissionRequestButton.jsx';
 import FlatAppIcon from '../components/FlatAppIcon.jsx';
 import { getAppDesignProfile } from '../data/designProfiles.js';
@@ -47,6 +47,7 @@ export default function AppListRow({
   onDragStart,
   onDrop,
   onRename,
+  onDelete,
 }) {
   const t = copy[language] || copy.vi;
   const profile = getAppDesignProfile(item.slug);
@@ -108,6 +109,8 @@ export default function AppListRow({
       </button>
 
       {onRename && !item.isHiddenFolder && <button type="button" className="av-app-rename" aria-label={`${language === 'vi' ? 'Đổi tên' : 'Rename'}: ${itemTitle}`} title={language === 'vi' ? 'Đổi tên' : 'Rename'} onClick={() => onRename(item)}><Pencil size={15}/></button>}
+
+      {onDelete && !item.isHiddenFolder && <button type="button" className="av-app-rename av-app-delete-icon" aria-label={`${language === 'vi' ? 'Xóa ứng dụng' : 'Delete app'}: ${itemTitle}`} title={language === 'vi' ? 'Xóa ứng dụng' : 'Delete app'} onClick={() => onDelete(item)}><Trash2 size={15}/></button>}
 
       {locked && permissionId && !editMode ? (
         <div className="editorial-app-card-permission">
