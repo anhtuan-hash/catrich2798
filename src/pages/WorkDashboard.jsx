@@ -25,7 +25,7 @@ import { isDepartmentLeaderRole } from '../utils/roles.js';
 import {
   DASHBOARD_HERO_UPDATED_EVENT, DEFAULT_DASHBOARD_HERO, normalizeDashboardHero, readDashboardHero,
 } from '../utils/dashboardHeroCms.js';
-import { Pencil, Target, CalendarDays, ChevronRight } from 'lucide-react';
+import { Pencil, Target, CalendarDays, ChevronRight, ChevronDown, Gamepad2, Maximize, Settings, RefreshCw, ExternalLink } from 'lucide-react';
 import { dashboardHeroNameLines } from '../utils/dashboardHeroName.js';
 const DashboardHeroEditor = React.lazy(() => import('../components/DashboardHeroEditor.jsx'));
 import { dashboardLocalDayKey, isDashboardTeachingPeriod } from '../utils/dashboardClassification.js';
@@ -34,6 +34,81 @@ const EventPopupHost = React.lazy(() => import('../features/events/dashboard/Eve
 import '../styles/dashboard-align-homeroom-edges.css';
 import '../styles/dashboard-hue-editorial.css';
 import '../styles/dashboard-hero-hue-panorama.css';
+
+
+const BABADUM_URL = 'https://babadum.com/';
+
+function DashboardBaBaDum({ language = 'vi' }) {
+  const vi = language !== 'en';
+  const [collapsed, setCollapsed] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const panelRef = useRef(null);
+  const expandButton = useRef(null);
+  useEffect(() => {
+    if (!expanded) return undefined;
+    const escape = event => {
+      if (event.key === 'Escape') {
+        setExpanded(false);
+        expandButton.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', escape);
+    return () => window.removeEventListener('keydown', escape);
+  }, [expanded]);
+  const toggleFullscreen = async () => {
+    if (document.fullscreenElement === panelRef.current) {
+      await document.exitFullscreen?.();
+      return;
+    }
+    if (expanded) { setExpanded(false); return; }
+    setCollapsed(false);
+    try {
+      if (panelRef.current?.requestFullscreen && document.fullscreenEnabled) {
+        await panelRef.current.requestFullscreen();
+        return;
+      }
+    } catch { /* iPad and unsupported native fullscreen use the local expanded view. */ }
+    setExpanded(true);
+  };
+  return <section ref={panelRef} className={'av-dashboard-babadum' + (expanded ? ' is-expanded' : '')} aria-label="BaBaDum">
+    <style>{`
+      .av-dashboard-babadum{width:100%;min-width:0;box-sizing:border-box;background:#fffcf7;border:1px solid #e3d8c7;border-radius:16px;padding:9px;box-shadow:0 3px 10px #3020110a;color:#102f43}
+      .av-dashboard-babadum .av-bd-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:3px 5px 10px;min-width:0}
+      .av-dashboard-babadum .av-bd-title{display:flex;align-items:center;gap:10px;font-weight:750;font-size:clamp(17px,1.65vw,22px);white-space:nowrap}
+      .av-dashboard-babadum .av-bd-icon{display:grid;place-items:center;width:35px;height:35px;border-radius:9px;background:#a92d2e;color:#fff}
+      .av-dashboard-babadum .av-bd-description{border-left:1px solid #e3d8c7;padding-left:12px;font-size:13px;font-style:italic;color:#58534b}
+      .av-dashboard-babadum .av-bd-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .av-dashboard-babadum .av-bd-actions button,.av-dashboard-babadum .av-bd-actions a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:6px 12px;border:1px solid #e0d7c9;border-radius:20px;background:#fffdf8;color:#102f43;font:inherit;font-size:12px;font-weight:650;text-decoration:none;cursor:pointer;box-sizing:border-box}
+      .av-dashboard-babadum .av-bd-actions button:focus-visible,.av-dashboard-babadum .av-bd-actions a:focus-visible{outline:2px solid #a92d2e;outline-offset:2px}
+      .av-dashboard-babadum .av-bd-options{position:relative}
+      .av-dashboard-babadum .av-bd-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:4;min-width:165px;padding:6px;display:grid;gap:4px;background:#fffdf8;border:1px solid #e0d7c9;border-radius:12px;box-shadow:0 8px 24px #30201120}
+      .av-dashboard-babadum .av-bd-menu>*{justify-content:flex-start;white-space:nowrap}
+      .av-dashboard-babadum .av-bd-frame{display:block;width:100%;height:clamp(410px,32vw,570px);border:0;border-radius:12px;background:#80c7e5}
+      .av-dashboard-babadum .av-bd-frame[hidden]{display:none!important}
+      .av-dashboard-babadum.is-expanded,.av-dashboard-babadum:fullscreen{position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;height:100%!important;z-index:2147483000!important;display:flex;flex-direction:column;border-radius:0;box-sizing:border-box;background:#fffcf7}
+      .av-dashboard-babadum.is-expanded .av-bd-frame,.av-dashboard-babadum:fullscreen .av-bd-frame{flex:1;height:0;min-height:0}
+      @media(max-width:760px){.av-dashboard-babadum .av-bd-description{display:none}.av-dashboard-babadum .av-bd-actions{gap:4px}.av-dashboard-babadum .av-bd-actions button{padding:6px 9px}.av-dashboard-babadum .av-bd-frame{height:clamp(440px,85vw,580px)}.av-dashboard-babadum .av-bd-full-label{display:none}}
+    `}</style>
+    <header className="av-bd-header">
+      <div className="av-bd-title"><span className="av-bd-icon"><Gamepad2 size={20} aria-hidden="true"/></span>BaBaDum</div>
+      <span className="av-bd-description">{vi ? 'Ứng dụng học từ vựng đa ngôn ngữ – Vừa chơi vừa học' : 'Multilingual vocabulary – Play and learn'}</span>
+      <div className="av-bd-actions">
+        <button type="button" ref={expandButton} onClick={toggleFullscreen} aria-label={vi ? 'Mở hoặc thoát toàn màn hình' : 'Toggle fullscreen'}><Maximize size={15} aria-hidden="true"/><span className="av-bd-full-label">{expanded ? (vi ? 'Thoát toàn màn hình' : 'Exit fullscreen') : (vi ? 'Mở toàn màn hình' : 'Fullscreen')}</span></button>
+        <div className="av-bd-options">
+          <button type="button" aria-expanded={optionsOpen} onClick={() => setOptionsOpen(v => !v)}><Settings size={15} aria-hidden="true"/>{vi ? 'Tùy chọn' : 'Options'}</button>
+          {optionsOpen && <div className="av-bd-menu">
+            <button type="button" onClick={() => { setRevision(v => v+1); setCollapsed(false); setOptionsOpen(false); }}><RefreshCw size={15} aria-hidden="true"/>{vi ? 'Tải lại ứng dụng' : 'Reload app'}</button>
+            <a href={BABADUM_URL} target="_blank" rel="noopener noreferrer" onClick={() => setOptionsOpen(false)}><ExternalLink size={15} aria-hidden="true"/>{vi ? 'Mở tab mới' : 'Open new tab'}</a>
+          </div>}
+        </div>
+        <button type="button" aria-label={collapsed ? (vi ? 'Mở rộng BaBaDum' : 'Expand BaBaDum') : (vi ? 'Thu gọn BaBaDum' : 'Collapse BaBaDum')} aria-expanded={!collapsed} onClick={() => { if (expanded) setExpanded(false); setCollapsed(v => !v); setOptionsOpen(false); }}><ChevronDown size={17} style={{transform:collapsed?'rotate(-90deg)':undefined}} aria-hidden="true"/></button>
+      </div>
+    </header>
+    <iframe key={revision} className="av-bd-frame" hidden={collapsed} title="BaBaDum – Play and learn" src={BABADUM_URL} loading="eager" referrerPolicy="no-referrer" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads allow-presentation" allow="fullscreen" allowFullScreen />
+  </section>;
+}
 
 const COPY = {
   vi: {
@@ -567,6 +642,7 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
         onOpenFull={() => openTtcm('schedule')}
         onOpenItem={openDashboardTarget}
       />
+      <DashboardBaBaDum key={currentUser?.id || 'dashboard'} language={language} />
       <DashboardNewsHub language={language} />
     </div>
   </section>;
