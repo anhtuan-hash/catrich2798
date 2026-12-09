@@ -30,7 +30,7 @@ export default function SandboxHost({currentUser,language='vi',onExit}){
       seed.current=null;
       setStatus('error');setError(vi?'Không thể xác minh môi trường mô phỏng. Không chuyển dữ liệu.':'Could not verify the sandbox. No snapshot transfer.');
     };
-    const deadline=setTimeout(fail,25000);
+    const deadline=setTimeout(fail,45000);
     async function onMessage(e){
       const child=frame.current?.contentWindow;
       if(!valid())return;
@@ -62,6 +62,7 @@ export default function SandboxHost({currentUser,language='vi',onExit}){
   return <div style={{height:'100dvh',display:'flex',flexDirection:'column',background:'#f8f4ec'}}>
     <div style={{display:'flex',alignItems:'center',gap:12,padding:'8px 16px',flexWrap:'wrap'}}>
       <strong>{vi?'Mô phỏng Admin':'Admin simulation'}</strong>
+      <small>{vi?'Bản thử nghiệm: Chủ nhiệm, Sổ điểm và tài khoản thực hành. Các chức năng trực tuyến chưa hỗ trợ không ghi dữ liệu thật.':'Pilot: Homeroom, Gradebook and practice accounts. Unsupported online actions cannot write live data.'}</small>
       <button disabled={status!=='ready'||!seed.current} onClick={()=>{if(window.confirm(vi?'Khôi phục bản sao ban đầu?':'Reset to the original snapshot?'))begin(true)}}>{vi?'Khôi phục':'Reset'}</button>
       <button disabled={status==='loading'||status==='connecting'} onClick={()=>{if(window.confirm(vi?'Thay bản sao bằng dữ liệu mới nhất?':'Replace with the latest snapshot?'))begin()}}>{vi?'Đồng bộ lại':'Resync'}</button>
       <button onClick={()=>{generation.current+=1;seed.current=null;onExit?.()}}>{vi?'Thoát mô phỏng':'Exit simulation'}</button>
