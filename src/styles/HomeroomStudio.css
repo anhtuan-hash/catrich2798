@@ -4,13 +4,13 @@
   --hr4-primary:#254c70; --hr4-primary-soft:#e8edf0; --hr4-ink:#17354a; --hr4-muted:#64727a;
   --hr4-outline:#ded9ce; --hr4-surface:#fffdf8; --hr4-violet:#6d597c; --hr4-violet-soft:#f0ebf1;
   --hr4-teal:#367568; --hr4-teal-soft:#e7efe9; --hr4-coral:#a6212c; --hr4-coral-soft:#f5e6e4;
-  display:grid; grid-template-columns:clamp(174px,15vw,225px) minmax(0,1fr); gap:18px; align-items:start; width:100%; min-width:0; color:var(--hrs-ink); margin-top:16px;
+  display:grid; grid-template-columns:clamp(174px,15vw,225px) minmax(0,1fr); gap:14px; align-items:start; width:100%; min-width:0; color:var(--hrs-ink); margin-top:16px;
 }
 .hr-page.hr-v4 .hrs-sidebar {min-width:0; align-self:start; position:sticky; top:100px;}
-.hr-page.hr-v4 .hrs-sidebar-nav {display:grid; gap:14px; padding:14px 10px 12px; border:1px solid var(--hrs-line); border-radius:8px; background:var(--hrs-paper); box-shadow:none;}
+.hr-page.hr-v4 .hrs-sidebar-nav {display:grid; gap:0; padding:10px; border:1px solid var(--hrs-line); border-radius:8px; background:var(--hrs-paper); box-shadow:none;}
 .hr-page.hr-v4 .hrs-sidebar-label {font-size:10px; font-weight:750; letter-spacing:.1em; color:var(--hrs-muted); padding:4px 9px;}
 .hr-page.hr-v4 .hrs-sidebar-items {display:grid; gap:4px; min-width:0;}
-.hr-page.hr-v4 .hrs-sidebar-items>button {display:flex!important; align-items:center; gap:9px; min-width:0!important; width:100%; min-height:42px!important; padding:9px 10px!important; margin:0!important; border:1px solid transparent!important; border-radius:5px!important; color:var(--hrs-ink)!important; background:transparent!important; font-size:13px!important; font-weight:650!important; text-align:left; box-shadow:none!important; cursor:pointer;}
+.hr-page.hr-v4 .hrs-sidebar-items>button {display:flex!important; align-items:center; gap:9px; min-width:0!important; width:100%; min-height:44px!important; padding:10px 12px!important; margin:0!important; border:1px solid transparent!important; border-radius:5px!important; color:var(--hrs-ink)!important; background:transparent!important; font-size:14px!important; font-weight:650!important; text-align:left; box-shadow:none!important; cursor:pointer;}
 .hr-page.hr-v4 .hrs-sidebar-items>button>svg {flex:none; width:17px;height:17px;}
 .hr-page.hr-v4 .hrs-sidebar-items>button>span {flex:1;min-width:0;}
 .hr-page.hr-v4 .hrs-sidebar-items>button>small {font-size:10px!important;color:inherit!important;opacity:.65;}
@@ -19,11 +19,11 @@
 .hr-page.hr-v4 .hrs-sidebar-items>button:focus-visible,.hr-page.hr-v4 .hrs-subnav>button:focus-visible {outline:2px solid #254c70!important;outline-offset:2px;}
 .hr-page.hr-v4 .hrs-sidebar-foot {border-top:1px solid var(--hrs-line); padding:12px 9px 2px; display:flex; align-items:baseline; gap:6px; color:var(--hrs-muted); font-size:9px; letter-spacing:.1em;}
 .hr-page.hr-v4 .hrs-sidebar-foot b {color:var(--hrs-ink);font-size:10px;}
-.hr-page.hr-v4 .hrs-main {min-width:0; display:grid; gap:12px; align-content:start;}
-.hr-page.hr-v4 .hrs-page-heading {display:flex;justify-content:space-between;align-items:end;gap:12px;padding:5px 0 12px;border-bottom:1px solid var(--hrs-line);}
+.hr-page.hr-v4 .hrs-main {min-width:0; display:grid; gap:10px; align-content:start;}
+.hr-page.hr-v4 .hrs-page-heading {display:flex;justify-content:space-between;align-items:end;gap:12px;padding:0 0 4px;border-bottom:0;}
 .hr-page.hr-v4 .hrs-kicker {font-size:10px;letter-spacing:.11em;color:var(--hrs-red);font-weight:750;}
 .hr-page.hr-v4 .hrs-kicker span {padding:0 5px;color:var(--hrs-muted);}
-.hr-page.hr-v4 .hrs-page-heading h2 {font-size:clamp(23px,2.1vw,31px)!important;line-height:1.12!important;letter-spacing:-.035em;margin:6px 0 0!important;color:var(--hrs-ink)!important;font-weight:750!important;}
+.hr-page.hr-v4 .hrs-page-heading h2 {font-size:20px!important;line-height:1.12!important;letter-spacing:-.035em;margin:0!important;color:var(--hrs-ink)!important;font-weight:750!important;}
 .hr-page.hr-v4 .hrs-year {font-size:12px;color:var(--hrs-muted);white-space:nowrap;font-variant-numeric:tabular-nums;}
 .hr-page.hr-v4 .hrs-main>.hr-workspace-body {width:100%;min-width:0;margin:0!important;padding:0!important;}
 .hr-page.hr-v4 .hrs-main .hr-tab-stack,.hr-page.hr-v4 .hrs-main .hr4-command-center {min-width:0;gap:12px!important;}
@@ -33,7 +33,7 @@
 .hr-page.hr-v4 .hrs-main .hr4-command-heading h2 {font-size:18px!important;color:var(--hrs-ink)!important;}
 .hr-page.hr-v4 .hrs-main .hr4-command-eyebrow,.hr-page.hr-v4 .hrs-main .hr4-section-kicker {color:var(--hrs-red)!important;}
 .hr-page.hr-v4 .hrs-main .hr4-command-date {border:1px solid var(--hrs-line)!important;border-radius:5px!important;background:var(--hrs-paper)!important;color:var(--hrs-ink)!important;}
-.hr-page.hr-v4 .hrs-main .hr4-metric {min-height:90px!important;padding:12px!important;gap:9px!important;}
+.hr-page.hr-v4 .hrs-main .hr4-metric {min-height:84px!important;padding:13px!important;gap:9px!important;}
 .hr-page.hr-v4 .hrs-main .hr4-metric__icon {width:34px!important;height:34px!important;border-radius:6px!important;}
 .hr-page.hr-v4 .hrs-main .hr4-metric__copy strong {font-size:clamp(24px,2.3vw,34px)!important;}
 .hr-page.hr-v4 .hrs-main .hr4-trend-bar-track>span {background:#254c70!important;border-radius:3px 3px 0 0!important;}
@@ -48,7 +48,7 @@
 .hr-page.hr-v4 .hrs-main .sr-student-hero {grid-template-columns:auto minmax(0,1fr)!important;}
 .hr-page.hr-v4 .hrs-main .sr-subtabs {max-width:100%;overflow-x:auto;}
 .hr-page.hr-v4 .hrs-main .hrs-subnav {display:flex;gap:5px;padding:5px;border:1px solid var(--hrs-line);border-radius:7px;background:var(--hrs-paper);overflow-x:auto;}
-.hr-page.hr-v4 .hrs-main .hrs-subnav>button {display:flex;align-items:center;gap:7px;flex:1 0 auto;white-space:nowrap;min-height:37px!important;padding:7px 10px!important;background:transparent!important;color:var(--hrs-ink)!important;border:1px solid transparent!important;border-radius:4px!important;box-shadow:none!important;font-size:12px!important;}
+.hr-page.hr-v4 .hrs-main .hrs-subnav>button {display:flex;align-items:center;gap:7px;flex:1 0 auto;white-space:nowrap;min-height:37px!important;padding:7px 10px!important;background:transparent!important;color:var(--hrs-ink)!important;border:1px solid transparent!important;border-radius:4px!important;box-shadow:none!important;font-size:14px!important;}
 .hr-page.hr-v4 .hrs-main .hrs-subnav>button>small {color:inherit!important;opacity:.65;font-size:10px!important;}
 .hr-page.hr-v4 .hrs-main .hrs-subnav>button.active {background:var(--hrs-red)!important;color:white!important;}
 /* Keep all forms mounted: section switching does not reset drafts or alter calculations. */
@@ -58,7 +58,7 @@
 .hrs-shell .hr-conduct-workspace[data-studio-section]:not([data-studio-section="reference"]) > .hr-conduct-document {display:none!important;}
 @media(max-width:1200px){
   .hr-page.hr-v4 .hrs-main .hr4-metric-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
-  .hr-page.hr-v4 .hrs-main .hr4-work-grid {grid-template-columns:minmax(0,1fr)!important;}
+  .hr-page.hr-v4 .hrs-main .hr4-work-grid {grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr)!important;}
   .hr-page.hr-v4 .hrs-main .hr4-student-application {grid-template-columns:minmax(0,1fr)!important;}
   .hr-page.hr-v4 .hrs-main .hr4-student-detail {position:static!important;}
 }
@@ -72,3 +72,10 @@
   .hr-page.hr-v4 .hrs-main .sr-layout {grid-template-columns:minmax(0,1fr)!important;}
 }
 @media(max-width:480px){.hr-page.hr-v4 .hrs-main .hr4-metric-grid {grid-template-columns:minmax(0,1fr)!important;}}
+
+/* Editorial typography: all workspace controls and card labels share a single scale. */
+.hr-page.hr-v4 .hrs-shell{--hrs-font:14px;--hrs-paper:#fcf9f2;--hrs-sand:#eee7da;--hrs-line:#dcd2c3;--hrs-ink:#142f40;--hrs-red:#a51c30;--hr4-primary:#142f40;--hr4-primary-soft:#e9e7e0;--hr4-ink:#142f40;--hr4-muted:#5d6769;--hr4-outline:#dcd2c3;--hr4-surface:#fcf9f2;--hr4-surface-soft:#f4eee3;font-size:var(--hrs-font)}
+.hr-page.hr-v4 .hrs-main :is(.hr-panel,.hr4-student-detail,.sr-detail,.hr4-engage-panel) :is(button,label,input,select,textarea,th,td){font-size:var(--hrs-font)!important}
+.hr-page.hr-v4 .hrs-main :is(.hr-panel,.hr4-student-detail,.sr-detail,.hr4-engage-panel) :is(h3,h4){font-size:16px!important}
+.hr-page.hr-v4 .hrs-main .hrs-subnav>button{font-size:14px!important}
+@media(max-width:760px){.hr-page.hr-v4 .hrs-main .hr4-work-grid{grid-template-columns:1fr!important}}
