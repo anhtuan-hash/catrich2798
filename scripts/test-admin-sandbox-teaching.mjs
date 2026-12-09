@@ -27,3 +27,12 @@ assert.equal((await db.from('work_hub_items').select('title').eq('id','work1').s
 await db.from('work_hub_items').delete().eq('id','work1');
 assert.equal((await db.from('work_hub_comments').select('*')).data.length,0);
 console.log('PASS: isolated work-hub and schedule queries, update and delete.');
+
+seedPresentation({assessment_items:Array.from({length:2539},(_,i)=>({id:String(i),owner_id:'offline-demo-admin',usage_count:0,stem:'Question '+i}))});
+assert.equal((await db.from('assessment_items').select('*').range(2000,2999)).data.length,539);
+assert.equal((await db.rpc('qb_access_state')).data.can_contribute,true);
+await db.rpc('bes_assessment_increment_usage',{p_item_ids:['0']});
+assert.equal((await db.from('assessment_items').select('usage_count').eq('id','0').single()).data.usage_count,1);
+await db.from('assessment_items').update({stem:'Local edit'}).eq('id','0');
+assert.equal((await db.from('assessment_items').select('stem').eq('id','0').single()).data.stem,'Local edit');
+console.log('PASS: question bank pagination, local edits and usage counters.');
