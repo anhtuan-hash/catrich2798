@@ -1,5 +1,13 @@
 // Safe, exact-match translations for legacy UI chrome. Personal and authored content is never translated.
 export const LEGACY_SITE_EN = Object.freeze({
+  "Import điểm": "Import scores",
+  "Import điểm Excel": "Import Excel scores",
+  "Đang đọc và kiểm tra tệp…": "Reading and checking file…",
+  "Học sinh khớp": "Matched students",
+  "Ô điểm nhập": "Score cells to import",
+  "Ô ghi đè": "Cells to overwrite",
+  "Xác nhận nhập điểm": "Confirm score import",
+  "Tải file Excel mẫu theo lớp và cột điểm": "Download Excel template for the selected class and score columns",
   // Conduct editorial workspace.
   "Đợt rèn luyện": "Conduct cycle",
   "điểm mỗi tuần": "points per week",

@@ -4,6 +4,10 @@ on:
     branches: [feat/admin-sandbox-isolated-runtime]
     paths:
       - 'src/sandbox/**'
+      - 'src/components/gradebook/**'
+      - 'src/features/gradebook/**'
+      - 'src/utils/gradebookExcelImport.js'
+      - 'src/utils/legacySiteTranslations.js'
       - 'src/components/GlobalTtcmNavigationTab.*'
       - 'src/utils/workHubDelivery.js'
       - 'src/pages/QuestionBank.jsx'
@@ -31,6 +35,7 @@ jobs:
         run: |
           node scripts/test-admin-sandbox-isolation.mjs
           node scripts/test-admin-sandbox-teaching.mjs
+          node scripts/test-admin-sandbox-grade-import.mjs
       - name: Build isolated application without production credentials
         run: node scripts/build-admin-sandbox.mjs
       - name: Install locked Playwright Chromium

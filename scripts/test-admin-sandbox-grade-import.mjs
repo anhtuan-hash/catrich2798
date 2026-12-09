@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {quickGradeTemplateRows,previewQuickGradeTemplate} from '../src/utils/gradebookExcelImport.js';
+const scope={workspaceId:'fixture-12.6',subjectKey:'english',semesterId:'semester1',view:'regular-2',className:'12.6',subjectName:'English'};
+const students=[{id:'fixture-1',code:'HS01',fullName:'Synthetic student',active:true}];
+const columns=[{id:'existing-1',label:'Lần 1'}];
+const rows=quickGradeTemplateRows({scope,students,columns});
+assert.equal(rows[2].length,24);
+for(let i=0;i<20;i++)rows[3][4+i]=8;
+const result=previewQuickGradeTemplate({rows,scope,students,columns,scores:{}});
+assert.equal(result.errors.length,0);
+assert.equal(result.entries.length,20);
+assert.equal(result.newColumns.length,19);
+assert.equal(previewQuickGradeTemplate({rows,scope:{...scope,workspaceId:'wrong-class'},students,columns,scores:{}}).entries.length,0);
+rows[3][23]=11;
+assert.ok(previewQuickGradeTemplate({rows,scope,students,columns,scores:{}}).errors.length);
+console.log('PASS: 20-column grade template, local validation, cross-class rejection and invalid score rejection.');
