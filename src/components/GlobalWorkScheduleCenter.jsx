@@ -573,12 +573,9 @@ export default function GlobalWorkScheduleCenter({
     if (!silent) setError('');
 
     const task = (async () => {
-      let result = await client
-        .from('work_hub_items')
-        .select(SCHEDULE_COLUMNS)
-        .eq('item_type', WORK_SCHEDULE_ITEM_TYPE)
-        .order('due_at', { ascending: true })
-        .limit(MAX_EVENTS);
+      let scheduleQuery = client.from('work_hub_items').select(SCHEDULE_COLUMNS);
+      scheduleQuery = currentUser?.sandbox===true ? scheduleQuery.contains('metadata',{schedule_event:true}) : scheduleQuery.eq('item_type',WORK_SCHEDULE_ITEM_TYPE);
+      let result = await scheduleQuery.order('due_at',{ascending:true}).limit(MAX_EVENTS);
 
       if (result.error || (currentUser?.sandbox===true && !result.data?.length)) {
         result = await client
