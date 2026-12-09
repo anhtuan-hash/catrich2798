@@ -586,7 +586,7 @@ export default function GlobalCompactNavigation({
                 <section className="brian-nav__popover brian-nav__account-menu av-cinematic-account-menu" aria-label={t.account}>
                   <header><AccountAvatar user={currentUser} fallback={initial(currentUser?.name || currentUser?.email)} /><div><strong>{currentUser?.name || accountName}</strong><small>{currentUser?.email || ''}</small></div></header>
                   <button type="button" onClick={(event) => openRoute('#/settings', t.profile, event)}><UserRound aria-hidden="true" size={18}/>{t.profile}</button>
-                  {import.meta.env.VITE_ADMIN_OBSERVER_ENABLED === 'true' && currentUser?.provider === 'supabase' && currentUser?.role === 'teacher' && String(currentUser?.email || '').toLowerCase() === 'demo@accounts.brianenglish.studio' && (
+                  {(import.meta.env.VITE_ADMIN_OBSERVER_ENABLED === 'true' || import.meta.env.VITE_DEMO_NATIVE_OBSERVER === 'true') && currentUser?.provider === 'supabase' && currentUser?.role === 'teacher' && String(currentUser?.email || '').toLowerCase() === 'demo@accounts.brianenglish.studio' && (
                     <button type="button" onClick={() => { setAccountOpen(false); window.dispatchEvent(new Event('av-demo-observer-open')); }}><UserRound aria-hidden="true" size={18}/>{language === 'vi' ? 'Quan sát quản trị (chỉ đọc)' : 'Admin observer (read only)'}</button>
                   )}
                   <button type="button" onClick={(event) => openRoute('#/apps', t.manageApps, event)}><LayoutGrid aria-hidden="true" size={18}/>{t.manageApps}</button>
