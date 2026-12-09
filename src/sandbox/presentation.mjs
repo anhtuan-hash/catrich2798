@@ -1,7 +1,7 @@
 // In-memory presentation database. No credentials, network, or live mutations.
 const tables=new Map(), assets=new Map();
 const permitted=new Set(['brian_global_font_settings','brian_global_motion_settings','brian_global_motion_history','brian_global_display_settings','bes_navigation_theme_settings','bes_launcher_settings','app_visibility_settings','vietnam_atmosphere_settings','dashboard_hero_public','dashboard_hero_drafts','gradebook_hero_public','gradebook_hero_drafts','homeroom_hero_public','homeroom_hero_drafts','lesson_check_hero_public','lesson_check_hero_drafts','homepage_hero_public','homepage_hero_settings']);
-for(const name of ['lesson_check_activities','lesson_check_activity_content','lesson_check_activity_attributes','lesson_check_workspace_state','lesson_check_teaching_queue','lesson_check_activity_journal','lesson_check_interventions','lesson_check_grant_audit','lesson_check_activity_versions','lesson_check_session_recovery','lesson_check_activity_requests','lesson_check_activity_grants','resource_items','resource_smart_metadata','resource_user_state','resource_collections','resource_collection_items'])permitted.add(name);
+for(const name of ['lesson_check_activities','lesson_check_activity_content','lesson_check_activity_attributes','lesson_check_workspace_state','lesson_check_teaching_queue','lesson_check_activity_journal','lesson_check_interventions','lesson_check_grant_audit','lesson_check_activity_versions','lesson_check_session_recovery','lesson_check_activity_requests','lesson_check_activity_grants','resource_items','resource_smart_metadata','resource_user_state','resource_collections','resource_collection_items','work_hub_items','work_hub_comments','profiles','audit_events'])permitted.add(name);
 const receipts=new Map();
 const clone=v=>structuredClone(v);
 const ok=data=>({data:clone(data),error:null});
@@ -14,22 +14,22 @@ export function seedPresentation(seed={}){
  }
 }
 function query(name){
- let action='read',payload,filters=[],sort,limit=Infinity,columns='*',single=false,required=false,key='id';
+ let action='read',payload,filters=[],sort=[],offset=0,limit=Infinity,columns='*',single=false,required=false,key='id';
  const q={
- select(c='*'){columns=c;return q},eq(k,v){filters.push(r=>r[k]===v);return q},is(k,v){filters.push(r=>(r[k]??null)===v);return q},in(k,vs){filters.push(r=>vs.includes(r[k]));return q},neq(k,v){filters.push(r=>r[k]!==v);return q},order(k,{ascending=true}={}){sort=[k,ascending];return q},limit(n){limit=n;return q},
+ select(c='*'){columns=c;return q},eq(k,v){filters.push(r=>r[k]===v);return q},is(k,v){filters.push(r=>(r[k]??null)===v);return q},in(k,vs){filters.push(r=>vs.includes(r[k]));return q},neq(k,v){filters.push(r=>r[k]!==v);return q},order(k,{ascending=true}={}){sort.push([k,ascending]);return q},limit(n){limit=n;return q},range(a,b){offset=a;limit=b-a+1;return q},gte(k,v){filters.push(r=>r[k]>=v);return q},gt(k,v){filters.push(r=>r[k]>v);return q},lt(k,v){filters.push(r=>r[k]<v);return q},lte(k,v){filters.push(r=>r[k]<=v);return q},contains(k,v){filters.push(r=>v&&typeof v==='object'&&Object.keys(v).every(x=>r[k]?.[x]===v[x]));return q},
  upsert(v,opts={}){action='upsert';payload=v;key=opts.onConflict||'id';return q},
  insert(v){action='insert';payload=v;return q},update(v){action='update';payload=v;return q},delete(){action='delete';return q},
  maybeSingle(){single=true;return q},single(){single=true;required=true;return q},
  then(resolve,reject){return Promise.resolve().then(()=>{
- if(!permitted.has(name))return bad();
+ if(!permitted.has(name)||(name==='profiles'&&action!=='read'))return bad();
  let rows=tables.get(name)||[], matched=rows.filter(r=>filters.every(f=>f(r))), result=matched;
  if(action==='upsert'||action==='insert'){
    result=(Array.isArray(payload)?payload:[payload]).map(v=>{const val=clone(v);if(action==='upsert'){const idx=rows.findIndex(r=>key.split(',').every(k=>val[k]!==undefined&&r[k]===val[k]));if(idx>=0){rows[idx]={...rows[idx],...val};return rows[idx];}}if(val.id==null)val.id=crypto.randomUUID();if(!val.created_at)val.created_at=new Date().toISOString();rows.push(val);return val;});
  }else if(action==='update'){result=matched.map(r=>Object.assign(r,clone(payload)));}
- else if(action==='delete'){rows=rows.filter(r=>!matched.includes(r));}
+ else if(action==='delete'){rows=rows.filter(r=>!matched.includes(r));if(name==='work_hub_items'){const ids=new Set(matched.map(r=>r.id));tables.set('work_hub_comments',(tables.get('work_hub_comments')||[]).filter(r=>!ids.has(r.item_id)));}}
  tables.set(name,rows);
- if(sort){const [k,asc]=sort;result=[...result].sort((a,b)=>String(a[k]??'').localeCompare(String(b[k]??''))*(asc?1:-1));}
- result=result.slice(0,limit);
+ if(sort.length)result=[...result].sort((a,b)=>{for(const [k,asc] of sort){const d=String(a[k]??'').localeCompare(String(b[k]??''))*(asc?1:-1);if(d)return d;}return 0});
+ result=result.slice(offset,offset+limit);
  if(columns!=='*'){const keys=columns.split(',').map(x=>x.trim());result=result.map(r=>Object.fromEntries(keys.filter(k=>Object.hasOwn(r,k)).map(k=>[k,r[k]])));}
  if(single){if(result.length>1||(required&&!result.length))return bad();return ok(result[0]||null);}
  return ok(result);
