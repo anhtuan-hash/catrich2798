@@ -1,0 +1,97 @@
+import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
+import {Volume2,VolumeX,SkipForward} from 'lucide-react';
+import {loadMusic,driveAudioSource} from '../utils/homeMusicConfig.js';
+import './GlobalDriveMusic.css';
+
+const MusicContext=createContext(null);
+const OFF_KEY='av-drive-music-off-v1';
+function readOff(){try{return localStorage.getItem(OFF_KEY)==='1'}catch{return false}}
+function saveOff(off){try{localStorage.setItem(OFF_KEY,off?'1':'0')}catch{}}
+function orderTracks(tracks,shuffle){
+  const ordered=[...tracks];
+  if(shuffle)for(let i=ordered.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ordered[i],ordered[j]]=[ordered[j],ordered[i]];}
+  return ordered;
+}
+export function GlobalDriveMusicProvider({children,currentUser}){
+  const [config,setConfig]=useState(null),[tracks,setTracks]=useState([]),[off,setOff]=useState(readOff),[playing,setPlaying]=useState(false),[blocked,setBlocked]=useState(false);
+  const audio=useRef(null),index=useRef(0),failures=useRef(0),intent=useRef(false),fallback=useRef(false);
+  const eligible=Boolean(config?.enabled&&(config.guest||currentUser)&&tracks.length);
+  useEffect(()=>{let alive=true;loadMusic().then(c=>{if(alive){setConfig(c);setTracks(orderTracks(c.tracks,c.shuffle));}}).catch(()=>{});return()=>{alive=false}},[]);
+  function play(){
+    const el=audio.current;
+    if(!el||!eligible||!intent.current)return;
+    if(!el.getAttribute('src'))assign(index.current);
+    const src=el.getAttribute('src');
+    el.play().then(()=>setBlocked(false)).catch(err=>{
+      if(el.getAttribute('src')!==src||!intent.current||err?.name==='AbortError')return;
+      if(err?.name==='NotAllowedError')setBlocked(true);
+      else if(!el.error&&err?.name==='NotSupportedError')handleFailure();
+    });
+  }
+  function assign(position,alternate=false){
+    const el=audio.current,track=tracks[position];
+    if(!el||!track)return;
+    index.current=position;fallback.current=alternate;
+    el.src=driveAudioSource(track,alternate);
+  }
+  function advance(manual=false){
+    if(!eligible)return;
+    if(manual)failures.current=0;
+    if(!manual&&!config.loop&&index.current===tracks.length-1){
+      intent.current=false;setPlaying(false);return;
+    }
+    assign((index.current+1)%tracks.length);
+    if(intent.current)play();
+  }
+  function handleFailure(){
+    if(!eligible||!intent.current)return;
+    if(!fallback.current){assign(index.current,true);play();return;}
+    failures.current++;
+    if(failures.current>=tracks.length){
+      intent.current=false;setPlaying(false);setBlocked(false);
+      audio.current?.pause();return;
+    }
+    assign((index.current+1)%tracks.length);play();
+  }
+  useEffect(()=>{
+    const el=audio.current;if(!el)return;
+    if(!eligible){intent.current=false;el.pause();el.removeAttribute('src');el.load();setPlaying(false);return;}
+    el.volume=config.volume/100;
+    if(!el.getAttribute('src'))index.current=0;
+    intent.current=config.autoplay&&!readOff();
+    if(intent.current)play();
+    else el.pause();
+    // The persistent provider deliberately does not depend on route or user identity.
+  },[eligible,config,tracks]);
+  useEffect(()=>{
+    if(!eligible||!blocked||off)return;
+    function retry(e){
+      if(e.target?.closest?.('[data-av-music-control]'))return;
+      if(intent.current&&!readOff())play();
+    }
+    document.addEventListener('pointerdown',retry,true);document.addEventListener('keydown',retry,true);
+    return()=>{document.removeEventListener('pointerdown',retry,true);document.removeEventListener('keydown',retry,true)};
+  },[eligible,blocked,off,tracks]);
+  useEffect(()=>{
+    function sync(e){if(e.key!==OFF_KEY)return;const next=readOff();setOff(next);if(next){intent.current=false;audio.current?.pause();}else if(eligible){intent.current=true;failures.current=0;play();}}
+    window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync);
+  },[eligible,tracks]);
+  function toggle(){
+    if(!eligible)return;
+    if(playing||(intent.current&&!blocked&&!audio.current?.paused)){intent.current=false;saveOff(true);setOff(true);setBlocked(false);audio.current?.pause();}
+    else{intent.current=true;saveOff(false);setOff(false);failures.current=0;if(audio.current?.error)assign(index.current);play();}
+  }
+  function next(){if(!eligible)return;advance(true);}
+  return <MusicContext.Provider value={{available:eligible,playing,blocked,toggle,next,count:tracks.length}}>
+    {children}
+    <audio ref={audio} preload="none" onPlaying={()=>{failures.current=0;setPlaying(true);setBlocked(false)}} onPause={()=>setPlaying(false)} onEnded={()=>{setPlaying(false);advance()}} onError={e=>{if(e.currentTarget.error)handleFailure()}}/>
+  </MusicContext.Provider>;
+}
+export function GlobalDriveMusicControls({language='vi',mobile=false}){
+  const music=useContext(MusicContext);if(!music?.available)return null;
+  const vi=language!=='en',label=music.playing?(vi?'Tắt nhạc':'Pause music'):(vi?'Bật nhạc':'Play music'),next=vi?'Bài tiếp theo':'Next track';
+  return <span className={'av-drive-music-controls'+(mobile?' is-mobile':'')} data-guest-allow="public-home-navigation" data-av-music-control="true">
+    <button type="button" className="av-drive-music-button" aria-label={label} title={label} aria-pressed={music.playing} onClick={music.toggle}>{music.playing?<Volume2 size={17}/>:<VolumeX size={17}/>}</button>
+    <button type="button" className="av-drive-music-button" aria-label={next} title={next} disabled={music.count<2} onClick={music.next}><SkipForward size={16}/></button>
+  </span>;
+}

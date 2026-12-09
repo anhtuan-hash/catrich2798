@@ -1,4 +1,5 @@
 import React from 'react';
+import { GlobalDriveMusicControls } from '../GlobalDriveMusic.jsx';
 import { Bell, CalendarCheck2, FileText, Menu, UserRound, UsersRound } from 'lucide-react';
 import '../../pages/AuthPageMobileRedesign.css';
 import '../../pages/AuthPageMobileHeroRemoval.css';
@@ -65,6 +66,7 @@ export default function MobileTopBar({
       </button>
 
       <nav className="bes-mobile-topbar__actions" aria-label={vi ? 'Truy cập nhanh' : 'Quick access'}>
+        <GlobalDriveMusicControls language={vi?'vi':'en'} mobile/>
         {currentUser && canAccessReports ? (
           <button
             type="button"

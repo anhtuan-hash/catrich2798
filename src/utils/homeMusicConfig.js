@@ -1,24 +1,35 @@
 export const MUSIC_PATH='/augustverse-music.json';
-export const DEFAULT_MUSIC=Object.freeze({enabled:true,guest:true,autoplay:true,loop:true,volume:25,url:''});
-export function parseMusicUrl(input){
-  if(typeof input!=='string'||!input.trim())return null;
+export const DEFAULT_MUSIC=Object.freeze({enabled:true,guest:true,autoplay:true,loop:true,shuffle:false,volume:25,tracks:[],url:''});
+export function parseDriveTrack(input){
+  if(typeof input!=='string'||!input.trim()||input.length>1024)return null;
   try{
-    const u=new URL(input.trim());
-    if(u.protocol!=='https:'||u.username||u.password||u.port)return null;
-    const host=u.hostname.toLowerCase();
-    if(!['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','youtu.be'].includes(host))return null;
-    const parts=u.pathname.split('/').filter(Boolean);
-    const id=host==='youtu.be'?parts[0]:parts[0]==='watch'?u.searchParams.get('v'):['embed','shorts','live'].includes(parts[0])?parts[1]:null;
-    const list=u.searchParams.get('list');
-    const videoId=/^[\w-]{11}$/.test(id||'')?id:'';
-    const playlistId=/^[\w-]{10,100}$/.test(list||'')?list:'';
-    if(!videoId&&!playlistId)return null;
-    return {videoId,playlistId,url:videoId?'https://www.youtube.com/watch?v='+videoId+(playlistId?'&list='+playlistId:''):'https://www.youtube.com/playlist?list='+playlistId};
+    const u=new URL(input.trim()),host=u.hostname.toLowerCase();
+    if(u.protocol!=='https:'||u.username||u.password||u.port||!['drive.google.com','drive.usercontent.google.com'].includes(host))return null;
+    const m=u.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]+)(?:\/|$)/);
+    const id=m?.[1]||(['/open','/uc','/download'].includes(u.pathname)?u.searchParams.get('id'):'');
+    if(!/^[A-Za-z0-9_-]{10,150}$/.test(id||''))return null;
+    const resourcekey=u.searchParams.get('resourcekey')||'';
+    if(resourcekey&&!/^[A-Za-z0-9_-]{1,200}$/.test(resourcekey))return null;
+    const url='https://drive.google.com/file/d/'+id+'/view'+(resourcekey?'?resourcekey='+resourcekey:'');
+    return {id,resourcekey,url};
   }catch{return null;}
+}
+export function driveAudioSource(input,alternate=false){
+  const track=parseDriveTrack(input);if(!track)return '';
+  const u=new URL(alternate?'https://drive.google.com/uc':'https://drive.usercontent.google.com/download');
+  u.searchParams.set('id',track.id);u.searchParams.set('export','download');
+  if(track.resourcekey)u.searchParams.set('resourcekey',track.resourcekey);
+  return u.href;
 }
 export function normalizeMusic(value={}){
   const src=value&&typeof value==='object'?value:{};
-  return {enabled:src.enabled!==false,guest:src.guest!==false,autoplay:src.autoplay!==false,loop:src.loop!==false,volume:typeof src.volume==='number'&&Number.isFinite(src.volume)?Math.max(0,Math.min(100,Math.round(src.volume))):25,url:parseMusicUrl(src.url)?.url||''};
+  const unique=new Map();
+  for(const input of Array.isArray(src.tracks)?src.tracks.slice(0,100):[]){
+    const track=parseDriveTrack(input);if(track&&!unique.has(track.id))unique.set(track.id,track.url);
+  }
+  // Retain the previous YouTube reference without loading it.
+  const legacy=typeof src.url==='string'&&/^https:\/\/(www\.)?youtube\.com\/watch\?/.test(src.url)?src.url.slice(0,1024):'';
+  return {enabled:src.enabled!==false,guest:src.guest!==false,autoplay:src.autoplay!==false,loop:src.loop!==false,shuffle:src.shuffle===true,volume:typeof src.volume==='number'&&Number.isFinite(src.volume)?Math.max(0,Math.min(100,Math.round(src.volume))):25,tracks:[...unique.values()],url:legacy};
 }
 let pending;
 export function loadMusic(){

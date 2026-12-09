@@ -1,6 +1,6 @@
 import { adminClient, requireUser, send } from '../server/api/_googleDrive.js';
 import { githubSettings, publishCommit } from './homepage-hero-publish.js';
-import { normalizeMusic, parseMusicUrl } from '../src/utils/homeMusicConfig.js';
+import { normalizeMusic, parseDriveTrack } from '../src/utils/homeMusicConfig.js';
 export default async function handler(req,res){
   if(req.method!=='POST')return send(res,405,{error:'Method not allowed'});
   let user;
@@ -16,8 +16,8 @@ export default async function handler(req,res){
     const role=String(profile?.role||user.app_metadata?.role||'').toLowerCase();
     if(!['admin','administrator'].includes(role)||profile?.approved===false)return send(res,403,{error:'Administrator access required'});
     const raw=req.body?.config;
-    if(!raw||typeof raw!=='object'||Array.isArray(raw)||JSON.stringify(raw).length>4096)return send(res,400,{error:'Invalid configuration'});
-    if(raw.url&&!parseMusicUrl(raw.url))return send(res,400,{error:'Invalid YouTube URL'});
+    if(!raw||typeof raw!=='object'||Array.isArray(raw)||JSON.stringify(raw).length>120000)return send(res,400,{error:'Invalid configuration'});
+    if(!Array.isArray(raw.tracks)||raw.tracks.length>100||raw.tracks.some(track=>!parseDriveTrack(track)))return send(res,400,{error:'Invalid Google Drive playlist'});
     const config=normalizeMusic(raw);
     const settings=githubSettings();
     if(settings.repository.toLowerCase()!=='anhtuan-hash/catrich2798'||settings.branch!=='main')return send(res,500,{error:'Unexpected publishing target'});
