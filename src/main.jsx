@@ -660,7 +660,7 @@ function App() {
             <AppErrorBoundary compact scope="global-navigation" label={language === 'vi' ? 'thanh điều hướng' : 'navigation'}>
               <GlobalFlatNavigation ttcmPageAllowed={canAccessRoute && authReady} route={currentRoute} assessmentScrapbookActive={assessmentScrapbookActive} selectedTool={selectedTool} chromeSettings={chromeSettings} onLogout={async () => { await logoutUser(); setCurrentUser(null); window.location.hash = '#/login'; }} {...context} />
             </AppErrorBoundary>
-            {AdminObserverEntry && currentUser?.id && <Suspense fallback={null}><AdminObserverEntry key={currentUser.id} currentUser={currentUser} /></Suspense>}
+            {AdminObserverEntry && currentUser?.id && <Suspense fallback={null}><AdminObserverEntry key={currentUser.id} currentUser={currentUser} language={language} /></Suspense>}
           </>}
         </div> : null}
 
