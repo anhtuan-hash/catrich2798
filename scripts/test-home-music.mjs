@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {parseMusicUrl,normalizeMusic} from '../src/utils/homeMusicConfig.js';
+assert.equal(parseMusicUrl('https://youtu.be/abcdefghijk').videoId,'abcdefghijk');
+assert.equal(parseMusicUrl('https://www.youtube.com/playlist?list=PL1234567890').playlistId,'PL1234567890');
+assert.equal(parseMusicUrl('https://youtube.com.evil.test/watch?v=abcdefghijk'),null);
+assert.equal(parseMusicUrl('javascript:alert(1)'),null);
+assert.equal(normalizeMusic({volume:150}).volume,100);
+assert.equal(normalizeMusic({volume:-5}).volume,0);
+assert.equal(normalizeMusic({}).guest,true);
+assert.equal(normalizeMusic({}).url,'');
+console.log('Home music configuration tests passed');

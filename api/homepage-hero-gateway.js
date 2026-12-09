@@ -2,7 +2,10 @@ import homepagePublish from '../serverless-handlers/homepage-hero-publish.js';
 import homepageMobilePublish from '../serverless-handlers/homepage-mobile-hero-publish.js';
 import sectionPublish from '../serverless-handlers/section-hero-publish.js';
 
+import musicPublish from '../serverless-handlers/home-music-publish.js';
+
 const handlers = Object.freeze({
+  'music-publish': musicPublish,
   publish: homepagePublish,
   'mobile-publish': homepageMobilePublish,
   'section-publish': sectionPublish,
