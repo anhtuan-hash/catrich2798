@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pencil } from 'lucide-react';
 import { mainSiteModulesDisabled } from '../../data/mainSiteModulePolicy.js';
 import { downloadCsv } from '../../utils/homeroomOfflineTools.js';
@@ -215,7 +215,8 @@ export default function HomeroomGlassHero({
   onEditHero = null,
 }) {
   const vi = language === 'vi';
-  const hasCustomBackground = heroConfig?.backgroundType !== 'none' && Boolean(heroConfig?.backgroundUrl);
+  const [failedBackgroundUrl, setFailedBackgroundUrl] = useState('');
+  const hasCustomBackground = heroConfig?.backgroundType !== 'none' && Boolean(heroConfig?.backgroundUrl) && failedBackgroundUrl !== heroConfig.backgroundUrl;
   const mediaStyle = hasCustomBackground ? {
     '--hrc-custom-position': `${heroConfig.positionX}% ${heroConfig.positionY}%`,
     '--hrc-custom-fit': heroConfig.backgroundFit,
@@ -284,8 +285,8 @@ export default function HomeroomGlassHero({
     ) : <CampusScene />}
     {hasCustomBackground ? <div className="hr-campus-hero__custom-media" aria-hidden="true">
       {heroConfig.backgroundType === 'video'
-        ? <video src={heroConfig.backgroundUrl} autoPlay muted loop playsInline preload="metadata" />
-        : <img src={heroConfig.backgroundUrl} alt="" loading="eager" decoding="async" />}
+        ? <video src={heroConfig.backgroundUrl} autoPlay muted loop playsInline preload="metadata" onError={() => setFailedBackgroundUrl(heroConfig.backgroundUrl)} />
+        : <img src={heroConfig.backgroundUrl} alt="" loading="eager" decoding="async" onError={() => setFailedBackgroundUrl(heroConfig.backgroundUrl)} />}
       <div className="hr-campus-hero__custom-media-wash" />
     </div> : null}
     {canEditHero ? <button type="button" className="hr-campus-hero__edit"
