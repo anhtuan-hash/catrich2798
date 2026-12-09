@@ -394,7 +394,7 @@ function QuickGradeImport({scope,students,columns,scores,rounds,disabled,onApply
   </>;
 }
 
-export default function GradebookMacEngine({ workspace, onCommit, currentUser, teachingOverview, classManagement, supportPanel, gradebookAction, onDirtyChange, semesterIdExternal, onSemesterChangeExternal, studioScreen='grades', onStudioScreen, onHeroEdit, assignedOverview }) {
+export default function GradebookMacEngine({ workspace, onCommit, currentUser, teachingOverview, classManagement, supportPanel, gradebookAction, onDirtyChange, semesterIdExternal, onSemesterChangeExternal, studioScreen='grades', onStudioScreen, onHeroEdit, assignedOverview, observerReadOnly=false }) {
   const students = useMemo(
     () => (workspace.students || []).filter((student) => student.active !== false),
     [workspace.students],
@@ -475,13 +475,15 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
 
   const [sortBy, setSortBy] = useState('original');
   const [density, setDensity] = useState(() => {
+    if(observerReadOnly)return 'comfortable';
     try { return localStorage.getItem('brian-gradebook-density-v6') === 'compact' ? 'compact' : 'comfortable'; }
     catch { return 'comfortable'; }
   });
   useEffect(() => {
+    if(observerReadOnly)return;
     try { localStorage.setItem('brian-gradebook-density-v6', density); }
     catch { /* Cosmetic-only preference; storage access is optional. */ }
-  }, [density]);
+  }, [density,observerReadOnly]);
   const [workbenchNotice, setWorkbenchNotice] = useState('');
   const scoreTableRef = useRef(null);
   const pendingAddedColumnRef = useRef(false);
@@ -548,7 +550,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
     () => new Map(students.map((student, index) => [student.id, index + 1])),
     [students],
   );
-  const finalized = isGradebookFinalized(gradebook,activeSubjectKey,semesterId);
+  const finalized = observerReadOnly || isGradebookFinalized(gradebook,activeSubjectKey,semesterId);
   const activeRoundMaxPlusCount = activeRound ? gradeRoundMaxPlusCount(activeRound, studentIds) : 0;
   const semesterLabel = SEMESTERS.find((item) => item.id === semesterId)?.label || semesterId;
   const exportColumns = useMemo(() => buildGradeExportColumns(activeSemester), [activeSemester]);
@@ -581,6 +583,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   }, [exportDialogMode, exporting]);
 
   const mutate = (callback) => {
+    if(observerReadOnly)return;
     if(finalized)return;
     if(savePending)return;
     setGradebook((current) => {
@@ -596,6 +599,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
 
   // Mock exams are independent of the semester finalization lock.
   const mutateMock = (callback) => {
+    if(observerReadOnly)return;
     if (!showMockExams || savePending) return;
     setGradebook((current) => {
       const next = clone(current);
@@ -652,6 +656,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   };
 
   const openSubject = () => {
+    if(observerReadOnly)return;
     const name = newSubject.trim();
     if (!name) return;
     setGradebook((current) => {
@@ -681,11 +686,13 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   };
 
   const updateAlertSettings = (next) => {
+    if(observerReadOnly)return;
     setGradebook(current=>({...current,alertSettings:{minimum:Number(next.minimum),decline:Number(next.decline)}}));
     setDirty(true);
   };
 
   const updateFinalization = (lock,reason) => {
+    if(observerReadOnly)return;
     if (dirty || Boolean(lock)===finalized) return;
     if(lock){
       const ready=gradebookFinalizationReadiness({
@@ -706,6 +713,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   };
 
   const recordRubric = (input) => {
+    if(observerReadOnly)return;
     if (!studentIds.includes(input?.studentId)||input?.subject!==activeSubjectKey||input?.semester!==semesterId||finalized)
       throw new Error('Không thể sửa rubric của học sinh hoặc học kỳ này.');
     const next=saveGradebookRubric(gradebook,input);
@@ -714,6 +722,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   };
 
   const restoreHistory = (entry, reason) => {
+    if(observerReadOnly)return;
     if(dirty)throw new Error('Hãy lưu hoặc Hoàn tác điểm đang chỉnh sửa trước khi khôi phục.');
     const preview=previewGradebookHistoryRestore(gradebook,entry);
     if(!preview.ok)throw new Error(preview.issues[0]||'Lịch sử không thể khôi phục.');
@@ -725,6 +734,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   };
 
   const updateIntervention = (key,entry) => {
+    if(observerReadOnly)return;
     if (!key || !entry?.note) return;
     setGradebook(current=>({...current,interventions:{...(current.interventions||{}),[key]:entry}}));
     setDirty(true);
@@ -773,6 +783,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   };
 
   const save = async () => {
+    if(observerReadOnly)return;
     if (!dirty || savePending) return;
     setSavePending(true);
     setSaveFailure('');
@@ -850,6 +861,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   };
 
   const openClassGradebook = () => {
+    if(observerReadOnly)return;
     if (!students.length || !activeSubject) {
       showExportMessage('Chưa có học sinh hoặc môn học để xuất.', 'error');
       return;
@@ -859,6 +871,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   };
 
   const exportClassGradebook = async () => {
+    if(observerReadOnly)return;
     if (!selectedExportColumns.length) return;
     setExporting('class');
     try {
@@ -881,6 +894,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   };
 
   const openStudentReport = () => {
+    if(observerReadOnly)return;
     if (!students.length || !activeSubject) {
       showExportMessage('Chưa có học sinh hoặc môn học để xuất.', 'error');
       return;
@@ -899,6 +913,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   };
 
   const exportStudentReport = async () => {
+    if(observerReadOnly)return;
     const student = students.find((item) => item.id === selectedStudentId);
     if (!student || !selectedExportColumns.length) return;
     setExporting('student');
@@ -1178,6 +1193,25 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
           <button type="button" className="aug-button aug-icon-action" disabled={finalized||!visibleStudents.length} onClick={focusNextEmptyScore} title="Ô trống tiếp theo" aria-label="Ô trống tiếp theo"><ArrowDownToLine size={16} aria-hidden="true"/></button></>:null}
         </div>
       </WorkspaceToolbar>);
+
+  // Read-only branch intentionally mounts only the original score tables and
+  // viewing controls. No editors, importers, exports, finalization or restore.
+  if(observerReadOnly)return <section className="gbmac ags-engine" data-gbmac-view={view}>
+    <div className="ags-grade-content">
+      <nav className="aug-tabs aug-tabs-scores" role="group" aria-label="Score components">
+        {VIEWS.filter(item=>item.id!=='mock').map(item=><button type="button" key={item.id} className={view===item.id?'is-selected':''} aria-pressed={view===item.id} onClick={()=>changeView(item.id)}>{labels[item.id]}</button>)}
+      </nav>
+      <div className="gbmac-workspace" id="gb5-grade-entry" data-ags-entry="regular">
+        <WorkspaceToolbar className="gbmac-toolbar aug-regular-toolbar">
+          <label className="aug-search"><Search size={17}/><input type="search" value={studentQuery} ref={studentSearchRef} onChange={e=>setStudentQuery(e.target.value)} placeholder={labels.summary} aria-label="Search students"/></label>
+          <label className="aug-regular-filter"><input type="checkbox" checked={missingOnly} onChange={e=>setMissingOnly(e.target.checked)}/><span>{'Chỉ còn thiếu'}</span></label>
+          <select value={sortBy} aria-label="Sort students" onChange={e=>setSortBy(e.target.value)}><option value="original">{'Theo STT'}</option><option value="name">{'Tên A–Z'}</option><option value="missing-first">{'Thiếu điểm trước'}</option></select>
+        </WorkspaceToolbar>
+        {view.startsWith('regular-')?regularTable():view==='midterm'?examTable('midterm','Điểm giữa kỳ'):view==='final'?examTable('final','Điểm cuối kỳ'):summaryTable()}
+        <div className="gbmac-table-footer"><span>{visibleStudents.length}/{students.length}</span></div>
+      </div>
+    </div>
+  </section>;
 
   return <section className={'gbmac ags-engine'+(density==='compact'?' gbmac-compact':'')+(focusMode?' ags-focus':'')} data-gbmac-view={view} hidden={studioScreen==='students'}>
     {!scoreScreen && studioScreen!=='students' && (dirty||savePending) ? <div className="ags-actionbar"><span role="status">{statusText}</span>{dirty?<button type="button" className="ags-action" onClick={discard} disabled={savePending}>Hoàn tác</button>:null}<button type="button" className="ags-action primary" onClick={save} disabled={!dirty||savePending}><Save size={16}/> Lưu điểm</button></div>:null}
