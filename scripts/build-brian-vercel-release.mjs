@@ -49,6 +49,7 @@ const checks=[
   ['node',['scripts/test-learning-reports-unified-workspace.mjs']],
   ['node',['scripts/test-auth-security-hardening.mjs']],
   ['npm',['exec','--','vite','build']],
+  ['node',['scripts/build-synced-sandbox.mjs']],
 ];
 for(const [command,args] of checks){
   process.stdout.write('\\n[release-build] '+command+' '+args.join(' ')+'\\n');
