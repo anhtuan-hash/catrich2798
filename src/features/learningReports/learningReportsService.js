@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, supabase } from '../../utils/supabase.js';
+import { isSupabaseConfigured, supabase } from '../../sandbox/presentation.mjs';
 
 export const LEARNING_REPORT_KINDS = Object.freeze({
   gifted: 'Bồi dưỡng học sinh giỏi',
