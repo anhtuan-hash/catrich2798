@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, supabase } from './supabase.js';
+import { isSupabaseConfigured, supabase } from '../sandbox/presentation.mjs';
 
 const invalid = message=>({ok:false,message});
 const ready = () => Boolean(isSupabaseConfigured && supabase);
