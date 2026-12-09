@@ -364,6 +364,106 @@ function LoadingBlock({ language }) {
   );
 }
 
+function AssessmentLibraryHero({language,hueEditorial,activeHero,activities,focusCounts,isLeader,openLessonHeroEditor,openNewActivity,onReports,onStart,observerReadOnly=false}) {
+ const isVi=language==='vi';
+ const hasHeroMedia=activeHero.backgroundType!=='none' && Boolean(activeHero.backgroundUrl);
+ return (      <header className={'lcs-arcade-head lch-hero lch-hero--compact' + (hasHeroMedia ? ' has-custom-media' : '')}
+        style={{'--lch-protection':activeHero.leftProtection / 100}}>
+        {hasHeroMedia && <div className="lch-hero-media" aria-hidden="true">
+          {activeHero.backgroundType==='video'
+            ? <video src={activeHero.backgroundUrl} autoPlay muted loop playsInline preload="metadata"
+              style={{objectFit:activeHero.backgroundFit,objectPosition:activeHero.positionX+'% '+activeHero.positionY+'%',opacity:activeHero.opacity/100}}/>
+            : <img key={activeHero.backgroundUrl} src={heroDisplaySource(activeHero)} alt="" decoding="async"
+              onError={event=>{const el=event.currentTarget;const original=activeHero.backgroundUrl;const fallback=activeHero.originalBackgroundUrl;const resolved=url=>new URL(url,window.location.href).href;if(original && el.src!==resolved(original) && el.src===resolved(heroDisplaySource(activeHero)))el.src=original;else if(fallback && el.src!==resolved(fallback))el.src=fallback;}}
+              style={{objectFit:activeHero.backgroundFit,objectPosition:activeHero.positionX+'% '+activeHero.positionY+'%',opacity:activeHero.opacity/100}}/>}
+        </div>}
+        <div className="lch-hero-protection" aria-hidden="true"/>
+        {hueEditorial && !hasHeroMedia && activeHero.showMascot && <div className="lcs-hue-art" aria-hidden="true"/>}
+        {(!hasHeroMedia || activeHero.showMascot) ? <img
+          className="lcs-hero-art"
+          src="/lesson-check-hero-mascot-minimal.svg"
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          draggable="false"
+        /> : null}
+        {isLeader && <button type="button" disabled={observerReadOnly} className="lch-hero-edit"
+          onClick={openLessonHeroEditor}
+          title={isVi?'Chỉnh sửa nền Hero Kiểm tra':'Edit Assessment Hero background'}
+          aria-label={isVi?'Chỉnh sửa nền Hero Kiểm tra':'Edit Assessment Hero background'}>
+          <Edit3 size={17} aria-hidden="true"/><span>{isVi?'Chỉnh sửa Hero':'Edit Hero'}</span>
+        </button>}
+        <div className="lcs-hero-main">
+          <div className="lcs-hero-copy">
+            <div className="lcs-arcade-title-row">
+              <h1 className="lcs-assessment-system-title">
+                <span className="is-fun">{isVi ? 'Hệ thống' : 'Assessment'}</span>{' '}
+                <span className="is-assessment">{isVi ? 'Kiểm tra, đánh giá' : 'System'}</span>
+              </h1>
+            </div>
+            <div className="lcs-hero-statline" aria-label={isVi ? 'Thống kê kho hoạt động' : 'Activity library statistics'}>
+              <span><Gamepad2 size={14}/><b>{activities.length}</b>{isVi ? 'hoạt động' : 'activities'}</span>
+              <span className="is-vocabulary"><BookOpen size={14}/><b>{focusCounts.vocabulary}</b>Vocabulary</span>
+              <span className="is-grammar"><Layers3 size={14}/><b>{focusCounts.grammar}</b>Grammar</span>
+              <span className="is-skills"><MonitorPlay size={14}/><b>{focusCounts.skills}</b>{isVi ? 'Kỹ năng' : 'Skills'}</span>
+            </div>
+            <div className="lcs-assessment-launchers">
+              {isLeader && <button className="lcs-arcade-create" type="button" disabled={observerReadOnly} onClick={openNewActivity}>
+                <span className="lcs-cta-icon"><Plus size={20}/></span>
+                <span className="lcs-cta-copy"><strong>{isVi ? 'Tạo hoạt động' : 'Create activity'}</strong>
+                <small>{isVi ? 'Thiết kế bài kiểm tra riêng' : 'Design your own activity'}</small></span>
+                <ChevronRight className="lcs-cta-chevron" size={17}/></button>}
+              <button className="lcs-open-reports" type="button"
+                onClick={onReports}>
+                <span className="lcs-cta-icon"><BarChart3 size={20}/></span>
+                <span className="lcs-cta-copy"><strong>{isVi ? 'Báo cáo' : 'Reports'}</strong>
+                <small>{isVi ? 'Kết quả và phân tích chi tiết' : 'Results and insights'}</small></span>
+                <ChevronRight className="lcs-cta-chevron" size={17}/></button>
+              <button className="lcs-start-assessment" type="button"
+                disabled={observerReadOnly} onClick={onStart}>
+                <span className="lcs-cta-icon"><ClipboardCheck size={20}/></span>
+                <span className="lcs-cta-copy"><strong>{isVi ? 'Bắt đầu đánh giá' : 'Start assessment'}</strong>
+                <small>{isVi ? 'Tổ chức phiên cho lớp học' : 'Start a class session'}</small></span>
+                <ChevronRight className="lcs-cta-chevron" size={17}/></button>
+            </div>
+          </div>
+        </div>
+      </header>);
+}
+
+// Observer library mounts only the shared production hero and card presentation.
+// The regular editor, activity runner, journal, storage and write hooks never mount.
+export function LessonCheckObserverLibrary({language='vi',hueEditorial=false,activities=[],onReports}){
+ const isVi=language==='vi';
+ const [hero,setHero]=useState(()=>normalizeLessonCheckHero(DEFAULT_LESSON_CHECK_HERO));
+ const [query,setQuery]=useState(''),[focusFilter,setFocusFilter]=useState('all'),[grade,setGrade]=useState('all'),[page,setPage]=useState(1),[selected,setSelected]=useState(null);
+ useEffect(()=>{let live=true;readLessonCheckHero().then(r=>{if(live)setHero(normalizeLessonCheckHero(r.published));}).catch(()=>{});return()=>{live=false};},[]);
+ const groups=[['all',Grid2X2,isVi?'Tất cả':'All'],['vocabulary',BookOpen,'Vocabulary'],['grammar',Layers3,'Grammar'],['skills',MonitorPlay,isVi?'Kỹ năng':'Skills']];
+ const matchFocus=(item,focus)=>focus==='all'||(focus==='skills'?['skills','reading','listening','speaking','writing'].includes(item.focusArea):item.focusArea===focus);
+ const focusCounts=Object.fromEntries(groups.map(([key])=>[key,activities.filter(a=>matchFocus(a,key)).length]));
+ const filtered=activities.filter(a=>matchFocus(a,focusFilter)&&(grade==='all'||String(a.grade)===grade)&&matchesActivityTitle(a.title,query));
+ const count=Math.max(1,Math.ceil(filtered.length/12)),current=Math.min(count,page),rows=filtered.slice((current-1)*12,current*12);
+ return <div className={`lcs-page lcs-page--library ${hueEditorial?'lcs-page--hue-editorial':''}`}>
+  <AssessmentLibraryHero language={language} hueEditorial={hueEditorial} activeHero={hero} activities={activities} focusCounts={focusCounts} isLeader observerReadOnly onReports={onReports}/>
+  <section className="lcs-arcade-library" id="lcs5-activity-library">
+   <div className="lcs-arcade-nav"><nav className="lcs-arcade-tabs" aria-label={isVi?'Bộ lọc hoạt động':'Activity filters'}>{groups.map(([key,Icon,label])=><button key={key} type="button" className={(focusFilter===key?'is-active ':'')+'is-'+key} onClick={()=>{setFocusFilter(key);setPage(1);}}><Icon size={18}/><strong>{label}</strong><span>{focusCounts[key]}</span></button>)}</nav></div>
+   <div className="lcs-arcade-filters"><select value={grade} onChange={e=>{setGrade(e.target.value);setPage(1);}} aria-label={isVi?'Khối':'Grade'}><option value="all">{isVi?'Tất cả khối':'All grades'}</option>{[10,11,12].map(n=><option key={n}>{n}</option>)}</select><div className="lcs-filter-quick-search lcs-search-always-visible"><Search size={18}/><input type="search" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}} placeholder={isVi?'Tìm nhanh tên hoạt động…':'Search activity names…'}/></div></div>
+   <div className="lcs-arcade-results-head"><span>{filtered.length} {isVi?'hoạt động':'activities'}</span><div><button type="button" disabled={current<=1} onClick={()=>setPage(current-1)}><ChevronLeft size={16}/></button> {current}/{count} <button type="button" disabled={current>=count} onClick={()=>setPage(current+1)}><ChevronRight size={16}/></button></div></div>
+   <div className="lcs-arcade-grid lcs-arcade-grid--soft-enter" key={current}>
+    {rows.map(item=><article key={item.id} className="lcs-arcade-card">
+     <ActivityCardPreview activity={item} canLoad isLeader language={language} onOpen={()=>setSelected(item)}/>
+     <div className="lcs-arcade-card-copy"><div className="lcs-arcade-meta"><strong>{labelForType(item.type,language)}</strong><span>·</span><span>{compactDateOnly(item.updatedAt,language)}</span></div>
+     <div className="lcs-arcade-titleline"><div className="lcs-arcade-titlecopy"><h3>{item.title}</h3><p>Global Success {item.grade||'—'} · Unit {item.unitNo||'—'} · {item.lessonTitle||(isVi?'Hoạt động bổ sung':'Extra activity')}</p></div>
+     <div className="lcs-arcade-card-actions"><button type="button" disabled title={isVi?'Chỉnh sửa':'Edit'}><Edit3 size={17}/></button><button type="button" disabled title={isVi?'Xóa':'Delete'}><Trash2 size={17}/></button></div></div>
+     <div className="lcs5-card-toolbar"><button type="button" onClick={()=>setSelected(item)}><Info size={14}/>{isVi?'Xem nhanh':'Preview'}</button></div>
+     <div className="lcs-arcade-card-tags"><span className={`lcs-focus-chip is-${item.focusArea||'unclassified'}`}>{labelForFocusArea(item.focusArea,language)}</span>{item.classLabel?<span className="lcs-class-chip">{item.classLabel}</span>:null}</div></div>
+    </article>)}
+   </div>
+   {selected&&<section className="lcs-panel"><div className="lcs-panel-head"><h2>{selected.title}</h2><button type="button" onClick={()=>setSelected(null)}><X size={18}/></button></div>{selected.thumbnailUrl&&<img src={selected.thumbnailUrl} alt={selected.title} style={{maxWidth:'100%',maxHeight:360}}/>}<p>{selected.notes}</p><p>{isVi?'Chỉ xem thông tin. Chưa hỗ trợ chạy phiên đánh giá trong chế độ quan sát.':'Metadata preview only. Running assessments is not supported in observer mode.'}</p></section>}
+  </section>
+ </div>;
+}
+
 export default function LessonCheckStudio({ language = 'vi', currentUser, hueEditorial = false }) {
   const isVi = language === 'vi';
   const t=(text)=>assessmentText(text,language);
@@ -1459,68 +1559,7 @@ export default function LessonCheckStudio({ language = 'vi', currentUser, hueEdi
 
   return (
     <div className={`lcs-page lcs-page--library ${hueEditorial ? 'lcs-page--hue-editorial' : ''} ${assessmentWorkspaceView ? 'is-assessment-open' : ''}`}>
-      <header className={'lcs-arcade-head lch-hero lch-hero--compact' + (hasHeroMedia ? ' has-custom-media' : '')}
-        style={{'--lch-protection':activeHero.leftProtection / 100}}>
-        {hasHeroMedia && <div className="lch-hero-media" aria-hidden="true">
-          {activeHero.backgroundType==='video'
-            ? <video src={activeHero.backgroundUrl} autoPlay muted loop playsInline preload="metadata"
-              style={{objectFit:activeHero.backgroundFit,objectPosition:activeHero.positionX+'% '+activeHero.positionY+'%',opacity:activeHero.opacity/100}}/>
-            : <img key={activeHero.backgroundUrl} src={heroDisplaySource(activeHero)} alt="" decoding="async"
-              onError={event=>{const el=event.currentTarget;const original=activeHero.backgroundUrl;const fallback=activeHero.originalBackgroundUrl;const resolved=url=>new URL(url,window.location.href).href;if(original && el.src!==resolved(original) && el.src===resolved(heroDisplaySource(activeHero)))el.src=original;else if(fallback && el.src!==resolved(fallback))el.src=fallback;}}
-              style={{objectFit:activeHero.backgroundFit,objectPosition:activeHero.positionX+'% '+activeHero.positionY+'%',opacity:activeHero.opacity/100}}/>}
-        </div>}
-        <div className="lch-hero-protection" aria-hidden="true"/>
-        {hueEditorial && !hasHeroMedia && activeHero.showMascot && <div className="lcs-hue-art" aria-hidden="true"/>}
-        {(!hasHeroMedia || activeHero.showMascot) ? <img
-          className="lcs-hero-art"
-          src="/lesson-check-hero-mascot-minimal.svg"
-          alt=""
-          aria-hidden="true"
-          decoding="async"
-          draggable="false"
-        /> : null}
-        {isLeader && <button type="button" className="lch-hero-edit"
-          onClick={openLessonHeroEditor}
-          title={isVi?'Chỉnh sửa nền Hero Kiểm tra':'Edit Assessment Hero background'}
-          aria-label={isVi?'Chỉnh sửa nền Hero Kiểm tra':'Edit Assessment Hero background'}>
-          <Edit3 size={17} aria-hidden="true"/><span>{isVi?'Chỉnh sửa Hero':'Edit Hero'}</span>
-        </button>}
-        <div className="lcs-hero-main">
-          <div className="lcs-hero-copy">
-            <div className="lcs-arcade-title-row">
-              <h1 className="lcs-assessment-system-title">
-                <span className="is-fun">{isVi ? 'Hệ thống' : 'Assessment'}</span>{' '}
-                <span className="is-assessment">{isVi ? 'Kiểm tra, đánh giá' : 'System'}</span>
-              </h1>
-            </div>
-            <div className="lcs-hero-statline" aria-label={isVi ? 'Thống kê kho hoạt động' : 'Activity library statistics'}>
-              <span><Gamepad2 size={14}/><b>{activities.length}</b>{isVi ? 'hoạt động' : 'activities'}</span>
-              <span className="is-vocabulary"><BookOpen size={14}/><b>{focusCounts.vocabulary}</b>Vocabulary</span>
-              <span className="is-grammar"><Layers3 size={14}/><b>{focusCounts.grammar}</b>Grammar</span>
-              <span className="is-skills"><MonitorPlay size={14}/><b>{focusCounts.skills}</b>{isVi ? 'Kỹ năng' : 'Skills'}</span>
-            </div>
-            <div className="lcs-assessment-launchers">
-              {isLeader && <button className="lcs-arcade-create" type="button" onClick={openNewActivity}>
-                <span className="lcs-cta-icon"><Plus size={20}/></span>
-                <span className="lcs-cta-copy"><strong>{isVi ? 'Tạo hoạt động' : 'Create activity'}</strong>
-                <small>{isVi ? 'Thiết kế bài kiểm tra riêng' : 'Design your own activity'}</small></span>
-                <ChevronRight className="lcs-cta-chevron" size={17}/></button>}
-              <button className="lcs-open-reports" type="button"
-                onClick={() => { setAssessmentWorkspaceView('reports'); setAssessmentWorkspaceVisible(true); }}>
-                <span className="lcs-cta-icon"><BarChart3 size={20}/></span>
-                <span className="lcs-cta-copy"><strong>{isVi ? 'Báo cáo' : 'Reports'}</strong>
-                <small>{isVi ? 'Kết quả và phân tích chi tiết' : 'Results and insights'}</small></span>
-                <ChevronRight className="lcs-cta-chevron" size={17}/></button>
-              <button className="lcs-start-assessment" type="button"
-                onClick={() => { setAssessmentWorkspaceView('session'); setAssessmentWorkspaceVisible(true); }}>
-                <span className="lcs-cta-icon"><ClipboardCheck size={20}/></span>
-                <span className="lcs-cta-copy"><strong>{isVi ? 'Bắt đầu đánh giá' : 'Start assessment'}</strong>
-                <small>{isVi ? 'Tổ chức phiên cho lớp học' : 'Start a class session'}</small></span>
-                <ChevronRight className="lcs-cta-chevron" size={17}/></button>
-            </div>
-          </div>
-        </div>
-      </header>
+      <AssessmentLibraryHero language={language} hueEditorial={hueEditorial} activeHero={activeHero} activities={activities} focusCounts={focusCounts} isLeader={isLeader} openLessonHeroEditor={openLessonHeroEditor} openNewActivity={openNewActivity} onReports={()=>{setAssessmentWorkspaceView('reports');setAssessmentWorkspaceVisible(true);}} onStart={()=>{setAssessmentWorkspaceView('session');setAssessmentWorkspaceVisible(true);}}/>
       <React.Suspense fallback={null}>
         <LessonCheckHeroEditor open={heroEditorOpen}
           initialConfig={heroDraft || heroPublished}
