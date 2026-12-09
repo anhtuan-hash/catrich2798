@@ -414,7 +414,7 @@ function AssessmentLibraryHero({language,hueEditorial,activeHero,activities,focu
                 <small>{isVi ? 'Thiết kế bài kiểm tra riêng' : 'Design your own activity'}</small></span>
                 <ChevronRight className="lcs-cta-chevron" size={17}/></button>}
               <button className="lcs-open-reports" type="button"
-                onClick={onReports}>
+                disabled={observerReadOnly && !onReports} onClick={onReports}>
                 <span className="lcs-cta-icon"><BarChart3 size={20}/></span>
                 <span className="lcs-cta-copy"><strong>{isVi ? 'Báo cáo' : 'Reports'}</strong>
                 <small>{isVi ? 'Kết quả và phân tích chi tiết' : 'Results and insights'}</small></span>
