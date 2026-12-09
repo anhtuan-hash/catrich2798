@@ -248,9 +248,9 @@
 @media(max-width:850px){.hr-page.hr-v4 .hrs-shell[data-section="studentRecords"] .hrs-sidebar{display:block}}
 
 /* Conduct Studio — compact weekly ledger, same tokens and rhythm as Overview. */
-.hr-page.hr-v4 .hrs-shell[data-section="conduct"]{align-items:stretch}
-.hr-page.hr-v4 .hrs-shell[data-section="conduct"] .hrs-sidebar{align-self:stretch;position:static;display:flex;flex-direction:column}
-.hr-page.hr-v4 .hrs-shell[data-section="conduct"] .hrs-sidebar-nav{flex:1;align-content:start}
+.hr-page.hr-v4 .hrs-shell[data-section="conduct"]{align-items:start}
+.hr-page.hr-v4 .hrs-shell[data-section="conduct"] .hrs-sidebar{align-self:start;position:sticky;top:100px;display:block}
+.hr-page.hr-v4 .hrs-shell[data-section="conduct"] .hrs-sidebar-nav{align-content:start}
 .hr-page.hr-v4 .hrs-main .hrs-conduct-insights{padding:0!important;margin:0 0 12px!important;border:0!important;background:transparent!important;gap:8px!important;box-shadow:none!important}
 .hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch}
 .hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-stat{display:flex;align-items:center;min-height:84px;padding:13px;border:1px solid var(--hrs-line);border-radius:8px;background:var(--hrs-paper);gap:10px}
@@ -334,3 +334,43 @@
 @media(max-width:1200px){.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hr-page.hr-v4 .hrs-conduct-editorial .hr-school-plan-week{grid-template-columns:76px minmax(0,1fr)}.hr-page.hr-v4 .hrs-conduct-editorial .hr-school-plan-week-meta{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}.hr-page.hr-v4 .hrs-conduct-editorial .hr-school-plan-week-meta>span{flex-direction:column}}
 @media(max-width:850px){.hr-page.hr-v4 .hrs-shell[data-section="conduct"] .hrs-sidebar{display:block}.hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hr-page.hr-v4 .hrs-conduct-editorial>.hrs-subnav{display:flex;overflow-x:auto}.hr-page.hr-v4 .hrs-conduct-editorial>.hrs-subnav>button{white-space:nowrap}.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-hero{grid-template-columns:minmax(0,1fr)}.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-hero>div:first-child{border-right:0;padding-right:0}.hr-page.hr-v4 .hrs-conduct-editorial .hr-form-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-picker,.hr-page.hr-v4 .hrs-conduct-editorial .hr-form-grid.four,.hr-page.hr-v4 .hrs-conduct-editorial .hr-form-grid.two,.hr-page.hr-v4 .hrs-conduct-editorial .hr-school-plan-week-meta{grid-template-columns:minmax(0,1fr)}.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-nav{width:100%}}
+
+/* Conduct editorial second pass: restore readable hierarchy and remove empty stretch. */
+.hr-page.hr-v4 .hrs-shell[data-section="conduct"] .hrs-page-heading h2{font-size:24px!important;line-height:1.15!important}
+.hr-page.hr-v4 .hrs-shell[data-section="conduct"] .hrs-main{gap:12px}
+.hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-stat{background:#fffdf8!important;min-height:92px!important;border-radius:9px!important;padding:14px!important;gap:12px!important}
+.hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-stat-symbol{width:42px!important;height:42px!important;flex:0 0 42px!important;border-radius:50%!important;background:var(--soft)!important;color:var(--accent)!important}
+.hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-stat small{font-size:14px!important;font-weight:650!important;color:#142f40!important}
+.hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-stat strong{font-size:32px!important;font-weight:800!important}
+.hr-page.hr-v4 .hrs-conduct-editorial>.hrs-subnav{background:#fffdf8!important;padding:5px!important}
+.hr-page.hr-v4 .hrs-conduct-editorial>.hrs-subnav>button{min-height:43px!important;font-weight:650!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-hero{grid-template-columns:minmax(150px,.52fr) minmax(0,1.48fr);padding:12px 16px!important;gap:14px!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-hero>div:first-child{display:flex;flex-direction:column;justify-content:center}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-picker{padding:8px 12px!important;background:#f7f3ea!important;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:8px}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-picker>button{grid-column:auto;width:auto;white-space:nowrap;font-size:13px!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-picker label>span{font-weight:700;font-size:13px!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-cycle strong{font-size:32px!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-school-plan-week{padding:10px 14px!important;gap:14px}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-school-plan-week-meta>span{background:transparent!important;border:0!important;border-bottom:1px solid var(--hrs-line)!important;border-radius:0!important;padding:5px 0}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-stat{border:1px solid var(--hrs-line)!important;border-top:3px solid #367568!important;background:#fffdf8!important;min-height:94px!important;gap:6px!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-stat.blue{border-top-color:#527eaa!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-stat.orange{border-top-color:#bd8c43!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-stat.red{border-top-color:#a51c30!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-stat strong{color:var(--hrs-ink)!important;font-size:30px!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-stat small{font-size:13px!important;font-weight:650!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-entry,.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-review{background:#fffdf8!important;padding:16px!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-entry .hr-panel-head,.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-review-head{margin-bottom:10px!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-review-head{display:grid!important;grid-template-columns:minmax(155px,auto) minmax(0,1fr);align-items:end;gap:10px}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-review-head>div:first-child{align-self:center}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-nav{flex-wrap:nowrap;min-width:0}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-nav label{min-width:0}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-nav button{flex:0 0 auto;white-space:nowrap}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-tabs{background:#f1ece3!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-rule-preview{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px!important;min-height:0!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-rule-preview>div{min-width:0}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-rule-preview aside{flex:0 0 auto;min-width:0}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-scroll-region{max-height:clamp(330px,54vh,570px)!important}
+@media(max-width:1350px){.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-picker{grid-template-columns:minmax(0,1fr) auto}.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-picker>button{grid-column:1/-1}}
+@media(max-width:1000px){.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-review-head{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:850px){.hr-page.hr-v4 .hrs-shell[data-section="conduct"] .hrs-sidebar{position:static}.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-hero{grid-template-columns:1fr}}
+@media(max-width:500px){.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-nav{flex-wrap:wrap}.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-picker{grid-template-columns:1fr}.hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-stat{padding:10px!important;gap:7px!important}.hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-stat-symbol{width:30px!important;height:30px!important;flex-basis:30px!important}}
