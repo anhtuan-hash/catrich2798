@@ -62,6 +62,7 @@ export function invalidateResourceRefresh(){
   invalidateSupabaseReadCacheForTable('resource_items');
   invalidateSupabaseReadCacheForTable('resource_category_overview');
 }
+export function seedSandboxResources(rows){applyCloudSnapshot((rows||[]).map(fromCloudRow));}
 function applyCloudSnapshot(cloudItems){
   updateResourceLibrary(store=>{
     const driveIds=new Set(cloudItems.map(item=>item.driveFileId).filter(Boolean));
@@ -183,6 +184,7 @@ export function resourceId(prefix = 'res') {
 }
 
 export async function syncResourcesFromCloud({force=false}={}) {
+  if(typeof window!=='undefined'&&window.location.origin==='https://augustverse-admin-sandbox.vercel.app')return {ok:true,count:loadResourceLibrary().items.length,rows:loadResourceLibrary().items,simulated:true};
   if (!isSupabaseConfigured || !supabase) return { ok: false, reason: 'Supabase chưa cấu hình' };
   if(mainSiteModulesDisabled){if(force)invalidateResourceRefresh();return syncScopedResources();}
   if (resourceSyncPromise) return resourceSyncPromise;
