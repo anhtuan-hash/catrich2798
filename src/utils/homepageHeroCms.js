@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, supabase } from './supabase.js';
+import { isSupabaseConfigured, supabase } from '../sandbox/presentation.mjs';
 
 export const HOME_HERO_TABLE = 'homepage_hero_settings';
 export const HOME_HERO_PUBLIC_TABLE = 'homepage_hero_public';
