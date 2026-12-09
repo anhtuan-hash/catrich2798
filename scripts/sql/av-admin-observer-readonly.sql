@@ -133,9 +133,9 @@ grant execute on function private.av_admin_observer_read(text,text,text,text,int
 create or replace function public.av_admin_observer_read(
   p_module text, p_workspace_id text default null, p_class_name text default null,
   p_school_year text default null, p_offset integer default 0
-) returns jsonb language sql stable security invoker set search_path='' as $
+) returns jsonb language sql stable security invoker set search_path='' as $observer_wrapper$
   select private.av_admin_observer_read(p_module,p_workspace_id,p_class_name,p_school_year,p_offset);
-$;
+$observer_wrapper$;
 revoke all on function public.av_admin_observer_read(text,text,text,text,integer) from public,anon,authenticated;
 grant execute on function public.av_admin_observer_read(text,text,text,text,integer) to authenticated;
 -- Explicitly disabled by default. A separately reviewed activation must set
