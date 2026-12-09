@@ -22,6 +22,7 @@ export default function TeacherFirstLoginPasswordGate({ currentUser, language = 
   const [saving, setSaving] = useState(false);
   const [passwordChanged, setPasswordChanged] = useState(false);
   const [message, setMessage] = useState('');
+  const [deferredFor, setDeferredFor] = useState('');
   const firstInput = useRef(null);
   const requestId = useRef(0);
 
@@ -55,7 +56,16 @@ export default function TeacherFirstLoginPasswordGate({ currentUser, language = 
 
   const mustChange = profile?.mustChangePassword === true;
   const unresolvedTemporaryAccount = !profile && temporaryAccount;
-  const show = eligible && (mustChange || unresolvedTemporaryAccount);
+  // Dismiss only the reminder, not the server's password-rotation requirement.
+  const show = eligible && (mustChange || unresolvedTemporaryAccount) && deferredFor !== userId;
+  const canDefer = mustChange && !checking && !saving && !passwordChanged;
+  const defer = () => {
+    if (!canDefer) return;
+    setForm({ current: '', next: '', confirm: '' });
+    setMessage('');
+    setDeferredFor(userId);
+  };
+  useEffect(() => { setDeferredFor(''); }, [userId]);
 
   useEffect(() => {
     if (!show) return undefined;
@@ -150,13 +160,13 @@ export default function TeacherFirstLoginPasswordGate({ currentUser, language = 
           <span className="bes-first-password-icon"><LockKeyhole size={30} /></span>
           <div>
             <span className="bes-first-password-eyebrow">{vi ? 'BẢO MẬT TÀI KHOẢN' : 'ACCOUNT SECURITY'}</span>
-            <h2 id="bes-first-password-title">{vi ? 'Đổi mật khẩu để tiếp tục' : 'Change your password to continue'}</h2>
+            <h2 id="bes-first-password-title">{vi ? 'Đổi mật khẩu tạm' : 'Change your temporary password'}</h2>
           </div>
         </div>
         <p id="bes-first-password-details">
           {vi
-            ? 'Tài khoản đang sử dụng mật khẩu tạm. Để bảo vệ tài liệu của tổ chuyên môn, hãy đặt mật khẩu riêng trước khi xem và tải tệp.'
-            : 'Your account uses a temporary password. Set a private password before viewing or downloading department files.'}
+            ? 'Tài khoản đang sử dụng mật khẩu tạm. Để bảo vệ tài liệu của tổ chuyên môn, bạn có thể đổi mật khẩu ngay hoặc để sau. Tài liệu nội bộ vẫn yêu cầu đổi mật khẩu trước khi truy cập.'
+            : 'Your account uses a temporary password. You can change it now or later. Protected department files still require password rotation.'}
         </p>
         {checking && !profile ? (
           <div className="bes-first-password-checking" role="status">
@@ -201,6 +211,7 @@ export default function TeacherFirstLoginPasswordGate({ currentUser, language = 
                 : passwordChanged ? (vi ? 'Đồng bộ quyền truy cập' : 'Sync access')
                   : (vi ? 'Đổi mật khẩu và mở tài liệu' : 'Change password and open files')}
             </button>
+            {mustChange && !passwordChanged && <button type="button" className="bes-first-password-defer" onClick={defer} disabled={!canDefer}>{vi ? 'Đổi sau' : 'Change later'}</button>}
           </form>
         )}
         <div className="bes-first-password-footer">
