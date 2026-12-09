@@ -13,6 +13,8 @@ const workspace=(kind,name)=>({id:'fixture-'+name,status:'active',semester:'Họ
 const seed={presentation:{brian_global_font_settings:[{id:true,font_preset:'be-vietnam-pro',region_fonts:{navigation:'inter',fontSizes:{newswire:14}},updated_at:'2026-12-09T00:00:00Z'}],brian_global_display_settings:[{id:true,show_action_dock:false,show_newswire:true}],gradebook_hero_public:[{id:'gradebook',published_config:{descriptionVi:'Synthetic presentation fixture'},updated_at:'2026-12-09T00:00:00Z'}]},version:1,homeroom:[workspace('homeroom','12.6')],gradebook:['11.3','11.4','12.3','12.6'].map(n=>workspace('subject',n))};
 seed.presentation.lesson_check_activities=Array.from({length:141},(_,i)=>({id:'00000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),title:'Sandbox activity '+String(i+1).padStart(3,'0'),grade:11,unit_no:1,activity_type:'quiz',focus_area:'vocabulary',book_key:'global-success',source_host:'arcade.padlet.com',embed_kind:'url',has_access:true,updated_at:'2026-12-09T00:00:00Z'}));
 seed.presentation.lesson_check_activity_content=seed.presentation.lesson_check_activities.map(a=>({activity_id:a.id,embed_kind:'url',embed_code:'https://arcade.padlet.com/fixture'}));
+const scheduleTime=new Date();scheduleTime.setHours(10,0,0,0);
+seed.presentation.work_hub_items=[{id:'ttcm-fixture',title:'Sandbox TTCM notice',description:'Synthetic communication',item_type:'ttcm_announcement',status:'completed',priority:'normal',source_module:'ttcm',created_by:'offline-demo-admin',owner_id:'offline-demo-admin',assignee_ids:['offline-demo-admin'],attachments:[],metadata:{ttcm:true,ttcm_kind:'announcement'},created_at:scheduleTime.toISOString()},{id:'schedule-fixture',title:'Sandbox schedule fixture',item_type:'task',status:'assigned',priority:'normal',source_module:'work-schedule-import-v1168',created_by:'offline-demo-admin',owner_id:'offline-demo-admin',assignee_ids:['offline-demo-admin'],metadata:{schedule_event:true,schedule_start_at:scheduleTime.toISOString()},due_at:scheduleTime.toISOString(),created_at:scheduleTime.toISOString()}];
 const parentHtml='<!doctype html><meta charset="utf-8"><script>window.events=[];window.addEventListener("message",e=>{const f=document.querySelector("iframe");if(e.origin!=='+JSON.stringify(SANDBOX_ORIGIN)+'||e.source!==f?.contentWindow)return;window.events.push(e.data.type);if(e.data.type==='+JSON.stringify(READY_EVENT)+')e.source.postMessage('+JSON.stringify({type:SEED_EVENT,protocol:PROTOCOL_VERSION,nonce,seed})+','+JSON.stringify(SANDBOX_ORIGIN)+');});</script><iframe style="width:100%;height:95vh" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals allow-forms" src="'+SANDBOX_ORIGIN+'/?session='+nonce+'"></iframe>';
 const mime={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'};
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -59,6 +61,10 @@ try{
  await frame.getByText('Sandbox activity 001',{exact:true}).first().waitFor({timeout:25000});
  const duplicate=frame.getByRole('button',{name:/^Nhân bản$|^Duplicate$/}).first();
  if(await duplicate.count()&&await duplicate.isVisible()) {await duplicate.click();await frame.getByText(/Sandbox activity.*Bản sao|Sandbox activity.*Copy/).first().waitFor({timeout:15000});}
+ await frame.evaluate(()=>{location.hash='#/work-hub'});
+ await frame.locator('.ttcm-reader-card').filter({hasText:'Sandbox TTCM notice'}).first().waitFor({timeout:25000});
+ await frame.locator('.ttcm-m3-workspace-tabs').getByRole('button',{name:'Lịch làm việc'}).click();
+ await frame.getByText('Sandbox schedule fixture',{exact:true}).first().waitFor({timeout:25000});
  await frame.evaluate(()=>{location.hash='#/settings'});
  const openPermissions=async f=>{
    const tile=f.getByRole('button',{name:/^Phân quyền|^Permissions/}).first();
