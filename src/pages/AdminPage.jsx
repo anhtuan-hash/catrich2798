@@ -607,7 +607,7 @@ export default function AdminPage({ language, currentUser }) {
             onReject={(request) => runAction(() => rejectRequest(request), language === 'vi' ? 'Đã từ chối yêu cầu.' : 'Request rejected.')}
           />
 
-          <section className="admin-grid permission-admin-grid">
+          <section className="admin-grid permission-admin-grid" style={currentUser?.sandbox===true?{display:"grid",visibility:"visible"}:undefined}>
             {users.map((user) => (
               <article key={user.id} className={`admin-user-card metro-tile ${user.role === 'admin' ? 'admin-tile' : 'teacher-tile'}`}>
                 <div className="admin-user-top">
