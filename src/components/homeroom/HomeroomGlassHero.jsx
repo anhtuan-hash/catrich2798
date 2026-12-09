@@ -212,6 +212,8 @@ export default function HomeroomGlassHero({
   activeStudents = 0,
   heroConfig = null,
   canEditHero = false,
+  readOnly = false,
+  onNavigate = null,
   onEditHero = null,
 }) {
   const vi = language === 'vi';
@@ -240,6 +242,7 @@ export default function HomeroomGlassHero({
     : (vi ? 'Lưu trên thiết bị' : 'Saved locally');
 
   const navigate = (tab) => {
+    if (readOnly) { onNavigate?.(tab); return; }
     if (typeof window === 'undefined') return;
     window.dispatchEvent(new CustomEvent('bes-homeroom-command', {
       detail: { type: 'homeroom.navigate', workspaceId: workspace?.id || '', tab },
@@ -289,7 +292,7 @@ export default function HomeroomGlassHero({
         : <img src={heroConfig.backgroundUrl} alt="" loading="eager" decoding="async" onError={() => setFailedBackgroundUrl(heroConfig.backgroundUrl)} />}
       <div className="hr-campus-hero__custom-media-wash" />
     </div> : null}
-    {canEditHero ? <button type="button" className="hr-campus-hero__edit"
+    {canEditHero && !readOnly ? <button type="button" className="hr-campus-hero__edit"
       onClick={onEditHero} aria-label={vi ? 'Đổi hình nền Hero Chủ nhiệm' : 'Customize Homeroom Hero background'}
       title={vi ? 'Chỉnh sửa hình nền Hero' : 'Edit Hero background'}><Pencil size={17} strokeWidth={1.9} aria-hidden="true" /></button> : null}
 
@@ -313,8 +316,8 @@ export default function HomeroomGlassHero({
       <div className="hr-campus-hero__actions" aria-label={vi ? 'Thao tác lớp' : 'Class actions'}>
         <button type="button" className="is-dark" onClick={() => navigate('classes')}><Icon type="class" />{vi ? 'Quản lý lớp' : 'Manage class'}</button>
         <button type="button" onClick={() => navigate('students')}><Icon type="people" />{vi ? 'Học sinh' : 'Students'}</button>
-        <button type="button" onClick={exportRoster}><Icon type="download" />{vi ? 'Xuất danh sách' : 'Export roster'}</button>
-        <button type="button" className="is-primary" onClick={addStudent}><Icon type="plus" />{vi ? 'Thêm học sinh' : 'Add student'}</button>
+        <button type="button" disabled={readOnly} onClick={readOnly ? undefined : exportRoster}><Icon type="download" />{vi ? 'Xuất danh sách' : 'Export roster'}</button>
+        <button type="button" className="is-primary" disabled={readOnly} onClick={readOnly ? undefined : addStudent}><Icon type="plus" />{vi ? 'Thêm học sinh' : 'Add student'}</button>
       </div>
     </div>
 
