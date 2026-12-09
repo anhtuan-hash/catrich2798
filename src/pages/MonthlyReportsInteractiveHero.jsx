@@ -233,14 +233,10 @@ export default function MonthlyReportsInteractiveHero() {
   return (
     <>
       <section className="mr-report-lead" aria-label="Báo cáo công việc tháng">
-        <div className="mr-report-lead__eyebrow">BÁO CÁO CÔNG VIỆC</div>
-        <h1>
-          Báo cáo công<br />việc tháng
-          {reportMonthNumber && <span> {reportMonthNumber}</span>}
-        </h1>
-        <p>Tổng kết · Đánh giá · Định hướng</p>
-        <div className="mr-report-lead__note" aria-hidden="true">Mỗi nỗ lực<br />đều tạo nên<br />sự thay đổi tích cực!</div>
-        <div className="mr-report-lead__badge" aria-hidden="true">Better<br />Teachers<br />Brighter<br />Futures</div>
+        <div className="mr-report-copy">
+          <div className="mr-report-lead__eyebrow">BÁO CÁO CÔNG VIỆC</div>
+          <h1>Báo cáo công việc tháng{reportMonthNumber && <span> {reportMonthNumber}</span>}</h1>
+        </div>
       </section>
 
       <aside className="mr-report-sidebar" aria-label="Trạng thái và hướng dẫn báo cáo">
@@ -312,7 +308,7 @@ export default function MonthlyReportsInteractiveHero() {
           <blockquote>
             “Giáo dục hôm nay<br />vì những cơ hội ngày mai”
             <span>♥</span>
-            <small>— Brian English —</small>
+            <small>— @augustverse —</small>
           </blockquote>
         </section>
       </aside>

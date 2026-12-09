@@ -101,3 +101,6 @@ body[data-theme='dark'] .bes-vn-motif,
     display: none !important;
   }
 }
+
+/* Report editing is a distraction-free surface; do not alter saved atmosphere preferences. Portal-safe selector also covers overlays mounted outside the app shell. */
+body:has(.app-shell .btp-shell) .bes-vn-atmosphere {display:none!important;}
