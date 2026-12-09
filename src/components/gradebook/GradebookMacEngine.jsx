@@ -15,8 +15,9 @@ import './GradebookMacEngine.css';
 import './AugustverseExportDialog.css';
 import './GradebookMacUtilities.css';
 import { scoreEntryDraftIsAllowed, normalizeTeacherScoreInput } from '../../utils/gradebookScoreEntry.mjs';
+import { downloadQuickGradeTemplate, previewQuickGradeTemplate, readGradebookXlsx } from '../../utils/gradebookExcelImport.js';
 import { filterGradebookStudentView } from '../../utils/gradebookStudentView.js';
-import { Plus, Search, ArrowDownToLine, ChevronRight, Check, FileSpreadsheet, FileText, Save, SlidersHorizontal, X, ChevronDown, LayoutGrid, GraduationCap, BarChart3, Settings2, BookOpen, ShieldCheck, UsersRound } from 'lucide-react';
+import { Plus, Search, ArrowDownToLine, Upload, Download, ChevronRight, Check, FileSpreadsheet, FileText, Save, SlidersHorizontal, X, ChevronDown, LayoutGrid, GraduationCap, BarChart3, Settings2, BookOpen, ShieldCheck, UsersRound } from 'lucide-react';
 import GradebookOverview from '../../features/gradebook/components/GradebookOverview.jsx';
 import GradebookProductivityPanel from './GradebookProductivityPanel.jsx';
 import GradebookSemesterMission from './GradebookSemesterMission.jsx';
@@ -342,6 +343,48 @@ function PlusCountInput({ value, onChange, label, disabled=false }) {
     onWheel={(event) => event.currentTarget.blur()}
     placeholder="0"
   />;
+}
+
+function QuickGradeImport({scope,students,columns,scores,disabled,onApply}){
+  const input=useRef(null),dialog=useRef(null),busyRef=useRef(false);
+  const [rows,setRows]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[fileName,setFileName]=useState('');
+  const preview=useMemo(()=>rows?previewQuickGradeTemplate({rows,scope,students,columns,scores}):null,[rows,scope,students,columns,scores]);
+  const close=()=>{dialog.current?.close();setRows(null);setError('');};
+  async function download(){
+    if(disabled||busyRef.current)return;
+    busyRef.current=true;setBusy(true);setError('');
+    try{await downloadQuickGradeTemplate({scope,students,columns});}
+    catch(e){setError(e.message||'Không tải được mẫu.');dialog.current?.showModal();}
+    finally{busyRef.current=false;setBusy(false);}
+  }
+  async function load(file){
+    if(!file||disabled||busyRef.current)return;
+    busyRef.current=true;setBusy(true);setRows(null);setError('');setFileName(file.name);
+    dialog.current?.showModal();
+    try{
+      const data=await readGradebookXlsx(file,{sheet:'Nhập điểm'});
+      if(data.selectedSheet!=='Nhập điểm')throw new Error('Không tìm thấy sheet Nhập điểm trong file mẫu.');
+      setRows(data.rows);
+    }catch(e){setError(e.message||'Không đọc được tệp.');}
+    finally{busyRef.current=false;setBusy(false);}
+  }
+  return <>
+    <button type="button" className="aug-button aug-quick-grade-template" disabled={disabled||busy} onClick={download} title="Tải file Excel mẫu theo lớp và cột điểm"><Download size={15}/> Tải file mẫu</button>
+    <button type="button" className="aug-button aug-quick-grade-upload" disabled={disabled||busy} onClick={()=>input.current?.click()}><Upload size={15}/> Import điểm</button>
+    <input ref={input} type="file" hidden accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={e=>{const file=e.target.files?.[0];e.target.value='';load(file);}}/>
+    <dialog ref={dialog} className="aug-quick-grade-dialog" onCancel={e=>{e.preventDefault();if(!busy)close();}}>
+      <header><h2>Import điểm Excel</h2><button type="button" onClick={close} disabled={busy} aria-label="Đóng"><X size={20}/></button></header>
+      <p>{scope.className} · {scope.subjectName} · {scope.semesterLabel} · {scope.viewLabel}</p>
+      {fileName&&<p className="aug-quick-grade-file">{fileName}</p>}
+      {busy&&<p role="status">Đang đọc và kiểm tra tệp…</p>}
+      {error&&<p role="alert" className="aug-quick-grade-error">{error}</p>}
+      {preview&&<>
+        <div className="aug-quick-grade-stats"><span><b>{preview.matched}</b> Học sinh khớp</span><span><b>{preview.entries.length}</b> Ô điểm nhập</span><span><b>{preview.overwrites}</b> Ô ghi đè</span></div>
+        {preview.errors.length>0?<div role="alert" className="aug-quick-grade-error"><strong>{preview.errors.length} lỗi — cần sửa file trước khi nhập.</strong><ul>{preview.errors.slice(0,25).map((e,i)=><li key={i}>{e.row?'Dòng '+e.row+(e.column?', cột '+e.column:'')+': ':''}{e.reason}</li>)}</ul></div>:<p>Ô trống được bỏ qua. {preview.overwrites?'Xác nhận sẽ thay thế '+preview.overwrites+' điểm hiện có. ':''}Điểm được đưa vào bảng nháp, chưa ghi dữ liệu cho đến khi bấm Lưu điểm.</p>}
+      </>}
+      <footer><button type="button" className="aug-button" disabled={busy} onClick={close}>Hủy</button><button type="button" className="aug-button aug-button-primary" disabled={disabled||busy||!preview?.entries.length||Boolean(preview?.errors.length)} onClick={()=>{if(disabled||busy||!preview?.entries.length||preview.errors.length)return;onApply(preview.entries);close();}}>Xác nhận nhập điểm</button></footer>
+    </dialog>
+  </>;
 }
 
 export default function GradebookMacEngine({ workspace, onCommit, currentUser, teachingOverview, classManagement, supportPanel, gradebookAction, onDirtyChange, semesterIdExternal, onSemesterChangeExternal, studioScreen='grades', onStudioScreen, onHeroEdit }) {
@@ -1062,6 +1105,15 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   const scoreScreen=studioScreen==='grades'||studioScreen==='mock';
   const statusText=savePending?'Đang lưu…':dirty?'Chưa lưu':'Đã lưu';
   const overview=<GradebookOverview students={students} semester={activeSemester} progress={missionSummary} sections={missionSections} audit={gradebook.auditHistory||[]} onNavigate={screen=>onStudioScreen?.(screen)} onSection={openMissionSection}/>;
+  const quickScope={workspaceId:workspace.id,subjectKey:activeSubjectKey,semesterId,view,className:workspace.classProfile?.className||'',subjectName:activeSubject?.name||'',semesterLabel,viewLabel:labels[view]};
+  const quickColumns=activeRound?activeRound.columns:['midterm','final'].includes(view)?[{id:view,label:labels[view]}]:[];
+  const quickScores=activeRound?activeRound.scores:Object.fromEntries(students.map(s=>[s.id,{[view]:activeSemester[view]?.scores?.[s.id]}]));
+  const applyQuickScores=entries=>{
+    if(finalized||savePending||!quickColumns.length)return;
+    if(activeRound)applyPaste(entries);
+    else if(['midterm','final'].includes(view))mutate(semester=>{for(const entry of entries)if(studentIds.includes(entry.studentId)&&entry.columnId===view)semester[view].scores[entry.studentId]=entry.value;});
+    setWorkbenchNotice('Đã nhập '+entries.length+' ô điểm từ Excel. Bấm Lưu điểm để ghi dữ liệu.');
+  };
   const entryToolbar = (<WorkspaceToolbar className={onStudioScreen&&['grades','mock'].includes(studioScreen)?'gbmac-toolbar aug-regular-toolbar':'gbmac-toolbar'}>
         <label className={onStudioScreen?'aug-search':'gbmac-search'}>
           <Search size={17} aria-hidden="true"/>{!onStudioScreen?<span className="sr-only">Tìm học sinh</span>:null}
@@ -1078,6 +1130,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
           </select>
         </label>
         <div className={onStudioScreen&&['grades','mock'].includes(studioScreen)?'aug-regular-actions':'gbmac-primary-actions'}>
+          {quickColumns.length>0&&studioScreen==='grades'?<QuickGradeImport key={JSON.stringify([workspace.id,activeSubjectKey,semesterId,view,quickColumns.map(c=>c.id),studentIds])} scope={quickScope} students={students} columns={quickColumns} scores={quickScores} disabled={finalized||savePending||!students.length} onApply={applyQuickScores}/>:null}
           {dirty ? <button type="button" className={onStudioScreen?'aug-button':'gbmac-undo'} disabled={savePending} onClick={discard}>Hoàn tác</button> : null}
           <PrimaryButton type="button" className={onStudioScreen?undefined:'gbmac-save'} onClick={save} disabled={!dirty||savePending}>
             <Save size={16} aria-hidden="true"/>{savePending?'Đang lưu…':'Lưu điểm'}
