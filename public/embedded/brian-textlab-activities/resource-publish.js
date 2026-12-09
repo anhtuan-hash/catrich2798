@@ -77,7 +77,7 @@
       return;
     }
     if (window.parent === window) {
-      setStatus("Hãy mở TextLab bên trong Brian để chia sẻ vào Kho học liệu.", "error");
+      setStatus("Hãy mở TextLab bên trong AUGUSTVERSE để chia sẻ vào Kho học liệu.", "error");
       return;
     }
     if (!window.BrianTextLabExport?.buildVerifiedHtml) {
