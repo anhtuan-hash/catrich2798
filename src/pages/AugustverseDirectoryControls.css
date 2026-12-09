@@ -7,3 +7,12 @@
 #root .av-directory-controls .av-directory-command:focus-visible{outline:2px solid #a51c30;outline-offset:2px}
 @media(max-width:760px){#root .apps-directory-native>.av-directory-controls{width:calc(100% - 24px);grid-template-columns:minmax(0,1fr) auto;gap:8px}#root .av-directory-controls .av-directory-search{grid-column:1/-1}#root .av-directory-controls .av-directory-density{justify-self:end}}
 @media(max-width:380px){#root .av-directory-controls .av-directory-command kbd{display:none}}
+
+/* Added-app management: destructive actions are distinct from rename. */
+.av-app-management-dialog .av-app-delete-action{display:flex!important;align-items:center;gap:8px;justify-content:flex-start;width:100%;margin-top:14px;padding:9px 12px;border:1px solid #e4c0b8;border-radius:8px;background:#fff1ea;color:#a21d28;cursor:pointer;font:600 13px/1.4 system-ui,sans-serif}
+.av-app-management-dialog .av-app-delete-copy{padding:12px 0;color:#173346;overflow-wrap:anywhere}
+.av-app-management-dialog .av-app-delete-copy strong{font-weight:700}
+.av-app-management-dialog .av-app-delete-copy p{margin:8px 0;line-height:1.5;font-size:13px}
+.av-app-management-dialog .av-app-delete-error{color:#a21d28;font-size:13px;overflow-wrap:anywhere}
+.av-app-management-dialog footer button.av-app-delete-confirm{background:#a21d28!important;color:#fff!important;border-color:#a21d28!important}
+.av-app-delete-icon{color:#a21d28!important}
