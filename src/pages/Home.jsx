@@ -50,4 +50,5 @@ import '../features/halloween-home/halloween.v11-weekly-footer-polish.css';
 
 import '../features/november-home/november-home.css';
 import './HomeHueEditorial.css';
+import './HomeCinematic.css';
 export default HomeApproved;
