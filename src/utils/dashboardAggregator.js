@@ -502,6 +502,19 @@ export async function loadDashboardSnapshot(currentUser, now = new Date()) {
   };
 }
 
+// Delegate only the approved cloud projection, with no personal-cache fallback.
+export function buildObserverDashboardSnapshot(rows, now = new Date()) {
+  const {start,end}=calendarWindow(now);
+  const timeline=array(rows).filter(item=>!isHiddenSystemWorkItem(item))
+    .map(item=>normalizeWork(item,null))
+    .filter(item=>!isDashboardTeachingPeriod(item)&&(item.schedule||!item.done))
+    .filter(item=>{const d=parseDate(item.date);return d&&d>=start&&d<end;})
+    .sort((a,b)=>new Date(a.date)-new Date(b.date));
+  return {...createEmptyDashboardSnapshot(null),generatedAt:new Date().toISOString(),
+    timeline,coverageLimited:true,calendarCoverage:{start:start.toISOString(),end:end.toISOString(),limited:true},
+    sourceErrors:[{source:'DEMO',message:'Chỉ gồm công việc thuộc phạm vi đọc đã xác minh; lịch dùng chung và dữ liệu cục bộ chưa đồng bộ. / Verified owned work only; shared schedules and local sources are not yet included.'}]};
+}
+
 export function openDashboardTarget(item) {
   if (!item) return;
   if (item.route === 'work-hub' && item.entityId) rememberWorkHubItem(item.entityId);
