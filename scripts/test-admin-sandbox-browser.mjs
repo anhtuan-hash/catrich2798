@@ -29,9 +29,11 @@ try{
    }catch{return route.fulfill({status:404,body:'Not found'});}
  });
  const page=await ctx.newPage();const errors=[];
- page.on('pageerror',e=>errors.push(String(e)));
+ page.on('pageerror',e=>{errors.push(String(e));console.log('PAGE ERROR',String(e));});
+ page.on('console',m=>{if(['error','warning'].includes(m.type()))console.log('BROWSER',m.type(),m.text().slice(0,600));});
+ page.on('requestfailed',req=>{if(req.url().startsWith(SANDBOX_ORIGIN))console.log('FAILED STATIC REQUEST',req.url(),req.failure()?.errorText);});
  await page.goto(parent+'/sandbox-test-host');
- await page.waitForFunction(type=>window.events.includes(type),LOADED_EVENT,{timeout:45000});
+ try{await page.waitForFunction(type=>window.events.includes(type),LOADED_EVENT,{timeout:25000});}catch(error){console.log('Parent events:',await page.evaluate(()=>window.events));for(const f of page.frames()){console.log('FRAME',f.url(),await f.locator('body').innerText({timeout:3000}).catch(()=>'(unavailable)'));}throw error;}
  const frame=page.frames().find(f=>f.url().startsWith(SANDBOX_ORIGIN));
  assert.ok(frame,'Isolated frame mounted');
  await frame.locator('.app-shell').waitFor({timeout:20000});
