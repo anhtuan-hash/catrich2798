@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, supabase } from './supabase.js';
+import { isSupabaseConfigured, supabase } from '../sandbox/presentation.mjs';
 
 // Dedicated Homeroom Hero CMS. No reads or writes to Dashboard or Homepage Hero.
 export const HOMEROOM_HERO_UPDATED_EVENT = 'bes-homeroom-hero-cms-updated';
