@@ -1,0 +1,36 @@
+name: Admin Sandbox verification
+on:
+  push:
+    branches: [feat/admin-sandbox-isolated-runtime]
+    paths:
+      - 'src/sandbox/**'
+      - 'scripts/*admin-sandbox*'
+      - 'vite.sandbox.config.mjs'
+      - 'vercel.json'
+      - '.github/workflows/admin-sandbox-verification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ADMIN_SANDBOX_BUILD: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Verify unit contracts
+        run: node scripts/test-admin-sandbox-isolation.mjs
+      - name: Build isolated application without production credentials
+        run: node scripts/build-admin-sandbox.mjs
+      - name: Validate static artifact
+        run: |
+          test -f dist-sandbox/index.html
+          test -f dist-sandbox/sandbox-build.json
+          test ! -d dist-sandbox/api
+          test ! -d dist-sandbox/.vercel
+          node -e 'const m=require("./dist-sandbox/sandbox-build.json"); if(m.database!=="none") process.exit(1)'
