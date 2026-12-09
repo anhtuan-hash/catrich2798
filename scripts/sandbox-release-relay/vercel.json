@@ -1,7 +1,7 @@
 {
   "framework": null,
   "installCommand": "true",
-  "buildCommand": "node -e \"require('fs').mkdirSync('public',{recursive:true})\"",
+  "buildCommand": "node -e \"const fs=require('fs');fs.mkdirSync('public',{recursive:true});fs.writeFileSync('public/relay-status.json',JSON.stringify({kind:'isolated-static-release-relay',version:1}))\"",
   "outputDirectory": "public",
   "rewrites": [
     {
