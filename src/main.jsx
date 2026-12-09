@@ -622,7 +622,7 @@ function App() {
   }
 
   return (
-    <GlobalDriveMusicProvider currentUser={currentUser}>
+    <GlobalDriveMusicProvider currentUser={currentUser} route={currentRoute}>
     <ChristmasDisplay.Provider value={christmas}>
       <Suspense fallback={null}><GlobalAccessibilityAnnouncer /></Suspense>
       <GlobalLegacyI18nBridge language={language} />
