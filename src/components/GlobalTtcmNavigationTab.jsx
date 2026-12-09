@@ -27,6 +27,7 @@ import './GlobalTtcmTeacherReaderV2.css';
 import './GlobalTtcmColorfulScheduleV2.css';
 import './TtcmStandaloneApp.css';
 
+const SIMULATED_WORK_SESSION=Object.freeze({user:Object.freeze({id:'offline-demo-admin'})});
 const WORK_ITEM_COLUMNS = 'id,title,description,item_type,status,priority,visibility,owner_id,created_by,assignee_ids,watcher_ids,due_at,attachments,metadata,source_module,created_at,updated_at,submitted_at,reviewed_at,completed_at';
 const LOCAL_FEED_PREFIX = 'bes-ttcm-feed-v1';
 const READ_PREFIX = 'bes-ttcm-read-v1';
@@ -178,7 +179,8 @@ function formatFileSize(value) {
 function selectedFileKey(file) { return `${file?.name || ''}:${Number(file?.size || 0)}:${Number(file?.lastModified || 0)}`; }
 
 export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', route, ttcmPageAllowed = false }) {
-  const runtime = useRuntimeCore();
+  const liveRuntime = useRuntimeCore();
+  const runtime = currentUser?.sandbox===true ? {...liveRuntime,ready:true,session:SIMULATED_WORK_SESSION} : liveRuntime;
   const client = getRuntimeClient();
   const [host, setHost] = useState(null);
   const [pageHost, setPageHost] = useState(null);
@@ -578,7 +580,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
         if (files.length) { const previous = Array.isArray(existing.attachments) ? existing.attachments : []; if (previous.length) removeWorkHubSubmissionFiles(previous).catch(() => {}); }
       }
       const next = items.map((item) => String(item.id) === String(updated.id) ? updated : item); setItems(next); writeLocalItems(currentUser, next);
-      setEditingId(''); setComposeOpen(false); setFiles([]); setSelectedItemId(String(updated.id)); setNotice('Đã cập nhật nội dung và đồng bộ đến toàn bộ người nhận.'); window.setTimeout(() => setNotice(''), 3600);
+      setEditingId(''); setComposeOpen(false); setFiles([]); setSelectedItemId(String(updated.id)); setNotice('Đã cập nhật nội dung trong phiên mô phỏng.'); window.setTimeout(() => setNotice(''), 3600);
     } catch (editError) { setError(editError?.message || 'Không thể cập nhật nội dung TTCM.'); } finally { setBusy(false); }
   }
 
@@ -648,7 +650,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
         }
       } else created = { ...payload, id: `ttcm-${Date.now()}`, created_at: now, updated_at: now };
       const next = [created, ...items.filter((item) => item.id !== created.id)]; setItems(next); writeLocalItems(currentUser, next); setComposeOpen(false); setFiles([]); setFilter('all'); setSelectedItemId(String(created.id));
-      setNotice(type.action ? 'Đã gửi đến toàn bộ người nhận và bật theo dõi phản hồi.' : 'Đã gửi nội dung đến Kênh TTCM, bao gồm tài khoản TTCM.'); window.setTimeout(() => setNotice(''), 3600);
+      setNotice(type.action ? 'Đã tạo yêu cầu mô phỏng, không gửi thật.' : 'Đã tạo nội dung mô phỏng, không gửi thật.'); window.setTimeout(() => setNotice(''), 3600);
     } catch (saveError) { setError(saveError?.message || 'Không thể gửi nội dung TTCM.'); } finally { setBusy(false); }
   }
 
@@ -754,7 +756,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
   async function acknowledge(item) {
     markRead(item.id); if (!client || !runtime.ready || !runtime.session) { setNotice('Đã ghi nhận xác nhận trên thiết bị này.'); return; }
     setBusy(true); setError('');
-    try { const { error: ackError } = await client.from('work_hub_comments').insert({ item_id: item.id, author_id: currentUser.id, body: 'Đã xác nhận đã nhận thông tin.', comment_type: 'comment', attachments: [] }); if (ackError) throw ackError; setNotice('Đã xác nhận với TTCM.'); window.setTimeout(() => setNotice(''), 2800); }
+    try { const { error: ackError } = await client.from('work_hub_comments').insert({ item_id: item.id, author_id: currentUser.id, body: 'Đã xác nhận đã nhận thông tin.', comment_type: 'comment', attachments: [] }); if (ackError) throw ackError; setNotice('Đã xác nhận trong phiên mô phỏng.'); window.setTimeout(() => setNotice(''), 2800); }
     catch (ackError) { setError(ackError?.message || 'Không thể gửi xác nhận.'); } finally { setBusy(false); }
   }
 
