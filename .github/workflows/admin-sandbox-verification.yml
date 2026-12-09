@@ -27,6 +27,10 @@ jobs:
         run: node scripts/test-admin-sandbox-isolation.mjs
       - name: Build isolated application without production credentials
         run: node scripts/build-admin-sandbox.mjs
+      - name: Install locked Playwright Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Browser isolation and simulation checks
+        run: node scripts/test-admin-sandbox-browser.mjs
       - name: Validate static artifact
         run: |
           test -f dist-sandbox/index.html
@@ -34,3 +38,12 @@ jobs:
           test ! -d dist-sandbox/api
           test ! -d dist-sandbox/.vercel
           node -e 'const m=require("./dist-sandbox/sandbox-build.json"); if(m.database!=="none") process.exit(1)'
+      - name: Upload verified static build
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: augustverse-sandbox-static
+          path: |
+            dist-sandbox/
+            vercel.json
+          retention-days: 7
+          if-no-files-found: error
