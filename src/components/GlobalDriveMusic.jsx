@@ -1,6 +1,6 @@
 import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
 import {Volume2,VolumeX,SkipForward} from 'lucide-react';
-import {loadMusic,driveAudioSource} from '../utils/homeMusicConfig.js';
+import {loadMusic,driveAudioSource,DRIVE_MUSIC_API_KEY} from '../utils/homeMusicConfig.js';
 import './GlobalDriveMusic.css';
 
 const MusicContext=createContext(null);
@@ -15,8 +15,8 @@ function orderTracks(tracks,shuffle){
 export function GlobalDriveMusicProvider({children,currentUser}){
   const [config,setConfig]=useState(null),[tracks,setTracks]=useState([]),[off,setOff]=useState(readOff),[playing,setPlaying]=useState(false),[blocked,setBlocked]=useState(false);
   const audio=useRef(null),index=useRef(0),failures=useRef(0),intent=useRef(false),fallback=useRef(false);
-  const eligible=Boolean(config?.enabled&&(config.guest||currentUser)&&tracks.length);
-  useEffect(()=>{let alive=true;loadMusic().then(c=>{if(alive){setConfig(c);setTracks(orderTracks(c.tracks,c.shuffle));}}).catch(()=>{});return()=>{alive=false}},[]);
+  const eligible=Boolean(config?.enabled&&DRIVE_MUSIC_API_KEY&&(config.guest||currentUser)&&tracks.some(t=>driveAudioSource(t)));
+  useEffect(()=>{let alive=true;loadMusic().then(c=>{if(alive){setConfig(c);setTracks(orderTracks(c.tracks.filter(t=>driveAudioSource(t)),c.shuffle));}}).catch(()=>{});return()=>{alive=false}},[]);
   function play(){
     const el=audio.current;
     if(!el||!eligible||!intent.current)return;
@@ -32,7 +32,7 @@ export function GlobalDriveMusicProvider({children,currentUser}){
     const el=audio.current,track=tracks[position];
     if(!el||!track)return;
     index.current=position;fallback.current=alternate;
-    el.src=driveAudioSource(track,alternate);
+    el.src=driveAudioSource(track);
   }
   function advance(manual=false){
     if(!eligible)return;
@@ -45,7 +45,7 @@ export function GlobalDriveMusicProvider({children,currentUser}){
   }
   function handleFailure(){
     if(!eligible||!intent.current)return;
-    if(!fallback.current){assign(index.current,true);play();return;}
+    // Do not retry deprecated Drive download endpoints.
     failures.current++;
     if(failures.current>=tracks.length){
       intent.current=false;setPlaying(false);setBlocked(false);
