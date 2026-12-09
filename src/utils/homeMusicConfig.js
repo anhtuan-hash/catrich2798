@@ -35,10 +35,62 @@ export function normalizeMusic(value={}){
   const legacy=typeof src.url==='string'&&/^https:\/\/(www\.)?youtube\.com\/watch\?/.test(src.url)?src.url.slice(0,1024):'';
   return {enabled:src.enabled!==false,guest:src.guest!==false,autoplay:src.autoplay!==false,loop:src.loop!==false,shuffle:src.shuffle===true,volume:typeof src.volume==='number'&&Number.isFinite(src.volume)?Math.max(0,Math.min(100,Math.round(src.volume))):25,tracks:[...unique.values()],url:legacy};
 }
-let pending;
+const LIVE_MUSIC_PATH='/api/homepage-hero-gateway?handler=music-publish';
+const MUSIC_CACHE_KEY='av-music-config-cache-v2';
+const MUSIC_REFRESH_MS=120000;
+export const MUSIC_SYNC_EVENT='av-music-config-synced';
+let pending,lastChecked=0,memory=null,generation=0;
+function cachedMusic(){
+  if(memory)return memory;
+  try{const value=JSON.parse(localStorage.getItem(MUSIC_CACHE_KEY)||'null');if(value&&Array.isArray(value.tracks))memory=normalizeMusic(value);}catch{}
+  return memory;
+}
+function rememberMusic(config){
+  memory=normalizeMusic(config);
+  try{localStorage.setItem(MUSIC_CACHE_KEY,JSON.stringify(memory));}catch{}
+  return memory;
+}
+export function acceptMusicConfig(config){
+  generation++;lastChecked=Date.now();
+  const value=rememberMusic(config);
+  if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent(MUSIC_SYNC_EVENT,{detail:value}));
+  return value;
+}
 export function loadMusic(){
-  if(!pending)pending=fetch(MUSIC_PATH,{cache:'default',credentials:'omit'}).then(r=>{if(!r.ok)throw Error('Music configuration unavailable');return r.json()}).then(normalizeMusic).catch(e=>{pending=null;throw e;});
+  const cached=cachedMusic();
+  if(cached&&Date.now()-lastChecked<MUSIC_REFRESH_MS)return Promise.resolve(cached);
+  if(pending)return pending;
+  const version=generation;
+  lastChecked=Date.now();
+  pending=(async()=>{
+    try{
+      const response=await fetch(LIVE_MUSIC_PATH,{credentials:'omit',signal:AbortSignal.timeout(7000)});
+      if(!response.ok)throw Error('Music configuration unavailable');
+      const value=await response.json();
+      if(!value.config||!Array.isArray(value.config.tracks))throw Error('Invalid music configuration');
+      return version===generation?rememberMusic(value.config):cachedMusic();
+    }catch(error){
+      if(cachedMusic())return cachedMusic();
+      const response=await fetch(MUSIC_PATH,{cache:'default',credentials:'omit'});
+      if(!response.ok)throw error;
+      const fallback=await response.json();
+      return version===generation?rememberMusic(fallback):cachedMusic();
+    }
+  })().finally(()=>{pending=null});
   return pending;
+}
+export function subscribeMusicConfig(onConfig){
+  let alive=true;
+  const apply=value=>{if(alive&&value)onConfig(value)};
+  const refresh=()=>{if(document.visibilityState==='visible')loadMusic().then(apply).catch(()=>{})};
+  const update=e=>apply(e.detail);
+  const storage=e=>{if(e.key===MUSIC_CACHE_KEY&&e.newValue){try{const value=normalizeMusic(JSON.parse(e.newValue));memory=value;generation++;lastChecked=Date.now();apply(value)}catch{}}};
+  apply(cachedMusic());loadMusic().then(apply).catch(()=>{});
+  window.addEventListener(MUSIC_SYNC_EVENT,update);
+  window.addEventListener('storage',storage);
+  window.addEventListener('focus',refresh);
+  document.addEventListener('visibilitychange',refresh);
+  return()=>{alive=false;window.removeEventListener(MUSIC_SYNC_EVENT,update);window.removeEventListener('storage',storage);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)};
 }
 
 // Route audio policy is independent of the saved legacy volume field.
