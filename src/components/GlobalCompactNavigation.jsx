@@ -602,7 +602,9 @@ export default function GlobalCompactNavigation({
             </div>
             </AugustverseDynamicHub>
           ) : (
-            <button type="button" className="brian-nav__login" onClick={(event) => openRoute('#/login', t.login, event)}>{t.login}</button>
+            <AugustverseDynamicHub key="guest" currentUser={null} language={language} route={route} selectedTool={selectedTool} accountOpen={false} openRoute={openRoute}>
+              <button type="button" className="brian-nav__login av-hub-guest-login" onClick={(event) => openRoute('#/login', t.login, event)}>{t.login}</button>
+            </AugustverseDynamicHub>
           )}
         </div>
       </nav>
