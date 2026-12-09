@@ -72,10 +72,12 @@ function DashboardBaBaDum({ language = 'vi' }) {
     } catch { /* iPad and unsupported native fullscreen use the local expanded view. */ }
     setExpanded(true);
   };
-  return <section ref={panelRef} className={'av-dashboard-babadum' + (expanded ? ' is-expanded' : '')} aria-label="BaBaDum">
+  return <section ref={panelRef} className={'av-dashboard-babadum' + (expanded ? ' is-expanded' : '')} data-collapsed={collapsed ? 'true' : 'false'} aria-label="BaBaDum">
     <style>{`
       .av-dashboard-babadum{width:100%;min-width:0;box-sizing:border-box;background:#fffcf7;border:1px solid #e3d8c7;border-radius:16px;padding:9px;box-shadow:0 3px 10px #3020110a;color:#102f43}
-      .av-dashboard-babadum .av-bd-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:3px 5px 10px;min-width:0}
+      /* Full viewport section in normal Dashboard flow; never auto-open a modal. */
+      .av-dashboard-babadum[data-collapsed="false"]{height:100vh;height:100dvh;display:flex;flex-direction:column;min-height:0}
+      .av-dashboard-babadum .av-bd-header{flex:0 0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:3px 5px 10px;min-width:0}
       .av-dashboard-babadum .av-bd-title{display:flex;align-items:center;gap:10px;font-weight:750;font-size:clamp(17px,1.65vw,22px);white-space:nowrap}
       .av-dashboard-babadum .av-bd-icon{display:grid;place-items:center;width:35px;height:35px;border-radius:9px;background:#a92d2e;color:#fff}
       .av-dashboard-babadum .av-bd-description{border-left:1px solid #e3d8c7;padding-left:12px;font-size:13px;font-style:italic;color:#58534b}
@@ -85,20 +87,21 @@ function DashboardBaBaDum({ language = 'vi' }) {
       .av-dashboard-babadum .av-bd-options{position:relative}
       .av-dashboard-babadum .av-bd-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:4;min-width:165px;padding:6px;display:grid;gap:4px;background:#fffdf8;border:1px solid #e0d7c9;border-radius:12px;box-shadow:0 8px 24px #30201120}
       .av-dashboard-babadum .av-bd-menu>*{justify-content:flex-start;white-space:nowrap}
-      .av-dashboard-babadum .av-bd-frame{display:block;width:100%;height:clamp(410px,32vw,570px);border:0;border-radius:12px;background:#80c7e5}
+      .av-dashboard-babadum .av-bd-frame{display:block;width:100%;flex:1 1 0%;height:0;min-height:0;border:0;border-radius:12px;background:#80c7e5}
       .av-dashboard-babadum .av-bd-frame[hidden]{display:none!important}
       .av-dashboard-babadum.is-expanded,.av-dashboard-babadum:fullscreen{position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;height:100%!important;z-index:2147483000!important;display:flex;flex-direction:column;border-radius:0;box-sizing:border-box;background:#fffcf7}
       .av-dashboard-babadum.is-expanded .av-bd-frame,.av-dashboard-babadum:fullscreen .av-bd-frame{flex:1;height:0;min-height:0}
-      @media(max-width:760px){.av-dashboard-babadum .av-bd-description{display:none}.av-dashboard-babadum .av-bd-actions{gap:4px}.av-dashboard-babadum .av-bd-actions button{padding:6px 9px}.av-dashboard-babadum .av-bd-frame{height:clamp(440px,85vw,580px)}.av-dashboard-babadum .av-bd-full-label{display:none}}
+      @media(max-width:760px){.av-dashboard-babadum .av-bd-description{display:none}.av-dashboard-babadum .av-bd-actions{gap:4px}.av-dashboard-babadum .av-bd-actions button{padding:6px 9px}.av-dashboard-babadum .av-bd-full-label{display:none}}
     `}</style>
     <header className="av-bd-header">
       <div className="av-bd-title"><span className="av-bd-icon"><Gamepad2 size={20} aria-hidden="true"/></span>BaBaDum</div>
       <span className="av-bd-description">{vi ? 'Ứng dụng học từ vựng đa ngôn ngữ – Vừa chơi vừa học' : 'Multilingual vocabulary – Play and learn'}</span>
       <div className="av-bd-actions">
-        <button type="button" ref={expandButton} onClick={toggleFullscreen} aria-label={vi ? 'Mở hoặc thoát toàn màn hình' : 'Toggle fullscreen'}><Maximize size={15} aria-hidden="true"/><span className="av-bd-full-label">{expanded ? (vi ? 'Thoát toàn màn hình' : 'Exit fullscreen') : (vi ? 'Mở toàn màn hình' : 'Fullscreen')}</span></button>
+        {expanded && <button type="button" onClick={toggleFullscreen}><Maximize size={15} aria-hidden="true"/>{vi ? 'Thoát toàn màn hình' : 'Exit fullscreen'}</button>}
         <div className="av-bd-options">
-          <button type="button" aria-expanded={optionsOpen} onClick={() => setOptionsOpen(v => !v)}><Settings size={15} aria-hidden="true"/>{vi ? 'Tùy chọn' : 'Options'}</button>
+          <button type="button" ref={expandButton} aria-expanded={optionsOpen} onClick={() => setOptionsOpen(v => !v)}><Settings size={15} aria-hidden="true"/>{vi ? 'Tùy chọn' : 'Options'}</button>
           {optionsOpen && <div className="av-bd-menu">
+            <button type="button" onClick={() => { setOptionsOpen(false); toggleFullscreen(); }}><Maximize size={15} aria-hidden="true"/>{vi ? 'Chuyển chế độ toàn màn hình' : 'Toggle browser fullscreen'}</button>
             <button type="button" onClick={() => { setRevision(v => v+1); setCollapsed(false); setOptionsOpen(false); }}><RefreshCw size={15} aria-hidden="true"/>{vi ? 'Tải lại ứng dụng' : 'Reload app'}</button>
             <a href={BABADUM_URL} target="_blank" rel="noopener noreferrer" onClick={() => setOptionsOpen(false)}><ExternalLink size={15} aria-hidden="true"/>{vi ? 'Mở tab mới' : 'Open new tab'}</a>
           </div>}
