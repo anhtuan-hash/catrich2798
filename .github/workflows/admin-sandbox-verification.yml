@@ -24,7 +24,9 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Verify unit contracts
-        run: node scripts/test-admin-sandbox-isolation.mjs
+        run: |
+          node scripts/test-admin-sandbox-isolation.mjs
+          node scripts/test-admin-sandbox-teaching.mjs
       - name: Build isolated application without production credentials
         run: node scripts/build-admin-sandbox.mjs
       - name: Install locked Playwright Chromium
