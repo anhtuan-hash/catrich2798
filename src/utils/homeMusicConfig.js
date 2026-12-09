@@ -40,3 +40,12 @@ export function loadMusic(){
   if(!pending)pending=fetch(MUSIC_PATH,{cache:'default',credentials:'omit'}).then(r=>{if(!r.ok)throw Error('Music configuration unavailable');return r.json()}).then(normalizeMusic).catch(e=>{pending=null;throw e;});
   return pending;
 }
+
+// Route audio policy is independent of the saved legacy volume field.
+export const MUSIC_FADE_MS=1500;
+export function routeMusicVolume(route){return route==='home'?1:0.25;}
+export function interpolateMusicVolume(from,to,progress){
+  const t=Math.max(0,Math.min(1,progress));
+  const eased=t*t*(3-2*t);
+  return Math.max(0,Math.min(1,from+(to-from)*eased));
+}

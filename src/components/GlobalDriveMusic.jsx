@@ -1,6 +1,6 @@
 import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
 import {Volume2,VolumeX,SkipForward} from 'lucide-react';
-import {loadMusic,driveAudioSource,DRIVE_MUSIC_API_KEY} from '../utils/homeMusicConfig.js';
+import {loadMusic,driveAudioSource,DRIVE_MUSIC_API_KEY,routeMusicVolume,interpolateMusicVolume,MUSIC_FADE_MS} from '../utils/homeMusicConfig.js';
 import './GlobalDriveMusic.css';
 
 const MusicContext=createContext(null);
@@ -12,7 +12,7 @@ function orderTracks(tracks,shuffle){
   if(shuffle)for(let i=ordered.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ordered[i],ordered[j]]=[ordered[j],ordered[i]];}
   return ordered;
 }
-export function GlobalDriveMusicProvider({children,currentUser}){
+export function GlobalDriveMusicProvider({children,currentUser,route='home'}){
   const [config,setConfig]=useState(null),[tracks,setTracks]=useState([]),[off,setOff]=useState(readOff),[playing,setPlaying]=useState(false),[blocked,setBlocked]=useState(false);
   const audio=useRef(null),index=useRef(0),failures=useRef(0),intent=useRef(false),fallback=useRef(false);
   const eligible=Boolean(config?.enabled&&DRIVE_MUSIC_API_KEY&&(config.guest||currentUser)&&tracks.some(t=>driveAudioSource(t)));
@@ -53,10 +53,24 @@ export function GlobalDriveMusicProvider({children,currentUser}){
     }
     assign((index.current+1)%tracks.length);play();
   }
+  // Only adjust gain on navigation; never reload, seek, or restart a track.
+  const targetVolume=routeMusicVolume(route);
+  useEffect(()=>{
+    const el=audio.current;if(!el||!eligible)return;
+    const target=targetVolume,from=el.volume;
+    if(el.paused||Math.abs(from-target)<0.001){el.volume=target;return;}
+    const start=performance.now();let frame=0;
+    function fade(now){
+      const progress=Math.min(1,(now-start)/MUSIC_FADE_MS);
+      el.volume=interpolateMusicVolume(from,target,progress);
+      if(progress<1)frame=requestAnimationFrame(fade);
+    }
+    frame=requestAnimationFrame(fade);
+    return()=>cancelAnimationFrame(frame);
+  },[eligible,targetVolume]);
   useEffect(()=>{
     const el=audio.current;if(!el)return;
     if(!eligible){intent.current=false;el.pause();el.removeAttribute('src');el.load();setPlaying(false);return;}
-    el.volume=config.volume/100;
     if(!el.getAttribute('src'))index.current=0;
     intent.current=config.autoplay&&!readOff();
     if(intent.current)play();
