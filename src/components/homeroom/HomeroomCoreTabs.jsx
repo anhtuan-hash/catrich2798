@@ -147,7 +147,7 @@ export function StudentsTab({ workspace, onCommit }) {
   </div>;
 }
 
-export function AttendanceTab({ workspace, onCommit, currentUser, insights }) {
+export function AttendanceTab({ workspace, onCommit, currentUser, insights, observerReadOnly = false }) {
   const [date, setDate] = useState(todayIso());
   const [session, setSession] = useState('morning');
   const [period, setPeriod] = useState('');
@@ -161,20 +161,22 @@ export function AttendanceTab({ workspace, onCommit, currentUser, insights }) {
   useEffect(() => {
     const existing = workspace.attendance?.[sessionKey] || {};
     const next = {};
-    students.forEach((student) => { next[student.id] = existing[student.id] || { status: 'present', reason: '', note: '', evidenceName: '', markedAt: '' }; });
+    students.forEach((student) => { next[student.id] = existing[student.id] || { status: observerReadOnly ? '' : 'present', reason: '', note: '', evidenceName: '', markedAt: '' }; });
     setRows(next);
     setSessionNote(workspace.attendanceSessions?.[sessionKey]?.note || '');
-  }, [sessionKey, workspace.attendance, workspace.attendanceSessions, workspace.students]);
+  }, [sessionKey, workspace.attendance, workspace.attendanceSessions, workspace.students, observerReadOnly]);
 
-  const setStatus = (studentId, status) => !locked && setRows((current) => ({ ...current, [studentId]: { ...(current[studentId] || {}), status, markedAt: new Date().toISOString(), markedBy: currentUser?.email || currentUser?.name || '' } }));
-  const markAll = (status) => !locked && setRows(Object.fromEntries(students.map((student) => [student.id, { ...(rows[student.id] || {}), status, markedAt: new Date().toISOString(), markedBy: currentUser?.email || currentUser?.name || '' }])));
-  const save = () => !locked && onCommit(setAttendanceSession(workspace, sessionKey, rows, { date, session, period, note: sessionNote }), `Đã lưu điểm danh ${formatViDate(date)}.`);
-  const toggleLock = () => onCommit(setAttendanceLock(workspace, sessionKey, !locked, currentUser?.email || currentUser?.name), locked ? 'Đã mở khóa phiên điểm danh.' : 'Đã chốt phiên điểm danh.');
+  const setStatus = (studentId, status) => !observerReadOnly && !locked && setRows((current) => ({ ...current, [studentId]: { ...(current[studentId] || {}), status, markedAt: new Date().toISOString(), markedBy: currentUser?.email || currentUser?.name || '' } }));
+  const markAll = (status) => !observerReadOnly && !locked && setRows(Object.fromEntries(students.map((student) => [student.id, { ...(rows[student.id] || {}), status, markedAt: new Date().toISOString(), markedBy: currentUser?.email || currentUser?.name || '' }])));
+  const save = () => !observerReadOnly && !locked && onCommit(setAttendanceSession(workspace, sessionKey, rows, { date, session, period, note: sessionNote }), `Đã lưu điểm danh ${formatViDate(date)}.`);
+  const toggleLock = () => !observerReadOnly && onCommit(setAttendanceLock(workspace, sessionKey, !locked, currentUser?.email || currentUser?.name), locked ? 'Đã mở khóa phiên điểm danh.' : 'Đã chốt phiên điểm danh.');
   const requestCorrection = async () => {
+    if (observerReadOnly) return;
     const reason = window.prompt('Nhập lý do cần chỉnh sửa phiên đã chốt:') || '';
     if (safeText(reason)) await onCommit(createCorrectionRequest(workspace, { sessionKey, reason, requestedBy: currentUser?.email || currentUser?.name }), 'Đã ghi nhận yêu cầu chỉnh sửa.');
   };
   const resolveRequest = async (request, approve) => {
+    if (observerReadOnly) return;
     let next = { ...workspace, correctionRequests: workspace.correctionRequests.map((item) => item.id === request.id ? { ...item, status: approve ? 'approved' : 'rejected', resolvedAt: new Date().toISOString(), resolvedBy: currentUser?.email || currentUser?.name || '' } : item) };
     if (approve) next = setAttendanceLock(next, request.sessionKey, false, currentUser?.email || currentUser?.name);
     await onCommit(next, approve ? 'Đã chấp thuận và mở khóa phiên điểm danh.' : 'Đã từ chối yêu cầu chỉnh sửa.');
@@ -184,7 +186,7 @@ export function AttendanceTab({ workspace, onCommit, currentUser, insights }) {
   const labelSession = (value) => value === 'morning' ? 'Buổi sáng' : value === 'afternoon' ? 'Buổi chiều' : value === 'evening' ? 'Buổi tối' : 'Cả ngày';
 
   const resetDraft = () => {
-    if (locked || !window.confirm('Khôi phục nội dung phiên đã lưu? Thay đổi chưa lưu sẽ bị bỏ.')) return;
+    if (observerReadOnly || locked || !window.confirm('Khôi phục nội dung phiên đã lưu? Thay đổi chưa lưu sẽ bị bỏ.')) return;
     const existing = workspace.attendance?.[sessionKey] || {};
     setRows(Object.fromEntries(students.map(student => [student.id, existing[student.id] || { status: 'present', reason: '', note: '', evidenceName: '', markedAt: '' }])));
     setSessionNote(workspace.attendanceSessions?.[sessionKey]?.note || '');
@@ -200,15 +202,15 @@ export function AttendanceTab({ workspace, onCommit, currentUser, insights }) {
         <input type="date" aria-label="Ngày điểm danh" value={date} onChange={event => setDate(event.target.value)}/>
         <select aria-label="Buổi học" value={session} onChange={event => setSession(event.target.value)}><option value="morning">Buổi sáng</option><option value="afternoon">Buổi chiều</option><option value="evening">Buổi tối</option><option value="day">Cả ngày</option></select>
         <input className="hra-period" aria-label="Tiết học" placeholder="Tiết" value={period} onChange={event => setPeriod(event.target.value)}/>
-        <button type="button" disabled={locked} onClick={() => markAll('present')}><UsersRound size={15}/>Tất cả có mặt</button>
-        <button type="button" disabled={locked} onClick={resetDraft}><RotateCcw size={15}/>Đặt lại</button>
-        <button type="button" className="hra-primary" disabled={locked} onClick={save}><Check size={17}/>Lưu điểm danh</button>
+        <button type="button" disabled={observerReadOnly || locked} onClick={() => markAll('present')}><UsersRound size={15}/>Tất cả có mặt</button>
+        <button type="button" disabled={observerReadOnly || locked} onClick={resetDraft}><RotateCcw size={15}/>Đặt lại</button>
+        <button type="button" className="hra-primary" disabled={observerReadOnly || locked} onClick={save}><Check size={17}/>Lưu điểm danh</button>
       </div>
       <div className="hra-session" data-locked={locked}>
         <span>{locked ? <Lock size={14}/> : <Unlock size={14}/>} {locked ? 'Phiên đã chốt' : 'Phiên đang mở'}</span>
-        <input placeholder="Ghi chú phiên" aria-label="Ghi chú phiên" disabled={locked} value={sessionNote} onChange={event => setSessionNote(event.target.value)}/>
-        <button type="button" onClick={toggleLock}>{locked ? 'Mở khóa' : 'Chốt phiên'}</button>
-        {locked ? <button type="button" onClick={requestCorrection}>Yêu cầu chỉnh sửa</button> : null}
+        <input placeholder="Ghi chú phiên" aria-label="Ghi chú phiên" disabled={observerReadOnly || locked} value={sessionNote} onChange={event => setSessionNote(event.target.value)}/>
+        <button type="button" disabled={observerReadOnly} onClick={toggleLock}>{locked ? 'Mở khóa' : 'Chốt phiên'}</button>
+        {locked && !observerReadOnly ? <button type="button" onClick={requestCorrection}>Yêu cầu chỉnh sửa</button> : null}
       </div>
     </section>
     <div className="hra-metrics" aria-label="Thống kê phiên điểm danh">{ATTENDANCE_STATUSES.map(item => <article key={item.id} data-status={item.id}><span className="hra-metric-icon" aria-hidden="true">{item.symbol}</span><div><small>{item.labelVi}</small><strong>{counts[item.id] || 0}</strong></div></article>)}</div>
@@ -217,11 +219,11 @@ export function AttendanceTab({ workspace, onCommit, currentUser, insights }) {
         <header><div><span className="hra-kicker">ATTENDANCE / 01</span><h3>Danh sách học sinh</h3></div><span className="hra-count">{students.length} học sinh</span></header>
         {students.length ? <div className="hra-roster-scroll" tabIndex={0} aria-label="Danh sách học sinh">
           <div className="hra-cards">{students.map((student,index) => {
-            const row = rows[student.id] || { status: 'present' };
+            const row = rows[student.id] || { status: observerReadOnly ? '' : 'present' };
             return <article key={student.id} className="hra-card" data-status={row.status}>
               <div className="hra-student"><span className="hra-avatar" aria-hidden="true">{initials(student.fullName) || index+1}</span><div><b>{student.fullName}</b><small>{student.code || '—'}</small></div></div>
-              <div className="hra-statuses">{ATTENDANCE_STATUSES.map(item => <button key={item.id} type="button" data-status={item.id} disabled={locked} aria-pressed={row.status===item.id} aria-label={item.labelVi + ' · ' + student.fullName} title={item.labelVi} onClick={() => setStatus(student.id,item.id)}><span aria-hidden="true">{item.symbol}</span><small>{abbreviations[item.id]}</small></button>)}</div>
-              {row.status !== 'present' ? <div className="hra-detail"><input disabled={locked} placeholder="Lý do / ghi chú" value={row.reason || ''} onChange={event => {const reason=event.target.value;setRows(current => ({...current,[student.id]:{...current[student.id],reason}}));}}/><label><span>Minh chứng</span><input disabled={locked} type="file" accept="image/*,.pdf,.doc,.docx" onChange={event => {const evidenceName=event.target.files?.[0]?.name || '';setRows(current=>({...current,[student.id]:{...current[student.id],evidenceName}}));}}/></label>{row.evidenceName ? <small>📎 {row.evidenceName}</small> : null}</div> : null}
+              <div className="hra-statuses">{ATTENDANCE_STATUSES.map(item => <button key={item.id} type="button" data-status={item.id} disabled={observerReadOnly || locked} aria-pressed={row.status===item.id} aria-label={item.labelVi + ' · ' + student.fullName} title={item.labelVi} onClick={() => setStatus(student.id,item.id)}><span aria-hidden="true">{item.symbol}</span><small>{abbreviations[item.id]}</small></button>)}</div>
+              {row.status && row.status !== 'present' ? <div className="hra-detail"><input disabled={observerReadOnly || locked} placeholder="Lý do / ghi chú" value={row.reason || ''} onChange={event => {const reason=event.target.value;setRows(current => ({...current,[student.id]:{...current[student.id],reason}}));}}/><label><span>Minh chứng</span><input disabled={observerReadOnly || locked} type="file" accept="image/*,.pdf,.doc,.docx" onChange={event => {const evidenceName=event.target.files?.[0]?.name || '';setRows(current=>({...current,[student.id]:{...current[student.id],evidenceName}}));}}/></label>{row.evidenceName ? <small>📎 {row.evidenceName}</small> : null}</div> : null}
             </article>;
           })}</div>
         </div> : <EmptyState title="Chưa có danh sách lớp" text="Cần thêm học sinh trước khi điểm danh."/>}
@@ -237,7 +239,7 @@ export function AttendanceTab({ workspace, onCommit, currentUser, insights }) {
             </button>;
           }) : <p className="hra-muted">Chưa có dữ liệu chuyên cần.</p>}
         </div>
-        {(workspace.correctionRequests || []).length ? <details className="hra-corrections"><summary>Yêu cầu chỉnh sửa ({workspace.correctionRequests.length})</summary><div className="hra-correction-scroll">{workspace.correctionRequests.slice(0,20).map(item=><article key={item.id}><b>{item.sessionKey}</b><span>{item.reason}</span><small>{item.requestedBy} · {item.status}</small>{item.status==='pending' ? <div><button type="button" onClick={()=>resolveRequest(item,true)}>Chấp thuận</button><button type="button" onClick={()=>resolveRequest(item,false)}>Từ chối</button></div> : null}</article>)}</div></details> : null}
+        {(workspace.correctionRequests || []).length ? <details className="hra-corrections"><summary>Yêu cầu chỉnh sửa ({workspace.correctionRequests.length})</summary><div className="hra-correction-scroll">{workspace.correctionRequests.slice(0,20).map(item=><article key={item.id}><b>{item.sessionKey}</b><span>{item.reason}</span><small>{item.requestedBy} · {item.status}</small>{item.status==='pending' && !observerReadOnly ? <div><button type="button" onClick={()=>resolveRequest(item,true)}>Chấp thuận</button><button type="button" onClick={()=>resolveRequest(item,false)}>Từ chối</button></div> : null}</article>)}</div></details> : null}
       </section>
     </div>
     {insights ? <details className="hra-insights"><summary><BarChart3 size={16}/> <span>Phân tích chuyên cần</span><ChevronRight size={15}/></summary>{insights}</details> : null}
