@@ -20,8 +20,10 @@ assert.match(syncSource, /setCurrentHomeroomWorkspaceId\(user, selectedWorkspace
 assert.match(syncSource, /enteringHomeroomApp/);
 assert.match(syncSource, /bes-school-class-assignment-synced/);
 assert.match(syncSource, /preserveTab:\s*true/);
-assert.match(preferredSource, /preserveTab:\s*!changed/);
-assert.match(workspaceSource, /if \(targetWorkspaceId !== workspaceId\) \{[\s\S]*setCommandTarget/);
+assert.match(preferredSource, /preserveTab:\s*true/);
+assert.match(bootstrapSource, /preserveTab:\s*true,\s*source: 'assigned-homeroom-entry-guard'/);
+assert.match(workspaceSource, /if \(targetWorkspaceId !== workspaceId\) \{\s*setWorkspaceId\(targetWorkspaceId\)/);
+assert.match(workspaceSource, /if \(isHomeroomAssignmentCommand\(action\)\) \{[\s\S]*?return;\s*\}/);
 assert.match(workspaceSource, /canPreserveCurrentTab/);
 assert.doesNotMatch(
   workspaceSource,

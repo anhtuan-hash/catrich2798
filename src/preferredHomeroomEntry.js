@@ -132,14 +132,14 @@ async function loadServerPreferredWorkspace(user) {
   }
 }
 
-function switchHomeroomWorkspaceInPlace(preferred, options = {}) {
+function switchHomeroomWorkspaceInPlace(preferred) {
   if (!preferred?.id || typeof window === 'undefined' || !isHomeroomRoute()) return;
   window.dispatchEvent(new CustomEvent('bes-homeroom-command', {
     detail: {
       type: 'homeroom.navigate',
       workspaceId: preferred.id,
       tab: 'overview',
-      preserveTab: options.preserveTab === true,
+      preserveTab: true,
       source: preferred.source || 'preferred-homeroom',
     },
   }));
@@ -172,9 +172,9 @@ async function applyPreferredWorkspace(preferred, options = {}) {
   // correct id. React may still be holding a stale workspaceId from an earlier
   // render, and this command makes the authoritative server selection idempotent.
   if (changed || options.forceNavigate === true) publishPreferredSelection(preferred);
-  // Re-confirming the same server-assigned class must not reset the user's
-  // current Homeroom tab. Only a real workspace change gets the default Overview.
-  switchHomeroomWorkspaceInPlace(preferred, { preserveTab: !changed });
+  // Storage can temporarily point to another class during roster reconciliation.
+  // Always send a non-navigating assignment command; React owns the active tab.
+  switchHomeroomWorkspaceInPlace(preferred);
 
   return {
     ok: true,

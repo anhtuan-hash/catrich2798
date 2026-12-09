@@ -44,6 +44,7 @@ import {
   normalizeHomeroomClassType,
 } from '../utils/homeroomClassTypes.js';
 import { consumePendingHomeroomAction } from '../commandCenter/commandCenterCore.js';
+import { isHomeroomAssignmentCommand, resolveAssignmentCorrection } from '../utils/homeroomAssignmentNavigation.js';
 import '../styles/homeroom-complete.css';
 import '../components/GlobalHomeroomGoogleRedesign.css';
 import '../components/GlobalHomeroomGoogleColorPolish.css';
@@ -370,8 +371,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
         if (authoritativeId && workspaceId !== authoritativeId) {
           setCurrentHomeroomWorkspaceId(currentUser, authoritativeId);
           setWorkspaceId(authoritativeId);
-          setCommandTarget({ workspaceId: authoritativeId, tab: 'overview', studentQuery: '' });
-          return;
+           return;
         }
 
         const normalized = normalizeHomeroomWorkspace(result.workspace, currentUser);
@@ -415,7 +415,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
       // is already open, do not manufacture an "overview" navigation command:
       // doing so used to kick users back to Tổng quan whenever they changed tabs.
       if (targetWorkspaceId !== workspaceId) {
-        setCommandTarget({ workspaceId: targetWorkspaceId, tab: 'overview', studentQuery: '', preserveTab: false });
+
         setWorkspaceId(targetWorkspaceId);
       }
     };
@@ -430,8 +430,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
     if (alreadyAssigned) restoreAssignedHomeroomDisplay(alreadyAssigned);
     if (alreadyAssigned && alreadyAssigned !== workspaceId) {
       setCurrentHomeroomWorkspaceId(currentUser, alreadyAssigned);
-      setCommandTarget({ workspaceId: alreadyAssigned, tab: 'overview', studentQuery: '' });
-      setWorkspaceId(alreadyAssigned);
+       setWorkspaceId(alreadyAssigned);
     }
 
     return () => {
@@ -445,18 +444,25 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
       if (!action || action.type !== 'homeroom.navigate') return;
       const authoritativeId = assignedHomeroomWorkspaceId();
       const requestedWorkspaceId = String(action.workspaceId || workspaceId || '').trim();
-      const isServerAssignment = action.source === 'server-assignment'
-        || action.source === 'assigned-school-class-sync'
-        || action.source === 'assigned-homeroom-entry-guard';
-      if (isServerAssignment && requestedWorkspaceId === workspaceId) {
-        restoreAssignedHomeroomDisplay(requestedWorkspaceId);
+      // Background assignment is metadata reconciliation, never a tab command.
+      // Even old senders omitting preserveTab cannot overwrite a teacher's selection.
+      if (isHomeroomAssignmentCommand(action)) {
+        const correction = resolveAssignmentCorrection(action, workspaceId, authoritativeId);
+        if (!correction) return;
+        if (correction.workspaceId === workspaceId) {
+          if (authoritativeId === workspaceId) restoreAssignedHomeroomDisplay(workspaceId);
+        } else {
+          setCurrentHomeroomWorkspaceId(currentUser, correction.workspaceId);
+          setWorkspaceId(correction.workspaceId);
+        }
+        return;
       }
 
       // Generic/stale entry commands may carry a workspace id from before the
       // current Admin assignment. Once server authority is known they cannot pull
       // the app away from the assigned homeroom. Explicit in-app class switching
       // uses switchWorkspace directly and remains available where permitted.
-      const targetWorkspaceId = authoritativeId && requestedWorkspaceId !== authoritativeId && !isServerAssignment
+      const targetWorkspaceId = authoritativeId && requestedWorkspaceId !== authoritativeId
         ? authoritativeId
         : requestedWorkspaceId;
       setCommandTarget({
@@ -480,13 +486,12 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
   useEffect(() => {
     if (!commandTarget || loading) return;
     if (commandTarget.workspaceId && commandTarget.workspaceId !== workspace.id) return;
-    const canPreserveCurrentTab = commandTarget.preserveTab === true
-      && (!commandTarget.workspaceId || commandTarget.workspaceId === workspace.id)
-      && isClassTabAllowed(activeTab, workspace, currentUser?.role === 'admin');
-    const requestedTab = canPreserveCurrentTab
-      ? activeTab
-      : (commandTarget.tab || getDefaultClassTab(workspace));
-    setActiveTab(isClassTabAllowed(requestedTab, workspace, currentUser?.role === 'admin') ? requestedTab : getDefaultClassTab(workspace));
+    setActiveTab((current) => {
+      const canPreserveCurrentTab = commandTarget.preserveTab === true
+        && isClassTabAllowed(current, workspace, currentUser?.role === 'admin');
+      const requestedTab = canPreserveCurrentTab ? current : (commandTarget.tab || getDefaultClassTab(workspace));
+      return isClassTabAllowed(requestedTab, workspace, currentUser?.role === 'admin') ? requestedTab : getDefaultClassTab(workspace);
+    });
     if (commandTarget.studentQuery) {
       window.setTimeout(() => {
         window.dispatchEvent(new CustomEvent('bes-homeroom-student-query', {

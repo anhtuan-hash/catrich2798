@@ -142,12 +142,16 @@ function navigateAssignedHomeroomAfterMount(result) {
       return;
     }
 
+    // The mounted React workspace is the acknowledgement, not the storage pointer.
+    const live = window.__besHomeroomLiveWorkspace;
+    if (live?.workspaceId === workspaceId && live.workspace?.classProfile?.classType === 'homeroom') return;
     attempts += 1;
     window.dispatchEvent(new CustomEvent('bes-homeroom-command', {
       detail: {
         type: 'homeroom.navigate',
         workspaceId,
         tab: 'overview',
+        preserveTab: true,
         source: 'assigned-homeroom-entry-guard',
       },
     }));

@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { isHomeroomAssignmentCommand, resolveAssignmentCorrection } from '../src/utils/homeroomAssignmentNavigation.js';
+import { isClassTabAllowed, getDefaultClassTab } from '../src/utils/homeroomClassTypes.js';
+const sources = ['server-assignment','cached-server-assignment','assigned-school-class-sync','assigned-homeroom-entry-guard','preferred-homeroom','registry-assignment','local-homeroom-type','indexed-homeroom'];
+const tabs = ['overview','classes','students','studentRecords','attendance','conduct','safety'];
+const current = { id:'school-12-6', classProfile:{classType:'homeroom'} };
+let cases = 0;
+for (const source of sources) for (const tab of tabs) for (const preserveTab of [undefined,false,true]) {
+  const action = {type:'homeroom.navigate',source,workspaceId:current.id,tab:'overview',preserveTab};
+  assert.equal(isHomeroomAssignmentCommand(action),true);
+  for(let i=0;i<9;i++) assert.deepEqual(resolveAssignmentCorrection(action,current.id,current.id),{workspaceId:current.id,changed:false});
+  assert.equal(isClassTabAllowed(tab,current),true);
+  cases++;
+}
+assert.equal(resolveAssignmentCorrection({type:'homeroom.navigate',source:'cached-server-assignment',workspaceId:'stale'},current.id,current.id),null);
+assert.deepEqual(resolveAssignmentCorrection({type:'homeroom.navigate',source:'server-assignment',workspaceId:current.id},'old',current.id),{workspaceId:current.id,changed:true});
+assert.equal(isHomeroomAssignmentCommand({type:'homeroom.navigate',tab:'students'}),false);
+assert.equal(isClassTabAllowed('conduct',{classProfile:{classType:'subject'}}),false);
+assert.equal(getDefaultClassTab({classProfile:{classType:'subject'}}),'students');
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const receiver=read('src/pages/HomeroomWorkspace.jsx');
+const branch=receiver.slice(receiver.indexOf('if (isHomeroomAssignmentCommand(action))'),receiver.indexOf('// Generic/stale entry commands'));
+assert.ok(branch.includes('resolveAssignmentCorrection') && branch.includes('return;'));
+assert.doesNotMatch(branch,/setActiveTab|setCommandTarget/);
+assert.doesNotMatch(receiver,/setCommandTarget\(\{ workspaceId: (?:targetWorkspaceId|alreadyAssigned|authoritativeId), tab: 'overview'/);
+assert.match(read('src/applicationBootstrap.jsx'),/preserveTab:\s*true,\s*source: 'assigned-homeroom-entry-guard'/);
+assert.match(read('src/preferredHomeroomEntry.js'),/preserveTab:\s*true/);
+assert.match(receiver,/setActiveTab\(\(current\) =>/);
+console.log('homeroom-tab-stability: '+cases+' repeated-assignment cases passed; explicit navigation and permission fallback retained.');
