@@ -1,3 +1,4 @@
+import {isSimulationSession,simulationAccounts,updateSimulationAccount} from '../sandbox/adminSimulation.mjs';
 import { isSupabaseConfigured, supabase } from './supabase.js';
 import { createAllAccessPermissions, normalizePermissions } from './permissions.js';
 import { normalizeSystemRole } from './roles.js';
@@ -560,6 +561,7 @@ function mapDbProfile(profile) {
 }
 
 export async function getUsers() {
+  if (!isSupabaseConfigured && isSimulationSession(readOfflineDemoUser())) return simulationAccounts(readOfflineDemoUser(),createOfflineDemoUser('teacher'));
   if (!isSupabaseConfigured) {
     const active = readOfflineDemoUser();
     const demoAdmin = active?.role === 'admin' ? active : createOfflineDemoUser('admin');
@@ -609,6 +611,11 @@ export async function syncMissingProfilesFromAuth() {
 }
 
 async function updateProfile(id, updates) {
+  if (!isSupabaseConfigured && isSimulationSession(readOfflineDemoUser())) {
+    const result=updateSimulationAccount(readOfflineDemoUser(),id,updates,createOfflineDemoUser('teacher'));
+    if(result.ok)dispatchUsers();
+    return result;
+  }
   if (!isSupabaseConfigured) return { ok: false, message: 'Supabase is not configured.' };
   const cleanUpdates = { ...updates, updated_at: new Date().toISOString() };
 
