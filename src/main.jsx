@@ -33,6 +33,7 @@ import './features/christmas/christmas-layout.css';
 import GlobalFlatNavigation from './components/GlobalFlatNavigation.jsx';
 import {useDemoObserver, NATIVE_OBSERVER_ENABLED} from './features/observer/useDemoObserver.js';
 const DemoNativeGradebook=lazy(()=>import('./features/observer/DemoNativeGradebook.jsx'));
+const DemoObserverModule=lazy(()=>import('./features/observer/DemoObserverModule.jsx'));
 const DemoNativeDashboard=lazy(()=>import('./features/observer/DemoNativeDashboard.jsx'));
 const DemoObserverNavigation=lazy(()=>import('./features/observer/DemoObserverNavigation.jsx'));
 const DemoNativeHomeroom=lazy(()=>import('./features/observer/DemoNativeHomeroom.jsx'));
@@ -630,6 +631,9 @@ function App() {
             {gradebook?<DemoNativeGradebook actor={currentUser} language={language} onExit={observer.exit}/>:
              homeroom?<DemoNativeHomeroom actor={currentUser} language={language} onExit={observer.exit}/>:
              currentRoute==='dashboard'?<DemoNativeDashboard actor={currentUser} language={language} hueEditorial={hueEditorial}/>:
+             (currentRoute==='assessment-core'||(currentRoute==='tool'&&selectedTool?.slug==='lesson-check-studio'))?<DemoObserverModule key={currentRoute} actor={currentUser} language={language} group="assessment" initialModule={currentRoute==='assessment-core'?'question-bank':'lesson-check'}/>:
+             (currentRoute==='work-hub'||(currentRoute==='tool'&&selectedTool?.slug==='brian-team'))?<DemoObserverModule key={currentRoute} actor={currentUser} language={language} group="department" initialModule={currentRoute==='work-hub'?'work-hub':'reports'}/>:
+             ['resource-library','resources','library'].includes(currentRoute)?<DemoObserverModule key={currentRoute} actor={currentUser} language={language} group="library"/>:
              <RouteNotice title={language==='vi'?'Phân hệ chưa được chuyển đổi':'Module not migrated'} description={language==='vi'?'Chưa có bộ đọc an toàn cho giao diện này.':'A safe read adapter is not available for this screen yet.'}/>}
           </Suspense>
         </AppErrorBoundary>
