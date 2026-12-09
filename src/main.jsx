@@ -401,7 +401,7 @@ function App() {
 
   const allTools = useMemo(() => [...APPS, ...SPECIAL_TOOLS], []);
   const toolSlug = route.startsWith('tool/') ? route.replace('tool/', '') : '';
-  const mainGuestBlocked = mainSiteModulesDisabled && !currentUser && !['home', 'login'].includes(route);
+  const mainGuestBlocked = mainSiteModulesDisabled && !currentUser && !['home', 'login', 'register'].includes(route);
   const selectedTool = mainGuestBlocked ? undefined : allTools.find((item) => item.slug === toolSlug);
   // Resolve the effective route before mounting any protected page, including during session hydration.
   const usesHueSite = mainSiteModulesDisabled || import.meta.env.DEV;
