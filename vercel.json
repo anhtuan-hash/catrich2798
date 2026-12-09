@@ -8,7 +8,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' data: blob: https://fonts.gstatic.com https://xpkbgqdlfonsinriggmj.supabase.co/storage/v1/object/public/brian-global-fonts/; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors https://esl-brian.vercel.app https://esl-pek.vercel.app"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://xpkbgqdlfonsinriggmj.supabase.co/storage/v1/object/public/lesson-check-thumbnails/; font-src 'self' data: blob: https://fonts.gstatic.com https://xpkbgqdlfonsinriggmj.supabase.co/storage/v1/object/public/brian-global-fonts/; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors https://esl-brian.vercel.app https://esl-pek.vercel.app"
         },
         {
           "key": "X-Content-Type-Options",
