@@ -246,3 +246,91 @@
  .hr-page.hr-v4 .hrs-main .sr-editorial-records .sr-paper-doc-states{grid-template-columns:minmax(0,1fr)!important}
 }
 @media(max-width:850px){.hr-page.hr-v4 .hrs-shell[data-section="studentRecords"] .hrs-sidebar{display:block}}
+
+/* Conduct Studio — compact weekly ledger, same tokens and rhythm as Overview. */
+.hr-page.hr-v4 .hrs-shell[data-section="conduct"]{align-items:stretch}
+.hr-page.hr-v4 .hrs-shell[data-section="conduct"] .hrs-sidebar{align-self:stretch;position:static;display:flex;flex-direction:column}
+.hr-page.hr-v4 .hrs-shell[data-section="conduct"] .hrs-sidebar-nav{flex:1;align-content:start}
+.hr-page.hr-v4 .hrs-main .hrs-conduct-insights{padding:0!important;margin:0 0 12px!important;border:0!important;background:transparent!important;gap:8px!important;box-shadow:none!important}
+.hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch}
+.hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-stat{display:flex;align-items:center;min-height:84px;padding:13px;border:1px solid var(--hrs-line);border-radius:8px;background:var(--hrs-paper);gap:10px}
+.hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-stat-symbol{border-radius:7px}
+.hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-stat small{font-size:13px!important;color:var(--hrs-ink)!important}
+.hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-stat strong{font-size:30px!important;line-height:1.05;font-variant-numeric:tabular-nums}
+.hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-stat em{display:none}
+.hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-weeks{padding:9px 12px;border-radius:7px;background:var(--hrs-paper);border:1px solid var(--hrs-line)}
+.hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-weeks summary{cursor:pointer;font-size:13px;display:flex;align-items:center}
+.hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-weeks summary:after{content:"+";margin-left:auto;color:var(--hrs-red);font-size:18px}
+.hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-weeks[open] summary:after{content:"−"}
+.hr-page.hr-v4 .hrs-main .hrs-conduct-editorial{display:grid;grid-template-columns:minmax(0,1fr);gap:12px!important;min-width:0;width:100%}
+.hr-page.hr-v4 .hrs-conduct-editorial>.hr-panel{margin:0!important;padding:14px 16px!important;border-radius:8px!important;min-width:0;box-shadow:none!important;background:var(--hrs-paper)!important}
+.hr-page.hr-v4 .hrs-conduct-editorial>.hrs-subnav{margin:0!important;padding:5px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.hr-page.hr-v4 .hrs-conduct-editorial>.hrs-subnav>button{min-width:0;justify-content:center;text-align:center;white-space:normal;line-height:1.3;font-size:14px!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-hero{display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,1.7fr);gap:16px;align-items:stretch}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-hero>div:first-child{border-right:1px solid var(--hrs-line);padding-right:16px;min-width:0}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-hero h2{margin:0 0 8px!important;font-size:17px!important;color:var(--hrs-ink)!important}
+.hr-page.hr-v4 .hrs-conduct-cycle{display:flex;align-items:baseline;gap:8px;margin:0 0 5px}
+.hr-page.hr-v4 .hrs-conduct-cycle strong{font-size:28px!important;font-variant-numeric:tabular-nums;color:var(--hrs-ink)!important}
+.hr-page.hr-v4 .hrs-conduct-cycle span{font-size:13px;color:var(--hrs-muted)}
+.hr-page.hr-v4 .hrs-conduct-cycle-info{display:grid;gap:0;margin:0}
+.hr-page.hr-v4 .hrs-conduct-cycle-info>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--hrs-line);font-size:13px}
+.hr-page.hr-v4 .hrs-conduct-cycle-info>div:last-child{border:0}
+.hr-page.hr-v4 .hrs-conduct-cycle-info dd{margin:0;font-weight:700;color:var(--hrs-ink)}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-picker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-content:center;align-items:end;padding:12px!important;background:var(--hrs-paper)!important;border:1px solid var(--hrs-line)!important;border-radius:7px!important;min-width:0;box-shadow:none!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-picker label{min-width:0;display:grid;gap:6px}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-picker select{width:100%;min-width:0}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-picker .hr-conduct-week-state{min-height:36px;display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:6px 10px;border-radius:6px}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-picker>button{grid-column:1/-1;width:100%;min-height:38px}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-school-plan-week{display:grid;grid-template-columns:76px minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:center}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-school-plan-week-index{width:72px!important;min-height:72px!important;border-radius:8px!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-school-plan-week-main{min-width:0}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-school-plan-week-main h3{font-size:17px!important;margin:0!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-school-plan-week-main p{font-size:13px!important;margin:5px 0 0}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-school-plan-week-meta{display:grid;gap:5px;min-width:0}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-school-plan-week-meta>span{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border:1px solid var(--hrs-line);background:var(--hrs-paper);border-radius:5px;font-size:12px!important;overflow-wrap:anywhere}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-dashboard-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:stretch}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-stat{min-width:0;display:flex;flex-direction:column;gap:5px;justify-content:center;min-height:92px;padding:12px!important;border-radius:8px!important;box-shadow:none!important;background:var(--hrs-paper)!important;border-color:var(--hrs-line)!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-stat small{font-size:12px!important;line-height:1.3;color:var(--hrs-ink)!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-stat strong{font-size:27px!important;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-stat span{font-size:11px!important;line-height:1.3}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-lock-panel{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-lock-panel>div:first-child{flex:1;min-width:180px}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-lock-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-lock-actions .danger{font-size:12px!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-panel-head h2{font-size:18px!important;line-height:1.3;margin:0!important;color:var(--hrs-ink)!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-panel-head h2:before{content:"";display:inline-block;vertical-align:-1px;width:3px;height:15px;background:var(--hrs-red);margin-right:8px}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-head-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.hr-page.hr-v4 .hrs-conduct-editorial :is(.hr-conduct-hero,.hr-conduct-entry,.hr-conduct-week-review,.hr-conduct-lock-panel,.hr-conduct-period,.hr-conduct-settings,.hr-conduct-custom-catalog) button.primary{background:var(--hrs-red)!important;border:1px solid var(--hrs-red)!important;color:#fff!important;box-shadow:none!important;border-radius:6px!important;min-height:36px!important}
+.hr-page.hr-v4 .hrs-conduct-editorial :is(.hr-conduct-hero,.hr-conduct-entry,.hr-conduct-week-review,.hr-conduct-lock-panel,.hr-conduct-period,.hr-conduct-settings) button.secondary{background:var(--hrs-paper)!important;border:1px solid var(--hrs-line)!important;color:var(--hrs-ink)!important;box-shadow:none!important;border-radius:6px!important;min-height:36px!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-form-grid{gap:10px!important;min-width:0}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-form-grid label{min-width:0}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-form-grid :is(input,select,textarea){width:100%;min-width:0;border-radius:6px!important;border:1px solid var(--hrs-line)!important;background:var(--hrs-paper)!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-form-grid textarea{min-height:54px!important;resize:vertical}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-rule-preview{margin:10px 0!important;padding:10px 12px!important;min-width:0;border-radius:7px!important;box-shadow:none!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-rule-preview p{margin:3px 0;font-size:13px!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-nav{display:flex;align-items:flex-end;flex-wrap:wrap;gap:6px;min-width:0}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-nav label{min-width:0;flex:1}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-nav select{width:100%;min-width:0}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px;border:1px solid var(--hrs-line);border-radius:7px;background:var(--hrs-sand)}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-tabs>button{padding:7px 10px!important;border:0!important;border-radius:5px!important;background:transparent!important;box-shadow:none!important;color:var(--hrs-ink)!important;font-size:13px!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-tabs>button.active{background:var(--hrs-red)!important;color:white!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-tabs>div{margin-left:auto;min-width:0;font-size:12px}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-table-guide{padding:7px 0!important;background:transparent!important;border:0!important;box-shadow:none!important;margin:4px 0!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-table-guide span{border-radius:5px;min-height:22px;padding:3px 8px;font-size:12px}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-scroll-region{max-height:clamp(320px,52vh,600px);overflow:auto!important;scrollbar-gutter:stable;--conduct-scroll-track:#eee7da;--conduct-scroll-thumb:#9daeb4;border:1px solid var(--hrs-line);border-radius:7px;box-shadow:none!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-scroll-region .hr-table{width:100%;min-width:760px;border-collapse:separate;border-spacing:0}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-scroll-region .hr-table thead th{background:var(--hrs-sand)!important;color:var(--hrs-ink)!important;box-shadow:none!important;border-bottom:1px solid var(--hrs-line)!important;white-space:nowrap}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-scroll-region .hr-table :is(th,td){padding:10px 8px!important;font-size:13px!important;vertical-align:middle;text-align:center}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-scroll-region .hr-table :is(th,td):first-child{text-align:left;min-width:205px}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-student-link{display:flex;align-items:center;gap:8px;text-align:left;min-width:0;background:transparent!important;box-shadow:none!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-student-link p{margin:0}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-student-link b{font-size:13px!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-student-link small{font-size:11px!important;color:var(--hrs-muted)!important}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-data-row.good{--conduct-row-surface:#f3f8f3}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-data-row.good:nth-child(even){--conduct-row-surface:#e9f1e9}
+.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-scroll-region :is(.hr-conduct-score,.hr-conduct-result,.hr-conduct-alert,.hr-conduct-clear){box-shadow:none!important;border-radius:5px!important}
+.hr-page.hr-v4 .hrs-conduct-editorial :is(button,input,select,textarea):focus-visible,.hr-page.hr-v4 .hrs-conduct-insights summary:focus-visible{outline:2px solid #254c70!important;outline-offset:2px}
+@media(max-width:1200px){.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hr-page.hr-v4 .hrs-conduct-editorial .hr-school-plan-week{grid-template-columns:76px minmax(0,1fr)}.hr-page.hr-v4 .hrs-conduct-editorial .hr-school-plan-week-meta{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}.hr-page.hr-v4 .hrs-conduct-editorial .hr-school-plan-week-meta>span{flex-direction:column}}
+@media(max-width:850px){.hr-page.hr-v4 .hrs-shell[data-section="conduct"] .hrs-sidebar{display:block}.hr-page.hr-v4 .hrs-conduct-insights .hr4-engage-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hr-page.hr-v4 .hrs-conduct-editorial>.hrs-subnav{display:flex;overflow-x:auto}.hr-page.hr-v4 .hrs-conduct-editorial>.hrs-subnav>button{white-space:nowrap}.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-hero{grid-template-columns:minmax(0,1fr)}.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-hero>div:first-child{border-right:0;padding-right:0}.hr-page.hr-v4 .hrs-conduct-editorial .hr-form-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-picker,.hr-page.hr-v4 .hrs-conduct-editorial .hr-form-grid.four,.hr-page.hr-v4 .hrs-conduct-editorial .hr-form-grid.two,.hr-page.hr-v4 .hrs-conduct-editorial .hr-school-plan-week-meta{grid-template-columns:minmax(0,1fr)}.hr-page.hr-v4 .hrs-conduct-editorial .hr-conduct-week-nav{width:100%}}
