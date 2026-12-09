@@ -29,6 +29,6 @@ export default function DemoNativeReports({actor,language='vi'}){
   <button type="button" className={view==='history'?'is-active':''} onClick={()=>setView('history')}><CalendarRange/>{vi?'Thống kê tháng':'Monthly history'}</button>
   <button type="button" className={view==='team'?'is-active':''} onClick={()=>setView('team')}><UsersRound/>{vi?'Nhân sự & quản lý tổ':'Personnel'}</button>
  </nav>
- {view==='history'?<MonthlyReportsHistory currentUser={actor} observerLoader={readHistory}/>:snapshot?<PersonnelObserverView snapshot={snapshot}/>:<p role={failed?'alert':'status'}>{failed?(vi?'Không tải được danh bạ.':'Directory unavailable.'):(vi?'Đang tải danh bạ…':'Loading directory…')}</p>}
+ {view==='history'?<MonthlyReportsHistory currentUser={actor} observerLoader={readHistory}/>:snapshot?<PersonnelObserverView snapshot={snapshot} language={language}/>:<p role={failed?'alert':'status'}>{failed?(vi?'Không tải được danh bạ.':'Directory unavailable.'):(vi?'Đang tải danh bạ…':'Loading directory…')}</p>}
  </div>;
 }
