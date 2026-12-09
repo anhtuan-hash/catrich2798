@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, supabase } from './supabase.js';
+import { isSupabaseConfigured, supabase } from '../sandbox/presentation.mjs';
 
 const ready = () => Boolean(isSupabaseConfigured && supabase);
 const fail = (error, message = 'Không thể đồng bộ dữ liệu Assessment 4.0.') =>
