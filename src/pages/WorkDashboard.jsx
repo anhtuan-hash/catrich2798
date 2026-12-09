@@ -297,13 +297,14 @@ function DashboardCalendarDoodle({ language }) {
   </span>;
 }
 
-export default function WorkDashboard({ currentUser, language = 'vi', hueEditorial = false }) {
+export default function WorkDashboard({ currentUser, language = 'vi', hueEditorial = false, observerSnapshotLoader = null, observerDisplayName = '', observerNavigate = null }) {
   const t = COPY[language] || COPY.vi;
   const [snapshot, setSnapshot] = useState(() => createEmptyDashboardSnapshot(currentUser));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [now, setNow] = useState(() => new Date());
-  const canEditHero = isDepartmentLeaderRole(currentUser?.role);
+  const observerView = typeof observerSnapshotLoader === 'function';
+  const canEditHero = !observerView && isDepartmentLeaderRole(currentUser?.role);
   const [heroPublished, setHeroPublished] = useState(() => normalizeDashboardHero(DEFAULT_DASHBOARD_HERO));
   const [heroDraft, setHeroDraft] = useState(null);
   const [heroPreview, setHeroPreview] = useState(null);
@@ -405,17 +406,20 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
     const requestId = ++dashboardRequestRef.current;
     if (!quiet) setLoading(true);
     try {
-      const next = await loadDashboardSnapshot(currentUser);
+      const next = await (observerView ? observerSnapshotLoader() : loadDashboardSnapshot(currentUser));
       if (requestId !== dashboardRequestRef.current) return;
       setSnapshot(next);
       lastRefreshRef.current = Date.now();
       setError(next.sourceErrors?.length ? next.sourceErrors.map((item) => `${item.source}: ${item.message}`).join(' · ') : '');
     } catch (reason) {
-      if (requestId === dashboardRequestRef.current) setError(reason?.message || String(reason));
+      if (requestId === dashboardRequestRef.current) {
+        if (observerView) setSnapshot(createEmptyDashboardSnapshot(null));
+        setError(reason?.message || String(reason));
+      }
     } finally {
       if (requestId === dashboardRequestRef.current) setLoading(false);
     }
-  }, [currentUser?.id, currentUser?.email, currentUser?.role]);
+  }, [currentUser?.id, currentUser?.email, currentUser?.role, observerView, observerSnapshotLoader]);
 
   useEffect(() => { refresh(); return () => { dashboardRequestRef.current += 1; }; }, [refresh]);
   useEffect(() => {
@@ -444,7 +448,7 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
   }, [refresh]);
 
   const timeline = useMemo(() => (snapshot.timeline || []).filter((item) => !isDashboardTeachingPeriod(item)).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()), [snapshot.timeline]);
-  const name = currentUser?.name || currentUser?.full_name || currentUser?.email?.split('@')[0] || t.teacher;
+  const name = (observerView ? observerDisplayName : '') || currentUser?.name || currentUser?.full_name || currentUser?.email?.split('@')[0] || t.teacher;
   const heroNameLines = dashboardHeroNameLines(name);
   const heroNameWords = String(name).trim().split(/\s+/);
   const heroNameFirst = heroNameWords.shift() || '';
@@ -490,7 +494,7 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
     };
 
     let pending = '';
-    try {
+    if (!observerView) try {
       pending = window.sessionStorage.getItem('bes-dashboard-focus-on-load') || '';
       if (pending) window.sessionStorage.removeItem('bes-dashboard-focus-on-load');
     } catch { /* optional */ }
@@ -498,11 +502,11 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
 
     window.addEventListener('bes-dashboard-focus', onDashboardFocus);
     return () => window.removeEventListener('bes-dashboard-focus', onDashboardFocus);
-  }, [scrollToCalendar]);
+  }, [scrollToCalendar, observerView]);
 
   const focusNearestEvent = () => {
     if (nextEvent?.date && dateKey(nextEvent.date) !== todayKey) {
-      openTtcm('schedule');
+      if (observerView) observerNavigate?.({route:'work-hub'}); else openTtcm('schedule');
       return;
     }
     scrollToCalendar();
@@ -510,7 +514,7 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
   const focusToday = () => scrollToCalendar();
 
   return <section className={`gd-page${hueEditorial ? ' gd-hue-editorial' : ''}${initialLoading ? ' is-loading' : ''}`} aria-label={t.pageTitle} aria-busy={loading}>
-    <React.Suspense fallback={null}><EventPopupHost currentUser={currentUser}/></React.Suspense>
+    {!observerView && <React.Suspense fallback={null}><EventPopupHost currentUser={currentUser}/></React.Suspense>}
     {canEditHero ? <React.Suspense fallback={null}><DashboardHeroEditor
       open={heroEditorOpen}
       currentUser={currentUser}
@@ -538,8 +542,8 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
             <p className="db-hue-lede">{language === 'vi' ? (hero.descriptionVi === DEFAULT_DASHBOARD_HERO.descriptionVi ? 'Chúc bạn một ngày làm việc hiệu quả, cùng đồng hành và tạo nên những chuyển biến tích cực trong học tập của học sinh.' : hero.descriptionVi) : (hero.descriptionEn === DEFAULT_DASHBOARD_HERO.descriptionEn ? 'Wishing you a productive day as we work together to make a positive difference in students’ learning.' : hero.descriptionEn)}</p>
           </div>
           <div className="av-panorama-focus">
-            <AccountAvatar user={currentUser} fallback={initials} className="av-panorama-avatar"/>
-            <button type="button" className="av-panorama-pill" onClick={() => focusItem ? openDashboardTarget(focusItem) : focusToday()} title={focusTitle}>
+            <AccountAvatar user={observerView ? null : currentUser} fallback={initials} className="av-panorama-avatar"/>
+            <button type="button" className="av-panorama-pill" onClick={() => focusItem ? (observerView ? observerNavigate?.(focusItem) : openDashboardTarget(focusItem)) : focusToday()} title={focusTitle}>
               <Target size={23} aria-hidden="true"/><span><small>{language === 'vi' ? 'TRỌNG TÂM HÔM NAY' : 'TODAY’S FOCUS'}</small><strong>{focusTitle}</strong></span><ChevronRight className="av-pill-arrow" size={19} aria-hidden="true"/>
             </button>
             <button type="button" className="av-panorama-pill" onClick={focusToday}>
@@ -564,8 +568,8 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
         language={language}
         loading={initialLoading}
         coverage={snapshot.calendarCoverage}
-        onOpenFull={() => openTtcm('schedule')}
-        onOpenItem={openDashboardTarget}
+        onOpenFull={() => observerView ? observerNavigate?.({route:'work-hub'}) : openTtcm('schedule')}
+        onOpenItem={observerView ? observerNavigate : openDashboardTarget}
       />
       <DashboardNewsHub language={language} />
     </div>
