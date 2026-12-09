@@ -347,8 +347,9 @@ function PlusCountInput({ value, onChange, label, disabled=false }) {
 
 function QuickGradeImport({scope,students,columns,scores,disabled,onApply}){
   const input=useRef(null),dialog=useRef(null),busyRef=useRef(false);
-  const [rows,setRows]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[fileName,setFileName]=useState('');
+  const [rows,setRows]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[fileName,setFileName]=useState(''),[overwrite,setOverwrite]=useState(false);
   const preview=useMemo(()=>rows?previewQuickGradeTemplate({rows,scope,students,columns,scores}):null,[rows,scope,students,columns,scores]);
+  const importEntries=preview?.entries.filter(entry=>overwrite||!entry.overwritten)||[];
   const close=()=>{dialog.current?.close();setRows(null);setError('');};
   async function download(){
     if(disabled||busyRef.current)return;
@@ -359,7 +360,7 @@ function QuickGradeImport({scope,students,columns,scores,disabled,onApply}){
   }
   async function load(file){
     if(!file||disabled||busyRef.current)return;
-    busyRef.current=true;setBusy(true);setRows(null);setError('');setFileName(file.name);
+    busyRef.current=true;setBusy(true);setRows(null);setError('');setFileName(file.name);setOverwrite(false);
     dialog.current?.showModal();
     try{
       const data=await readGradebookXlsx(file,{sheet:'Nhập điểm'});
@@ -379,10 +380,10 @@ function QuickGradeImport({scope,students,columns,scores,disabled,onApply}){
       {busy&&<p role="status">Đang đọc và kiểm tra tệp…</p>}
       {error&&<p role="alert" className="aug-quick-grade-error">{error}</p>}
       {preview&&<>
-        <div className="aug-quick-grade-stats"><span><b>{preview.matched}</b> Học sinh khớp</span><span><b>{preview.entries.length}</b> Ô điểm nhập</span><span><b>{preview.overwrites}</b> Ô ghi đè</span></div>
-        {preview.errors.length>0?<div role="alert" className="aug-quick-grade-error"><strong>{preview.errors.length} lỗi — cần sửa file trước khi nhập.</strong><ul>{preview.errors.slice(0,25).map((e,i)=><li key={i}>{e.row?'Dòng '+e.row+(e.column?', cột '+e.column:'')+': ':''}{e.reason}</li>)}</ul></div>:<p>Ô trống được bỏ qua. {preview.overwrites?'Xác nhận sẽ thay thế '+preview.overwrites+' điểm hiện có. ':''}Điểm được đưa vào bảng nháp, chưa ghi dữ liệu cho đến khi bấm Lưu điểm.</p>}
+        <div className="aug-quick-grade-stats"><span><b>{preview.matched}</b> Học sinh khớp</span><span><b>{importEntries.length}</b> Ô điểm nhập</span><span><b>{preview.overwrites}</b> Ô ghi đè</span></div>
+        {preview.errors.length>0?<div role="alert" className="aug-quick-grade-error"><strong>{preview.errors.length} lỗi — cần sửa file trước khi nhập.</strong><ul>{preview.errors.slice(0,25).map((e,i)=><li key={i}>{e.row?'Dòng '+e.row+(e.column?', cột '+e.column:'')+': ':''}{e.reason}</li>)}</ul></div>:<><p>Ô trống được bỏ qua. {preview.newColumns?.length? 'Sẽ tạo '+preview.newColumns.length+' cột điểm mới. ':''}Điểm được đưa vào bảng nháp, chưa ghi dữ liệu cho đến khi bấm Lưu điểm.</p>{preview.overwrites>0&&<label><input type="checkbox" checked={overwrite} onChange={event=>setOverwrite(event.target.checked)}/> Ghi đè {preview.overwrites} ô điểm hiện có</label>}</>}
       </>}
-      <footer><button type="button" className="aug-button" disabled={busy} onClick={close}>Hủy</button><button type="button" className="aug-button aug-button-primary" disabled={disabled||busy||!preview?.entries.length||Boolean(preview?.errors.length)} onClick={()=>{if(disabled||busy||!preview?.entries.length||preview.errors.length)return;onApply(preview.entries);close();}}>Xác nhận nhập điểm</button></footer>
+      <footer><button type="button" className="aug-button" disabled={busy} onClick={close}>Hủy</button><button type="button" className="aug-button aug-button-primary" disabled={disabled||busy||!importEntries.length||Boolean(preview?.errors.length)} onClick={()=>{if(disabled||busy||!importEntries.length||preview.errors.length)return;onApply(importEntries,preview.newColumns||[]);close();}}>Xác nhận nhập điểm</button></footer>
     </dialog>
   </>;
 }
@@ -1108,9 +1109,25 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   const quickScope={workspaceId:workspace.id,subjectKey:activeSubjectKey,semesterId,view,className:workspace.classProfile?.className||'',subjectName:activeSubject?.name||'',semesterLabel,viewLabel:labels[view]};
   const quickColumns=activeRound?activeRound.columns:['midterm','final'].includes(view)?[{id:view,label:labels[view]}]:[];
   const quickScores=activeRound?activeRound.scores:Object.fromEntries(students.map(s=>[s.id,{[view]:activeSemester[view]?.scores?.[s.id]}]));
-  const applyQuickScores=entries=>{
+  const applyQuickScores=(entries,newColumns=[])=>{
     if(finalized||savePending||!quickColumns.length)return;
-    if(activeRound)applyPaste(entries);
+    if(activeRound)mutate(semester=>{
+      const round=semester.regular[roundIndex];
+      const idMap=new Map(round.columns.map(col=>[col.id,col.id]));
+      if(newColumns.length){
+        if(round.columns.length+newColumns.length>20||newColumns.some((col,i)=>col.id!=='NEW:'+(round.columns.length+i+1)))return;
+        for(const col of newColumns){
+          const created=makeColumn(round.columns.length+1,col.label);
+          round.columns.push(created);idMap.set(col.id,created.id);
+        }
+      }
+      for(const entry of entries){
+        const id=idMap.get(entry.columnId);
+        if(id&&studentIds.includes(entry.studentId)&&entry.value!==''&&scoreNumber(entry.value)!=null&&Number(entry.value)>=0&&Number(entry.value)<=10){
+          round.scores[entry.studentId]={...(round.scores[entry.studentId]||{}),[id]:entry.value};
+        }
+      }
+    });
     else if(['midterm','final'].includes(view))mutate(semester=>{for(const entry of entries)if(studentIds.includes(entry.studentId)&&entry.columnId===view)semester[view].scores[entry.studentId]=entry.value;});
     setWorkbenchNotice('Đã nhập '+entries.length+' ô điểm từ Excel. Bấm Lưu điểm để ghi dữ liệu.');
   };

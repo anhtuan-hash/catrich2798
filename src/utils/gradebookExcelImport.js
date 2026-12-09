@@ -93,7 +93,14 @@ export async function readGradebookXlsx(file,{sheet}={}){
 
 /** Round-trip template: exact workspace/subject/semester/component binding.
  *  Student and column IDs are stable even when the teacher sorts the roster. */
+const QUICK_MAX=20;
+const isQuickRegular=scope=>/^regular-[0-3]$/.test(scope.view);
+function quickTemplateColumns(scope,columns){
+  if(!isQuickRegular(scope))return columns;
+  return Array.from({length:QUICK_MAX},(_,i)=>columns[i]||{id:'NEW:'+ (i+1),label:'Lần '+(i+1)});
+}
 export function quickGradeTemplateRows({scope,students,columns}){
+  columns=quickTemplateColumns(scope,columns);
   return [
     ['AUGUSTVERSE SCORE TEMPLATE V1',scope.workspaceId,scope.subjectKey,scope.semesterId,scope.view,scope.className,scope.subjectName],
     ['ID cột (không sửa)','','','',...columns.map(c=>String(c.id))],
@@ -103,22 +110,43 @@ export function quickGradeTemplateRows({scope,students,columns}){
 }
 export async function downloadQuickGradeTemplate(context){
   if(!context.students.length||!context.columns.length)throw new Error('Chưa có học sinh hoặc cột điểm.');
-  if(context.students.length>347||context.columns.length>56)throw new Error('Mẫu vượt giới hạn 347 học sinh hoặc 56 cột điểm.');
+  if(context.students.length>347||(!isQuickRegular(context.scope)&&context.columns.length>56))throw new Error('Mẫu vượt giới hạn 347 học sinh hoặc 56 cột điểm.');
   const {downloadXlsx,xlsxCell}=await import('./xlsxExport.js');
   const raw=quickGradeTemplateRows(context);
   return downloadXlsx({creator:'AUGUSTVERSE',fileName:'Mau-nhap-diem-'+context.scope.className+'-'+context.scope.semesterId+'-'+context.scope.view+'.xlsx',sheets:[{
     name:'Nhập điểm',rows:raw.map((row,i)=>row.map((v,j)=>xlsxCell(v,i===2?'header':i<2?'metaLabel':j>=4?'number':'text',typeof v==='number'?'number':'text'))),
-    columnWidths:[8,19,32,35,...context.columns.map(()=>15)],freezeRows:3,
-  },{name:'Hướng dẫn',rows:[['Chỉ điền các ô điểm từ cột E.'],['Điểm từ 0 đến 10, tối đa hai chữ số thập phân.'],['Ô trống không xóa điểm hiện có.'],['Không sửa ba dòng đầu, mã định danh học sinh hoặc cột điểm.'],['Import vào đúng lớp, môn, học kỳ và thành phần điểm.'],['Kiểm tra kết quả rồi bấm Lưu điểm trên website.']],columnWidths:[60]}]});
+    columnWidths:[8,19,32,35,...quickTemplateColumns(context.scope,context.columns).map(()=>15)],freezeRows:3,
+  },{name:'Hướng dẫn',rows:[['Chỉ điền các ô điểm từ cột E.'],['Điểm từ 0 đến 10, tối đa hai chữ số thập phân.'],['Ô trống không xóa điểm hiện có.'],['Không sửa ba dòng đầu, mã định danh học sinh hoặc cột điểm.'],['Đợt thường xuyên: tối đa 20 cột mỗi lần nhập. Cột NEW có điểm sẽ được tạo khi xác nhận.'],['Import vào đúng lớp, môn, học kỳ và thành phần điểm.'],['Kiểm tra kết quả rồi bấm Lưu điểm trên website.']],columnWidths:[60]}]});
 }
 export function previewQuickGradeTemplate({rows,scope,students,columns,scores}){
   const fail=reason=>({entries:[],errors:[{row:0,reason}],matched:0,overwrites:0});
   const metadata=rows?.[0]||[];
   if(metadata[0]!=='AUGUSTVERSE SCORE TEMPLATE V1')return fail('Không đúng file mẫu. Hãy tải mẫu từ thanh công cụ.');
   if([scope.workspaceId,scope.subjectKey,scope.semesterId,scope.view].some((v,i)=>String(metadata[i+1]??'')!==String(v??'')))return fail('File thuộc lớp, môn, học kỳ hoặc thành phần điểm khác.');
-  const ids=(rows[1]||[]).slice(4).map(String);
-  if(ids.length!==columns.length||ids.some((v,i)=>v!==String(columns[i].id)))return fail('Cột điểm đã thay đổi hoặc bị sắp xếp lại. Hãy tải mẫu mới.');
+  const idRow=rows[1]||[], header=rows[2]||[];
+  const nonempty=v=>String(v??'').trim()!=='';
+  const width=Math.max(0,...[idRow,header,...rows.slice(3)].map(row=>{
+    let end=row.length;while(end>4&&!nonempty(row[end-1]))end--;
+    return end-4;
+  }));
+  const regular=isQuickRegular(scope);
+  if(width<1||width>(regular?QUICK_MAX:columns.length))return fail('Số cột điểm không hợp lệ. Tối đa '+(regular?QUICK_MAX:columns.length)+' cột mỗi lần nhập.');
+  const targets=[],newColumns=[];
+  for(let i=0;i<width;i++){
+    const id=String(idRow[i+4]??'').trim(), label=String(header[i+4]??'').trim();
+    if(columns[i]){
+      if(id!==String(columns[i].id))return fail('Cột điểm đã thay đổi hoặc bị sắp xếp lại. Hãy tải mẫu mới.');
+      targets.push(columns[i]);
+    }else{
+      if(!regular||(id!==''&&id!=='NEW:'+(i+1))||label!=='Lần '+(i+1))return fail('Cột điểm mới không hợp lệ. Hãy tải mẫu mới.');
+      const col={id:'NEW:'+(i+1),label};
+      targets.push(col);newColumns.push(col);
+    }
+  }
+  if(!regular&&width!==columns.length)return fail('Cột điểm đã thay đổi. Hãy tải mẫu mới.');
   if(rows[2]?.[3]!=='ID học sinh (không sửa)')return fail('Thiếu cột định danh học sinh.');
   // Reuse strict numeric validation, never interpret shorthand (e.g. 96).
-  return previewGradebookExcelImport({rows,students:students.map(s=>({...s,code:String(s.id)})),columns,scores,firstDataRow:3,studentColumn:3,scoreColumn:4,matchBy:'code'});
+  const result=previewGradebookExcelImport({rows,students:students.map(s=>({...s,code:String(s.id)})),columns:targets,scores,firstDataRow:3,studentColumn:3,scoreColumn:4,matchBy:'code'});
+  const lastNew=newColumns.reduce((last,col,i)=>result.entries.some(entry=>entry.columnId===col.id)?i:last,-1);
+  return {...result,newColumns:newColumns.slice(0,lastNew+1)};
 }
