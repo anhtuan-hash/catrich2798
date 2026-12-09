@@ -267,8 +267,8 @@ export default function BrianFamilyFeud({currentUser,language='vi'}){
   const currentMult=game?.multiplier||1;
 
   if(!allowed)return null;
-  const launch=<button type="button" className="bff-bubble" aria-label={tr('Mở Brian Family Feud','Open Brian Family Feud')}
-      title="Brian Family Feud" onClick={openPanel}>
+  const launch=<button type="button" className="bff-bubble" aria-label={tr('Mở AUGUSTVERSE Family Feud','Open AUGUSTVERSE Family Feud')}
+      title="AUGUSTVERSE Family Feud" onClick={openPanel}>
       <Users size={27} strokeWidth={2.1}/>
       <span className="bff-bubble-hint">Family Feud</span>
     </button>;
@@ -567,7 +567,7 @@ export default function BrianFamilyFeud({currentUser,language='vi'}){
   const fastScreen=game?.fast&&<div className="bff-fast-screen">
     {scorebar}
     <div className="bff-fast-header">
-      <span className="bff-eyebrow">BRIAN FAMILY FEUD · FAST MONEY</span>
+      <span className="bff-eyebrow">AUGUSTVERSE FAMILY FEUD · FAST MONEY</span>
       {game.edition&&<p className="bff-fast-unit">ENGLISH {game.edition.grade||12} · UNIT {game.edition.unit} · {game.edition.title}</p>}
       <h2>{game.fast.questions.length} {tr('CÂU HỎI THẦN TỐC','QUICKFIRE QUESTIONS')}</h2>
       <div className="bff-fast-player">{tr('NGƯỜI CHƠI','PLAYER')} {game.fast.player+1} / 2 ·
@@ -598,7 +598,7 @@ export default function BrianFamilyFeud({currentUser,language='vi'}){
 
   return <>
     {!open&&createPortal(launch,document.body)}
-    {open&&createPortal(<section className="bff-shell" role="dialog" aria-modal="true" aria-label="Brian Family Feud"
+    {open&&createPortal(<section className="bff-shell" role="dialog" aria-modal="true" aria-label="AUGUSTVERSE Family Feud"
        ref={shellRef} data-bubble-phase={exiting?'exit':'enter'} data-motion-kind={motionKind}
        style={{'--bff-motion-duration':motionDuration+'ms','--bff-type-scale':fontScale,
          '--bff-font-bonus':Math.round((fontScale-1.18)*40)+'px',
@@ -607,7 +607,7 @@ export default function BrianFamilyFeud({currentUser,language='vi'}){
        data-classroom-ui="v2">
       <header className="bff-topbar">
         <div className="bff-brand"><span className="bff-brand-icon">👨‍👩‍👧‍👦</span><div>
-          <strong>BRIAN FAMILY FEUD</strong><small>THE CLASSROOM SHOWDOWN</small></div></div>
+          <strong>AUGUSTVERSE FAMILY FEUD</strong><small>THE CLASSROOM SHOWDOWN</small></div></div>
         <div className="bff-header-actions">
           <div className="bff-font-controls" role="group" aria-label={tr('Cỡ chữ trình chiếu','Classroom font size')}>
             <button type="button" onClick={()=>changeScale(-1)}
