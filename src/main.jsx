@@ -31,6 +31,7 @@ import { ChristmasDisplay, useChristmasDisplay } from './features/christmas/pres
 import './features/christmas/christmas.css';
 import './features/christmas/christmas-layout.css';
 import GlobalFlatNavigation from './components/GlobalFlatNavigation.jsx';
+import { GlobalMusicProvider } from './components/GlobalMusic.jsx';
 import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import Footer from './components/Footer.jsx';
 import './features/hue-editorial/shell.css';
@@ -621,6 +622,7 @@ function App() {
   }
 
   return (
+    <GlobalMusicProvider currentUser={currentUser}>
     <ChristmasDisplay.Provider value={christmas}>
       <Suspense fallback={null}><GlobalAccessibilityAnnouncer /></Suspense>
       <GlobalLegacyI18nBridge language={language} />
@@ -856,6 +858,7 @@ function App() {
         <Footer language={language} home={currentRoute === 'home'} />
       </div>
     </ChristmasDisplay.Provider>
+    </GlobalMusicProvider>
   );
 }
 
