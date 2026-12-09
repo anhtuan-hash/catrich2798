@@ -1,5 +1,7 @@
 // Safe, exact-match translations for legacy UI chrome. Personal and authored content is never translated.
 export const LEGACY_SITE_EN = Object.freeze({
+  "TX1–TX4 (80 cột)": "TX1–TX4 (80 columns)",
+  "Phạm vi mẫu nhập điểm": "Score import template scope",
   "Import điểm": "Import scores",
   "Import điểm Excel": "Import Excel scores",
   "Đang đọc và kiểm tra tệp…": "Reading and checking file…",
