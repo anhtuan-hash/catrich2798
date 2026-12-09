@@ -1,3 +1,4 @@
+import {presentationClient} from '../../sandbox/presentation.mjs';
 import { mainSiteModulesDisabled } from '../../data/mainSiteModulePolicy.js';
 import { createSharedRealtimePool } from './sharedRealtimePool.js';
 import {
@@ -180,7 +181,7 @@ export function subscribeRuntime(listener) {
 }
 
 export function getRuntimeClient() {
-  return supabase;
+  return supabase || presentationClient;
 }
 
 export async function ensureRuntimeReady() {
