@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { supabase } from '../../utils/supabase.js';
+import { supabase } from '../../sandbox/presentation.mjs';
 import {
   advancedFilterQuestions,
   balancedOptionOrders,
