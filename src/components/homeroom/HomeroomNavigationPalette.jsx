@@ -25,14 +25,15 @@ export default function HomeroomNavigationPalette({
   currentUser,
   workspace,
   studio = false,
+  observerView = false,
 }) {
   const subjectMode = isSubjectClass(workspace);
   const availableTabs = useMemo(
     () => HOMEROOM_TABS.filter((tab) => (
-      (!tab.adminOnly || currentUser?.role === 'admin')
-      && isClassTabAllowed(tab.key, workspace, currentUser?.role === 'admin')
+      (!tab.adminOnly || (observerView || currentUser?.role === 'admin'))
+      && isClassTabAllowed(tab.key, workspace, (observerView || currentUser?.role === 'admin'))
     )),
-    [workspace?.id, workspace?.classProfile?.classType, currentUser?.role],
+    [workspace?.id, workspace?.classProfile?.classType, currentUser?.role, observerView],
   );
 
   const groups = useMemo(()=>groupHomeroomTabs(availableTabs),[availableTabs]);
