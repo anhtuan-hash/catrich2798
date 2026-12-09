@@ -1,3 +1,5 @@
+import {isSimulationSession,listSimulationRequests,updateSimulationRequest} from '../sandbox/adminSimulation.mjs';
+import {getCurrentUser} from './auth.js';
 import { isSupabaseConfigured, supabase } from './supabase.js';
 import { getPermissionItem } from './permissions.js';
 
@@ -127,7 +129,10 @@ export async function getMyPermissionRequests(userId, { force = false } = {}) {
 }
 
 export async function getPermissionRequests({ force = false } = {}) {
-  if (!isSupabaseConfigured) return [];
+  if (!isSupabaseConfigured) {
+    const user=await getCurrentUser();
+    return isSimulationSession(user)?listSimulationRequests(user):[];
+  }
   return loadRequestList('all', () => supabase
     .from(PERMISSION_REQUESTS_TABLE)
     .select('id,requester_id,requester_email,requester_name,permission_id,item_title,item_type,status,message,created_at,updated_at')
@@ -135,6 +140,10 @@ export async function getPermissionRequests({ force = false } = {}) {
 }
 
 export async function updatePermissionRequestStatus(id, status) {
+  if (!isSupabaseConfigured) {
+    const user=await getCurrentUser();
+    if(isSimulationSession(user)){const result=updateSimulationRequest(user,id,status);if(result.ok)dispatchRequests();return result;}
+  }
   if (!isSupabaseConfigured) return { ok: false, message: 'Supabase is not configured.' };
   const cleanStatus = ['pending', 'approved', 'rejected', 'cancelled'].includes(status) ? status : 'pending';
   const { error } = await supabase
