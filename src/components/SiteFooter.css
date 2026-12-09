@@ -31,7 +31,14 @@
 #root .hue-footer-grid::before { content: ''; position: absolute; top: -4px; left: 0; width: 14.6%; height: 5px; background: var(--red); }
 #root .hue-partners { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); place-items: center; gap: clamp(6px, .9cqw, 16px); padding: 0 4.5%; }
 #root .hue-partners img { display: block; width: min(100%, 120px); height: auto; aspect-ratio: 1; object-fit: contain; }
-#root .hue-partners .hue-cambridge-crest { box-sizing: border-box; border: 1px solid #222; border-radius: 50%; background-color: white; }
+/* Official partner artwork has an embedded alpha channel on every route. */
+#root#root .hue-footer .hue-partners img.hue-partner-transparent {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  object-fit: contain;
+}
 #root .hue-footer-grid section { border-left: 1px solid #252525; padding: 0 2.3cqw 0 2.75cqw; }
 #root .hue-footer-grid section:last-child { padding-right: .92cqw; }
 #root .hue-footer h2 { font-size: clamp(18px,1.69cqw,29px); line-height: 1.2; letter-spacing: -.045em; font-weight: 750; margin-bottom: .43cqw; }
