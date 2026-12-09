@@ -4,7 +4,7 @@ import {GlobalDriveMusicProvider,useGlobalDriveMusic} from '../components/Global
 import {SANDBOX_ORIGIN,PROTOCOL_VERSION,trustedChildEvent} from './isolation.mjs';
 import {MUSIC_COMMAND,MUSIC_STATE,musicCommand} from './musicChannel.mjs';
 
-function SessionMusicBridge({frame,nonce,onRoute}){
+function SessionMusicBridge({frame,nonce,onRoute,language}){
  const music=useGlobalDriveMusic();
  const latest=useRef(music);latest.current=music;
  const send=()=>{
@@ -30,11 +30,11 @@ function SessionMusicBridge({frame,nonce,onRoute}){
  // Explicit top-document user gesture for browsers (especially iOS) that
  // reject audio activation via cross-origin postMessage.
  if(!music?.available||music.playing)return null;
- return <button type="button" onClick={()=>music.toggle()} title="Bật nhạc mô phỏng"><VolumeX size={14}/> Bật nhạc</button>;
+ return <button type="button" onClick={()=>music.toggle()} title={language==='en'?'Play simulation music':'Bật nhạc mô phỏng'}><VolumeX size={14}/> {language==='en'?'Play music':'Bật nhạc'}</button>;
 }
-export default function SandboxMusicBridge({frame,nonce,currentUser}){
+export default function SandboxMusicBridge({frame,nonce,currentUser,language='vi'}){
  const [route,setRoute]=useState('other');
  return <GlobalDriveMusicProvider currentUser={currentUser} route={route} sessionOnly>
-  <SessionMusicBridge frame={frame} nonce={nonce} onRoute={setRoute}/>
+  <SessionMusicBridge frame={frame} nonce={nonce} onRoute={setRoute} language={language}/>
  </GlobalDriveMusicProvider>;
 }
