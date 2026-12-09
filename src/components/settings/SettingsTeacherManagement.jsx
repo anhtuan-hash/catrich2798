@@ -1,3 +1,4 @@
+import {invokeTeacherAccounts} from '../../utils/usernameAccounts.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, KeyRound, LockKeyhole, RefreshCw, ShieldCheck, UserPlus, UsersRound } from 'lucide-react';
 import { getUsers, updateUserPermissions, updateUserApproval, USERS_EVENT } from '../../utils/auth.js';
@@ -82,10 +83,13 @@ export default function SettingsTeacherManagement({ currentUser, language='vi', 
     if(!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(username)){setError(vi?'Tên đăng nhập phải có 3–32 ký tự hợp lệ.':'Username must be 3–32 valid characters.');return;}
     if(draft.password.length<8||draft.password.length>128){setError(vi?'Mật khẩu cần từ 8–128 ký tự.':'Password must be 8–128 characters.');return;}
     if(!draft.fullName.trim()){setError(vi?'Nhập họ tên giáo viên.':'Enter teacher name.');return;}
-    if(!supabase){setError(vi?'Supabase chưa được kết nối.':'Supabase is not connected.');return;}
+    if(!supabase&&currentUser?.sandbox!==true){setError(vi?'Supabase chưa được kết nối.':'Supabase is not connected.');return;}
     setError('');setStatus('');setLoading(true);setCreated(null);
     try{
-      const {data,error:invokeError}=await supabase.functions.invoke('teacher-accounts',{body:{action:'bulk_create',accounts:[{username,fullName:draft.fullName.trim(),school:draft.school.trim(),password:draft.password}]}});
+      const body={action:'bulk_create',accounts:[{username,fullName:draft.fullName.trim(),school:draft.school.trim(),password:draft.password}]};
+      const response=await invokeTeacherAccounts(body);
+      const data=response;
+      const invokeError=response.ok?null:new Error(response.message||'Account creation failed');
       if(invokeError){
         let reason=invokeError.message||'';
         try{const details=await invokeError.context?.json?.();reason=details?.message||reason;}catch{ /* network error */ }
@@ -110,7 +114,7 @@ export default function SettingsTeacherManagement({ currentUser, language='vi', 
     {status?<div className="stm-alert success" role="status"><Check size={16}/>{status}</div>:null}
     {tab==='create'?<section className="stm-card">
       <h3><UserPlus size={20}/>{vi?'Tạo tài khoản giáo viên':'Create teacher account'}</h3>
-      <p>{vi?'Sử dụng chức năng quản trị an toàn trên Supabase. Tài khoản mới được bật, có quyền giáo viên thông thường; quyền đặc biệt có thể cấp sau khi tạo.':'Uses the secured Supabase admin function. The new account is enabled with normal teacher access; special permissions can be granted later.'}</p>
+      <p>{currentUser?.sandbox===true?(vi?'Tài khoản thực hành được tạo trong phiên mô phỏng, không tạo tài khoản thật.':'Practice accounts exist only in the simulation.'):vi?'Sử dụng chức năng quản trị an toàn trên Supabase. Tài khoản mới được bật, có quyền giáo viên thông thường; quyền đặc biệt có thể cấp sau khi tạo.':'Uses the secured Supabase admin function. The new account is enabled with normal teacher access; special permissions can be granted later.'}</p>
       <form className="stm-form" onSubmit={create}>
         <label>{vi?'Họ và tên':'Full name'}<input required maxLength={120} autoComplete="off" value={draft.fullName} onChange={e=>setDraft(x=>({...x,fullName:e.target.value}))}/></label>
         <label>{vi?'Tên đăng nhập':'Username'}<input required autoCapitalize="none" spellCheck={false} maxLength={32} value={draft.username} onChange={e=>setDraft(x=>({...x,username:cleanLogin(e.target.value)}))} placeholder="nguyen.van.a"/><small>{vi?'Đăng nhập bằng tên này, không cần email cá nhân.':'Username sign-in, no personal email required.'}</small></label>
