@@ -189,7 +189,7 @@ export default function Footer({ language, home = false }) {
   }, []);
 
   return <>
-    <footer className="hue-footer" data-app-shell-footer="true" lang="en" aria-label="@augustverse">
+    <footer className={`hue-footer${home ? " av-home-signature-footer" : ""}`} data-app-shell-footer="true" lang="en" aria-label="@augustverse">
       <div className="hue-footer-grid">
         <div className="hue-partners">
           {home ? <>
@@ -204,7 +204,7 @@ export default function Footer({ language, home = false }) {
         </div>
         <section className="hue-profile">
           <h2>Mr {teacherName}</h2>
-          <ul>{profile.map(([Icon, text, href]) => <li key={text}>
+          <ul>{(home ? [profile[0],profile[2],profile[1]] : profile).map(([Icon, text, href]) => <li key={text}>
             <Icon aria-hidden="true" strokeWidth={1.8} />
             {href ? <a href={href}>{text}</a> : <span>{text}</span>}
           </li>)}</ul>
@@ -213,10 +213,16 @@ export default function Footer({ language, home = false }) {
           <h2>Academic Qualifications</h2>
           <ul>{qualifications.map(text => <li key={text}>{text}</li>)}</ul>
         </section>
+        {home && <section className="av-home-signature">
+          <button type="button" ref={portfolioTriggerRef} onClick={() => setPortfolioOpen(true)} aria-haspopup="dialog">
+            <svg viewBox="0 0 130 44" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 39h126M10 37l13-4 12 1 10-3h40l10 3 12-1 13 4M41 30h48M44 19h42v11H44zM38 19h54l-12-5H50zM49 12h32l-9-6H58zM58 6V3h14v3M51 20v9M58 20v9M65 20v9M72 20v9M79 20v9"/></svg>
+            <span>Designed &amp; developed by</span><strong>{teacherName}</strong>
+          </button>
+        </section>}
       </div>
-      <div className="hue-credit"><button type="button" ref={portfolioTriggerRef} onClick={() => setPortfolioOpen(true)} aria-haspopup="dialog">
+      {!home && <div className="hue-credit"><button type="button" ref={portfolioTriggerRef} onClick={() => setPortfolioOpen(true)} aria-haspopup="dialog">
         Designed &amp; developed by <strong>{teacherName}</strong>
-      </button></div>
+      </button></div>}
     </footer>
     {portfolioOpen && createPortal(
       <FooterPortfolioDialog isVi={language === 'vi'} onClose={closePortfolio} />,
