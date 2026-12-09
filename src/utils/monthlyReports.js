@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, supabase } from './supabase.js';
+import { isSupabaseConfigured, supabase } from '../sandbox/presentation.mjs';
 import { isDepartmentLeaderRole } from './roles.js';
 
 const TABLE = 'department_monthly_reports';
