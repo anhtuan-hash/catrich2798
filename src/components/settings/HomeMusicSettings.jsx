@@ -2,21 +2,36 @@ import React,{useEffect,useRef,useState} from 'react';
 import {isAdminRole} from '../../utils/roles.js';
 import {supabase} from '../../utils/supabase.js';
 import {DEFAULT_MUSIC,loadMusic,acceptMusicConfig,parseDriveTrack,driveAudioSource,normalizeMusic,DRIVE_MUSIC_API_KEY} from '../../utils/homeMusicConfig.js';
+import {loadDriveAudioBlob,describeDriveAudioError} from '../../utils/driveAudioFallback.js';
 const fieldStyle={padding:10,border:'1px solid #a8a8a8',borderRadius:8,background:'transparent',color:'inherit',width:'100%',minWidth:0};
 export default function HomeMusicSettings({currentUser,language='vi'}){
   const vi=language!=='en';
   const [config,setConfig]=useState(DEFAULT_MUSIC),[rows,setRows]=useState(['']),[status,setStatus]=useState(''),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[test,setTest]=useState(null);
-  const tester=useRef(null);
+  const tester=useRef(null),testSession=useRef(null),testId=useRef(0);
+  function releaseTest(){const session=testSession.current;testSession.current=null;if(session){session.controller.abort();if(session.blobUrl)URL.revokeObjectURL(session.blobUrl);}if(tester.current){tester.current.pause();tester.current.removeAttribute('src');tester.current.load();}}
   useEffect(()=>{let alive=true;loadMusic().then(c=>{if(alive){setConfig(c);setRows(c.tracks.length?c.tracks:['']);setReady(true)}}).catch(()=>{if(alive)setStatus(vi?'Không tải được cấu hình. Hãy tải lại trang.':'Configuration unavailable. Reload the page.')});return()=>{alive=false}},[vi]);
-  useEffect(()=>()=>{if(tester.current){tester.current.pause();tester.current.removeAttribute('src');tester.current.load();}},[]);
+  useEffect(()=>()=>releaseTest(),[]);
   if(!isAdminRole(currentUser?.role))return null;
   const change=(key,value)=>setConfig(old=>({...old,[key]:value}));
-  const stopTest=()=>{if(tester.current){tester.current.pause();tester.current.removeAttribute('src');tester.current.load();}setTest(null);};
+  const stopTest=()=>{releaseTest();setTest(null);};
   const checkTrack=(row,i)=>{
     const source=driveAudioSource(row);
     if(!source){setStatus(!DRIVE_MUSIC_API_KEY?(vi?'Chưa cấu hình Google Drive API cho website.':'Google Drive API key not configured.'):(vi?'Link này cần resource key hoặc không hợp lệ; hãy dùng file công khai không cần resource key.':'Invalid or resource-key-protected file.'));return;}
-    stopTest();setTest({row:i,source,state:'loading'});
+    stopTest();const id=++testId.current;testSession.current={id,controller:new AbortController(),fallback:false,blobUrl:null,track:row};setTest({id,row:i,source,state:'loading'});
   };
+  async function testFailed(id){
+    const session=testSession.current;
+    if(!session||session.id!==id)return;
+    if(session.fallback){if(session.blobUrl)setTest(old=>old?.id===id?{...old,state:'error',code:'decode'}:old);return;}
+    session.fallback=true;
+    setTest(old=>old?.id===id?{...old,state:'fallback'}:old);
+    try{
+      const blob=await loadDriveAudioBlob(session.track,session.controller.signal);
+      if(testSession.current!==session)return;
+      session.blobUrl=URL.createObjectURL(blob);
+      setTest(old=>old?.id===id?{...old,source:session.blobUrl,state:'loading'}:old);
+    }catch(error){if(testSession.current===session)setTest(old=>old?.id===id?{...old,state:'error',code:error.code||'network'}:old);}
+  }
   const save=async(e)=>{
     e.preventDefault();if(!ready||busy)return;
     const tracks=rows.map(x=>x.trim()).filter(Boolean);
@@ -44,8 +59,8 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
       </div>)}
       <button type="button" disabled={rows.length>=100} onClick={()=>setRows(old=>[...old,''])}>{vi?'+ Thêm bài hát':'+ Add track'}</button>
       {test&&<div style={{display:'grid',gap:5}}>
-        <audio key={test.source} ref={tester} src={test.source} preload="metadata" controls onLoadedMetadata={()=>setTest(old=>old?{...old,state:'ready'}:old)} onError={()=>setTest(old=>old?{...old,state:'error'}:old)}/>
-        <small role="status">{test.state==='ready'?(vi?'Đã đọc được âm thanh. Nhấn phát để thử.':'Audio metadata loaded. Press play to test.'):test.state==='error'?(vi?'Không phát được qua Drive API. Kiểm tra quyền tải xuống, API key, giới hạn API hoặc định dạng âm thanh.':'Drive API playback failed. Check download permission, API key, quota or audio format.'):(vi?'Đang kiểm tra file…':'Checking file…')}</small>
+        <audio key={test.id+'-'+test.source} ref={tester} src={test.source} preload="metadata" controls onLoadedMetadata={()=>setTest(old=>old?.id===test.id?{...old,state:'ready'}:old)} onError={()=>testFailed(test.id)}/>
+        <small role="status">{test.state==='ready'?(vi?'Đã đọc được âm thanh. Nhấn phát để thử.':'Audio metadata loaded. Press play to test.'):test.state==='error'?describeDriveAudioError(test.code,vi):test.state==='fallback'?(vi?'Đang thử tải trực tiếp từ Google Drive…':'Trying direct Google Drive download…'):(vi?'Đang kiểm tra file…':'Checking file…')}</small>
         <button type="button" onClick={stopTest}>{vi?'Đóng thử nhạc':'Close test'}</button>
       </div>}
     </div>
@@ -58,7 +73,9 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
     ].map(([key,label])=><label key={key} style={{display:'flex',gap:10,alignItems:'center'}}><input type="checkbox" checked={config[key]} onChange={e=>change(key,e.target.checked)}/>{label}</label>)}
     <div style={{display:'grid',gap:6}}><strong>{vi?'Âm lượng theo trang':'Volume by page'}</strong><span>{vi?'Trang chủ: 100% · Trang làm việc: 25%':'Home: 100% · Work pages: 25%'}</span><small>{vi?'Tự chuyển âm lượng mượt trong 1,5 giây, không gián đoạn bài hát.':'Smooth 1.5-second volume transitions without interrupting the track.'}</small></div>
     <p style={{fontSize:12}}>{vi?'Chỉ nhập file nhạc bạn có quyền phát công khai, bật quyền Bất kỳ ai có đường liên kết và cho phép tải xuống. Dữ liệu nhạc truyền trực tiếp từ Google Drive, không qua máy chủ Augustverse.':'Use only audio you are authorized to share publicly. Enable Anyone with the link and downloads. Audio is delivered directly from Google Drive, not Augustverse servers.'}</p>
+    <div style={{position:'sticky',bottom:0,zIndex:2,display:'grid',gap:8,padding:'10px 0',background:'var(--settings-surface, #f8f5ee)'}}>
     <button type="submit" disabled={!ready||busy} style={{padding:12,border:0,borderRadius:8,background:'#9d2831',color:'#fff',fontWeight:600}}>{busy?(vi?'Đang đồng bộ…':'Syncing…'):(vi?'Lưu và đồng bộ':'Save and sync')}</button>
-    {status&&<p role="status" style={{overflowWrap:'anywhere'}}>{status}</p>}
+    {status&&<p role="status" style={{overflowWrap:'anywhere',margin:0}}>{status}</p>}
+    </div>
   </form>;
 }
