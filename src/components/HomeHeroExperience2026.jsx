@@ -268,6 +268,7 @@ export default function HomeHeroExperience2026({
 
   const originalHeadline = localized(activeConfig.content, language, 'headlineVi', 'headlineEn', t.headline);
   const legacyDefault = originalHeadline.replace(/\s+/g,' ') === localized(DEFAULT_HOME_HERO_CONFIG.content, language, 'headlineVi', 'headlineEn', '').replace(/\s+/g,' ');
+  const masterScene = cinematic && !previewConfig && !november.enabled && !halloweenOn && !november.christmasActive;
   const cinematicDefault = cinematic && legacyDefault && !previewConfig;
   const headline = cinematicDefault ? (vi ? 'Học tập.\nKết nối.\nKhám phá.' : 'Learn.\nConnect.\nExplore.') : originalHeadline;
   const highlight = localized(activeConfig.content, language, 'highlightVi', 'highlightEn', t.highlight);
@@ -324,17 +325,17 @@ export default function HomeHeroExperience2026({
       {november.christmasActive && !editorOpen ? (
         <ChristmasHero language={language} actions={buttons} onEdit={canEdit ? () => setEditorOpen(true) : undefined}>{info}</ChristmasHero>
       ) : <section
-        className={`bha-hero hero-cms${cinematic && !previewConfig && (!activeConfig.background.url || activeConfig.background.url === '/hero/media/hero-1793195941901-36cea510456f.webp') ? ' av-master-panorama' : ''}${cinematicDefault ? ' av-master-headline' : ''}${loading ? ' is-loading' : ''}${activeConfig.animation.enabled ? ' has-animation' : ''}${activeConfig.animation.contentReveal ? ' has-reveal' : ''}${activeConfig.animation.buttonPulse ? ' has-button-pulse' : ''}${previewConfig ? ` is-preview is-preview-${previewDevice}` : ''}`}
+        className={`${masterScene ? 'av-cinematic-master-hero' : 'bha-hero hero-cms'}${cinematicDefault && !masterScene ? ' av-master-headline' : ''}${loading ? ' is-loading' : ''}${activeConfig.animation.enabled ? ' has-animation' : ''}${activeConfig.animation.contentReveal ? ' has-reveal' : ''}${activeConfig.animation.buttonPulse ? ' has-button-pulse' : ''}${previewConfig ? ` is-preview is-preview-${previewDevice}` : ''}`}
         style={heroStyle}
         data-halloween-hero-season={halloweenOn ? 'true' : 'false'}
         data-content-align={activeConfig.layout.contentAlign}
         data-vertical-align={activeConfig.layout.verticalAlign}
         aria-label={vi ? 'Hero trang chủ English Hub' : 'English Hub homepage Hero'}
       >
-        <div className="hero-cms__background" aria-hidden="true">
+        {masterScene ? <img className="av-master-scene-image" src="/assets/home/cinematic-v2/01_hue_panorama.webp" alt="" aria-hidden="true" loading="eager" decoding="async" fetchPriority="high" draggable="false" /> : <div className="hero-cms__background" aria-hidden="true">
           <BackgroundMedia background={activeConfig.background} motionEnabled={activeConfig.animation.enabled && activeConfig.animation.mediaMotion} />
           {activeConfig.overlay.enabled ? <div className="hero-cms__overlay" /> : null}
-        </div>
+        </div>}
 
         {halloweenOn ? <>
           <div className="hero-cms__halloween-art" aria-hidden="true" />
@@ -343,8 +344,9 @@ export default function HomeHeroExperience2026({
             <span>Same Classroom</span><span>Brighter</span><span>Futures</span>
           </div>
         </> : null}
-        <div className="hero-cms__content">
-          {november.enabled || activeConfig.badge.enabled ? (
+        <div className={masterScene ? "av-master-scene-content" : "hero-cms__content"}>
+          {masterScene && <div className="av-master-seal" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 51h54M9 46h46M12 30h40v16H12zM8 30h48L48 24H16zM16 22h32L41 16H23zM24 15v-4h16v4M21 31v14M28 31v14M36 31v14M43 31v14M9 51v4h46v-4"/></svg></div>}
+          {!masterScene && (november.enabled || activeConfig.badge.enabled) ? (
             <span className="hero-cms__badge" data-repeats-brand={!activeConfig.badge.logoUrl && badgeText?.trim().toUpperCase() === 'BRIAN ENGLISH' || undefined}>
               {activeConfig.badge.logoUrl ? <img src={activeConfig.badge.logoUrl} alt="" loading="eager" decoding="async" /> : <i>B</i>}
               <strong>{november.enabled ? 'BRIAN ENGLISH' : halloweenOn ? 'BRIAN ENGLISH • HALLOWEEN 2026' : badgeText}</strong>
@@ -365,7 +367,7 @@ export default function HomeHeroExperience2026({
             </> : buttons}
           </div>
 
-          {info}
+          {!masterScene && info}
         </div>
 
         {canEdit ? (
@@ -374,7 +376,7 @@ export default function HomeHeroExperience2026({
           </button>
         ) : null}
 
-        {!activeConfig.background.url && canEdit ? (
+        {!masterScene && !activeConfig.background.url && canEdit ? (
           <button type="button" className="hero-cms__empty-action" onClick={() => setEditorOpen(true)}>
             <ImageIcon size={22} /><span><strong>{vi ? 'Nền Hero đang để trống' : 'Hero background is empty'}</strong><small>{vi ? 'Tải ảnh, GIF hoặc video để phủ vào lớp nền.' : 'Upload an image, GIF or video as the background.'}</small></span>
           </button>
