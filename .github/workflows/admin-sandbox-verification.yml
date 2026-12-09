@@ -4,6 +4,10 @@ on:
     branches: [feat/admin-sandbox-isolated-runtime]
     paths:
       - 'src/sandbox/**'
+      - 'src/components/GlobalTtcmNavigationTab.*'
+      - 'src/utils/workHubDelivery.js'
+      - 'src/pages/QuestionBank.jsx'
+      - 'src/pages/question-bank/**'
       - 'scripts/*admin-sandbox*'
       - 'vite.sandbox.config.mjs'
       - 'vercel.json'
