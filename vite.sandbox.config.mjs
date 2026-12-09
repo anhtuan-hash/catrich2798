@@ -12,8 +12,9 @@ export default defineConfig({
   resolve:{alias:[{find:/^read-excel-file$/,replacement:'read-excel-file/browser'}]},
   plugins:[{name:'isolated-sandbox-entry',enforce:'pre',
     transformIndexHtml:{order:'pre',handler(html){
-      if(!html.includes('/src/main.jsx'))throw Error('Production entry missing');
-      return html.replace('/src/main.jsx','/src/sandbox/bootstrap.js')
+      if(!html.includes('/src/applicationBootstrap.jsx'))throw Error('Production entry missing');
+      return html.replace('/src/applicationBootstrap.jsx','/src/sandbox/bootstrap.js')
+        .replace(/<script type="module" src="\/src\/supplementalLearningRouteBootstrap\.js"><\/script>/g,'')
         .replace(/<link rel="manifest"[^>]*>/g,'');
     }},
     transform(code,id){
