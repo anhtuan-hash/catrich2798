@@ -15,7 +15,7 @@ import './GradebookMacEngine.css';
 import './AugustverseExportDialog.css';
 import './GradebookMacUtilities.css';
 import { scoreEntryDraftIsAllowed, normalizeTeacherScoreInput } from '../../utils/gradebookScoreEntry.mjs';
-import { downloadQuickGradeTemplate, previewQuickGradeTemplate, readGradebookXlsx } from '../../utils/gradebookExcelImport.js';
+import { downloadQuickGradeTemplate, previewQuickGradeTemplate, readGradebookXlsx, downloadAllRegularTemplate, previewAllRegularTemplate, applyAllRegularImport } from '../../utils/gradebookExcelImport.js';
 import { filterGradebookStudentView } from '../../utils/gradebookStudentView.js';
 import { Plus, Search, ArrowDownToLine, Upload, Download, ChevronRight, Check, FileSpreadsheet, FileText, Save, SlidersHorizontal, X, ChevronDown, LayoutGrid, GraduationCap, BarChart3, Settings2, BookOpen, ShieldCheck, UsersRound } from 'lucide-react';
 import GradebookOverview from '../../features/gradebook/components/GradebookOverview.jsx';
@@ -345,45 +345,51 @@ function PlusCountInput({ value, onChange, label, disabled=false }) {
   />;
 }
 
-function QuickGradeImport({scope,students,columns,scores,disabled,onApply}){
+function QuickGradeImport({scope,students,columns,scores,rounds,disabled,onApply,onApplyAll}){
   const input=useRef(null),dialog=useRef(null),busyRef=useRef(false);
   const [rows,setRows]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[fileName,setFileName]=useState(''),[overwrite,setOverwrite]=useState(false);
-  const preview=useMemo(()=>rows?previewQuickGradeTemplate({rows,scope,students,columns,scores}):null,[rows,scope,students,columns,scores]);
+  const [allSheets,setAllSheets]=useState(null),[allMode,setAllMode]=useState(Boolean(rounds));
+  const preview=useMemo(()=>allSheets?previewAllRegularTemplate({sheets:allSheets,scope,students,rounds}):rows?previewQuickGradeTemplate({rows,scope,students,columns,scores}):null,[allSheets,rows,scope,students,columns,scores,rounds]);
   const importEntries=preview?.entries.filter(entry=>overwrite||!entry.overwritten)||[];
-  const close=()=>{dialog.current?.close();setRows(null);setError('');};
+  const close=()=>{dialog.current?.close();setRows(null);setAllSheets(null);setError('');};
   async function download(){
     if(disabled||busyRef.current)return;
     busyRef.current=true;setBusy(true);setError('');
-    try{await downloadQuickGradeTemplate({scope,students,columns});}
+    try{if(allMode&&rounds)await downloadAllRegularTemplate({scope,students,rounds});else await downloadQuickGradeTemplate({scope,students,columns});}
     catch(e){setError(e.message||'Không tải được mẫu.');dialog.current?.showModal();}
     finally{busyRef.current=false;setBusy(false);}
   }
   async function load(file){
     if(!file||disabled||busyRef.current)return;
-    busyRef.current=true;setBusy(true);setRows(null);setError('');setFileName(file.name);setOverwrite(false);
+    busyRef.current=true;setBusy(true);setRows(null);setAllSheets(null);setError('');setFileName(file.name);setOverwrite(false);
     dialog.current?.showModal();
     try{
-      const data=await readGradebookXlsx(file,{sheet:'Nhập điểm'});
-      if(data.selectedSheet!=='Nhập điểm')throw new Error('Không tìm thấy sheet Nhập điểm trong file mẫu.');
-      setRows(data.rows);
+      const data=await readGradebookXlsx(file,{sheet:'Nhập điểm',includeRegularSheets:Boolean(rounds)});
+      if(data.regularSheets)setAllSheets(data.regularSheets);
+      else {
+        if(data.selectedSheet!=='Nhập điểm')throw new Error('Không tìm thấy sheet Nhập điểm hoặc bốn sheet TX1–TX4 trong file mẫu.');
+        setRows(data.rows);
+      }
     }catch(e){setError(e.message||'Không đọc được tệp.');}
     finally{busyRef.current=false;setBusy(false);}
   }
   return <>
+    {rounds&&<select className="aug-button" aria-label="Phạm vi mẫu nhập điểm" value={allMode?'all':'single'} disabled={disabled||busy} onChange={e=>setAllMode(e.target.value==='all')}><option value="all">TX1–TX4 (80 cột)</option><option value="single">{scope.viewLabel} (20 cột)</option></select>}
     <button type="button" className="aug-button aug-quick-grade-template" disabled={disabled||busy} onClick={download} title="Tải file Excel mẫu theo lớp và cột điểm"><Download size={15}/> Tải file mẫu</button>
     <button type="button" className="aug-button aug-quick-grade-upload" disabled={disabled||busy} onClick={()=>input.current?.click()}><Upload size={15}/> Import điểm</button>
     <input ref={input} type="file" hidden accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={e=>{const file=e.target.files?.[0];e.target.value='';load(file);}}/>
     <dialog ref={dialog} className="aug-quick-grade-dialog" onCancel={e=>{e.preventDefault();if(!busy)close();}}>
       <header><h2>Import điểm Excel</h2><button type="button" onClick={close} disabled={busy} aria-label="Đóng"><X size={20}/></button></header>
-      <p>{scope.className} · {scope.subjectName} · {scope.semesterLabel} · {scope.viewLabel}</p>
+      <p>{scope.className} · {scope.subjectName} · {scope.semesterLabel} · {allSheets?'TX1–TX4':scope.viewLabel}</p>
       {fileName&&<p className="aug-quick-grade-file">{fileName}</p>}
       {busy&&<p role="status">Đang đọc và kiểm tra tệp…</p>}
       {error&&<p role="alert" className="aug-quick-grade-error">{error}</p>}
       {preview&&<>
         <div className="aug-quick-grade-stats"><span><b>{preview.matched}</b> Học sinh khớp</span><span><b>{importEntries.length}</b> Ô điểm nhập</span><span><b>{preview.overwrites}</b> Ô ghi đè</span></div>
+        {allSheets&&preview.rounds?.length>0&&<div className="aug-quick-grade-stats" style={{gridTemplateColumns:'repeat(4,minmax(0,1fr))'}}>{preview.rounds.map(r=><span key={r.name}><b>{r.entries.filter(e=>overwrite||!e.overwritten).length}</b>{r.name} · {r.newColumns.length} cột mới</span>)}</div>}
         {preview.errors.length>0?<div role="alert" className="aug-quick-grade-error"><strong>{preview.errors.length} lỗi — cần sửa file trước khi nhập.</strong><ul>{preview.errors.slice(0,25).map((e,i)=><li key={i}>{e.row?'Dòng '+e.row+(e.column?', cột '+e.column:'')+': ':''}{e.reason}</li>)}</ul></div>:<><p>Ô trống được bỏ qua. {preview.newColumns?.length? 'Sẽ tạo '+preview.newColumns.length+' cột điểm mới. ':''}Điểm được đưa vào bảng nháp, chưa ghi dữ liệu cho đến khi bấm Lưu điểm.</p>{preview.overwrites>0&&<label><input type="checkbox" checked={overwrite} onChange={event=>setOverwrite(event.target.checked)}/> Ghi đè {preview.overwrites} ô điểm hiện có</label>}</>}
       </>}
-      <footer><button type="button" className="aug-button" disabled={busy} onClick={close}>Hủy</button><button type="button" className="aug-button aug-button-primary" disabled={disabled||busy||!importEntries.length||Boolean(preview?.errors.length)} onClick={()=>{if(disabled||busy||!importEntries.length||preview.errors.length)return;onApply(importEntries,preview.newColumns||[]);close();}}>Xác nhận nhập điểm</button></footer>
+      <footer><button type="button" className="aug-button" disabled={busy} onClick={close}>Hủy</button><button type="button" className="aug-button aug-button-primary" disabled={disabled||busy||!importEntries.length||Boolean(preview?.errors.length)} onClick={()=>{if(disabled||busy||!importEntries.length||preview.errors.length)return;if(allSheets)onApplyAll(importEntries,preview.newColumns||[]);else onApply(importEntries,preview.newColumns||[]);close();}}>Xác nhận nhập điểm</button></footer>
     </dialog>
   </>;
 }
@@ -1131,6 +1137,16 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
     else if(['midterm','final'].includes(view))mutate(semester=>{for(const entry of entries)if(studentIds.includes(entry.studentId)&&entry.columnId===view)semester[view].scores[entry.studentId]=entry.value;});
     setWorkbenchNotice('Đã nhập '+entries.length+' ô điểm từ Excel. Bấm Lưu điểm để ghi dữ liệu.');
   };
+  const applyAllQuickScores=(entries,newColumns)=>{
+    if(finalized||savePending||!activeRound||!entries.length)return;
+    const validated=applyAllRegularImport(activeSemester.regular,entries,newColumns,studentIds,makeColumn);
+    if(!validated){setWorkbenchNotice('Không thể nhập bốn đợt: cột điểm đã thay đổi. Hãy tải lại mẫu.');return;}
+    mutate(semester=>{
+      const next=applyAllRegularImport(semester.regular,entries,newColumns,studentIds,makeColumn);
+      if(next)semester.regular=next;
+    });
+    setWorkbenchNotice('Đã nhập '+entries.length+' ô điểm TX1–TX4 từ Excel. Bấm Lưu điểm để ghi dữ liệu.');
+  };
   const entryToolbar = (<WorkspaceToolbar className={onStudioScreen&&['grades','mock'].includes(studioScreen)?'gbmac-toolbar aug-regular-toolbar':'gbmac-toolbar'}>
         <label className={onStudioScreen?'aug-search':'gbmac-search'}>
           <Search size={17} aria-hidden="true"/>{!onStudioScreen?<span className="sr-only">Tìm học sinh</span>:null}
@@ -1147,7 +1163,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
           </select>
         </label>
         <div className={onStudioScreen&&['grades','mock'].includes(studioScreen)?'aug-regular-actions':'gbmac-primary-actions'}>
-          {quickColumns.length>0&&studioScreen==='grades'?<QuickGradeImport key={JSON.stringify([workspace.id,activeSubjectKey,semesterId,view,quickColumns.map(c=>c.id),studentIds])} scope={quickScope} students={students} columns={quickColumns} scores={quickScores} disabled={finalized||savePending||!students.length} onApply={applyQuickScores}/>:null}
+          {quickColumns.length>0&&studioScreen==='grades'?<QuickGradeImport key={JSON.stringify([workspace.id,activeSubjectKey,semesterId,view,quickColumns.map(c=>c.id),activeRound?activeSemester.regular.map(r=>r.columns.map(c=>c.id)):null,studentIds])} scope={quickScope} students={students} columns={quickColumns} scores={quickScores} rounds={activeRound?activeSemester.regular:null} onApplyAll={applyAllQuickScores} disabled={finalized||savePending||!students.length} onApply={applyQuickScores}/>:null}
           {dirty ? <button type="button" className={onStudioScreen?'aug-button':'gbmac-undo'} disabled={savePending} onClick={discard}>Hoàn tác</button> : null}
           <PrimaryButton type="button" className={onStudioScreen?undefined:'gbmac-save'} onClick={save} disabled={!dirty||savePending}>
             <Save size={16} aria-hidden="true"/>{savePending?'Đang lưu…':'Lưu điểm'}

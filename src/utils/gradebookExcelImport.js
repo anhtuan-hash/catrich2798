@@ -75,7 +75,7 @@ function assertExcelFile(file){
   if(!Number.isFinite(file.size)||file.size<1||file.size>MAX_BYTES)throw new Error('File Excel phải có dung lượng từ 1 byte đến 2 MB.');
 }
 
-export async function readGradebookXlsx(file,{sheet}={}){
+export async function readGradebookXlsx(file,{sheet,includeRegularSheets=false}={}){
   assertExcelFile(file);
   const readExcelFile=(await import('read-excel-file/browser')).default;
   const buffer=await file.arrayBuffer();
@@ -88,7 +88,13 @@ export async function readGradebookXlsx(file,{sheet}={}){
   const rows=sheets.find(item=>item.sheet===chosen)?.data||[];
   if(rows.length>MAX_ROWS || rows.some(row=>row.length>MAX_COLUMNS))
     throw new Error('Bảng Excel vượt giới hạn 350 dòng hoặc 60 cột. Hãy chia file thành nhiều đợt.');
-  return {sheetNames,selectedSheet:chosen,rows:rows.map(row=>row.map(cell=>cell==null?'':cell)),fileName:file.name};
+  const normalize=rows=>rows.map(row=>row.map(cell=>cell==null?'':cell));
+  const regularSheets=includeRegularSheets&&sheetNames.some(name=>/^TX[1-4]$/.test(name))
+    ?sheets.filter(item=>/^TX[1-4]$/.test(item.sheet)).map(item=>{
+      if(item.data.length>MAX_ROWS||item.data.some(row=>row.length>MAX_COLUMNS))throw new Error('Sheet '+item.sheet+' vượt giới hạn kích thước.');
+      return {name:item.sheet,rows:normalize(item.data)};
+    }):null;
+  return {sheetNames,selectedSheet:chosen,rows:normalize(rows),regularSheets,fileName:file.name};
 }
 
 /** Round-trip template: exact workspace/subject/semester/component binding.
@@ -149,4 +155,55 @@ export function previewQuickGradeTemplate({rows,scope,students,columns,scores}){
   const result=previewGradebookExcelImport({rows,students:students.map(s=>({...s,code:String(s.id)})),columns:targets,scores,firstDataRow:3,studentColumn:3,scoreColumn:4,matchBy:'code'});
   const lastNew=newColumns.reduce((last,col,i)=>result.entries.some(entry=>entry.columnId===col.id)?i:last,-1);
   return {...result,newColumns:newColumns.slice(0,lastNew+1)};
+}
+
+/** Four regular rounds, independently scope-bound and validated before any draft mutation. */
+export function allRegularTemplateSheets({scope,students,rounds}){
+  return Array.from({length:4},(_,i)=>({
+    name:'TX'+(i+1),
+    rows:quickGradeTemplateRows({scope:{...scope,view:'regular-'+i},students,columns:rounds[i].columns})
+  }));
+}
+export async function downloadAllRegularTemplate(context){
+  if(!context.students.length||context.students.length>347||context.rounds?.length!==4)throw new Error('Không thể tạo mẫu bốn đợt điểm cho lớp này.');
+  const {downloadXlsx,xlsxCell}=await import('./xlsxExport.js');
+  return downloadXlsx({creator:'AUGUSTVERSE',fileName:'Mau-nhap-diem-'+context.scope.className+'-'+context.scope.semesterId+'-TX1-TX4.xlsx',sheets:[
+    ...allRegularTemplateSheets(context).map(sheet=>({
+      name:sheet.name,rows:sheet.rows.map((row,i)=>row.map((v,j)=>xlsxCell(v,i===2?'header':i<2?'metaLabel':j>=4?'number':'text',typeof v==='number'?'number':'text'))),
+      columnWidths:[8,19,32,35,...Array(20).fill(15)],freezeRows:3
+    })),
+    {name:'Hướng dẫn',rows:[['Điền điểm vào bốn sheet TX1, TX2, TX3, TX4 (mỗi sheet tối đa 20 cột).'],['Giữ nguyên tên sheet, ba dòng đầu và ID.'],['Ô trống không xóa điểm cũ; chỉ tạo cột mới khi cần.'],['Điểm từ 0 đến 10, tối đa hai chữ số thập phân.'],['Import một lần và bấm Lưu điểm sau khi kiểm tra.']],columnWidths:[80]}
+  ]});
+}
+export function previewAllRegularTemplate({sheets,scope,students,rounds}){
+  const fail=reason=>({entries:[],errors:[{row:0,reason}],matched:0,overwrites:0,newColumns:[],rounds:[]});
+  if(rounds?.length!==4||sheets?.length!==4||new Set(sheets.map(s=>s.name)).size!==4)return fail('File cần đủ bốn sheet TX1, TX2, TX3, TX4.');
+  const results=[];
+  for(let i=0;i<4;i++){
+    const name='TX'+(i+1),sheet=sheets.find(s=>s.name===name);
+    if(!sheet)return fail('Thiếu sheet '+name);
+    const preview=previewQuickGradeTemplate({rows:sheet.rows,scope:{...scope,view:'regular-'+i},students,columns:rounds[i].columns,scores:rounds[i].scores});
+    results.push({...preview,name,roundIndex:i,entries:preview.entries.map(entry=>({...entry,roundIndex:i})),newColumns:(preview.newColumns||[]).map(col=>({...col,roundIndex:i})),errors:preview.errors.map(error=>({...error,reason:name+': '+error.reason}))});
+  }
+  const errors=results.flatMap(r=>r.errors),entries=results.flatMap(r=>r.entries);
+  return {entries,errors,matched:new Set(entries.map(e=>e.studentId)).size,overwrites:entries.filter(e=>e.overwritten).length,newColumns:results.flatMap(r=>r.newColumns),rounds:results};
+}
+/** Atomic in-memory patch. Never mutate original rounds on validation failure. */
+export function applyAllRegularImport(rounds,entries,newColumns,studentIds,makeColumn){
+  if(rounds.length!==4)return null;
+  const valid=new Set(studentIds);
+  const next=rounds.map((round,i)=>{
+    const additions=newColumns.filter(col=>col.roundIndex===i);
+    if(additions.length&&(round.columns.length+additions.length>20||additions.some((col,j)=>col.id!=='NEW:'+(round.columns.length+j+1))))return null;
+    const columns=round.columns.slice(),scores={...round.scores},ids=new Map(columns.map(col=>[col.id,col.id]));
+    for(const col of additions){const created=makeColumn(columns.length+1,col.label);columns.push(created);ids.set(col.id,created.id);}
+    for(const entry of entries.filter(entry=>entry.roundIndex===i)){
+      const id=ids.get(entry.columnId);
+      if(!id||!valid.has(entry.studentId)||gradeValue(entry.value)==null)return null;
+      scores[entry.studentId]={...scores[entry.studentId],[id]:entry.value};
+    }
+    return {...round,columns,scores};
+  });
+  if(next.some(round=>!round)||entries.some(e=>!Number.isInteger(e.roundIndex)||e.roundIndex<0||e.roundIndex>3)||newColumns.some(e=>!Number.isInteger(e.roundIndex)||e.roundIndex<0||e.roundIndex>3))return null;
+  return next;
 }
