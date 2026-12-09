@@ -33,6 +33,7 @@ import './features/christmas/christmas-layout.css';
 import GlobalFlatNavigation from './components/GlobalFlatNavigation.jsx';
 import {useDemoObserver, NATIVE_OBSERVER_ENABLED} from './features/observer/useDemoObserver.js';
 const DemoNativeGradebook=lazy(()=>import('./features/observer/DemoNativeGradebook.jsx'));
+const DemoNativeReports=lazy(()=>import('./features/observer/DemoNativeReports.jsx'));
 const DemoNativeQuestionBank=lazy(()=>import('./pages/QuestionBank.jsx').then(mod=>({default:mod.QuestionBankObserverView})));
 const DemoNativeAssessment=lazy(()=>import('./features/observer/DemoNativeAssessment.jsx'));
 const DemoObserverModule=lazy(()=>import('./features/observer/DemoObserverModule.jsx'));
@@ -635,7 +636,8 @@ function App() {
              currentRoute==='dashboard'?<DemoNativeDashboard actor={currentUser} language={language} hueEditorial={hueEditorial}/>:
              (currentRoute==='tool'&&selectedTool?.slug==='lesson-check-studio')?<DemoNativeAssessment actor={currentUser} language={language} hueEditorial={hueEditorial}/>:
              currentRoute==='assessment-core'?<DemoNativeQuestionBank actor={currentUser} language={language}/>:
-             (currentRoute==='work-hub'||(currentRoute==='tool'&&selectedTool?.slug==='brian-team'))?<DemoObserverModule key={currentRoute} actor={currentUser} language={language} group="department" initialModule={currentRoute==='work-hub'?'work-hub':'reports'}/>:
+             (currentRoute==='tool'&&selectedTool?.slug==='brian-team')?<DemoNativeReports actor={currentUser} language={language}/>:
+             currentRoute==='work-hub'?<DemoObserverModule key={currentRoute} actor={currentUser} language={language} group="department" initialModule="work-hub"/>:
              ['resource-library','resources','library'].includes(currentRoute)?<DemoObserverModule key={currentRoute} actor={currentUser} language={language} group="library"/>:
              <RouteNotice title={language==='vi'?'Phân hệ chưa được chuyển đổi':'Module not migrated'} description={language==='vi'?'Chưa có bộ đọc an toàn cho giao diện này.':'A safe read adapter is not available for this screen yet.'}/>}
           </Suspense>
