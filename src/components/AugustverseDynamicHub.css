@@ -58,3 +58,12 @@ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hu
 @media(max-width:1150px){.av-hub-clock{display:none}.av-hub-compact{display:grid;place-items:center;width:25px;height:30px}.av-hub-compact svg{width:20px;height:20px}}
 @media(max-width:1000px){html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__account>strong,html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__account>i{display:none!important}}
 @media(prefers-reduced-motion:reduce){.av-hub-panel{animation:none!important}}
+
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .av-hub-guest-login {
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:auto!important;min-width:0!important;min-height:37px!important;height:37px!important;
+ padding:0 12px!important;border:1px solid #d9d7ee!important;border-radius:999px!important;
+ background:#fff!important;color:#252650!important;white-space:nowrap!important;box-shadow:none!important;
+ font:500 12px/1 system-ui,sans-serif!important;margin:0!important;
+}
+.av-hub-guest-ai img {display:block;width:29px;height:29px;object-fit:contain;}
