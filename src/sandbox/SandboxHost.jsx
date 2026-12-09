@@ -1,4 +1,5 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
+import SandboxMusicBridge from './SandboxMusicBridge.jsx';
 import {supabase} from '../utils/supabase.js';
 import {SANDBOX_ORIGIN,READY_EVENT,LOADED_EVENT,CLOSED_EVENT,SEED_EVENT,PROTOCOL_VERSION,validateSeed,PARENT_ORIGINS,trustedChildEvent} from './isolation.mjs';
 
@@ -80,6 +81,7 @@ export default function SandboxHost({currentUser,language='vi',onExit}){
       <button disabled={status==='loading'||status==='connecting'} onClick={()=>{if(window.confirm(vi?'Thay bản sao bằng dữ liệu mới nhất?':'Replace with the latest snapshot?'))begin()}}>{vi?'Đồng bộ lại':'Resync'}</button>
       <button onClick={()=>{generation.current+=1;seed.current=null;onExit?.()}}>{vi?'Thoát mô phỏng':'Exit simulation'}</button>
       {(status==='connecting'||status==='loading')&&<span>{vi?'Đang kiểm tra môi trường mô phỏng…':'Checking simulation environment…'}</span>}
+      {status==='ready'&&<SandboxMusicBridge key={nonce} frame={frame} nonce={nonce} currentUser={currentUser}/>}
       {status==='ready'&&sourceVersion&&<small title={vi?'Phiên bản Production đã xác minh':'Verified production version'}>Production · {sourceVersion}</small>}
       {error&&<span role="alert">{error}</span>}
     </div>
