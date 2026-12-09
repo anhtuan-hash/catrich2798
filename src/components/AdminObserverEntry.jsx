@@ -37,6 +37,32 @@ export default function AdminObserverEntry({currentUser}){
   useEffect(()=>{
     if(open&&dialog.current&&!dialog.current.open)dialog.current.showModal();
   },[open]);
+  useEffect(()=>{
+    if(!eligible)return;
+    const onOpen=()=>start();
+    window.addEventListener('av-demo-observer-open',onOpen);
+    return()=>window.removeEventListener('av-demo-observer-open',onOpen);
+  },[eligible,currentUser?.id]);
+  useEffect(()=>{
+    if(!open)return;
+    const verify=async()=>{
+      const run=generation.current;
+      try{
+        const access=await request('access');
+        if(generation.current===run&&access?.allowed!==true){
+          generation.current++;setAllowed(false);setClasses(null);setDetail(null);setSelected(null);
+          setBusy(false);setError('Quyền quan sát đã hết hiệu lực.');
+        }
+      }catch{
+        if(generation.current===run){
+          generation.current++;setClasses(null);setDetail(null);setSelected(null);setBusy(false);
+          setError('Không thể xác minh quyền quan sát.');
+        }
+      }
+    };
+    const timer=window.setInterval(verify,60000);
+    return()=>window.clearInterval(timer);
+  },[open,currentUser?.id]);
   function close(){
     generation.current++;setOpen(false);setBusy(false);setClasses(null);setDetail(null);setSelected(null);setError('');
   }
@@ -44,6 +70,10 @@ export default function AdminObserverEntry({currentUser}){
     const run=++generation.current;
     setOpen(true);setBusy(true);setClasses(null);setDetail(null);setSelected(null);setError('');
     try{
+      const access=await request('access');
+      if(generation.current!==run)return;
+      if(access?.allowed!==true){setAllowed(false);throw Error('Not authorized');}
+      setAllowed(true);
       const data=await request('classes');
       if(generation.current===run)setClasses(data);
     }catch{if(generation.current===run)setError('Không thể xác minh quyền hoặc tải dữ liệu.');}
@@ -58,17 +88,17 @@ export default function AdminObserverEntry({currentUser}){
     }catch{if(generation.current===run){setClasses(null);setSelected(null);setError('Quyền đọc hoặc dữ liệu không còn khả dụng.');}}
     finally{if(generation.current===run)setBusy(false)}
   }
-  if(!eligible||!allowed)return null;
+  if(!eligible)return null;
   return <>
-    <button type="button" onClick={start} style={{margin:'4px 12px'}}>Quan sát quản trị</button>
+    <button type="button" onClick={start} style={{margin:'4px 12px'}} aria-label="Chuyển sang chế độ quan sát quản trị">Quan sát quản trị</button>
     {open&&<dialog ref={dialog} onCancel={e=>{e.preventDefault();close()}} onClose={close}
       aria-label="Quan sát quản trị — chỉ đọc" style={{width:'min(1120px,95vw)',maxHeight:'90dvh',border:'1px solid #ded5c8',borderRadius:12,padding:20,background:'#faf8f4',color:'#202020',overflow:'auto'}}>
       <header style={{display:'flex',justifyContent:'space-between',gap:16,alignItems:'center',borderBottom:'1px solid #d9d0c2',paddingBottom:12}}>
-        <div><strong>Quan sát quản trị · CHỈ ĐỌC</strong><div>{OWNER}</div><small>Không gian quan sát dữ liệu được cấp quyền</small></div>
+        <div><strong>Quan sát quản trị · CHỈ ĐỌC</strong><div>{OWNER}</div><small>Không gian quan sát dữ liệu được cấp quyền · Không chỉnh sửa</small></div>
         <button type="button" onClick={close}>Về chế độ cá nhân</button>
       </header>
       {busy&&<p role="status">Đang tải dữ liệu…</p>}
-      {error&&<p role="alert">{error}</p>}
+      {error&&<div role="alert"><p>{error}</p><button type="button" onClick={start}>Thử lại</button></div>}
       {classes&&<div style={{display:'grid',gridTemplateColumns:'minmax(160px,1fr) minmax(0,3fr)',gap:16,paddingTop:12}}>
         <nav aria-label="Lớp được quan sát">{['gradebook','homeroom'].map(module=><section key={module}>
           <h3>{module==='gradebook'?'Sổ điểm':'Chủ nhiệm'}</h3>
