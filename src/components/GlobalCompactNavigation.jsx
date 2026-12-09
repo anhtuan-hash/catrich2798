@@ -354,6 +354,7 @@ export default function GlobalCompactNavigation({
     setAccountOpen(false);
     setNotificationOpen(false);
     setItemMenuId('');
+    if (!currentUser && route === 'home' && target === '#/login') { window.dispatchEvent(new CustomEvent('av-open-auth-dialog')); return; }
     go(target, label, event?.currentTarget);
   };
 
