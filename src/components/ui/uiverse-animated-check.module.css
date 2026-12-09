@@ -1,0 +1,83 @@
+
+/* From Uiverse.io by AIVIIID - Tags: checkbox */
+/* Hide the default checkbox */
+.container input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.container {
+  display: block;
+  position: relative;
+  cursor: pointer;
+  font-size: 25px;
+  user-select: none;
+}
+
+/* Create a custom checkbox */
+.checkmark {
+  position: relative;
+  top: 0;
+  left: 0;
+  height: 1.3em;
+  width: 1.3em;
+  background: black;
+  border-radius: 50px;
+  transition: all 0.7s;
+  --spread: 20px;
+}
+
+/* When the checkbox is checked, add a blue background */
+.container input:checked ~ .checkmark {
+  background: black;
+  box-shadow: -10px -10px var(--spread) 0px #FFD700, 0 -10px var(--spread) 0px #FFD700, 10px -10px var(--spread) 0px #FFD700, 10px 0 var(--spread) 0px #FFD700, 10px 10px var(--spread) 0px #FFD700, 0 10px var(--spread) 0px #FFD700, -10px 10px var(--spread) 0px #FFD700;
+}
+
+/* Create the checkmark/indicator (hidden when not checked) */
+.checkmark:after {
+  content: "";
+  position: absolute;
+  display: none;
+}
+
+/* Show the checkmark when checked */
+.container input:checked ~ .checkmark:after {
+  display: block;
+  animation: checkmark 0.3s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
+/* Style the checkmark/indicator */
+.container .checkmark:after {
+  left: 0.45em;
+  top: 0.25em;
+  width: 0.25em;
+  height: 0.5em;
+  border: solid #FFD700;
+  border-width: 0 0.15em 0.15em 0;
+  transform: rotate(45deg);
+}
+
+/* Add animation for checkmark */
+@keyframes checkmark {
+  from {
+    transform: rotate(-45deg) scale(0);
+  }
+
+  to {
+    transform: rotate(45deg) scale(1);
+  }
+}
+
+/* Style the label text */
+.container span {
+  margin-left: 2em;
+  color: black;
+  font-weight: bold;
+}
+
+
+/* Compact, paper/indigo palette for dense gradebook export rows. */
+.container{display:inline-flex;align-items:center;flex:none;font-size:17px;min-width:23px}.checkmark{background:#ddd5c8;border:1px solid #c4b49c;box-sizing:border-box}.container input:checked~.checkmark{background:#142f40;box-shadow:0 0 7px 1px #52756966;border-color:#142f40}.container .checkmark:after{border-color:#fffdf9;box-sizing:content-box;left:.42em;top:.16em}.container input:focus-visible~.checkmark{outline:2px solid #a51c30;outline-offset:3px}.container input:disabled~.checkmark{opacity:.55;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.checkmark,.checkmark:after{transition:none!important;animation:none!important}}

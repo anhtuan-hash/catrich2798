@@ -46,7 +46,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
   const [newGroupColor, setNewGroupColor] = useState('#00A6A6');
   const [notice, setNotice] = useState('');
   const [saving, setSaving] = useState(false);
-  const [showDirectoryFilters, setShowDirectoryFilters] = useState(false);
+  const [showDirectoryFilters, setShowDirectoryFilters] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [density, setDensity] = useState(() => {
     try { return localStorage.getItem('bes-launcher-density') === 'compact' ? 'compact' : 'comfortable'; } catch { return 'comfortable'; }

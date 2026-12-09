@@ -1,4 +1,4 @@
-import { DownloadGlyph, ProgressStepper } from '../ui/AugustverseUI.jsx';
+import { DownloadGlyph, ProgressStepper, SlidingExportButton, AnimatedCheck } from '../ui/AugustverseUI.jsx';
 import { DataTable, ScoreField, WorkspaceToolbar, MetricCard, SectionPanel, PrimaryButton, SecondaryButton } from '../../features/gradebook/components/Primitives.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -1385,16 +1385,12 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
         </div>
         <div className="gbmac-export-list">{exportColumnGroups.map(group=><fieldset key={group.label}>
           <legend>{group.label}</legend>{group.columns.map(column=><label key={column.id}>
-            <input type="checkbox" checked={selectedExportColumns.includes(column.id)}
-              disabled={Boolean(exporting)} onChange={()=>toggleExportColumn(column.id)}/>
+            <AnimatedCheck checked={selectedExportColumns.includes(column.id)} disabled={Boolean(exporting)} onChange={()=>toggleExportColumn(column.id)} label={column.dialogLabel}/>
             <span>{column.dialogLabel}</span>
           </label>)}
         </fieldset>)}</div>
         <footer><button type="button" onClick={()=>setExportDialogMode('')} disabled={Boolean(exporting)}>Hủy</button>
-          <button type="button" className="gbmac-save" disabled={!selectedExportColumns.length||Boolean(exporting)}
-            onClick={exportDialogMode==='class'?exportClassGradebook:exportStudentReport}>
-            <DownloadGlyph busy={Boolean(exporting)}/>{exporting?'Đang xuất…':exportDialogMode==='class'?'Xuất Excel (.xlsx)':'Xuất PDF'}
-          </button>
+          <SlidingExportButton disabled={!selectedExportColumns.length} busy={Boolean(exporting)} onClick={exportDialogMode==='class'?exportClassGradebook:exportStudentReport} label={exporting?'Đang xuất…':exportDialogMode==='class'?'Xuất Excel (.xlsx)':'Xuất PDF'} tooltip={exportDialogMode==='class'?'Tải sổ điểm Excel':'Tải phiếu điểm PDF'}/>
         </footer>
       </section>
     </div> : null}

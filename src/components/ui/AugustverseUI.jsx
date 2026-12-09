@@ -1,6 +1,10 @@
 import React, { forwardRef, useId } from 'react';
 import { Search, X, Bookmark, Download, Check, Folder } from 'lucide-react';
 import './AugustverseUI.css';
+import focusSearch from './uiverse-focus-search.module.css';
+import exportSlide from './uiverse-export-slide.module.css';
+import shimmer from './uiverse-shimmer.module.css';
+import animatedCheck from './uiverse-animated-check.module.css';
 import metal from './uiverse-switch.module.css';
 import slide from './uiverse-segment.module.css';
 import bookmark from './uiverse-bookmark.module.css';
@@ -9,11 +13,11 @@ import download from './uiverse-download.module.css';
 
 const cx = (...parts) => parts.filter(Boolean).join(' ');
 
-export const QuickSearch = forwardRef(function QuickSearch({value = '', onValueChange, label = 'Tìm kiếm', placeholder, clearLabel = 'Xóa tìm kiếm', className, ...props}, ref) {
-  return <div className={cx('avui-search', className)}>
-    <span aria-hidden="true"><Search size={18}/></span>
-    <input {...props} ref={ref} type="search" value={value} onChange={event => onValueChange?.(event.target.value)} placeholder={placeholder} aria-label={label}/>
-    {value ? <button type="button" onClick={() => onValueChange?.('')} aria-label={clearLabel}><X size={16}/></button> : null}
+export const QuickSearch = forwardRef(function QuickSearch({value='',onValueChange,label='Tìm kiếm',placeholder,clearLabel='Xóa tìm kiếm',className,...props},ref){
+  return <div className={cx(focusSearch.form,className)} role="search">
+    <span aria-hidden="true"><svg width="17" height="16" fill="none" viewBox="0 0 17 16"><path d="M7.667 12.667A5.333 5.333 0 107.667 2a5.333 5.333 0 000 10.667zM14.334 14l-2.9-2.9" stroke="currentColor" strokeWidth="1.333" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+    <input {...props} ref={ref} type="search" className={focusSearch.input} placeholder={placeholder||'Tìm kiếm…'} value={value} onChange={e=>onValueChange?.(e.target.value)} aria-label={label}/>
+    <button type="button" className={focusSearch.reset} onClick={()=>onValueChange?.('')} aria-label={clearLabel} disabled={!value}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
   </div>;
 });
 
@@ -60,3 +64,10 @@ export function BookLoader({label = 'Đang tải'}) {
 export function UiverseDownloadButton({onClick,label,disabled}) {
   return <button type="button" className={download.Btn} aria-label={label} onClick={onClick} disabled={disabled}><svg className={download.svgIcon} viewBox="0 0 384 512" height="1em" aria-hidden="true"><path d="M169.4 470.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 370.8 224 64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 306.7L54.6 265.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg><span className={download.icon2} aria-hidden="true"/><span className={download.tooltip} aria-hidden="true">{label}</span></button>;
 }
+
+// Original Uiverse animation sources retained in /uiverse-studio/original.
+export function SlidingExportButton({onClick,label,tooltip,disabled,busy}) {
+  return <button type="button" className={exportSlide.button} data-tooltip={tooltip||label} aria-label={label} aria-busy={busy||undefined} disabled={disabled||busy} onClick={onClick}><span className={exportSlide['button-wrapper']}><span className={exportSlide.text}>{label}</span><span className={exportSlide.icon} aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 0 0 4.561 21h14.878a2 2 0 0 0 1.94-1.515L22 17"/></svg></span></span></button>;
+}
+export function ShimmerRows(){return <div className={shimmer.card} aria-hidden="true"><span className={cx(shimmer.card__skeleton,shimmer.card__title)}/>{Array.from({length:4},(_,i)=><span key={i} className={cx(shimmer.card__skeleton,shimmer.card__description)}/>)}</div>;}
+export function AnimatedCheck({checked,onChange,disabled,label}){return <span className={animatedCheck.container}><input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} aria-label={label}/><span className={animatedCheck.checkmark} aria-hidden="true"/></span>;}
