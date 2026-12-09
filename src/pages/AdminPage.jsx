@@ -219,7 +219,7 @@ export default function AdminPage({ language, currentUser }) {
   const [msg, setMsg] = useState('');
 
   const refresh = async (clearMessage = true) => {
-    if (!isAuthConfigured()) return;
+    if (!isAuthConfigured() && currentUser?.sandbox !== true) return;
     setLoading(true);
     if (clearMessage) setMsg('');
     try {
@@ -577,13 +577,14 @@ export default function AdminPage({ language, currentUser }) {
             </div>
           </section>
 
-          {!isAuthConfigured() && (
+          {!isAuthConfigured() && currentUser?.sandbox !== true && (
             <section className="metro-panel empty-state">
               <h2>{language === 'vi' ? 'Chưa cấu hình Supabase' : 'Supabase is not configured'}</h2>
               <p>{language === 'vi' ? 'Thêm biến môi trường VITE_SUPABASE_URL và VITE_SUPABASE_ANON_KEY trước khi dùng trang quản trị.' : 'Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY before using admin management.'}</p>
             </section>
           )}
 
+          {currentUser?.sandbox === true && <div className="auth-message">{language === 'vi' ? 'Tài khoản và quyền hạn dưới đây là dữ liệu thực hành, không phải tài khoản thật.' : 'These are practice accounts and permissions, not real accounts.'}</div>}
           {msg ? <div className="auth-message">{msg}</div> : null}
           {loading ? <div className="auth-message success-message">{language === 'vi' ? 'Đang tải dữ liệu...' : 'Loading...'}</div> : null}
 
