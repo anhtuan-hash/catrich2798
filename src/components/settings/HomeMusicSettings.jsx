@@ -17,18 +17,18 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
   const checkTrack=(row,i)=>{
     const source=driveAudioSource(row);
     if(!source){setStatus(!DRIVE_MUSIC_API_KEY?(vi?'Chưa cấu hình Google Drive API cho website.':'Google Drive API key not configured.'):(vi?'Link này cần resource key hoặc không hợp lệ; hãy dùng file công khai không cần resource key.':'Invalid or resource-key-protected file.'));return;}
-    stopTest();const id=++testId.current;testSession.current={id,controller:new AbortController(),fallback:false,blobUrl:null,track:row};setTest({id,row:i,source,state:'loading'});
+    stopTest();const id=++testId.current;testSession.current={id,controller:new AbortController(),fallback:false,blobUrl:null,track:row,expectedSource:source};setTest({id,row:i,source,state:'loading'});
   };
-  async function testFailed(id){
+  async function testFailed(id,source){
     const session=testSession.current;
-    if(!session||session.id!==id)return;
+    if(!session||session.id!==id||session.expectedSource!==source)return;
     if(session.fallback){if(session.blobUrl)setTest(old=>old?.id===id?{...old,state:'error',code:'decode'}:old);return;}
     session.fallback=true;
     setTest(old=>old?.id===id?{...old,state:'fallback'}:old);
     try{
       const blob=await loadDriveAudioBlob(session.track,session.controller.signal);
       if(testSession.current!==session)return;
-      session.blobUrl=URL.createObjectURL(blob);
+      session.blobUrl=URL.createObjectURL(blob);session.expectedSource=session.blobUrl;
       setTest(old=>old?.id===id?{...old,source:session.blobUrl,state:'loading'}:old);
     }catch(error){if(testSession.current===session)setTest(old=>old?.id===id?{...old,state:'error',code:error.code||'network'}:old);}
   }
@@ -59,7 +59,7 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
       </div>)}
       <button type="button" disabled={rows.length>=100} onClick={()=>setRows(old=>[...old,''])}>{vi?'+ Thêm bài hát':'+ Add track'}</button>
       {test&&<div style={{display:'grid',gap:5}}>
-        <audio key={test.id+'-'+test.source} ref={tester} src={test.source} preload="metadata" controls onLoadedMetadata={()=>setTest(old=>old?.id===test.id?{...old,state:'ready'}:old)} onError={()=>testFailed(test.id)}/>
+        <audio key={test.id+'-'+test.source} ref={tester} src={test.source} preload="metadata" controls onLoadedMetadata={()=>setTest(old=>old?.id===test.id?{...old,state:'ready'}:old)} onError={()=>testFailed(test.id,test.source)}/>
         <small role="status">{test.state==='ready'?(vi?'Đã đọc được âm thanh. Nhấn phát để thử.':'Audio metadata loaded. Press play to test.'):test.state==='error'?describeDriveAudioError(test.code,vi):test.state==='fallback'?(vi?'Đang thử tải trực tiếp từ Google Drive…':'Trying direct Google Drive download…'):(vi?'Đang kiểm tra file…':'Checking file…')}</small>
         <button type="button" onClick={stopTest}>{vi?'Đóng thử nhạc':'Close test'}</button>
       </div>}
