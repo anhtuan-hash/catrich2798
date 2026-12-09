@@ -486,3 +486,10 @@
   .bui-button__spinner,
   .bui-spinner { animation-duration: 1.5s; }
 }
+
+/* AUGUSTVERSE UI Kit 1.0: retain semantic theme tokens and existing layouts. */
+.bui-check__control{transition:filter 180ms,transform 180ms}.bui-check__control[type=checkbox]:checked{accent-color:var(--brian-success)}.bui-check__control:active:not(:disabled){transform:scale(.92)}
+.bui-skeleton{position:relative;overflow:hidden}.bui-skeleton::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 15%,var(--brian-surface-primary) 50%,transparent 85%);opacity:.65;transform:translateX(-100%);animation:avui-shimmer 1.65s ease-in-out infinite}
+.bui-toast{animation:avui-toast-in 180ms ease-out}.bui-toast[data-variant=success] .bui-toast__title::before{content:'✓';color:var(--brian-success);margin-inline-end:7px}.bui-tooltip__bubble{border-radius:6px}.bui-progress__track{height:6px}
+@keyframes avui-shimmer{to{transform:translateX(100%)}}@keyframes avui-toast-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.bui-skeleton::after,.bui-toast{animation:none!important}.bui-check__control{transition:none!important}}

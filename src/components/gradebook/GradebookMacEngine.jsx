@@ -1,3 +1,4 @@
+import { DownloadGlyph, ProgressStepper } from '../ui/AugustverseUI.jsx';
 import { DataTable, ScoreField, WorkspaceToolbar, MetricCard, SectionPanel, PrimaryButton, SecondaryButton } from '../../features/gradebook/components/Primitives.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -1371,6 +1372,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
         <header><div><h2 id="gbmac-export-title">{exportDialogMode==='class'?'Xuất điểm cả lớp':'Xuất phiếu điểm cá nhân'}</h2>
           <p>Chọn các cột điểm cần xuất</p></div>
           <button type="button" aria-label="Đóng" disabled={Boolean(exporting)} onClick={()=>setExportDialogMode('')}><X size={19}/></button></header>
+        <ProgressStepper steps={['Chọn dữ liệu','Xuất tệp']} current={exporting ? 1 : 0} label="Quy trình xuất sổ điểm"/>
         {exportDialogMode==='student' ? <label className="gbmac-export-student">Học sinh
           <select value={selectedStudentId} onChange={(event)=>setSelectedStudentId(event.target.value)}
             disabled={Boolean(exporting)}>
@@ -1391,7 +1393,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
         <footer><button type="button" onClick={()=>setExportDialogMode('')} disabled={Boolean(exporting)}>Hủy</button>
           <button type="button" className="gbmac-save" disabled={!selectedExportColumns.length||Boolean(exporting)}
             onClick={exportDialogMode==='class'?exportClassGradebook:exportStudentReport}>
-            {exporting?'Đang xuất…':exportDialogMode==='class'?'Xuất Excel (.xlsx)':'Xuất PDF'}
+            <DownloadGlyph busy={Boolean(exporting)}/>{exporting?'Đang xuất…':exportDialogMode==='class'?'Xuất Excel (.xlsx)':'Xuất PDF'}
           </button>
         </footer>
       </section>
