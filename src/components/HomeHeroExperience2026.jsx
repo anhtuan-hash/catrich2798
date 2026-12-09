@@ -324,7 +324,7 @@ export default function HomeHeroExperience2026({
       {november.christmasActive && !editorOpen ? (
         <ChristmasHero language={language} actions={buttons} onEdit={canEdit ? () => setEditorOpen(true) : undefined}>{info}</ChristmasHero>
       ) : <section
-        className={`bha-hero hero-cms${loading ? ' is-loading' : ''}${activeConfig.animation.enabled ? ' has-animation' : ''}${activeConfig.animation.contentReveal ? ' has-reveal' : ''}${activeConfig.animation.buttonPulse ? ' has-button-pulse' : ''}${previewConfig ? ` is-preview is-preview-${previewDevice}` : ''}`}
+        className={`bha-hero hero-cms${cinematic && !previewConfig && (!activeConfig.background.url || activeConfig.background.url === '/hero/media/hero-1793195941901-36cea510456f.webp') ? ' av-master-panorama' : ''}${cinematicDefault ? ' av-master-headline' : ''}${loading ? ' is-loading' : ''}${activeConfig.animation.enabled ? ' has-animation' : ''}${activeConfig.animation.contentReveal ? ' has-reveal' : ''}${activeConfig.animation.buttonPulse ? ' has-button-pulse' : ''}${previewConfig ? ` is-preview is-preview-${previewDevice}` : ''}`}
         style={heroStyle}
         data-halloween-hero-season={halloweenOn ? 'true' : 'false'}
         data-content-align={activeConfig.layout.contentAlign}

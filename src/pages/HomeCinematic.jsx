@@ -28,9 +28,10 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
   const items=selected?[...(practicesByGrade[selected]||[])].filter(i=>String(i.title||'').toLowerCase().includes(query.toLowerCase())).sort((a,b)=>sort==='alpha'?String(a.title||'').localeCompare(String(b.title||''),vi?'vi':'en',{numeric:true}):new Date(b.opens_at||b.published_at||b.created_at||0)-new Date(a.opens_at||a.published_at||a.created_at||0)):[];
   return <div className="av-cinematic-home" ref={stage} aria-label={vi?'Trang chủ AUGUSTVERSE':'AUGUSTVERSE home'}>
     <div className="av-scene-hero">{hero}</div>
+    <img className="av-scene-light-platform" src="/assets/home/cinematic-v2/05_light_platform.webp" alt="" aria-hidden="true" decoding="async"/>
     <section className="av-scene-portals" data-guest-allow="public-weekly-practice" aria-label={vi?'Bài tập tiếng Anh theo khối':'English practice by grade'}>
       {GRADES.map(grade=><button key={grade} type="button" className={'av-grade-portal grade-'+grade} onClick={e=>show(grade,e)} aria-label={(vi?'Mở bài tập Tiếng Anh ':'Open English practice grade ')+grade}>
-        <img className="av-portal-art" src={'/assets/home/hue-editorial/fine-ink/weekly-grade-'+grade+'-720.webp'} srcSet={'/assets/home/hue-editorial/fine-ink/weekly-grade-'+grade+'-720.webp 720w, /assets/home/hue-editorial/fine-ink/weekly-grade-'+grade+'.webp 1440w'} sizes="(max-width:1100px) 180px, 280px" alt="" decoding="async"/>
+        <img className="av-portal-art" src={'/assets/home/cinematic-v2/0'+(grade-8)+'_portal_grade'+grade+'.webp'} alt="" decoding="async"/>
         <span className="av-portal-kicker">{vi?'TIẾNG ANH':'ENGLISH'}</span><strong>{grade}</strong>
         <span className="av-portal-count">{practiceLoading?'…':practiceError?'—':(practicesByGrade[grade]||[]).length+(vi?' bài':' lessons')}</span>
         <span className="av-portal-arrow"><ArrowRight size={20}/></span>

@@ -76,3 +76,134 @@ html body #root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) 
 @media(max-height:650px) and (min-width:801px){html body #root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-portals{height:61%;bottom:8%;} html body #root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero .hero-cms:not(.is-preview) .hero-cms__content h1{font-size:clamp(29px,8.3vh,60px)!important;} html body #root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .hue-partners img{height:42px!important;width:42px!important;} html body #root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-admin button{font-size:9px!important;}}
 @media(max-width:800px){html body #root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-home{height:auto!important;min-height:600px;} html body #root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero{height:58%;bottom:auto;} html body #root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero .hero-cms:not(.is-preview) .hero-cms__content{width:65%!important;} html body #root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-portals{height:34%;width:92%;right:4%;bottom:9%;} html body #root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-grade-portal > strong{font-size:58px!important;} html body #root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .hue-footer-grid{grid-template-columns:1fr!important;} html body #root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .hue-footer-grid section{border-left:0!important;padding:6px 0!important;} html body #root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-tools{left:10px;} html body #root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-admin{right:10px;}}
 @media(prefers-reduced-motion:reduce){html body #root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-grade-portal{transition:none!important;}}
+
+/* HUẾ CINEMATIC V2 — dedicated master artwork, not CSS-recreated gates.
+   Scope all scene and footer rules to home; leave shared navigation unchanged. */
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-cinematic-home {
+  --av-scene-red:#a21d28;--av-scene-navy:#102b3d;
+  background:#f7eedf!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero .hero-cms.av-master-panorama:not(.is-preview) {
+  background:#f7eedf!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero .hero-cms.av-master-panorama:not(.is-preview) .hero-cms__background {
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  background:url('/assets/home/cinematic-v2/01_hue_panorama.webp') center center / cover no-repeat!important;
+  border:0!important;transform:none!important;opacity:1!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero .hero-cms.av-master-panorama:not(.is-preview) .hero-cms__background > * {
+  display:none!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero .hero-cms.av-master-panorama:not(.is-preview) .hero-cms__background::after {
+  content:""!important;position:absolute!important;inset:0!important;
+  background:radial-gradient(ellipse at 9% 25%,#fff5e8ef 0%,#fff5e8d9 22%,#fff5e85e 37%,transparent 60%)!important;
+  pointer-events:none;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero .hero-cms.av-master-headline:not(.is-preview) .hero-cms__content {
+  position:absolute!important;left:4.5%!important;top:12%!important;bottom:auto!important;
+  width:37%!important;max-width:37%!important;height:auto!important;
+  padding:0!important;margin:0!important;gap:clamp(10px,1.7vh,18px)!important;
+  transform:none!important;align-items:flex-start!important;justify-content:flex-start!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero .hero-cms.av-master-headline:not(.is-preview) .hero-cms__content h1,
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero .hero-cms.av-master-headline:not(.is-preview) .hero-cms__content h1 span {
+  font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(36px,min(6.15vw,11.5vh),100px)!important;
+  font-style:italic!important;font-weight:600!important;font-variant:normal!important;
+  letter-spacing:-.052em!important;line-height:1.01!important;color:var(--av-scene-navy)!important;
+  -webkit-text-fill-color:currentColor!important;text-shadow:none!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero .hero-cms.av-master-headline:not(.is-preview) .hero-cms__content h1 {
+  border-left:2px solid var(--av-scene-red)!important;padding:0 0 0 clamp(12px,2vw,28px)!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero .hero-cms.av-master-headline:not(.is-preview) .hero-cms__content h1 span:last-child {
+  color:var(--av-scene-red)!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero .hero-cms.av-master-headline:not(.is-preview) .hero-cms__actions {
+  margin:4px 0 0!important;gap:7px!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-light-platform {
+  position:absolute!important;z-index:2!important;pointer-events:none!important;right:4%!important;bottom:1%!important;
+  width:70%!important;height:auto!important;max-height:25%!important;object-fit:contain!important;object-position:center bottom!important;
+  opacity:.97!important;display:block!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-portals {
+  position:absolute!important;z-index:3!important;right:10.8%!important;bottom:10.5%!important;
+  width:51.5%!important;height:48%!important;display:grid!important;grid-template-columns:1fr 1.12fr 1fr!important;
+  align-items:end!important;gap:clamp(8px,1.6vw,26px)!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-grade-portal {
+  position:relative!important;isolation:isolate!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;max-width:none!important;height:91%!important;min-height:0!important;max-height:none!important;
+  padding:0!important;gap:clamp(2px,.6vh,7px)!important;overflow:visible!important;
+  border:0!important;border-radius:0!important;outline-offset:3px!important;background:transparent!important;
+  box-shadow:none!important;filter:none!important;transform:none!important;transition:transform .2s ease,filter .2s ease!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-grade-portal.grade-11 {height:100%!important;}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-grade-portal:hover {transform:translateY(-5px)!important;filter:drop-shadow(0 5px 9px #fff1af80)!important;box-shadow:none!important;}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-grade-portal .av-portal-art {
+  position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center bottom!important;
+  opacity:1!important;z-index:-1!important;mask-image:none!important;-webkit-mask-image:none!important;filter:none!important;
+  border:0!important;border-radius:0!important;pointer-events:none!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-grade-portal > strong {
+  font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(36px,min(6.7vw,12vh),105px)!important;
+  font-style:normal!important;font-weight:600!important;line-height:.98!important;letter-spacing:-.065em!important;color:var(--portal-ink)!important;
+  -webkit-text-fill-color:currentColor!important;text-shadow:0 1px 4px #fff7e9c0!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-portal-kicker,html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-portal-count {
+  font:650 clamp(9px,.78vw,12px)/1.2 system-ui,sans-serif!important;letter-spacing:.05em!important;
+  color:var(--portal-ink)!important;text-shadow:0 1px 3px #fff9e6!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-portal-arrow {
+  width:clamp(24px,2.2vw,35px)!important;height:clamp(24px,2.2vw,35px)!important;
+  margin:4px 0 0!important;background:#fff5e5ab!important;border:1px solid currentColor!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-tools {left:4.5%!important;bottom:9px!important;}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-admin {right:4%!important;bottom:6px!important;}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .hue-footer {
+  box-sizing:border-box!important;position:relative!important;isolation:isolate!important;width:100%!important;
+  background:#f7eedf!important;padding:clamp(6px,1vh,11px) 1.6% 5px!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .hue-footer-grid {
+  position:relative!important;isolation:isolate!important;box-sizing:border-box!important;
+  border:1px solid #b99a61!important;border-radius:18px!important;
+  background:#f9efdf!important;box-shadow:inset 0 0 0 2px #fff7e9!important;
+  grid-template-columns:22% 35% 43%!important;align-items:center!important;
+  padding:12px 2.1% 9px!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .hue-footer-grid::before {
+  content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;width:100%!important;height:100%!important;
+  border-radius:inherit!important;background:url('/assets/home/cinematic-v2/06_footer_ornament.webp') center / 100% 100% no-repeat!important;
+  opacity:.24!important;pointer-events:none;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .hue-partners {gap:clamp(5px,1.2vw,18px)!important;justify-content:center!important;padding:0 12px!important;align-items:center!important;}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .hue-partners img {
+  display:block!important;width:clamp(40px,5.1vw,76px)!important;height:clamp(42px,7.7vh,78px)!important;
+  max-width:100%!important;object-fit:contain!important;aspect-ratio:auto!important;
+  border:0!important;border-radius:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;filter:none!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .hue-partners img.av-cambridge-assessment {
+  width:clamp(35px,4.5vw,68px)!important;height:clamp(44px,8vh,81px)!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .hue-footer h2 {font:700 clamp(10px,.92vw,14px)/1.15 system-ui,sans-serif!important;color:#102b3d!important;}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .hue-footer li {font:400 clamp(9px,.72vw,11px)/1.2 system-ui,sans-serif!important;color:#172c35!important;}
+html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .hue-credit {padding-top:4px!important;border:0!important;}
+@media (max-width:1050px) and (min-width:801px) {
+  html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-portals {right:6%!important;width:55%!important;}
+  html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero .hero-cms.av-master-headline:not(.is-preview) .hero-cms__content {left:3%!important;width:40%!important;max-width:40%!important;}
+}
+@media (max-width:800px) {
+  html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero {height:100%!important;}
+  html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero .hero-cms.av-master-panorama:not(.is-preview) .hero-cms__background {background-position:68% center!important;}
+  html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero .hero-cms.av-master-headline:not(.is-preview) .hero-cms__content {top:6%!important;left:5%!important;width:82%!important;max-width:82%!important;}
+  html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero .hero-cms.av-master-headline:not(.is-preview) .hero-cms__content h1,html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-hero .hero-cms.av-master-headline:not(.is-preview) .hero-cms__content h1 span {font-size:clamp(36px,8vw,56px)!important;}
+  html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-portals {width:94%!important;right:3%!important;height:42%!important;bottom:7%!important;gap:4px!important;}
+  html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-grade-portal > strong {font-size:clamp(30px,8vw,54px)!important;}
+  html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-scene-light-platform {width:100%!important;right:0!important;bottom:1%!important;}
+  html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .hue-footer-grid {grid-template-columns:1fr!important;gap:9px!important;padding:12px!important;}
+  html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .hue-partners img {width:64px!important;height:68px!important;}
+}
+@media (prefers-reduced-motion:reduce) {
+  html body #root#root#root#root .app-shell[data-route="home"]:has(.av-cinematic-home) .av-grade-portal {transition:none!important;}
+}
