@@ -13,7 +13,8 @@ export default defineConfig({
   plugins:[{name:'isolated-sandbox-entry',enforce:'pre',
     transformIndexHtml:{order:'pre',handler(html){
       if(!html.includes('/src/applicationBootstrap.jsx'))throw Error('Production entry missing');
-      return html.replace('/src/applicationBootstrap.jsx','/src/sandbox/bootstrap.js')
+      return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
+        .replace('</body>','<script type="module" src="/src/sandbox/bootstrap.js"></script></body>')
         .replace(/<script type="module" src="\/src\/supplementalLearningRouteBootstrap\.js"><\/script>/g,'')
         .replace(/<link rel="manifest"[^>]*>/g,'');
     }},
