@@ -9,7 +9,6 @@ const OPEN_ITEM_KEY = 'bes-newswire-open-item-v1';
 const TEXT = {
   vi: {
     label: 'TIN VẮN',
-    sublabel: 'AUGUSTVERSE NEWSWIRE',
     all: 'Xem tất cả',
     pause: 'Tạm dừng',
     play: 'Tiếp tục',
@@ -24,7 +23,6 @@ const TEXT = {
   },
   en: {
     label: 'BRIEFING',
-    sublabel: 'AUGUSTVERSE NEWSWIRE',
     all: 'View all',
     pause: 'Pause',
     play: 'Resume',
@@ -219,14 +217,13 @@ export default function BrianNewswireBar({ language = 'vi' }) {
   return (
     <section
       className="brian-newswire av-cinematic-newswire"
-      aria-label={language === 'vi' ? 'Thanh tin vắn AUGUSTVERSE' : 'AUGUSTVERSE newswire'}
+      aria-label={language === 'vi' ? 'Thanh tin vắn' : 'News briefing'}
 
     >
       <div className="brian-newswire__identity">
         <svg className="av-wire-megaphone" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h7l14-6v20l-14-6H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Zm7 8 3 8h4l-2-8M25 13c4 0 4 6 0 6"/></svg>
         <span className="brian-newswire__label">
           <strong>{t.label}</strong>
-          <small>{t.sublabel}</small>
         </span>
       </div>
 
