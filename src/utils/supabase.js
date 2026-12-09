@@ -1,6 +1,6 @@
 import { invalidationMessage, receiveInvalidation, publicWeeklyReadTtl } from './egressCrossTab.js';
 import { createEgressCounters } from './egressCounters.js';
-import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
+import { mainSiteModulesDisabled, isLegacyModuleRequestBlocked } from '../data/mainSiteModulePolicy.js';
 import { createClient } from '@supabase/supabase-js';
 import { RUNTIME_CORE_VERSION } from '../config/version.js';
 
@@ -375,11 +375,10 @@ async function egressAwareFetch(input, init) {
   if (mainSiteModulesDisabled) {
     const url = new URL(originalRequest.url);
     const path = url.pathname;
-    const disabledStorage = /^\/storage\/v1\/(?:object|render\/image)\/(?:public\/|sign\/|authenticated\/)?(?:brian-slideshows|brian-slideshow-html|brian-gallery-private|museum-artwork-private)(?:\/|$)/.test(path);
-    const disabledRest = /^\/rest\/v1\/(?:rpc\/)?(?:bes_slideshow(?:_|$)|(?:bes_|brian_)?(?:museum|gallery)_)/.test(path);
-    if (url.hostname === 'xpkbgqdlfonsinriggmj.supabase.co' && (disabledStorage || disabledRest)) {
+    const hash = typeof window !== 'undefined' ? window.location.hash : '';
+    if (url.hostname === 'xpkbgqdlfonsinriggmj.supabase.co' && isLegacyModuleRequestBlocked(path,hash)) {
       egressCounters.increment('blockedRequests');
-      return new Response(JSON.stringify({ code: 'MODULE_DISABLED', message: 'Slideshow and museum are disabled on this site' }), { status: 410, headers: { 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify({ code: 'MODULE_DISABLED', message: 'Inactive module request blocked on this route' }), { status: 410, headers: { 'Content-Type': 'application/json' } });
     }
   }
   const method = String(originalRequest.method || 'GET').toUpperCase();
