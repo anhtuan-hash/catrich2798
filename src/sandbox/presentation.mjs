@@ -5,12 +5,14 @@ for(const name of ['lesson_check_activities','lesson_check_activity_content','le
 for(const name of ['assessment_items','assessment_bundles','assessment_blueprints','assessment_tests','assessment_test_items','assessment_import_events','assessment_taxonomy_terms','assessment_exam_batches','assessment_bank_snapshots','assessment_item_versions','assessment_bundle_versions','assessment_practice_sets','assessment_practice_items','assessment_practice_attempts','assessment_practice_responses','question_bank_integrations'])permitted.add(name);
 for(const name of ['department_team_workspaces','department_monthly_reports','department_monthly_report_settings','bes_learning_report_tasks','bes_learning_report_deadlines','bes_learning_report_sessions','report_directory'])permitted.add(name);
 const bankAccess=new Map();
+const attendanceSnapshots=new Map(),attendanceSelection=new Map();
 const receipts=new Map();
 const clone=v=>structuredClone(v);
 const ok=data=>({data:clone(data),error:null});
 const bad=()=>({data:null,error:{message:'This operation is not supported in the isolated simulation.'}});
 export function seedPresentation(seed={}){
- tables.clear();assets.clear();receipts.clear();bankAccess.clear();
+ tables.clear();assets.clear();receipts.clear();bankAccess.clear();attendanceSnapshots.clear();attendanceSelection.clear();
+ for(const row of seed.sandbox_attendance_snapshots||[])if(row?.task_id&&Array.isArray(row.classes)&&Array.isArray(row.sessions))attendanceSnapshots.set(row.task_id,clone(row));
  for(const name of permitted)tables.set(name,Array.isArray(seed[name])?clone(seed[name]):[]);
  for(const [dest,source] of [['dashboard_hero_drafts','dashboard_hero_public'],['gradebook_hero_drafts','gradebook_hero_public'],['homeroom_hero_drafts','homeroom_hero_public'],['lesson_check_hero_drafts','lesson_check_hero_public'],['homepage_hero_settings','homepage_hero_public']]){
    if(!tables.get(dest).length)tables.set(dest,tables.get(source).map(r=>({id:r.id,draft_config:r.published_config,updated_at:r.updated_at})));
@@ -63,15 +65,29 @@ async function dispatchRpc(name,args={}){
     }
     return ok({created,existing,simulated:true});
   }
-  if(name==='bes_learning_report_attendance'){
+  if(['bes_learning_report_attendance','bes_learning_report_class_options','bes_learning_report_bind_instructors'].includes(name)){
     const task=(tables.get('bes_learning_report_tasks')||[]).find(t=>t.id===args.p_task_id);
     if(!task)return bad();
-    const sessions=(tables.get('bes_learning_report_sessions')||[]).filter(s=>s.task_id===task.id);
-    // A journal snapshot is not the external attendance roster. Do not invent linked classes.
-    const totals=sessions.reduce((a,s)=>({sessions:a.sessions+1,periods:a.periods+(Number(s.periods)||0),expected:a.expected+(Number(s.expected_count)||0),present:a.present+(Number(s.present_count)||0)}),{sessions:0,periods:0,expected:0,present:0});
+    const snapshot=attendanceSnapshots.get(task.id);
+    const key=[task.head_id,task.teacher_id,task.report_kind].join('|');
+    const norm=v=>String(v||'').trim().replace(/\s+/g,' ').toLowerCase();
+    const available=snapshot?.classes||[];
+    const selected=()=>attendanceSelection.get(key)||available.map(c=>({classId:c.id,instructorName:c.instructorName}));
+    const active=c=>selected().some(l=>l.classId===c.id&&norm(l.instructorName)===norm(c.instructorName));
+    if(name==='bes_learning_report_class_options')return ok(available.map(c=>({...c,linked:active(c),linkedInstructor:active(c)?c.instructorName:null,instructors:[{name:c.instructorName,confirmedSessions:snapshot.sessions.filter(s=>s.classId===c.id&&norm(s.instructorName)===norm(c.instructorName)).length,linkedToThisTeacher:active(c),assignedToOther:false}]})));
+    if(name==='bes_learning_report_bind_instructors'){
+      if(!snapshot||!Array.isArray(args.p_links)||new Set(args.p_links.map(l=>l.classId)).size!==args.p_links.length||args.p_links.some(l=>!available.some(c=>c.id===l.classId&&norm(c.instructorName)===norm(l.instructorName))))return bad();
+      attendanceSelection.set(key,clone(args.p_links));return ok(args.p_links.length);
+    }
+    if(snapshot){
+      const classes=available.filter(active),sessions=snapshot.sessions.filter(s=>classes.some(c=>c.id===s.classId&&norm(c.instructorName)===norm(s.instructorName)));
+      const totals=sessions.reduce((a,s)=>({sessions:a.sessions+1,periods:a.periods+(Number(s.periods)||0),expected:a.expected+(Number(s.expected)||0),present:a.present+(Number(s.present)||0),absent:a.absent+(Number(s.absent)||0),late:a.late+(Number(s.late)||0)}),{sessions:0,periods:0,expected:0,present:0,absent:0,late:0});
+      return ok({period:snapshot.period,teacherId:snapshot.teacherId,classes,sessions,totals,source:'authorized-attendance-snapshot',simulated:true});
+    }
+    const sessions=(tables.get('bes_learning_report_sessions')||[]).filter(s=>s.task_id===task.id).map(s=>({id:s.id,date:s.session_date,className:s.class_label,periods:s.periods,expected:s.expected_count,present:s.present_count,absent:Math.max(0,Number(s.expected_count||0)-Number(s.present_count||0)),late:0,note:s.observation||''}));
+    const totals=sessions.reduce((a,s)=>({sessions:a.sessions+1,periods:a.periods+(Number(s.periods)||0),expected:a.expected+(Number(s.expected)||0),present:a.present+(Number(s.present)||0),absent:a.absent+s.absent,late:0}),{sessions:0,periods:0,expected:0,present:0,absent:0,late:0});
     return ok({classes:[],sessions,totals,sandboxUnavailable:true,source:'local-report-journal'});
   }
-  if(name==='bes_learning_report_class_options')return ok([]);
   if(name==='bes_revoke_learning_report_assignment'||name==='bes_bulk_revoke_learning_report_assignments'){
     const ids=name.startsWith('bes_bulk')?(args.p_task_ids||[]):[args.p_task_id],removed=[],skipped=[];
     for(const id of ids){const row=(tables.get('bes_learning_report_tasks')||[]).find(r=>r.id===id);

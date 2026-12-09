@@ -67,3 +67,14 @@ assert.ok((await db.rpc('bes_learning_report_attendance',{p_task_id:'missing'}))
 await db.from('work_hub_notifications').update({read_at:'2026-12-09'}).eq('id','local-note');
 assert.equal((await db.from('work_hub_notifications').select('*').is('read_at',null)).data.length,0);
 console.log('PASS: local attendance journal totals and notification state, no external roster invented.');
+
+const snapshotV9={bes_learning_report_tasks:[{id:'task9',head_id:actor,teacher_id:'teacher-fixture',report_kind:'gifted'}],sandbox_attendance_snapshots:[{task_id:'task9',period:'2026-12',teacherId:'teacher-fixture',classes:[{id:'class9',name:'Fixture class',instructorName:'Fixture instructor',registered:20}],sessions:[{id:'s9',classId:'class9',instructorName:'Fixture instructor',periods:2,expected:20,present:18,absent:2,late:1}]}]};
+seedPresentation(snapshotV9);
+assert.equal((await db.rpc('bes_learning_report_attendance',{p_task_id:'task9'})).data.totals.late,1);
+assert.equal((await db.rpc('bes_learning_report_class_options',{p_task_id:'task9'})).data[0].linked,true);
+assert.ok((await db.rpc('bes_learning_report_bind_instructors',{p_task_id:'task9',p_links:[{classId:'other',instructorName:'Unscoped'}]})).error);
+assert.equal((await db.rpc('bes_learning_report_bind_instructors',{p_task_id:'task9',p_links:[]})).data,0);
+assert.equal((await db.rpc('bes_learning_report_attendance',{p_task_id:'task9'})).data.sessions.length,0);
+seedPresentation(snapshotV9);
+assert.equal((await db.rpc('bes_learning_report_attendance',{p_task_id:'task9'})).data.sessions.length,1);
+console.log('PASS: authorized attendance snapshot, scoped local unlink, rejected out-of-scope link and reset.');
