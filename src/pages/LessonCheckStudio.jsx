@@ -286,6 +286,7 @@ function iframeProps(embed, title) {
 
 function ActivityFrame({ embed, title, className = '' }) {
   if (!embed || !['url', 'html'].includes(embed.kind)) return null;
+  if(embed.kind==='url')return <div className={className} style={{display:'grid',placeContent:'center',padding:24,textAlign:'center',overflow:'auto'}}><strong>{title}</strong><p>Padlet Arcade · Nội dung bên ngoài Sandbox / External activity</p><p>Chơi trực tiếp trên dịch vụ gốc không được mô phỏng. / Live play is outside this simulation.</p><input readOnly value={embed.source} aria-label="URL" onFocus={e=>e.target.select()} /></div>;
   return <iframe className={className} {...iframeProps(embed, title)} />;
 }
 
