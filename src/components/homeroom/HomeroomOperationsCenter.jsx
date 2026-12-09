@@ -132,8 +132,7 @@ export default function HomeroomOperationsCenter({ workspace, onCommit, goTab, s
   };
   return <section className="hr4-ops" aria-label="Trung tâm công việc và báo cáo GVCN">
     <header className="hr4-ops-head">
-      <div><small>HOMEROOM OPERATIONS</small><h2>Công việc & Báo cáo</h2>
-        <p>Tổng hợp từ lớp đang mở. Không thay đổi điểm, khóa tuần hoặc hồ sơ nguồn.</p></div>
+      <h2>Công việc & Báo cáo</h2>
       <div className="hr4-ops-toggle" role="group" aria-label="Chọn không gian">
         <button type="button" aria-pressed={section==='tasks'} onClick={()=>setSection('tasks')}><ListTodo size={16}/> Công việc</button>
         <button type="button" aria-pressed={section==='reports'} onClick={()=>setSection('reports')}><FileBarChart2 size={16}/> Báo cáo</button>
@@ -148,7 +147,7 @@ export default function HomeroomOperationsCenter({ workspace, onCommit, goTab, s
       </div>
       <div className="hr4-ops-grid">
         <div className="hr4-ops-task-list">
-          <div className="hr4-ops-block-header"><h3>Việc cần theo dõi</h3><span>{activeTasks.length} mục gần nhất</span></div>
+          <div className="hr4-ops-block-header"><h3>Việc cần theo dõi</h3></div>
           {activeTasks.length ? activeTasks.map(item=>{
             const done=item.status==='Hoàn thành';
             const overdue=!done&&item.date&&item.date<today;
@@ -161,15 +160,15 @@ export default function HomeroomOperationsCenter({ workspace, onCommit, goTab, s
         </div>
         <div className="hr4-ops-task-editor">
           <div className="hr4-ops-block-header"><h3>{editingId?'Sửa công việc':'Thêm công việc mới'}</h3>{editingId?<button type="button" onClick={()=>{setEditingId('');setDraft({...EMPTY,date:today});setError('');}}><X size={17}/> Hủy</button>:null}</div>
-          <label>Nội dung công việc<input value={draft.title} maxLength={180} placeholder="Ví dụ: Rà soát hồ sơ tuần này" onChange={e=>setDraft(x=>({...x,title:e.target.value}))}/></label>
+          <label>Nội dung công việc<input value={draft.title} maxLength={180} onChange={e=>setDraft(x=>({...x,title:e.target.value}))}/></label>
           <div className="hr4-ops-fields">
             <label>Ngày đến hạn<input type="date" value={draft.date} onChange={e=>setDraft(x=>({...x,date:e.target.value}))}/></label>
             <label>Trạng thái<select value={draft.status} onChange={e=>setDraft(x=>({...x,status:e.target.value}))}>{HOMEROOM_TASK_STATUSES.map(s=><option key={s}>{s}</option>)}</select></label>
           </div>
-          <label>Nhóm công việc<select value={draft.category} onChange={e=>setDraft(x=>({...x,category:e.target.value}))}>
+          <div className="hr4-ops-fields hr4-ops-extra"><label>Nhóm công việc<select value={draft.category} onChange={e=>setDraft(x=>({...x,category:e.target.value}))}>
             {['Sinh hoạt lớp','Hồ sơ','Tư vấn học sinh','Họp phụ huynh','Kiểm tra','Khác'].map(s=><option key={s}>{s}</option>)}
           </select></label>
-          <label>Ghi chú<textarea rows={3} value={draft.note} onChange={e=>setDraft(x=>({...x,note:e.target.value}))}/></label>
+          <label>Ghi chú<textarea rows={1} value={draft.note} onChange={e=>setDraft(x=>({...x,note:e.target.value}))}/></label></div>
           {error?<p className="hr4-ops-error" role="alert">{error}</p>:null}
           <button type="button" className="hr4-ops-primary" onClick={saveTask} disabled={busy}><Save size={16}/>{busy?'Đang lưu…':editingId?'Lưu thay đổi':'Thêm vào lịch'}</button>
         </div>
@@ -193,7 +192,7 @@ export default function HomeroomOperationsCenter({ workspace, onCommit, goTab, s
           <p><strong>Hồ sơ</strong> · Giấy tờ đủ {report.totals.paperReady}/{report.totals.students}; có dữ liệu vnEdu và MOET {report.totals.sourceCoverage}/{report.totals.students}.</p>
           <p><strong>Rèn luyện</strong> · {report.totals.conductPending} ghi nhận đang chờ xác nhận trong khoảng báo cáo.</p>
         </div>
-        <p className="hr4-ops-notice">Báo cáo phản ánh những phiên, ghi nhận và hồ sơ thực sự được lưu. Không suy diễn các buổi học chưa ghi điểm danh. Báo cáo hồ sơ phản ánh trạng thái tại thời điểm xuất.</p>
+        
       </>:<p className="hr4-ops-error" role="alert">Khoảng ngày không hợp lệ; ngày kết thúc phải từ ngày bắt đầu trở đi.</p>}
       {reportError?<p className="hr4-ops-error" role="alert">{reportError}</p>:null}
     </>}
