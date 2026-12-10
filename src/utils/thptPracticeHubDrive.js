@@ -610,21 +610,12 @@ export async function loadThptLessonHtml(user, lesson) {
     return { ok: true, html: result.html, lesson: next, source: 'google-drive' };
   }
 
-  // Backward compatibility for historical rows. New uploads never enter this branch.
-  if (!cloudEnabled(user) || !normalized.filePath) return { ok: false, message: 'Không tìm thấy nội dung HTML trên thiết bị này.' };
-  const { data, error } = await supabase.storage.from(THPT_LESSON_BUCKET).download(normalized.filePath);
-  if (error || !data) return { ok: false, message: error?.message || 'Không thể tải file HTML cũ từ cloud.' };
-  const html = await data.text();
-  let next = normalizeLesson({ ...normalized, html });
-  await localPut(next);
-
-  // The owner or TTCM can migrate a historical file to Drive on first open.
-  if ((canPublishDepartment(user) || isLessonOwner(user, next)) && html.trim()) {
-    const migrationFile = new File([html], safeFileName(next.fileName), { type: 'text/html;charset=utf-8' });
-    const migrated = await saveThptLesson(user, next, migrationFile);
-    if (migrated.ok && isDriveFileId(migrated.lesson?.filePath)) next = migrated.lesson;
-  }
-  return { ok: true, html, lesson: next, source: isDriveFileId(next.filePath) ? 'migrated-google-drive' : 'legacy-supabase-storage' };
+  // Strict file-delivery policy: opening a lesson must not download from
+  // Supabase Storage or automatically migrate/write a historical record.
+  // Preserve the original metadata and file; an authorized offline/Drive
+  // import must recover any missing HTML before the cutover is released.
+  return { ok: false, code: 'THPT_LEGACY_FILE_REQUIRES_IMPORT',
+    message: 'Bài HTML này cần được khôi phục từ bản gốc hoặc Google Drive. Không tải từ Supabase Storage.' };
 }
 
 export function subscribeThptLessons(user, callback) {
