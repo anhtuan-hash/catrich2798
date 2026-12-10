@@ -70,3 +70,11 @@ const {officeKind,officePartNames,officeCopyName}=await import('../src/features/
 assert.equal(officeKind('Document.DOCX'),'docx');assert.equal(officeKind('macro.docm'),'');assert.equal(officeCopyName('test.xlsx'),'test - edited copy.xlsx');
 assert.deepEqual(officePartNames('pptx',['ppt/slides/slide10.xml','ppt/slides/slide2.xml','ppt/notesSlides/notesSlide1.xml']),['ppt/slides/slide2.xml','ppt/slides/slide10.xml']);assert.deepEqual(officePartNames('docx',['word/document.xml','word/header1.xml']),['word/document.xml']);
 console.log('Workspace Office copy scope checks passed.');
+
+const {normalizeSearch,contentMatches,resumeSuggestions}=await import('../src/features/workspace/contentIndex.js');
+assert.equal(normalizeSearch('Đề kiểm tra'),'de kiem tra');
+const searchFixture=[{kind:'document',id:'d',name:'Test'},{kind:'content-index',id:'index:d',documentId:'d',text:'Đề kiểm tra Tiếng Anh',indexedAt:'2026-12-10',localOnly:true},{kind:'content-index',id:'index:missing',documentId:'missing',text:'Đề kiểm tra',localOnly:true}];
+assert.equal(contentMatches(searchFixture,'de kiem tra').length,1);assert.equal(contentMatches(searchFixture,'unrelated').length,0);
+assert.deepEqual(JSON.parse(backupPayload(searchFixture)).records,[]);
+const rec=resumeSuggestions([...searchFixture,{kind:'draft',documentId:'d'},{kind:'task',id:'t',due:'2026-12-10',completed:false}],Date.parse('2026-12-10T08:00:00Z'));assert.equal(rec.drafts.length,1);assert.equal(rec.overdue.length,1);
+console.log('Workspace local search and work suggestions tests passed.');
