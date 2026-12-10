@@ -7,7 +7,7 @@ export function protectedDocumentIds(rows){
  return ids;
 }
 const common=['id','kind','createdAt','modifiedAt','source'];
-const fields={document:['name','mime','size','driveFileId','canDownload','projectId','folderId','versionOf','sourceApp','tags','pinned','contentRevision'],project:['title','body','status','completed'],note:['title','body','projectId'],task:['title','body','projectId','due','completed','status','priority'],event:['action','documentId','projectId','title','durationMs'],snapshot:['title','tabs','active','secondary','split','ratio'],annotation:['documentId','projectId','page','quote','body'],folder:['title','body'],settings:[],state:[]};
+const fields={document:['name','mime','size','driveFileId','canDownload','projectId','folderId','versionOf','sourceApp','tags','pinned','contentRevision'],project:['title','body','status','completed'],note:['title','body','projectId'],task:['title','body','projectId','due','completed','status','priority'],event:['action','documentId','projectId','itemId','title','durationMs'],snapshot:['title','tabs','active','secondary','split','ratio'],annotation:['documentId','projectId','page','quote','body'],folder:['title','body'],settings:[],state:[]};
 const booleanFields=new Set(['canDownload','pinned','completed','split']);
 const numericFields=new Set(['size','durationMs','page','ratio']);
 const deviceIds=new Set(['view','last-sync','auto-sync','tracking','backup-checkpoint','drive-binding']);
@@ -50,7 +50,7 @@ export function planSnapshotMerge(local,remote){
  return {inserts,conflicts,skipped};
 }
 function referencesProtected(r,ids){
- return ids.has(r.id)||ids.has(r.documentId)||ids.has(r.projectId)||ids.has(r.folderId)||ids.has(r.versionOf)||ids.has(r.active)||ids.has(r.secondary)||(Array.isArray(r.tabs)&&r.tabs.some(id=>ids.has(id)));
+ return ids.has(r.id)||ids.has(r.documentId)||ids.has(r.itemId)||ids.has(r.projectId)||ids.has(r.folderId)||ids.has(r.versionOf)||ids.has(r.active)||ids.has(r.secondary)||(Array.isArray(r.tabs)&&r.tabs.some(id=>ids.has(id)));
 }
 export function backupPayload(rows){
  const protectedIds=protectedDocumentIds(rows);
