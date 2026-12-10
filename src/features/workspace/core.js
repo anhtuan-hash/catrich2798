@@ -200,44 +200,56 @@ export async function backupRecords(session,scope,rows){
 }
 export function download(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
-export async function listBackups(session,scope){
- const prefix='workspace.'+await scopeHash(scope)+'.';
- const q="name contains '"+prefix+"'";
- const r=await drive(session,'/files?spaces=appDataFolder&pageSize=100&orderBy=createdTime%20desc&fields=files(id,name,createdTime),nextPageToken&q='+encodeURIComponent(q));
- return (r.files||[]).filter(f=>f.name.startsWith(prefix));
+// Scope query is exact; page through bounded history for explicit recovery.
+export async function listBackups(session,scope,{limit=100}={}){
+ const hash=await scopeHash(scope),prefix='workspace.'+hash+'.';
+ const q="appProperties has { key='workspaceScope' and value='"+hash+"' }";
+ const files=[],seen=new Set(),tokens=new Set();
+ let pageToken='';
+ const max=Math.max(1,Math.min(1000,Number(limit)||100));
+ for(let page=0;page<12&&files.length<max;page++){
+  const r=await drive(session,'/files?spaces=appDataFolder&pageSize=100&orderBy=createdTime%20desc&fields=files(id,name,createdTime,size,appProperties),nextPageToken&q='+encodeURIComponent(q)+(pageToken?'&pageToken='+encodeURIComponent(pageToken):''));
+  for(const f of r.files||[]){if(typeof f.id==='string'&&f.name?.startsWith(prefix)&&f.appProperties?.workspaceScope===hash&&!seen.has(f.id)){seen.add(f.id);files.push(f);}}
+  pageToken=r.nextPageToken;if(!pageToken||tokens.has(pageToken))break;tokens.add(pageToken);
+ }
+ return files.slice(0,max);
+}
+export async function inspectBackup(session,scope,backupId){
+ const binding=await readRecord(scope,'drive-binding');
+ if(!binding||binding.account!==session?.account)throw Error('Drive account does not match Workspace.');
+ const meta=await drive(session,'/files/'+encodeURIComponent(backupId)+'?fields=id,size,appProperties');
+ if(meta.appProperties?.workspaceScope!==await scopeHash(scope)||!/^\d+$/.test(String(meta.size||''))||Number(meta.size)>20*1024*1024)throw Error('Backup scope or size is invalid.');
+ const data=await drive(session,'/files/'+encodeURIComponent(backupId)+'?alt=media');
+ await validateBackupIntegrity(data,meta.appProperties?.workspaceBackupDigest);
+ if(data?.schemaVersion!==1||!Array.isArray(data.records)||data.records.length>100000||new Set(data.records.map(r=>r?.id)).size!==data.records.length)throw Error('Invalid backup records.');
+ const valid=data.records.filter(r=>r&&typeof r.id==='string'&&/^[A-Za-z0-9:_-]{1,160}$/.test(r.id)&&['document','project','note','task','event','state','settings','snapshot','annotation','position','folder'].includes(r.kind)&&(r.kind!=='document'||(typeof r.name==='string'&&/^[A-Za-z0-9_-]{10,160}$/.test(r.driveFileId||''))));
+ const plan=planSnapshotMerge(await readAll(scope),valid);
+ return {records:valid,total:data.records.length,imported:plan.inserts.length,conflicts:plan.conflicts.length,skipped:plan.skipped.length+data.records.length-valid.length};
 }
 export async function diagnoseDrive(session,scope){
  const binding=(await readAll(scope)).find(r=>r.id==='drive-binding');
  if(!binding||binding.account!==session?.account)throw Error('Drive account does not match Workspace.');
  const about=await drive(session,'/about?fields=user(permissionId),storageQuota(limit,usage)');
  if(about.user?.permissionId!==binding.account)throw Error('Google account verification failed.');
- const backups=await listBackups(session,scope);
+ const backups=await listBackups(session,scope,{limit:1000});
  // Read-only: does not create folders or upload files.
- return {checkedAt:new Date().toISOString(),backupCount:backups.length,usage:about.storageQuota?.usage||null,limit:about.storageQuota?.limit||null};
+ return {checkedAt:new Date().toISOString(),backupCount:backups.length,usage:about.storageQuota?.usage??null,limit:about.storageQuota?.limit??null};
 }
 export async function restoreBackup(session,scope,backupId){
  const binding=(await readAll(scope)).find(r=>r.id==='drive-binding');
  if(!binding||binding.account!==session.account)throw Error('Drive account does not match Workspace.');
- const backups=await listBackups(session,scope);
- if(!backups.some(f=>f.id===backupId))throw Error('Bản sao lưu không thuộc Workspace này.');
  return mergeListedBackup(session,scope,backupId);
 }
 async function mergeListedBackup(session,scope,backupId){
- const meta=await drive(session,'/files/'+encodeURIComponent(backupId)+'?fields=id,size,appProperties');
- if(meta.appProperties?.workspaceScope!==await scopeHash(scope)||!/^\d+$/.test(String(meta.size||''))||Number(meta.size)>20*1024*1024)throw Error('Backup scope or size is invalid.');
- const data=await drive(session,'/files/'+encodeURIComponent(backupId)+'?alt=media');
- await validateBackupIntegrity(data,meta.appProperties?.workspaceBackupDigest);
- if(data?.schemaVersion!==1||!Array.isArray(data.records)||data.records.length>100000)throw Error('Bản sao lưu không hợp lệ.');
- if(new Set(data.records.map(r=>r?.id)).size!==data.records.length)throw Error('Duplicate backup record IDs.');
- const valid=data.records.filter(r=>r&&typeof r.id==='string'&&/^[A-Za-z0-9:_-]{1,160}$/.test(r.id)&&['document','project','note','task','event','state','settings','snapshot','annotation','position','folder'].includes(r.kind)&&(r.kind!=='document'||(typeof r.name==='string'&&/^[A-Za-z0-9_-]{10,160}$/.test(r.driveFileId||''))));
- const result=await mergeLocalSnapshot(scope,valid,backupId);
- return {...result,skipped:result.skipped+data.records.length-valid.length};
+ const inspected=await inspectBackup(session,scope,backupId);
+ const result=await mergeLocalSnapshot(scope,inspected.records,backupId);
+ return {...result,skipped:result.skipped+inspected.total-inspected.records.length};
 }
 // Explicit pull: examine remote history, never silently replace divergent data.
 export async function pullLatestBackup(session,scope){
  const rows=await readAll(scope);
  if(rows.find(r=>r.id==='drive-binding')?.account!==session.account)throw Error('Drive account does not match Workspace.');
- const backups=await listBackups(session,scope);
+ const backups=await listBackups(session,scope,{limit:1});
  if(!backups.length)return {imported:0,skipped:0,conflicts:0,empty:true};
  const latest=backups[0];
  if(rows.some(r=>['backup-checkpoint','pull-checkpoint'].includes(r.id)&&r.driveId===latest.id&&r.account===session.account))return {imported:0,skipped:0,conflicts:0,unchanged:true};
