@@ -85,11 +85,16 @@ function LivingScene({paused}){
       const aw=ar?.width||w,ah=ar?.height||h,ax=ar?ar.left-sr.left:0,ay=ar?ar.top-sr.top:0;
       if(elapsed>=nextCondition){condition=sceneConditions();nextCondition=elapsed+2;}
       const {night,dawn,dusk,code}=condition;
-      // Atmosphere is restricted to the right-hand sky, leaving headline contrast intact.
-      const sky=ctx.createRadialGradient(ax+aw*.73,ay+ah*.06,0,ax+aw*.73,ay+ah*.06,aw*.48);
-      sky.addColorStop(0,night>.05?'rgba(35,57,109,'+(.34*night)+')':'rgba(255,157,79,'+(.19*Math.max(dawn,dusk))+')');
-      sky.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.save();ctx.fillStyle=sky;ctx.fillRect(ax+aw*.39,ay,aw*.61,ah*.51);ctx.restore();
+      // Feather the entire elliptical light field, never clip a nonzero
+      // gradient at a rectangular boundary (the old 39% seam).
+      ctx.save();ctx.translate(ax+aw*.75,ay+ah*.055);ctx.scale(Math.max(1,aw*.46),Math.max(1,ah*.66));
+      const sky=ctx.createRadialGradient(0,0,0,0,0,1);
+      const tone=night>.05?'35,57,109':'255,157,79';
+      const strength=night>.05?.26*night:.16*Math.max(dawn,dusk);
+      sky.addColorStop(0,'rgba('+tone+','+strength+')');
+      sky.addColorStop(.55,'rgba('+tone+','+(strength*.55)+')');
+      sky.addColorStop(1,'rgba('+tone+',0)');
+      ctx.fillStyle=sky;ctx.fillRect(-1,-1,2,2);ctx.restore();
       if(night>.02){
         ctx.save();ctx.globalAlpha=night*.88;ctx.fillStyle='#fff1c7';
         ctx.beginPath();ctx.arc(ax+aw*.81,ay+ah*.085,ah*.025,0,Math.PI*2);ctx.fill();
@@ -130,7 +135,7 @@ function LivingScene({paused}){
           for(let i=0;i<42;i++){const x=ax+aw*(.40+(i*.137)% .60),y=ay+ah*((elapsed*(.17+i%4*.04)+i*.083)%1);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+14+i%4*3);ctx.stroke();}ctx.restore();
         }else if(code>=1&&code<=48){
           for(let i=0;i<3;i++){const x=ax+aw*(.49+((elapsed*.009+i*.19)% .51)),y=ay+ah*(.055+i*.037);ctx.save();ctx.translate(x,y);ctx.scale(aw*.105,ah*.035);const mist=ctx.createRadialGradient(0,0,0,0,0,1);mist.addColorStop(0,'#fffdf23d');mist.addColorStop(1,'#fffdf200');ctx.fillStyle=mist;ctx.fillRect(-1,-1,2,2);ctx.restore();}
-        }else if(code===0&&night<.2){const sun=ctx.createRadialGradient(ax+aw*.59,ay+ah*.21,0,ax+aw*.59,ay+ah*.21,ah*.27);sun.addColorStop(0,'rgba(255,231,156,'+(.09+.035*Math.sin(elapsed*.5))+')');sun.addColorStop(1,'#fff1ba00');ctx.fillStyle=sun;ctx.fillRect(ax+aw*.4,ay,aw*.5,ah*.55);}
+        }else if(code===0&&night<.2){const sun=ctx.createRadialGradient(ax+aw*.59,ay+ah*.21,0,ax+aw*.59,ay+ah*.21,ah*.27);sun.addColorStop(0,'rgba(255,231,156,'+(.09+.035*Math.sin(elapsed*.5))+')');sun.addColorStop(1,'#fff1ba00');ctx.fillStyle=sun;ctx.fillRect(ax,ay,aw,ah);}
       }
       // Distinct falling red blossom petals: curved vector silhouette, no image fetch.
       for(const [i,p] of PETALS.entries()){
