@@ -18,6 +18,7 @@ async function transaction(mode,fn){
  t.oncomplete=()=>resolve(result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error||Error('Transaction aborted'));
  });}finally{db.close();}
 }
+export const readRecord=(scope,id)=>transaction('readonly',s=>s.get(scope+':'+id));
 export const readAll=scope=>transaction('readonly',s=>s.index('scope').getAll(scope));
 export const put=(scope,record)=>transaction('readwrite',s=>s.put({...record,scope,key:scope+':'+record.id}));
 export const remove=(scope,id)=>transaction('readwrite',s=>s.delete(scope+':'+id));
@@ -74,13 +75,14 @@ export function updateDocumentSelection(scope,ids,patch){
   return {records,result:records.length};
  });
 }
-export function claimDriveBinding(scope,account){
+export function claimDriveBinding(scope,account,label){
  if(typeof account!=='string'||!account)throw Error('Invalid Google account.');
  const parts=JSON.parse(scope);if(parts[2]==='google'&&parts[3]!==account)throw Error('Drive account does not match this profile.');
  return mutateScope(scope,rows=>{
   const existing=rows.find(r=>r.id==='drive-binding');
   if(existing&&existing.account!==account)throw Error('Drive account does not match Workspace.');
-  return {records:existing?[]:[{id:'drive-binding',kind:'binding',account}],result:true};
+  const safeLabel=typeof label==='string'?label.trim().slice(0,254):'';
+  return {records:!existing||safeLabel&&existing.label!==safeLabel?[{id:'drive-binding',kind:'binding',account,label:safeLabel||existing?.label||''}]:[],result:true};
  });
 }
 export function mergeLocalSnapshot(scope,valid,backupId){
@@ -95,6 +97,32 @@ export const scopeFor=(id,account)=>JSON.stringify([liveDriveAllowed()?'producti
 export function separateDriveScope(identity,account,originalBinding){
  if(typeof account!=='string'||!account)throw Error('Invalid Google account.');
  return originalBinding===account?scopeFor(identity):scopeFor(identity,account);
+}
+// Profile discovery reads only binding records, not cached document contents.
+export function profileScopeBelongsTo(identity,scope){
+ try{const parts=JSON.parse(scope),base=JSON.parse(scopeFor(identity));return Array.isArray(parts)&&parts[0]===base[0]&&parts[1]===base[1]&&(parts.length===2||(parts.length===4&&parts[2]==='google'&&typeof parts[3]==='string'&&!!parts[3]))&&JSON.stringify(parts)===scope;}catch{return false;}
+}
+export async function listDriveProfiles(identity){
+ const base=scopeFor(identity),prefix=base.slice(0,-1)+',"google",';
+ const db=await open();
+ try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction('records','readonly'),store=tx.objectStore('records'),profiles=[];
+  const add=(scope,binding)=>{if(binding?.kind==='binding'&&typeof binding.account==='string'&&binding.account&&profileScopeBelongsTo(identity,scope)&&(scope===base||scope===scopeFor(identity,binding.account)))profiles.push({scope,account:binding.account,label:binding.label||'',original:scope===base});};
+  const first=store.get(base+':drive-binding');first.onsuccess=()=>add(base,first.result);
+  const req=store.index('scope').openKeyCursor(IDBKeyRange.bound(prefix,prefix+'\uffff'), 'nextunique');
+  req.onsuccess=()=>{const cursor=req.result;if(!cursor)return;const scope=cursor.key;if(profileScopeBelongsTo(identity,scope)){const get=store.get(scope+':drive-binding');get.onsuccess=()=>add(scope,get.result);}cursor.continue();};
+  tx.oncomplete=()=>resolve(profiles.sort((a,b)=>Number(b.original)-Number(a.original)||a.label.localeCompare(b.label)));
+  tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Profile lookup aborted'));
+ });}finally{db.close();}
+}
+export async function rememberDriveProfile(identity,scope){
+ if(!profileScopeBelongsTo(identity,scope))throw Error('Invalid profile scope.');
+ if(scope!==scopeFor(identity)&&!(await listDriveProfiles(identity)).some(p=>p.scope===scope))throw Error('Unknown profile.');
+ await put(scopeFor(identity),{id:'active-drive-profile',kind:'device-preference',activeScope:scope});
+}
+export async function rememberedDriveProfile(identity){
+ const base=scopeFor(identity),saved=await readRecord(base,'active-drive-profile');
+ return saved&&profileScopeBelongsTo(identity,saved.activeScope)&&(saved.activeScope===base||(await listDriveProfiles(identity)).some(p=>p.scope===saved.activeScope))?saved.activeScope:base;
 }
 export const textFile=f=>/\.(txt|md|csv|json|html|css|js|xml)$/i.test(f.name)||f.mime==='text/plain';
 let gis;
