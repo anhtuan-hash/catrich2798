@@ -109,6 +109,9 @@ export async function listBackups(session,scope){
 export async function restoreBackup(session,scope,backupId){
  const backups=await listBackups(session,scope);
  if(!backups.some(f=>f.id===backupId))throw Error('Bản sao lưu không thuộc Workspace này.');
+ return mergeListedBackup(session,scope,backupId);
+}
+async function mergeListedBackup(session,scope,backupId){
  const data=await drive(session,'/files/'+encodeURIComponent(backupId)+'?alt=media');
  if(data.schemaVersion!==1||!Array.isArray(data.records)||data.records.length>100000)throw Error('Bản sao lưu không hợp lệ.');
  const valid=data.records.filter(r=>r&&typeof r.id==='string'&&/^[A-Za-z0-9:_-]{1,160}$/.test(r.id)&&['document','project','note','task','event','state','settings','snapshot','annotation','position','folder'].includes(r.kind)&&(r.kind!=='document'||(typeof r.name==='string'&&/^[A-Za-z0-9_-]{10,160}$/.test(r.driveFileId||''))));
@@ -117,6 +120,16 @@ export async function restoreBackup(session,scope,backupId){
  const conflicts=plan.conflicts.map(c=>({id:'conflict:'+c.id,kind:'conflict',targetId:c.id,local:c.local,remote:c.remote,canReplace:c.canReplace,backupId,createdAt:new Date().toISOString()}));
  await commitRecords(scope,[...plan.inserts,...conflicts]);
  return {imported:plan.inserts.length,skipped:data.records.length-valid.length+plan.skipped.length,conflicts:plan.conflicts.length};
+}
+// Explicit pull: examine remote history, never silently replace divergent data.
+export async function pullLatestBackup(session,scope){
+ const rows=await readAll(scope);
+ if(rows.find(r=>r.id==='drive-binding')?.account!==session.account)throw Error('Drive account does not match Workspace.');
+ const backups=await listBackups(session,scope);
+ if(!backups.length)return {imported:0,skipped:0,conflicts:0,empty:true};
+ const latest=backups[0];
+ if(rows.find(r=>r.id==='backup-checkpoint')?.driveId===latest.id)return {imported:0,skipped:0,conflicts:0,unchanged:true};
+ return {...await mergeListedBackup(session,scope,latest.id),backupId:latest.id};
 }
 export async function resolveConflict(scope,conflict,choice){
  const rows=await readAll(scope);const stored=rows.find(r=>r.id===conflict.id&&r.kind==='conflict');
