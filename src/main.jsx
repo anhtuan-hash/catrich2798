@@ -507,6 +507,18 @@ function App() {
     }
   }, [authReady, currentUser, currentRoute]);
 
+  // Move the router to the public home before signOut emits its auth-change
+  // event, so the protected-route guard never mounts the fallback login page.
+  const handleLogout = async () => {
+    setAuthDialog(null);
+    setGuestHomeNotice(false);
+    try { sessionStorage.removeItem(AUTH_DIALOG_RETURN_KEY); } catch { /* storage may be disabled */ }
+    setRoute('home');
+    window.location.replace('#/home');
+    await logoutUser();
+    setCurrentUser(null);
+  };
+
   const setGlobalLoading = (active, label = '') => setLoadingState({ active, label: label || (language === 'vi' ? 'Đang tải...' : 'Loading...') });
 
   // Public Home is read-only except explicitly permitted published practice.
@@ -659,7 +671,7 @@ function App() {
               <StatusMenuBar route={currentRoute} {...context} />
             </Suspense>
             <AppErrorBoundary compact scope="global-navigation" label={language === 'vi' ? 'thanh điều hướng' : 'navigation'}>
-              <GlobalFlatNavigation ttcmPageAllowed={canAccessRoute && authReady} route={currentRoute} assessmentScrapbookActive={assessmentScrapbookActive} selectedTool={selectedTool} chromeSettings={chromeSettings} onLogout={async () => { await logoutUser(); setCurrentUser(null); window.location.hash = '#/login'; }} {...context} />
+              <GlobalFlatNavigation ttcmPageAllowed={canAccessRoute && authReady} route={currentRoute} assessmentScrapbookActive={assessmentScrapbookActive} selectedTool={selectedTool} chromeSettings={chromeSettings} onLogout={handleLogout} {...context} />
             </AppErrorBoundary>
             {AdminObserverEntry && currentUser?.id && <Suspense fallback={null}><AdminObserverEntry key={currentUser.id} currentUser={currentUser} language={language} /></Suspense>}
           </>}
