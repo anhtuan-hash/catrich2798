@@ -12,9 +12,9 @@
 .av-cinematic-home[data-imperial-occasion="national"],.av-cinematic-home[data-imperial-occasion="teachers"] {--imperial-season:rgba(166,38,43,.17);}
 /* Tints only the panorama; the existing text protection and fan artwork stay intact. */
 html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home[data-imperial-phase] .av-cinematic-master-hero::before {
-  background:radial-gradient(ellipse 42% 62% at 4% 27%,#fff4e6ec 0%,#fff4e6aa 40%,transparent 100%),
-    linear-gradient(90deg,transparent 28%,var(--imperial-tone) 100%),
-    radial-gradient(ellipse at 96% 0%,var(--imperial-season),transparent 55%);
+  background:radial-gradient(ellipse 46% 65% at 4% 27%,#fff4e6ec 0%,#fff4e6aa 32%,#fff4e62e 66%,#fff4e600 100%),
+    radial-gradient(ellipse 62% 88% at 96% 5%,var(--imperial-tone) 0%,transparent 100%),
+    radial-gradient(ellipse at 96% 0%,var(--imperial-season),transparent 65%);
   pointer-events:none;
 }
 /* Keep the hit path and number fixed. Only the illustrated silk moves.
@@ -37,8 +37,8 @@ html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home[
 .av-cinematic-home .av-imperial-atmosphere{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;display:none;}
 .av-cinematic-home .av-scene-hero:has(.av-cinematic-master-hero) .av-imperial-atmosphere{display:block;}
 .av-imperial-atmosphere>i{position:absolute;display:block;pointer-events:none;}
-.av-imperial-paper{inset:0;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2296%22%20height%3D%2296%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.72%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3C%2Ffilter%3E%3Cpath%20d%3D%22M0%200H96V96H0Z%22%20filter%3D%22url(%23n)%22%20opacity%3D%22.34%22%2F%3E%3C%2Fsvg%3E");background-size:96px 96px;mix-blend-mode:multiply;}
-.av-imperial-mist{inset:-12px;opacity:.45;background:radial-gradient(ellipse 34% 15% at 77% 35%,#fff9e490,transparent),radial-gradient(ellipse 25% 10% at 61% 60%,#fff9eb56,transparent);mask-image:linear-gradient(90deg,transparent 34%,#000 64%);}
+.av-imperial-paper{inset:0;opacity:.032;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2296%22%20height%3D%2296%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.72%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3C%2Ffilter%3E%3Cpath%20d%3D%22M0%200H96V96H0Z%22%20filter%3D%22url(%23n)%22%20opacity%3D%22.34%22%2F%3E%3C%2Fsvg%3E");background-size:96px 96px;mix-blend-mode:multiply;}
+.av-imperial-mist{inset:-8%;opacity:.28;background:radial-gradient(ellipse 32% 14% at 76% 35%,#fff9e46b,transparent 100%),radial-gradient(ellipse 24% 10% at 60% 60%,#fff9eb42,transparent 100%);background-repeat:no-repeat;}
 .av-imperial-motif{top:0;right:0;width:clamp(75px,12vw,180px);height:clamp(65px,10vw,150px);opacity:.17;background-repeat:no-repeat;background-position:top right;background-size:contain;mask-image:linear-gradient(225deg,#000,transparent 95%);}
 .av-cinematic-home[data-imperial-season="spring"] .av-imperial-motif{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22150%22%20viewBox%3D%220%200%20180%20150%22%20fill%3D%22none%22%20stroke%3D%22%2380694a%22%20stroke-width%3D%221.15%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M145%205Q102%2032%2062%2080T10%20124M100%2038L142%2072M65%2077L29%2055%22%2F%3E%3Cg%20fill%3D%22%23b67f86%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22102%22%20cy%3D%2238%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%22142%22%20cy%3D%2272%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2255%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%2280%22%20r%3D%224%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
 .av-cinematic-home[data-imperial-season="summer"] .av-imperial-motif{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22150%22%20viewBox%3D%220%200%20180%20150%22%20fill%3D%22none%22%20stroke%3D%22%2380694a%22%20stroke-width%3D%221.15%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M25%20119Q40%2072%2076%2064M76%2064Q37%2028%2064%2017Q81%2021%2086%2053Q94%2010%20110%2016Q135%2034%2091%2067Q144%2048%20145%2069Q114%2092%2076%2064M42%2091Q18%2068%206%2089Q14%20111%2042%2091%22%2F%3E%3C%2Fsvg%3E")}
@@ -54,4 +54,4 @@ html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home[
 html[data-av-music-playing="true"]:not([data-motion-enabled="false"]) .av-cinematic-home .av-scene-dialog[data-imperial-grade][open]::before{animation:av-imperial-ink .68s ease-out both;}
 @keyframes av-imperial-ink{0%{opacity:0;clip-path:ellipse(6% 8% at 50% 0%);}35%{opacity:.65;}100%{opacity:0;clip-path:ellipse(100% 120% at 50% 0%);}}
 @media(prefers-reduced-motion:reduce){.av-cinematic-home[data-imperial-phase]{transition:none;}.av-cinematic-home .av-scene-dialog[data-imperial-grade]::before{animation:none!important;}}
-@media(max-width:800px){.av-imperial-motif{opacity:.10;}.av-imperial-paper{opacity:.04;}}
+@media(max-width:800px){.av-imperial-motif{opacity:.10;}.av-imperial-paper{opacity:.025;}}
