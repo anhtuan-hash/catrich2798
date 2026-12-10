@@ -94,7 +94,7 @@ export async function restoreBackup(session,scope,backupId){
  if(data.schemaVersion!==1||!Array.isArray(data.records)||data.records.length>100000)throw Error('Bản sao lưu không hợp lệ.');
  const current=new Map((await readAll(scope)).map(r=>[r.id,r]));let imported=0,skipped=0;
  for(const r of data.records){
-  if(!r||typeof r.id!=='string'||!/^[A-Za-z0-9:_-]{1,160}$/.test(r.id)||!['document','project','note','task','event','state','settings'].includes(r.kind)||current.has(r.id)){skipped++;continue;}
+  if(!r||typeof r.id!=='string'||!/^[A-Za-z0-9:_-]{1,160}$/.test(r.id)||!['document','project','note','task','event','state','settings','snapshot'].includes(r.kind)||current.has(r.id)){skipped++;continue;}
   if(r.kind==='document'&&(typeof r.name!=='string'||!r.driveFileId||!/^[A-Za-z0-9_-]{10,160}$/.test(r.driveFileId))){skipped++;continue;}
   await put(scope,r);current.set(r.id,r);imported++;
  }
