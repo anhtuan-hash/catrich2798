@@ -1,5 +1,5 @@
 import {MOTION} from '../fluid-motion/motionTokens.mjs';
-import {createHeightMotion,remainingDuration} from '../fluid-motion/motionEngine.mjs';
+import {createNativeHeightMotion,remainingDuration} from '../fluid-motion/motionEngine.mjs';
 import {subscribeGestures,nextHeroGesture,excludedRoute} from '../fluid-motion/gestureController.mjs';
 import {schedulerFor} from '../fluid-motion/frameScheduler.mjs';
 export {nextHeroGesture,excludedRoute};
@@ -14,7 +14,7 @@ export function installMorphingHeroes({doc=document,win=window}={}){
  const root=doc.getElementById('root');
  if(!root)return ()=>{};
  let main=null,hero=null,bar=null,toggle=null,disposed=false,lastId=null,screen='',fullDistance=0;
- const clock=schedulerFor(win),scanKey={},motion=createHeightMotion(win);
+ const clock=schedulerFor(win),scanKey={},motion=createNativeHeightMotion(win);
  let state={compact:false,travel:0,direction:0};
  function finishMotion(){motion.cancel();if(hero){delete hero.dataset.avMorphAnimating;hero.style.removeProperty('--av-morph-live-height');}}
  const inertChildren=new Set();
@@ -83,12 +83,12 @@ export function installMorphingHeroes({doc=document,win=window}={}){
  if(compact){syncBar();if(!hero.matches('.aug-hero'))for(const child of hero.children){if(child===bar||child===toggle||child.hasAttribute('inert')||child.matches('[aria-hidden="true"]'))continue;child.setAttribute('inert','');inertChildren.add(child);}}
  else restoreChildren();
  node.dataset.avMorph=compact?'compact':'expanded';syncToggle();
- const to=node.getBoundingClientRect().height;
+ const to=node.getBoundingClientRect().height,after=new Map(nodes.map(el=>[el,el.getBoundingClientRect()]));
  if(!wasMoving)fullDistance=Math.abs(to-from);
  const base=compact?MOTION.heroCollapse:MOTION.heroExpand,duration=wasMoving?remainingDuration(base,from,to,fullDistance):base;
  node.dataset.avMorphAnimating='true';node.style.setProperty('--av-morph-live-height',from+'px');
- motion.run({from,to,duration,write:v=>node.style.setProperty('--av-morph-live-height',v+'px'),finish:()=>{delete node.dataset.avMorphAnimating;node.style.removeProperty('--av-morph-live-height');}});
- motion.flip(before,nodes,duration);
+ motion.run({node,from,to,duration,write:v=>node.style.setProperty('--av-morph-live-height',v+'px'),finish:()=>{delete node.dataset.avMorphAnimating;node.style.removeProperty('--av-morph-live-height');}});
+ motion.flip(before,nodes,duration,after);
  }
  function scan(){
   if(disposed)return;

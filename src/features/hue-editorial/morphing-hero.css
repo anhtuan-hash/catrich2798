@@ -88,9 +88,11 @@ html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) mai
  min-block-size:0!important;max-block-size:none!important;block-size:var(--av-morph-live-height)!important;
  flex:0 0 auto!important;overflow:hidden!important;transition:none!important;
  }
+ html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content [data-av-morph][data-av-morph-animating][data-av-morph-native]{transition:height var(--av-morph-duration,600ms) var(--av-morph-ease)!important;}
+
  html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .august-gradebook>.aug-hero[data-av-morph] .aug-hero-edit{right:56px!important}
  @media(min-width:1024px){html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .august-gradebook>.aug-hero[data-av-morph]{position:relative!important;top:auto!important}}
  @media(pointer:coarse){[data-av-morph]>.av-morph-expand{width:44px!important;height:44px!important}}
 }
 @media print{.av-morph-expand{display:none!important}}
-@media(prefers-reduced-motion:reduce){.av-morph-expand,.av-morph-expand svg{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.av-morph-expand,.av-morph-expand svg,[data-av-morph][data-av-morph-native]{transition:none!important}}
