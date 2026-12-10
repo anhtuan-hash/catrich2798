@@ -53,13 +53,24 @@ async function approvedMark(){
 async function websiteFooter(source=document.querySelector('footer.hue-footer[data-app-shell-footer="true"]')){
   if(!source?.querySelector('.hue-footer-grid')||source.querySelectorAll('.hue-partners img').length!==3)
     throw Error('Không tìm thấy footer gốc của website. Hãy tải lại trang.');
-  const clone=source.cloneNode(true);
-  // The exact website component is captured with the exact canonical stylesheet.
-  // Inline real image bytes, never redraw partner logos or use generated substitutes.
-  const originals=[...source.querySelectorAll('img')];
+  // The live smart footer can be collapsed, inert or mid-animation. Capture
+  // only its canonical full report content, never its transient rail/geometry.
+  // Do not alter the live footer, scroll position or motion controller.
+  const grid=source.querySelector('.hue-footer-grid');
+  const credit=source.querySelector('.hue-credit');
+  const clone=source.cloneNode(false);
+  clone.className='hue-footer';
+  for(const attr of [...clone.attributes]){
+    if(attr.name==='style'||attr.name==='id'||attr.name==='inert'||attr.name==='aria-hidden'||attr.name.startsWith('data-'))clone.removeAttribute(attr.name);
+  }
+  clone.append(grid.cloneNode(true));
+  if(credit)clone.append(credit.cloneNode(true));
+  // The canonical stylesheet renders the full three-column footer without
+  // reveal controls, duplicate miniature logos or transition state.
+  const originals=[...grid.querySelectorAll('img'),...(credit?[...credit.querySelectorAll('img')]:[])];
   await Promise.all([...clone.querySelectorAll('img')].map(async(img,i)=>{
     const url=originals[i].currentSrc||originals[i].src;
-    img.src=await dataUrl(await staticBlob(url));img.removeAttribute('srcset');img.loading='eager';
+    img.src=await dataUrl(await staticBlob(url));img.removeAttribute('srcset');img.removeAttribute('sizes');img.loading='eager';
   }));
   const width=1440;
   const iframe=document.createElement('iframe');

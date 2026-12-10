@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {imperialPalette} from '../src/pages/useImperialHomepage.js';
+const at=s=>imperialPalette(new Date(s));
+assert.equal(at('2026-12-09T22:00:00Z').phase,'dawn');
+assert.equal(at('2026-12-10T03:00:00Z').phase,'day');
+assert.equal(at('2026-12-10T09:00:00Z').phase,'dusk');
+assert.equal(at('2026-12-10T11:30:00Z').phase,'night');
+assert.equal(at('2026-08-01T00:00:00+07:00').august,true);
+assert.equal(at('2026-09-02T00:00:00+07:00').occasion,'national');
+assert.equal(at('2026-11-20T00:00:00+07:00').occasion,'teachers');
+assert.equal(at('2026-12-10T00:00:00+07:00').season,'winter');
+console.log('Imperial homepage palette boundary checks passed');
