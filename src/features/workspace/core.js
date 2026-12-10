@@ -1,3 +1,4 @@
+import {backupPayload,planSnapshotMerge,stableString,portableRecord} from './snapshotMerge.js';
 // Workspace local-first foundation. No Supabase dependencies.
 const DB = 'augustophile-workspace-v1';
 const API = 'https://www.googleapis.com/drive/v3';
@@ -69,15 +70,16 @@ export async function uploadDocument(session,doc,parent){
  return multipart(session,{name:doc.name,parents:[parent],appProperties:{workspaceDocumentId:doc.id}},doc.blob);
 }
 export async function backupRecords(session,scope,rows){
- const clean=rows.filter(x=>!['binding','draft'].includes(x.kind)&&!(x.kind==='document'&&!x.driveFileId)).map(({blob,key,scope,...x})=>x);
  const hash=await scopeHash(scope);
- const payload=JSON.stringify({schemaVersion:1,records:clean.sort((a,b)=>a.id.localeCompare(b.id))});
+ const payload=backupPayload(rows);
  const digest=await scopeHash(payload);
+ const checkpoint=rows.find(r=>r.id==='backup-checkpoint');
+ if(checkpoint?.digest===digest&&checkpoint.account===session.account)return {id:checkpoint.driveId,unchanged:true,digest,localCheckpoint:true};
  const q="appProperties has { key='workspaceBackupDigest' and value='"+digest+"' } and appProperties has { key='workspaceScope' and value='"+hash+"' }";
  const known=await drive(session,'/files?spaces=appDataFolder&fields=files(id,name)&q='+encodeURIComponent(q));
- if(known.files?.length)return {...known.files[0],unchanged:true};
+ if(known.files?.length)return {...known.files[0],unchanged:true,digest};
  const name='workspace.'+hash+'.'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+uid()+'.json';
- return multipart(session,{name,parents:['appDataFolder'],appProperties:{workspaceScope:hash,workspaceBackupDigest:digest}},new Blob([payload],{type:'application/json'}));
+ return {...await multipart(session,{name,parents:['appDataFolder'],appProperties:{workspaceScope:hash,workspaceBackupDigest:digest}},new Blob([payload],{type:'application/json'})),digest};
 }
 export function download(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
@@ -92,21 +94,40 @@ export async function restoreBackup(session,scope,backupId){
  if(!backups.some(f=>f.id===backupId))throw Error('Bản sao lưu không thuộc Workspace này.');
  const data=await drive(session,'/files/'+encodeURIComponent(backupId)+'?alt=media');
  if(data.schemaVersion!==1||!Array.isArray(data.records)||data.records.length>100000)throw Error('Bản sao lưu không hợp lệ.');
- const current=new Map((await readAll(scope)).map(r=>[r.id,r]));let imported=0,skipped=0;
- for(const r of data.records){
-  if(!r||typeof r.id!=='string'||!/^[A-Za-z0-9:_-]{1,160}$/.test(r.id)||!['document','project','note','task','event','state','settings','snapshot','annotation','position'].includes(r.kind)||current.has(r.id)){skipped++;continue;}
-  if(r.kind==='document'&&(typeof r.name!=='string'||!r.driveFileId||!/^[A-Za-z0-9_-]{10,160}$/.test(r.driveFileId))){skipped++;continue;}
-  await put(scope,r);current.set(r.id,r);imported++;
+ const valid=data.records.filter(r=>r&&typeof r.id==='string'&&/^[A-Za-z0-9:_-]{1,160}$/.test(r.id)&&['document','project','note','task','event','state','settings','snapshot','annotation','position'].includes(r.kind)&&(r.kind!=='document'||(typeof r.name==='string'&&/^[A-Za-z0-9_-]{10,160}$/.test(r.driveFileId||''))));
+ const current=await readAll(scope);
+ const plan=planSnapshotMerge(current,valid);
+ for(const r of plan.inserts)await put(scope,r);
+ for(const c of plan.conflicts){
+  const id='conflict:'+c.id;
+  await put(scope,{id,kind:'conflict',targetId:c.id,local:c.local,remote:c.remote,canReplace:c.canReplace,backupId,createdAt:new Date().toISOString()});
  }
- return {imported,skipped};
+ return {imported:plan.inserts.length,skipped:data.records.length-valid.length+plan.skipped.length,conflicts:plan.conflicts.length};
 }
+export async function resolveConflict(scope,conflict,choice){
+ const rows=await readAll(scope);const stored=rows.find(r=>r.id===conflict.id&&r.kind==='conflict');
+ if(!stored)return false;
+ if(choice==='remote'){
+  if(!stored.canReplace)throw Error('This conflict cannot replace a local record.');
+  const target=rows.find(r=>r.id===stored.targetId);
+  if(!target||stableString(portableRecord(target))!==stableString(stored.local))throw Error('Local record has changed. Compare again before replacing.');
+  await put(scope,{...target,...stored.remote});
+ }else if(choice!=='local')throw Error('Unknown resolution');
+ await remove(scope,stored.id);return true;
+}
+export async function forgetRecord(scope,id){
+ await put(scope,{id:'tombstone:'+id,kind:'tombstone',targetId:id,createdAt:new Date().toISOString()});
+ await remove(scope,id);
+}
+
 export async function fetchDocument(session,doc){
  if(!liveDriveAllowed()||!session?.token||Date.now()>=session.expires)throw Error('Google Drive chưa kết nối hoặc đã hết hạn.');
  if(doc.canDownload===false)throw Error('Google Drive does not permit downloading this file.');
  const fileId=encodeURIComponent(doc.driveFileId||'');
  const meta=await drive(session,'/files/'+fileId+'?fields=id,name,mimeType,size,trashed');
+ if(meta.trashed)throw Error('File is in trash.');
  if(String(meta.mimeType||'').startsWith('application/vnd.google-apps.'))return {...doc,mime:meta.mimeType,size:null};
- if(meta.trashed||Number(meta.size)>20*1024*1024)throw Error('File không khả dụng hoặc vượt giới hạn 20 MB.');
+ if(Number(meta.size)>20*1024*1024)throw Error('File không khả dụng hoặc vượt giới hạn 20 MB.');
  const response=await fetch(API+'/files/'+fileId+'?alt=media',{headers:{Authorization:'Bearer '+session.token},cache:'no-store'});
  if(!response.ok)throw Error('Google Drive HTTP '+response.status);
  const blob=await response.blob();
