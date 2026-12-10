@@ -10,11 +10,11 @@ export function evidenceRows(rows,{from='',to='',projectId=''}={}){
  const projects=new Map(rows.filter(r=>r.kind==='project').map(r=>[r.id,r]));
  return rows.filter(r=>r.kind==='event').filter(r=>{
   const d=docs.get(r.documentId);const project=r.projectId||d?.projectId||'';
-  const day=new Date(r.createdAt).toLocaleDateString('en-CA',{timeZone:'Asia/Ho_Chi_Minh'});
+  const day=localDay(r.createdAt);
   return (!from||day>=from)&&(!to||day<=to)&&(!projectId||project===projectId);
  }).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt))).map(r=>{
   const d=docs.get(r.documentId);const project=r.projectId||d?.projectId||'';
-  return {timestamp:r.createdAt,event:r.action,document:r.title||d?.name||'',project:projects.get(project)?.title||'',durationMs:Number(r.durationMs)||0,source:'observed',driveLink:d?.driveFileId?'https://drive.google.com/open?id='+encodeURIComponent(d.driveFileId):''};
+  return {timestamp:r.createdAt,event:r.action,documentId:r.documentId||'',document:r.title||d?.name||'',project:projects.get(project)?.title||'',durationMs:Number(r.durationMs)||0,source:'observed',driveLink:d?.driveFileId?'https://drive.google.com/open?id='+encodeURIComponent(d.driveFileId):''};
  });
 }
 export function csvEvidence(rows){
