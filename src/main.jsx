@@ -873,7 +873,7 @@ function App() {
             <SyncQueueIndicator currentUser={currentUser} language={language} externalLauncher />
           </Suspense>
         </> : null}
-        <Footer language={language} home={currentRoute === 'home'} />
+        <Footer language={language} home={currentRoute === 'home'} interactive={Boolean(currentUser) && !['login','register','setup','auth'].includes(currentRoute)} routeKey={`${currentRoute}:${selectedTool?.slug || 'root'}`} />
       </div>
     </ChristmasDisplay.Provider>
     </GlobalDriveMusicProvider>

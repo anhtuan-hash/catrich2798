@@ -10,6 +10,7 @@ const checks=[
   ['node',['scripts/test-ttcm-standalone-app.mjs']],
   ['node',['scripts/test-hue-in-motion.mjs']],
   ['node',['scripts/test-morphing-hero.mjs']],
+  ['node',['scripts/test-smart-footer.mjs']],
   ['node',['scripts/test-egress-bootstrap.mjs']],
   ['node',['scripts/test-egress-font-sources.mjs']],
   ['node',['scripts/test-egress-runtime.mjs']],
