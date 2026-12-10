@@ -149,7 +149,7 @@ export default function AugustverseControlCenter({
       {!currentUser && <div className="av-cc-guest-hint">{vi?'Đăng nhập để mở tiện ích cá nhân.':'Sign in for personal utilities.'}</div>}
     </div>
   </div>;
-  return <section className="av-cc-panel" hidden={!open} aria-label={vi?'Trung tâm thông báo và tiện ích':'Notifications and utilities center'}>
+  return <section key={open ? "expanded" : "collapsed"} className="av-cc-panel" hidden={!open} aria-label={vi?'Trung tâm thông báo và tiện ích':'Notifications and utilities center'}>
     <div className="av-cc-panel-shine" aria-hidden="true"/>
     <div className="av-cc-content">
       <header className="av-cc-head">
