@@ -1,7 +1,7 @@
 // Shared page hero morph. Existing React controls, media, and data stay mounted.
 export const COLLAPSE_DISTANCE=56;
 export const EXPAND_DISTANCE=24;
-export const MORPH_DURATION=250;
+export const MORPH_DURATION=520;
 export const excludedRoute=route=>['home','login','register','auth','setup','not-found'].includes(route);
 export function nextHeroGesture(state,delta,atTop){
  const direction=Math.sign(delta);

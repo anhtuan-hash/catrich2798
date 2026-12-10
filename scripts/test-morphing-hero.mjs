@@ -29,11 +29,11 @@ assert.match(css,/data-av-morph-mode="native"/);
 assert.match(css,/:not\(\[data-route="home"\]\)/);
 console.log('PASS: shared morphing hero gesture thresholds, route exclusions, cleanup, and native gradebook control contract.');
 
-assert.equal((await import('../src/features/hue-editorial/morphingHeroRuntime.mjs')).MORPH_DURATION,250);
+assert.equal((await import('../src/features/hue-editorial/morphingHeroRuntime.mjs')).MORPH_DURATION,520);
 assert.match(runtime,/createElementNS\('http:\/\/www.w3.org\/2000\/svg','svg'\)/);
 assert.match(runtime,/finishMotion\(\)/);
 assert.match(runtime,/if\(reduced\?\.matches\)return/);
-assert.match(css,/transition:height 250ms var\(--av-morph-ease\)!important/);
+assert.match(css,/transition:height 520ms var\(--av-morph-ease\)!important/);
 assert.doesNotMatch(css,/transition:(?:font-size|width|min-height)\s+380ms/);
 assert.doesNotMatch(css,/transition:height[^;]+,min-height/);
 console.log('PASS: measured single-height hero transition, SVG disclosure, reduced-motion and cleanup contract.');
