@@ -10,6 +10,7 @@ on:
       - 'src/components/GlobalFlatNavigation.jsx'
       - 'tests/fixtures/fluid-motion*'
       - 'tests/e2e/fluid-motion-fixture.spec.js'
+      - 'tests/e2e/fluid-motion-performance.spec.js'
       - 'playwright.fluid-motion.config.js'
       - '.github/workflows/fluid-motion-browser-qa.yml'
 permissions:
