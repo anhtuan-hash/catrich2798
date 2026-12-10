@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const legacy=read('src/pages/HomeCinematic.css');
+const css=read('src/pages/ImperialHomepageV4.css');
+const js=read('src/pages/useImperialHomepage.js');
+const local=css.slice(css.indexOf('/* Fan interaction'),css.indexOf('/* V4.1'));
+assert.ok(!legacy.split('\n').some(s=>s.startsWith('html:not([data-av-music-playing="true"])')&&s.includes('.av-fan-gate')));
+assert.ok(!local.includes('data-av-music-playing'));
+assert.ok(local.includes('drop-shadow(0 0 12px'));
+assert.ok(local.includes('data-imperial-hover="true"'));
+assert.ok(local.includes('prefers-reduced-motion:no-preference'));
+assert.ok(js.includes("e.target.closest?.('.av-fan-hit')?.closest('.av-fan-gate')"));
+assert.ok(js.includes('if(active!==fan){reset();active=fan;}'));
+assert.ok(js.includes("document.documentElement.dataset.motionEnabled==='false'){reset();return;}"));
+console.log('PASS: isolated music-independent fan hover source contracts');

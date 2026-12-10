@@ -17,17 +17,35 @@ html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home[
     radial-gradient(ellipse at 96% 0%,var(--imperial-season),transparent 65%);
   pointer-events:none;
 }
-/* Keep the hit path and number fixed. Only the illustrated silk moves.
-   Preserve the existing site motion-off contract without touching audio code. */
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- html[data-av-music-playing="true"]:not([data-motion-enabled="false"]) body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home[data-imperial-phase][data-living-paused="false"] .av-fan-gate[data-imperial-hover="true"] .av-fan-craft {
-   transform:rotate(var(--imperial-tilt,0deg));transition:transform .22s cubic-bezier(.2,.75,.25,1),filter .36s ease;
-   filter:brightness(1.045) drop-shadow(0 4px 4px #5a3d3538);
+/* Fan interaction is local UI feedback, independent of soundtrack.
+   The SVG hit path, button box, number and arrow never move. */
+@media (prefers-reduced-motion:no-preference){
+ html:not([data-motion-enabled="false"]) body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home[data-living-paused="false"] .av-fan-gate .av-fan-craft {
+   transform-box:view-box;transform-origin:180px 218px;
+   transition:transform .32s cubic-bezier(.2,.75,.25,1),filter .32s ease;
  }
- html[data-av-music-playing="true"]:not([data-motion-enabled="false"]) body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home[data-imperial-phase][data-living-paused="false"] .av-fan-gate[data-imperial-hover="true"] .av-fan-tassel {
-   animation:none!important;transform:rotate(var(--imperial-tassel,0deg));transition:transform .42s cubic-bezier(.2,.75,.25,1);
+ html:not([data-motion-enabled="false"]) body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home[data-living-paused="false"] .av-fan-gate .av-fan-tassel {
+   transition:transform .42s cubic-bezier(.2,.75,.25,1);
  }
- html[data-av-music-playing="true"]:not([data-motion-enabled="false"]) body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home[data-imperial-phase] .av-fan-gate .av-fan-craft {transition:transform .32s ease,filter .36s ease;}
+ html:not([data-motion-enabled="false"]) body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home[data-living-paused="false"] .av-fan-gate .av-fan-water {transition:opacity .32s ease,filter .32s ease;}
+ html:not([data-motion-enabled="false"]) body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home[data-living-paused="false"] .av-fan-gate:is([data-imperial-hover="true"],:focus-visible) .av-fan-craft {
+   transform:translateY(-5px) rotate(var(--imperial-tilt,0deg)) scale(1.025);
+   filter:brightness(1.10) drop-shadow(0 0 5px #fff4c5) drop-shadow(0 0 12px #ffdea6c9);
+ }
+ html:not([data-motion-enabled="false"]) body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home[data-living-paused="false"] .av-fan-gate:is([data-imperial-hover="true"],:focus-visible) .av-fan-tassel {
+   transform:rotate(var(--imperial-tassel,0deg));
+   animation:av-imperial-tassel-breathe 1.8s ease-in-out infinite;
+ }
+ html:not([data-motion-enabled="false"]) body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home[data-living-paused="false"] .av-fan-gate:is([data-imperial-hover="true"],:focus-visible) .av-fan-water {
+   opacity:1;filter:brightness(1.30) drop-shadow(0 0 6px #ffe5a7d9);
+ }
+}
+@keyframes av-imperial-tassel-breathe {
+ 0%,100%{transform:rotate(var(--imperial-tassel,0deg));}
+ 50%{transform:rotate(calc(var(--imperial-tassel,0deg) + 4deg));}
+}
+@media (prefers-reduced-motion:reduce){
+ .av-cinematic-home .av-fan-gate:focus-visible .av-fan-craft {filter:brightness(1.08);}
 }
 
 /* V4.1 — restrained atmospheric craft; no remote artwork, audio or backend calls. */

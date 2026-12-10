@@ -47,7 +47,7 @@ export function useImperialHomepage(stage) {
     const resetAll=()=>{reset();clearDepth();};
     const move=e=>{
       depth(e);
-      if(reduced.matches||!fine.matches||document.hidden||root.dataset.livingPaused==='true'){reset();return;}
+      if(reduced.matches||!fine.matches||document.hidden||root.dataset.livingPaused==='true'||document.documentElement.dataset.motionEnabled==='false'){reset();return;}
       const fan=e.target.closest?.('.av-fan-hit')?.closest('.av-fan-gate');
       if(!fan||!root.contains(fan)){reset();return;}
       if(active!==fan){reset();active=fan;}
