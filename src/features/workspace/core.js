@@ -66,6 +66,7 @@ async function multipart(session,meta,blob){
  return drive(session,'/files?uploadType=multipart&fields=id,name,webViewLink',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body},true);
 }
 export async function uploadDocument(session,doc,parent){
+ if(doc.localOnly)throw Error('Local-only exports cannot be uploaded to Drive.');
  if(!doc.blob)throw Error('Không có file cục bộ.');
  if(!/^[A-Za-z0-9_-]{1,160}$/.test(doc.id))throw Error('Invalid document ID');
  if(doc.blob.size>20*1024*1024)throw Error('V1 giới hạn tải trực tiếp 20 MB/file.');
