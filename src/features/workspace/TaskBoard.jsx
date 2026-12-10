@@ -1,0 +1,18 @@
+import React,{useMemo,useState} from 'react';
+import {localDay} from './insights.js';
+export function taskState(task){return task.completed?'done':task.status==='doing'?'doing':'todo';}
+export function taskPriority(task){return ['high','normal','low'].includes(task.priority)?task.priority:'normal';}
+export function orderTasks(tasks,{project='',priority='all',query='',todayOnly=false,now=Date.now()}={}){
+ const today=localDay(now),q=String(query).trim().toLowerCase();
+ const rank={high:0,normal:1,low:2};
+ return tasks.filter(t=>(!project||t.projectId===project)&&(priority==='all'||taskPriority(t)===priority)&&(!q||String(t.title||'').toLowerCase().includes(q))&&(!todayOnly||(!t.completed&&t.due&&t.due<=today))).slice().sort((a,b)=>rank[taskPriority(a)]-rank[taskPriority(b)]||String(a.due||'9999').localeCompare(String(b.due||'9999'))||String(a.title||'').localeCompare(String(b.title||'')));
+}
+export function TaskBoard({tasks,projects,t,busy,onChange,onEdit,onDelete}){
+ const [mode,setMode]=useState('board'),[project,setProject]=useState(''),[priority,setPriority]=useState('all'),[query,setQuery]=useState(''),[todayOnly,setTodayOnly]=useState(false);
+ const filtered=useMemo(()=>orderTasks(tasks,{project,priority,query,todayOnly}),[tasks,project,priority,query,todayOnly]);
+ const today=localDay(Date.now());
+ const statuses=[['todo','Chưa làm'],['doing','Đang làm'],['done','Hoàn thành']];
+ const priorityLabels={high:'Cao',normal:'Bình thường',low:'Thấp'};
+ const card=task=><article className="aws-task-card" key={task.id}><strong>{task.title}</strong>{task.body&&<p>{task.body}</p>}<small>{projects.find(p=>p.id===task.projectId)?.title||t('Không có dự án')}{task.due&&' · '+task.due}{!task.completed&&task.due&&task.due<today&&' · '+t('Quá hạn')}</small><div className="aws-task-actions"><select aria-label={t('Trạng thái')} disabled={busy} value={taskState(task)} onChange={e=>onChange(task,{status:e.target.value,completed:e.target.value==='done'})}>{statuses.map(([key,label])=><option key={key} value={key}>{t(label)}</option>)}</select><select aria-label={t('Ưu tiên')} value={taskPriority(task)} disabled={busy} onChange={e=>onChange(task,{priority:e.target.value})}>{Object.entries(priorityLabels).map(([key,label])=><option key={key} value={key}>{t(label)}</option>)}</select><button disabled={busy} onClick={()=>onEdit(task)}>{t('Chỉnh sửa nội dung')}</button><button disabled={busy} onClick={()=>onDelete(task)}>{t('Xóa mục')}</button></div></article>;
+ return <div className="aws-task-board"><div className="aws-task-filters"><input placeholder={t('Tìm nhiệm vụ')} value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label={t('Dự án')} value={project} onChange={e=>setProject(e.target.value)}><option value="">{t('Tất cả dự án')}</option>{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select><select aria-label={t('Ưu tiên')} value={priority} onChange={e=>setPriority(e.target.value)}><option value="all">{t('Tất cả mức ưu tiên')}</option>{Object.entries(priorityLabels).map(([key,label])=><option key={key} value={key}>{t(label)}</option>)}</select><label><input type="checkbox" checked={todayOnly} onChange={e=>setTodayOnly(e.target.checked)}/>{t('Cần xử lý hôm nay')}</label><button onClick={()=>setMode(m=>m==='board'?'list':'board')}>{t(mode==='board'?'Danh sách':'Bảng Kanban')}</button></div>{mode==='board'?<div className="aws-kanban">{statuses.map(([key,label])=><section key={key}><h3>{t(label)} <small>{filtered.filter(x=>taskState(x)===key).length}</small></h3>{filtered.filter(x=>taskState(x)===key).map(card)}</section>)}</div>:<div className="aws-task-list">{filtered.map(card)}</div>}</div>;
+}
