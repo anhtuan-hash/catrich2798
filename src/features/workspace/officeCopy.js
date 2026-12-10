@@ -74,3 +74,9 @@ export async function patchOfficeCopy(blob,name,changes){
  const type={docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}[kind];
  return zip.generateAsync({type:'blob',mimeType:type,compression:'DEFLATE',compressionOptions:{level:3}});
 }
+
+export function versionGroups(docs){
+ const roots=new Map();
+ for(const d of docs){const root=d.versionOf||d.id;if(!roots.has(root))roots.set(root,[]);roots.get(root).push(d);}
+ return [...roots.entries()].filter(([,items])=>items.length>1||items.some(d=>d.versionOf)).map(([root,items])=>({root,items:items.sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))),original:items.find(d=>d.id===root)}));
+}
