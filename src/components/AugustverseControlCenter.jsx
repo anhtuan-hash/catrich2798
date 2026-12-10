@@ -15,6 +15,7 @@ function cacheKey(user) {
 function normalize(item) {
   if (!item || typeof item !== 'object' || !item.id || !item.title) return null;
   return {
+    ...item, // Keep canonical metadata used by Work Hub delivery/read-state reconciliation.
     id: String(item.id),
     title: String(item.title).slice(0, 240),
     message: String(item.message || '').slice(0, 500),
@@ -137,7 +138,7 @@ export default function AugustverseControlCenter({
   const mediaView=<div className="av-cc-glass-card av-cc-player">
     <div className="av-cc-player-art"><Music2 size={22}/></div>
     <div className="av-cc-player-copy"><strong>{vi?'Âm nhạc':'Music'}</strong><small>{music?.available?(music.playing?(vi?'Đang phát':'Now playing'):(vi?'Đã tạm dừng':'Paused')):(vi?'Chưa cấu hình phát nhạc':'Playback unavailable')}</small><div className={'av-cc-wave'+(music?.playing?' is-playing':'')} aria-hidden="true">{[8,14,10,18,12,22,13,17,11,20,9,15,7,12,16,10].map((h,i)=><i key={i} style={{'--wave-height':h+'px','--wave-delay':(i%5)*-0.13+'s'}}/>)}</div></div>
-    <div className="av-cc-player-actions"><button type="button" disabled={!music?.available} onClick={()=>music?.toggle?.()} aria-label={music?.playing?(vi?'Tạm dừng':'Pause'):(vi?'Phát':'Play')}>{music?.playing?<Pause size={20} fill="currentColor"/>:<Play size={20} fill="currentColor"/>}</button><button type="button" disabled={!music?.available} onClick={()=>music?.next?.()} aria-label={vi?'Bài tiếp theo':'Next track'}><SkipForward size={18}/></button></div>
+    <div className="av-cc-player-actions" data-av-music-control="true"><button type="button" disabled={!music?.available} onClick={()=>music?.toggle?.()} aria-label={music?.playing?(vi?'Tạm dừng':'Pause'):(vi?'Phát':'Play')}>{music?.playing?<Pause size={20} fill="currentColor"/>:<Play size={20} fill="currentColor"/>}</button><button type="button" disabled={!music?.available || (music?.count || 0) < 2} onClick={()=>music?.next?.()} aria-label={vi?'Bài tiếp theo':'Next track'}><SkipForward size={18}/></button></div>
   </div>;
   const quickView=<div className="av-cc-quick">
     <div className="av-cc-section-title"><strong>{vi?'Tiện ích nhanh':'Quick utilities'}</strong></div>
