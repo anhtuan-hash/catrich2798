@@ -149,3 +149,8 @@ await assert.rejects(connectGoogle('test.apps.googleusercontent.com'),/permissio
 oauthScope=oauthScopes;const fakeSession=await connectGoogle('test.apps.googleusercontent.com');assert.equal(fakeSession.account,'synthetic-account');assert.equal(oauthCalls,1);
 delete globalThis.window;
 console.log('Workspace snapshot integrity and OAuth scope grant regression passed (mock responses only).');
+
+const {workspacePilotAccess}=await import('../src/features/workspace/pilotPolicy.js');
+assert.equal(workspacePilotAccess({id:'a',role:'admin',approved:true}),true);assert.equal(workspacePilotAccess({id:'a',role:'administrator',approved:true}),true);for(const role of ['teacher','student','guest','department_head'])assert.equal(workspacePilotAccess({id:'a',role,approved:true}),false);assert.equal(workspacePilotAccess({id:'a',role:'admin',approved:false}),false);assert.equal(workspacePilotAccess(null),false);
+assert.match(readFileSync('src/utils/permissions.js','utf8'),/route === 'workspace'\) return workspacePilotAccess\(user\)/);assert.match(readFileSync('src/main.jsx','utf8'),/VITE_WORKSPACE_EXPORT_BRIDGE_ENABLED === 'true'/);
+console.log('Workspace admin pilot and disabled-by-default cross-app export entry passed.');
