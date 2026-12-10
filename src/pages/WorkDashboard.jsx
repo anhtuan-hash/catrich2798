@@ -26,7 +26,6 @@ import {
   DASHBOARD_HERO_UPDATED_EVENT, DEFAULT_DASHBOARD_HERO, normalizeDashboardHero, readDashboardHero,
 } from '../utils/dashboardHeroCms.js';
 import { Pencil, Target, CalendarDays, ChevronRight, ChevronDown, Gamepad2, Maximize, Settings, RefreshCw, ExternalLink } from 'lucide-react';
-import { dashboardHeroNameLines } from '../utils/dashboardHeroName.js';
 const DashboardHeroEditor = React.lazy(() => import('../components/DashboardHeroEditor.jsx'));
 import { dashboardLocalDayKey, isDashboardTeachingPeriod } from '../utils/dashboardClassification.js';
 const EventPopupHost = React.lazy(() => import('../features/events/dashboard/EventPopupHost.jsx'));
@@ -523,10 +522,7 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
 
   const timeline = useMemo(() => (snapshot.timeline || []).filter((item) => !isDashboardTeachingPeriod(item)).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()), [snapshot.timeline]);
   const name = currentUser?.name || currentUser?.full_name || currentUser?.email?.split('@')[0] || t.teacher;
-  const heroNameLines = dashboardHeroNameLines(name);
-  const heroNameWords = String(name).trim().split(/\s+/);
-  const heroNameFirst = heroNameWords.shift() || '';
-  const heroNameRest = heroNameWords.join(' ');
+  const heroDisplayName = String(name).replace(/\s+/g, ' ').trim();
   const locale = language === 'vi' ? 'vi-VN' : 'en-US';
   const todayKey = dateKey(now);
   const todayDate = useMemo(() => {
@@ -548,6 +544,7 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
   const hasDashboardHeroMedia = hero.backgroundType !== 'none' && Boolean(hero.backgroundUrl);
   const dashboardHeroStyle = {
     '--db-heading-color': hero.headingColor,
+    '--av-name-length': Math.max(12, Array.from(heroDisplayName).length),
     '--db-media-opacity': hero.opacity / 100,
     '--db-shade-opacity': hero.shade / 100,
     '--db-media-position': `${hero.positionX}% ${hero.positionY}%`,
@@ -608,10 +605,10 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
             <div className="db-hero-media-shade" />
           </div> : hero.showArtwork ? <div className="av-panorama-art" aria-hidden="true"><img src="/assets/hue-editorial/fine-ink/settings-ngo-mon.webp" srcSet="/assets/hue-editorial/fine-ink/settings-ngo-mon.webp 1x, /assets/hue-editorial/fine-ink/settings-ngo-mon@2x.webp 2x" alt="" loading="eager" decoding="async" /></div> : null}
           <div className="av-dashboard-hero-content">
-          <div className={`editorial-hero-copy${heroNameLines.length > 1 ? ' has-balanced-name' : ''}`}>
-            <div className={`editorial-hero-heading${heroNameLines.length > 1 ? ' is-long-name' : name.length > 13 ? ' is-medium-name' : ''}`}>
-              <span className="editorial-hero-hello">{t.hello},</span>
-              <h1 aria-label={String(name)}>{heroNameFirst}{heroNameRest ? <> <span className="av-hero-name-accent">{heroNameRest}</span></> : null}</h1>
+          <div className="editorial-hero-copy">
+            <div className="editorial-hero-heading">
+              <span className="editorial-hero-hello">{t.hello},<svg className="av-greeting-flourish" viewBox="0 0 140 24" aria-hidden="true" focusable="false"><path d="M2 18C28 -3 54 1 83 14S122 28 138 8" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/></svg></span>
+              <h1 aria-label={heroDisplayName}>{heroDisplayName}</h1>
             </div>
             <p className="db-hue-lede">{language === 'vi' ? (hero.descriptionVi === DEFAULT_DASHBOARD_HERO.descriptionVi ? 'Chúc bạn một ngày làm việc hiệu quả, cùng đồng hành và tạo nên những chuyển biến tích cực trong học tập của học sinh.' : hero.descriptionVi) : (hero.descriptionEn === DEFAULT_DASHBOARD_HERO.descriptionEn ? 'Wishing you a productive day as we work together to make a positive difference in students’ learning.' : hero.descriptionEn)}</p>
           </div>
@@ -625,6 +622,14 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
             </button>
           </div>
           </div>
+          <svg className="av-panorama-bridge" viewBox="0 0 1440 42" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path className="av-bridge-paper" d="M0 10C200 40 385 2 570 24S790 48 970 30 1255 45 1440 8V42H0Z"/>
+            <path className="av-bridge-rule" d="M0 10C200 40 385 2 570 24S790 48 970 30 1255 45 1440 8"/>
+            <g className="av-bridge-motif" fill="none" stroke="currentColor" strokeWidth=".9">
+              <path d="M600 42q25-30 50 0m-42 0q17-20 34 0m-26 0q9-10 18 0M654 42q25-30 50 0m-42 0q17-20 34 0m-26 0q9-10 18 0M708 42q25-30 50 0m-42 0q17-20 34 0m-26 0q9-10 18 0M762 42q25-30 50 0m-42 0q17-20 34 0m-26 0q9-10 18 0"/>
+              <path d="M707 34q-8-12-19-14 1 12 19 14m0 0q8-12 19-14-1 12-19 14m0 0q-12-17 0-24 12 7 0 24"/>
+            </g>
+          </svg>
         {canEditHero ? <button
           type="button"
           className="db-hero-edit-button db-hero-edit-button--inside"
