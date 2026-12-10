@@ -625,3 +625,68 @@ html:not([data-av-music-playing="true"]) body #root#root#root#root .app-shell[da
    Only the hovered gate's internal number, arrow and glow respond. */
 html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal{transform:none!important;translate:none!important;}
 html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal:is(:hover,:focus-visible,:active){transform:none!important;translate:none!important;}
+
+/* Imperial folding fans: stable, sharp SVG artwork, never move the hit target.
+   Supersedes the arched glass geometry only for this new grade selector. */
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-scene-portals.av-imperial-fans{
+  width:min(68%,calc(var(--av-art-height,700px)*1.49))!important;
+  right:4.5%!important;bottom:8.8%!important;height:auto!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:clamp(1px,.45vw,8px)!important;align-items:end!important;
+  translate:none!important;pointer-events:none;
+}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero)))[data-av-wide="true"] .av-scene-portals.av-imperial-fans{
+  width:min(68%,calc(var(--av-art-height,700px)*1.49))!important;right:4.5%!important;height:auto!important;gap:clamp(1px,.45vw,8px)!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-scene-waterlight{display:none!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-grade-portal.av-fan-gate,html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-grade-portal.av-fan-gate.grade-11{
+  display:block!important;position:relative!important;width:100%!important;height:auto!important;aspect-ratio:360/300!important;
+  padding:0!important;margin:0!important;min-width:0!important;min-height:0!important;max-width:none!important;
+  border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:none!important;
+  overflow:visible!important;transform:none!important;translate:none!important;transition:none!important;
+  pointer-events:none;isolation:isolate!important;
+}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-grade-portal.av-fan-gate::before,html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-grade-portal.av-fan-gate::after{content:none!important;display:none!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-fan-gate .av-fan-svg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:visible;display:block!important;pointer-events:none;filter:drop-shadow(0 4px 3px #543b3230);}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-fan-gate .av-fan-hit{pointer-events:all!important;cursor:pointer;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-grade-portal.av-fan-gate > .av-portal-number{
+  position:absolute!important;left:50%!important;top:22%!important;width:auto!important;min-width:0!important;
+  margin:0!important;padding:0!important;line-height:.96!important;font-size:clamp(35px,min(5.9vw,calc(var(--av-art-height,700px)*.12)),92px)!important;
+  font-family:"Times New Roman",Georgia,serif!important;letter-spacing:-.055em!important;font-weight:600!important;
+  transform:translateX(-50%)!important;text-shadow:0 1px 2px #fff7e2!important;z-index:2;pointer-events:none;
+}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-grade-portal.av-fan-gate > .av-portal-arrow{
+  position:absolute!important;left:50%!important;top:46.5%!important;transform:translateX(-50%)!important;
+  width:clamp(24px,2.6vw,39px)!important;height:clamp(24px,2.6vw,39px)!important;
+  border:1px solid currentColor!important;background:#fffaf0c7!important;z-index:2;pointer-events:none;
+}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-fan-gate .av-fan-craft{transform-origin:180px 218px;transition:filter .36s ease;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-fan-gate .av-fan-water{transition:opacity .36s ease;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-fan-gate .av-fan-tassel{transform-origin:180px 225px;transform-box:view-box;}
+html[data-av-music-playing="true"] body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home .av-fan-gate:is(:hover,:focus-visible) .av-fan-craft{filter:brightness(1.065) drop-shadow(0 0 5px #ffdda98c);}
+html[data-av-music-playing="true"] body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home .av-fan-gate:is(:hover,:focus-visible) .av-fan-water{opacity:1;}
+html[data-av-music-playing="true"] body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home .av-fan-gate:is(:hover,:focus-visible) .av-fan-tassel{animation:av-fan-tassel-sway 1.9s ease-in-out infinite;}
+html[data-av-music-playing="true"] body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home .av-grade-portal.av-fan-gate:is(:hover,:focus-visible) > .av-portal-number{transform:translate(-50%,-4px)!important;}
+html[data-av-music-playing="true"] body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home .av-grade-portal.av-fan-gate:is(:hover,:focus-visible) > .av-portal-arrow{transform:translate(-50%,-2px)!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-fan-gate:focus-visible{outline:2px solid #b48b53!important;outline-offset:0!important;}
+@keyframes av-fan-tassel-sway{0%,100%{transform:rotate(0deg);}25%{transform:rotate(5deg);}75%{transform:rotate(-5deg);}}
+@media(max-width:800px){
+ html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-scene-portals.av-imperial-fans,html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero)))[data-av-wide="true"] .av-scene-portals.av-imperial-fans{width:96%!important;right:2%!important;bottom:10%!important;height:auto!important;gap:2px!important;}
+ html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-grade-portal.av-fan-gate > .av-portal-number{font-size:clamp(27px,8.5vw,60px)!important;}
+ html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-grade-portal.av-fan-gate > .av-portal-arrow{width:clamp(18px,5.3vw,30px)!important;height:clamp(18px,5.3vw,30px)!important;}
+}
+html:not([data-av-music-playing="true"]) body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home .av-fan-gate :is(.av-fan-craft,.av-fan-water,.av-fan-tassel){animation:none!important;transition:none!important;transform:none!important;filter:none!important;}
+html:not([data-av-music-playing="true"]) body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home .av-grade-portal.av-fan-gate:is(:hover,:focus-visible) > :is(.av-portal-number,.av-portal-arrow){transform:translateX(-50%)!important;}
+@media(prefers-reduced-motion:reduce){
+ html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-fan-gate :is(.av-fan-craft,.av-fan-water,.av-fan-tassel){animation:none!important;transition:none!important;transform:none!important;}
+ html[data-av-music-playing="true"] body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home .av-grade-portal.av-fan-gate:is(:hover,:focus-visible) > :is(.av-portal-number,.av-portal-arrow){transform:translateX(-50%)!important;transition:none!important;}
+}
+
+@media(min-width:801px){html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))):not(:has(.av-cinematic-master-hero)) .av-scene-portals.av-imperial-fans{width:56%!important;right:5%!important;bottom:9%!important;}}
+
+/* Royal Silk V3 — detailed illustration replaces the flat vector art only. */
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-fan-gate .av-fan-artwork-v3{filter:drop-shadow(0 3px 3px #392b2852);}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-grade-portal.av-fan-gate > .av-portal-number{top:17.5%!important;font-size:clamp(35px,min(5.5vw,calc(var(--av-art-height,700px)*.112)),88px)!important;text-shadow:0 1px 3px #fffbeb,0 0 8px #fff8df!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-grade-portal.av-fan-gate > .av-portal-arrow{top:40%!important;background:#fff9e8ee!important;box-shadow:0 1px 4px #6d472a25!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-fan-gate .av-fan-tassel-v3{transform-origin:180px 216px;}
+@media(max-width:800px){html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-grade-portal.av-fan-gate > .av-portal-number{font-size:clamp(24px,7.5vw,54px)!important;}html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-grade-portal.av-fan-gate > .av-portal-arrow{top:40%!important;}}
