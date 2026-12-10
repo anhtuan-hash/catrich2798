@@ -78,3 +78,15 @@ assert.equal(contentMatches(searchFixture,'de kiem tra').length,1);assert.equal(
 assert.deepEqual(JSON.parse(backupPayload(searchFixture)).records,[]);
 const rec=resumeSuggestions([...searchFixture,{kind:'draft',documentId:'d'},{kind:'task',id:'t',due:'2026-12-10',completed:false}],Date.parse('2026-12-10T08:00:00Z'));assert.equal(rec.drafts.length,1);assert.equal(rec.overdue.length,1);
 console.log('Workspace local search and work suggestions tests passed.');
+
+const {uploadDocument}=await import('../src/features/workspace/core.js');
+const sampleBlob=new Blob(['workspace file'],{type:'text/plain'});
+const contentHash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await sampleBlob.arrayBuffer()))).map(x=>x.toString(16).padStart(2,'0')).join('');
+let requests=[];
+globalThis.fetch=async(url,opts)=>{requests.push({url,method:opts.method||'GET'});return new Response(JSON.stringify({files:[{id:'wrong',sha256Checksum:'bad'},{id:'correct',sha256Checksum:contentHash}]}),{status:200,headers:{'Content-Type':'application/json'}});};
+const file=await uploadDocument({token:'test-token',expires:Date.now()+10000},{id:'doc-1',name:'sample.txt',blob:sampleBlob},'folder-1');
+assert.equal(file.id,'correct');assert.equal(requests.length,1);assert.match(decodeURIComponent(requests[0].url),/'folder-1' in parents/);
+await assert.rejects(uploadDocument({token:'test-token',expires:Date.now()+10000},{id:'doc-2',name:'private.txt',blob:sampleBlob,localOnly:true},'folder-1'),/Local-only/);
+assert.equal(requests.length,1);
+assert.match(readFileSync('src/features/workspace/WorkspaceStudio.jsx','utf8'),/commitRecords\(scope,\[edited\],\['index:'/);
+console.log('Workspace checksum reuse, local-only upload protection and atomic save wiring checks passed.');
