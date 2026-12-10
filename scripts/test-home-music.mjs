@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {parseDriveTrack,driveAudioSource,drivePublicDownloadSource,driveApiAudioRequest,normalizeMusic,routeMusicVolume,interpolateMusicVolume,MUSIC_FADE_MS} from '../src/utils/homeMusicConfig.js';
+import {parseDriveTrack,driveAudioSource,drivePublicDownloadSource,driveApiAudioRequest,driveNativeAudioSources,normalizeMusic,routeMusicVolume,interpolateMusicVolume,MUSIC_FADE_MS} from '../src/utils/homeMusicConfig.js';
 import {driveAudioErrorCode,describeDriveAudioError} from '../src/utils/driveAudioFallback.js';
 assert.equal(driveAudioErrorCode(403,'API_KEY_HTTP_REFERRER_BLOCKED'),'api-key');
 assert.equal(driveAudioErrorCode(403,'downloadQuotaExceeded'),'quota');
@@ -111,12 +111,19 @@ assert.equal(publicDownload.searchParams.get('id'),id);
 assert.equal(publicDownload.searchParams.get('export'),'download');
 assert.equal(new URL(drivePublicDownloadSource(input)).searchParams.get('resourcekey'),'0-key');
 assert.equal(drivePublicDownloadSource('https://evil.example/file/d/'+id+'/view'),'');
-assert.ok(player.includes('drivePublicDownloadSource(track)'));
+assert.ok(player.includes('driveNativeAudioSources(track)'));
 const musicSettings=readFileSync('src/components/settings/HomeMusicSettings.jsx','utf8');
-assert.ok(musicSettings.includes('drivePublicDownloadSource(session.track)'));
+assert.ok(musicSettings.includes('session.sources[++session.fallback]'));
 assert.ok(musicSettings.includes('Mở file gốc trên Google Drive'));
 console.log('Direct public Drive media fallback PASS');
 
 assert.ok(fallbackModule.includes('headers:request.headers'));
 assert.ok(!musicSettings.includes('parseDriveTrack(x).resourcekey'));
 assert.ok(!liveHandler.includes('parseDriveTrack(track).resourcekey'));
+
+assert.equal(driveNativeAudioSources(input,'test-browser-key').length,2);
+assert.ok(driveNativeAudioSources(input,'test-browser-key').every(u=>new URL(u).searchParams.get('resourcekey')==='0-key'));
+assert.equal(driveNativeAudioSources(publicLink,'test-browser-key').length,3);
+assert.ok(musicSettings.includes('sessionStorage.setItem(draftKey'));
+assert.ok(player.includes('failedAll.current'));
+console.log('Native source rotation and draft preservation PASS');
