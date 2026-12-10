@@ -111,3 +111,9 @@ const {taskState,taskPriority,orderTasks}=await import('../src/features/workspac
 const taskFixture=[{id:'a',title:'Write',priority:'low',due:'2026-12-10'},{id:'b',title:'Review',status:'doing',priority:'high',due:'2026-12-09'},{id:'c',title:'Done',completed:true,priority:'high',due:'2026-12-09'}];
 assert.equal(taskState(taskFixture[0]),'todo');assert.equal(taskState(taskFixture[1]),'doing');assert.equal(taskState(taskFixture[2]),'done');assert.equal(taskPriority({}),'normal');assert.deepEqual(orderTasks(taskFixture,{todayOnly:true,now:Date.parse('2026-12-10T08:00:00Z')}).map(t=>t.id),['b','a']);
 console.log('Workspace Kanban status, priorities and task filters passed.');
+
+const deepPrivacy=[{id:'p-private',kind:'project',localOnly:true,title:'Private project'},{id:'d-private',kind:'document',projectId:'p-private',driveFileId:'drive-private',name:'Private doc'},{id:'e-private',kind:'event',documentId:'d-private',title:'Private event'},{id:'note-private',kind:'note',projectId:'p-private',body:'Private note'},{id:'safe',kind:'note',title:'Safe',scope:'bad',account:'bad',token:'secret',body:'body'}];
+assert.deepEqual(JSON.parse(backupPayload(deepPrivacy)).records,[{body:'body',id:'safe',kind:'note',title:'Safe'}]);
+assert.equal(planSnapshotMerge(deepPrivacy,[{id:'remote-private',kind:'note',projectId:'p-private',title:'Remote'}]).inserts.length,0);
+assert.match(readFileSync('src/main.jsx','utf8'),/WorkspaceStudio key=\{currentUser.id\|\|currentUser.email\}/);
+console.log('Workspace transitive privacy, portable field allowlist and account remount passed.');
