@@ -1,6 +1,6 @@
 import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
 import {Play,Pause,SkipForward} from 'lucide-react';
-import {subscribeMusicConfig,driveAudioSource,DRIVE_MUSIC_API_KEY,routeMusicVolume,interpolateMusicVolume,MUSIC_FADE_MS} from '../utils/homeMusicConfig.js';
+import {subscribeMusicConfig,driveAudioSource,drivePublicDownloadSource,DRIVE_MUSIC_API_KEY,routeMusicVolume,interpolateMusicVolume,MUSIC_FADE_MS} from '../utils/homeMusicConfig.js';
 import {loadDriveAudioBlob} from '../utils/driveAudioFallback.js';
 import './GlobalDriveMusic.css';
 import {PARENT_ORIGINS,SANDBOX_ORIGIN,PROTOCOL_VERSION} from '../sandbox/isolation.mjs';
@@ -74,7 +74,7 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
   function assign(position){
     const el=audio.current,track=tracks[position];
     if(!el||!track)return;
-    releaseBlob();index.current=position;activeTrack.current=track;fallback.current=false;
+    releaseBlob();index.current=position;activeTrack.current=track;fallback.current=0;
     el.src=driveAudioSource(track);
   }
   function advance(manual=false){
@@ -91,7 +91,12 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
     if(blobRequest.current)return;
     const track=activeTrack.current;
     if(track&&!fallback.current){
-      fallback.current=true;
+      fallback.current=1;
+      const alternate=drivePublicDownloadSource(track);
+      if(alternate&&audio.current){audio.current.src=alternate;play();return;}
+    }
+    if(track&&fallback.current<2){
+      fallback.current=2;
       const request=new AbortController();blobRequest.current=request;
       loadDriveAudioBlob(track,request.signal).then(blob=>{
         if(blobRequest.current!==request)return;

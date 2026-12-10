@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {isAdminRole} from '../../utils/roles.js';
 import {supabase} from '../../utils/supabase.js';
-import {DEFAULT_MUSIC,loadMusic,acceptMusicConfig,parseDriveTrack,driveAudioSource,normalizeMusic,DRIVE_MUSIC_API_KEY} from '../../utils/homeMusicConfig.js';
+import {DEFAULT_MUSIC,loadMusic,acceptMusicConfig,parseDriveTrack,driveAudioSource,drivePublicDownloadSource,normalizeMusic,DRIVE_MUSIC_API_KEY} from '../../utils/homeMusicConfig.js';
 import {loadDriveAudioBlob,describeDriveAudioError} from '../../utils/driveAudioFallback.js';
 const fieldStyle={padding:10,border:'1px solid #a8a8a8',borderRadius:8,background:'transparent',color:'inherit',width:'100%',minWidth:0};
 export default function HomeMusicSettings({currentUser,language='vi'}){
@@ -17,13 +17,18 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
   const checkTrack=(row,i)=>{
     const source=driveAudioSource(row);
     if(!source){setStatus(!DRIVE_MUSIC_API_KEY?(vi?'Chưa cấu hình Google Drive API cho website.':'Google Drive API key not configured.'):(vi?'Link này cần resource key hoặc không hợp lệ; hãy dùng file công khai không cần resource key.':'Invalid or resource-key-protected file.'));return;}
-    stopTest();const id=++testId.current;testSession.current={id,controller:new AbortController(),fallback:false,blobUrl:null,track:row,expectedSource:source};setTest({id,row:i,source,state:'loading'});
+    stopTest();const id=++testId.current;testSession.current={id,controller:new AbortController(),fallback:0,blobUrl:null,track:row,expectedSource:source};setTest({id,row:i,source,state:'loading'});
   };
   async function testFailed(id,source){
     const session=testSession.current;
     if(!session||session.id!==id||session.expectedSource!==source)return;
-    if(session.fallback){if(session.blobUrl)setTest(old=>old?.id===id?{...old,state:'error',code:'decode'}:old);return;}
-    session.fallback=true;
+    if(session.fallback===0){
+      session.fallback=1;
+      const alternate=drivePublicDownloadSource(session.track);
+      if(alternate){session.expectedSource=alternate;setTest(old=>old?.id===id?{...old,source:alternate,state:'loading'}:old);return;}
+    }
+    if(session.fallback===2){if(session.blobUrl)setTest(old=>old?.id===id?{...old,state:'error',code:'decode'}:old);return;}
+    session.fallback=2;
     setTest(old=>old?.id===id?{...old,state:'fallback'}:old);
     try{
       const blob=await loadDriveAudioBlob(session.track,session.controller.signal);
@@ -59,7 +64,8 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
       </div>)}
       <button type="button" disabled={rows.length>=100} onClick={()=>setRows(old=>[...old,''])}>{vi?'+ Thêm bài hát':'+ Add track'}</button>
       {test&&<div style={{display:'grid',gap:5}}>
-        <audio key={test.id+'-'+test.source} ref={tester} src={test.source} preload="metadata" controls onLoadedMetadata={()=>setTest(old=>old?.id===test.id?{...old,state:'ready'}:old)} onError={()=>testFailed(test.id,test.source)}/>
+        {test.state!=='error'&&<audio key={test.id+'-'+test.source} ref={tester} src={test.source} preload="metadata" controls onLoadedMetadata={()=>setTest(old=>old?.id===test.id&&old.source===test.source?{...old,state:'ready'}:old)} onError={()=>testFailed(test.id,test.source)}/>}
+        {test.state==='error'&&<a href={parseDriveTrack(rows[test.row])?.url} target="_blank" rel="noopener noreferrer">{vi?'Mở file gốc trên Google Drive để kiểm tra quyền truy cập':'Open original Drive file to verify access'}</a>}
         <small role="status">{test.state==='ready'?(vi?'Đã đọc được âm thanh. Nhấn phát để thử.':'Audio metadata loaded. Press play to test.'):test.state==='error'?describeDriveAudioError(test.code,vi):test.state==='fallback'?(vi?'Đang thử tải trực tiếp từ Google Drive…':'Trying direct Google Drive download…'):(vi?'Đang kiểm tra file…':'Checking file…')}</small>
         <button type="button" onClick={stopTest}>{vi?'Đóng thử nhạc':'Close test'}</button>
       </div>}
