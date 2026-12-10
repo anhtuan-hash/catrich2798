@@ -178,3 +178,10 @@ assert.equal(adopted.blob,blob);assert.equal(adopted.name,'Drive title');assert.
 assert.equal(planSnapshotMerge([metadataLocal],[{...metadataRemote,contentRevision:'r2'}]).conflicts[0].canReplace,false);
 assert.throws(()=>applyRemoteDocumentMetadata(metadataLocal,{...metadataRemote,driveFileId:'other-file'}),/identity/);
 console.log('Workspace same-file metadata resolution preserves immutable content.');
+
+const {closeWorkbenchTabs,workbenchDirection}=await import('../src/features/workspace/workbenchTools.js');
+assert.deepEqual(closeWorkbenchTabs(['a','b','c'],'b',['b']),{tabs:['a','c'],active:'c'});
+assert.deepEqual(closeWorkbenchTabs(['a','b','c'],'c',['b','c']),{tabs:['a'],active:'a'});
+assert.deepEqual(closeWorkbenchTabs(['a','b'],'a',['a','b']),{tabs:[],active:null});
+assert.equal(workbenchDirection('vertical'),'vertical');assert.equal(workbenchDirection('bad'),'horizontal');
+console.log('Workspace tab navigation and split orientation passed.');
