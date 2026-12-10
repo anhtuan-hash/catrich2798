@@ -13,6 +13,61 @@ const mix = (a,b,t) => a+(b-a)*t;
 const LOGO_BODY = FISH.slice(0,FISH.lastIndexOf(' M '));
 const LOGO_EYE = FISH.slice(FISH.lastIndexOf(' M '));
 const PALETTE = ['#022F60','#286779'];
+// Shared, non-personal animation state. Absolute wall time, not render frames,
+// determines the current phase. Same-origin tabs share the same random route.
+const TIMELINE_KEY='av-living-koi-timeline-v1';
+const PRESENCE_KEY='av-living-koi-presence-v1';
+const MUSIC_OFF_KEY='av-drive-music-off-v1';
+const PRESENCE_TTL=90000;
+let memoryTimeline=null;
+let memoryPresence=null;
+const tabId=Math.random().toString(36).slice(2);
+function readShared(key,fallback){
+  try{const raw=window.localStorage.getItem(key);return raw?JSON.parse(raw):null;}catch{return fallback;}
+}
+function writeShared(key,value){
+  try{if(value==null)window.localStorage.removeItem(key);else window.localStorage.setItem(key,JSON.stringify(value));}catch{}
+}
+function readTimeline(){
+  const value=readShared(TIMELINE_KEY,memoryTimeline);
+  if(!value||!Number.isFinite(value.start)||!Array.isArray(value.phases)||!value.phases.length||value.phases.length>80)return null;
+  if(!value.phases.every(p=>p&&Number.isFinite(p.duration)&&p.duration>0&&Array.isArray(p.from)&&Array.isArray(p.to)&&p.from.length===2&&p.to.length===2&&[...p.from,...p.to].every(q=>q&&['f','offset','face','alpha','lift'].every(k=>Number.isFinite(q[k])))))return null;
+  return value;
+}
+function saveTimeline(value){memoryTimeline=value;writeShared(TIMELINE_KEY,value);}
+function offRequested(){
+  try{return window.localStorage.getItem(MUSIC_OFF_KEY)==='1';}catch{return false;}
+}
+function remotePlaying(){
+  const value=readShared(PRESENCE_KEY,memoryPresence);
+  return Boolean(value&&value.owner!==tabId&&Date.now()-value.at<PRESENCE_TTL&&!offRequested());
+}
+function publishPresence(playing){
+  const previous=readShared(PRESENCE_KEY,memoryPresence);
+  if(playing&&!offRequested()){
+    memoryPresence={owner:tabId,at:Date.now()};writeShared(PRESENCE_KEY,memoryPresence);
+  }else if(previous?.owner===tabId){
+    memoryPresence=null;writeShared(PRESENCE_KEY,null);
+  }
+}
+function resolveTimeline(nav,g,existing){
+  const now=Date.now();
+  const shared=readTimeline();
+  const candidate=shared||existing;
+  if(candidate){
+    const duration=candidate.phases.reduce((sum,p)=>sum+p.duration,0);
+    const elapsed=Math.max(0,now-candidate.start);
+    if(elapsed<duration)return candidate;
+    // If no tab rendered the boundary, keep the clock moving and start a new
+    // random itinerary at the previous cycle boundary, not at page mount.
+    const next={start:now-(elapsed%duration),phases:makeJourney(nav,g)};
+    const nextDuration=next.phases.reduce((sum,p)=>sum+p.duration,0);
+    if(now-next.start>=nextDuration)next.start=now-((now-next.start)%nextDuration);
+    saveTimeline(next);return next;
+  }
+  const value={start:now,phases:makeJourney(nav,g)};
+  saveTimeline(value);return value;
+}
 // V5: restrained, logo-derived curves, an articulated tail and a tiny cut-out eye.
 // Tail motion modifies the contour itself, never creates a detached stroke.
 const motionContour = (wag, flex, eyelid=0, smile=0) => {
@@ -115,7 +170,19 @@ export default function NavigationMusicalKoi({navRef}) {
     if(fish.length!==2||fish.some(f=>!f.path||!f.logo||!f.fin))return;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     const preload=new Image();preload.src=EMPTY_MARK;
-    let frame=0,lastTime=0,clock=0,phases=[],index=0,phaseTime=0,last=null,returning=null,mark=null,disposed=false;
+    let frame=0,lastTime=0,clock=0,timeline=readTimeline(),last=null,returning=null,mark=null,disposed=false;
+    let activeSince=0,remote=false,nextSync=0,knownOff=offRequested();
+    let localWasPlaying=false;
+    const syncPresence=()=>{
+      knownOff=offRequested();
+      const local=playingRef.current&&!knownOff;
+      if(local){publishPresence(true);localWasPlaying=true;}
+      else if(localWasPlaying){publishPresence(false);localWasPlaying=false;}
+      remote=remotePlaying();
+      if(knownOff){saveTimeline(null);timeline=null;}
+      nextSync=Date.now()+2500;
+    };
+    const isActive=()=>!knownOff&&(playingRef.current||remote);
     const setAway=value=>{
       if(value){
         const img=nav.querySelector('.brian-nav__brand img');
@@ -128,7 +195,7 @@ export default function NavigationMusicalKoi({navRef}) {
       }
     };
     const hide=()=>{fish.forEach(f=>{f.group.setAttribute('opacity','0');f.bubbles.forEach(n=>n.setAttribute('opacity','0'));});setAway(false);};
-    const dock=()=>{hide();phases=[];index=0;phaseTime=0;last=null;returning=null;lastTime=0;};
+    const dock=()=>{hide();last=null;returning=null;lastTime=0;};
     const geometry=()=>{
       const rect=svg.getBoundingClientRect(),img=nav.querySelector('.brian-nav__brand img')?.getBoundingClientRect();
       if(!img||rect.width<180||rect.height<26||!img.width||!img.height)return null;
@@ -177,25 +244,34 @@ export default function NavigationMusicalKoi({navRef}) {
     };
     const tick=now=>{
       frame=0;if(disposed)return;
-      if(reduced.matches||document.hidden){dock();return;}
-      const g=geometry();if(!g){dock();return;}
-      const dt=lastTime?Math.min(50,now-lastTime):0;lastTime=now;clock+=dt;
-      if(!playingRef.current&&!last){dock();return;}
-      if(!playingRef.current||returning){
+      if(document.hidden)return;
+      if(reduced.matches){hide();return;}
+      const g=geometry();if(!g){lastTime=0;frame=requestAnimationFrame(tick);return;}
+      const dt=lastTime?Math.min(50,now-lastTime):0;lastTime=now;
+      const wall=Date.now();
+      if(wall>=nextSync)syncPresence();
+      const active=isActive();
+      if(active)activeSince=wall;
+      // Avoid docking during brief buffering / source changes. Real pauses still
+      // return home; cross-tab presence keeps both fish active if music continues.
+      const shouldReturn=!active&&(knownOff||wall-activeSince>2500);
+      if(shouldReturn&&!last){dock();return;}
+      if(shouldReturn||returning){
         if(!returning)returning={from:last,time:0,duration:Math.max(1800,...last.map(p=>Math.abs(p.x-g.x)*18))};
-        returning.time+=dt;
+        returning.time+=dt;clock+=dt;
         const u=clamp(returning.time/returning.duration,0,1),s=ease(u);
         render(returning.from.map((a,i)=>{
           const end=homeAt(g,i),p=interpolate(a,{...end,alpha:a.alpha},s),settle=ease(clamp((u-.86)/.14,0,1));
           p.alpha=a.alpha*(1-settle);p.face=mix(mix(a.face,-1,ease(clamp(returning.time/950,0,1))),1,settle);
           p.bend=Math.sin(clock/(i?310:430)+i)*13*(1-u);p.brandBlend=settle;return p;
         }));
-        if(u>=1){dock();if(playingRef.current)frame=requestAnimationFrame(tick);return;}
+        if(u>=1){dock();if(isActive())frame=requestAnimationFrame(tick);return;}
       }else{
-        if(!phases.length)phases=makeJourney(nav,g);
-        phaseTime+=dt;
-        while(index<phases.length&&phaseTime>=phases[index].duration){phaseTime-=phases[index].duration;index++;}
-        if(index>=phases.length){phases=makeJourney(nav,g);index=0;phaseTime=0;}
+        if(!timeline||wall-timeline.start>=timeline.phases.reduce((sum,p)=>sum+p.duration,0))timeline=resolveTimeline(nav,g,timeline);
+        clock=Math.max(0,wall-timeline.start);
+        let phaseTime=clock,index=0;
+        const phases=timeline.phases;
+        while(index<phases.length-1&&phaseTime>=phases[index].duration){phaseTime-=phases[index].duration;index++;}
         const phase=phases[index],kind=phase.kind,u=clamp(phaseTime/phase.duration,0,1);
         if(kind==='dock'){hide();last=null;}
         else{
@@ -233,10 +309,25 @@ export default function NavigationMusicalKoi({navRef}) {
       }
       frame=requestAnimationFrame(tick);
     };
-    const start=()=>{if(!frame&&!disposed&&(playingRef.current||last)&&!reduced.matches&&!document.hidden){lastTime=0;frame=requestAnimationFrame(tick);}};
-    const visibility=()=>{if(document.hidden||reduced.matches){cancelAnimationFrame(frame);frame=0;dock();}else start();};
-    wake.current=start;reduced.addEventListener?.('change',visibility);document.addEventListener('visibilitychange',visibility);start();
-    return()=>{disposed=true;cancelAnimationFrame(frame);dock();wake.current=null;reduced.removeEventListener?.('change',visibility);document.removeEventListener('visibilitychange',visibility);};
+    const start=()=>{if(!frame&&!disposed&&(isActive()||last)&&!reduced.matches&&!document.hidden){lastTime=0;frame=requestAnimationFrame(tick);}};
+    const refresh=()=>{syncPresence();const shared=readTimeline();if(shared)timeline=shared;start();};
+    const visibility=()=>{
+      if(document.hidden||reduced.matches){
+        cancelAnimationFrame(frame);frame=0;lastTime=0;
+        // Only stop painting, never destroy the shared itinerary.
+        if(reduced.matches)hide();
+      }else{refresh();}
+    };
+    const storage=e=>{
+      if(e.key===TIMELINE_KEY){const shared=readTimeline();if(shared)timeline=shared;else if(offRequested())timeline=null;}
+      if(e.key===PRESENCE_KEY||e.key===MUSIC_OFF_KEY){knownOff=offRequested();remote=remotePlaying();if(knownOff){timeline=null;}start();}
+    };
+    // Keep the presence fresh even while painting is suspended in a background tab.
+    const pulse=window.setInterval(refresh,5000);
+    wake.current=refresh;
+    window.addEventListener('storage',storage);window.addEventListener('pageshow',refresh);
+    reduced.addEventListener?.('change',visibility);document.addEventListener('visibilitychange',visibility);refresh();
+    return()=>{disposed=true;cancelAnimationFrame(frame);window.clearInterval(pulse);hide();wake.current=null;window.removeEventListener('storage',storage);window.removeEventListener('pageshow',refresh);reduced.removeEventListener?.('change',visibility);document.removeEventListener('visibilitychange',visibility);};
   },[navRef]);
   useEffect(()=>{playingRef.current=playing;wake.current?.();},[playing]);
   return <svg ref={overlay} className="av-navigation-musical-koi" aria-hidden="true" focusable="false" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none',overflow:'hidden',borderRadius:'inherit',zIndex:-1,display:'block'}}>
