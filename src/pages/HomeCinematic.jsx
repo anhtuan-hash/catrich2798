@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import ImperialGradeFan from '../components/ImperialGradeFan.jsx';
 import { ArrowRight, CalendarDays, Compass, Search, X, BarChart3, Settings2 } from 'lucide-react';
 import { motionContour } from '../components/NavigationMusicalKoi.jsx';
 import { Volume2, VolumeX } from 'lucide-react';
@@ -317,12 +318,11 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
         <path d="M15 65 C145 123 790 135 985 91" stroke="url(#av-ring-gold)" strokeWidth="1.2" opacity=".64"/>
       </svg>
     </div>
-    <section className="av-scene-portals" data-guest-allow="public-weekly-practice" aria-label={vi?'Bài tập tiếng Anh theo khối':'English practice by grade'}>
-      {GRADES.map(grade=><button key={grade} type="button" className={'av-grade-portal grade-'+grade} onClick={e=>show(grade,e)} aria-label={(vi?'Mở bài tập Tiếng Anh ':'Open English practice grade ')+grade}>
-        <img className="av-portal-art" src={'/assets/home/cinematic-v2/0'+(grade-8)+'_portal_grade'+grade+'.webp'} alt="" decoding="async"/>
+    <section className="av-scene-portals av-imperial-fans" data-guest-allow="public-weekly-practice" aria-label={vi?'Bài tập tiếng Anh theo khối':'English practice by grade'}>
+      {GRADES.map(grade=><button key={grade} type="button" className={'av-grade-portal av-fan-gate grade-'+grade} onClick={e=>show(grade,e)} aria-label={(vi?'Mở bài tập Tiếng Anh ':'Open English practice grade ')+grade}>
+        <ImperialGradeFan grade={grade}/>
         <strong className="av-portal-number" data-av-editorial-type="grade" ref={lockPortalNumber}>{grade}</strong>
-        <span className="av-portal-arrow"><ArrowRight size={20}/></span>
-        <span className="av-portal-reflection" aria-hidden="true"/>
+        <span className="av-portal-arrow" aria-hidden="true"><ArrowRight size={20}/></span>
         
       </button>)}
     </section>
