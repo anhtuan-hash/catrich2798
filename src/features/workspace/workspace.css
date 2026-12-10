@@ -119,3 +119,10 @@
 .aws-document-grid .aws-file-state{white-space:normal}
 .aws-document-grid .aws-empty{grid-column:1/-1}
 @media(max-width:760px){.aws-library-filter{gap:6px;flex-wrap:wrap}.aws-library-filter input{min-width:100px}.aws-library-count{font-size:10px}.aws-drop-target{flex-wrap:wrap}.aws-drop-target label{margin-left:0}.aws-document-row:has(.aws-document-symbol input){grid-template-columns:54px minmax(0,1fr)}.aws-document-grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:7px}.aws-document-grid .aws-document-row{padding:9px}}
+
+/* Saved Drive profiles: local account switcher with no token persistence. */
+.aws-profile-list{display:grid;gap:6px;margin:8px 0 12px}
+.aws-profile-item{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px 10px;background:#f3eee2;border:1px solid var(--ws-line);border-radius:4px}
+.aws-profile-item>svg{color:#41665f}
+.aws-profile-item strong{font-size:12px;overflow-wrap:anywhere}
+.aws-profile-active{font-size:11px;color:#41665f;font-weight:600}
