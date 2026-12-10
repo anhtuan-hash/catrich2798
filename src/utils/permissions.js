@@ -460,6 +460,7 @@ export function hasRouteAccess(user, route, selectedTool = null) {
   if (RETIRED_ROUTES.has(route)) return false;
   if (PUBLIC_ROUTES.has(route)) return true;
   if (!user) return false;
+  if (route === 'workspace') return user.approved !== false && Boolean(user.id || user.email);
   if (isAdminRole(user.role)) return true;
   if (route === 'work-hub') return [SYSTEM_ROLES.DEPARTMENT_HEAD, SYSTEM_ROLES.TEACHER].includes(normalizeSystemRole(user.role, SYSTEM_ROLES.GUEST));
   if (route === 'admin' || route === 'app-vault') return false;
