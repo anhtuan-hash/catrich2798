@@ -42,6 +42,8 @@ import './features/hue-editorial/heroes.css';
 import './features/hue-editorial/full-frame-heroes.css';
 import './features/hue-editorial/dashboard-hero-geometry.css';
 import useDashboardHeroGeometry from './features/hue-editorial/useDashboardHeroGeometry.js';
+import { installMorphingHeroes } from './features/hue-editorial/morphingHeroRuntime.mjs';
+import './features/hue-editorial/morphing-hero.css';
 import useFullFrameHeroTone from './features/hue-editorial/useFullFrameHeroTone.js';
 import useHueMotion from './features/hue-motion/useHueMotion.js';
 import './styles/hide-conduct-period.css';
@@ -271,6 +273,7 @@ function normalizeMetroIntensity(value) {
 function App() {
   useFullFrameHeroTone();
   useDashboardHeroGeometry();
+  useEffect(() => installMorphingHeroes(), []);
   const presentation = usePresentationMode();
   const [route, setRoute] = useState(getInitialRoute);
   const [language, setLanguage] = useState(() => localStorage.getItem('bet-language') || 'vi');
