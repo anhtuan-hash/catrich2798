@@ -12,15 +12,17 @@ const clamp = (n,lo,hi) => Math.max(lo,Math.min(hi,n));
 const mix = (a,b,t) => a+(b-a)*t;
 const LOGO_BODY = FISH.slice(0,FISH.lastIndexOf(' M '));
 const LOGO_EYE = FISH.slice(FISH.lastIndexOf(' M '));
-const PALETTE = ['#022F60','#286779','#427f89','#376780','#659b9d'];
+const PALETTE = ['#022F60','#286779','#427f89','#376780','#659b9d','#164d72','#397782','#51898e','#244f6b'];
 const SCHOOL_SIZE=PALETTE.length;
 const MEMBERS=Array.from({length:SCHOOL_SIZE},(_,i)=>i);
-const SCALES=[1,.82,.70,.64,.58];
-const TAIL_PERIOD=[430,310,365,405,340];
-const TAIL_AMPLITUDE=[15,20,17,16,19];
+// Two larger adults, three medium fish, and four juveniles.
+const SCALES=[1.65,1.32,1.03,.92,.83,.69,.61,.54,.48];
+const TAIL_PERIOD=[530,465,390,420,365,330,355,310,345];
+const TAIL_AMPLITUDE=[15,16,18,16,19,20,17,21,18];
+const LIFTS=[0,2,4,1,5,2,6,3,5];
 // Shared, non-personal animation state. Absolute wall time, not render frames,
 // determines the current phase. Same-origin tabs share the same random route.
-const TIMELINE_KEY='av-living-koi-independent-v3';
+const TIMELINE_KEY='av-living-koi-nine-v4';
 const PRESENCE_KEY='av-living-koi-presence-v1';
 const MUSIC_OFF_KEY='av-drive-music-off-v1';
 const PRESENCE_TTL=90000;
@@ -94,9 +96,13 @@ const RESTS=[
   ['happy','bubbles','peek','nod'],
   ['peek','nap','happy','bubbles'],
   ['nod','peek','nap','bubbles'],
-  ['happy','peek','bubbles','nap']
+  ['happy','peek','bubbles','nap'],
+  ['peek','nod','happy','bubbles'],
+  ['nap','bubbles','peek','nod'],
+  ['happy','bubbles','nod','peek'],
+  ['peek','happy','nap','bubbles']
 ];
-const SPEED=[35,27,31,38,29]; // milliseconds per pixel, independently paced
+const SPEED=[41,37,31,35,33,28,34,29,32]; // milliseconds per pixel, independently paced
 const clampF=f=>clamp(f,0,1);
 
 // Build each outing from actual, visible navigation targets. No synthetic
@@ -118,16 +124,16 @@ function visibleStops(nav,g){
 }
 // Each individual owns its own itinerary, direction, speed and resting time.
 function makeJourney(nav,g){
-  const duration=rand(132000,152000), width=g.right-g.left;
+  const width=g.right-g.left, duration=clamp(rand(143000,163000)+Math.max(0,width-1350)*45,143000,235000);
   const all=visibleStops(nav,g);
   const stops=all.length?all:[.15,.32,.49,.67,.84];
   const pool=[0,...stops,1];
-  const meeting=pick(stops), first=pick(MEMBERS), second=pick(MEMBERS.filter(i=>i!==first));
+  const meeting=pick(stops.filter(f=>f<=.67).length?stops.filter(f=>f<=.67):[.45]), first=pick(MEMBERS), second=pick(MEMBERS.filter(i=>i!==first));
   const meetAt=duration*.47, meetLength=rand(4000,6000);
   const meetAction=pick(['chat','dance','kiss']);
   const tracks=MEMBERS.map(i=>{
     const phases=[];let time=0,previous=home();
-    const lift=[0,3,6,2,5][i];
+    const lift=LIFTS[i];
     const add=(kind,ms,to,extra={})=>{
       if(ms<1)return;
       phases.push({kind,duration:ms,from:previous,to,...extra});time+=ms;previous=to;
@@ -160,16 +166,17 @@ function makeJourney(nav,g){
       go(goal);
       while(deadline-time>1)rest(Math.min(deadline-time,rand(3000,7000)));
     };
-    const depart=rand(1700,4200)+i*rand(1100,2100);
+    const depart=rand(1500,4200)+i*rand(700,1250);
     add('dock',depart,home());
     add('leave',rand(2100,3100),location(0,1));
     if(i===first||i===second){
       const side=i===first?1:-1;
-      const target=location(meeting,side,-side*26);
+      const gap=25+10*(SCALES[first]+SCALES[second]);
+      const target=location(meeting,side,-side*gap);
       wanderUntil(meetAt,target);
       add(meetAction,meetLength,target,{side});
     }
-    const returnAt=duration-rand(13000,26000)-i*700;
+    const returnAt=duration-rand(12000,22000)-i*450;
     wanderUntil(returnAt,location(0,-1));
     add('home',rand(2200,3500),home());
     add('dock',duration-time,home());
@@ -229,15 +236,16 @@ export default function NavigationMusicalKoi({navRef}) {
       const y=img.top-rect.top+(img.height-610*unit)/2+(606-138)*unit;
       const margin=Math.min(82,rect.width*.19);
       const left=Math.min(rect.width-margin-32,x+margin),right=Math.max(left+32,rect.width-margin);
-      return {x,y,left,right,lane:rect.height-12,unit,width:rect.width};
+      return {x,y,left,right,lane:rect.height-12,unit,width:rect.width,height:rect.height};
     };
+    const swimmingScale=(g,i)=>Math.min(clamp(g.unit*1.25,.046,.083)*SCALES[i]*Math.min(1,g.width/400),Math.max(.035,(g.height-10)/280));
     const at=(p,g,i)=>({
-      x:clamp(mix(g.left,g.right,p.f)+p.offset*Math.min(1,g.width/650),15,g.width-15),
-      y:g.lane-p.lift,face:p.face,alpha:p.alpha,angle:0,stretch:1,
-      scale:clamp(g.unit*1.25,.046,.083)*SCALES[i]*Math.min(1,g.width/400),
+      x:clamp(mix(g.left,g.right,p.f)+p.offset*Math.min(1,g.width/650),Math.max(15,235*swimmingScale(g,i)),g.width-Math.max(15,235*swimmingScale(g,i))),
+      y:g.lane-p.lift-Math.max(0,SCALES[i]-1)*4,face:p.face,alpha:p.alpha,angle:0,stretch:1,
+      scale:swimmingScale(g,i),
       bend:Math.sin(clock/TAIL_PERIOD[i]+i*1.9)*TAIL_AMPLITUDE[i],blink:false,bubble:0,brandBlend:0,smile:0
     });
-    const homeAt=(g,i)=>({x:g.x,y:g.y,face:1,alpha:0,angle:0,stretch:1,scale:g.unit*SCALES[i],bend:0,blink:false,bubble:0,brandBlend:1,smile:0});
+    const homeAt=(g,i)=>({x:g.x,y:g.y,face:1,alpha:0,angle:0,stretch:1,scale:g.unit*Math.min(1,SCALES[i]),bend:0,blink:false,bubble:0,brandBlend:1,smile:0});
     const interpolate=(a,b,t)=>({
       ...a,x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),scale:mix(a.scale,b.scale,t),
       face:a.face===b.face?a.face:mix(a.face,b.face,ease(t)),
@@ -249,7 +257,7 @@ export default function NavigationMusicalKoi({navRef}) {
         const f=fish[i];
         f.group.setAttribute('transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+') rotate('+p.angle.toFixed(2)+') scale('+(p.scale*p.face).toFixed(4)+' '+(p.scale*p.stretch).toFixed(4)+') translate(-730 -606)');
         f.group.setAttribute('opacity',String(p.alpha));
-        const eyelid=p.blink?1:softBlink(clock+800+i*1250,7900-i*410);
+        const eyelid=p.blink?1:softBlink(clock+800+i*1250,7900-i*310);
         const brand=clamp(p.brandBlend||0,0,1);
         if(brand>.001)f.logo.setAttribute('d',logoContour(p.bend*(1-brand)));
         f.logo.setAttribute('opacity',String(brand));
@@ -259,8 +267,9 @@ export default function NavigationMusicalKoi({navRef}) {
         f.fin.setAttribute('d','M 765 599 Q 783 '+(615+p.bend*.24)+' 806 '+(615+p.bend*.18)+' Q 795 603 787 597 Z');
         f.fin.setAttribute('opacity',String((1-brand)*.40));
         f.bubbles.forEach((node,j)=>{
+          if(p.alpha*p.bubble<.005){node.setAttribute('opacity','0');return;}
           const age=(clock/1800+j*.32+i*.24)%1;
-          node.setAttribute('cx',String(p.x+p.face*(12+age*5)+Math.sin(age*6+j)*2));
+          node.setAttribute('cx',String(p.x+p.face*(206*p.scale+age*5)+Math.sin(age*6+j)*2));
           node.setAttribute('cy',String(p.y-3-age*12));
           node.setAttribute('r',String((1.1+j*.35)*(.65+age*.5)));
           node.setAttribute('opacity',String(p.alpha*p.bubble*Math.sin(age*Math.PI)*.65));
@@ -324,9 +333,11 @@ export default function NavigationMusicalKoi({navRef}) {
         for(let i=0;i<poses.length;i++)for(let j=i+1;j<poses.length;j++){
           const a=poses[i],b=poses[j];
           if(a.alpha<.7||b.alpha<.7)continue;
-          const near=clamp(1-Math.abs(a.x-b.x)/24,0,1);
-          if(near>0)b.y-=near*3;
+          const gap=Math.max(24,205*(a.scale+b.scale));
+          const near=clamp(1-Math.abs(a.x-b.x)/gap,0,1);
+          if(near>0)b.y-=near*2.2;
         }
+        poses.forEach(p=>{if(p.brandBlend<.05)p.y=clamp(p.y,115*p.scale+2,g.height-112*p.scale-2);});
         render(poses);
       }
       frame=requestAnimationFrame(tick);
