@@ -106,3 +106,8 @@ const recoveredDoc=recoverPlan.records.find(r=>r.kind==='document');assert.equal
 const {default:RecoveryZip}=await import('jszip');const testZip=new RecoveryZip();testZip.file('metadata.json',JSON.stringify(recoveryFixture));testZip.file('documents/d/sample.txt','sample');
 const recoveryRead=await readRecoveryZip(await testZip.generateAsync({type:'blob'}),()=>String(++recoverySeq));assert.equal(recoveryRead.records.length,3);assert.equal(await recoveryRead.records.find(r=>r.kind==='document').blob.text(),'sample');
 console.log('Workspace offline ZIP recovery, account isolation, draft remapping and no automatic Drive upload passed.');
+
+const {taskState,taskPriority,orderTasks}=await import('../src/features/workspace/taskBoardModel.js');
+const taskFixture=[{id:'a',title:'Write',priority:'low',due:'2026-12-10'},{id:'b',title:'Review',status:'doing',priority:'high',due:'2026-12-09'},{id:'c',title:'Done',completed:true,priority:'high',due:'2026-12-09'}];
+assert.equal(taskState(taskFixture[0]),'todo');assert.equal(taskState(taskFixture[1]),'doing');assert.equal(taskState(taskFixture[2]),'done');assert.equal(taskPriority({}),'normal');assert.deepEqual(orderTasks(taskFixture,{todayOnly:true,now:Date.parse('2026-12-10T08:00:00Z')}).map(t=>t.id),['b','a']);
+console.log('Workspace Kanban status, priorities and task filters passed.');
