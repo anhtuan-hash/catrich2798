@@ -108,3 +108,8 @@
 @media(max-width:390px){.av-cc-panel .av-cc-tabs button{font-size:10px}.av-cc-quick-grid{gap:4px}.av-cc-panel .av-cc-quick-grid button{border-radius:12px}.av-cc-metrics button strong{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.av-dynamic-hub .av-cc-panel,.av-cc-wave.is-playing i{animation:none!important}}
 html[data-theme="dark"] .av-dynamic-hub .av-cc-panel{background:#f9f8f5!important;color:#1b2c42!important}
+
+/* The real Google Drive filename, not a fabricated music title. */
+.av-cc-player-copy{min-width:0}
+.av-cc-player-copy .av-cc-track-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-size:12px;font-weight:680;color:#1f314a;line-height:1.45}
+.av-cc-player-copy .av-cc-player-status{font-size:10px;color:#607086}
