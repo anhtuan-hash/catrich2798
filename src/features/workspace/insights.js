@@ -34,13 +34,24 @@ export function localDay(value){
  const get=k=>parts.find(p=>p.type===k)?.value;return get('year')+'-'+get('month')+'-'+get('day');
 }
 export function dailyActivity(events,days=7,now=Date.now()){
- return Array.from({length:days},(_,i)=>{
- const day=localDay(now-(days-1-i)*86400000);
- const start=Date.parse(day+'T00:00:00+07:00'),end=start+86400000;
- const group=events.filter(e=>localDay(e.createdAt)===day);
- const samples=events.filter(e=>e.action==='active.sample'&&Number.isFinite(Date.parse(e.createdAt))).map(e=>{const b=Date.parse(e.createdAt),a=b-Math.min(Number(e.durationMs)||0,15000);const lo=Math.max(a,start),hi=Math.min(b,end);return {...e,createdAt:new Date(Math.max(start,hi)||start).toISOString(),durationMs:Math.max(0,hi-lo)};});
- return {day,ms:unionDuration(samples),documents:new Set(group.map(e=>e.documentId).filter(Boolean)).size,events:group.filter(e=>e.action!=='active.sample').length};
- });
+ days=Math.min(366,Math.max(1,Math.trunc(Number(days)||7)));
+ const last=Date.parse(localDay(now)+'T00:00:00+07:00');
+ const first=last-(days-1)*86400000;
+ const bins=Array.from({length:days},(_,i)=>({day:localDay(first+i*86400000),samples:[],documents:new Set(),events:0}));
+ for(const e of events){
+  const ts=Date.parse(e.createdAt);if(!Number.isFinite(ts))continue;
+  const index=Math.floor((ts-first)/86400000);
+  if(index>=0&&index<days){if(e.documentId)bins[index].documents.add(e.documentId);if(e.action!=='active.sample')bins[index].events++;}
+  if(e.action!=='active.sample')continue;
+  const duration=Math.min(15000,Math.max(0,Number(e.durationMs)||0));
+  if(!duration)continue;
+  const start=ts-duration,end=ts;
+  for(let i=Math.max(0,Math.floor((start-first)/86400000));i<=Math.min(days-1,index);i++){
+   const lo=Math.max(start,first+i*86400000),hi=Math.min(end,first+(i+1)*86400000);
+   if(hi>lo)bins[i].samples.push({action:'active.sample',createdAt:new Date(hi).toISOString(),durationMs:hi-lo});
+  }
+ }
+ return bins.map(b=>({day:b.day,ms:unionDuration(b.samples),documents:b.documents.size,events:b.events}));
 }
 export function projectRelations(rows,projectId){
  const nodes=rows.filter(r=>['document','note','task','annotation'].includes(r.kind)&&r.projectId===projectId);
