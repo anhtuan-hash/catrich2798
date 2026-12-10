@@ -121,7 +121,7 @@ export default function AugustverseDynamicHub({ currentUser, language = 'vi', ro
   const schedule = entries.find(item => item.id === 'work-hub');
   const suggestion = entries.find(item => item.id === (route === 'tool' && selectedTool?.slug === 'lesson-check-studio' ? 'gradebook-studio' : 'lesson-check-studio')) || entries.find(item => item.id === 'dashboard');
   const recents = (Array.isArray(recent) ? recent : []).map(id => entries.find(item => item.id === id)).filter(Boolean).slice(0, 3);
-  return <div className="av-dynamic-hub" ref={root} data-expanded={open ? 'true' : 'false'}>
+  return <div className="av-dynamic-hub" ref={root} data-expanded={open ? 'true' : 'false'} data-weather-code={weather?.code ?? undefined} data-weather-at={weather?.at ?? undefined} data-weather-day={weather ? String(weather.day) : undefined}>
     <button className="av-hub-summary" type="button" ref={trigger} onClick={toggle} aria-expanded={open} aria-label={vi ? 'Mở Dynamic Hub: thời tiết, thời gian và tiện ích' : 'Open Dynamic Hub: weather, time and shortcuts'}>
       <span className="av-hub-weather" title={CITIES[city].name + ' · Open-Meteo'}><span className="av-hub-weather-icon"><Glyph name={weather ? weatherGlyph(weather.code, weather.day) : 'cloud'}/></span><span><b>{weather ? weather.temp + '°C' : '—°C'}</b><small>{CITIES[city].name}</small></span></span>
       <span className="av-hub-clock"><b>{clock}</b><small>{date}</small></span>

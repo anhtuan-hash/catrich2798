@@ -67,7 +67,7 @@ function resolveTimeline(nav,g,existing){
 }
 // V5: restrained, logo-derived curves, an articulated tail and a tiny cut-out eye.
 // Tail motion modifies the contour itself, never creates a detached stroke.
-const motionContour = (wag, flex, eyelid=0, smile=0) => {
+export const motionContour = (wag, flex, eyelid=0, smile=0) => {
   const w=clamp(wag,-30,30), f=clamp(flex,-1,1);
   const upper=572+w*.75, lower=690+w;
   const eyeH=10.5*(1-clamp(eyelid,0,1));

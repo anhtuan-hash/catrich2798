@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, CalendarDays, Compass, Search, X, BarChart3, Settings2 } from 'lucide-react';
+import { motionContour } from '../components/NavigationMusicalKoi.jsx';
 
 const GRADES=[10,11,12];
 // Living World V2: own paint clock, independent of legacy CSS animation rules.
@@ -9,13 +10,31 @@ const PETALS=Array.from({length:13},(_,i)=>({
 }));
 const SHINES=Array.from({length:15},(_,i)=>({x:.04+(i*.193)% .92,y:.70+(i*.073)% .25,phase:i*.71,width:.035+(i*.019)% .075}));
 const cap=(n,a,b)=>Math.max(a,Math.min(b,n));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>{t=cap(t,0,1);return t*t*(3-2*t);};
+const localClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function sceneConditions(){
+  const [hour,minute]=localClock.format(new Date()).split(':').map(Number),h=hour+minute/60;
+  const hub=document.querySelector('.av-dynamic-hub[data-weather-code]');
+  const at=Number(hub?.dataset.weatherAt), code=Number(hub?.dataset.weatherCode);
+  return {hour:h,code:at&&Date.now()-at<7200000&&Number.isFinite(code)?code:null,
+    night:Math.max(smooth((h-18)/1.3)*(h>=18?1:0),h<6?1-smooth((h-4.8)/1.2):0),
+    dawn:Math.max(0,1-Math.abs(h-6.2)/1.7), dusk:Math.max(0,1-Math.abs(h-17.4)/1.9)};
+}
+function motionAllowed(){return !window.matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.motionEnabled!=='false';}
+const FLOCK=Array.from({length:5},(_,i)=>({x:i*.024,y:Math.sin(i*1.6)*.023,phase:i*.8}));
+
 function LivingScene({paused}){
-  const canvas=useRef(null);
+  const canvas=useRef(null),clockRef=useRef(0),nextTrip=useRef(19);
   useEffect(()=>{
     const el=canvas.current,stage=el?.parentElement,ctx=el?.getContext('2d');
     if(!el||!stage||!ctx)return;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame=0,last=0,elapsed=0,w=0,h=0,scale=1,hover=null,hoverAlpha=0,hoverBox=null;
+    let frame=0,last=0,elapsed=clockRef.current,w=0,h=0,scale=1,hover=null,hoverAlpha=0,hoverBox=null;
+    let condition=sceneConditions(),nextCondition=0,trip=null;
+    const boat=document.createElement('canvas'),boatCtx=boat.getContext('2d');
+    let boatKey='';
+    const release=()=>{if(trip?.node)trip.node.removeAttribute('data-av-river-guest');trip=null;};
     let disposed=false;
     const clear=()=>ctx.clearRect(0,0,w,h);
     const enabled=()=>!paused&&!document.hidden&&!reduced.matches&&document.documentElement.dataset.motionEnabled!=='false'&&Boolean(stage.querySelector('.av-cinematic-master-hero'));
@@ -30,13 +49,58 @@ function LivingScene({paused}){
     const onOut=e=>{const gate=getGate(e.target);if(gate&&getGate(e.relatedTarget)!==gate&&hover===gate)hover=null;};
     const draw=now=>{
       frame=0;if(disposed)return;
-      if(!enabled()){clear();last=0;return;}
+      if(!enabled()){release();clear();last=0;return;}
       if(last&&now-last<32){frame=requestAnimationFrame(draw);return;}
-      const dt=last?Math.min(.08,(now-last)/1000):0;last=now;elapsed+=dt;clear();
+      const dt=last?Math.min(.08,(now-last)/1000):0;last=now;elapsed+=dt;clockRef.current=elapsed;clear();
       // Follow the actual art plane, including very wide windows.
       const art=stage.querySelector('.av-master-scene-image');
       const sr=stage.getBoundingClientRect(),ar=art?.getBoundingClientRect();
       const aw=ar?.width||w,ah=ar?.height||h,ax=ar?ar.left-sr.left:0,ay=ar?ar.top-sr.top:0;
+      if(elapsed>=nextCondition){condition=sceneConditions();nextCondition=elapsed+2;}
+      const {night,dawn,dusk,code}=condition;
+      // Atmosphere is restricted to the right-hand sky, leaving headline contrast intact.
+      const sky=ctx.createRadialGradient(ax+aw*.73,ay+ah*.06,0,ax+aw*.73,ay+ah*.06,aw*.48);
+      sky.addColorStop(0,night>.05?'rgba(35,57,109,'+(.34*night)+')':'rgba(255,157,79,'+(.19*Math.max(dawn,dusk))+')');
+      sky.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.save();ctx.fillStyle=sky;ctx.fillRect(ax+aw*.39,ay,aw*.61,ah*.51);ctx.restore();
+      if(night>.02){
+        ctx.save();ctx.globalAlpha=night*.88;ctx.fillStyle='#fff1c7';
+        ctx.beginPath();ctx.arc(ax+aw*.81,ay+ah*.085,ah*.025,0,Math.PI*2);ctx.fill();
+        for(let i=0;i<16;i++){ctx.globalAlpha=night*(.25+.5*(.5+.5*Math.sin(elapsed*.6+i)));ctx.beginPath();ctx.arc(ax+aw*(.43+(i*.137)% .53),ay+ah*(.025+(i*.053)% .16),.8+i%3*.38,0,Math.PI*2);ctx.fill();}
+        ctx.restore();
+      }
+      // Rock the original painted boat and its reflection as a feathered local
+      // image region. The underlying panorama is never replaced or downloaded again.
+      if(boatCtx&&art?.complete&&art.naturalWidth&&aw>800){
+        const bx=ax+aw*.14,by=ay+ah*.765,bw=aw*.228,bh=ah*.24;
+        const pw=Math.max(1,Math.ceil(bw)),ph=Math.max(1,Math.ceil(bh)),key=pw+'x'+ph;
+        if(boatKey!==key){boat.width=pw;boat.height=ph;boatKey=key;}
+        const sx=(bx-bw/2-ax)/aw*art.naturalWidth,sy=(by-bh/2-ay)/ah*art.naturalHeight;
+        const sw=bw/aw*art.naturalWidth,sh=bh/ah*art.naturalHeight;
+        boatCtx.setTransform(1,0,0,1,0,0);boatCtx.clearRect(0,0,pw,ph);
+        boatCtx.save();boatCtx.translate(pw/2,ph/2);boatCtx.rotate(Math.sin(elapsed*.48)*.014);boatCtx.translate(Math.sin(elapsed*.36)*3.8,Math.sin(elapsed*.61)*1.5);
+        boatCtx.drawImage(art,sx,sy,sw,sh,-pw/2-8,-ph/2-5,pw+16,ph+10);boatCtx.restore();
+        boatCtx.globalCompositeOperation='destination-in';boatCtx.save();boatCtx.translate(pw/2,ph/2);boatCtx.scale(pw/2,ph/2);
+        const mask=boatCtx.createRadialGradient(0,0,0,0,0,1);mask.addColorStop(0,'#fff');mask.addColorStop(.72,'#fff');mask.addColorStop(1,'#ffffff00');boatCtx.fillStyle=mask;boatCtx.fillRect(-1,-1,2,2);boatCtx.restore();boatCtx.globalCompositeOperation='source-over';
+        ctx.drawImage(boat,bx-bw/2,by-bh/2,bw,bh);
+      }
+      // A flock crosses the mountain horizon only occasionally, with individual wing beats.
+      const birdTime=(elapsed+7)%43;
+      if(birdTime<15){
+        const t=birdTime/15,alpha=Math.sin(t*Math.PI)*.72;
+        ctx.save();ctx.strokeStyle=night>.5?'#c1c8d5':'#304c58';ctx.lineWidth=1.5;ctx.lineCap='round';ctx.globalAlpha=alpha;
+        FLOCK.forEach((b,i)=>{const x=ax+aw*(.39+t*.53+b.x),y=ay+ah*(.13+b.y+Math.sin(t*3+i)*.009),wing=(5+i%3*1.4)*cap(aw/1250,.7,1.2),flap=Math.sin(elapsed*4+b.phase)*wing*.65;ctx.beginPath();ctx.moveTo(x-wing,y-flap);ctx.quadraticCurveTo(x-wing*.4,y-3,x,y);ctx.quadraticCurveTo(x+wing*.4,y-3,x+wing,y-flap);ctx.stroke();});
+        ctx.restore();
+      }
+      // Reuse the selected city's current weather. Unknown/stale data stays neutral.
+      if(code!==null){
+        if(code>=51&&code<=99){
+          ctx.save();ctx.strokeStyle='#e1eef4';ctx.lineWidth=1;ctx.globalAlpha=.28;
+          for(let i=0;i<42;i++){const x=ax+aw*(.40+(i*.137)% .60),y=ay+ah*((elapsed*(.17+i%4*.04)+i*.083)%1);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+14+i%4*3);ctx.stroke();}ctx.restore();
+        }else if(code>=1&&code<=48){
+          for(let i=0;i<3;i++){const x=ax+aw*(.49+((elapsed*.009+i*.19)% .51)),y=ay+ah*(.055+i*.037);ctx.save();ctx.translate(x,y);ctx.scale(aw*.105,ah*.035);const mist=ctx.createRadialGradient(0,0,0,0,0,1);mist.addColorStop(0,'#fffdf23d');mist.addColorStop(1,'#fffdf200');ctx.fillStyle=mist;ctx.fillRect(-1,-1,2,2);ctx.restore();}
+        }else if(code===0&&night<.2){const sun=ctx.createRadialGradient(ax+aw*.59,ay+ah*.21,0,ax+aw*.59,ay+ah*.21,ah*.27);sun.addColorStop(0,'rgba(255,231,156,'+(.09+.035*Math.sin(elapsed*.5))+')');sun.addColorStop(1,'#fff1ba00');ctx.fillStyle=sun;ctx.fillRect(ax+aw*.4,ay,aw*.5,ah*.55);}
+      }
       // Distinct falling red blossom petals: curved vector silhouette, no image fetch.
       for(const [i,p] of PETALS.entries()){
         const t=(elapsed/p.duration+p.offset)%1;
@@ -60,6 +124,27 @@ function LivingScene({paused}){
         gradient.addColorStop(0,'#fff3cb00');gradient.addColorStop(.5,i%3===0?'#fff3cf':'#fffdf1');gradient.addColorStop(1,'#fff3cb00');
         ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=gradient;ctx.lineWidth=1.2+(i%3)*.45;ctx.beginPath();ctx.moveTo(x-half,y);ctx.quadraticCurveTo(x,y+1.9*Math.sin(elapsed+i),x+half,y);ctx.stroke();ctx.restore();
       }
+      // Borrow an actual member of the navigation school; its itinerary keeps
+      // running underneath, so the same fish returns to its current position.
+      if(!trip&&elapsed>=nextTrip.current){
+        const candidates=[...document.querySelectorAll('.av-navigation-musical-koi [data-koi]')].filter(n=>{
+          const r=n.getBoundingClientRect();return Number(n.getAttribute('opacity'))>.9&&r.width>10&&r.left>sr.left+w*.44&&r.right<sr.right-w*.06;
+        });
+        const node=candidates[Math.floor(Math.random()*candidates.length)];
+        if(node){const r=node.getBoundingClientRect();trip={node,start:elapsed,x:r.left+r.width/2-sr.left,y:r.top+r.height/2-sr.top,size:cap(r.width/413,.034,.10),color:node.querySelector('[data-motion-body]')?.getAttribute('fill')||'#022f60'};node.setAttribute('data-av-river-guest','true');}
+        nextTrip.current=elapsed+(node?35+Math.random()*16:3);
+      }
+      if(trip){
+        const t=elapsed-trip.start,r=trip.node.getBoundingClientRect(),live=trip.node.isConnected&&Number(trip.node.getAttribute('opacity'))>.12;
+        if(!live||t>=19){release();}else{
+          const tx=ax+aw*.77,ty=ay+ah*.87;let x,y,angle,face=1;
+          if(t<5){const q=smooth(t/5);x=lerp(trip.x,tx,q)+Math.sin(q*Math.PI)*aw*.075;y=lerp(trip.y,ty,q);angle=65*Math.sin(Math.PI*q);}
+          else if(t<14){const q=(t-5)/9; x=tx+Math.sin(q*Math.PI*2)*aw*.13;y=ty+Math.sin(q*Math.PI*4)*ah*.023;face=Math.cos(q*Math.PI*2)>=0?1:-1;angle=Math.sin(q*Math.PI*4)*8;}
+          else{const q=smooth((t-14)/5);x=lerp(tx,r.left+r.width/2-sr.left,q);y=lerp(ty,r.top+r.height/2-sr.top,q);angle=-65*Math.sin(q*Math.PI);}
+          if(t>=5&&t<14){ctx.save();ctx.strokeStyle='#fff7d5';ctx.globalAlpha=.42;ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(x,y+4,15+Math.sin(elapsed*1.7)*4,4,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
+          ctx.save();ctx.translate(x,y);ctx.rotate(angle*Math.PI/180);ctx.scale(trip.size*face,trip.size);ctx.translate(-730,-606);ctx.fillStyle=trip.color;ctx.fill(new Path2D(motionContour(Math.sin(elapsed*6)*17,Math.sin(elapsed*3),0,0)),'evenodd');ctx.restore();
+        }
+      }
       if(hover?.isConnected){const r=hover.getBoundingClientRect();hoverBox={x:r.left-sr.left+r.width/2,y:r.bottom-sr.top-1,width:r.width};}
       hoverAlpha=cap(hoverAlpha+(hover?1:-1)*dt*3,0,1);
       if(hoverBox&&hoverAlpha>0){
@@ -71,7 +156,7 @@ function LivingScene({paused}){
       }
       frame=requestAnimationFrame(draw);
     };
-    const sync=()=>{if(enabled()&&!frame){last=0;frame=requestAnimationFrame(draw);}else if(!enabled()){cancelAnimationFrame(frame);frame=0;last=0;clear();}};
+    const sync=()=>{if(enabled()&&!frame){last=0;frame=requestAnimationFrame(draw);}else if(!enabled()){cancelAnimationFrame(frame);frame=0;last=0;release();clear();}};
     const ro=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;
     ro?.observe(stage);resize();
     stage.addEventListener('pointerover',onOver);stage.addEventListener('pointerout',onOut);
@@ -79,7 +164,7 @@ function LivingScene({paused}){
     document.addEventListener('visibilitychange',sync);reduced.addEventListener?.('change',sync);
     const motionObserver=new MutationObserver(sync);motionObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion-enabled']});
     sync();
-    return()=>{disposed=true;cancelAnimationFrame(frame);ro?.disconnect();motionObserver.disconnect();document.removeEventListener('visibilitychange',sync);reduced.removeEventListener?.('change',sync);stage.removeEventListener('pointerover',onOver);stage.removeEventListener('pointerout',onOut);stage.removeEventListener('focusin',onOver);stage.removeEventListener('focusout',onOut);clear();};
+    return()=>{disposed=true;release();cancelAnimationFrame(frame);ro?.disconnect();motionObserver.disconnect();document.removeEventListener('visibilitychange',sync);reduced.removeEventListener?.('change',sync);stage.removeEventListener('pointerover',onOver);stage.removeEventListener('pointerout',onOut);stage.removeEventListener('focusin',onOver);stage.removeEventListener('focusout',onOut);clear();};
   },[paused]);
   return <canvas ref={canvas} className="av-living-canvas" aria-hidden="true" style={{position:'absolute',inset:0,width:'100%',height:'100%',zIndex:4,pointerEvents:'none',display:'block'}}/>;
 }
@@ -97,10 +182,39 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
   const [sort,setSort]=useState('alpha');
   const [pageVisible,setPageVisible]=useState(()=>!document.hidden);
   useEffect(()=>{const sync=()=>setPageVisible(!document.hidden);document.addEventListener('visibilitychange',sync);return()=>document.removeEventListener('visibilitychange',sync);},[]);
-  const stage=useRef(null), dialog=useRef(null), previousFocus=useRef(null);
-  const close=()=>{dialog.current?.close();setPanel(null);requestAnimationFrame(()=>previousFocus.current?.focus({preventScroll:true}));};
-  const show=(value,event)=>{previousFocus.current=event.currentTarget;setQuery('');setPanel(value);};
-  useEffect(()=>{if(panel!==null&&!dialog.current?.open)dialog.current?.showModal();},[panel]);
+  const stage=useRef(null), dialog=useRef(null), previousFocus=useRef(null),journey=useRef(null);
+  const finishClose=()=>{journey.current?.cancel();journey.current=null;dialog.current?.close();setPanel(null);requestAnimationFrame(()=>previousFocus.current?.focus({preventScroll:true}));};
+  const portalFrames=()=>{
+    const d=dialog.current,g=previousFocus.current;if(!d||!g?.matches('.av-grade-portal'))return null;
+    const a=g.getBoundingClientRect(),b=d.getBoundingClientRect();if(!b.width||!b.height)return null;
+    const dx=a.left+a.width/2-b.left-b.width/2,dy=a.top+a.height/2-b.top-b.height/2;
+    return [{transform:'translate('+dx+'px,'+dy+'px) scale('+cap(a.width/b.width,.1,1)+','+cap(a.height/b.height,.1,1)+')',opacity:.35,borderRadius:'42% 42% 12px 12px'},{transform:'none',opacity:1,borderRadius:'20px'}];
+  };
+  const close=(instant=false)=>{
+    if(instant||!motionAllowed()||!dialog.current?.animate){finishClose();return;}
+    journey.current?.cancel();const frames=portalFrames();if(!frames){finishClose();return;}
+    const anim=dialog.current.animate([...frames].reverse(),{duration:420,easing:'cubic-bezier(.45,0,.3,1)',fill:'both'});
+    journey.current=anim;anim.onfinish=finishClose;
+  };
+  const show=(value,event)=>{journey.current?.cancel();previousFocus.current=event.currentTarget;setQuery('');setPanel(value);};
+  useEffect(()=>{
+    const d=dialog.current;if(panel===null||!d||d.open)return;
+    d.showModal();const frames=portalFrames();
+    if(frames&&motionAllowed()&&d.animate){const anim=d.animate(frames,{duration:560,easing:'cubic-bezier(.2,.75,.25,1)',fill:'both'});journey.current=anim;anim.onfinish=()=>{anim.cancel();if(journey.current===anim)journey.current=null;};}
+  },[panel]);
+  useEffect(()=>()=>journey.current?.cancel(),[]);
+  useEffect(()=>{
+    if(!motionAllowed())return;
+    let timer=0,animations=[];
+    const start=()=>{
+      const lines=[...stage.current?.querySelectorAll('.av-master-scene-content h1 > span')||[]];if(!lines.length)return false;
+      try{if(sessionStorage.getItem('av-living-ink-v3'))return true;sessionStorage.setItem('av-living-ink-v3','1');}catch{}
+      animations=lines.map((line,i)=>line.animate?.([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}],{duration:720,delay:i*210,easing:'cubic-bezier(.3,.55,.25,1)',fill:'backwards'})).filter(Boolean);
+      return true;
+    };
+    if(!start())timer=window.setTimeout(start,350);
+    return()=>{clearTimeout(timer);animations.forEach(a=>a.cancel());};
+  },[]);
   useLayoutEffect(()=>{
     const node=stage.current;
     if(!node)return;
@@ -156,9 +270,9 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
     <div className="av-scene-tools" data-guest-allow="public-home-navigation"><button type="button" onClick={e=>show('explore',e)}><Compass size={16}/>{vi?'Khám phá':'Explore'}</button></div>
     {canManagePractice&&<div className="av-scene-admin"><button type="button" onClick={onStatistics}><BarChart3 size={15}/>{vi?'Thống kê TTCM':'Statistics'}</button><button type="button" onClick={onManage}><Settings2 size={15}/>{vi?'Quản lý bài tuần':'Manage lessons'}</button></div>}
     <dialog ref={dialog} className="av-scene-dialog" onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===dialog.current)close();}} aria-labelledby="av-scene-dialog-title" data-guest-allow={selected?"public-weekly-practice":"public-home-navigation"}>
-      {panel!==null&&<div className="av-scene-dialog-inner"><header><div><small>AUGUSTVERSE / {selected?'WEEKLY ENGLISH PRACTICE':'DISCOVERY'}</small><h2 id="av-scene-dialog-title">{selected?(vi?'Tiếng Anh ':'English ')+selected:(vi?'Không gian khám phá':'Discovery')}</h2></div>{selected && !practiceLoading && !practiceError && <span className="av-dialog-lesson-total">{(practicesByGrade[selected]||[]).length}{vi?' bài luyện tập':' lessons'}</span>}<button type="button" className="av-scene-close" onClick={close} aria-label={vi?'Đóng':'Close'}><X size={21}/></button></header>
+      {panel!==null&&<div className="av-scene-dialog-inner"><header><div><small>AUGUSTVERSE / {selected?'WEEKLY ENGLISH PRACTICE':'DISCOVERY'}</small><h2 id="av-scene-dialog-title">{selected?(vi?'Tiếng Anh ':'English ')+selected:(vi?'Không gian khám phá':'Discovery')}</h2></div>{selected && !practiceLoading && !practiceError && <span className="av-dialog-lesson-total">{(practicesByGrade[selected]||[]).length}{vi?' bài luyện tập':' lessons'}</span>}<button type="button" className="av-scene-close" onClick={()=>close()} aria-label={vi?'Đóng':'Close'}><X size={21}/></button></header>
       {selected?<><div className="av-practice-search"><label><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={vi?'Tìm bài tập…':'Search lessons…'}/></label><select value={sort} onChange={e=>setSort(e.target.value)} aria-label={vi?'Sắp xếp':'Sort'}><option value="alpha">ABC</option><option value="date">{vi?'Ngày công bố':'Publication date'}</option></select></div>
-      <div className="av-practice-list">{practiceLoading?<p role="status">{vi?'Đang tải bài tập…':'Loading lessons…'}</p>:practiceError?<button type="button" onClick={onRetry}>{vi?'Không tải được. Thử lại':'Could not load. Retry'}</button>:items.length===0?<p>{vi?'Không tìm thấy bài tập.':'No lessons found.'}</p>:items.map(item=><button type="button" key={item.id} onClick={()=>{close();onOpenPractice(item);}}><span><b>{item.title}</b><small>{isOpen(item)?(vi?'Mở bài luyện tập':'Open practice'):(vi?'Xem lịch công bố':'Publication schedule')}</small></span>{isOpen(item)?<ArrowRight size={18}/>:<CalendarDays size={18}/>}</button>)}</div></>:<div className="av-scene-explorer">{slideshow}{explorer}</div>}</div>}
+      <div className="av-practice-list">{practiceLoading?<p role="status">{vi?'Đang tải bài tập…':'Loading lessons…'}</p>:practiceError?<button type="button" onClick={onRetry}>{vi?'Không tải được. Thử lại':'Could not load. Retry'}</button>:items.length===0?<p>{vi?'Không tìm thấy bài tập.':'No lessons found.'}</p>:items.map(item=><button type="button" key={item.id} onClick={()=>{close(true);onOpenPractice(item);}}><span><b>{item.title}</b><small>{isOpen(item)?(vi?'Mở bài luyện tập':'Open practice'):(vi?'Xem lịch công bố':'Publication schedule')}</small></span>{isOpen(item)?<ArrowRight size={18}/>:<CalendarDays size={18}/>}</button>)}</div></>:<div className="av-scene-explorer">{slideshow}{explorer}</div>}</div>}
     </dialog>
   </div>;
 }

@@ -589,3 +589,6 @@ html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:
  html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal:is(:hover,:focus-visible)>.av-portal-number{transform:scaleX(.96)!important;}
  html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal:is(:hover,:focus-visible) .av-portal-arrow{transform:none!important;}
 }
+
+/* A borrowed fish keeps its underlying navigation journey, but is painted by the home canvas. */
+.app-shell[data-route="home"] .av-navigation-musical-koi [data-av-river-guest="true"]{visibility:hidden!important;}
