@@ -133,6 +133,21 @@ try{
  });
  assert.deepEqual(profileTest,{sameLegacy:true,first:'original',other:'other Gmail',teacher:null,wrongRejected:true});
  console.log('PASS: independent Gmail profiles, preserved legacy workspace and staff account isolation.');
+ await page.getByRole('button',{name:'Dạng lưới',exact:true}).click();
+ await expect(page.locator('.aws-document-grid')).toBeVisible();
+ await page.getByRole('button',{name:'Chọn nhiều',exact:true}).click();
+ await page.getByRole('button',{name:'Chọn tất cả kết quả',exact:true}).click();
+ await page.getByRole('button',{name:'Ghim mục đã chọn',exact:true}).click();
+ await expect.poll(()=>page.evaluate(async()=>{const f=window.workspaceFixture;return (await f.readAll(f.scopeFor('browser-test-a'))).filter(r=>r.kind==='document'&&r.pinned).length;})).toBe(2);
+ await page.getByRole('button',{name:'Bỏ ghim mục đã chọn',exact:true}).click();
+ await expect.poll(()=>page.evaluate(async()=>{const f=window.workspaceFixture;return (await f.readAll(f.scopeFor('browser-test-a'))).filter(r=>r.kind==='document'&&r.pinned).length;})).toBe(0);
+ await page.locator('.aws-library').evaluate(el=>{const transfer=new DataTransfer();transfer.items.add(new File(['local test'],'private-drop.txt',{type:'text/plain'}));el.dispatchEvent(new DragEvent('drop',{dataTransfer:transfer,bubbles:true,cancelable:true}));});
+ await expect.poll(()=>page.evaluate(async()=>{const f=window.workspaceFixture;const rows=await f.readAll(f.scopeFor('browser-test-a'));return rows.find(r=>r.name==='private-drop.txt')?.localOnly;})).toBe(true);
+ await page.getByRole('button',{name:'Dạng danh sách',exact:true}).click();
+ await expect(page.locator('.aws-document-grid')).toHaveCount(0);
+ const bulk=await page.evaluate(async()=>{const f=window.workspaceFixture,scope=f.scopeFor('bulk-test');await f.commitRecords(scope,[{id:'f',kind:'folder',title:'Destination'},{id:'d',kind:'document',name:'newest',blob:new Blob(['keep']),localOnly:true}]);await f.updateDocumentSelection(scope,['d'],{pinned:true,folderId:'f',name:'must not change',driveFileId:'bad'});const d=(await f.readAll(scope)).find(r=>r.id==='d');let rejected=false;try{await f.updateDocumentSelection(scope,['d'],{folderId:'missing'})}catch{rejected=true;}return {name:d.name,body:await d.blob.text(),pinned:d.pinned,folder:d.folderId,private:d.localOnly,driveId:d.driveFileId||null,rejected};});
+ assert.deepEqual(bulk,{name:'newest',body:'keep',pinned:true,folder:'f',private:true,driveId:null,rejected:true});
+ console.log('PASS: library grid/list, bulk pin and unpin, private drag-drop and atomic metadata safeguards.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
  console.log('PASS: real Chromium IndexedDB draft recovery, immutable versions, Office XML patch, account switch and zero external network.');
 }finally{await browser?.close();await server.close();}
