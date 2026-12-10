@@ -10,7 +10,31 @@ const EMPTY_MARK = '/augustverse-mark-swimming.svg';
 const ease = t => t*t*(3-2*t);
 const clamp = (n,lo,hi) => Math.max(lo,Math.min(hi,n));
 const mix = (a,b,t) => a+(b-a)*t;
-const FISH_CLOSED_EYE = FISH.slice(0,FISH.lastIndexOf(' M '));
+const LOGO_BODY = FISH.slice(0,FISH.lastIndexOf(' M '));
+const LOGO_EYE = FISH.slice(FISH.lastIndexOf(' M '));
+const PALETTE = ['#022F60','#286779'];
+// V5: restrained, logo-derived curves, an articulated tail and a tiny cut-out eye.
+// Tail motion modifies the contour itself, never creates a detached stroke.
+const motionContour = (wag, flex, eyelid=0, smile=0) => {
+  const w=clamp(wag,-30,30), f=clamp(flex,-1,1);
+  const upper=572+w*.75, lower=690+w;
+  const eyeH=10.5*(1-clamp(eyelid,0,1));
+  const eye=eyelid>.82
+    ? ' M 859 543 Q 868 '+(smile?534:548)+' 877 543 L 877 547 Q 868 '+(smile?538:552)+' 859 547 Z'
+    : ' M 868 '+(544-eyeH)+' C 881 '+(544-eyeH)+' 881 '+(544+eyeH)+' 868 '+(544+eyeH)+' C 855 '+(544+eyeH)+' 855 '+(544-eyeH)+' 868 '+(544-eyeH)+' Z';
+  return 'M 616 603 C 671 551 723 510 794 498 C 851 489 901 510 936 538 C 908 581 864 609 811 621 C 743 638 677 630 616 632 C 588 651 550 '+(lower-12)+' 523 '+lower+' C 548 '+(665+w*.78)+' 566 '+(639+w*.4)+' 566 618 C 565 '+(599+w*.35)+' 550 '+(upper+9)+' 543 '+upper+' C 572 '+(upper-3-f*8)+' 600 '+(588+w*.35)+' 616 603 Z'+eye;
+};
+// Same cubic outline throughout, with only local deformation toward the tail.
+// The original silhouette is shown during docking, then transitions by opacity.
+const logoContour = (amount) => LOGO_BODY.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g,(_,sx,sy)=>{
+  const x=Number(sx),y=Number(sy),k=clamp((710-x)/187,0,1);
+  return sx+' '+(y+amount*k*k).toFixed(2);
+})+LOGO_EYE;
+const softBlink = (t,period) => {
+  const phase=((t%period)+period)%period;
+  if(phase>200)return 0;
+  return Math.sin(Math.PI*phase/200);
+};
 const rand=(a,b)=>a+Math.random()*(b-a);
 const pick=items=>items[Math.floor(Math.random()*items.length)];
 const pose=(f,offset=0,face=1,alpha=1,lift=0)=>({f,offset,face,alpha,lift});
@@ -81,20 +105,14 @@ function makeJourney(nav,g){
   add('home',2500,home());
   return phases;
 }
-const bend = (d, amount) => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_,sx,sy) => {
-  const x=Number(sx), y=Number(sy);
-  const tail=clamp((710-x)/187,0,1);
-  return sx+' '+(y+amount*tail*tail).toFixed(2);
-});
-
 export default function NavigationMusicalKoi({navRef}) {
   const music=useGlobalDriveMusic(), playing=Boolean(music?.playing);
   const playingRef=useRef(playing), wake=useRef(null), overlay=useRef(null);
   useEffect(()=>{
     const svg=overlay.current,nav=navRef.current;
     if(!svg||!nav)return;
-    const fish=[...svg.querySelectorAll('[data-koi]')].map(group=>({group,path:group.querySelector('path'),bubbles:[...svg.querySelectorAll('[data-bubbles="'+group.dataset.koi+'"] circle')]}));
-    if(fish.length!==2||fish.some(f=>!f.path))return;
+    const fish=[...svg.querySelectorAll('[data-koi]')].map(group=>({group,path:group.querySelector('[data-motion-body]'),logo:group.querySelector('[data-logo-body]'),fin:group.querySelector('[data-fin]'),bubbles:[...svg.querySelectorAll('[data-bubbles="'+group.dataset.koi+'"] circle')]}));
+    if(fish.length!==2||fish.some(f=>!f.path||!f.logo||!f.fin))return;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     const preload=new Image();preload.src=EMPTY_MARK;
     let frame=0,lastTime=0,clock=0,phases=[],index=0,phaseTime=0,last=null,returning=null,mark=null,disposed=false;
@@ -124,21 +142,29 @@ export default function NavigationMusicalKoi({navRef}) {
       x:clamp(mix(g.left,g.right,p.f)+p.offset,15,g.width-15),
       y:g.lane-p.lift,face:p.face,alpha:p.alpha,angle:0,stretch:1,
       scale:clamp(g.unit*1.25,.046,.083)*(i===1?.82:1),
-      bend:Math.sin(clock/390+i*1.9)*17,blink:false,bubble:0
+      bend:Math.sin(clock/(i?310:430)+i*1.9)*(i?20:15),blink:false,bubble:0,brandBlend:0,smile:0
     });
-    const homeAt=(g,i)=>({x:g.x,y:g.y,face:1,alpha:0,angle:0,stretch:1,scale:g.unit*(i===1?.82:1),bend:0,blink:false,bubble:0});
+    const homeAt=(g,i)=>({x:g.x,y:g.y,face:1,alpha:0,angle:0,stretch:1,scale:g.unit*(i===1?.82:1),bend:0,blink:false,bubble:0,brandBlend:1,smile:0});
     const interpolate=(a,b,t)=>({
       ...a,x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),scale:mix(a.scale,b.scale,t),
       face:a.face===b.face?a.face:mix(a.face,b.face,ease(t)),
       alpha:mix(a.alpha,b.alpha,t),angle:mix(a.angle,b.angle,t),
-      stretch:mix(a.stretch,b.stretch,t),bend:mix(a.bend,b.bend,t),blink:false,bubble:0
+      stretch:mix(a.stretch,b.stretch,t),bend:mix(a.bend,b.bend,t),blink:false,bubble:0,brandBlend:mix(a.brandBlend,b.brandBlend,t),smile:0
     });
     const render=(poses)=>{
       poses.forEach((p,i)=>{
         const f=fish[i];
         f.group.setAttribute('transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+') rotate('+p.angle.toFixed(2)+') scale('+(p.scale*p.face).toFixed(4)+' '+(p.scale*p.stretch).toFixed(4)+') translate(-730 -606)');
         f.group.setAttribute('opacity',String(p.alpha));
-        f.path.setAttribute('d',bend(p.blink?FISH_CLOSED_EYE:FISH,p.bend));
+        const eyelid=p.blink?1:softBlink(clock+800+i*1250,i?5700:7900);
+        const brand=clamp(p.brandBlend||0,0,1);
+        f.logo.setAttribute('d',logoContour(p.bend*(1-brand)));
+        f.logo.setAttribute('opacity',String(brand));
+        f.path.setAttribute('d',motionContour(p.bend,Math.sin(clock/(i?320:460)+i),eyelid,p.smile));
+        f.path.setAttribute('opacity',String(1-brand));
+        // A discreet, attached pectoral fin: monochrome and local to the body.
+        f.fin.setAttribute('d','M 765 599 Q 783 '+(615+p.bend*.24)+' 806 '+(615+p.bend*.18)+' Q 795 603 787 597 Z');
+        f.fin.setAttribute('opacity',String((1-brand)*.40));
         f.bubbles.forEach((node,j)=>{
           const age=(clock/1800+j*.32+i*.24)%1;
           node.setAttribute('cx',String(p.x+p.face*(12+age*5)+Math.sin(age*6+j)*2));
@@ -162,7 +188,7 @@ export default function NavigationMusicalKoi({navRef}) {
         render(returning.from.map((a,i)=>{
           const end=homeAt(g,i),p=interpolate(a,{...end,alpha:a.alpha},s),settle=ease(clamp((u-.86)/.14,0,1));
           p.alpha=a.alpha*(1-settle);p.face=mix(mix(a.face,-1,ease(clamp(returning.time/950,0,1))),1,settle);
-          p.bend=Math.sin(clock/390+i)*13*(1-u);return p;
+          p.bend=Math.sin(clock/(i?310:430)+i)*13*(1-u);p.brandBlend=settle;return p;
         }));
         if(u>=1){dock();if(playingRef.current)frame=requestAnimationFrame(tick);return;}
       }else{
@@ -179,7 +205,7 @@ export default function NavigationMusicalKoi({navRef}) {
             const from=kind==='leave'?homeAt(g,i):at(phase.from[i],g,i);
             const to=kind==='home'?homeAt(g,i):at(phase.to[i],g,i);
             const p=interpolate(from,to,s);
-            p.bend=Math.sin(clock/390+i*1.7)*17;
+            p.bend=Math.sin(clock/(i?310:430)+i*1.7)*(i?20:15);
             if(kind==='leave'||kind==='home'){p.y-=5*e;p.angle=(i?5:-6)*e;}
             else if(kind==='swim'){p.y+=Math.sin(local*Math.PI*4+i*.7)*1.6*e;p.angle=p.face*Math.sin(local*Math.PI*4)*3*e;}
             else if(kind==='turn'){p.y-=5*e;p.angle=-8*e;}
@@ -188,15 +214,15 @@ export default function NavigationMusicalKoi({navRef}) {
               // Paired encounter: two separate silhouettes keep a safe gap.
               const sign=i===0?1:-1;
               if(kind==='chat'){p.angle=sign*8*wave*e;p.bubble=e*(i===0?Math.max(0,wave):Math.max(0,-wave));p.blink=i===0?local>.28&&local<.34:local>.61&&local<.67;}
-              if(kind==='dance'){p.y-=Math.pow(Math.sin(local*Math.PI*2+i*.8),2)*5*e;p.angle=sign*10*wave*e;p.bend*=1+.35*e;}
-              if(kind==='kiss'){p.x+=sign*6*e;p.y-=3*e;p.blink=local>.42&&local<.58;p.bubble=.45*e;}
+              if(kind==='dance'){p.y-=Math.pow(Math.sin(local*Math.PI*2+i*.8),2)*5*e;p.angle=sign*10*wave*e;p.bend*=1+.35*e;p.smile=1;}
+              if(kind==='kiss'){p.x+=sign*6*e;p.y-=3*e;p.blink=local>.42&&local<.58;p.bubble=.45*e;p.smile=1;}
             }else{
               // At each real tab the lead fish reacts; its companion answers.
-              const lead=i===phase.lead, response=lead?1:.55;
+              const lead=i===phase.lead, response=(lead?1:.55)*(i===1?1.12:.88);
               p.bend*=.55;
               if(kind==='peek'||kind==='greet'){p.y-=3*e*response;p.angle=-p.face*9*wave*e*response;p.blink=lead?local>.28&&local<.34:local>.59&&local<.66;}
               if(kind==='bubbles'){p.y-=2*e;p.angle=-p.face*5*e;p.bubble=e*(lead?1:.5);}
-              if(kind==='happy'){p.y-=5*Math.pow(Math.sin(local*Math.PI*2+i*.65),2)*e*response;p.angle=p.face*8*wave*e*response;p.bend*=1+e;}
+              if(kind==='happy'){p.y-=5*Math.pow(Math.sin(local*Math.PI*2+i*.65),2)*e*response;p.angle=p.face*8*wave*e*response;p.bend*=1+e;p.smile=1;}
               if(kind==='nap'){p.y+=1.2*e;p.bend*=.35;p.blink=lead&&local>.22&&local<.78;p.stretch=1+.04*wave*e;}
               if(kind==='nod'){p.angle=p.face*9*Math.sin(local*Math.PI*4+i*.4)*e*response;p.bubble=.35*e;}
             }
@@ -215,6 +241,10 @@ export default function NavigationMusicalKoi({navRef}) {
   useEffect(()=>{playingRef.current=playing;wake.current?.();},[playing]);
   return <svg ref={overlay} className="av-navigation-musical-koi" aria-hidden="true" focusable="false" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none',overflow:'hidden',borderRadius:'inherit',zIndex:-1,display:'block'}}>
     {[0,1].map(i=><g key={'bubbles'+i} data-bubbles={i} fill="none" stroke="#4f9eae" strokeWidth=".8"><circle opacity="0"/><circle opacity="0"/><circle opacity="0"/></g>)}
-    {[0,1].map(i=><g key={i} data-koi={i} opacity="0"><path d={FISH} fill={i===0?'#022F60':'#286779'} fillRule="evenodd"/></g>)}
+    {[0,1].map(i=><g key={i} data-koi={i} opacity="0">
+      <path data-logo-body="" d={FISH} fill={PALETTE[i]} fillRule="evenodd" opacity="1"/>
+      <path data-motion-body="" d={motionContour(0,0)} fill={PALETTE[i]} fillRule="evenodd" opacity="0"/>
+      <path data-fin="" d="M 765 599 Q 783 615 806 615 Q 795 603 787 597 Z" fill={i===0?'#527f96':'#75a8a9'} opacity="0"/>
+    </g>)}
   </svg>;
 }
