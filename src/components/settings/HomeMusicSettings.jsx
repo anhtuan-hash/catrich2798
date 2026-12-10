@@ -1,12 +1,14 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {isAdminRole} from '../../utils/roles.js';
 import {supabase} from '../../utils/supabase.js';
-import {DEFAULT_MUSIC,loadMusic,acceptMusicConfig,parseDriveTrack,driveNativeAudioSources,normalizeMusic,DRIVE_MUSIC_API_KEY} from '../../utils/homeMusicConfig.js';
+import {DEFAULT_MUSIC,loadMusic,acceptMusicConfig,parseDriveTrack,driveNativeAudioSources,normalizeMusic,DRIVE_MUSIC_API_KEY,previewMusicLinkImport,MAX_MUSIC_TRACKS} from '../../utils/homeMusicConfig.js';
 import {loadDriveAudioBlob,describeDriveAudioError} from '../../utils/driveAudioFallback.js';
 const fieldStyle={padding:10,border:'1px solid #a8a8a8',borderRadius:8,background:'transparent',color:'inherit',width:'100%',minWidth:0};
 export default function HomeMusicSettings({currentUser,language='vi'}){
   const vi=language!=='en';
   const [config,setConfig]=useState(DEFAULT_MUSIC),[rows,setRows]=useState(['']),[status,setStatus]=useState(''),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[test,setTest]=useState(null);
+  const [bulkOpen,setBulkOpen]=useState(false),[bulkText,setBulkText]=useState(''),[bulkNotice,setBulkNotice]=useState('');
+  const bulkPreview=useMemo(()=>previewMusicLinkImport(bulkText,rows),[bulkText,rows]);
   const tester=useRef(null),testSession=useRef(null),testId=useRef(0);
   const draftKey='av-music-draft-v1:'+String(currentUser?.id||currentUser?.email||'admin');
   const dirty=useRef(false);
@@ -63,11 +65,41 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
       setStatus(vi?'Đã lưu và đồng bộ. Không cần triển khai lại website.':'Saved and synced. No redeployment required.');
     }catch(e){setStatus(e.message||'Publish failed');}finally{setBusy(false);}
   };
+  function importLinks(){
+    if(!ready||busy||!bulkText.trim())return;
+    const result=previewMusicLinkImport(bulkText,rows);
+    if(result.added||result.upgraded){
+      markDirty();stopTest();setRows(result.rows.length?result.rows:['']);
+    }
+    setBulkText([...result.invalid,...result.overflow].join('\n'));
+    setBulkNotice(vi?`Đã thêm ${result.added} bài · Bổ sung khóa truy cập ${result.upgraded} · Bỏ qua ${result.duplicates} link trùng.`:`Added ${result.added} tracks · Updated ${result.upgraded} access keys · Skipped ${result.duplicates} duplicates.`);
+  }
   if(!isAdminRole(currentUser?.role))return null;
   return <form onSubmit={save} className="settings-m3-card" style={{display:'grid',gap:16,padding:20}}>
     <div><small>AUGUSTVERSE MUSIC</small><h3>{vi?'Nhạc nền toàn website':'Sitewide background music'}</h3></div>
     <div style={{display:'grid',gap:8}}>
-      <strong>{vi?'Danh sách phát Google Drive':'Google Drive playlist'}</strong>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}>
+        <strong>{vi?'Danh sách phát Google Drive':'Google Drive playlist'}</strong>
+        <button type="button" aria-expanded={bulkOpen} aria-controls="av-music-bulk" disabled={!ready||busy} onClick={()=>setBulkOpen(v=>!v)} style={{padding:'8px 12px',border:'1px solid #d8c5bc',borderRadius:7,background:'#f5eae5',color:'#9d2831',fontWeight:650}}>{vi?'Nhập nhiều link':'Import multiple links'}</button>
+      </div>
+      {bulkOpen&&<section id="av-music-bulk" style={{display:'grid',gap:10,padding:12,border:'1px solid #d9d0c2',borderRadius:8,background:'var(--settings-surface,#fffdf8)'}}>
+        <label htmlFor="av-music-bulk-text" style={{fontWeight:650}}>{vi?'Dán danh sách link Google Drive':'Paste Google Drive links'}</label>
+        <textarea id="av-music-bulk-text" rows={6} value={bulkText} onChange={e=>{setBulkText(e.target.value);setBulkNotice('')}} disabled={!ready||busy} placeholder={vi?'Mỗi dòng một link, hoặc cách nhau bằng khoảng trắng.':'One link per line, or separated by spaces.'} style={{...fieldStyle,resize:'vertical',font:'inherit',lineHeight:1.5}}/>
+        <small>{vi?`Tối đa ${MAX_MUSIC_TRACKS} bài. Chỉ thêm vào danh sách nháp; nhấn Lưu và đồng bộ để áp dụng.`:`Up to ${MAX_MUSIC_TRACKS} tracks. Adds to the draft only; select Save and sync to apply.`}</small>
+        {bulkText.trim()&&<div role="status" style={{display:'flex',gap:8,flexWrap:'wrap',fontSize:12}}>
+          <span style={{color:'#276348'}}>{vi?'Thêm mới':'New'}: {bulkPreview.added}</span>
+          <span>{vi?'Trùng':'Duplicates'}: {bulkPreview.duplicates}</span>
+          <span>{vi?'Bổ sung khóa':'Key updates'}: {bulkPreview.upgraded}</span>
+          <span style={{color:'#9d2831'}}>{vi?'Không hợp lệ':'Invalid'}: {bulkPreview.invalid.length}</span>
+          <span style={{color:'#9d2831'}}>{vi?'Vượt giới hạn':'Over limit'}: {bulkPreview.overflow.length}</span>
+        </div>}
+        <div style={{display:'flex',justifyContent:'flex-end',gap:8,flexWrap:'wrap'}}>
+          <button type="button" onClick={()=>{setBulkText('');setBulkNotice('')}} disabled={busy||!bulkText} style={{padding:'8px 12px',border:'1px solid #d9d0c2',borderRadius:7,background:'transparent',color:'inherit'}}>{vi?'Xóa nội dung dán':'Clear paste'}</button>
+          <button type="button" onClick={importLinks} disabled={!ready||busy||!(bulkPreview.added||bulkPreview.upgraded||bulkPreview.duplicates)} style={{padding:'8px 14px',border:0,borderRadius:7,background:'#9d2831',color:'#fff',fontWeight:650}}>{vi?'Thêm vào danh sách':'Add to playlist'}</button>
+        </div>
+        {bulkNotice&&<small role="status" style={{color:'#276348'}}>{bulkNotice}</small>}
+        {(bulkPreview.invalid.length>0||bulkPreview.overflow.length>0)&&<small>{vi?'Link lỗi hoặc vượt giới hạn sẽ được giữ trong ô dán để chỉnh sửa.':'Invalid or over-limit links remain in the paste box for correction.'}</small>}
+      </section>}
       {restored&&<small role="status">{vi?'Đã khôi phục bản nháp chưa lưu trên trình duyệt này.':'Recovered unsaved playlist draft on this browser.'}</small>}
       {!DRIVE_MUSIC_API_KEY&&<p role="status">{vi?'Chưa cấu hình API key Google Drive. Website sẽ thử phát qua đường tải công khai.':'Google Drive API key is not configured. Public download playback will be attempted.'}</p>}
       {rows.map((row,i)=><div key={i} style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}}>
@@ -76,7 +108,7 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
         {resultByTrack[row]&&<small style={{color:resultByTrack[row]==='ready'?'#276348':'#9d2831'}} title={resultByTrack[row]==='ready'?(vi?'Đọc được âm thanh':'Audio ready'):describeDriveAudioError(resultByTrack[row],vi)}>{resultByTrack[row]==='ready'?'✓':'!'}</small>}
         <button type="button" aria-label={vi?'Xóa bài':'Remove track'} onClick={()=>{markDirty();stopTest();setRows(old=>old.length===1?['']:old.filter((_,j)=>j!==i))}}>×</button>
       </div>)}
-      <button type="button" disabled={rows.length>=100} onClick={()=>{markDirty();setRows(old=>[...old,'']);}}>{vi?'+ Thêm bài hát':'+ Add track'}</button>
+      <button type="button" disabled={rows.length>=MAX_MUSIC_TRACKS||busy||!ready} onClick={()=>{markDirty();setRows(old=>[...old,'']);}}>{vi?'+ Thêm bài hát':'+ Add track'}</button>
       {test&&<div style={{display:'grid',gap:5}}>
         {test.state!=='error'&&<audio key={test.id+'-'+test.source} ref={tester} src={test.source} preload="metadata" controls onLoadedMetadata={e=>{if(Number.isFinite(e.currentTarget.duration)&&e.currentTarget.duration>0){recordTest(rows[test.row],'ready');setTest(old=>old?.id===test.id&&old.source===test.source?{...old,state:'ready'}:old);}else testFailed(test.id,test.source);}} onError={()=>testFailed(test.id,test.source)}/>}
         {test.state==='error'&&<a href={parseDriveTrack(rows[test.row])?.url} target="_blank" rel="noopener noreferrer">{vi?'Mở file gốc trên Google Drive để kiểm tra quyền truy cập':'Open original Drive file to verify access'}</a>}
