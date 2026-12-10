@@ -1,7 +1,7 @@
-import React,{useMemo} from 'react';
+import React,{useMemo,useState} from 'react';
 import { UsersRound, BookOpen, BarChart3, Trophy, PieChart, TrendingUp, ChartColumn, Lightbulb, Grid2X2 } from 'lucide-react';
 import { MetricCard } from './Primitives.jsx';
-import { buildOverview } from '../../../utils/gradebookOverview.js';
+import { buildOverview, buildMockProgressMap } from '../../../utils/gradebookOverview.js';
 import { gradeRoundScore,gradeScoreNumber,gradeSemesterAverage } from '../../../utils/homeroomGradebookExport.js';
 import './GradebookOverview.css';
 const names=['TX1','TX2','TX3','TX4','GK','CK'];
@@ -13,7 +13,29 @@ const pct=(n,d)=>d?Math.round(n/d*100):0;
 const title=(Icon,label)=><h3><Icon size={18} aria-hidden="true"/>{label}</h3>;
 function Legend(){return <div className="aug-ov-legend">{bands.map((b,i)=><span key={b}><i style={{background:colors[i]}}/>{b}</span>)}</div>;}
 function Empty(){return <p className="aug-ov-empty">Chưa có dữ liệu điểm</p>;}
-export default function GradebookOverview({students,semester,progress,sections,audit,onNavigate,onSection,portfolio,onOpenClass}){
+
+const signed=n=>n===null?'—':(n>0?'+':'')+n.toLocaleString('vi-VN',{maximumFractionDigits:2});
+const direction=n=>n===null?'missing':n>0?'up':n<0?'down':'same';
+const arrow=n=>n===null?'':n>0?' ↑':n<0?' ↓':' =';
+function MockProgressMap({groups,onNavigate}){
+ const [selection,setSelection]=useState('');
+ const [filter,setFilter]=useState('all');
+ const [query,setQuery]=useState('');
+ const group=groups.find(g=>g.key===selection)||groups[0];
+ const map=useMemo(()=>buildMockProgressMap(group?.students,group?.mockExams),[group]);
+ const rows=map.rows.filter(r=>(filter==='all'||direction(r.delta)===filter)&&r.name.toLocaleLowerCase('vi').includes(query.trim().toLocaleLowerCase('vi')));
+ return <section className="ags-card aug-mock-map" aria-label="Bản đồ tiến bộ sau các lần thi thử">
+  <div className="aug-mock-map-head">{title(TrendingUp,'Bản đồ tiến bộ sau các lần thi thử')}{groups.length>0&&<label><span>Lớp / Môn</span><select aria-label="Lớp và môn thi thử" value={group?.key||''} onChange={e=>{setSelection(e.target.value);setFilter('all');setQuery('')}}>{groups.map(g=><option key={g.key} value={g.key}>{g.className} · {g.subject}</option>)}</select></label>}</div>
+  {!groups.length?<p className="aug-ov-empty">Chưa có sổ thi thử lớp 12 trong phạm vi phân công.</p>:!map.attempts.length?<p className="aug-ov-empty">Chưa có lần thi thử nào trong sổ điểm này.</p>:<>
+   <div className="aug-mock-map-summary">{[['all','Học sinh',map.rows.length],['up','Tiến bộ',map.improved],['same','Giữ nguyên',map.unchanged],['down','Giảm điểm',map.declined],['missing','Chưa đủ điểm',map.incomparable]].map(([key,label,value])=><button type="button" key={key} data-direction={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}><strong>{value}</strong><span>{label}</span></button>)}<div className="aug-mock-map-mean"><strong>{signed(map.meanDelta)}</strong><span>Chênh lệch TB</span></div></div>
+   <div className="aug-mock-map-tools"><div className="aug-mock-map-key"><span data-direction="up">↑ Tăng</span><span data-direction="same">= Không đổi</span><span data-direction="down">↓ Giảm</span><span data-direction="missing">— Chưa có điểm / mốc đầu</span></div><input type="search" aria-label="Tìm học sinh trong bản đồ thi thử" placeholder="Tìm học sinh" value={query} onChange={e=>setQuery(e.target.value)}/></div>
+   <div className="aug-mock-map-scroll" tabIndex={0} role="region" aria-label="Bảng tiến bộ học sinh theo lần thi"><table className="aug-mock-map-table"><thead><tr><th scope="col">Học sinh</th>{map.attempts.map((a,i)=><th scope="col" key={a.id} title={a.label}>{a.label||'Lần '+(i+1)}{a.date&&<small>{a.date.split('-').reverse().join('/')}</small>}</th>)}<th scope="col">Tổng thay đổi</th></tr></thead><tbody>{rows.map(r=><tr key={r.id}><th scope="row">{r.name}</th>{r.scores.map((n,i)=><td key={map.attempts[i].id}><span data-direction={direction(r.changes[i])} title={n===null?'Chưa có điểm':r.changes[i]===null?'Không có điểm lần liền trước để so sánh':'Thay đổi '+signed(r.changes[i])+' điểm'}>{n===null?'—':n.toLocaleString('vi-VN',{maximumFractionDigits:2})}{arrow(r.changes[i])}</span></td>)}<td><span data-direction={direction(r.delta)}>{signed(r.delta)}{arrow(r.delta)}</span></td></tr>)}</tbody></table>{!rows.length&&<p className="aug-ov-empty">Không có học sinh phù hợp.</p>}</div>
+   <p className="aug-ov-caption">Màu ô so với lần thi liền trước; tổng thay đổi = điểm cuối trừ điểm đầu đã có của từng học sinh. Chỉ tính học sinh có ít nhất hai điểm hợp lệ. Thi thử không tính vào điểm học kỳ.</p>
+  </>}
+ </section>;
+}
+
+export default function GradebookOverview({students,semester,progress,sections,audit,onNavigate,onSection,portfolio,onOpenClass,mockExams=[],mockEligible=false}){
  const data=useMemo(()=>portfolio||buildOverview(students,semester,gradeRoundScore,gradeScoreNumber,gradeSemesterAverage),[students,semester,portfolio]);
  const total=data.rows.length, max=Math.max(1,...data.bands);
  let offset=0;
@@ -26,6 +48,7 @@ export default function GradebookOverview({students,semester,progress,sections,a
    <section className="ags-card aug-ov-chart">{title(ChartColumn,'Số học sinh theo mức điểm')}<p className="aug-ov-caption">Thống kê theo điểm TB tạm tính</p>{data.count?<div className="aug-ov-bars">{data.bands.map((n,i)=><div key={i} className="aug-ov-bar"><strong>{n}</strong><div><i style={{height:(n/max*100)+'%',background:colors[i]}}/></div><span>{bands[i]}</span></div>)}</div>:<Empty/>}</section>
    <section className="ags-card aug-ov-chart">{title(TrendingUp,'Điểm TB theo thành phần')}<p className="aug-ov-caption">Chỉ tính điểm đã nhập</p>{points.some(Boolean)?<><svg viewBox="0 0 350 168" className="aug-ov-line" role="img" aria-label={data.sections.map((s,i)=>names[i]+': '+fmt(s.mean)+' ('+s.count+'/'+total+')').join('; ')}>{[0,2.5,5,7.5,10].map(n=><g key={n}><line x1="30" x2="332" y1={138-n*11.2} y2={138-n*11.2} stroke="#dedbd2"/><text x="24" y={142-n*11.2} textAnchor="end">{n}</text></g>)}{points.map((p,i)=>p&&points[i-1]?<line key={i} x1={points[i-1].x} y1={points[i-1].y} x2={p.x} y2={p.y} stroke="#12627a" strokeWidth="2.5"/>:null)}{points.map((p,i)=><g key={i}>{p?<><circle cx={p.x} cy={p.y} r="4" fill="#12627a"><title>{names[i]+': '+fmt(p.mean)+' ('+p.count+'/'+total+')'}</title></circle><text x={p.x} y={p.y-9} textAnchor="middle" className="aug-ov-point">{fmt(p.mean)}</text></>:null}<text x={34+i*57} y="158" textAnchor="middle">{names[i]}</text></g>)}</svg><div className="aug-ov-counts">{data.sections.map((s,i)=><span key={i}>{s.count}/{total}</span>)}</div></>:<Empty/>}</section>
   </div>
+  {(portfolio||mockEligible)&&<MockProgressMap groups={portfolio?portfolio.classes.filter(c=>c.workspaceId&&c.mockEligible):[{key:'current',className:'Lớp đang mở',subject:'Thi thử',students,mockExams}]} onNavigate={onNavigate}/>}
   <div className="aug-ov-middle">
    <section className="ags-card">{title(BarChart3,'Kết quả theo thành phần điểm')}<div className="aug-ov-stacks">{data.sections.map((s,i)=><button key={i} type="button" disabled={Boolean(portfolio)} onClick={()=>onSection(ids[i])} className="aug-ov-stack" title={names[i]+': '+s.count+'/'+total}><strong>{names[i]}</strong><span className="aug-ov-track">{s.bands.map((n,b)=>n>0?<i key={b} style={{width:(n/total*100)+'%',background:colors[b]}} title={bands[b]+': '+n}>{n/total>=.13?pct(n,total)+'%':''}</i>:null)}</span><small>{s.count}/{total}</small></button>)}</div><Legend/><p className="aug-ov-caption">Phần nền nhạt: chưa có điểm</p></section>
    <section className="ags-card">{title(Lightbulb,'Nhận định nhanh')}<div className="aug-ov-insights">{[[progress.percent+'%','Tiến độ nhập điểm'],[data.complete+'/'+total,'Đủ 6 thành phần điểm'],[data.count+'/'+total,'Học sinh có điểm'],[data.count?String(data.bands[3]):'—','Điểm TB tạm tính dưới 5,5']].map(([v,l])=><div key={l}><strong>{v}</strong><span>{l}</span></div>)}</div><p className="aug-ov-caption">Điểm TB tạm tính theo hệ số hiện có; không phải xếp loại học kỳ.</p></section>
