@@ -1,6 +1,7 @@
 // Conservative snapshot comparison. No remote write or automatic overwrite.
 export function protectedDocumentIds(rows){
  const ids=new Set(rows.filter(r=>r.kind==='document'&&r.localOnly).map(r=>r.id));
+ for(const r of rows)if(r.kind==='tombstone'&&r.localOnly&&r.targetId)ids.add(r.targetId);
  let changed=true;
  while(changed){changed=false;for(const r of rows){if(r.kind==='document'&&r.versionOf&&ids.has(r.versionOf)&&!ids.has(r.id)){ids.add(r.id);changed=true;}}}
  return ids;
