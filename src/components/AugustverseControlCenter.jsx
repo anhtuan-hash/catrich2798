@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Bell, CalendarDays, Check, CheckCheck, ChevronRight, CloudSun, Clock3,
-  Grid2X2, ListTodo, MapPin, Music2, Pause, Play, Pin, Search,
-  Settings2, Sparkles, SkipForward, Volume2, X,
+  Bell, CalendarDays, Check, CheckCheck, ChevronRight,
+  Grid2X2, ListTodo, Music2, Pause, Play, Pin, Search,
+  Sparkles, SkipForward, X,
 } from 'lucide-react';
 import { useGlobalDriveMusic } from './GlobalDriveMusic.jsx';
 import './AugustverseControlCenter.css';
@@ -57,10 +57,16 @@ export default function AugustverseControlCenter({
   const music=useGlobalDriveMusic();
   const [tab,setTab]=useState('overview');
   const [query,setQuery]=useState('');
-  const [notifications,setNotifications]=useState(()=>readNotifications(currentUser));
-  const [mute,setMute]=useState(false);
-  const id=currentUser?.id || currentUser?.email || '';
-  useEffect(()=>{ setNotifications(readNotifications(currentUser));setTab('overview');setQuery(''); },[id]);
+  const id=String(currentUser?.id || currentUser?.email || '');
+  // Bind the cache to its owning account: a login switch must never copy one
+  // user's notifications into another user's local cache.
+  const [noticeState,setNoticeState]=useState(()=>({owner:id,items:readNotifications(currentUser)}));
+  const notifications=noticeState.owner===id ? noticeState.items : [];
+  const setNotifications=update=>setNoticeState(previous=>{
+    const current=previous.owner===id?previous.items:readNotifications(currentUser);
+    return {owner:id,items:typeof update==='function'?update(current):update};
+  });
+  useEffect(()=>{ setNoticeState({owner:id,items:readNotifications(currentUser)});setTab('overview');setQuery(''); },[id]);
   useEffect(()=>{
     if (!currentUser) return;
     const key=cacheKey(currentUser);
@@ -81,9 +87,9 @@ export default function AugustverseControlCenter({
   },[id]);
   useEffect(()=>{
     // Local user-facing read state only; no backend writes or new privileges.
-    if (!currentUser || currentUser.sandbox === true) return;
+    if (!currentUser || currentUser.sandbox === true || noticeState.owner !== id) return;
     try { localStorage.setItem(cacheKey(currentUser),JSON.stringify(notifications)); } catch { /* storage optional */ }
-  },[notifications,id]);
+  },[notifications,id,noticeState.owner]);
   const unread=notifications.filter(n=>!n.read).length;
   const visible=useMemo(()=>order(notifications).filter(n=>{
     const term=query.trim().toLocaleLowerCase();
