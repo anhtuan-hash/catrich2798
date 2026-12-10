@@ -96,3 +96,13 @@ assert.deepEqual(JSON.parse(backupPayload(isolationRows)).records.map(x=>x.id),[
 assert.equal(planSnapshotMerge(isolationRows,[{id:'remote-snapshot',kind:'snapshot',secondary:'private'}]).inserts.length,0);
 assert.equal(planSnapshotMerge(isolationRows,[{id:'tracking',kind:'settings',enabled:true}]).inserts.length,0);
 console.log('Workspace device preference and protected reference isolation passed.');
+
+const {planLocalRecovery,readRecoveryZip}=await import('../src/features/workspace/localRecovery.js');
+const recoveryFixture={schemaVersion:1,records:[{id:'p',kind:'project',title:'Project'},{id:'d',kind:'document',name:'sample.txt',driveFileId:'private-drive-id',projectId:'p',scope:'old'},{id:'draft:d',kind:'draft',documentId:'d',value:'unsaved'},{id:'event',kind:'event',title:'historical log'},{id:'binding',kind:'binding',account:'old'},{id:'missing',kind:'document',name:'no-cache.pdf'}]};
+let recoverySeq=0;
+const recoverPlan=planLocalRecovery(recoveryFixture,new Map([['d',new Blob(['sample'],{type:'text/plain'})]]),()=>String(++recoverySeq));
+assert.equal(recoverPlan.records.length,3);assert.equal(recoverPlan.skipped,3);
+const recoveredDoc=recoverPlan.records.find(r=>r.kind==='document');assert.equal(recoveredDoc.projectId,recoverPlan.records.find(r=>r.kind==='project').id);assert.equal(recoveredDoc.driveFileId,undefined);assert.equal(recoveredDoc.scope,undefined);assert.ok(recoverPlan.records.every(r=>r.localOnly));assert.equal(recoverPlan.records.find(r=>r.kind==='draft').documentId,recoveredDoc.id);assert.deepEqual(JSON.parse(backupPayload(recoverPlan.records)).records,[]);
+const {default:RecoveryZip}=await import('jszip');const testZip=new RecoveryZip();testZip.file('metadata.json',JSON.stringify(recoveryFixture));testZip.file('documents/d/sample.txt','sample');
+const recoveryRead=await readRecoveryZip(await testZip.generateAsync({type:'blob'}),()=>String(++recoverySeq));assert.equal(recoveryRead.records.length,3);assert.equal(await recoveryRead.records.find(r=>r.kind==='document').blob.text(),'sample');
+console.log('Workspace offline ZIP recovery, account isolation, draft remapping and no automatic Drive upload passed.');
