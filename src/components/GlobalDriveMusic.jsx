@@ -48,6 +48,7 @@ export function GlobalDriveMusicProvider(props){
 function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly=false}){
   const [config,setConfig]=useState(null),[tracks,setTracks]=useState([]),[off,setOff]=useState(()=>sessionOnly?false:readOff()),[playing,setPlaying]=useState(false),[blocked,setBlocked]=useState(false);
   const sessionOff=useRef(false);
+  const sourceMode=useRef('cors');
   const readPlaybackOff=()=>sessionOnly?sessionOff.current:readOff();
   const savePlaybackOff=value=>{if(sessionOnly)sessionOff.current=value;else saveOff(value);};
   const audio=useRef(null),index=useRef(0),failures=useRef(0),intent=useRef(false),fallback=useRef(false),lastConfig=useRef(null),wasEligible=useRef(false),activeTrack=useRef(null),blobRequest=useRef(null),blobUrl=useRef(null),loadTimer=useRef(null),failedAll=useRef(false);
@@ -78,6 +79,8 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
     const el=audio.current,track=tracks[position];
     if(!el||!track)return;
     releaseBlob();index.current=position;activeTrack.current=track;fallback.current=0;
+    sourceMode.current='cors';
+    el.crossOrigin='anonymous';
     el.src=driveNativeAudioSources(track)[0];
   }
   function advance(manual=false){
@@ -89,17 +92,27 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
     assign((index.current+1)%tracks.length);
     if(intent.current)play();
   }
+  // Preserve playback when a public Drive endpoint does not grant CORS.
+  // Opaque sources cannot be analysed; never attach an analyser to them.
+  function startOpaque(track){
+    const el=audio.current;if(!el||!track)return;
+    releaseBlob();sourceMode.current='opaque';fallback.current=0;
+    el.removeAttribute('crossorigin');
+    el.src=driveNativeAudioSources(track)[0];
+    if(intent.current)play();
+  }
   function handleFailure(){
     if(!eligible||!intent.current)return;
     if(blobRequest.current)return;
     const track=activeTrack.current;
     clearLoadTimer();
     const sources=driveNativeAudioSources(track);
+    if(sourceMode.current==='blob'){startOpaque(track);return;}
     if(track&&fallback.current+1<sources.length){
       fallback.current++;
       if(audio.current){audio.current.src=sources[fallback.current];play();return;}
     }
-    if(track&&fallback.current<sources.length){
+    if(sourceMode.current==='cors'&&track&&fallback.current<sources.length){
       fallback.current=sources.length;
       const request=new AbortController();blobRequest.current=request;
       loadDriveAudioBlob(track,request.signal).then(blob=>{
@@ -107,12 +120,14 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
         blobRequest.current=null;
         if(!audio.current||activeTrack.current!==track)return;
         blobUrl.current=URL.createObjectURL(blob);
+        sourceMode.current='blob';
+        audio.current.crossOrigin='anonymous';
         audio.current.src=blobUrl.current;
         if(intent.current)play();
       }).catch(()=>{
         if(blobRequest.current!==request)return;
         blobRequest.current=null;
-        if(intent.current)skipFailedTrack();
+        if(intent.current)startOpaque(track);
       });
       return;
     }
@@ -175,9 +190,9 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
     else{failedAll.current=false;intent.current=true;savePlaybackOff(false);setOff(false);failures.current=0;if(blobRequest.current)return;if(audio.current?.error)assign(Math.max(0,index.current));play();}
   }
   function next(){if(!eligible)return;if(failedAll.current&&!readPlaybackOff()){failedAll.current=false;intent.current=true;}advance(true);}
-  return <MusicContext.Provider value={{available:eligible,playing,blocked,toggle,next,count:tracks.length}}>
+  return <MusicContext.Provider value={{available:eligible,playing,blocked,toggle,next,count:tracks.length,audioRef:audio,sourceMode}}>
     {children}
-    <audio ref={audio} preload="none" onPlaying={()=>{clearLoadTimer();failedAll.current=false;failures.current=0;setPlaying(true);setBlocked(false)}} onPause={()=>{if(!intent.current)clearLoadTimer();setPlaying(false)}} onEnded={()=>{setPlaying(false);advance()}} onError={e=>{if(e.currentTarget.error)handleFailure()}}/>
+    <audio ref={audio} preload="none" onPlaying={()=>{clearLoadTimer();failedAll.current=false;failures.current=0;setPlaying(true);setBlocked(false)}} onWaiting={()=>setPlaying(false)} onPause={()=>{if(!intent.current)clearLoadTimer();setPlaying(false)}} onEnded={()=>{setPlaying(false);advance()}} onError={e=>{if(e.currentTarget.error)handleFailure()}}/>
   </MusicContext.Provider>;
 }
 // Separate controls use ordinary button clicks for mouse, touch and keyboard.
