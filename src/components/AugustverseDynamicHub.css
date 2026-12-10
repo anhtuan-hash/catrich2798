@@ -1,39 +1,39 @@
-/* AUGUSTVERSE Dynamic Island — ink lacquer, champagne details, and native controls. */
+/* AUGUSTVERSE Dynamic Island — Liquid Glass, optical highlights, and native controls. */
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub {
   position:relative; isolation:isolate; display:inline-flex!important; align-items:center!important; gap:8px!important;
   flex:0 0 auto!important; width:max-content!important; max-width:100%; padding:4px 5px 4px 12px!important; border-radius:999px!important;
-  border:1px solid #555b7e!important; background:linear-gradient(115deg,#303b54 0%,#262b43 48%,#1e2437 100%)!important;
-  color:#fbf5e9!important; box-shadow:0 3px 9px #15213725,inset 0 1px 0 #ffffff29,inset 0 -1px 0 #080f203b!important;
+  border:1px solid rgba(255,255,255,.88)!important; background:transparent!important;
+  color:var(--av-glass-ink)!important; box-shadow:0 3px 12px #20305220,0 0 0 1px #6d84a126,inset 0 1px 1px #ffffffde,inset 0 -1px 2px #8096be36!important;
   font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif!important; min-height:46px!important; order:4!important;
 }
 .av-dynamic-hub button,.av-dynamic-hub select{font:inherit}
-.av-dynamic-hub .av-hub-summary{display:flex;align-items:center;gap:11px;min-height:36px;padding:0 4px;border:0;background:none;color:#fbf5e9;cursor:pointer;border-radius:20px;white-space:nowrap}
+.av-dynamic-hub .av-hub-summary{display:flex;align-items:center;gap:11px;min-height:36px;padding:0 4px;border:0;background:none;color:var(--av-glass-ink);cursor:pointer;border-radius:20px;white-space:nowrap}
 .av-hub-weather,.av-hub-clock{display:flex;align-items:center;justify-content:center;gap:6px}
 .av-hub-weather>span:last-child,.av-hub-clock{flex-direction:column;gap:1px;align-items:center}
 .av-hub-weather>span:last-child{display:flex}
-.av-hub-weather-icon{display:grid;place-items:center;color:#eed19b}
+.av-hub-weather-icon{display:grid;place-items:center;color:var(--av-glass-accent)}
 .av-hub-weather-icon svg{width:25px;height:25px}
-.av-hub-clock{border-left:1px solid #ffffff29;padding-left:12px;min-width:72px;font-variant-numeric:tabular-nums}
-.av-hub-summary b{font-size:15px;font-weight:750;line-height:1.1;letter-spacing:0;color:#fbf5e9}
-.av-hub-summary small{font-size:9px;font-weight:500;line-height:1.1;color:#cbd1e1;white-space:nowrap}
+.av-hub-clock{border-left:1px solid var(--av-glass-line);padding-left:12px;min-width:72px;font-variant-numeric:tabular-nums}
+.av-hub-summary b{font-size:15px;font-weight:750;line-height:1.1;letter-spacing:0;color:var(--av-glass-ink)}
+.av-hub-summary small{font-size:9px;font-weight:500;line-height:1.1;color:var(--av-glass-muted);white-space:nowrap}
 .av-hub-compact{display:none}
 .av-hub-ai-slot{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;position:relative!important;min-width:34px}
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__ai-wrap{display:inline-flex!important;align-items:center!important;justify-content:center!important;order:0!important;margin:0!important;padding:0!important;position:relative!important}
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub :is(.brian-nav__ai-button,.bes-ai-navbar-hard-button){width:37px!important;height:37px!important;min-width:37px!important;min-height:37px!important;max-width:37px!important;max-height:37px!important;padding:3px!important;border-radius:50%!important;background:#f2edf9!important;border:1px solid #d5cbea!important;box-shadow:0 0 0 2px #c2b8e622,inset 0 1px 0 #fff!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__account{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:0!important;height:37px!important;min-height:37px!important;gap:6px!important;padding:3px 8px 3px 4px!important;border:1px solid #ffffff25!important;border-radius:999px!important;background:#ffffff0e!important;color:#fbf5e9!important;box-shadow:inset 0 1px 0 #ffffff12!important;margin:0!important}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub :is(.brian-nav__ai-button,.bes-ai-navbar-hard-button){width:37px!important;height:37px!important;min-width:37px!important;min-height:37px!important;max-width:37px!important;max-height:37px!important;padding:3px!important;border-radius:50%!important;background:linear-gradient(145deg,#ffffffd9,#e6e1f85e)!important;border:1px solid #ffffffd9!important;box-shadow:0 2px 5px #625a8a24,inset 0 1px 1px #fff,inset 0 -1px 2px #a0a7d238!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__account{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:0!important;height:37px!important;min-height:37px!important;gap:6px!important;padding:3px 8px 3px 4px!important;border:1px solid #ffffffb3!important;border-radius:999px!important;background:linear-gradient(150deg,#ffffff80,#ffffff20)!important;color:var(--av-glass-ink)!important;box-shadow:inset 0 1px 1px #ffffffc0,0 1px 3px #46557814!important;margin:0!important}
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__account>span{width:28px!important;height:28px!important;min-width:28px!important;border-radius:50%!important;background:#17354e!important;color:#fff!important;display:grid!important;place-items:center!important;font:600 12px/1 system-ui,sans-serif!important}
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__account>strong{font:500 12px/1 system-ui,sans-serif!important;color:#fbf5e9!important;max-width:60px!important}
-.av-dynamic-hub .brian-nav__account>i{color:#cbd1e1!important}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__account>strong{font:500 12px/1 system-ui,sans-serif!important;color:var(--av-glass-ink)!important;max-width:60px!important}
+.av-dynamic-hub .brian-nav__account>i{color:var(--av-glass-muted)!important}
 .av-dynamic-hub .brian-nav__popover-wrap{position:relative!important;order:0!important}
 .av-dynamic-hub .brian-nav__account-menu{color:#1c2941!important}
-.av-dynamic-hub button:focus-visible,.av-dynamic-hub select:focus-visible{outline:2px solid #eed19b!important;outline-offset:2px!important}
-.av-hub-panel{position:absolute!important;z-index:100!important;top:calc(100% + 10px)!important;right:0!important;width:min(340px,calc(100vw - 24px))!important;box-sizing:border-box!important;padding:15px!important;display:grid;gap:3px;background:linear-gradient(150deg,#fffdf8,#f5efe5)!important;border:1px solid #d9cebb;border-radius:19px;color:#202941!important;box-shadow:0 18px 48px #25304926,0 2px 8px #25304910;animation:av-hub-enter .18s cubic-bezier(.2,.7,.3,1);transform-origin:top right;font:13px/1.4 system-ui,sans-serif!important}
+.av-dynamic-hub button:focus-visible,.av-dynamic-hub select:focus-visible{outline:2px solid #6655a8!important;outline-offset:2px!important}
+.av-hub-panel{position:absolute!important;z-index:100!important;top:calc(100% + 10px)!important;right:0!important;width:min(340px,calc(100vw - 24px))!important;box-sizing:border-box!important;padding:15px!important;display:grid;gap:3px;background:linear-gradient(150deg,rgba(255,255,255,.96),rgba(241,238,250,.89))!important;backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);border:1px solid #ffffffd9;border-radius:22px;color:#202941!important;box-shadow:0 18px 48px #25304926,0 2px 8px #25304910;animation:av-hub-enter .18s cubic-bezier(.2,.7,.3,1);transform-origin:top right;font:13px/1.4 system-ui,sans-serif!important}
 .av-hub-panel>header{display:flex;align-items:center;justify-content:space-between;padding:0 2px 10px;border-bottom:1px solid #e7e2ea;margin-bottom:5px}
 .av-hub-panel>header div{display:grid;gap:4px}
-.av-hub-panel>header small{font-size:9px;letter-spacing:.12em;color:#8b7759;font-weight:750}
+.av-hub-panel>header small{font-size:9px;letter-spacing:.12em;color:#665c8b;font-weight:750}
 .av-hub-panel>header strong{font-size:22px;font-weight:750;font-variant-numeric:tabular-nums;color:#27344c}
 .av-hub-panel>header strong span{font-size:12px;font-weight:500;color:#666278}
-.av-hub-panel>header button{border:0;background:#ebe4d8;color:#5c5142;border-radius:50%;width:29px;height:29px;cursor:pointer;font-size:20px;line-height:1}
+.av-hub-panel>header button{border:0;background:#e6e2f1;color:#45405c;border-radius:50%;width:29px;height:29px;cursor:pointer;font-size:20px;line-height:1}
 .av-hub-weather-detail,.av-hub-row,.av-hub-recent{display:flex!important;align-items:center;gap:10px;width:100%;min-width:0;box-sizing:border-box;padding:10px 2px!important;background:transparent;border:0;border-bottom:1px solid #ede9ef;color:#242840;text-align:left}
 .av-hub-weather-detail>div,.av-hub-row>span:nth-child(2),.av-hub-recent>div{min-width:0;flex:1;display:grid;gap:3px}
 .av-hub-panel b{font-weight:700;font-size:13px;line-height:1.25;color:#252640}
@@ -47,7 +47,7 @@ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hu
 .av-hub-panel-icon.is-apps{background:#e7efff;color:#3865bb}
 .av-hub-weather-detail select{max-width:112px;border:1px solid #e0dce9;border-radius:8px;padding:5px 3px;background:#fff;color:#393653;font-size:11px}
 .av-hub-row{cursor:pointer;border-radius:10px}
-.av-hub-row:hover{background:#eee9df}
+.av-hub-row:hover{background:#e6e4f43d}
 .av-hub-row>svg{width:15px;height:15px;color:#67617e;flex:0 0 15px}
 .av-hub-recent{border:0;align-items:flex-start;padding-bottom:0!important}
 .av-hub-recent>div>div{display:flex;gap:5px;flex-wrap:wrap}
@@ -62,18 +62,37 @@ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hu
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .av-hub-guest-login {
  display:inline-flex!important;align-items:center!important;justify-content:center!important;
  width:auto!important;min-width:0!important;min-height:37px!important;height:37px!important;
- padding:0 12px!important;border:1px solid #ffffff25!important;border-radius:999px!important;
- background:#ffffff0e!important;color:#fbf5e9!important;white-space:nowrap!important;box-shadow:none!important;
+ padding:0 12px!important;border:1px solid #ffffffb3!important;border-radius:999px!important;
+ background:linear-gradient(150deg,#ffffff80,#ffffff20)!important;color:var(--av-glass-ink)!important;white-space:nowrap!important;box-shadow:none!important;
  font:500 12px/1 system-ui,sans-serif!important;margin:0!important;
 }
 .av-hub-guest-ai img {display:block;width:29px;height:29px;object-fit:contain;}
 
 /* Integrated controls: no separate large pills or additional layout width. */
 .av-dynamic-hub .av-drive-music-controls{position:relative;gap:2px;flex-shrink:0}
-.av-dynamic-hub .av-drive-music-controls .av-drive-music-button{color:#e7e9f1!important;border:1px solid transparent;transition:background-color .18s ease,color .18s ease,border-color .18s ease}
-.av-dynamic-hub .av-drive-music-controls .av-music-playback[aria-pressed=true]{color:#eed19b!important;background:#eed19b13;border-color:#eed19b2b}
-.av-dynamic-hub .av-drive-music-controls .av-drive-music-button:hover,.av-dynamic-hub .av-hub-summary:hover{background:#ffffff13}
+.av-dynamic-hub .av-drive-music-controls .av-drive-music-button{color:var(--av-glass-ink)!important;border:1px solid transparent;transition:background-color .18s ease,color .18s ease,border-color .18s ease}
+.av-dynamic-hub .av-drive-music-controls .av-music-playback[aria-pressed=true]{color:var(--av-glass-accent)!important;background:#ffffff66;border-color:#ffffffb3}
+.av-dynamic-hub .av-drive-music-controls .av-drive-music-button:hover,.av-dynamic-hub .av-hub-summary:hover{background:#ffffff66}
 .av-dynamic-hub .av-drive-music-controls .av-drive-music-button:disabled{opacity:.35}
-html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__account:hover{background:#ffffff1c!important;border-color:#ffffff40!important}
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__account:hover{background:#ffffff80!important;border-color:#ffffffed!important}
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub :is(.brian-nav__ai-button,.bes-ai-navbar-hard-button):hover{box-shadow:0 0 0 2px #e0d5fc55!important}
 @media(prefers-reduced-motion:reduce){.av-dynamic-hub .av-drive-music-controls .av-drive-music-button{transition:none}}
+
+/* Optical surfaces are decorative; popovers are not clipped. */
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub{
+  --av-glass-ink:#20283d;--av-glass-muted:#515b70;--av-glass-accent:#5140a0;--av-glass-line:#53617b22;
+  --av-glass-surface:linear-gradient(145deg,rgba(255,255,255,.81) 0%,rgba(255,255,255,.37) 38%,rgba(236,233,250,.47) 72%,rgba(255,255,255,.68) 100%);
+}
+.av-dynamic-hub::before,.av-dynamic-hub::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1}
+.av-dynamic-hub::before{background:var(--av-glass-surface,#f7f5fb);-webkit-backdrop-filter:blur(9px) saturate(155%);backdrop-filter:blur(9px) saturate(155%)}
+.av-dynamic-hub::after{inset:1px;background:linear-gradient(170deg,#ffffffb8 0%,#ffffff26 28%,transparent 50%,#b2c5ef20 76%,#ffffff8f 100%);box-shadow:inset 1px 0 2px #fff9,inset -1px 0 2px #a8bde64a}
+html[data-theme="dark"] body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub{
+  --av-glass-ink:#f5f4ff;--av-glass-muted:#d6d9e8;--av-glass-accent:#f9df9f;--av-glass-line:#ffffff30;
+  --av-glass-surface:linear-gradient(145deg,rgba(55,65,90,.92),rgba(30,36,54,.86),rgba(65,60,91,.91));
+}
+html[data-theme="dark"] .av-dynamic-hub::after{opacity:.32}
+html[data-theme="dark"] .av-dynamic-hub .av-drive-music-controls .av-music-playback[aria-pressed=true]{background:#ffffff15;border-color:#ffffff35}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .av-dynamic-hub::before{background:#f0eff7f2}
+  html[data-theme="dark"] .av-dynamic-hub::before{background:#293247}
+}
