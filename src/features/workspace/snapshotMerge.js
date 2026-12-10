@@ -1,18 +1,29 @@
 // Conservative snapshot comparison. No remote write or automatic overwrite.
 export function protectedDocumentIds(rows){
- const ids=new Set(rows.filter(r=>r.kind==='document'&&r.localOnly).map(r=>r.id));
+ const ids=new Set(rows.filter(r=>r.localOnly&&r.kind!=='tombstone').map(r=>r.id));
  for(const r of rows)if(r.kind==='tombstone'&&r.localOnly&&r.targetId)ids.add(r.targetId);
  let changed=true;
- while(changed){changed=false;for(const r of rows){if(r.kind==='document'&&r.versionOf&&ids.has(r.versionOf)&&!ids.has(r.id)){ids.add(r.id);changed=true;}}}
+ while(changed){changed=false;for(const r of rows){if(!ids.has(r.id)&&referencesProtected(r,ids)){ids.add(r.id);changed=true;}}}
  return ids;
 }
-const ignored=new Set(['blob','key','scope']);
+const common=['id','kind','createdAt','modifiedAt','source'];
+const fields={document:['name','mime','size','driveFileId','canDownload','projectId','folderId','versionOf','sourceApp','tags','pinned','contentRevision'],project:['title','body','status','completed'],note:['title','body','projectId'],task:['title','body','projectId','due','completed','status','priority'],event:['action','documentId','projectId','title','durationMs'],snapshot:['title','tabs','active','secondary','split','ratio'],annotation:['documentId','projectId','page','quote','body'],folder:['title','body'],settings:[],state:[]};
+const booleanFields=new Set(['canDownload','pinned','completed','split']);
+const numericFields=new Set(['size','durationMs','page','ratio']);
 const deviceIds=new Set(['view','last-sync','auto-sync','tracking','backup-checkpoint','drive-binding']);
 const allowed=new Set(['document','project','note','task','event','snapshot','annotation','position','settings','state','folder']);
 export function portableRecord(r){
- if(!r||r.localOnly||typeof r.id!=='string'||!allowed.has(r.kind)||deviceIds.has(r.id)||r.kind==='position')return null;
+ if(!r||r.localOnly||typeof r.id!=='string'||!allowed.has(r.kind)||deviceIds.has(r.id)||r.kind==='position'||!fields[r.kind])return null;
  if(r.kind==='document'&&!r.driveFileId)return null;
- return Object.fromEntries(Object.entries(r).filter(([k,v])=>!ignored.has(k)&&v!==undefined));
+ const result={};
+ for(const k of [...common,...fields[r.kind]]){
+  const v=r[k];if(v===undefined)continue;
+  if(k==='tags'||k==='tabs'){if(Array.isArray(v))result[k]=v.filter(x=>typeof x==='string').slice(0,k==='tags'?20:100).map(x=>x.slice(0,k==='tags'?60:160));continue;}
+  if(booleanFields.has(k)){if(typeof v==='boolean')result[k]=v;continue;}
+  if(numericFields.has(k)){if(typeof v==='number'&&Number.isFinite(v))result[k]=v;else if(k==='size'&&v===null)result[k]=null;continue;}
+  if(typeof v==='string')result[k]=v.slice(0,k==='body'?100000:k==='quote'?2000:k==='title'||k==='name'?2000:300);
+ }
+ return result;
 }
 function canonical(v){
  if(Array.isArray(v))return v.map(canonical);
@@ -39,7 +50,7 @@ export function planSnapshotMerge(local,remote){
  return {inserts,conflicts,skipped};
 }
 function referencesProtected(r,ids){
- return ids.has(r.id)||ids.has(r.documentId)||ids.has(r.versionOf)||ids.has(r.active)||ids.has(r.secondary)||(Array.isArray(r.tabs)&&r.tabs.some(id=>ids.has(id)));
+ return ids.has(r.id)||ids.has(r.documentId)||ids.has(r.projectId)||ids.has(r.folderId)||ids.has(r.versionOf)||ids.has(r.active)||ids.has(r.secondary)||(Array.isArray(r.tabs)&&r.tabs.some(id=>ids.has(id)));
 }
 export function backupPayload(rows){
  const protectedIds=protectedDocumentIds(rows);
