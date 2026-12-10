@@ -1,9 +1,15 @@
 // Conservative snapshot comparison. No remote write or automatic overwrite.
+export function protectedDocumentIds(rows){
+ const ids=new Set(rows.filter(r=>r.kind==='document'&&r.localOnly).map(r=>r.id));
+ let changed=true;
+ while(changed){changed=false;for(const r of rows){if(r.kind==='document'&&r.versionOf&&ids.has(r.versionOf)&&!ids.has(r.id)){ids.add(r.id);changed=true;}}}
+ return ids;
+}
 const ignored=new Set(['blob','key','scope']);
 const deviceIds=new Set(['view','last-sync','auto-sync','tracking']);
 const allowed=new Set(['document','project','note','task','event','snapshot','annotation','position','settings','state','folder']);
 export function portableRecord(r){
- if(!r||typeof r.id!=='string'||!allowed.has(r.kind)||deviceIds.has(r.id)||r.kind==='position')return null;
+ if(!r||r.localOnly||typeof r.id!=='string'||!allowed.has(r.kind)||deviceIds.has(r.id)||r.kind==='position')return null;
  if(r.kind==='document'&&!r.driveFileId)return null;
  return Object.fromEntries(Object.entries(r).filter(([k,v])=>!ignored.has(k)&&v!==undefined));
 }
@@ -31,5 +37,6 @@ export function planSnapshotMerge(local,remote){
  return {inserts,conflicts,skipped};
 }
 export function backupPayload(rows){
- return stableString({schemaVersion:1,records:rows.filter(r=>!['binding','draft','conflict','tombstone'].includes(r.kind)&&!['last-sync','auto-sync','backup-checkpoint'].includes(r.id)&&!(r.kind==='document'&&!r.driveFileId)).map(({blob,key,scope,...r})=>r).sort((a,b)=>a.id.localeCompare(b.id))});
+ const protectedIds=protectedDocumentIds(rows);
+ return stableString({schemaVersion:1,records:rows.filter(r=>!r.localOnly&&!protectedIds.has(r.id)&&!protectedIds.has(r.documentId)&&!protectedIds.has(r.versionOf)&&!(Array.isArray(r.tabs)&&r.tabs.some(id=>protectedIds.has(id)))&&!['binding','draft','conflict','tombstone'].includes(r.kind)&&!['last-sync','auto-sync','backup-checkpoint'].includes(r.id)&&!(r.kind==='document'&&!r.driveFileId)).map(({blob,key,scope,...r})=>r).sort((a,b)=>a.id.localeCompare(b.id))});
 }
