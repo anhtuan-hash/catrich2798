@@ -89,6 +89,7 @@ export async function uploadDocument(session,doc,parent){
 export async function backupRecords(session,scope,rows){
  const hash=await scopeHash(scope);
  const payload=backupPayload(rows);
+ if(new Blob([payload]).size>20*1024*1024)throw Error('Workspace backup exceeds 20 MB. Export local recovery ZIP before reducing metadata.');
  const digest=await scopeHash(payload);
  const checkpoint=rows.find(r=>r.id==='backup-checkpoint');
  if(checkpoint?.digest===digest&&checkpoint.account===session.account)return {id:checkpoint.driveId,unchanged:true,digest,localCheckpoint:true};
@@ -107,13 +108,18 @@ export async function listBackups(session,scope){
  return (r.files||[]).filter(f=>f.name.startsWith(prefix));
 }
 export async function restoreBackup(session,scope,backupId){
+ const binding=(await readAll(scope)).find(r=>r.id==='drive-binding');
+ if(!binding||binding.account!==session.account)throw Error('Drive account does not match Workspace.');
  const backups=await listBackups(session,scope);
  if(!backups.some(f=>f.id===backupId))throw Error('Bản sao lưu không thuộc Workspace này.');
  return mergeListedBackup(session,scope,backupId);
 }
 async function mergeListedBackup(session,scope,backupId){
+ const meta=await drive(session,'/files/'+encodeURIComponent(backupId)+'?fields=id,size,appProperties');
+ if(meta.appProperties?.workspaceScope!==await scopeHash(scope)||!Number.isFinite(Number(meta.size))||Number(meta.size)>20*1024*1024)throw Error('Backup scope or size is invalid.');
  const data=await drive(session,'/files/'+encodeURIComponent(backupId)+'?alt=media');
  if(data.schemaVersion!==1||!Array.isArray(data.records)||data.records.length>100000)throw Error('Bản sao lưu không hợp lệ.');
+ if(new Set(data.records.map(r=>r?.id)).size!==data.records.length)throw Error('Duplicate backup record IDs.');
  const valid=data.records.filter(r=>r&&typeof r.id==='string'&&/^[A-Za-z0-9:_-]{1,160}$/.test(r.id)&&['document','project','note','task','event','state','settings','snapshot','annotation','position','folder'].includes(r.kind)&&(r.kind!=='document'||(typeof r.name==='string'&&/^[A-Za-z0-9_-]{10,160}$/.test(r.driveFileId||''))));
  const current=await readAll(scope);
  const plan=planSnapshotMerge(current,valid);
