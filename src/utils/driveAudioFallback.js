@@ -48,7 +48,7 @@ export function describeDriveAudioError(code,vi=true){
     'size-limit':['File vượt giới hạn thử dự phòng 20 MB.','File exceeds the 20 MB fallback limit.'],
     decode:['Trình duyệt không giải mã được file âm thanh.','Browser could not decode the audio file.'],
     aborted:['Hết thời gian tải thử.','Audio request timed out.'],
-    network:['Trình duyệt không kết nối được với Google Drive (mạng hoặc CORS).','Browser could not connect to Google Drive (network or CORS).'],
+    network:['Không nhận được âm thanh từ Google Drive. Kiểm tra link gốc, quyền xem công khai, quyền tải xuống và kết nối mạng; cấu hình đã lưu không đồng nghĩa với file phát được.','Browser could not connect to Google Drive (network or CORS).'],
     'invalid-link':['Link không hợp lệ hoặc thiếu cấu hình API.','Invalid link or missing API configuration.']
   };
   return (messages[code]||['Google Drive trả lỗi '+String(code)+'.','Google Drive returned '+String(code)+'.'])[vi?0:1];

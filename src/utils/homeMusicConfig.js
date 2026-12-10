@@ -25,6 +25,14 @@ export function driveAudioSource(input,apiKey=DRIVE_MUSIC_API_KEY){
   u.searchParams.set('alt','media');u.searchParams.set('key',apiKey.trim());
   return u.href;
 }
+// Public Drive download endpoint; no server proxy or authorization bypass.
+export function drivePublicDownloadSource(input){
+  const track=parseDriveTrack(input);
+  if(!track||track.resourcekey)return '';
+  const u=new URL('https://drive.usercontent.google.com/download');
+  u.searchParams.set('id',track.id);u.searchParams.set('export','download');
+  return u.href;
+}
 export function normalizeMusic(value={}){
   const src=value&&typeof value==='object'?value:{};
   const unique=new Map();

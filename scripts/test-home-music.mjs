@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {parseDriveTrack,driveAudioSource,normalizeMusic,routeMusicVolume,interpolateMusicVolume,MUSIC_FADE_MS} from '../src/utils/homeMusicConfig.js';
+import {parseDriveTrack,driveAudioSource,drivePublicDownloadSource,normalizeMusic,routeMusicVolume,interpolateMusicVolume,MUSIC_FADE_MS} from '../src/utils/homeMusicConfig.js';
 import {driveAudioErrorCode,describeDriveAudioError} from '../src/utils/driveAudioFallback.js';
 assert.equal(driveAudioErrorCode(403,'API_KEY_HTTP_REFERRER_BLOCKED'),'api-key');
 assert.equal(driveAudioErrorCode(403,'downloadQuotaExceeded'),'quota');
@@ -98,3 +98,15 @@ assert.ok(!/onPointerDown|onPointerUp|MUSIC_HOLD_MS/.test(musicControlSource));
 const hub=readFileSync('src/components/AugustverseDynamicHub.jsx','utf8');
 assert.match(hub,/<GlobalDriveMusicControls language=\{language\}\/>/);
 console.log('Dedicated next and play/pause controls PASS');
+
+const publicDownload=new URL(drivePublicDownloadSource(publicLink));
+assert.equal(publicDownload.hostname,'drive.usercontent.google.com');
+assert.equal(publicDownload.searchParams.get('id'),id);
+assert.equal(publicDownload.searchParams.get('export'),'download');
+assert.equal(drivePublicDownloadSource(input),'');
+assert.equal(drivePublicDownloadSource('https://evil.example/file/d/'+id+'/view'),'');
+assert.ok(player.includes('drivePublicDownloadSource(track)'));
+const musicSettings=readFileSync('src/components/settings/HomeMusicSettings.jsx','utf8');
+assert.ok(musicSettings.includes('drivePublicDownloadSource(session.track)'));
+assert.ok(musicSettings.includes('Mở file gốc trên Google Drive'));
+console.log('Direct public Drive media fallback PASS');
