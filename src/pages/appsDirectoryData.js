@@ -4,11 +4,11 @@ import { launchRoute } from '../utils/navigation.js';
 import { ROUTE_APP_SHORTCUTS } from '../data/appVisibilityRegistry.js';
 
 export const APP_ORDER = [
-  'hidden-apps-vault', 'gradebook-studio', 'assessment-core', 'lesson-check-studio', 'thpt-practice-hub', 'resource-library-hub', 'textlab-activities',
+  'hidden-apps-vault', 'workspace-studio', 'gradebook-studio', 'assessment-core', 'lesson-check-studio', 'thpt-practice-hub', 'resource-library-hub', 'textlab-activities',
   'photo-slideshow', 'news-reader', 'vietnam-tax', 'textcare', 'student-practice',
   'ttcm-hub', 'homeroom-hub', 'admin-hub',
 ];
-export const ROUTE_APPS = ROUTE_APP_SHORTCUTS;
+export const ROUTE_APPS = [...ROUTE_APP_SHORTCUTS, {slug:'workspace-studio',route:'workspace',icon:'WS',tone:'blue',title:'Workspace Studio',titleVi:'Không gian làm việc',desc:'Personal local-first workspace',descVi:'Tài liệu, ghi chú, dự án và nhật ký cá nhân',status:'Local first',statusVi:'Google Drive · Local first',group:'Management',groupVi:'Quản lý'}];
 
 export const copy = {
   vi: {
