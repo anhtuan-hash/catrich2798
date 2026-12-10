@@ -37,6 +37,13 @@ export function drivePublicDownloadSource(input){
   if(track.resourcekey)u.searchParams.set('resourcekey',track.resourcekey);
   return u.href;
 }
+export function driveNativeAudioSources(input,apiKey=DRIVE_MUSIC_API_KEY){
+  const track=parseDriveTrack(input);if(!track)return [];
+  const uc=new URL('https://drive.google.com/uc');
+  uc.searchParams.set('export','download');uc.searchParams.set('id',track.id);
+  if(track.resourcekey)uc.searchParams.set('resourcekey',track.resourcekey);
+  return [...new Set([driveAudioSource(input,apiKey),drivePublicDownloadSource(input),uc.href].filter(Boolean))];
+}
 export function normalizeMusic(value={}){
   const src=value&&typeof value==='object'?value:{};
   const unique=new Map();
