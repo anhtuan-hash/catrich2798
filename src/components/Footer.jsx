@@ -224,7 +224,7 @@ export default function Footer({ language, home = false, interactive = false, ro
   const [portfolioOpen, setPortfolioOpen] = React.useState(false);
   const portfolioTriggerRef = React.useRef(null);
   const footerRef = React.useRef(null);
-  const [stage, setFooterStage] = useFooterReveal(interactive && !home, routeKey, footerRef, portfolioOpen);
+  const [stage, setFooterStage] = useFooterReveal(interactive && !home && !routeKey.startsWith('workspace:'), routeKey, footerRef, portfolioOpen);
   const detailsId = React.useId();
   const vi = language === 'vi';
   const closePortfolio = React.useCallback(() => {

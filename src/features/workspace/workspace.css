@@ -15,3 +15,75 @@
 .aws-search-hit>div{flex:1;min-width:0}.aws-search-hit p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6;color:#514947;margin:6px 0}.aws-assistant h3{border-bottom:1px solid var(--ws-line);padding-bottom:6px}.aws-assistant .aws-row{padding:8px 0}
 
 .aws-task-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.aws-task-filters>input{flex:1;min-width:120px}.aws-task-filters label{display:flex;align-items:center;gap:5px;font-size:12px}.aws-task-filters input[type=checkbox]{width:auto}.aws-kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}.aws-kanban>section{min-width:0;background:#f0e8d8;padding:10px;border-top:2px solid #b49a65}.aws-kanban>section:nth-child(2){border-color:#a2242d}.aws-kanban>section:nth-child(3){border-color:#41665f}.aws-kanban h3{display:flex;justify-content:space-between;margin:0 0 8px}.aws-task-card{background:#fffdf7;border:1px solid var(--ws-line);padding:9px;margin-bottom:7px;overflow-wrap:anywhere}.aws-task-card p{white-space:pre-wrap;margin:5px 0}.aws-task-card small{display:block;color:#514947}.aws-task-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.aws-task-actions button,.aws-task-actions select{font-size:11px!important;padding:4px!important}.aws-task-list{display:grid;gap:5px}@media(max-width:760px){.aws-kanban{grid-template-columns:1fr}}
+
+/* Workspace Studio editorial system. Internal scroll; no changes to other applications. */
+.aws-root{height:var(--ws-available-height,clamp(360px,calc(100dvh - 150px),860px));min-height:330px;--ws-paper:#faf7ee;--ws-ink:#173644;--ws-line:#d8d1c3}
+.aws-root *{box-sizing:border-box}
+.aws-banner{height:clamp(88px,12dvh,122px);padding:10px 26px}
+.aws-banner h1{font-size:clamp(26px,2.8vw,42px);line-height:1.15;margin:0}
+.aws-banner-copy span{font-size:12px}
+.aws-shell{grid-template-columns:222px minmax(0,1fr)}
+.aws-shell>.aws-nav{background:#f0eade;padding:8px 9px;gap:1px;scrollbar-width:thin;scrollbar-color:#c5bbab transparent}
+.aws-shell>.aws-nav button{display:flex;align-items:center;gap:9px;min-height:31px;padding:5px 9px;font-size:12px;line-height:1.35;border-radius:4px}
+.aws-nav button svg{flex:0 0 16px}
+.aws-nav-label{padding:9px 9px 3px;letter-spacing:.08em}
+.aws-shell>.aws-content{padding:0 22px 16px;scrollbar-width:thin;scrollbar-color:#c5bbab transparent}
+.aws-toolbar{min-height:54px;padding:9px 0;z-index:5}
+.aws-toolbar h2{font-size:19px}
+.aws-root button,.aws-root select{padding:6px 10px;font-size:12px}
+.aws-root button:not(:disabled):hover{border-color:#b49a65}
+.aws-root button.selected:hover{border-color:var(--ws-red)}
+.aws-root .aws-message{font-size:12px;padding:8px 12px;margin:9px 0}
+.aws-library{padding-top:12px}
+.aws-library-filter{display:flex;align-items:center;gap:16px;margin-bottom:10px}
+.aws-library-filter input{flex:1;max-width:420px}
+.aws-library-count{font-size:11px;color:#66716d;white-space:nowrap}
+.aws-library-create{border-bottom:1px solid var(--ws-line);padding:6px 0}
+.aws-library-create summary{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;font-weight:600;padding:3px 0}
+.aws-library-create .aws-create{margin:6px 0}
+.aws-library-create textarea{min-height:44px}
+.aws-folder-tools{margin:8px 0}
+.aws-list-heading{display:flex;justify-content:space-between;padding:12px 8px 6px;border-bottom:1px solid var(--ws-line);color:#66716d;font-size:10px;letter-spacing:.07em;text-transform:uppercase}
+.aws-document-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;padding:10px 8px;align-items:start}
+.aws-document-row:hover{background:#f3eee2}
+.aws-file-glyph{height:42px;width:38px;border:1px solid var(--ws-line);background:#fffdf7;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:4px;gap:0;color:#41665f}
+.aws-file-glyph small{font-size:8px!important;font-weight:700;color:inherit!important}
+.aws-type-pdf,.aws-type-slide{color:#a2242d}
+.aws-item-title{min-width:0;overflow-wrap:anywhere}
+.aws-document-row .aws-item-title strong{display:block;font-size:13px}
+.aws-document-row .aws-actions{justify-content:flex-end;gap:7px}
+.aws-file-state{display:flex;align-items:center;gap:4px;font-size:10px;color:#70644f;white-space:nowrap}
+.aws-file-state.synced{color:#41665f}
+.aws-more{min-width:34px}
+.aws-more summary{list-style:none;cursor:pointer;border:1px solid var(--ws-line);background:#fffdf7;border-radius:4px;display:flex;align-items:center;justify-content:center;width:34px;height:30px}
+.aws-more summary::-webkit-details-marker{display:none}
+.aws-more[open]{flex-basis:100%}
+.aws-more[open] summary{margin-left:auto;border-color:#b49a65}
+.aws-more-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;padding:8px 0}
+.aws-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;align-items:start;padding:14px 0}
+.aws-settings-group{border-top:2px solid #b49a65;min-width:0;padding:0 0 8px}
+.aws-settings-group:first-child,.aws-settings-group:last-child{grid-column:1/-1}
+.aws-settings-group h3{display:flex;align-items:center;gap:7px;font-size:13px;letter-spacing:.025em;margin:10px 0;color:var(--ws-ink)}
+.aws-settings-group .aws-row{font-size:12px;gap:8px;padding:9px 0}
+.aws-settings-group .aws-row b{overflow-wrap:anywhere;text-align:right}
+.aws-settings-group .aws-actions{gap:6px;margin:6px 0}
+.aws-settings-group small{font-size:11px}
+.aws-danger{color:var(--ws-red)!important}
+.aws-content[data-workspace-section="workbench"]{display:flex;flex-direction:column;overflow:hidden;padding-bottom:10px}
+.aws-content[data-workspace-section="workbench"]>.aws-toolbar,.aws-content[data-workspace-section="workbench"]>.aws-tabs,.aws-content[data-workspace-section="workbench"]>.aws-split-tools,.aws-content[data-workspace-section="workbench"]>.aws-message{flex-shrink:0}
+.aws-content[data-workspace-section="workbench"]>.aws-panes{height:auto;min-height:0;flex:1}
+.aws-panes .aws-viewer{overflow:hidden}
+.aws-panes .aws-empty{align-self:center;text-align:center}
+.aws-status{min-height:29px;padding:5px 12px;font-size:10px;line-height:1.4}
+@media(max-width:1050px){.aws-shell{grid-template-columns:195px minmax(0,1fr)}.aws-shell>.aws-content{padding-left:14px;padding-right:14px}.aws-file-state{white-space:normal}}
+@media(max-width:760px){.aws-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.aws-banner{height:78px;padding:8px 14px}.aws-shell>.aws-nav{flex-direction:row;gap:4px;padding:6px}.aws-shell>.aws-content{padding-left:10px;padding-right:10px}.aws-settings{grid-template-columns:minmax(0,1fr);gap:8px}.aws-document-row{grid-template-columns:34px minmax(0,1fr);gap:8px}.aws-document-row>.aws-actions{grid-column:2;justify-content:flex-start}.aws-file-glyph{width:32px;height:36px}.aws-more[open] summary{margin-left:0}.aws-more-actions{justify-content:flex-start}.aws-toolbar h2{font-size:16px}.aws-status{font-size:9px}.aws-focus>.aws-shell{grid-template-rows:minmax(0,1fr)}}
+
+/* Compact footer rail stays in normal flow, scoped to Workspace only. */
+#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-rail{min-height:42px;grid-template-columns:minmax(0,1fr) auto minmax(42px,1fr)}
+#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-rail-brand{grid-column:1;justify-content:flex-start;padding:3px 0}
+#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-wordmark{font-size:15px;letter-spacing:-.025em}
+#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-credit-mini{display:block;font-size:11px}
+#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-mini-logos{opacity:1;visibility:visible;gap:10px}
+#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-mini-logos img{height:25px;width:25px}
+@media(min-width:761px){.aws-document-row{grid-template-columns:42px minmax(0,1fr) minmax(195px,34%)}}
+@media(max-width:760px){#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-credit-mini{display:none}#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-wordmark{font-size:12px}#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-mini-logos{gap:5px}#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-mini-logos img{width:20px;height:20px}}
