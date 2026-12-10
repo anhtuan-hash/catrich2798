@@ -77,3 +77,13 @@
 .aws-status{min-height:29px;padding:5px 12px;font-size:10px;line-height:1.4}
 @media(max-width:1050px){.aws-shell{grid-template-columns:195px minmax(0,1fr)}.aws-shell>.aws-content{padding-left:14px;padding-right:14px}.aws-file-state{white-space:normal}}
 @media(max-width:760px){.aws-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.aws-banner{height:78px;padding:8px 14px}.aws-shell>.aws-nav{flex-direction:row;gap:4px;padding:6px}.aws-shell>.aws-content{padding-left:10px;padding-right:10px}.aws-settings{grid-template-columns:minmax(0,1fr);gap:8px}.aws-document-row{grid-template-columns:34px minmax(0,1fr);gap:8px}.aws-document-row>.aws-actions{grid-column:2;justify-content:flex-start}.aws-file-glyph{width:32px;height:36px}.aws-more[open] summary{margin-left:0}.aws-more-actions{justify-content:flex-start}.aws-toolbar h2{font-size:16px}.aws-status{font-size:9px}.aws-focus>.aws-shell{grid-template-rows:minmax(0,1fr)}}
+
+/* Compact footer rail stays in normal flow, scoped to Workspace only. */
+#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-rail{min-height:42px;grid-template-columns:minmax(0,1fr) auto minmax(42px,1fr)}
+#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-rail-brand{grid-column:1;justify-content:flex-start;padding:3px 0}
+#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-wordmark{font-size:15px;letter-spacing:-.025em}
+#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-credit-mini{display:block;font-size:11px}
+#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-mini-logos{opacity:1;visibility:visible;gap:10px}
+#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-mini-logos img{height:25px;width:25px}
+@media(min-width:761px){.aws-document-row{grid-template-columns:42px minmax(0,1fr) minmax(195px,34%)}}
+@media(max-width:760px){#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-credit-mini{display:none}#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-wordmark{font-size:12px}#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-mini-logos{gap:5px}#root#root .app-shell[data-route="workspace"] .av-smart-footer[data-footer-stage="0"] .av-footer-mini-logos img{width:20px;height:20px}}
