@@ -1,5 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useImperialHomepage } from './useImperialHomepage.js';
+import './ImperialHomepageV4.css';
 import ImperialGradeFan from '../components/ImperialGradeFan.jsx';
 import { ArrowRight, CalendarDays, Compass, Search, X, BarChart3, Settings2 } from 'lucide-react';
 import { motionContour } from '../components/NavigationMusicalKoi.jsx';
@@ -220,6 +222,7 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
   useEffect(()=>{if(!musicPlaying){setIdle(false);stopAmbient();}},[musicPlaying,stopAmbient]);
   useEffect(()=>{const sync=()=>setPageVisible(!document.hidden);document.addEventListener('visibilitychange',sync);return()=>document.removeEventListener('visibilitychange',sync);},[]);
   const stage=useRef(null), dialog=useRef(null), previousFocus=useRef(null),journey=useRef(null),closing=useRef(false);
+  useImperialHomepage(stage);
   useEffect(()=>{
     let timer=0;
     const wake=()=>{
