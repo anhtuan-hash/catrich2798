@@ -43,9 +43,14 @@ export async function connectGoogle(clientId){
 }
 async function drive(session,path,options={},upload=false){
  if(!liveDriveAllowed()||!session?.token||Date.now()>=session.expires)throw Error('Kết nối Drive chưa có hoặc đã hết hạn.');
- const r=await fetch((upload?UPLOAD:API)+path,{...options,headers:{...options.headers,Authorization:'Bearer '+session.token},cache:'no-store'});
- if(!r.ok)throw Error('Google Drive HTTP '+r.status);
- return r.json();
+ const method=String(options.method||'GET').toUpperCase();
+ for(let attempt=0;attempt<3;attempt++){
+  if(!liveDriveAllowed()||Date.now()>=session.expires)throw Error('Drive session expired.');
+  const r=await fetch((upload?UPLOAD:API)+path,{...options,headers:{...options.headers,Authorization:'Bearer '+session.token},cache:'no-store'});
+  if(r.ok)return r.json();
+  if(method==='GET'&&attempt<2&&(r.status===429||r.status>=500)){await new Promise(resolve=>setTimeout(resolve,Math.min(4000,500*2**attempt+Math.random()*400)));continue;}
+  throw Error('Google Drive HTTP '+r.status);
+ }
 }
 const scopeHash=async scope=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(scope)))).map(x=>x.toString(16).padStart(2,'0')).join('');
 export async function rootFolder(session,scope){
@@ -159,4 +164,30 @@ export async function createGoogleDocument(session,parent,name,type){
 export async function withWorkspaceLock(scope,action,fn){
  if(navigator.locks?.request)return navigator.locks.request('augustophile:'+scope+':'+action,{ifAvailable:true},lock=>lock?fn():false);
  return fn();
+}
+
+export async function exportLocalArchive(scope){
+ const rows=await readAll(scope);
+ const {default:JSZip}=await import('jszip');
+ const zip=new JSZip();
+ const metadata=rows.filter(r=>r.kind!=='binding').map(({blob,key,scope,...r})=>r);
+ zip.file('metadata.json',JSON.stringify({schemaVersion:1,records:metadata},null,2));
+ let bytes=0;
+ for(const r of rows){
+  if(r.kind!=='document'||!r.blob)continue;
+  bytes+=r.blob.size;if(bytes>250*1024*1024)throw Error('Archive exceeds 250 MB. Export individual files instead.');
+  const name=String(r.name||'document').replace(/[\\/\x00-\x1f<>:"|?*]/g,'_').slice(0,150);
+  zip.file('documents/'+String(r.id).replace(/[^a-zA-Z0-9_-]/g,'_')+'/'+name,r.blob);
+ }
+ return zip.generateAsync({type:'blob',compression:'STORE'});
+}
+export async function clearRecoverableCache(scope){
+ const rows=await readAll(scope);
+ const drafts=new Set(rows.filter(r=>r.kind==='draft').map(r=>r.documentId));
+ let count=0,bytes=0;
+ for(const r of rows){
+  if(r.kind!=='document'||!r.blob||!r.driveFileId||drafts.has(r.id)||r.canDownload===false)continue;
+  const {blob,...metadata}=r;await put(scope,metadata);count++;bytes+=blob.size;
+ }
+ return {count,bytes};
 }
