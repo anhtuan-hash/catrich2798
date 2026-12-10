@@ -82,6 +82,20 @@ try{
  });
  assert.deepEqual(concurrent,{claims:['fulfilled','rejected'],merge:{imported:1,skipped:0,conflicts:1},staleRejected:true,body:'newer local',deleted:true,restore:{imported:0,skipped:1,conflicts:0}});
  console.log('PASS: concurrent account claims, atomic snapshot merge, stale conflict rejection and local tombstone protection in real IndexedDB.');
+ const uploadRace=await page.evaluate(async()=>{
+  const f=window.workspaceFixture,scope=f.scopeFor('upload-race');
+  const doc={id:'race-doc',kind:'document',name:'old.txt',blob:new Blob(['text']),contentRevision:'r1'};
+  await f.commitRecords(scope,[doc]);
+  await f.commitRecords(scope,[{...doc,name:'renamed.txt'}]);
+  const attached=await f.finalizeDocumentUpload(scope,doc,{id:'uploaded-file',webViewLink:'https://drive.google.com/open?id=uploaded-file'});
+  const name=(await f.readAll(scope)).find(r=>r.id===doc.id).name;
+  const another={...doc,id:'deleted-doc'};
+  await f.commitRecords(scope,[another]);await f.forgetRecord(scope,another.id);
+  const resurrected=await f.finalizeDocumentUpload(scope,another,{id:'other-file'});
+  return {attached,name,resurrected,exists:(await f.readAll(scope)).some(r=>r.id===another.id)};
+ });
+ assert.deepEqual(uploadRace,{attached:true,name:'renamed.txt',resurrected:false,exists:false});
+ console.log('PASS: upload finalization preserves concurrent rename and does not resurrect deleted document.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
  console.log('PASS: real Chromium IndexedDB draft recovery, immutable versions, Office XML patch, account switch and zero external network.');
 }finally{await browser?.close();await server.close();}
