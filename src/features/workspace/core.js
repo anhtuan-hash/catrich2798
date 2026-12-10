@@ -61,6 +61,7 @@ async function multipart(session,meta,blob){
 }
 export async function uploadDocument(session,doc,parent){
  if(!doc.blob)throw Error('Không có file cục bộ.');
+ if(!/^[A-Za-z0-9_-]{1,160}$/.test(doc.id))throw Error('Invalid document ID');
  if(doc.blob.size>20*1024*1024)throw Error('V1 giới hạn tải trực tiếp 20 MB/file.');
  const q="trashed = false and appProperties has { key='workspaceDocumentId' and value='"+doc.id+"' }";
  const existing=await drive(session,'/files?fields=files(id,name,webViewLink)&q='+encodeURIComponent(q));
@@ -68,7 +69,7 @@ export async function uploadDocument(session,doc,parent){
  return multipart(session,{name:doc.name,parents:[parent],appProperties:{workspaceDocumentId:doc.id}},doc.blob);
 }
 export async function backupRecords(session,scope,rows){
- const clean=rows.filter(x=>!['binding','draft'].includes(x.kind)).map(({blob,key,scope,...x})=>x);
+ const clean=rows.filter(x=>!['binding','draft'].includes(x.kind)&&!(x.kind==='document'&&!x.driveFileId)).map(({blob,key,scope,...x})=>x);
  const hash=await scopeHash(scope);
  const payload=JSON.stringify({schemaVersion:1,records:clean.sort((a,b)=>a.id.localeCompare(b.id))});
  const digest=await scopeHash(payload);
@@ -93,8 +94,8 @@ export async function restoreBackup(session,scope,backupId){
  if(data.schemaVersion!==1||!Array.isArray(data.records)||data.records.length>100000)throw Error('Bản sao lưu không hợp lệ.');
  const current=new Map((await readAll(scope)).map(r=>[r.id,r]));let imported=0,skipped=0;
  for(const r of data.records){
-  if(!r||typeof r.id!=='string'||!['document','project','note','task','event','state','settings'].includes(r.kind)||current.has(r.id)){skipped++;continue;}
-  if(r.kind==='document'&&typeof r.name!=='string'){skipped++;continue;}
+  if(!r||typeof r.id!=='string'||!/^[A-Za-z0-9:_-]{1,160}$/.test(r.id)||!['document','project','note','task','event','state','settings'].includes(r.kind)||current.has(r.id)){skipped++;continue;}
+  if(r.kind==='document'&&(typeof r.name!=='string'||!r.driveFileId||!/^[A-Za-z0-9_-]{10,160}$/.test(r.driveFileId))){skipped++;continue;}
   await put(scope,r);current.set(r.id,r);imported++;
  }
  return {imported,skipped};
@@ -104,7 +105,7 @@ export async function fetchDocument(session,doc){
  if(doc.canDownload===false)throw Error('Google Drive does not permit downloading this file.');
  const fileId=encodeURIComponent(doc.driveFileId||'');
  const meta=await drive(session,'/files/'+fileId+'?fields=id,name,mimeType,size,trashed');
- if(meta.mimeType.startsWith('application/vnd.google-apps.'))return {...doc,mime:meta.mimeType,size:null};
+ if(String(meta.mimeType||'').startsWith('application/vnd.google-apps.'))return {...doc,mime:meta.mimeType,size:null};
  if(meta.trashed||Number(meta.size)>20*1024*1024)throw Error('File không khả dụng hoặc vượt giới hạn 20 MB.');
  const response=await fetch(API+'/files/'+fileId+'?alt=media',{headers:{Authorization:'Bearer '+session.token},cache:'no-store'});
  if(!response.ok)throw Error('Google Drive HTTP '+response.status);
