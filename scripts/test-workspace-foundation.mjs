@@ -123,7 +123,7 @@ const mockScope=scopeFor('mock-drive-account');
 const scopeDigest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(mockScope)))).map(x=>x.toString(16).padStart(2,'0')).join('');
 const mockedSession={token:'synthetic-only',expires:Date.now()+60000,account:'mock-account'};
 let mockedRequests=[];
-globalThis.fetch=async(url,opts)=>{mockedRequests.push({url,method:opts.method||'GET'});if(url.includes('spaces=appDataFolder'))return Response.json({files:[{id:'own',name:'workspace.'+scopeDigest+'.backup.json',createdTime:'2026-12-10T10:00:00Z'},{id:'other',name:'workspace.other.backup.json'}]});if(url.includes('alt=media'))return new Response('sample',{headers:{'Content-Type':'text/plain'}});return Response.json({id:'abcdefghijk',mimeType:'text/plain',size:'6',trashed:false});};
+globalThis.fetch=async(url,opts)=>{mockedRequests.push({url,method:opts.method||'GET'});if(url.includes('spaces=appDataFolder'))return Response.json({files:[{id:'own',name:'workspace.'+scopeDigest+'.backup.json',createdTime:'2026-12-10T10:00:00Z',appProperties:{workspaceScope:scopeDigest}},{id:'other',name:'workspace.other.backup.json'}]});if(url.includes('alt=media'))return new Response('sample',{headers:{'Content-Type':'text/plain'}});return Response.json({id:'abcdefghijk',mimeType:'text/plain',size:'6',trashed:false});};
 assert.deepEqual((await listBackups(mockedSession,mockScope)).map(r=>r.id),['own']);
 const mockDoc=await fetchDocument(mockedSession,{id:'d',driveFileId:'abcdefghijk',name:'sample.txt'});assert.equal(await mockDoc.blob.text(),'sample');
 assert.ok(mockedRequests.every(r=>r.method==='GET'&&r.url.startsWith('https://www.googleapis.com/drive/v3/')));
@@ -161,3 +161,9 @@ assert.notEqual(separateDriveScope('staff-a','google-b','google-a'),scopeFor('st
 assert.notEqual(scopeFor('staff-a','google-b'),scopeFor('staff-b','google-b'));
 assert.notEqual(scopeFor('staff-a','google-a'),scopeFor('staff-a','google-b'));
 console.log('Workspace Google account scope separation and legacy preservation passed.');
+
+let pageRequests=0;
+globalThis.fetch=async(url)=>{pageRequests++;const query=new URL(url).searchParams;assert.match(query.get('q'),/workspaceScope/);const second=query.get('pageToken')==='next';return Response.json({files:[{id:second?'second':'first',name:'workspace.'+scopeDigest+'.json',appProperties:{workspaceScope:scopeDigest}},{id:'wrong',name:'workspace.'+scopeDigest+'.wrong.json',appProperties:{workspaceScope:'other'}}],nextPageToken:second?undefined:'next'});};
+assert.deepEqual((await listBackups(mockedSession,mockScope,{limit:1000})).map(r=>r.id),['first','second']);assert.equal(pageRequests,2);
+pageRequests=0;assert.deepEqual((await listBackups(mockedSession,mockScope,{limit:1})).map(r=>r.id),['first']);assert.equal(pageRequests,1);
+console.log('Workspace scoped paginated backup listing and bounded latest lookup passed.');
