@@ -2,6 +2,18 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, CalendarDays, Compass, Search, X, BarChart3, Settings2 } from 'lucide-react';
 
 const GRADES=[10,11,12];
+// Sparse, deterministic petals anchored to the existing panorama; no extra images.
+const PETALS=[
+  [82,7,12,19,-4,7],[93,11,9,24,-17,-5],[78,16,8,22,-10,-9],
+  [88,4,11,26,-20,4],[97,18,8,23,-7,-11],[73,13,7,28,-23,-8]
+];
+const WATER_SHINES=[[15,23,14,12,-3],[37,45,18,17,-9],[67,28,20,15,-5],[81,64,13,19,-12],[48,76,11,21,-16]];
+function LivingScene({paused}){
+  return <div className="av-living-scene" data-paused={paused?'true':'false'} aria-hidden="true">
+    <div className="av-living-water">{WATER_SHINES.map(([x,y,w,d,delay],i)=><i key={i} style={{left:x+'%',top:y+'%',width:w+'%','--duration':d+'s','--delay':delay+'s'}}/>)}</div>
+    <div className="av-living-petals">{PETALS.map(([x,y,size,d,delay,drift],i)=><i key={i} style={{left:x+'%',top:y+'%',width:size+'px',height:size*.62+'px','--duration':d+'s','--delay':delay+'s','--drift':drift+'vw'}}/>)}</div>
+  </div>;
+}
 function lockPortalNumber(node) {
   if (!node) return;
   node.style.setProperty('font-family', '"Times New Roman", Georgia, serif', 'important');
@@ -14,6 +26,8 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
   const [panel,setPanel]=useState(null);
   const [query,setQuery]=useState('');
   const [sort,setSort]=useState('alpha');
+  const [pageVisible,setPageVisible]=useState(()=>!document.hidden);
+  useEffect(()=>{const sync=()=>setPageVisible(!document.hidden);document.addEventListener('visibilitychange',sync);return()=>document.removeEventListener('visibilitychange',sync);},[]);
   const stage=useRef(null), dialog=useRef(null), previousFocus=useRef(null);
   const close=()=>{dialog.current?.close();setPanel(null);requestAnimationFrame(()=>previousFocus.current?.focus({preventScroll:true}));};
   const show=(value,event)=>{previousFocus.current=event.currentTarget;setQuery('');setPanel(value);};
@@ -49,8 +63,9 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
   },[]);
   const selected=GRADES.includes(panel)?panel:null;
   const items=selected?[...(practicesByGrade[selected]||[])].filter(i=>String(i.title||'').toLowerCase().includes(query.toLowerCase())).sort((a,b)=>sort==='alpha'?String(a.title||'').localeCompare(String(b.title||''),vi?'vi':'en',{numeric:true}):new Date(b.opens_at||b.published_at||b.created_at||0)-new Date(a.opens_at||a.published_at||a.created_at||0)):[];
-  return <div className="av-cinematic-home" ref={stage} aria-label={vi?'Trang chủ AUGUSTVERSE':'AUGUSTVERSE home'}>
+  return <div className="av-cinematic-home" data-living-paused={!pageVisible||panel!==null?'true':'false'} ref={stage} aria-label={vi?'Trang chủ AUGUSTVERSE':'AUGUSTVERSE home'}>
     <div className="av-scene-hero">{hero}</div>
+    <LivingScene paused={!pageVisible||panel!==null}/>
     <div className="av-scene-waterlight" aria-hidden="true">
       <img src="/assets/home/cinematic-v2/05_light_platform.webp" alt="" decoding="async"/>
       <svg className="av-waterlight-ring" viewBox="0 0 1000 145" preserveAspectRatio="none" fill="none">
@@ -66,6 +81,7 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
         <strong className="av-portal-number" data-av-editorial-type="grade" ref={lockPortalNumber}>{grade}</strong>
         <span className="av-portal-arrow"><ArrowRight size={20}/></span>
         <span className="av-portal-reflection" aria-hidden="true"/>
+        <span className="av-portal-living-ripple" aria-hidden="true"><i/><i/></span>
       </button>)}
     </section>
     <div className="av-scene-tools" data-guest-allow="public-home-navigation"><button type="button" onClick={e=>show('explore',e)}><Compass size={16}/>{vi?'Khám phá':'Explore'}</button></div>

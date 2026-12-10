@@ -564,3 +564,44 @@ html body #root#root#root#root .app-shell[data-route="home"] .hue-footer.av-home
   html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal {transition:none!important;}
   html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal:hover {transform:none!important;}
 }
+
+/* Living World V1 — only the approved desktop master scene. Original artwork,
+   layout, navigation, footer and grade dialog semantics are unchanged. */
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-living-scene{position:absolute;right:0;bottom:0;width:var(--av-art-width,100%);height:var(--av-art-height,100%);overflow:hidden;pointer-events:none!important;z-index:1;}
+.av-cinematic-home:not(:has(.av-cinematic-master-hero)) .av-living-scene{display:none;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-living-water{position:absolute;left:0;right:0;bottom:2%;height:29%;overflow:hidden;mask-image:linear-gradient(transparent,#000 22%,#000 88%,transparent);}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-living-water i{position:absolute;height:2px;border-radius:50%;background:linear-gradient(90deg,transparent,#fff5c2b3 50%,transparent);opacity:0;transform-origin:center;animation:av-living-shimmer var(--duration) ease-in-out var(--delay) infinite;pointer-events:none;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-living-petals{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-living-petals i{position:absolute;border-radius:72% 20% 68% 25%;background:linear-gradient(125deg,#d54940,#b22028 65%,#ef9380);opacity:0;animation:av-living-petal var(--duration) linear var(--delay) infinite;pointer-events:none;}
+@keyframes av-living-shimmer{0%,100%{opacity:0;transform:translateX(-8px) scaleX(.72);}35%{opacity:.48;transform:translateX(4px) scaleX(1.05);}65%{opacity:.22;transform:translateX(11px) scaleX(.92);}}
+@keyframes av-living-petal{0%{opacity:0;transform:translate(0,0) rotate(-20deg) scale(.65);}12%{opacity:.65;}35%{transform:translate(calc(var(--drift)*.25),14vh) rotate(90deg) scale(.92);}65%{opacity:.50;transform:translate(calc(var(--drift)*.7),30vh) rotate(235deg) scale(.78);}90%,100%{opacity:0;transform:translate(var(--drift),46vh) rotate(340deg) scale(.55);}}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal{transition:transform .48s cubic-bezier(.2,.75,.25,1),filter .48s ease!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal > .av-portal-number{transition:transform .48s cubic-bezier(.2,.75,.25,1)!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal::before{transition:box-shadow .45s ease!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal .av-portal-arrow{transition:transform .4s ease,background-color .4s ease!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal:is(:hover,:focus-visible){transform:translateY(-5px)!important;filter:brightness(1.035)!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal:is(:hover,:focus-visible)> .av-portal-number{transform:translateY(-5px) scaleX(.96)!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal:is(:hover,:focus-visible)::before{box-shadow:0 0 15px #fff2c3d0,inset 0 0 17px #fff9ed70!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal:is(:hover,:focus-visible) .av-portal-arrow{transform:translateX(3px);background:#fffaf0!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal:focus-visible{outline:2px solid var(--portal-ink,#17354e)!important;outline-offset:4px!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal:active{transform:translateY(-2px) scale(.985)!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-portal-living-ripple{position:absolute;left:0;right:0;top:96%;height:15%;z-index:-2;pointer-events:none;opacity:0;transition:opacity .4s ease;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-portal-living-ripple i{position:absolute;left:15%;width:70%;top:0;height:65%;border:1px solid #fff6c8c9;border-radius:50%;opacity:0;transform:scale(.6);pointer-events:none;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal:is(:hover,:focus-visible) .av-portal-living-ripple{opacity:.85;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal:is(:hover,:focus-visible) .av-portal-living-ripple i{animation:av-living-ripple 2.1s ease-out infinite;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal:is(:hover,:focus-visible) .av-portal-living-ripple i:nth-child(2){animation-delay:.7s;}
+@keyframes av-living-ripple{0%{opacity:0;transform:scale(.55);}25%{opacity:.8;}100%{opacity:0;transform:scale(1.4);}}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-waterlight-ring{animation:av-living-water-breathe 13s ease-in-out infinite;}
+@keyframes av-living-water-breathe{0%,100%{opacity:.78;transform:scaleY(.98);}50%{opacity:1;transform:scaleY(1.025);}}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-scene-dialog[open] .av-scene-dialog-inner{animation:av-living-enter .32s cubic-bezier(.2,.75,.25,1) both;}
+@keyframes av-living-enter{from{opacity:.55;transform:scale(.985) translateY(5px);}to{opacity:1;transform:none;}}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero)[data-living-paused="true"] :is(.av-living-scene i,.av-waterlight-ring,.av-portal-living-ripple i){animation-play-state:paused!important;}
+@media(max-width:800px){html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-living-scene{display:none;}}
+@media(prefers-reduced-motion:reduce){
+ html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-living-scene,html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-portal-living-ripple{display:none!important;}
+ html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) :is(.av-waterlight-ring,.av-scene-dialog-inner,.av-portal-living-ripple i){animation:none!important;}
+ html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) :is(.av-grade-portal,.av-grade-portal::before,.av-portal-number,.av-portal-arrow){transition:none!important;}
+ html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal:is(:hover,:focus-visible,:active){transform:none!important;}
+ html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal:is(:hover,:focus-visible)>.av-portal-number{transform:scaleX(.96)!important;}
+ html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-grade-portal:is(:hover,:focus-visible) .av-portal-arrow{transform:none!important;}
+}
