@@ -97,7 +97,7 @@ function LivingScene({paused}){
       ctx.fillStyle=sky;ctx.fillRect(-1,-1,2,2);ctx.restore();
       if(night>.02){
         ctx.save();ctx.globalAlpha=night*.88;ctx.fillStyle='#fff1c7';
-        ctx.beginPath();ctx.arc(ax+aw*.81,ay+ah*.085,ah*.025,0,Math.PI*2);ctx.fill();
+        // Keep the painted sun in the original panorama; no added moon disk.
         for(let i=0;i<16;i++){ctx.globalAlpha=night*(.25+.5*(.5+.5*Math.sin(elapsed*.6+i)));ctx.beginPath();ctx.arc(ax+aw*(.43+(i*.137)% .53),ay+ah*(.025+(i*.053)% .16),.8+i%3*.38,0,Math.PI*2);ctx.fill();}
         ctx.restore();
       }
