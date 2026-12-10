@@ -113,3 +113,24 @@ html[data-theme="dark"] .av-dynamic-hub .av-cc-panel{background:#f9f8f5!importan
 .av-cc-player-copy{min-width:0}
 .av-cc-player-copy .av-cc-track-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-size:12px;font-weight:680;color:#1f314a;line-height:1.45}
 .av-cc-player-copy .av-cc-player-status{font-size:10px;color:#607086}
+
+/* Control Center is a distinct reading surface, not a navigation label.
+   Match the legacy regional font authority's specificity locally so global
+   handwriting presets cannot leak into notification or utility text. */
+html body #root .brian-nav .av-dynamic-hub .av-cc-panel:not(#av-cc-font-a#av-cc-font-b#av-cc-font-c#av-cc-font-d#av-cc-font-e#av-cc-font-f),
+html body #root .brian-nav .av-dynamic-hub .av-cc-panel:not(#av-cc-font-a#av-cc-font-b#av-cc-font-c#av-cc-font-d#av-cc-font-e#av-cc-font-f) :is(div,section,article,header,button,input,select,option,small,strong,b,span,time,em,label,i,p,a){
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important;
+  font-style:normal!important;text-shadow:none!important;letter-spacing:normal!important;
+}
+html body #root .brian-nav .av-dynamic-hub .av-cc-panel:not(#av-cc-font-a#av-cc-font-b#av-cc-font-c#av-cc-font-d#av-cc-font-e#av-cc-font-f) {font-size:14px!important;line-height:1.45!important;}
+html body #root .brian-nav .av-dynamic-hub .av-cc-panel:not(#av-cc-font-a#av-cc-font-b#av-cc-font-c#av-cc-font-d#av-cc-font-e#av-cc-font-f) :is(.av-cc-tabs button,.av-cc-tabs button span,.av-cc-section-title strong,.av-cc-preview-item strong,.av-cc-notice-copy strong,.av-cc-schedule strong,.av-cc-player-copy strong,.av-cc-player-copy .av-cc-track-title,.av-cc-search input,.av-cc-empty strong){font-size:13px!important;font-weight:650!important;line-height:1.4!important;}
+html body #root .brian-nav .av-dynamic-hub .av-cc-panel:not(#av-cc-font-a#av-cc-font-b#av-cc-font-c#av-cc-font-d#av-cc-font-e#av-cc-font-f) :is(.av-cc-preview-item small,.av-cc-notice-copy small,.av-cc-schedule small,.av-cc-player-copy small,.av-cc-weather-value small,.av-cc-weather-right,.av-cc-weather-right span,.av-cc-weather-right small,.av-cc-weather select,.av-cc-weather select option,.av-cc-quick-grid button span,.av-cc-metrics button small,.av-cc-section-title button,.av-cc-toolbar>button,.av-cc-toolbar>button span,.av-cc-recent button,.av-cc-empty small){font-size:11px!important;font-weight:500!important;line-height:1.45!important;}
+html body #root .brian-nav .av-dynamic-hub .av-cc-panel:not(#av-cc-font-a#av-cc-font-b#av-cc-font-c#av-cc-font-d#av-cc-font-e#av-cc-font-f) .av-cc-time strong{font-size:36px!important;line-height:1.05!important;font-weight:650!important;letter-spacing:-.035em!important;}
+html body #root .brian-nav .av-dynamic-hub .av-cc-panel:not(#av-cc-font-a#av-cc-font-b#av-cc-font-c#av-cc-font-d#av-cc-font-e#av-cc-font-f) .av-cc-time span{font-size:12px!important;font-weight:500!important;}
+html body #root .brian-nav .av-dynamic-hub .av-cc-panel:not(#av-cc-font-a#av-cc-font-b#av-cc-font-c#av-cc-font-d#av-cc-font-e#av-cc-font-f) .av-cc-metrics button strong{font-size:20px!important;font-weight:700!important;line-height:1.2!important;}
+html body #root .brian-nav .av-dynamic-hub .av-cc-panel:not(#av-cc-font-a#av-cc-font-b#av-cc-font-c#av-cc-font-d#av-cc-font-e#av-cc-font-f) .av-cc-weather-value strong{font-size:23px!important;font-weight:700!important;line-height:1.15!important;}
+html body #root .brian-nav .av-dynamic-hub .av-cc-panel:not(#av-cc-font-a#av-cc-font-b#av-cc-font-c#av-cc-font-d#av-cc-font-e#av-cc-font-f) :is(.av-cc-tabs button i,.av-cc-notice-meta em,.av-cc-notice-meta time){font-size:10px!important;line-height:1.25!important;}
+html body #root .brian-nav .av-dynamic-hub .av-cc-panel:not(#av-cc-font-a#av-cc-font-b#av-cc-font-c#av-cc-font-d#av-cc-font-e#av-cc-font-f) .av-cc-preview-item :is(strong,small){white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;}
+html body #root .brian-nav .av-dynamic-hub .av-cc-panel:not(#av-cc-font-a#av-cc-font-b#av-cc-font-c#av-cc-font-d#av-cc-font-e#av-cc-font-f) .av-cc-player-copy .av-cc-track-title{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-weight:600!important;}
+html body #root .brian-nav .av-dynamic-hub .av-cc-panel:not(#av-cc-font-a#av-cc-font-b#av-cc-font-c#av-cc-font-d#av-cc-font-e#av-cc-font-f) .av-cc-content{font-size:14px!important;line-height:1.45!important;}
+@media(max-width:390px){html body #root .brian-nav .av-dynamic-hub .av-cc-panel:not(#av-cc-font-a#av-cc-font-b#av-cc-font-c#av-cc-font-d#av-cc-font-e#av-cc-font-f) .av-cc-tabs button,html body #root .brian-nav .av-dynamic-hub .av-cc-panel:not(#av-cc-font-a#av-cc-font-b#av-cc-font-c#av-cc-font-d#av-cc-font-e#av-cc-font-f) .av-cc-tabs button span{font-size:11px!important;}}
