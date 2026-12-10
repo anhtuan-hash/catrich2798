@@ -17,20 +17,42 @@ function Empty(){return <p className="aug-ov-empty">Chưa có dữ liệu điể
 const signed=n=>n===null?'—':(n>0?'+':'')+n.toLocaleString('vi-VN',{maximumFractionDigits:2});
 const direction=n=>n===null?'missing':n>0?'up':n<0?'down':'same';
 const arrow=n=>n===null?'':n>0?' ↑':n<0?' ↓':' =';
+
+const trendInk={up:'#18814f',down:'#b33231',same:'#b58a1d',missing:'#8d9394'};
+const trendLabel={up:'Tăng',down:'Giảm',same:'Không đổi',missing:'Chưa đủ điểm'};
+function MockTrend({row,count,scale}){
+ const trend=row.trend;
+ const d=direction(row.delta);
+ const width=150,height=42,pad=6,mid=height/2;
+ const x=i=>pad+i*(width-2*pad)/Math.max(1,count-1);
+ const y=offset=>mid-offset*(mid-5)/scale;
+ const description=trend.points.map(p=>'#'+(p.index+1)+': '+signed(p.score)+' ('+signed(p.offset)+')').join(' · ');
+ return <div className="aug-mock-trend">
+  <svg viewBox={`0 0 ${width} ${height}`} className="aug-mock-spark" role="img" aria-label={description||trendLabel.missing}>
+   <title>{description||trendLabel.missing}</title>
+   <line x1={pad} y1={mid} x2={width-pad} y2={mid} stroke="#d5d1c9" strokeDasharray="2 3"/>
+   {trend.segments.map(s=><line key={s.to.index} x1={x(s.from.index)} y1={y(s.from.offset)} x2={x(s.to.index)} y2={y(s.to.offset)} stroke={trendInk[direction(s.change)]} strokeWidth="1.8" strokeLinecap="round" strokeDasharray={s.gap?'3 3':undefined}/>)}
+   {trend.points.map((p,i)=><circle key={p.index} cx={x(p.index)} cy={y(p.offset)} r={i===0?2.8:3.1} fill={i===0?'#fffdf9':trendInk[direction(trend.segments[i-1].change)]} stroke={i===0?trendInk.missing:undefined} strokeWidth="1.5"><title>{'#'+(p.index+1)+': '+signed(p.score)+' · '+signed(p.offset)}</title></circle>)}
+  </svg>
+  <span className="aug-mock-trend-label" data-direction={d}>{trendLabel[d]}{row.delta===null?'':' '+signed(row.delta)}</span>
+ </div>;
+}
+
 function MockProgressMap({groups,onNavigate}){
  const [selection,setSelection]=useState('');
  const [filter,setFilter]=useState('all');
  const [query,setQuery]=useState('');
  const group=useMemo(()=>selectMockProgressGroup(groups,selection),[groups,selection]);
  const map=useMemo(()=>buildMockProgressMap(group?.students,group?.mockExams),[group]);
+ const scale=Math.max(2,...map.rows.flatMap(r=>r.trend.points.map(p=>Math.abs(p.offset))));
  const rows=map.rows.filter(r=>(filter==='all'||direction(r.delta)===filter)&&r.name.toLocaleLowerCase('vi').includes(query.trim().toLocaleLowerCase('vi')));
  return <section className="ags-card aug-mock-map" aria-label="Bản đồ tiến bộ sau các lần thi thử">
   <div className="aug-mock-map-head">{title(TrendingUp,'Bản đồ tiến bộ sau các lần thi thử')}{groups.length>0&&<label><span>Lớp / Môn</span><select aria-label="Lớp và môn thi thử" value={group?.key||''} onChange={e=>{setSelection(e.target.value);setFilter('all');setQuery('')}}>{groups.map(g=><option key={g.key} value={g.key}>{g.className} · {g.subject}</option>)}</select></label>}</div>
   {!groups.length?<p className="aug-ov-empty">Chưa có sổ thi thử lớp 12 trong phạm vi phân công.</p>:!map.attempts.length?<p className="aug-ov-empty">Chưa có lần thi thử nào trong sổ điểm này.</p>:<>
    <div className="aug-mock-map-summary">{[['all','Học sinh',map.rows.length],['up','Tiến bộ',map.improved],['same','Giữ nguyên',map.unchanged],['down','Giảm điểm',map.declined],['missing','Chưa đủ điểm',map.incomparable]].map(([key,label,value])=><button type="button" key={key} data-direction={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}><strong>{value}</strong><span>{label}</span></button>)}<div className="aug-mock-map-mean"><strong>{signed(map.meanDelta)}</strong><span>Chênh lệch TB</span></div></div>
    <div className="aug-mock-map-tools"><div className="aug-mock-map-key"><span data-direction="up">↑ Tăng</span><span data-direction="same">= Không đổi</span><span data-direction="down">↓ Giảm</span><span data-direction="missing">— Chưa có điểm / mốc đầu</span></div><input type="search" aria-label="Tìm học sinh trong bản đồ thi thử" placeholder="Tìm học sinh" value={query} onChange={e=>setQuery(e.target.value)}/></div>
-   <div className="aug-mock-map-scroll" tabIndex={0} role="region" aria-label="Bảng tiến bộ học sinh theo lần thi"><table className="aug-mock-map-table"><thead><tr><th scope="col">Học sinh</th>{map.attempts.map((a,i)=><th scope="col" key={a.id} title={a.label}>{a.label||'Lần '+(i+1)}{a.date&&<small>{a.date.split('-').reverse().join('/')}</small>}</th>)}<th scope="col">Tổng thay đổi</th></tr></thead><tbody>{rows.map(r=><tr key={r.id}><th scope="row">{r.name}</th>{r.scores.map((n,i)=><td key={map.attempts[i].id}><span data-direction={direction(r.changes[i])} title={n===null?'Chưa có điểm':r.changes[i]===null?'Không có điểm lần liền trước để so sánh':'Thay đổi '+signed(r.changes[i])+' điểm'}>{n===null?'—':n.toLocaleString('vi-VN',{maximumFractionDigits:2})}{arrow(r.changes[i])}</span></td>)}<td><span data-direction={direction(r.delta)}>{signed(r.delta)}{arrow(r.delta)}</span></td></tr>)}</tbody></table>{!rows.length&&<p className="aug-ov-empty">Không có học sinh phù hợp.</p>}</div>
-   <p className="aug-ov-caption">Màu ô so với lần thi liền trước; tổng thay đổi = điểm cuối trừ điểm đầu đã có của từng học sinh. Chỉ tính học sinh có ít nhất hai điểm hợp lệ. Thi thử không tính vào điểm học kỳ.</p>
+   <div className="aug-mock-map-scroll" tabIndex={0} role="region" aria-label="Bảng tiến bộ học sinh theo lần thi"><table className="aug-mock-map-table"><thead><tr><th scope="col">Học sinh</th>{map.attempts.map((a,i)=><th scope="col" key={a.id} title={a.label}>{a.label||'Lần '+(i+1)}{a.date&&<small>{a.date.split('-').reverse().join('/')}</small>}</th>)}<th scope="col">Xu hướng</th></tr></thead><tbody>{rows.map(r=><tr key={r.id}><th scope="row">{r.name}</th>{r.scores.map((n,i)=><td key={map.attempts[i].id}><span data-direction={direction(r.changes[i])} title={n===null?'Chưa có điểm':r.changes[i]===null?'Không có điểm lần liền trước để so sánh':'Thay đổi '+signed(r.changes[i])+' điểm'}>{n===null?'—':<><b>{n.toLocaleString('vi-VN',{maximumFractionDigits:2})}</b>{r.changes[i]!==null&&<small className="aug-mock-change">{arrow(r.changes[i]).trim()} {signed(r.changes[i])}</small>}</>}</span></td>)}<td><MockTrend row={r} count={map.attempts.length} scale={scale}/></td></tr>)}</tbody></table>{!rows.length&&<p className="aug-ov-empty">Không có học sinh phù hợp.</p>}</div>
+   <p className="aug-ov-caption"><span>Mức tăng giảm so với lần thi liền trước. Biểu đồ lấy lần thi thứ nhất làm mốc 0.</span>{' '}<span>Nét đứt nối các điểm thực tế qua lần thi bị thiếu. Thi thử không tính vào điểm học kỳ.</span></p>
   </>}
  </section>;
 }
