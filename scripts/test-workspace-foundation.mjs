@@ -167,3 +167,14 @@ globalThis.fetch=async(url)=>{pageRequests++;const query=new URL(url).searchPara
 assert.deepEqual((await listBackups(mockedSession,mockScope,{limit:1000})).map(r=>r.id),['first','second']);assert.equal(pageRequests,2);
 pageRequests=0;assert.deepEqual((await listBackups(mockedSession,mockScope,{limit:1})).map(r=>r.id),['first']);assert.equal(pageRequests,1);
 console.log('Workspace scoped paginated backup listing and bounded latest lookup passed.');
+
+const metadataLocal={id:'same-doc',kind:'document',name:'Local title',driveFileId:'abcdefghijk',mime:'text/plain',size:4,contentRevision:'r1',tags:['old']};
+const metadataRemote={...metadataLocal,name:'Drive title',pinned:true};delete metadataRemote.tags;
+const metaPlan=planSnapshotMerge([metadataLocal],[metadataRemote]);
+assert.equal(metaPlan.conflicts[0].metadataOnly,true);assert.equal(metaPlan.conflicts[0].canReplace,true);
+const {applyRemoteDocumentMetadata}=await import('../src/features/workspace/snapshotMerge.js');
+const blob=new Blob(['keep']);const adopted=applyRemoteDocumentMetadata({...metadataLocal,blob},metadataRemote);
+assert.equal(adopted.blob,blob);assert.equal(adopted.name,'Drive title');assert.equal(adopted.tags,undefined);assert.equal(adopted.pinned,true);
+assert.equal(planSnapshotMerge([metadataLocal],[{...metadataRemote,contentRevision:'r2'}]).conflicts[0].canReplace,false);
+assert.throws(()=>applyRemoteDocumentMetadata(metadataLocal,{...metadataRemote,driveFileId:'other-file'}),/identity/);
+console.log('Workspace same-file metadata resolution preserves immutable content.');
