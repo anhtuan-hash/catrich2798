@@ -176,18 +176,30 @@ export async function exportLocalArchive(scope){
  for(const r of rows){
   if(r.kind!=='document'||!r.blob)continue;
   bytes+=r.blob.size;if(bytes>250*1024*1024)throw Error('Archive exceeds 250 MB. Export individual files instead.');
-  const name=String(r.name||'document').replace(/[\\/\x00-\x1f<>:"|?*]/g,'_').slice(0,150);
+  const name=String(r.name||'document').replace(/[^a-zA-Z0-9_.\-\p{L}\p{N} ]/gu,'_').slice(0,150)||'document';
   zip.file('documents/'+String(r.id).replace(/[^a-zA-Z0-9_-]/g,'_')+'/'+name,r.blob);
  }
  return zip.generateAsync({type:'blob',compression:'STORE'});
 }
-export async function clearRecoverableCache(scope){
+export async function clearRecoverableCache(session,scope){
  const rows=await readAll(scope);
  const drafts=new Set(rows.filter(r=>r.kind==='draft').map(r=>r.documentId));
- let count=0,bytes=0;
+ let count=0,bytes=0,skipped=0;
  for(const r of rows){
   if(r.kind!=='document'||!r.blob||!r.driveFileId||drafts.has(r.id)||r.canDownload===false)continue;
-  const {blob,...metadata}=r;await put(scope,metadata);count++;bytes+=blob.size;
+  try{
+   const meta=await drive(session,'/files/'+encodeURIComponent(r.driveFileId)+'?fields=trashed,size,sha256Checksum,capabilities(canDownload)');
+   if(meta.trashed||meta.capabilities?.canDownload===false||!meta.sha256Checksum||Number(meta.size)!==r.blob.size){skipped++;continue;}
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await r.blob.arrayBuffer()))).map(x=>x.toString(16).padStart(2,'0')).join('');
+   if(hash!==meta.sha256Checksum.toLowerCase()){skipped++;continue;}
+   const fresh=await readAll(scope);
+   if(fresh.some(x=>x.kind==='draft'&&x.documentId===r.id)){skipped++;continue;}
+   const current=fresh.find(x=>x.id===r.id);
+   if(!current?.blob||current.driveFileId!==r.driveFileId||current.blob.size!==r.blob.size){skipped++;continue;}
+   const currentHash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await current.blob.arrayBuffer()))).map(x=>x.toString(16).padStart(2,'0')).join('');
+   if(currentHash!==hash){skipped++;continue;}
+   const {blob,...metadata}=current;await put(scope,metadata);count++;bytes+=blob.size;
+  }catch{skipped++;}
  }
- return {count,bytes};
+ return {count,bytes,skipped};
 }
