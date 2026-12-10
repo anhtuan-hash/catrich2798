@@ -63,3 +63,5 @@ assert.equal(sourceFor('tool','gradebook-studio'),'gradebook');assert.equal(sour
 const protectedRows=[{id:'student-file',kind:'document',name:'private',localOnly:true},{id:'copy',kind:'document',versionOf:'student-file',driveFileId:'test'},{id:'e',kind:'event',documentId:'student-file',title:'private'},{id:'annotation',kind:'annotation',documentId:'copy',body:'private'},{id:'snapshot',kind:'snapshot',tabs:['student-file']},{id:'public-note',kind:'note',title:'ordinary'}];
 const payload=JSON.parse(backupPayload(protectedRows));assert.deepEqual(payload.records.map(r=>r.id),['public-note']);
 console.log('Workspace export source and local-only backup isolation tests passed.');
+
+assert.deepEqual(JSON.parse(backupPayload([{id:'tombstone:removed',kind:'tombstone',targetId:'removed',localOnly:true},{id:'old-event',kind:'event',documentId:'removed',title:'private'}])).records,[]);
