@@ -57,3 +57,9 @@ const {evidenceHtml,reorderTabs,splitRatio}=await import('../src/features/worksp
 assert.deepEqual(reorderTabs(['a','b','c'],'a','c'),['b','c','a']);assert.deepEqual(reorderTabs(['a','b'],'a','missing'),['a','b']);assert.equal(splitRatio(90),75);assert.equal(splitRatio(5),25);
 const html=evidenceHtml([{event:'document.open',timestamp:'2026-12-10T08:00:00Z',document:'<script>alert(1)</script>',documentId:'d',project:'P',driveLink:'javascript:alert(1)'}]);assert.ok(html.includes('&lt;script&gt;'));assert.ok(!html.includes('<script>'));assert.ok(!html.includes('href="javascript:'));assert.ok(html.includes('Content-Security-Policy'));
 console.log('Workspace printable evidence and workbench layout tests passed.');
+
+const {sourceFor}=await import('../src/features/workspace/exportBridge.js');
+assert.equal(sourceFor('tool','gradebook-studio'),'gradebook');assert.equal(sourceFor('homeroom'),'homeroom');assert.equal(sourceFor('tool','unrelated'),'');
+const protectedRows=[{id:'student-file',kind:'document',name:'private',localOnly:true},{id:'copy',kind:'document',versionOf:'student-file',driveFileId:'test'},{id:'e',kind:'event',documentId:'student-file',title:'private'},{id:'annotation',kind:'annotation',documentId:'copy',body:'private'},{id:'snapshot',kind:'snapshot',tabs:['student-file']},{id:'public-note',kind:'note',title:'ordinary'}];
+const payload=JSON.parse(backupPayload(protectedRows));assert.deepEqual(payload.records.map(r=>r.id),['public-note']);
+console.log('Workspace export source and local-only backup isolation tests passed.');
