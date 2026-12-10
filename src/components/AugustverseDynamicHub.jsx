@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { hasRouteAccess, hasToolAccess } from '../utils/permissions.js';
 import './AugustverseDynamicHub.css';
 import { GlobalDriveMusicControls } from './GlobalDriveMusic.jsx';
+import AugustverseControlCenter from './AugustverseControlCenter.jsx';
 
 const ZONE = 'Asia/Ho_Chi_Minh';
 const CITIES = {
@@ -131,13 +132,16 @@ export default function AugustverseDynamicHub({ currentUser, language = 'vi', ro
       {!currentUser && <button type="button" className="av-hub-guest-ai brian-nav__ai-button" title={vi ? 'AI · Cần đăng nhập' : 'AI · Sign in required'} aria-label={vi ? 'Đăng nhập để sử dụng AI' : 'Sign in to use AI'} onClick={event => openRoute('#/login', vi ? 'Đăng nhập' : 'Sign in', event)}><img src="/ai-navbar-orbit-icon.svg" alt="" width="29" height="29"/></button>}
     </div>
     {children}
-    {open && <section className="av-hub-panel" aria-label={vi ? 'Tiện ích nhanh' : 'Quick hub'}>
-      <header><div><small>AUGUSTVERSE / DYNAMIC HUB</small><strong>{clock} <span>· {date}</span></strong></div><button type="button" onClick={() => { setOpen(false); trigger.current?.focus(); }} aria-label={vi ? 'Đóng' : 'Close'}>×</button></header>
-      <div className="av-hub-weather-detail"><span className="av-hub-panel-icon is-weather"><Glyph name={weather ? weatherGlyph(weather.code, weather.day) : 'cloud'}/></span><div><b>{weather ? weather.temp + '°C' : vi ? 'Chưa có dữ liệu' : 'Unavailable'}</b><small>{vi ? 'Thời tiết · Open-Meteo' : 'Weather · Open-Meteo'}</small></div><select aria-label={vi ? 'Chọn thành phố thời tiết' : 'Weather city'} value={city} onChange={event => { const next = event.target.value; if (CITIES[next]) { save(cityKey, next); setCity(next); } }}>{Object.entries(CITIES).map(([id, item]) => <option key={id} value={id}>{item.name}</option>)}</select></div>
-      <button className="av-hub-row" type="button" onClick={() => { setOpen(false); slot.current?.querySelector('.brian-nav__ai-button, .bes-ai-navbar-hard-button')?.click(); }}><span className="av-hub-panel-icon is-ai"><img src="/ai-navbar-orbit-icon.svg" alt=""/></span><span><b>{vi ? 'Không gian Brian AI' : 'Brian AI workspace'}</b><small>{currentUser ? (vi ? 'Mở công cụ AI đã được cấu hình' : 'Open configured AI tools') : (vi ? 'Đăng nhập để sử dụng AI' : 'Sign in to use AI')}</small></span><Glyph name="chevron"/></button>
-      {schedule && <button className="av-hub-row" type="button" onClick={event => { if (route === 'work-hub') { setOpen(false); window.dispatchEvent(new CustomEvent('bes-ttcm-open', { detail: { view: 'schedule' } })); } else navigate({ ...schedule, href: '#/work-hub?view=schedule' }, event); }}><span className="av-hub-panel-icon is-calendar"><Glyph name="calendar"/></span><span><b>{vi ? 'Lịch hôm nay' : 'Today’s schedule'}</b><small>{vi ? 'Xem lịch làm việc của tổ' : 'View department work schedule'}</small></span><Glyph name="chevron"/></button>}
-      {suggestion && <button className="av-hub-row" type="button" onClick={event => navigate(suggestion, event)}><span className="av-hub-panel-icon is-suggestion"><Glyph name="bulb"/></span><span><b>{vi ? 'Gợi ý cho bạn' : 'Suggested for you'}</b><small>{vi ? 'Mở nhanh ' + suggestion.label : 'Quick access to ' + suggestion.label}</small></span><Glyph name="chevron"/></button>}
-      {recents.length > 0 && <div className="av-hub-recent"><span className="av-hub-panel-icon is-apps"><Glyph name="apps"/></span><div><b>{vi ? 'Ứng dụng gần đây' : 'Recent apps'}</b><div>{recents.map(item => <button type="button" key={item.id} onClick={event => navigate(item, event)}>{item.label}</button>)}</div></div></div>}
-    </section>}
+    <AugustverseControlCenter
+      open={open} currentUser={currentUser} language={language}
+      clock={clock} date={date} city={city} setCity={setCity}
+      weather={weather} cities={CITIES} weatherGlyph={weatherGlyph} Glyph={Glyph}
+      entries={entries} recents={recents} schedule={schedule}
+      onClose={() => { setOpen(false); trigger.current?.focus(); }}
+      onNavigate={navigate}
+      onSchedule={event => { if (!schedule) return; if (route === 'work-hub') { setOpen(false); window.dispatchEvent(new CustomEvent('bes-ttcm-open', { detail: { view: 'schedule' } })); } else navigate({ ...schedule, href: '#/work-hub?view=schedule' }, event); }}
+      onAi={() => { setOpen(false); slot.current?.querySelector('.brian-nav__ai-button, .bes-ai-navbar-hard-button')?.click(); }}
+      onCityChange={next => { if (CITIES[next]) { save(cityKey, next); setCity(next); } }}
+    />
   </div>;
 }
