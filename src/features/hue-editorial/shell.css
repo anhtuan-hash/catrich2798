@@ -1,5 +1,5 @@
 /* Brianverse / Huế editorial shell. Existing nav controls and footer content remain live. */
-.app-shell[data-hue-editorial='on'] {
+.app-shell:is([data-hue-editorial='on'],[data-hue-navigation='on']) {
   --brian-hue-editorial-art: image-set(url('/assets/hue-editorial/fine-ink/ngo-mon-blossoms.webp') 1x, url('/assets/hue-editorial/fine-ink/ngo-mon-blossoms@2x.webp') 2x);
   --brian-hue-paper: var(--brian-surface-canvas);
   --brian-hue-ink: var(--brian-ink-primary);
@@ -10,13 +10,13 @@ html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-h
   background-color: var(--brian-hue-paper) !important;
   background-image: none !important;
 }
-html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on']:where(:not([data-dashboard-scrapbook='on'],[data-apps-scrapbook='on'],[data-gradebook-scrapbook='on'],[data-assessment-scrapbook='on'],[data-november-home='on'],[data-halloween-home-v4='on']))[data-route] .bes-top-chrome:is([data-bes-pinned-hub='true'],[data-dashboard-static-chrome='true']) {
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-navigation='on'][data-route] .bes-top-chrome {
   border-color: var(--brian-hue-rule) !important;
   border-radius: 10px !important;
   background: #fcf9f4 !important;
   box-shadow: 0 3px 14px rgba(53,32,25,.07) !important;
 }
-html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on']:where(:not([data-dashboard-scrapbook='on'],[data-apps-scrapbook='on'],[data-gradebook-scrapbook='on'],[data-assessment-scrapbook='on'],[data-november-home='on'],[data-halloween-home-v4='on']))[data-route] .brian-nav__primary > :is(button.is-active,button.active,button[aria-current='page'],a.is-active,a.active,a[aria-current='page']) {
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-navigation='on'][data-route] .brian-nav__primary > :is(button.is-active,button.active,button[aria-current='page'],a.is-active,a.active,a[aria-current='page']) {
   color: #fff !important;
   background: var(--brian-hue-red) !important;
   background-image: none !important;
@@ -24,24 +24,24 @@ html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-h
   border-radius: 7px !important;
   box-shadow: none !important;
 }
-html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on']:where(:not([data-dashboard-scrapbook='on'],[data-apps-scrapbook='on'],[data-gradebook-scrapbook='on'],[data-assessment-scrapbook='on'],[data-november-home='on'],[data-halloween-home-v4='on']))[data-route] .brian-nav__primary > :is(button.is-active,button.active,button[aria-current='page'],a.is-active,a.active,a[aria-current='page'])::after {
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-navigation='on'][data-route] .brian-nav__primary > :is(button.is-active,button.active,button[aria-current='page'],a.is-active,a.active,a[aria-current='page'])::after {
   content: none !important;
 }
-html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on']:where(:not([data-dashboard-scrapbook='on'],[data-apps-scrapbook='on'],[data-gradebook-scrapbook='on'],[data-assessment-scrapbook='on'],[data-november-home='on'],[data-halloween-home-v4='on']))[data-route] .bes-top-chrome:is([data-bes-pinned-hub='true'],[data-dashboard-static-chrome='true']) .brian-nav {
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-navigation='on'][data-route] .bes-top-chrome .brian-nav {
   background: transparent !important;
   border-radius: inherit !important;
 }
 @media (min-width: 850px) {
-  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on']:where(:not([data-dashboard-scrapbook='on'],[data-apps-scrapbook='on'],[data-gradebook-scrapbook='on'],[data-assessment-scrapbook='on'],[data-november-home='on'],[data-halloween-home-v4='on']))[data-route] .bes-top-chrome:is([data-bes-pinned-hub='true'],[data-dashboard-static-chrome='true']) .brian-nav {
+  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-navigation='on'][data-route] .bes-top-chrome .brian-nav {
     grid-template-columns: auto minmax(0,1fr) auto !important;
   }
-  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on']:where(:not([data-dashboard-scrapbook='on'],[data-apps-scrapbook='on'],[data-gradebook-scrapbook='on'],[data-assessment-scrapbook='on'],[data-november-home='on'],[data-halloween-home-v4='on']))[data-route] .brian-nav .brian-nav__brand {
+  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-navigation='on'][data-route] .brian-nav .brian-nav__brand {
     width: auto !important;
     min-width: max-content !important;
     padding-inline-end: clamp(6px,1.2vw,16px) !important;
     gap: 8px !important;
   }
-  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on']:where(:not([data-dashboard-scrapbook='on'],[data-apps-scrapbook='on'],[data-gradebook-scrapbook='on'],[data-assessment-scrapbook='on'],[data-november-home='on'],[data-halloween-home-v4='on']))[data-route] .brian-nav .brian-nav__brand > span {
+  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-navigation='on'][data-route] .brian-nav .brian-nav__brand > span {
     display: inline !important;
     width: auto !important;
     max-width: none !important;
@@ -58,19 +58,19 @@ html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-h
   }
 }
 
-/* The Dashboard uses the same live controls in its static chrome. */
-html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'][data-route='dashboard']:not([data-dashboard-scrapbook='on']) .bes-top-chrome[data-dashboard-static-chrome='true'] .brian-nav {
+/* The approved Dashboard masthead is the visual authority for every route. */
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-navigation='on'][data-route] .bes-top-chrome .brian-nav {
   border-color: var(--brian-hue-rule) !important;
   box-shadow: none !important;
 }
-html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'][data-route] .brian-nav__primary > :is(button,a):focus-visible {
+html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-navigation='on'][data-route] .brian-nav__primary > :is(button,a):focus-visible {
   outline: 2px solid #59201c !important;
   outline-offset: 2px;
 }
 
 /* The optimized stylesheet order can disable translateX for reduced motion
    while the old dock still sets left:50%. Center with layout, not motion. */
-html body #root#root .app-shell[data-hue-editorial='on'][data-route]:where(:not([data-dashboard-scrapbook='on'],[data-apps-scrapbook='on'],[data-gradebook-scrapbook='on'],[data-assessment-scrapbook='on'],[data-november-home='on'],[data-halloween-home-v4='on'])) > .bes-top-chrome[data-bes-pinned-hub='true']:not([data-dashboard-static-chrome='true']) {
+html body #root#root .app-shell[data-hue-navigation='on'][data-route] > .bes-top-chrome:not([data-dashboard-static-chrome='true']) {
   left: 0 !important;
   right: 0 !important;
   margin-inline: auto !important;
@@ -95,7 +95,7 @@ body:has(#root .app-shell[data-hue-editorial='on'][data-quick-access-safe-mode='
 /* Editorial desktop masthead: quiet routes and one visible active tab.
    Keep the existing mobile tab strip, route labels, and keyboard focus rules. */
 @media (min-width: 850px) {
-  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'][data-route]:where(:not([data-dashboard-scrapbook='on'],[data-apps-scrapbook='on'],[data-gradebook-scrapbook='on'],[data-assessment-scrapbook='on'],[data-november-home='on'],[data-halloween-home-v4='on'])) .brian-nav__primary > :is(button,a):not(.is-active,.active,[aria-current='page'],:focus-visible) {
+  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-navigation='on'][data-route] .brian-nav__primary > :is(button,a):not(.is-active,.active,[aria-current='page']) {
     color: #28221e !important;
     background: transparent !important;
     background-image: none !important;
@@ -103,7 +103,7 @@ body:has(#root .app-shell[data-hue-editorial='on'][data-quick-access-safe-mode='
     box-shadow: none !important;
     text-shadow: none !important;
   }
-  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'][data-route]:where(:not([data-dashboard-scrapbook='on'],[data-apps-scrapbook='on'],[data-gradebook-scrapbook='on'],[data-assessment-scrapbook='on'],[data-november-home='on'],[data-halloween-home-v4='on'])) .brian-nav__primary > :is(button,a):not(.is-active,.active,[aria-current='page']):hover {
+  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-navigation='on'][data-route] .brian-nav__primary > :is(button,a):not(.is-active,.active,[aria-current='page']):hover {
     background-color: #eee4da !important;
   }
 }
@@ -129,7 +129,7 @@ html[data-theme='dark'] .hue-editorial-footer-wordmark strong,
 body.theme-dark .hue-editorial-footer-wordmark strong { color: #e8f4ff; }
 
 @media (min-width: 850px) {
-  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-editorial='on'][data-route]:where(:not([data-dashboard-scrapbook='on'],[data-apps-scrapbook='on'],[data-gradebook-scrapbook='on'],[data-assessment-scrapbook='on'],[data-november-home='on'],[data-halloween-home-v4='on'])) > .bes-top-chrome:is([data-bes-pinned-hub='true'],[data-dashboard-static-chrome='true']) {
+  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-navigation='on'][data-route] > .bes-top-chrome {
     top: 0 !important;
     width: 100% !important;
     max-width: none !important;
@@ -137,5 +137,12 @@ body.theme-dark .hue-editorial-footer-wordmark strong { color: #e8f4ff; }
     border-bottom: 1px solid var(--brian-hue-rule) !important;
     border-radius: 0 !important;
     box-shadow: none !important;
+  }
+  html:not([data-theme='dark']) body:not(.theme-dark) #root#root .app-shell[data-hue-navigation='on'][data-route] > .bes-top-chrome .brian-nav {
+    border: 0 !important;
+    border-bottom: 1px solid var(--brian-hue-rule) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 }
