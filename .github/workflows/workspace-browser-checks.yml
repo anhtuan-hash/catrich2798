@@ -26,6 +26,7 @@ jobs:
         with:
           persist-credentials: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run audit:i18n
       - run: node scripts/test-workspace-foundation.mjs
       - run: npx --no-install playwright install --with-deps chromium
       - run: node scripts/test-workspace-browser.mjs
