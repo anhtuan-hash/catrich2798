@@ -1,4 +1,4 @@
-import {backupPayload,planSnapshotMerge,stableString,portableRecord} from './snapshotMerge.js';
+import {backupPayload,planSnapshotMerge,stableString,portableRecord,protectedDocumentIds} from './snapshotMerge.js';
 // Workspace local-first foundation. No Supabase dependencies.
 const DB = 'augustophile-workspace-v1';
 const API = 'https://www.googleapis.com/drive/v3';
@@ -47,6 +47,15 @@ export async function mutateScope(scope,fn){
    result=change.result;
   }catch(e){failure=e;tx.abort();}};
  });}finally{db.close();}
+}
+// Attach upload metadata only to the still-existing, eligible document.
+export function finalizeDocumentUpload(scope,doc,uploaded){
+ return mutateScope(scope,rows=>{
+  const current=rows.find(r=>r.id===doc.id&&r.kind==='document');
+  if(!current||rows.some(r=>r.kind==='tombstone'&&r.targetId===doc.id)||protectedDocumentIds(rows).has(doc.id)||current.driveFileId||current.contentRevision!==doc.contentRevision||current.blob?.size!==doc.blob?.size)return {result:false};
+  if(!uploaded?.id||!/^[A-Za-z0-9_-]{1,160}$/.test(uploaded.id))throw Error('Invalid upload response.');
+  return {records:[{...current,driveFileId:uploaded.id,driveUrl:uploaded.webViewLink}],result:true};
+ });
 }
 export function claimDriveBinding(scope,account){
  if(typeof account!=='string'||!account)throw Error('Invalid Google account.');
