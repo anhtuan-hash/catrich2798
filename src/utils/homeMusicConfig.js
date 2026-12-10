@@ -56,7 +56,7 @@ export function driveTrackMetadataRequest(input,apiKey=DRIVE_MUSIC_API_KEY){
 }
 export function displayMusicFileName(name){
   if(typeof name!=='string')return '';
-  return name.replace(/[\\u0000-\\u001f\\u007f]/g,' ').trim().replace(/\\.(?:mp3|m4a|aac|flac|ogg|oga|wav|opus|aiff?)$/i,'').trim().slice(0,140);
+  return name.replace(/[\x00-\x1f\x7f]/g,' ').trim().replace(/\.(?:mp3|m4a|aac|flac|ogg|oga|wav|opus|aiff?)$/i,'').trim().slice(0,140);
 }
 
 // Local-only batch paste. Preserve existing drafts, order and resource keys.
