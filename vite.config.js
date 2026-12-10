@@ -11,6 +11,8 @@ export default defineConfig({
     alias: [{ find: /^read-excel-file$/, replacement: 'read-excel-file/browser' }],
   },
   define: {
+    // OAuth client IDs identify public browser clients; never expose the client secret or service account keys.
+    'import.meta.env.VITE_WORKSPACE_GOOGLE_CLIENT_ID': JSON.stringify(process.env.VITE_WORKSPACE_GOOGLE_CLIENT_ID || process.env.GOOGLE_DRIVE_CLIENT_ID || ''),
     'import.meta.env.VITE_DEPARTMENT_CLOUD_ENABLED': JSON.stringify(departmentCloudEnabled),
     'import.meta.env.VITE_DEPARTMENT_ID': JSON.stringify(departmentId),
   },
