@@ -107,6 +107,10 @@ async function drive(session,path,options={},upload=false){
  }
 }
 const scopeHash=async scope=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(scope)))).map(x=>x.toString(16).padStart(2,'0')).join('');
+export async function validateBackupIntegrity(data,expected){
+ if(!/^[a-f0-9]{64}$/.test(expected||'')||await scopeHash(stableString(data))!==expected)throw Error('Backup integrity check failed.');
+ return true;
+}
 export async function rootFolder(session,scope){
  const hash=await scopeHash(scope);
  const q="trashed = false and mimeType = 'application/vnd.google-apps.folder' and appProperties has { key='augustophileWorkspace' and value='"+hash+"' }";
@@ -172,7 +176,7 @@ async function mergeListedBackup(session,scope,backupId){
  const meta=await drive(session,'/files/'+encodeURIComponent(backupId)+'?fields=id,size,appProperties');
  if(meta.appProperties?.workspaceScope!==await scopeHash(scope)||!/^\d+$/.test(String(meta.size||''))||Number(meta.size)>20*1024*1024)throw Error('Backup scope or size is invalid.');
  const data=await drive(session,'/files/'+encodeURIComponent(backupId)+'?alt=media');
- if(!/^[a-f0-9]{64}$/.test(meta.appProperties?.workspaceBackupDigest||'')||await scopeHash(stableString(data))!==meta.appProperties.workspaceBackupDigest)throw Error('Backup integrity check failed.');
+ await validateBackupIntegrity(data,meta.appProperties?.workspaceBackupDigest);
  if(data?.schemaVersion!==1||!Array.isArray(data.records)||data.records.length>100000)throw Error('Bản sao lưu không hợp lệ.');
  if(new Set(data.records.map(r=>r?.id)).size!==data.records.length)throw Error('Duplicate backup record IDs.');
  const valid=data.records.filter(r=>r&&typeof r.id==='string'&&/^[A-Za-z0-9:_-]{1,160}$/.test(r.id)&&['document','project','note','task','event','state','settings','snapshot','annotation','position','folder'].includes(r.kind)&&(r.kind!=='document'||(typeof r.name==='string'&&/^[A-Za-z0-9_-]{10,160}$/.test(r.driveFileId||''))));
