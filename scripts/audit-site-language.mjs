@@ -39,6 +39,8 @@ const PRESERVE = Object.freeze({
     ",'Hồ sơ giấy'],['vnedu',",
     ",'Đối chiếu'],['history',"
   ],
+  // Preserve the developer's proper name in the bilingual Living World about panel.
+  'src/pages/HomeCinematic.jsx': ['Nguyễn Anh Tuấn'],
   'src/pages/ClassroomJoin.jsx': ['Nguyễn Văn A'],
   // Official school branding contains Vietnamese diacritics in a proper name,
   // not untranslated interface copy. Allowlist exact verified strings only.
