@@ -13,6 +13,19 @@ try{
  await page.route('**/*',route=>{const url=route.request().url();if(url.startsWith(base+'/'))return route.continue();blocked.push(url);return route.abort();});
  await page.goto(base+'/__workspace_test');
  await expect(page.getByRole('button',{name:'Thư viện tài liệu',exact:true})).toBeVisible();
+ const layout=async()=>page.evaluate(()=>{
+  const root=document.querySelector('.aws-root'),banner=root.querySelector('.aws-banner'),shell=root.querySelector('.aws-shell'),nav=root.querySelector('.aws-nav'),toolbar=root.querySelector('.aws-toolbar'),status=root.querySelector('.aws-status');
+  const rect=e=>e.getBoundingClientRect();
+  return {bannerHeight:rect(banner).height,nonoverlap:rect(banner).bottom<=rect(shell).top+1&&rect(shell).bottom<=rect(status).top+1,toolbarVisible:rect(toolbar).top>=rect(shell).top-1&&rect(toolbar).bottom<=rect(shell).bottom+1,navVisible:rect(nav.querySelector('button')).top>=rect(nav).top-1,globalHero:banner.hasAttribute('data-av-dashboard-size')||banner.hasAttribute('data-av-morph'),mainCount:document.querySelectorAll('main').length,shellHeight:rect(shell).height};
+ });
+ await expect.poll(layout).toMatchObject({nonoverlap:true,toolbarVisible:true,navVisible:true,globalHero:false,mainCount:1});
+ const desktop=await layout();assert.ok(desktop.bannerHeight<=146&&desktop.shellHeight>=350);
+ await page.setViewportSize({width:390,height:844});
+ await expect.poll(layout).toMatchObject({nonoverlap:true,toolbarVisible:true,navVisible:true,globalHero:false,mainCount:1});
+ const mobile=await layout();assert.ok(mobile.bannerHeight<=100&&mobile.shellHeight>=250);
+ await page.setViewportSize({width:1440,height:900});
+ console.log('PASS: Workspace banner, sidebar and toolbar remain non-overlapping within shared hero runtime on desktop and mobile.');
+
  await page.getByRole('button',{name:'Thư viện tài liệu',exact:true}).click();
  await page.getByPlaceholder('Tên tài liệu TXT mới').fill('browser-regression');
  await page.getByRole('button',{name:'Tạo tài liệu văn bản',exact:true}).click();
