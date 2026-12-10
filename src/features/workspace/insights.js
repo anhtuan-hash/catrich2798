@@ -25,5 +25,25 @@ export function csvEvidence(rows){
 export function searchRecords(rows,query){
  const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d');
  const terms=norm(query).trim().split(/\s+/).filter(Boolean);
- return rows.filter(r=>['document','project','note','task','snapshot'].includes(r.kind)&&terms.every(term=>norm([r.name,r.title,r.body,...(r.tags||[])].join(' ')).includes(term)));
+ return rows.filter(r=>['document','project','note','task','snapshot','annotation'].includes(r.kind)&&terms.every(term=>norm([r.name,r.title,r.body,r.quote,...(Array.isArray(r.tags)?r.tags:[])].join(' ')).includes(term)));
 }
+
+export function localDay(value){
+ const d=new Date(value);if(!Number.isFinite(d.getTime()))return '';
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);
+ const get=k=>parts.find(p=>p.type===k)?.value;return get('year')+'-'+get('month')+'-'+get('day');
+}
+export function dailyActivity(events,days=7,now=Date.now()){
+ return Array.from({length:days},(_,i)=>{
+ const day=localDay(now-(days-1-i)*86400000);
+ const start=Date.parse(day+'T00:00:00+07:00'),end=start+86400000;
+ const group=events.filter(e=>localDay(e.createdAt)===day);
+ const samples=events.filter(e=>e.action==='active.sample').map(e=>{const b=Date.parse(e.createdAt),a=b-Math.min(Number(e.durationMs)||0,15000);const lo=Math.max(a,start),hi=Math.min(b,end);return {...e,createdAt:new Date(Math.max(start,hi)||start).toISOString(),durationMs:Math.max(0,hi-lo)};});
+ return {day,ms:unionDuration(samples),documents:new Set(group.map(e=>e.documentId).filter(Boolean)).size,events:group.filter(e=>e.action!=='active.sample').length};
+ });
+}
+export function projectRelations(rows,projectId){
+ const nodes=rows.filter(r=>['document','note','task','annotation'].includes(r.kind)&&r.projectId===projectId);
+ return {documents:nodes.filter(r=>r.kind==='document'),notes:nodes.filter(r=>r.kind==='note'),tasks:nodes.filter(r=>r.kind==='task'),annotations:nodes.filter(r=>r.kind==='annotation')};
+}
+export function parseTags(value){return [...new Set(String(value||'').split(/[,;\n]/).map(s=>s.trim()).filter(Boolean).map(s=>s.slice(0,60)))].slice(0,20);}
