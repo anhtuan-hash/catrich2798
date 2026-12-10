@@ -44,6 +44,21 @@ export function driveNativeAudioSources(input,apiKey=DRIVE_MUSIC_API_KEY){
   if(track.resourcekey)uc.searchParams.set('resourcekey',track.resourcekey);
   return [...new Set([driveAudioSource(input,apiKey),drivePublicDownloadSource(input),uc.href].filter(Boolean))];
 }
+// Read the real public Google Drive filename (never infer a title from a file ID).
+// This does not expose credentials or change the published playlist schema.
+export function driveTrackMetadataRequest(input,apiKey=DRIVE_MUSIC_API_KEY){
+  const track=parseDriveTrack(input);
+  if(!track || !String(apiKey||'').trim())return null;
+  const url=new URL('https://www.googleapis.com/drive/v3/files/'+track.id);
+  url.searchParams.set('fields','id,name');
+  url.searchParams.set('key',String(apiKey).trim());
+  return {url:url.href,headers:track.resourcekey?{'X-Goog-Drive-Resource-Keys':track.id+'/'+track.resourcekey}:{}};
+}
+export function displayMusicFileName(name){
+  if(typeof name!=='string')return '';
+  return name.replace(/[\x00-\x1f\x7f]/g,' ').trim().replace(/\.(?:mp3|m4a|aac|flac|ogg|oga|wav|opus|aiff?)$/i,'').trim().slice(0,140);
+}
+
 // Local-only batch paste. Preserve existing drafts, order and resource keys.
 export const MAX_MUSIC_TRACKS=100;
 export function previewMusicLinkImport(text,existing=[]){

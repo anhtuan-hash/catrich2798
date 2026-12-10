@@ -1,12 +1,14 @@
 import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
 import {Play,Pause,SkipForward} from 'lucide-react';
-import {subscribeMusicConfig,driveAudioSource,driveNativeAudioSources,routeMusicVolume,interpolateMusicVolume,MUSIC_FADE_MS} from '../utils/homeMusicConfig.js';
+import {subscribeMusicConfig,driveAudioSource,driveNativeAudioSources,driveTrackMetadataRequest,displayMusicFileName,routeMusicVolume,interpolateMusicVolume,MUSIC_FADE_MS} from '../utils/homeMusicConfig.js';
 import {loadDriveAudioBlob} from '../utils/driveAudioFallback.js';
 import './GlobalDriveMusic.css';
 import {PARENT_ORIGINS,SANDBOX_ORIGIN,PROTOCOL_VERSION} from '../sandbox/isolation.mjs';
 import {MUSIC_COMMAND,MUSIC_STATE,musicState} from '../sandbox/musicChannel.mjs';
 
 const MusicContext=createContext(null);
+const trackTitleCache=new Map(); // filename lookups only, capped; never cache API URLs or keys.
+
 const OFF_KEY='av-drive-music-off-v1';
 function readOff(){try{return localStorage.getItem(OFF_KEY)==='1'}catch{return false}}
 function saveOff(off){try{localStorage.setItem(OFF_KEY,off?'1':'0')}catch{}}
@@ -46,7 +48,7 @@ export function GlobalDriveMusicProvider(props){
  return remote?<RemoteMusicProvider {...props}/>:<NativeDriveMusicProvider {...props}/>;
 }
 function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly=false}){
-  const [config,setConfig]=useState(null),[tracks,setTracks]=useState([]),[off,setOff]=useState(()=>sessionOnly?false:readOff()),[playing,setPlaying]=useState(false),[blocked,setBlocked]=useState(false);
+  const [config,setConfig]=useState(null),[tracks,setTracks]=useState([]),[off,setOff]=useState(()=>sessionOnly?false:readOff()),[playing,setPlaying]=useState(false),[blocked,setBlocked]=useState(false),[currentTrack,setCurrentTrack]=useState(''),[trackTitle,setTrackTitle]=useState('');
   const sessionOff=useRef(false);
   const sourceMode=useRef('cors');
   const readPlaybackOff=()=>sessionOnly?sessionOff.current:readOff();
@@ -62,6 +64,26 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
     setConfig(c);
     if(!old||old.shuffle!==c.shuffle||JSON.stringify(old.tracks)!==JSON.stringify(c.tracks))setTracks(orderTracks(c.tracks.filter(t=>driveAudioSource(t)),c.shuffle));
   }),[]);
+  useEffect(()=>{
+    setTrackTitle('');
+    if(!currentTrack)return;
+    const request=driveTrackMetadataRequest(currentTrack);
+    if(!request)return; // Browser key/public file metadata unavailable; show honest status.
+    const key=currentTrack;
+    if(trackTitleCache.has(key)){setTrackTitle(trackTitleCache.get(key));return;}
+    const controller=new AbortController();
+    const timeout=window.setTimeout(()=>controller.abort(),6500);
+    fetch(request.url,{headers:request.headers,credentials:'omit',mode:'cors',signal:controller.signal})
+      .then(response=>{if(!response.ok)throw new Error('Drive metadata unavailable');return response.json();})
+      .then(data=>{
+        const title=displayMusicFileName(data?.name);
+        if(!title)return;
+        if(trackTitleCache.size>=100)trackTitleCache.clear();
+        trackTitleCache.set(key,title);
+        if(!controller.signal.aborted)setTrackTitle(title);
+      }).catch(()=>{}).finally(()=>window.clearTimeout(timeout));
+    return()=>{window.clearTimeout(timeout);controller.abort();};
+  },[currentTrack]);
   function play(){
     const el=audio.current;
     if(!el||!eligible||!intent.current)return;
@@ -78,7 +100,7 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
   function assign(position){
     const el=audio.current,track=tracks[position];
     if(!el||!track)return;
-    releaseBlob();index.current=position;activeTrack.current=track;fallback.current=0;
+    releaseBlob();index.current=position;activeTrack.current=track;setCurrentTrack(track);fallback.current=0;
     sourceMode.current='cors';
     el.crossOrigin='anonymous';
     el.src=driveNativeAudioSources(track)[0];
@@ -160,7 +182,7 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
   useEffect(()=>{
     const el=audio.current;if(!el)return;
     const previouslyEligible=wasEligible.current;wasEligible.current=eligible;
-    if(!eligible){intent.current=false;el.pause();releaseBlob();activeTrack.current=null;el.removeAttribute('src');el.load();setPlaying(false);return;}
+    if(!eligible){intent.current=false;el.pause();releaseBlob();activeTrack.current=null;setCurrentTrack('');el.removeAttribute('src');el.load();setPlaying(false);return;}
     const currentSrc=el.getAttribute('src');
     index.current=currentSrc?tracks.findIndex(t=>t===activeTrack.current):0;
     // Keep the current source and time, even if its playlist entry was removed.
@@ -190,7 +212,7 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
     else{failedAll.current=false;intent.current=true;savePlaybackOff(false);setOff(false);failures.current=0;if(blobRequest.current)return;if(audio.current?.error)assign(Math.max(0,index.current));play();}
   }
   function next(){if(!eligible)return;if(failedAll.current&&!readPlaybackOff()){failedAll.current=false;intent.current=true;}advance(true);}
-  return <MusicContext.Provider value={{available:eligible,playing,blocked,toggle,next,count:tracks.length,audioRef:audio,sourceMode}}>
+  return <MusicContext.Provider value={{available:eligible,playing,blocked,toggle,next,count:tracks.length,trackTitle,audioRef:audio,sourceMode}}>
     {children}
     <audio ref={audio} preload="none" onPlaying={()=>{clearLoadTimer();failedAll.current=false;failures.current=0;setPlaying(true);setBlocked(false)}} onWaiting={()=>setPlaying(false)} onPause={()=>{if(!intent.current)clearLoadTimer();setPlaying(false)}} onEnded={()=>{setPlaying(false);advance()}} onError={e=>{if(e.currentTarget.error)handleFailure()}}/>
   </MusicContext.Provider>;
