@@ -128,8 +128,10 @@ export async function pullLatestBackup(session,scope){
  const backups=await listBackups(session,scope);
  if(!backups.length)return {imported:0,skipped:0,conflicts:0,empty:true};
  const latest=backups[0];
- if(rows.find(r=>r.id==='backup-checkpoint')?.driveId===latest.id)return {imported:0,skipped:0,conflicts:0,unchanged:true};
- return {...await mergeListedBackup(session,scope,latest.id),backupId:latest.id};
+ if(rows.some(r=>['backup-checkpoint','pull-checkpoint'].includes(r.id)&&r.driveId===latest.id&&r.account===session.account))return {imported:0,skipped:0,conflicts:0,unchanged:true};
+ const result=await mergeListedBackup(session,scope,latest.id);
+ await put(scope,{id:'pull-checkpoint',kind:'settings',localOnly:true,driveId:latest.id,account:session.account,at:new Date().toISOString()});
+ return {...result,backupId:latest.id};
 }
 export async function resolveConflict(scope,conflict,choice){
  const rows=await readAll(scope);const stored=rows.find(r=>r.id===conflict.id&&r.kind==='conflict');
