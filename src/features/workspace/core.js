@@ -57,6 +57,23 @@ export function finalizeDocumentUpload(scope,doc,uploaded){
   return {records:[{...current,driveFileId:uploaded.id,driveUrl:uploaded.webViewLink}],result:true};
  });
 }
+// Atomic metadata updates: never overwrite bytes, Drive identity or concurrent edits.
+export function updateDocumentSelection(scope,ids,patch){
+ const selected=new Set(ids);
+ return mutateScope(scope,rows=>{
+  const allowed={};
+  if(typeof patch.pinned==='boolean')allowed.pinned=patch.pinned;
+  for(const [field,kind] of [['folderId','folder'],['projectId','project']]){
+   if(Object.hasOwn(patch,field)){
+    if(typeof patch[field]!=='string'||(patch[field]&&!rows.some(r=>r.id===patch[field]&&r.kind===kind)))throw Error('Invalid destination.');
+    allowed[field]=patch[field];
+   }
+  }
+  const privateIds=protectedDocumentIds(rows);
+  const records=rows.filter(r=>r.kind==='document'&&selected.has(r.id)).map(r=>({...r,...allowed,localOnly:!!r.localOnly||privateIds.has(r.id)||Object.values(allowed).some(v=>typeof v==='string'&&privateIds.has(v))}));
+  return {records,result:records.length};
+ });
+}
 export function claimDriveBinding(scope,account){
  if(typeof account!=='string'||!account)throw Error('Invalid Google account.');
  const parts=JSON.parse(scope);if(parts[2]==='google'&&parts[3]!==account)throw Error('Drive account does not match this profile.');
