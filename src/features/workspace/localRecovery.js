@@ -42,7 +42,7 @@ export function planLocalRecovery(raw,files,makeId){
 const safeMime=name=>({pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',txt:'text/plain',md:'text/plain',csv:'text/csv',json:'application/json',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',mp3:'audio/mpeg',mp4:'video/mp4'})[String(name||'').split('.').pop().toLowerCase()]||'application/octet-stream';
 export async function readRecoveryZip(file,makeId=()=>crypto.randomUUID()){
  if(!(file instanceof Blob)||file.size>260*MB)throw Error('Recovery ZIP exceeds 260 MB.');
- const {default:JSZip}=await import('jszip');const zip=await JSZip.loadAsync(file);
+ const {default:JSZip}=await import('jszip');const zip=await JSZip.loadAsync(await file.arrayBuffer());
  const entries=Object.values(zip.files).filter(e=>!e.dir);
  if(entries.length>3000)throw Error('Too many archive entries.');
  let total=0;
