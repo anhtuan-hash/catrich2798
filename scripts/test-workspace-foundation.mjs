@@ -117,3 +117,15 @@ assert.deepEqual(JSON.parse(backupPayload(deepPrivacy)).records,[{body:'body',id
 assert.equal(planSnapshotMerge(deepPrivacy,[{id:'remote-private',kind:'note',projectId:'p-private',title:'Remote'}]).inserts.length,0);
 assert.match(readFileSync('src/main.jsx','utf8'),/WorkspaceStudio key=\{currentUser.id\|\|currentUser.email\}/);
 console.log('Workspace transitive privacy, portable field allowlist and account remount passed.');
+
+const {listBackups,fetchDocument}=await import('../src/features/workspace/core.js');
+const mockScope=scopeFor('mock-drive-account');
+const scopeDigest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(mockScope)))).map(x=>x.toString(16).padStart(2,'0')).join('');
+const mockedSession={token:'synthetic-only',expires:Date.now()+60000,account:'mock-account'};
+let mockedRequests=[];
+globalThis.fetch=async(url,opts)=>{mockedRequests.push({url,method:opts.method||'GET'});if(url.includes('spaces=appDataFolder'))return Response.json({files:[{id:'own',name:'workspace.'+scopeDigest+'.backup.json',createdTime:'2026-12-10T10:00:00Z'},{id:'other',name:'workspace.other.backup.json'}]});if(url.includes('alt=media'))return new Response('sample',{headers:{'Content-Type':'text/plain'}});return Response.json({id:'abcdefghijk',mimeType:'text/plain',size:'6',trashed:false});};
+assert.deepEqual((await listBackups(mockedSession,mockScope)).map(r=>r.id),['own']);
+const mockDoc=await fetchDocument(mockedSession,{id:'d',driveFileId:'abcdefghijk',name:'sample.txt'});assert.equal(await mockDoc.blob.text(),'sample');
+assert.ok(mockedRequests.every(r=>r.method==='GET'&&r.url.startsWith('https://www.googleapis.com/drive/v3/')));
+const countBefore=mockedRequests.length;globalThis.location={hostname:'augustverse-admin-sandbox.vercel.app'};await assert.rejects(fetchDocument(mockedSession,{driveFileId:'abcdefghijk'}),/Google Drive/);assert.equal(mockedRequests.length,countBefore);globalThis.location={hostname:'esl-brian.vercel.app'};
+console.log('Workspace mocked Drive listing, scoped backup filtering, direct media download and preview network gate passed.');
