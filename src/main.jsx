@@ -631,6 +631,7 @@ function App() {
         className="app-shell metro-shell metro-clean-system"
         data-route={currentRoute}
         data-hue-editorial={hueEditorial ? 'on' : undefined}
+        data-hue-navigation={usesHueSite && (currentUser || hueEditorial) ? 'on' : undefined}
         data-christmas={christmas !== 'off' ? 'on' : undefined}
         data-tool={selectedTool?.slug || currentRoute}
         data-login-editorial={editorialLogin || undefined}
