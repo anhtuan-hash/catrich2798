@@ -149,6 +149,7 @@ const SystemHealthCenter = lazy(() => import('./pages/SystemHealthCenter.jsx'));
 const ContentTransferHub = lazy(() => import('./components/ContentTransferHub.jsx'));
 const TransferInboxBanner = lazy(() => import('./components/TransferInboxBanner.jsx'));
 const SyncQueueIndicator = lazy(() => import('./components/SyncQueueIndicator.jsx'));
+const WorkspaceExportEntry = lazy(() => import('./features/workspace/WorkspaceExportEntry.jsx'));
 const WorkspaceStudio = lazy(() => import('./features/workspace/WorkspaceStudio.jsx'));
 const WorkDashboard = lazy(() => import('./pages/WorkDashboard.jsx'));
 const GuestPreview = lazy(() => import('./pages/GuestPreview.jsx'));
@@ -787,6 +788,7 @@ function App() {
             {currentRoute === 'home' && currentUser && !visibilityReady ? <div className="windows-loader-wrap"><div className="windows-loader-card">{language === 'vi' ? 'Đang đồng bộ danh sách ứng dụng…' : 'Syncing app visibility…'}</div></div> : null}
             {requiresAuth && currentUser && !canAccessRoute && visibilityReady && !museumLink && <AccessDenied language={language} currentUser={currentUser} route={currentRoute} selectedTool={selectedTool} temporarilyHidden={temporarilyHidden} />}
             {requiresAuth && currentUser && !visibilityReady ? <div className="windows-loader-wrap"><div className="windows-loader-card">{language === 'vi' ? 'Đang đồng bộ danh sách ứng dụng…' : 'Syncing app visibility…'}</div></div> : null}
+            {authReady && currentUser && canAccessRoute && hasRouteAccess(currentUser,'workspace') && ['dashboard','homeroom','attendance','work-hub','assessment-core','tool'].includes(currentRoute) && <AppErrorBoundary compact scope="workspace-export-intake" label="Workspace"><WorkspaceExportEntry key={currentUser.id||currentUser.email} currentUser={currentUser} route={currentRoute} tool={selectedTool?.slug} language={language}/></AppErrorBoundary>}
             {canAccessRoute && currentRoute === 'apps' && currentUser && (
               <AppErrorBoundary scope="apps-launcher" label={language === 'vi' ? 'trang Ứng dụng' : 'Apps page'}>
                 <WebApps apps={accessibleApps} {...context} />
