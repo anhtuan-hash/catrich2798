@@ -215,6 +215,14 @@ export default function NavigationMusicalKoi({navRef}) {
       nextSync=Date.now()+2500;
     };
     const isActive=()=>!knownOff&&(playingRef.current||remote);
+    // Depart and dock at distinct times. Nearer fish lead; a river visitor
+    // gets time to rejoin the nav before its own homeward leg.
+    const returnPlan=(poses,g)=>{
+      const order=poses.map((p,i)=>({i,d:Math.abs(p.x-g.x),visitor:fish[i].group.hasAttribute('data-av-river-guest')})).filter(q=>poses[q.i].alpha>.005).sort((a,b)=>Number(a.visitor)-Number(b.visitor)||a.d-b.d);
+      const plans=poses.map(()=>({delay:0,arrival:0}));let previous=0;
+      order.forEach((q,rank)=>{const delay=q.visitor?Math.max(3400,rank*350):rank*350;const duration=Math.max(1600,Math.min(11000,q.d*9.5));const arrival=Math.max(delay+duration,previous+650);plans[q.i]={delay,arrival};previous=arrival;});
+      return {from:poses,time:0,plans,duration:Math.max(1,previous)};
+    };
     const setAway=value=>{
       if(value){
         const img=nav.querySelector('.brian-nav__brand img');
@@ -275,7 +283,7 @@ export default function NavigationMusicalKoi({navRef}) {
           node.setAttribute('opacity',String(p.alpha*p.bubble*Math.sin(age*Math.PI)*.65));
         });
       });
-      setAway(poses[0].alpha>.12);last=poses;
+      setAway(returning?poses.some(p=>p.alpha>.05):poses[0].alpha>.12);last=poses;
     };
     const tick=now=>{
       frame=0;if(disposed)return;
@@ -292,15 +300,18 @@ export default function NavigationMusicalKoi({navRef}) {
       const shouldReturn=!active&&(knownOff||wall-activeSince>2500);
       if(shouldReturn&&!last){dock();return;}
       if(shouldReturn||returning){
-        if(!returning)returning={from:last,time:0,duration:Math.max(1800,...last.map(p=>Math.abs(p.x-g.x)*18))};
+        if(!returning)returning=returnPlan(last,g);
         returning.time+=dt;clock+=dt;
-        const u=clamp(returning.time/returning.duration,0,1),s=ease(u);
         render(returning.from.map((a,i)=>{
-          const end=homeAt(g,i),p=interpolate(a,{...end,alpha:a.alpha},s),settle=ease(clamp((u-.86)/.14,0,1));
-          p.alpha=a.alpha*(1-settle);p.face=mix(mix(a.face,-1,ease(clamp(returning.time/950,0,1))),1,settle);
-          p.bend=Math.sin(clock/TAIL_PERIOD[i]+i)*13*(1-u);p.brandBlend=settle;return p;
+          const {delay,arrival}=returning.plans[i];if(!arrival||returning.time>=arrival)return homeAt(g,i);
+          const t=Math.max(0,returning.time-delay),u=clamp(t/Math.max(1,arrival-delay),0,1),s=ease(u);
+          if(t===0)return {...a,bubble:0,bend:Math.sin(clock/TAIL_PERIOD[i]+i)*5};
+          const end=homeAt(g,i),p=interpolate(a,{...end,alpha:a.alpha},s),settle=ease(clamp((u-.88)/.12,0,1));
+          const heading=g.x<a.x?-1:1;
+          p.alpha=a.alpha*(1-settle);p.face=mix(mix(a.face,heading,ease(clamp(t/600,0,1))),1,settle);
+          p.y+=Math.sin(u*Math.PI*3+i)*2*Math.sin(u*Math.PI);p.bend=Math.sin(clock/TAIL_PERIOD[i]+i)*13*(1-u);p.brandBlend=settle;return p;
         }));
-        if(u>=1){dock();if(isActive())frame=requestAnimationFrame(tick);return;}
+        if(returning.time>=returning.duration){dock();if(isActive())frame=requestAnimationFrame(tick);return;}
       }else{
         if(!timeline||wall-timeline.start>=timeline.duration)timeline=resolveTimeline(nav,g,timeline);
         clock=Math.max(0,wall-timeline.start);

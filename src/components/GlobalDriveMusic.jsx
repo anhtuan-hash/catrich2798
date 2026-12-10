@@ -1,4 +1,4 @@
-import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
+import React,{createContext,useContext,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Play,Pause,SkipForward} from 'lucide-react';
 import {subscribeMusicConfig,driveAudioSource,driveNativeAudioSources,driveTrackMetadataRequest,displayMusicFileName,routeMusicVolume,interpolateMusicVolume,MUSIC_FADE_MS} from '../utils/homeMusicConfig.js';
 import {loadDriveAudioBlob} from '../utils/driveAudioFallback.js';
@@ -18,10 +18,15 @@ function orderTracks(tracks,shuffle){
   return ordered;
 }
 export function useGlobalDriveMusic(){return useContext(MusicContext);}
+// One authoritative visual gate for all music-driven decorative effects.
+function useMusicVisualGate(playing){
+  useLayoutEffect(()=>{const root=document.documentElement;root.dataset.avMusicPlaying=playing?'true':'false';return()=>{root.dataset.avMusicPlaying='false';};},[playing]);
+}
 // The child has no Google key and no external network permission. Only the
 // verified parent session owns the native player.
 function RemoteMusicProvider({children,route}){
  const [state,setState]=useState({available:false,playing:false,blocked:false,count:0});
+ useMusicVisualGate(Boolean(state.playing));
  const nonce=new URLSearchParams(location.search).get('session')||'';
  const parentOrigin=useRef('');
  const send=(action,extra={})=>{
@@ -49,6 +54,7 @@ export function GlobalDriveMusicProvider(props){
 }
 function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly=false}){
   const [config,setConfig]=useState(null),[tracks,setTracks]=useState([]),[off,setOff]=useState(()=>sessionOnly?false:readOff()),[playing,setPlaying]=useState(false),[blocked,setBlocked]=useState(false),[currentTrack,setCurrentTrack]=useState(''),[trackTitle,setTrackTitle]=useState('');
+  useMusicVisualGate(playing);
   const sessionOff=useRef(false);
   const sourceMode=useRef('cors');
   const readPlaybackOff=()=>sessionOnly?sessionOff.current:readOff();
@@ -203,12 +209,12 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
   },[eligible,blocked,off,tracks]);
   useEffect(()=>{
     if(sessionOnly)return;
-    function sync(e){if(e.key!==OFF_KEY)return;const next=readOff();setOff(next);if(next){intent.current=false;audio.current?.pause();}else if(eligible){intent.current=true;failures.current=0;play();}}
+    function sync(e){if(e.key!==OFF_KEY)return;const next=readOff();setOff(next);if(next){intent.current=false;setPlaying(false);audio.current?.pause();}else if(eligible){intent.current=true;failures.current=0;play();}}
     window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync);
   },[eligible,tracks,sessionOnly]);
   function toggle(){
     if(!eligible)return;
-    if(playing||(intent.current&&!blocked&&!audio.current?.paused)){intent.current=false;savePlaybackOff(true);setOff(true);setBlocked(false);audio.current?.pause();}
+    if(playing||(intent.current&&!blocked&&!audio.current?.paused)){intent.current=false;savePlaybackOff(true);setOff(true);setPlaying(false);setBlocked(false);audio.current?.pause();}
     else{failedAll.current=false;intent.current=true;savePlaybackOff(false);setOff(false);failures.current=0;if(blobRequest.current)return;if(audio.current?.error)assign(Math.max(0,index.current));play();}
   }
   function next(){if(!eligible)return;if(failedAll.current&&!readPlaybackOff()){failedAll.current=false;intent.current=true;}advance(true);}

@@ -94,7 +94,7 @@ export default function AugustverseDynamicHub({ currentUser, language = 'vi', ro
     clearTimeout(activityTimer.current);activityPriority.current=priority;setActivity({kind,label});
     activityTimer.current=window.setTimeout(()=>{activityPriority.current=0;setActivity(null);},duration);
   },[]);
-  useEffect(()=>{if(music?.playing&&music.trackTitle)showActivity('music',music.trackTitle,1,4200);},[music?.trackTitle,music?.playing,showActivity]);
+  useEffect(()=>{if(music?.playing&&music.trackTitle)showActivity('music',music.trackTitle,1,4200);else if(!music?.playing&&activityPriority.current===1){clearTimeout(activityTimer.current);activityPriority.current=0;setActivity(null);}},[music?.trackTitle,music?.playing,showActivity]);
   useEffect(()=>{
     const notice=e=>{if(currentUser&&e.detail?.id)showActivity('notice',vi?'Thông báo mới':'New notification',3,3800);};
     // Only explicit save events; never infer server success from a click.

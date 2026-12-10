@@ -13,7 +13,7 @@ const PAGE_HOST_SELECTOR = '#bes-main-content, [data-bes-main-content]';
 
 function motionAllowed() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return false;
-  if (document.documentElement?.dataset?.motionEnabled !== 'true') return false;
+  if (document.documentElement?.dataset?.motionEnabled !== 'true'||document.documentElement.dataset.avMusicPlaying!=='true') return false;
   return !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 }
 
@@ -62,6 +62,7 @@ export function installGlobalPageMotion() {
   if (installed || typeof window === 'undefined' || typeof document === 'undefined') return;
   installed = true;
 
+  const observer=new MutationObserver(()=>{if(document.documentElement.dataset.avMusicPlaying!=='true'){shoji?.remove();shoji=null;const host=findPageHost();if(host)delete host.dataset.globalPageEnter;}});observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-av-music-playing']});
   const onRouteChange = () => {
     const next=location.hash.split('?')[0];const changed=lastRoute&&next!==lastRoute;lastRoute=next;
     replayGlobalPageEntrance();

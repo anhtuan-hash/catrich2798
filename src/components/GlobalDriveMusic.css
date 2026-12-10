@@ -9,3 +9,7 @@
 .av-dynamic-hub .av-music-playback{color:#ffe18b}
 .av-drive-music-button:disabled{opacity:.35;cursor:default}
 @media(max-width:1200px){.av-dynamic-hub .av-drive-music-button.av-music-playback,.av-dynamic-hub .av-drive-music-button.av-music-next{width:26px!important;min-width:26px!important;flex-basis:26px!important}}
+
+/* Do not overwrite the app's configured motion mode; mute decorative effects locally. */
+html:not([data-av-music-playing="true"]) body #bes-main-content:not(#av-static-a#av-static-b#av-static-c#av-static-d#av-static-e),html:not([data-av-music-playing="true"]) body [data-bes-main-content][data-global-page-enter]{animation:none!important;}
+html:not([data-av-music-playing="true"]) .av-hub-activity{animation:none!important;}

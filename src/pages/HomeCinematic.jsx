@@ -5,6 +5,7 @@ import { motionContour } from '../components/NavigationMusicalKoi.jsx';
 import { Volume2, VolumeX } from 'lucide-react';
 import { APP_VERSION } from '../config/version.js';
 import { useHueAmbient } from '../features/hue-motion/useHueAmbient.js';
+import { useGlobalDriveMusic } from '../components/GlobalDriveMusic.jsx';
 
 const GRADES=[10,11,12];
 // Living World V2: own paint clock, independent of legacy CSS animation rules.
@@ -25,7 +26,7 @@ function sceneConditions(){
     night:Math.max(smooth((h-18)/1.3)*(h>=18?1:0),h<6?1-smooth((h-4.8)/1.2):0),
     dawn:Math.max(0,1-Math.abs(h-6.2)/1.7), dusk:Math.max(0,1-Math.abs(h-17.4)/1.9)};
 }
-function motionAllowed(){return !window.matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.motionEnabled!=='false';}
+function motionAllowed(){return document.documentElement.dataset.avMusicPlaying==='true'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.motionEnabled!=='false';}
 const FLOCK=Array.from({length:5},(_,i)=>({x:i*.024,y:Math.sin(i*1.6)*.023,phase:i*.8}));
 
 function LivingScene({paused}){
@@ -36,17 +37,28 @@ function LivingScene({paused}){
     if(!el||!stage||!ctx||!guest||!guestPath)return;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame=0,last=0,elapsed=clockRef.current,w=0,h=0,scale=1,hover=null,hoverAlpha=0,hoverBox=null;
-    let condition=sceneConditions(),nextCondition=0,trip=null;
+    let condition=sceneConditions(),nextCondition=0,trip=null,guestReturn=null,guestPosition=null;
     let px=0,py=0,dx=0,dy=0;
     const move=e=>{if(e.pointerType==='touch')return;const r=stage.getBoundingClientRect();px=cap((e.clientX-r.left)/Math.max(1,r.width)*2-1,-1,1);py=cap((e.clientY-r.top)/Math.max(1,r.height)*2-1,-1,1);};
     const reset=()=>{px=0;py=0;};
     const boat=document.createElement('canvas'),boatCtx=boat.getContext('2d');
     const maskCanvas=document.createElement('canvas'),maskCtx=maskCanvas.getContext('2d');
     let boatKey='';
-    const release=()=>{if(trip?.node)trip.node.removeAttribute('data-av-river-guest');guest.setAttribute('opacity','0');trip=null;};
+    const release=()=>{if(trip?.node)trip.node.removeAttribute('data-av-river-guest');guest.setAttribute('opacity','0');trip=null;guestReturn=null;guestPosition=null;};
     let disposed=false;
     const clear=()=>ctx.clearRect(0,0,w,h);
-    const enabled=()=>!paused&&!document.hidden&&!reduced.matches&&document.documentElement.dataset.motionEnabled!=='false'&&Boolean(stage.querySelector('.av-cinematic-master-hero'));
+    const canPaint=()=>!paused&&!document.hidden&&!reduced.matches&&document.documentElement.dataset.motionEnabled!=='false'&&Boolean(stage.querySelector('.av-cinematic-master-hero'));
+    const enabled=()=>canPaint()&&document.documentElement.dataset.avMusicPlaying==='true';
+    const resetDepth=()=>{dx=dy=px=py=0;stage.style.removeProperty('--av-depth-x');stage.style.removeProperty('--av-depth-y');};
+    const returnGuest=now=>{
+      if(!canPaint()||!trip?.node?.isConnected||!guestPosition){release();return false;}
+      guestReturn??={at:now,...guestPosition};const q=cap((now-guestReturn.at)/2700,0,1),s=smooth(q),r=trip.node.getBoundingClientRect();
+      const x=lerp(guestReturn.x,r.left+r.width/2,s),y=lerp(guestReturn.y,r.top+r.height/2,s);
+      const face=r.left+r.width/2<guestReturn.x?-1:1;
+      guest.setAttribute('transform','translate('+x+' '+y+') rotate('+(-face*45*Math.sin(q*Math.PI))+') scale('+(trip.size*face)+' '+trip.size+') translate(-730 -606)');
+      guestPath.setAttribute('d',motionContour(Math.sin(now/100)*17,0));
+      if(q>=1){release();return false;}return true;
+    };
     const resize=()=>{
       const r=stage.getBoundingClientRect();w=r.width;h=r.height;
       scale=Math.min(window.devicePixelRatio||1,1.5);
@@ -58,7 +70,8 @@ function LivingScene({paused}){
     const onOut=e=>{const gate=getGate(e.target);if(gate&&getGate(e.relatedTarget)!==gate&&hover===gate)hover=null;};
     const draw=now=>{
       frame=0;if(disposed)return;
-      if(!enabled()){release();clear();last=0;return;}
+      if(!enabled()){clear();resetDepth();last=0;if(returnGuest(now))frame=requestAnimationFrame(draw);return;}
+      if(guestReturn){if(returnGuest(now)){frame=requestAnimationFrame(draw);return;}}
       if(last&&now-last<32){frame=requestAnimationFrame(draw);return;}
       const dt=last?Math.min(.08,(now-last)/1000):0;last=now;elapsed+=dt;clockRef.current=elapsed;clear();
       const follow=1-Math.exp(-dt*5);dx=lerp(dx,px,follow);dy=lerp(dy,py,follow);
@@ -159,7 +172,7 @@ function LivingScene({paused}){
           if(t>=5&&t<14){ctx.save();ctx.strokeStyle='#fff7d5';ctx.globalAlpha=.42;ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(x,y+4,15+Math.sin(elapsed*1.7)*4,4,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
           // Fixed viewport SVG spans the header and hero without the hero's overflow clipping.
           guest.setAttribute('transform','translate('+(x+sr.left).toFixed(2)+' '+(y+sr.top).toFixed(2)+') rotate('+angle.toFixed(2)+') scale('+(trip.size*face).toFixed(4)+' '+trip.size.toFixed(4)+') translate(-730 -606)');
-          guestPath.setAttribute('d',motionContour(Math.sin(elapsed*5)*17,Math.sin(elapsed*2.8),0,0));guest.setAttribute('opacity','1');
+          guestPath.setAttribute('d',motionContour(Math.sin(elapsed*5)*17,Math.sin(elapsed*2.8),0,0));guest.setAttribute('opacity','1');guestPosition={x:x+sr.left,y:y+sr.top};
         }
       }
       if(hover?.isConnected){const r=hover.getBoundingClientRect();hoverBox={x:r.left-sr.left+r.width/2,y:r.bottom-sr.top-1,width:r.width};}
@@ -173,14 +186,14 @@ function LivingScene({paused}){
       }
       frame=requestAnimationFrame(draw);
     };
-    const sync=()=>{if(enabled()&&!frame){last=0;frame=requestAnimationFrame(draw);}else if(!enabled()){cancelAnimationFrame(frame);frame=0;last=0;release();clear();}};
+    const sync=()=>{if(enabled()&&!frame){last=0;frame=requestAnimationFrame(draw);}else if(!enabled()){cancelAnimationFrame(frame);frame=0;last=0;clear();resetDepth();if(canPaint()&&trip&&guestPosition)frame=requestAnimationFrame(draw);else release();}};
     const ro=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;
     ro?.observe(stage);resize();
     stage.addEventListener('pointerover',onOver);stage.addEventListener('pointerout',onOut);
     stage.addEventListener('pointermove',move,{passive:true});stage.addEventListener('pointerleave',reset);
     stage.addEventListener('focusin',onOver);stage.addEventListener('focusout',onOut);
     document.addEventListener('visibilitychange',sync);reduced.addEventListener?.('change',sync);
-    const motionObserver=new MutationObserver(sync);motionObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion-enabled']});
+    const motionObserver=new MutationObserver(sync);motionObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion-enabled','data-av-music-playing']});
     sync();
     return()=>{disposed=true;release();cancelAnimationFrame(frame);ro?.disconnect();motionObserver.disconnect();document.removeEventListener('visibilitychange',sync);reduced.removeEventListener?.('change',sync);stage.removeEventListener('pointerover',onOver);stage.removeEventListener('pointerout',onOut);stage.removeEventListener('focusin',onOver);stage.removeEventListener('focusout',onOut);stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerleave',reset);stage.style.removeProperty('--av-depth-x');stage.style.removeProperty('--av-depth-y');clear();};
   },[paused]);
@@ -201,6 +214,9 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
   const [pageVisible,setPageVisible]=useState(()=>!document.hidden);
   const [idle,setIdle]=useState(false);
   const ambient=useHueAmbient();
+  const music=useGlobalDriveMusic(),musicPlaying=Boolean(music?.playing);
+  const stopAmbient=ambient.stop;
+  useEffect(()=>{if(!musicPlaying){setIdle(false);stopAmbient();}},[musicPlaying,stopAmbient]);
   useEffect(()=>{const sync=()=>setPageVisible(!document.hidden);document.addEventListener('visibilitychange',sync);return()=>document.removeEventListener('visibilitychange',sync);},[]);
   const stage=useRef(null), dialog=useRef(null), previousFocus=useRef(null),journey=useRef(null),closing=useRef(false);
   useEffect(()=>{
@@ -217,7 +233,7 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
     const events=['pointermove','pointerdown','keydown','focusin','wheel','touchstart','visibilitychange'];
     events.forEach(e=>document.addEventListener(e,wake,{passive:true}));wake();
     return()=>{clearTimeout(timer);events.forEach(e=>document.removeEventListener(e,wake));};
-  },[panel]);
+  },[panel,musicPlaying]);
   useEffect(()=>{
     const node=stage.current;if(!node)return;
     const seal=e=>{const button=e.target.closest?.('.av-master-seal');if(!button||!node.contains(button))return;previousFocus.current=button;setPanel('about');};
@@ -245,6 +261,7 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
     if(frames&&motionAllowed()&&d.animate){const anim=d.animate(frames,{duration:560,easing:'cubic-bezier(.2,.75,.25,1)',fill:'both'});journey.current=anim;anim.onfinish=()=>{anim.cancel();if(journey.current===anim)journey.current=null;};}
   },[panel]);
   useEffect(()=>()=>journey.current?.cancel(),[]);
+  useEffect(()=>{if(!musicPlaying&&journey.current){if(closing.current)finishClose();else{journey.current.cancel();journey.current=null;}}},[musicPlaying]);
   useEffect(()=>{
     if(!motionAllowed())return;
     let timer=0,animations=[];
@@ -256,7 +273,7 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
     };
     if(!start())timer=window.setTimeout(start,350);
     return()=>{clearTimeout(timer);animations.forEach(a=>a.cancel());};
-  },[]);
+  },[musicPlaying]);
   useLayoutEffect(()=>{
     const node=stage.current;
     if(!node)return;
@@ -288,7 +305,7 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
   },[]);
   const selected=GRADES.includes(panel)?panel:null;
   const items=selected?[...(practicesByGrade[selected]||[])].filter(i=>String(i.title||'').toLowerCase().includes(query.toLowerCase())).sort((a,b)=>sort==='alpha'?String(a.title||'').localeCompare(String(b.title||''),vi?'vi':'en',{numeric:true}):new Date(b.opens_at||b.published_at||b.created_at||0)-new Date(a.opens_at||a.published_at||a.created_at||0)):[];
-  return <div className="av-cinematic-home" data-living-paused={!pageVisible||panel!==null?'true':'false'} data-av-idle={idle?'true':'false'} ref={stage} aria-label={vi?'Trang chủ AUGUSTVERSE':'AUGUSTVERSE home'}>
+  return <div className="av-cinematic-home" data-living-paused={!pageVisible||panel!==null?'true':'false'} data-av-idle={idle&&musicPlaying?'true':'false'} ref={stage} aria-label={vi?'Trang chủ AUGUSTVERSE':'AUGUSTVERSE home'}>
     <div className="av-scene-hero">{hero}</div>
     <LivingScene paused={!pageVisible||panel!==null}/>
     <div className="av-scene-waterlight" aria-hidden="true">
@@ -314,7 +331,7 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
     <dialog ref={dialog} className="av-scene-dialog" onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===dialog.current)close();}} aria-labelledby="av-scene-dialog-title" data-guest-allow={selected?"public-weekly-practice":"public-home-navigation"}>
       {panel!==null&&<div className="av-scene-dialog-inner"><header><div><small>AUGUSTVERSE / {selected?'WEEKLY ENGLISH PRACTICE':panel==='about'?'LIVING WORLD':panel==='sound'?'AMBIENCE':'DISCOVERY'}</small><h2 id="av-scene-dialog-title">{selected?(vi?'Tiếng Anh ':'English ')+selected:panel==='about'?'AUGUSTVERSE':panel==='sound'?(vi?'Âm thanh môi trường':'Ambient sound'):(vi?'Không gian khám phá':'Discovery')}</h2></div>{selected && !practiceLoading && !practiceError && <span className="av-dialog-lesson-total">{(practicesByGrade[selected]||[]).length}{vi?' bài luyện tập':' lessons'}</span>}<button type="button" className="av-scene-close" onClick={()=>close()} aria-label={vi?'Đóng':'Close'}><X size={21}/></button></header>
       {selected?<><div className="av-practice-search"><label><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={vi?'Tìm bài tập…':'Search lessons…'}/></label><select value={sort} onChange={e=>setSort(e.target.value)} aria-label={vi?'Sắp xếp':'Sort'}><option value="alpha">ABC</option><option value="date">{vi?'Ngày công bố':'Publication date'}</option></select></div>
-      <div className="av-practice-list">{practiceLoading?<p role="status">{vi?'Đang tải bài tập…':'Loading lessons…'}</p>:practiceError?<button type="button" onClick={onRetry}>{vi?'Không tải được. Thử lại':'Could not load. Retry'}</button>:items.length===0?<p>{vi?'Không tìm thấy bài tập.':'No lessons found.'}</p>:items.map(item=><button type="button" key={item.id} onClick={()=>{close(true);onOpenPractice(item);}}><span><b>{item.title}</b><small>{isOpen(item)?(vi?'Mở bài luyện tập':'Open practice'):(vi?'Xem lịch công bố':'Publication schedule')}</small></span>{isOpen(item)?<ArrowRight size={18}/>:<CalendarDays size={18}/>}</button>)}</div></>:panel==='about'?<div className="av-spatial-about"><p>{vi?'Hệ thống quản lí dạy học số, kết hợp không gian học tập, kết nối và khám phá với bản sắc Huế.':'A digital learning and teaching workspace inspired by Hue.'}</p><dl><dt>{vi?'Phiên bản ứng dụng':'Application version'}</dt><dd>{APP_VERSION}</dd><dt>Living World</dt><dd>V4 · Spatial Experience</dd><dt>{vi?'Thiết kế và phát triển':'Design & development'}</dt><dd>Nguyễn Anh Tuấn</dd></dl><p>{vi?'Living Logo → Living Hero → Spatial Experience':'Living Logo → Living Hero → Spatial Experience'}</p></div>:panel==='sound'?<div className="av-spatial-sound"><p>{vi?'Âm thanh tổng hợp tại trình duyệt, độc lập với nhạc.':'Synthesized locally in your browser, independent of music.'}</p>{[['water','Nước chảy','Water'],['rain','Mưa','Rain'],['birds','Chim hót','Birds'],['bell','Chuông','Bell']].map(([id,label,en])=><button type="button" key={id} aria-pressed={ambient.active&&ambient.mode===id} onClick={()=>ambient.play(id)}>{vi?label:en}</button>)}<button type="button" onClick={ambient.stop}>{vi?'Tắt âm thanh':'Stop sound'}</button>{ambient.error&&<p role="status">{vi?'Không thể phát âm thanh trên trình duyệt này.':'Audio unavailable in this browser.'}</p>}<label>{vi?'Âm lượng':'Volume'} <input type="range" min="0" max="100" value={ambient.volume} onChange={e=>ambient.setVolume(Number(e.target.value))}/></label></div>:<div className="av-scene-explorer">{slideshow}{explorer}</div>}</div>}
+      <div className="av-practice-list">{practiceLoading?<p role="status">{vi?'Đang tải bài tập…':'Loading lessons…'}</p>:practiceError?<button type="button" onClick={onRetry}>{vi?'Không tải được. Thử lại':'Could not load. Retry'}</button>:items.length===0?<p>{vi?'Không tìm thấy bài tập.':'No lessons found.'}</p>:items.map(item=><button type="button" key={item.id} onClick={()=>{close(true);onOpenPractice(item);}}><span><b>{item.title}</b><small>{isOpen(item)?(vi?'Mở bài luyện tập':'Open practice'):(vi?'Xem lịch công bố':'Publication schedule')}</small></span>{isOpen(item)?<ArrowRight size={18}/>:<CalendarDays size={18}/>}</button>)}</div></>:panel==='about'?<div className="av-spatial-about"><p>{vi?'Hệ thống quản lí dạy học số, kết hợp không gian học tập, kết nối và khám phá với bản sắc Huế.':'A digital learning and teaching workspace inspired by Hue.'}</p><dl><dt>{vi?'Phiên bản ứng dụng':'Application version'}</dt><dd>{APP_VERSION}</dd><dt>Living World</dt><dd>V4 · Spatial Experience</dd><dt>{vi?'Thiết kế và phát triển':'Design & development'}</dt><dd>Nguyễn Anh Tuấn</dd></dl><p>{vi?'Living Logo → Living Hero → Spatial Experience':'Living Logo → Living Hero → Spatial Experience'}</p></div>:panel==='sound'?<div className="av-spatial-sound"><p>{vi?'Âm thanh môi trường chỉ phát khi nhạc đang bật.':'Ambient sound is available while music is playing.'}</p>{[['water','Nước chảy','Water'],['rain','Mưa','Rain'],['birds','Chim hót','Birds'],['bell','Chuông','Bell']].map(([id,label,en])=><button type="button" key={id} aria-pressed={ambient.active&&ambient.mode===id} disabled={!musicPlaying} onClick={()=>{if(musicPlaying)ambient.play(id);}}>{vi?label:en}</button>)}<button type="button" onClick={ambient.stop}>{vi?'Tắt âm thanh':'Stop sound'}</button>{ambient.error&&<p role="status">{vi?'Không thể phát âm thanh trên trình duyệt này.':'Audio unavailable in this browser.'}</p>}<label>{vi?'Âm lượng':'Volume'} <input type="range" min="0" max="100" value={ambient.volume} onChange={e=>ambient.setVolume(Number(e.target.value))}/></label></div>:<div className="av-scene-explorer">{slideshow}{explorer}</div>}</div>}
     </dialog>
   </div>;
 }
