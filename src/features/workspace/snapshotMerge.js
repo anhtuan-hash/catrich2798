@@ -7,7 +7,7 @@ export function protectedDocumentIds(rows){
  return ids;
 }
 const ignored=new Set(['blob','key','scope']);
-const deviceIds=new Set(['view','last-sync','auto-sync','tracking']);
+const deviceIds=new Set(['view','last-sync','auto-sync','tracking','backup-checkpoint','drive-binding']);
 const allowed=new Set(['document','project','note','task','event','snapshot','annotation','position','settings','state','folder']);
 export function portableRecord(r){
  if(!r||r.localOnly||typeof r.id!=='string'||!allowed.has(r.kind)||deviceIds.has(r.id)||r.kind==='position')return null;
@@ -23,10 +23,11 @@ export const stableString=v=>JSON.stringify(canonical(v));
 export function planSnapshotMerge(local,remote){
  const byId=new Map(local.map(r=>[r.id,r]));
  const tombstones=new Set(local.filter(r=>r.kind==='tombstone').map(r=>r.targetId));
+ const protectedIds=protectedDocumentIds(local);
  const inserts=[],conflicts=[],skipped=[];
  for(const incoming of remote){
   const r=portableRecord(incoming);
-  if(!r||tombstones.has(r.id)){skipped.push(incoming?.id);continue;}
+  if(!r||tombstones.has(r.id)||referencesProtected(r,protectedIds)){skipped.push(incoming?.id);continue;}
   const existing=byId.get(r.id);
   if(!existing){inserts.push(r);byId.set(r.id,r);continue;}
   const current=portableRecord(existing);
@@ -37,7 +38,11 @@ export function planSnapshotMerge(local,remote){
  }
  return {inserts,conflicts,skipped};
 }
+function referencesProtected(r,ids){
+ return ids.has(r.id)||ids.has(r.documentId)||ids.has(r.versionOf)||ids.has(r.active)||ids.has(r.secondary)||(Array.isArray(r.tabs)&&r.tabs.some(id=>ids.has(id)));
+}
 export function backupPayload(rows){
  const protectedIds=protectedDocumentIds(rows);
- return stableString({schemaVersion:1,records:rows.filter(r=>!r.localOnly&&!protectedIds.has(r.id)&&!protectedIds.has(r.documentId)&&!protectedIds.has(r.versionOf)&&!(Array.isArray(r.tabs)&&r.tabs.some(id=>protectedIds.has(id)))&&!['binding','draft','conflict','tombstone','content-index'].includes(r.kind)&&!['last-sync','auto-sync','backup-checkpoint'].includes(r.id)&&!(r.kind==='document'&&!r.driveFileId)).map(({blob,key,scope,...r})=>r).sort((a,b)=>a.id.localeCompare(b.id))});
+ const records=rows.filter(r=>!referencesProtected(r,protectedIds)).map(portableRecord).filter(Boolean).sort((a,b)=>a.id.localeCompare(b.id));
+ return stableString({schemaVersion:1,records});
 }
