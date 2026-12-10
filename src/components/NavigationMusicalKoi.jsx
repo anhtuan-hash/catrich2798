@@ -10,28 +10,76 @@ const EMPTY_MARK = '/augustverse-mark-swimming.svg';
 const ease = t => t*t*(3-2*t);
 const clamp = (n,lo,hi) => Math.max(lo,Math.min(hi,n));
 const mix = (a,b,t) => a+(b-a)*t;
-// A calm, unhurried mascot journey. Every swim leg starts and ends at rest.
-const PHASES = [
-  ['dock', 4200], ['leave', 1800],
-  ['swim', 5500,0,.25,1], ['peek', 3200,.25],
-  ['swim', 5500,.25,.5,1], ['bubbles',3800,.5],
-  ['swim',5500,.5,.75,1], ['happy',3200,.75],
-  ['swim',5500,.75,1,1], ['turn',4200,1],
-  ['swim',5500,1,.75,-1], ['nap',4200,.75,-1],
-  ['swim',5500,.75,.5,-1], ['nod',3400,.5,-1],
-  ['swim',5500,.5,.25,-1], ['bubbles',3400,.25,-1],
-  ['swim',5500,.25,0,-1], ['home',1900], ['dock',2200]
-];
-const JOURNEY_MS = PHASES.reduce((sum,p)=>sum+p[1],0);
-const swimEase = ease;
 const FISH_CLOSED_EYE = FISH.slice(0,FISH.lastIndexOf(' M '));
-function getPhase(time){
-  let local=time;
-  for(const phase of PHASES){
-    if(local<phase[1])return {kind:phase[0],duration:phase[1],u:local/phase[1],a:phase[2],b:phase[3],face:phase[4]};
-    local-=phase[1];
+const rand=(a,b)=>a+Math.random()*(b-a);
+const pick=items=>items[Math.floor(Math.random()*items.length)];
+const pose=(f,offset=0,face=1,alpha=1,lift=0)=>({f,offset,face,alpha,lift});
+const home=()=>[pose(0,0,1,0),pose(0,0,1,0)];
+const routePose=(f,face=1)=>[pose(f,face===1?12:-12,face),pose(f,face===1?-26:26,face,1,2)];
+const clampF=f=>clamp(f,0,1);
+
+// Build each outing from actual, visible navigation targets. No synthetic
+// clicks, focus changes, class mutations or event interception are performed.
+function visibleStops(nav,g){
+  const rect=nav.getBoundingClientRect();
+  const nodes=nav.querySelectorAll('.brian-nav__primary [data-nav-key], .brian-nav__primary button, .brian-nav__primary a');
+  const result=[];
+  for(const node of nodes){
+    const box=node.getBoundingClientRect();
+    if(box.width<16||box.height<10||getComputedStyle(node).visibility==='hidden')continue;
+    const x=box.left+box.width/2-rect.left;
+    if(x<g.left+30||x>g.right-30)continue;
+    const f=clampF((x-g.left)/(g.right-g.left));
+    if(result.some(v=>Math.abs(v-f)<.035))continue;
+    result.push(f);
   }
-  return {kind:'dock',u:0};
+  return result.sort((a,b)=>a-b);
+}
+function makeJourney(nav,g){
+  const phases=[];let previous=home();
+  const add=(kind,duration,to,extra={})=>{
+    phases.push({kind,duration,from:previous,to,...extra});previous=to;
+  };
+  const move=(to,kind='swim')=>{
+    const px=Math.max(...to.map((p,i)=>Math.abs((p.f-previous[i].f)*(g.right-g.left)+p.offset-previous[i].offset)));
+    add(kind,Math.max(2000,px*rand(24,32)),to);
+  };
+  const all=visibleStops(nav,g);
+  // Randomly sample real tabs, but cover the full hub on every round trip.
+  const chosen=all.filter(()=>Math.random()<.72);
+  const stops=(chosen.length>=2?chosen:all).slice(0,8);
+  if(!stops.length)stops.push(.22,.45,.68);
+  add('dock',rand(3000,5200),home());
+  add('leave',2300,routePose(0));
+  let encounter=pick(stops);
+  for(const f of stops){
+    move(routePose(f));
+    const kind=f===encounter?'greet':pick(['peek','bubbles','happy','nap','nod']);
+    add(kind,rand(2600,4600),routePose(f),{target:f,lead:Math.random()<.5?0:1});
+    if(f===encounter){
+      const pair=[pose(f,-25,1),pose(f,25,-1,1,2)];
+      add('approach',2200,pair);
+      add(pick(['chat','dance','kiss']),rand(3800,5600),pair,{target:f});
+      add('regroup',2100,routePose(f));
+    }
+  }
+  move(routePose(1));
+  add('turn',3400,routePose(1,-1));
+  const back=stops.filter(()=>Math.random()<.72).reverse();
+  if(!back.length)back.push(stops[Math.floor(stops.length/2)]);
+  const duet=pick(back);
+  for(const f of back){
+    move(routePose(f,-1));
+    if(f===duet){
+      const pair=[pose(f,-25,1),pose(f,25,-1,1,2)];
+      add('approach',2200,pair);
+      add(pick(['chat','dance','kiss']),rand(3800,5400),pair,{target:f});
+      add('regroup',2100,routePose(f,-1));
+    }else add(pick(['peek','bubbles','happy','nap','nod']),rand(2800,4500),routePose(f,-1),{target:f,lead:Math.random()<.5?0:1});
+  }
+  move(routePose(0,-1));
+  add('home',2500,home());
+  return phases;
 }
 const bend = (d, amount) => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_,sx,sy) => {
   const x=Number(sx), y=Number(sy);
@@ -40,141 +88,133 @@ const bend = (d, amount) => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_
 });
 
 export default function NavigationMusicalKoi({navRef}) {
-  const music=useGlobalDriveMusic();
-  const playing=Boolean(music?.playing);
-  const playingRef=useRef(playing), wake=useRef(null);
-  const overlay=useRef(null), swimmer=useRef(null), shape=useRef(null), bubbles=useRef(null);
+  const music=useGlobalDriveMusic(), playing=Boolean(music?.playing);
+  const playingRef=useRef(playing), wake=useRef(null), overlay=useRef(null);
   useEffect(()=>{
-    const svg=overlay.current, group=swimmer.current, path=shape.current;
-    const nav=navRef.current, bubbleGroup=bubbles.current;
-    if(!svg||!group||!path||!nav||!bubbleGroup)return;
-    const bubbleNodes=Array.from(bubbleGroup.children);
+    const svg=overlay.current,nav=navRef.current;
+    if(!svg||!nav)return;
+    const fish=[...svg.querySelectorAll('[data-koi]')].map(group=>({group,path:group.querySelector('path'),bubbles:[...svg.querySelectorAll('[data-bubbles="'+group.dataset.koi+'"] circle')]}));
+    if(fish.length!==2||fish.some(f=>!f.path))return;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-    const preload=new Image(); preload.src=EMPTY_MARK;
-    let frame=0, lastTime=0, elapsed=0, away=false, returning=null, last=null, disposed=false;
-    let mark=null;
+    const preload=new Image();preload.src=EMPTY_MARK;
+    let frame=0,lastTime=0,clock=0,phases=[],index=0,phaseTime=0,last=null,returning=null,mark=null,disposed=false;
     const setAway=value=>{
-      if(value===away)return;
-      away=value;
       if(value){
-        mark=nav.querySelector('.brian-nav__brand img');
+        const img=nav.querySelector('.brian-nav__brand img');
+        if(mark&&mark!==img&&mark.getAttribute('src')===EMPTY_MARK)mark.setAttribute('src',MARK);
+        mark=img;
         if(mark?.getAttribute('src')===MARK&&preload.complete&&preload.naturalWidth)mark.setAttribute('src',EMPTY_MARK);
       }else{
         if(mark?.getAttribute('src')===EMPTY_MARK)mark.setAttribute('src',MARK);
         mark=null;
       }
     };
-    const dock=()=>{
-      setAway(false);group.setAttribute('opacity','0');bubbleGroup.setAttribute('opacity','0');
-      elapsed=0;returning=null;last=null;lastTime=0;
-    };
+    const hide=()=>{fish.forEach(f=>{f.group.setAttribute('opacity','0');f.bubbles.forEach(n=>n.setAttribute('opacity','0'));});setAway(false);};
+    const dock=()=>{hide();phases=[];index=0;phaseTime=0;last=null;returning=null;lastTime=0;};
     const geometry=()=>{
-      const rect=svg.getBoundingClientRect(), img=nav.querySelector('.brian-nav__brand img')?.getBoundingClientRect();
-      if(!img||rect.width<120||rect.height<24||!img.width||!img.height)return null;
+      const rect=svg.getBoundingClientRect(),img=nav.querySelector('.brian-nav__brand img')?.getBoundingClientRect();
+      if(!img||rect.width<180||rect.height<26||!img.width||!img.height)return null;
       const unit=Math.min(img.width/720,img.height/610);
       const x=img.left-rect.left+(img.width-720*unit)/2+(730-420)*unit;
       const y=img.top-rect.top+(img.height-610*unit)/2+(606-138)*unit;
-      return {x,y,right:Math.max(x+34,rect.width-25),lane:rect.height-12,unit};
+      const left=Math.min(rect.width-100,x+48),right=Math.max(left+32,rect.width-48);
+      return {x,y,left,right,lane:rect.height-12,unit,width:rect.width};
     };
-    const draw=(p,g)=>{
-      group.setAttribute('transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+') rotate('+p.angle.toFixed(2)+') scale('+(p.scale*p.face).toFixed(4)+' '+(p.scale*(p.stretch||1)).toFixed(4)+') translate(-730 -606)');
-      group.setAttribute('opacity',String(p.alpha));
-      path.setAttribute('d',bend(p.blink?FISH_CLOSED_EYE:FISH,p.bend));
-      const bubbleAlpha=(p.bubble||0)*p.alpha;
-      bubbleGroup.setAttribute('opacity',String(bubbleAlpha));
-      if(bubbleAlpha>0){
-        bubbleNodes.forEach((node,i)=>{
-          const age=((elapsed/1700+i*.31)%1+1)%1;
-          node.setAttribute('cx',String(p.x+p.face*(10+age*7)+Math.sin(age*6+i)*2));
-          node.setAttribute('cy',String(p.y-3-age*13));
-          node.setAttribute('r',String((1.2+i*.45)*(0.65+age*.6)));
-          node.setAttribute('opacity',String(Math.sin(age*Math.PI)*.65));
+    const at=(p,g,i)=>({
+      x:clamp(mix(g.left,g.right,p.f)+p.offset,15,g.width-15),
+      y:g.lane-p.lift,face:p.face,alpha:p.alpha,angle:0,stretch:1,
+      scale:clamp(g.unit*1.25,.046,.083)*(i===1?.82:1),
+      bend:Math.sin(clock/390+i*1.9)*17,blink:false,bubble:0
+    });
+    const homeAt=(g,i)=>({x:g.x,y:g.y,face:1,alpha:0,angle:0,stretch:1,scale:g.unit*(i===1?.82:1),bend:0,blink:false,bubble:0});
+    const interpolate=(a,b,t)=>({
+      ...a,x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),scale:mix(a.scale,b.scale,t),
+      face:a.face===b.face?a.face:mix(a.face,b.face,ease(t)),
+      alpha:mix(a.alpha,b.alpha,t),angle:mix(a.angle,b.angle,t),
+      stretch:mix(a.stretch,b.stretch,t),bend:mix(a.bend,b.bend,t),blink:false,bubble:0
+    });
+    const render=(poses)=>{
+      poses.forEach((p,i)=>{
+        const f=fish[i];
+        f.group.setAttribute('transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+') rotate('+p.angle.toFixed(2)+') scale('+(p.scale*p.face).toFixed(4)+' '+(p.scale*p.stretch).toFixed(4)+') translate(-730 -606)');
+        f.group.setAttribute('opacity',String(p.alpha));
+        f.path.setAttribute('d',bend(p.blink?FISH_CLOSED_EYE:FISH,p.bend));
+        f.bubbles.forEach((node,j)=>{
+          const age=(clock/1800+j*.32+i*.24)%1;
+          node.setAttribute('cx',String(p.x+p.face*(12+age*5)+Math.sin(age*6+j)*2));
+          node.setAttribute('cy',String(p.y-3-age*12));
+          node.setAttribute('r',String((1.1+j*.35)*(.65+age*.5)));
+          node.setAttribute('opacity',String(p.alpha*p.bubble*Math.sin(age*Math.PI)*.65));
         });
-      }
-      setAway(p.alpha>.12);
-      last=p;
+      });
+      setAway(poses[0].alpha>.12);last=poses;
     };
     const tick=now=>{
       frame=0;if(disposed)return;
       if(reduced.matches||document.hidden){dock();return;}
       const g=geometry();if(!g){dock();return;}
-      const dt=lastTime?Math.min(50,now-lastTime):0;lastTime=now;
-      const active=playingRef.current;
-      if(!active&&!last){dock();return;}
-      if(!active||returning){
-        if(!returning)returning={from:{...last},time:0};
+      const dt=lastTime?Math.min(50,now-lastTime):0;lastTime=now;clock+=dt;
+      if(!playingRef.current&&!last){dock();return;}
+      if(!playingRef.current||returning){
+        if(!returning)returning={from:last,time:0,duration:Math.max(1800,...last.map(p=>Math.abs(p.x-g.x)*18))};
         returning.time+=dt;
-        const f=returning.from, duration=Math.max(1800,Math.abs(f.x-g.x)*16);
-        const t=clamp(returning.time/duration,0,1),s=swimEase(t),turn=ease(clamp(returning.time/700,0,1)),settle=ease(clamp((t-.86)/.14,0,1));
-        draw({x:mix(f.x,g.x,s),y:mix(f.y,g.y,settle)+Math.sin(t*Math.PI)*2,scale:mix(f.scale,g.unit,settle),face:mix(mix(f.face,-1,turn),1,settle),angle:mix(f.angle,0,turn)+Math.sin(t*Math.PI*4)*3,bubble:0,alpha:f.alpha*(1-settle),bend:Math.sin(now/380)*13*(1-t),moving:true},g);
-        if(t>=1){dock();if(playingRef.current)frame=requestAnimationFrame(tick);return;}
+        const u=clamp(returning.time/returning.duration,0,1),s=ease(u);
+        render(returning.from.map((a,i)=>{
+          const end=homeAt(g,i),p=interpolate(a,{...end,alpha:a.alpha},s),settle=ease(clamp((u-.86)/.14,0,1));
+          p.alpha=a.alpha*(1-settle);p.face=mix(mix(a.face,-1,ease(clamp(returning.time/950,0,1))),1,settle);
+          p.bend=Math.sin(clock/390+i)*13*(1-u);return p;
+        }));
+        if(u>=1){dock();if(playingRef.current)frame=requestAnimationFrame(tick);return;}
       }else{
-        elapsed=(elapsed+dt)%JOURNEY_MS;
-        const phase=getPhase(elapsed),{kind,u,a,b,face}=phase;
-        const left=g.x+Math.min(30,(g.right-g.x)*.2);
-        const pos=f=>mix(left,g.right,f);
-        const cruiseScale=clamp(g.unit*1.25,.046,.083);
-        const envelope=Math.sin(Math.PI*u), gentle=Math.sin(u*Math.PI*2);
-        const wag=Math.sin(elapsed/380)*18;
-        if(kind==='dock'){
-          setAway(false);group.setAttribute('opacity','0');bubbleGroup.setAttribute('opacity','0');last=null;
-        }else{
-          const p={x:left,y:g.lane,scale:cruiseScale,face:1,angle:0,alpha:1,bend:wag,bubble:0,blink:false};
-          if(kind==='leave'){
-            const s=ease(u);p.x=mix(g.x,left,s);p.y=mix(g.y,g.lane,s)-6*envelope;
-            p.scale=mix(g.unit,cruiseScale,s);p.alpha=ease(clamp(u*3,0,1));
-            p.angle=-9*envelope;p.stretch=1+.09*envelope;
-          }else if(kind==='swim'){
-            const s=swimEase(u);p.x=pos(mix(a,b,s));p.face=face;
-            p.y=g.lane+Math.sin(u*Math.PI*4)*1.7*envelope;
-            p.angle=face*Math.sin(u*Math.PI*4)*3*envelope;
-          }else if(kind==='turn'){
-            const s=ease(u);p.x=pos(a)-5*envelope;p.y=g.lane-6*envelope;
-            p.face=Math.cos(Math.PI*s);p.angle=-11*envelope;
-            p.stretch=1+.09*envelope;p.bend=wag*(1+.25*envelope);
-            p.bubble=.7*envelope;p.blink=u>.40&&u<.45;
-          }else if(kind==='home'){
-            const s=ease(u);p.x=mix(left,g.x,s);p.y=mix(g.lane,g.y,s)-4*envelope;
-            p.scale=mix(cruiseScale,g.unit,s);p.face=-Math.cos(Math.PI*s);
-            p.angle=7*envelope;p.alpha=1-ease(clamp((u-.72)/.28,0,1));p.bend=wag*(1-s);
-          }else{
-            // Six genuine resting stops: each pose begins and ends at the same
-            // position. Tiny, isolated bubbles never draw a trailing line.
-            p.x=pos(a);p.face=b||1;p.bend=wag*.65;
-            if(kind==='peek'){
-              p.y-=3*envelope;p.angle=-p.face*8*gentle*envelope;
-              p.blink=(u>.30&&u<.35)||(u>.69&&u<.74);
-            }else if(kind==='bubbles'){
-              p.y-=2*envelope;p.angle=-p.face*6*envelope;
-              p.bubble=envelope;p.stretch=1+.045*gentle*envelope;
-            }else if(kind==='happy'){
-              p.y-=5*Math.pow(Math.sin(u*Math.PI*2),2)*envelope;
-              p.angle=p.face*9*gentle*envelope;p.bend=wag*(1+envelope);
-              p.stretch=1+.09*envelope;
-            }else if(kind==='nap'){
-              p.y+=1.5*envelope;p.angle=p.face*4*envelope;
-              p.bend=wag*.20;p.blink=u>.23&&u<.78;
-              p.stretch=1+.04*gentle*envelope;
-            }else if(kind==='nod'){
-              p.y-=2*envelope;p.angle=p.face*9*Math.sin(u*Math.PI*4)*envelope;
-              p.blink=u>.65&&u<.70;p.bubble=.5*envelope;
+        if(!phases.length)phases=makeJourney(nav,g);
+        phaseTime+=dt;
+        while(index<phases.length&&phaseTime>=phases[index].duration){phaseTime-=phases[index].duration;index++;}
+        if(index>=phases.length){phases=makeJourney(nav,g);index=0;phaseTime=0;}
+        const phase=phases[index],kind=phase.kind,u=clamp(phaseTime/phase.duration,0,1);
+        if(kind==='dock'){hide();last=null;}
+        else{
+          const poses=fish.map((_,i)=>{
+            const local=kind==='leave'?clamp((u-i*.20)/(1-i*.20),0,1):kind==='home'?clamp((u-i*.12)/(1-i*.12),0,1):u;
+            const s=ease(local),e=Math.sin(local*Math.PI),wave=Math.sin(local*Math.PI*2);
+            const from=kind==='leave'?homeAt(g,i):at(phase.from[i],g,i);
+            const to=kind==='home'?homeAt(g,i):at(phase.to[i],g,i);
+            const p=interpolate(from,to,s);
+            p.bend=Math.sin(clock/390+i*1.7)*17;
+            if(kind==='leave'||kind==='home'){p.y-=5*e;p.angle=(i?5:-6)*e;}
+            else if(kind==='swim'){p.y+=Math.sin(local*Math.PI*4+i*.7)*1.6*e;p.angle=p.face*Math.sin(local*Math.PI*4)*3*e;}
+            else if(kind==='turn'){p.y-=5*e;p.angle=-8*e;}
+            else if(kind==='approach'||kind==='regroup'){p.y-=2*e;}
+            else if(['chat','dance','kiss'].includes(kind)){
+              // Paired encounter: two separate silhouettes keep a safe gap.
+              const sign=i===0?1:-1;
+              if(kind==='chat'){p.angle=sign*8*wave*e;p.bubble=e*(i===0?Math.max(0,wave):Math.max(0,-wave));p.blink=i===0?local>.28&&local<.34:local>.61&&local<.67;}
+              if(kind==='dance'){p.y-=Math.pow(Math.sin(local*Math.PI*2+i*.8),2)*5*e;p.angle=sign*10*wave*e;p.bend*=1+.35*e;}
+              if(kind==='kiss'){p.x+=sign*6*e;p.y-=3*e;p.blink=local>.42&&local<.58;p.bubble=.45*e;}
+            }else{
+              // At each real tab the lead fish reacts; its companion answers.
+              const lead=i===phase.lead, response=lead?1:.55;
+              p.bend*=.55;
+              if(kind==='peek'||kind==='greet'){p.y-=3*e*response;p.angle=-p.face*9*wave*e*response;p.blink=lead?local>.28&&local<.34:local>.59&&local<.66;}
+              if(kind==='bubbles'){p.y-=2*e;p.angle=-p.face*5*e;p.bubble=e*(lead?1:.5);}
+              if(kind==='happy'){p.y-=5*Math.pow(Math.sin(local*Math.PI*2+i*.65),2)*e*response;p.angle=p.face*8*wave*e*response;p.bend*=1+e;}
+              if(kind==='nap'){p.y+=1.2*e;p.bend*=.35;p.blink=lead&&local>.22&&local<.78;p.stretch=1+.04*wave*e;}
+              if(kind==='nod'){p.angle=p.face*9*Math.sin(local*Math.PI*4+i*.4)*e*response;p.bubble=.35*e;}
             }
-          }
-          draw(p,g);
+            return p;
+          });
+          render(poses);
         }
       }
       frame=requestAnimationFrame(tick);
     };
     const start=()=>{if(!frame&&!disposed&&(playingRef.current||last)&&!reduced.matches&&!document.hidden){lastTime=0;frame=requestAnimationFrame(tick);}};
-    const onVisibility=()=>{if(document.hidden||reduced.matches){cancelAnimationFrame(frame);frame=0;dock();}else start();};
-    wake.current=start;
-    reduced.addEventListener?.('change',onVisibility);document.addEventListener('visibilitychange',onVisibility);
-    start();
-    return()=>{disposed=true;cancelAnimationFrame(frame);dock();wake.current=null;reduced.removeEventListener?.('change',onVisibility);document.removeEventListener('visibilitychange',onVisibility);};
+    const visibility=()=>{if(document.hidden||reduced.matches){cancelAnimationFrame(frame);frame=0;dock();}else start();};
+    wake.current=start;reduced.addEventListener?.('change',visibility);document.addEventListener('visibilitychange',visibility);start();
+    return()=>{disposed=true;cancelAnimationFrame(frame);dock();wake.current=null;reduced.removeEventListener?.('change',visibility);document.removeEventListener('visibilitychange',visibility);};
   },[navRef]);
   useEffect(()=>{playingRef.current=playing;wake.current?.();},[playing]);
   return <svg ref={overlay} className="av-navigation-musical-koi" aria-hidden="true" focusable="false" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none',overflow:'hidden',borderRadius:'inherit',zIndex:-1,display:'block'}}>
-    <g ref={bubbles} opacity="0" fill="none" stroke="#4f9eae" strokeWidth=".8"><circle/><circle/><circle/></g>
-    <g ref={swimmer} opacity="0"><path ref={shape} d={FISH} fill="#022F60" fillRule="evenodd"/></g>
+    {[0,1].map(i=><g key={'bubbles'+i} data-bubbles={i} fill="none" stroke="#4f9eae" strokeWidth=".8"><circle opacity="0"/><circle opacity="0"/><circle opacity="0"/></g>)}
+    {[0,1].map(i=><g key={i} data-koi={i} opacity="0"><path d={FISH} fill={i===0?'#022F60':'#286779'} fillRule="evenodd"/></g>)}
   </svg>;
 }
