@@ -2,17 +2,86 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, CalendarDays, Compass, Search, X, BarChart3, Settings2 } from 'lucide-react';
 
 const GRADES=[10,11,12];
-// Sparse, deterministic petals anchored to the existing panorama; no extra images.
-const PETALS=[
-  [82,7,12,19,-4,7],[93,11,9,24,-17,-5],[78,16,8,22,-10,-9],
-  [88,4,11,26,-20,4],[97,18,8,23,-7,-11],[73,13,7,28,-23,-8]
-];
-const WATER_SHINES=[[15,23,14,12,-3],[37,45,18,17,-9],[67,28,20,15,-5],[81,64,13,19,-12],[48,76,11,21,-16]];
+// Living World V2: own paint clock, independent of legacy CSS animation rules.
+const PETALS=Array.from({length:13},(_,i)=>({
+  x:.66+(i* .173)% .32,y:.025+(i*.071)% .20,
+  duration:10+(i*3.17)%10,offset:(i*.618)%1,size:5+(i*2.7)%6
+}));
+const SHINES=Array.from({length:15},(_,i)=>({x:.04+(i*.193)% .92,y:.70+(i*.073)% .25,phase:i*.71,width:.035+(i*.019)% .075}));
+const cap=(n,a,b)=>Math.max(a,Math.min(b,n));
 function LivingScene({paused}){
-  return <div className="av-living-scene" data-paused={paused?'true':'false'} aria-hidden="true">
-    <div className="av-living-water">{WATER_SHINES.map(([x,y,w,d,delay],i)=><i key={i} style={{left:x+'%',top:y+'%',width:w+'%','--duration':d+'s','--delay':delay+'s'}}/>)}</div>
-    <div className="av-living-petals">{PETALS.map(([x,y,size,d,delay,drift],i)=><i key={i} style={{left:x+'%',top:y+'%',width:size+'px',height:size*.62+'px','--duration':d+'s','--delay':delay+'s','--drift':drift+'vw'}}/>)}</div>
-  </div>;
+  const canvas=useRef(null);
+  useEffect(()=>{
+    const el=canvas.current,stage=el?.parentElement,ctx=el?.getContext('2d');
+    if(!el||!stage||!ctx)return;
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame=0,last=0,elapsed=0,w=0,h=0,scale=1,hover=null,hoverAlpha=0,hoverBox=null;
+    let disposed=false;
+    const clear=()=>ctx.clearRect(0,0,w,h);
+    const enabled=()=>!paused&&!document.hidden&&!reduced.matches&&document.documentElement.dataset.motionEnabled!=='false'&&Boolean(stage.querySelector('.av-cinematic-master-hero'));
+    const resize=()=>{
+      const r=stage.getBoundingClientRect();w=r.width;h=r.height;
+      scale=Math.min(window.devicePixelRatio||1,1.5);
+      el.width=Math.max(1,Math.round(w*scale));el.height=Math.max(1,Math.round(h*scale));
+      ctx.setTransform(scale,0,0,scale,0,0);
+    };
+    const getGate=node=>node?.closest?.('.av-grade-portal');
+    const onOver=e=>{const gate=getGate(e.target);if(gate&&stage.contains(gate))hover=gate;};
+    const onOut=e=>{const gate=getGate(e.target);if(gate&&getGate(e.relatedTarget)!==gate&&hover===gate)hover=null;};
+    const draw=now=>{
+      frame=0;if(disposed)return;
+      if(!enabled()){clear();last=0;return;}
+      if(last&&now-last<32){frame=requestAnimationFrame(draw);return;}
+      const dt=last?Math.min(.08,(now-last)/1000):0;last=now;elapsed+=dt;clear();
+      // Follow the actual art plane, including very wide windows.
+      const art=stage.querySelector('.av-master-scene-image');
+      const sr=stage.getBoundingClientRect(),ar=art?.getBoundingClientRect();
+      const aw=ar?.width||w,ah=ar?.height||h,ax=ar?ar.left-sr.left:0,ay=ar?ar.top-sr.top:0;
+      // Distinct falling red blossom petals: curved vector silhouette, no image fetch.
+      for(const [i,p] of PETALS.entries()){
+        const t=(elapsed/p.duration+p.offset)%1;
+        const fade=Math.min(1,t*12,(1-t)*9);
+        const x=ax+aw*(p.x-.16*t+.018*Math.sin(t*9+i));
+        const y=ay+ah*(p.y+t*.58);
+        const size=p.size*cap(aw/1100,.7,1.25),turn=t*7+i*1.17;
+        ctx.save();ctx.translate(x,y);ctx.rotate(turn);ctx.scale(.68+.32*Math.abs(Math.cos(turn)),1);
+        ctx.globalAlpha=.80*fade;
+        ctx.fillStyle=i%3===0?'#e65e4b':i%3===1?'#bd292b':'#da3b36';
+        ctx.beginPath();ctx.moveTo(-size*.8,0);ctx.bezierCurveTo(-size*.35,-size*.8,size*.45,-size*.75,size*.8,-size*.2);ctx.bezierCurveTo(size*.48,size*.55,-size*.28,size*.72,-size*.8,0);ctx.fill();
+        ctx.restore();
+      }
+      // Water reflection bands slide and breathe, confined to the river.
+      for(const [i,p] of SHINES.entries()){
+        const a=.18+.23*(.5+.5*Math.sin(elapsed*.85+p.phase));
+        const x=ax+aw*(p.x+.014*Math.sin(elapsed*.4+p.phase));
+        const y=ay+ah*(p.y+.004*Math.sin(elapsed*.63+p.phase));
+        const half=aw*p.width*(.76+.24*Math.sin(elapsed*.63+p.phase));
+        const gradient=ctx.createLinearGradient(x-half,y,x+half,y);
+        gradient.addColorStop(0,'#fff3cb00');gradient.addColorStop(.5,i%3===0?'#fff3cf':'#fffdf1');gradient.addColorStop(1,'#fff3cb00');
+        ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=gradient;ctx.lineWidth=1.2+(i%3)*.45;ctx.beginPath();ctx.moveTo(x-half,y);ctx.quadraticCurveTo(x,y+1.9*Math.sin(elapsed+i),x+half,y);ctx.stroke();ctx.restore();
+      }
+      if(hover?.isConnected){const r=hover.getBoundingClientRect();hoverBox={x:r.left-sr.left+r.width/2,y:r.bottom-sr.top-1,width:r.width};}
+      hoverAlpha=cap(hoverAlpha+(hover?1:-1)*dt*3,0,1);
+      if(hoverBox&&hoverAlpha>0){
+        for(let i=0;i<3;i++){
+          const t=(elapsed*.64+i/3)%1;
+          ctx.save();ctx.globalAlpha=hoverAlpha*Math.sin(t*Math.PI)*.85;ctx.strokeStyle='#fff3c6';ctx.lineWidth=2;
+          ctx.beginPath();ctx.ellipse(hoverBox.x,hoverBox.y+6,hoverBox.width*(.24+.46*t),5+13*t,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+        }
+      }
+      frame=requestAnimationFrame(draw);
+    };
+    const sync=()=>{if(enabled()&&!frame){last=0;frame=requestAnimationFrame(draw);}else if(!enabled()){cancelAnimationFrame(frame);frame=0;last=0;clear();}};
+    const ro=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;
+    ro?.observe(stage);resize();
+    stage.addEventListener('pointerover',onOver);stage.addEventListener('pointerout',onOut);
+    stage.addEventListener('focusin',onOver);stage.addEventListener('focusout',onOut);
+    document.addEventListener('visibilitychange',sync);reduced.addEventListener?.('change',sync);
+    const motionObserver=new MutationObserver(sync);motionObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion-enabled']});
+    sync();
+    return()=>{disposed=true;cancelAnimationFrame(frame);ro?.disconnect();motionObserver.disconnect();document.removeEventListener('visibilitychange',sync);reduced.removeEventListener?.('change',sync);stage.removeEventListener('pointerover',onOver);stage.removeEventListener('pointerout',onOut);stage.removeEventListener('focusin',onOver);stage.removeEventListener('focusout',onOut);clear();};
+  },[paused]);
+  return <canvas ref={canvas} className="av-living-canvas" aria-hidden="true" style={{position:'absolute',inset:0,width:'100%',height:'100%',zIndex:4,pointerEvents:'none',display:'block'}}/>;
 }
 function lockPortalNumber(node) {
   if (!node) return;
@@ -81,7 +150,7 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
         <strong className="av-portal-number" data-av-editorial-type="grade" ref={lockPortalNumber}>{grade}</strong>
         <span className="av-portal-arrow"><ArrowRight size={20}/></span>
         <span className="av-portal-reflection" aria-hidden="true"/>
-        <span className="av-portal-living-ripple" aria-hidden="true"><i/><i/></span>
+        
       </button>)}
     </section>
     <div className="av-scene-tools" data-guest-allow="public-home-navigation"><button type="button" onClick={e=>show('explore',e)}><Compass size={16}/>{vi?'Khám phá':'Explore'}</button></div>
