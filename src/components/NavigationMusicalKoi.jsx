@@ -10,9 +10,29 @@ const EMPTY_MARK = '/augustverse-mark-swimming.svg';
 const ease = t => t*t*(3-2*t);
 const clamp = (n,lo,hi) => Math.max(lo,Math.min(hi,n));
 const mix = (a,b,t) => a+(b-a)*t;
-// Leisurely movement: ~30 seconds per journey, with small playful rests.
-const JOURNEY_MS = 30600;
-const swimEase = t => t-Math.sin(t*2*Math.PI)/(2*Math.PI)*.16;
+// A calm, unhurried mascot journey. Every swim leg starts and ends at rest.
+const PHASES = [
+  ['dock', 4200], ['leave', 1800],
+  ['swim', 5500,0,.25,1], ['peek', 3200,.25],
+  ['swim', 5500,.25,.5,1], ['bubbles',3800,.5],
+  ['swim',5500,.5,.75,1], ['happy',3200,.75],
+  ['swim',5500,.75,1,1], ['turn',4200,1],
+  ['swim',5500,1,.75,-1], ['nap',4200,.75,-1],
+  ['swim',5500,.75,.5,-1], ['nod',3400,.5,-1],
+  ['swim',5500,.5,.25,-1], ['bubbles',3400,.25,-1],
+  ['swim',5500,.25,0,-1], ['home',1900], ['dock',2200]
+];
+const JOURNEY_MS = PHASES.reduce((sum,p)=>sum+p[1],0);
+const swimEase = ease;
+const FISH_CLOSED_EYE = FISH.slice(0,FISH.lastIndexOf(' M '));
+function getPhase(time){
+  let local=time;
+  for(const phase of PHASES){
+    if(local<phase[1])return {kind:phase[0],duration:phase[1],u:local/phase[1],a:phase[2],b:phase[3],face:phase[4]};
+    local-=phase[1];
+  }
+  return {kind:'dock',u:0};
+}
 const bend = (d, amount) => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_,sx,sy) => {
   const x=Number(sx), y=Number(sy);
   const tail=clamp((710-x)/187,0,1);
@@ -23,11 +43,11 @@ export default function NavigationMusicalKoi({navRef}) {
   const music=useGlobalDriveMusic();
   const playing=Boolean(music?.playing);
   const playingRef=useRef(playing), wake=useRef(null);
-  const overlay=useRef(null), swimmer=useRef(null), shape=useRef(null), trail=useRef(null), bubbles=useRef(null);
+  const overlay=useRef(null), swimmer=useRef(null), shape=useRef(null), bubbles=useRef(null);
   useEffect(()=>{
-    const svg=overlay.current, group=swimmer.current, path=shape.current, wakePath=trail.current;
+    const svg=overlay.current, group=swimmer.current, path=shape.current;
     const nav=navRef.current, bubbleGroup=bubbles.current;
-    if(!svg||!group||!path||!wakePath||!nav||!bubbleGroup)return;
+    if(!svg||!group||!path||!nav||!bubbleGroup)return;
     const bubbleNodes=Array.from(bubbleGroup.children);
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     const preload=new Image(); preload.src=EMPTY_MARK;
@@ -45,7 +65,7 @@ export default function NavigationMusicalKoi({navRef}) {
       }
     };
     const dock=()=>{
-      setAway(false);group.setAttribute('opacity','0');wakePath.setAttribute('opacity','0');bubbleGroup.setAttribute('opacity','0');
+      setAway(false);group.setAttribute('opacity','0');bubbleGroup.setAttribute('opacity','0');
       elapsed=0;returning=null;last=null;lastTime=0;
     };
     const geometry=()=>{
@@ -59,11 +79,7 @@ export default function NavigationMusicalKoi({navRef}) {
     const draw=(p,g)=>{
       group.setAttribute('transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+') rotate('+p.angle.toFixed(2)+') scale('+(p.scale*p.face).toFixed(4)+' '+(p.scale*(p.stretch||1)).toFixed(4)+') translate(-730 -606)');
       group.setAttribute('opacity',String(p.alpha));
-      path.setAttribute('d',bend(FISH,p.bend));
-      const length=28*p.alpha;
-      const x=p.x-p.face*14, y=p.y+3;
-      wakePath.setAttribute('d','M '+x+' '+y+' q '+(-p.face*length*.45)+' 4 '+(-p.face*length)+' 0');
-      wakePath.setAttribute('opacity',String(.27*p.alpha*(p.moving?1:0)));
+      path.setAttribute('d',bend(p.blink?FISH_CLOSED_EYE:FISH,p.bend));
       const bubbleAlpha=(p.bubble||0)*p.alpha;
       bubbleGroup.setAttribute('opacity',String(bubbleAlpha));
       if(bubbleAlpha>0){
@@ -88,47 +104,62 @@ export default function NavigationMusicalKoi({navRef}) {
       if(!active||returning){
         if(!returning)returning={from:{...last},time:0};
         returning.time+=dt;
-        const f=returning.from, duration=Math.max(1300,Math.abs(f.x-g.x)*8.5);
+        const f=returning.from, duration=Math.max(1800,Math.abs(f.x-g.x)*16);
         const t=clamp(returning.time/duration,0,1),s=swimEase(t),turn=ease(clamp(returning.time/700,0,1)),settle=ease(clamp((t-.86)/.14,0,1));
-        draw({x:mix(f.x,g.x,s),y:mix(f.y,g.y,settle)+Math.sin(t*Math.PI)*2,scale:mix(f.scale,g.unit,settle),face:mix(mix(f.face,-1,turn),1,settle),angle:mix(f.angle,0,turn)+Math.sin(t*Math.PI*4)*3,bubble:0,alpha:f.alpha*(1-settle),bend:Math.sin(now/240)*17*(1-t),moving:true},g);
+        draw({x:mix(f.x,g.x,s),y:mix(f.y,g.y,settle)+Math.sin(t*Math.PI)*2,scale:mix(f.scale,g.unit,settle),face:mix(mix(f.face,-1,turn),1,settle),angle:mix(f.angle,0,turn)+Math.sin(t*Math.PI*4)*3,bubble:0,alpha:f.alpha*(1-settle),bend:Math.sin(now/380)*13*(1-t),moving:true},g);
         if(t>=1){dock();if(playingRef.current)frame=requestAnimationFrame(tick);return;}
       }else{
         elapsed=(elapsed+dt)%JOURNEY_MS;
-        const t=elapsed;
-        const left=g.x+Math.min(30,(g.right-g.x)*.2), mid=mix(left,g.right,.47);
+        const phase=getPhase(elapsed),{kind,u,a,b,face}=phase;
+        const left=g.x+Math.min(30,(g.right-g.x)*.2);
+        const pos=f=>mix(left,g.right,f);
         const cruiseScale=clamp(g.unit*1.25,.046,.083);
-        const wag=Math.sin(t/240)*24, bob=Math.sin(t/680)*1.7;
-        if(t<2300){
-          setAway(false);group.setAttribute('opacity','0');wakePath.setAttribute('opacity','0');bubbleGroup.setAttribute('opacity','0');last=null;
+        const envelope=Math.sin(Math.PI*u), gentle=Math.sin(u*Math.PI*2);
+        const wag=Math.sin(elapsed/380)*18;
+        if(kind==='dock'){
+          setAway(false);group.setAttribute('opacity','0');bubbleGroup.setAttribute('opacity','0');last=null;
         }else{
-          const p={x:left,y:g.lane+bob,scale:cruiseScale,face:1,angle:Math.cos(t/680)*3,alpha:1,bend:wag,moving:true,bubble:0};
-          if(t<3600){
-            // A gentle peek, then a spring into the water.
-            const u=ease((t-2300)/1300);
-            p.x=mix(g.x,left,u);p.y=mix(g.y,g.lane,u)-Math.sin(u*Math.PI)*6;
-            p.scale=mix(g.unit,cruiseScale,u);p.alpha=ease(clamp(u*3,0,1));p.angle=-10*Math.sin(u*Math.PI);p.stretch=1+.10*Math.sin(u*Math.PI);
-          }else if(t<8300){
-            const u=swimEase((t-3600)/4700);p.x=mix(left,mid,u);
-            p.y=g.lane+bob*Math.sin(u*Math.PI);p.angle=Math.cos(u*Math.PI*2)*3*Math.sin(u*Math.PI);
-          }else if(t<10100){
-            // Hover, nod and blow a few tiny bubbles.
-            const u=(t-8300)/1800, envelope=Math.sin(u*Math.PI);
-            p.x=mid+Math.sin(u*Math.PI*2)*3;p.y=g.lane-5*envelope;p.angle=-13*Math.sin(u*Math.PI*2)*envelope;p.bend=wag*1.55;p.bubble=envelope;p.moving=false;
-          }else if(t<15400){
-            const u=swimEase((t-10100)/5300);p.x=mix(mid,g.right,u);p.y=g.lane+bob*Math.sin(u*Math.PI);p.angle=Math.cos(u*Math.PI*2)*3*Math.sin(u*Math.PI);
-          }else if(t<17400){
-            // A leisurely U-turn with a little tail wiggle.
-            const u=ease((t-15400)/2000);p.x=g.right-6*Math.sin(u*Math.PI);p.y=g.lane-7*Math.sin(u*Math.PI);p.face=Math.cos(u*Math.PI);p.angle=-14*Math.sin(u*Math.PI);p.stretch=1+.12*Math.sin(u*Math.PI);p.bubble=Math.sin(u*Math.PI)*.75;p.moving=false;
-          }else if(t<22700){
-            const u=swimEase((t-17400)/5300);p.x=mix(g.right,mid,u);p.y=g.lane+bob*Math.sin(u*Math.PI);p.face=-1;p.angle=-Math.cos(u*Math.PI*2)*3*Math.sin(u*Math.PI);
-          }else if(t<24300){
-            // A friendly double nod before heading home.
-            const u=(t-22700)/1600,e=Math.sin(u*Math.PI);p.x=mid-Math.sin(u*Math.PI*2)*3;p.y=g.lane-4*e;p.face=-1;p.angle=9*Math.sin(u*Math.PI*4)*e;p.bend=wag*1.3;p.bubble=e;p.moving=false;
-          }else if(t<28600){
-            const u=swimEase((t-24300)/4300);p.x=mix(mid,left,u);p.y=g.lane+bob*Math.sin(u*Math.PI);p.face=-1;p.angle=-Math.cos(u*Math.PI*2)*3*Math.sin(u*Math.PI);
-          }else if(t<29900){
-            const u=ease((t-28600)/1300);p.x=mix(left,g.x,u);p.y=mix(g.lane,g.y,u)-Math.sin(u*Math.PI)*4;p.scale=mix(cruiseScale,g.unit,u);p.face=-Math.cos(u*Math.PI);p.angle=8*Math.sin(u*Math.PI);p.alpha=1-ease(clamp((u-.68)/.32,0,1));p.bend=wag*(1-u);
-          }else{p.x=g.x;p.y=g.y;p.scale=g.unit;p.alpha=0;p.moving=false;}
+          const p={x:left,y:g.lane,scale:cruiseScale,face:1,angle:0,alpha:1,bend:wag,bubble:0,blink:false};
+          if(kind==='leave'){
+            const s=ease(u);p.x=mix(g.x,left,s);p.y=mix(g.y,g.lane,s)-6*envelope;
+            p.scale=mix(g.unit,cruiseScale,s);p.alpha=ease(clamp(u*3,0,1));
+            p.angle=-9*envelope;p.stretch=1+.09*envelope;
+          }else if(kind==='swim'){
+            const s=swimEase(u);p.x=pos(mix(a,b,s));p.face=face;
+            p.y=g.lane+Math.sin(u*Math.PI*4)*1.7*envelope;
+            p.angle=face*Math.sin(u*Math.PI*4)*3*envelope;
+          }else if(kind==='turn'){
+            const s=ease(u);p.x=pos(a)-5*envelope;p.y=g.lane-6*envelope;
+            p.face=Math.cos(Math.PI*s);p.angle=-11*envelope;
+            p.stretch=1+.09*envelope;p.bend=wag*(1+.25*envelope);
+            p.bubble=.7*envelope;p.blink=u>.40&&u<.45;
+          }else if(kind==='home'){
+            const s=ease(u);p.x=mix(left,g.x,s);p.y=mix(g.lane,g.y,s)-4*envelope;
+            p.scale=mix(cruiseScale,g.unit,s);p.face=-Math.cos(Math.PI*s);
+            p.angle=7*envelope;p.alpha=1-ease(clamp((u-.72)/.28,0,1));p.bend=wag*(1-s);
+          }else{
+            // Six genuine resting stops: each pose begins and ends at the same
+            // position. Tiny, isolated bubbles never draw a trailing line.
+            p.x=pos(a);p.face=b||1;p.bend=wag*.65;
+            if(kind==='peek'){
+              p.y-=3*envelope;p.angle=-p.face*8*gentle*envelope;
+              p.blink=(u>.30&&u<.35)||(u>.69&&u<.74);
+            }else if(kind==='bubbles'){
+              p.y-=2*envelope;p.angle=-p.face*6*envelope;
+              p.bubble=envelope;p.stretch=1+.045*gentle*envelope;
+            }else if(kind==='happy'){
+              p.y-=5*Math.pow(Math.sin(u*Math.PI*2),2)*envelope;
+              p.angle=p.face*9*gentle*envelope;p.bend=wag*(1+envelope);
+              p.stretch=1+.09*envelope;
+            }else if(kind==='nap'){
+              p.y+=1.5*envelope;p.angle=p.face*4*envelope;
+              p.bend=wag*.20;p.blink=u>.23&&u<.78;
+              p.stretch=1+.04*gentle*envelope;
+            }else if(kind==='nod'){
+              p.y-=2*envelope;p.angle=p.face*9*Math.sin(u*Math.PI*4)*envelope;
+              p.blink=u>.65&&u<.70;p.bubble=.5*envelope;
+            }
+          }
           draw(p,g);
         }
       }
@@ -143,7 +174,6 @@ export default function NavigationMusicalKoi({navRef}) {
   },[navRef]);
   useEffect(()=>{playingRef.current=playing;wake.current?.();},[playing]);
   return <svg ref={overlay} className="av-navigation-musical-koi" aria-hidden="true" focusable="false" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none',overflow:'hidden',borderRadius:'inherit',zIndex:-1,display:'block'}}>
-    <path ref={trail} fill="none" stroke="#0c96b8" strokeWidth="1" strokeLinecap="round" opacity="0"/>
     <g ref={bubbles} opacity="0" fill="none" stroke="#4f9eae" strokeWidth=".8"><circle/><circle/><circle/></g>
     <g ref={swimmer} opacity="0"><path ref={shape} d={FISH} fill="#022F60" fillRule="evenodd"/></g>
   </svg>;
