@@ -12,3 +12,11 @@ export function evidenceHtml(events,{from='',to='',project='',language='vi'}={})
 }
 export function reorderTabs(tabs,from,to){if(from===to||!tabs.includes(from)||!tabs.includes(to))return tabs;const next=tabs.filter(id=>id!==from);next.splice(tabs.indexOf(to),0,from);return next;}
 export function splitRatio(value){return Math.min(75,Math.max(25,Number(value)||50));}
+
+export function closeWorkbenchTabs(tabs,active,closing){
+ const removed=new Set(closing),next=tabs.filter(id=>!removed.has(id));
+ if(next.includes(active))return {tabs:next,active};
+ const index=tabs.indexOf(active);
+ return {tabs:next,active:tabs.slice(index+1).find(id=>!removed.has(id))||tabs.slice(0,Math.max(0,index)).reverse().find(id=>!removed.has(id))||next[0]||null};
+}
+export const workbenchDirection=value=>value==='vertical'?'vertical':'horizontal';
