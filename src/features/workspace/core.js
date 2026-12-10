@@ -87,6 +87,9 @@ export async function connectGoogle(clientId){
  const c=window.google.accounts.oauth2.initTokenClient({client_id:clientId,scope:'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata',callback:r=>r.error?reject(Error(r.error)):resolve(r),error_callback:e=>reject(Error(e.type||'OAuth interrupted'))});
  c.requestAccessToken({prompt:'select_account'});
  });
+ const scopes=['https://www.googleapis.com/auth/drive.file','https://www.googleapis.com/auth/drive.appdata'];
+ const granted=new Set(String(auth.scope||'').split(/\s+/));
+ if(!auth.access_token||!scopes.every(scope=>granted.has(scope)))throw Error('Google Drive permissions are incomplete. Grant both requested Drive scopes.');
  const session={token:auth.access_token,expires:Date.now()+Number(auth.expires_in||3600)*1000};
  const about=await drive(session,'/about?fields=user(permissionId,displayName,emailAddress)');
  if(!about.user?.permissionId)throw Error('Không xác định được tài khoản Drive.');
@@ -149,6 +152,15 @@ export async function listBackups(session,scope){
  const r=await drive(session,'/files?spaces=appDataFolder&pageSize=100&orderBy=createdTime%20desc&fields=files(id,name,createdTime),nextPageToken&q='+encodeURIComponent(q));
  return (r.files||[]).filter(f=>f.name.startsWith(prefix));
 }
+export async function diagnoseDrive(session,scope){
+ const binding=(await readAll(scope)).find(r=>r.id==='drive-binding');
+ if(!binding||binding.account!==session?.account)throw Error('Drive account does not match Workspace.');
+ const about=await drive(session,'/about?fields=user(permissionId),storageQuota(limit,usage)');
+ if(about.user?.permissionId!==binding.account)throw Error('Google account verification failed.');
+ const backups=await listBackups(session,scope);
+ // Read-only: does not create folders or upload files.
+ return {checkedAt:new Date().toISOString(),backupCount:backups.length,usage:about.storageQuota?.usage||null,limit:about.storageQuota?.limit||null};
+}
 export async function restoreBackup(session,scope,backupId){
  const binding=(await readAll(scope)).find(r=>r.id==='drive-binding');
  if(!binding||binding.account!==session.account)throw Error('Drive account does not match Workspace.');
@@ -160,6 +172,7 @@ async function mergeListedBackup(session,scope,backupId){
  const meta=await drive(session,'/files/'+encodeURIComponent(backupId)+'?fields=id,size,appProperties');
  if(meta.appProperties?.workspaceScope!==await scopeHash(scope)||!/^\d+$/.test(String(meta.size||''))||Number(meta.size)>20*1024*1024)throw Error('Backup scope or size is invalid.');
  const data=await drive(session,'/files/'+encodeURIComponent(backupId)+'?alt=media');
+ if(!/^[a-f0-9]{64}$/.test(meta.appProperties?.workspaceBackupDigest||'')||await scopeHash(stableString(data))!==meta.appProperties.workspaceBackupDigest)throw Error('Backup integrity check failed.');
  if(data?.schemaVersion!==1||!Array.isArray(data.records)||data.records.length>100000)throw Error('Bản sao lưu không hợp lệ.');
  if(new Set(data.records.map(r=>r?.id)).size!==data.records.length)throw Error('Duplicate backup record IDs.');
  const valid=data.records.filter(r=>r&&typeof r.id==='string'&&/^[A-Za-z0-9:_-]{1,160}$/.test(r.id)&&['document','project','note','task','event','state','settings','snapshot','annotation','position','folder'].includes(r.kind)&&(r.kind!=='document'||(typeof r.name==='string'&&/^[A-Za-z0-9_-]{10,160}$/.test(r.driveFileId||''))));
