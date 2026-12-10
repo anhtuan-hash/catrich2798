@@ -38,3 +38,12 @@ assert.ok(lesson.includes('if(game)return <iframe key={game}'));
 assert.ok(lesson.includes('sandbox={SANDBOX_ARCADE_PERMISSIONS}'));
 assert.ok(lesson.includes('return <SandboxActivityPractice key={embed.source}'));
 console.log('PASS: original Padlet Arcade game frame, explicit origin and path, no parent external fetch or navigation escape.');
+
+const heroCss=fs.readFileSync('src/styles/dashboard-hero-hue-panorama.css','utf8');
+assert.ok(fs.existsSync('public/assets/museum-paper/dancing-script.ttf'));
+assert.ok(dash.includes('<h1 aria-label={heroDisplayName}>{heroDisplayName}</h1>'));
+assert.ok(dash.includes('className="av-panorama-bridge"'));
+assert.ok(heroCss.includes('font-family:"AV Hue Calligraphy"'));
+assert.ok(heroCss.includes('white-space:nowrap!important;overflow-wrap:normal!important'));
+assert.ok(heroCss.includes('row-gap:clamp(8px,.65vw,10px)'));
+console.log('PASS: shared Dashboard native calligraphy, single-line name, SVG connector and compact planner layout (source contract).');
