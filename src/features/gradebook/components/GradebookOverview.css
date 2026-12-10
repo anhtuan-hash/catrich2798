@@ -85,3 +85,14 @@
 .august-gradebook .aug-mock-map-table td span{display:block;min-width:60px;padding:6px 4px;border-radius:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:1050px){.august-gradebook .aug-mock-map-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.august-gradebook .aug-mock-map-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Compact progress cells and baseline-relative per-student trend charts. */
+.august-gradebook .aug-mock-map-table thead th:not(:first-child):not(:last-child){min-width:100px}
+.august-gradebook .aug-mock-map-table thead th:last-child{min-width:205px;max-width:none}
+.august-gradebook .aug-mock-map-table td>span{display:flex;justify-content:center;align-items:center;gap:5px;min-height:34px}
+.august-gradebook .aug-mock-map-table td>span>b{font-size:13px;font-weight:650}
+.august-gradebook .aug-mock-map-table td>span .aug-mock-change{font-size:11px;font-weight:650;white-space:nowrap}
+.august-gradebook .aug-mock-trend{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:205px;padding:0 4px}
+.august-gradebook .aug-mock-spark{display:block;width:clamp(102px,10vw,150px);height:38px;flex:1;min-width:0;overflow:visible}
+.august-gradebook .aug-mock-map-table td .aug-mock-trend-label{flex:none;min-width:0;font-size:10px;font-weight:650;padding:4px 7px;border-radius:999px;white-space:nowrap}
+.august-gradebook .aug-mock-map-scroll{max-height:440px}
