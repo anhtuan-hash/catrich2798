@@ -1,5 +1,18 @@
 // Safe, exact-match translations for legacy UI chrome. Personal and authored content is never translated.
 export const LEGACY_SITE_EN = Object.freeze({
+  "Bảng tiến bộ học sinh theo lần thi": "Student progress table by exam attempt",
+  "Tìm học sinh trong bản đồ thi thử": "Search students in the mock exam progress map",
+  "Lớp và môn thi thử": "Mock exam class and subject",
+  "Bản đồ tiến bộ sau các lần thi thử": "Progress map across mock exams",
+  "Tổng thay đổi": "Total change",
+  "— Chưa có điểm / mốc đầu": "— No score / baseline",
+  "↓ Giảm": "↓ Decreased",
+  "= Không đổi": "= Unchanged",
+  "↑ Tăng": "↑ Increased",
+  "Chênh lệch TB": "Mean change",
+  "Chưa có lần thi thử nào trong sổ điểm này.": "No mock exam attempts in this gradebook yet.",
+  "Chưa có sổ thi thử lớp 12 trong phạm vi phân công.": "No Grade 12 mock exam gradebooks in your assigned scope.",
+  "Lớp / Môn": "Class / Subject",
   "Môn học": "Subject",
   "Tiến độ": "Progress",
   "TX1–TX4 (80 cột)": "TX1–TX4 (80 columns)",
