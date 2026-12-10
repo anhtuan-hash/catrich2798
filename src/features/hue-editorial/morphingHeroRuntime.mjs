@@ -50,7 +50,7 @@ export function installMorphingHeroes({doc=document,win=window}={}){
   const chips=controls.map(control=>({control,text:clean(control.selectedOptions?.[0]?.textContent)})).filter(item=>item.text);
   const metadata=native?[]:[...hero.querySelectorAll(META)].slice(0,3).map(el=>clean(el.textContent)).filter(Boolean);
   const signature=JSON.stringify([native,vi,title,chips.map(c=>c.text),metadata]);
-  if(bar.dataset.signature===signature)return;
+  if(bar.dataset.signature===signature&&bar.children.length)return;
   bar.dataset.signature=signature;
   bar.replaceChildren();
   if(!native){
@@ -101,8 +101,9 @@ export function installMorphingHeroes({doc=document,win=window}={}){
    if(!found)return;
    hero=found;screen=nextScreen;hero.dataset.avMorph='expanded';hero.dataset.avMorphMode=hero.matches('.aug-hero')?'native':'summary';
    bar=doc.createElement('div');bar.className='av-morph-summary';hero.append(bar);syncBar();
-  }else if(hero&&state.compact){
+  }else if(hero){
    if(!bar?.isConnected){bar=doc.createElement('div');bar.className='av-morph-summary';hero.append(bar);}
+   if(!state.compact)return;
    syncBar();chromeTop();
    if(!hero.matches('.aug-hero'))for(const child of hero.children){if(child!==bar&&!child.hasAttribute('inert')&&!child.matches('[aria-hidden="true"]')){child.setAttribute('inert','');inertChildren.add(child);}}
   }
@@ -153,7 +154,7 @@ export function installMorphingHeroes({doc=document,win=window}={}){
   consume(top-previous,top<=18,'scroll');
  }
  const observer=new win.MutationObserver(records=>{
-  if(records.some(r=>!r.target.closest?.(BAR)))schedule();
+  if(records.some(r=>{const node=r.target.nodeType===1?r.target:r.target.parentElement;return !node?.closest?.(BAR)&&(r.type==='attributes'||!hero||hero.contains(node)||!hero.isConnected||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(CANDIDATES)||n.matches('main,.app-shell')||n.querySelector(CANDIDATES)||n.querySelector('main'))));}))schedule();
  });
  observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['data-route','data-hero-screen','data-av-dashboard-size','hidden']});
  const refresh=()=>{schedule();if(state.compact)chromeTop();};
