@@ -25,6 +25,18 @@ try{
  const mobile=await layout();assert.ok(mobile.bannerHeight<=100&&mobile.shellHeight>=250);
  await page.setViewportSize({width:1440,height:900});
  console.log('PASS: Workspace banner, sidebar and toolbar remain non-overlapping within shared hero runtime on desktop and mobile.');
+ await expect.poll(()=>page.evaluate(()=>{const r=document.querySelector('.aws-root').getBoundingClientRect(),f=document.querySelector('[data-app-shell-footer]').getBoundingClientRect();return r.bottom<=f.top+1&&f.bottom<=window.innerHeight+2;})).toBe(true);
+ await page.getByRole('button',{name:'Cài đặt Workspace',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Tài khoản và đồng bộ',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Dung lượng và bộ nhớ',exact:true})).toBeVisible();
+ await page.locator('.aws-content').evaluate(e=>e.scrollTop=e.scrollHeight);
+ await expect(page.locator('[data-app-shell-footer]')).toHaveAttribute('data-footer-stage','0');
+ await page.getByRole('button',{name:'Mở rộng footer',exact:true}).click();
+ await expect(page.locator('[data-app-shell-footer]')).toHaveAttribute('data-footer-stage','2');
+ await page.getByRole('button',{name:'Thu gọn footer',exact:true}).click();
+ await expect(page.locator('[data-app-shell-footer]')).toHaveAttribute('data-footer-stage','0');
+ console.log('PASS: viewport footer budget, grouped settings, explicit footer reveal and collapse.');
+
 
  await page.getByRole('button',{name:'Thư viện tài liệu',exact:true}).click();
  await page.getByPlaceholder('Tên tài liệu TXT mới').fill('browser-regression');
@@ -37,6 +49,8 @@ try{
  await expect(editor).toHaveValue('Đề kiểm tra - kiểm thử bản nháp.');
  await page.getByRole('button',{name:'Lưu thành phiên bản mới',exact:true}).click();
  await expect.poll(()=>page.evaluate(async()=>{const f=window.workspaceFixture;return (await f.readAll(f.scopeFor('browser-test-a'))).filter(r=>r.kind==='document').length;})).toBe(2);
+ await page.getByRole('button',{name:'Thư viện tài liệu',exact:true}).click();
+ const firstRow=page.locator('.aws-document-row').first();await expect(firstRow).toBeVisible();await expect(firstRow.locator('.aws-more')).not.toHaveAttribute('open','');await firstRow.locator('.aws-more summary').click();await expect(firstRow.getByRole('button',{name:'Đổi tên cục bộ',exact:true})).toBeVisible();await firstRow.locator('.aws-more summary').click();
  const result=await page.evaluate(async()=>{
   const f=window.workspaceFixture;const rows=await f.readAll(f.scopeFor('browser-test-a'));
   const docs=rows.filter(r=>r.kind==='document');const original=docs.find(r=>!r.versionOf),copy=docs.find(r=>r.versionOf);
