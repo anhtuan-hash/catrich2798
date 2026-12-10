@@ -79,10 +79,12 @@ export async function uploadDocument(session,doc,parent){
  if(!doc.blob)throw Error('Không có file cục bộ.');
  if(!/^[A-Za-z0-9_-]{1,160}$/.test(doc.id))throw Error('Invalid document ID');
  if(doc.blob.size>20*1024*1024)throw Error('V1 giới hạn tải trực tiếp 20 MB/file.');
- const q="trashed = false and appProperties has { key='workspaceDocumentId' and value='"+doc.id+"' }";
- const existing=await drive(session,'/files?fields=files(id,name,webViewLink)&q='+encodeURIComponent(q));
- if(existing.files?.length)return existing.files[0];
- return multipart(session,{name:doc.name,parents:[parent],appProperties:{workspaceDocumentId:doc.id}},doc.blob);
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await doc.blob.arrayBuffer()))).map(x=>x.toString(16).padStart(2,'0')).join('');
+ const q="trashed = false and '"+parent+"' in parents and appProperties has { key='workspaceDocumentId' and value='"+doc.id+"' }";
+ const existing=await drive(session,'/files?fields=files(id,name,webViewLink,sha256Checksum)&q='+encodeURIComponent(q));
+ const matching=existing.files?.find(f=>f.sha256Checksum?.toLowerCase()===hash);
+ if(matching)return matching;
+ return multipart(session,{name:doc.name,parents:[parent],appProperties:{workspaceDocumentId:doc.id,workspaceContentHash:hash}},doc.blob);
 }
 export async function backupRecords(session,scope,rows){
  const hash=await scopeHash(scope);
@@ -112,11 +114,8 @@ export async function restoreBackup(session,scope,backupId){
  const valid=data.records.filter(r=>r&&typeof r.id==='string'&&/^[A-Za-z0-9:_-]{1,160}$/.test(r.id)&&['document','project','note','task','event','state','settings','snapshot','annotation','position','folder'].includes(r.kind)&&(r.kind!=='document'||(typeof r.name==='string'&&/^[A-Za-z0-9_-]{10,160}$/.test(r.driveFileId||''))));
  const current=await readAll(scope);
  const plan=planSnapshotMerge(current,valid);
- for(const r of plan.inserts)await put(scope,r);
- for(const c of plan.conflicts){
-  const id='conflict:'+c.id;
-  await put(scope,{id,kind:'conflict',targetId:c.id,local:c.local,remote:c.remote,canReplace:c.canReplace,backupId,createdAt:new Date().toISOString()});
- }
+ const conflicts=plan.conflicts.map(c=>({id:'conflict:'+c.id,kind:'conflict',targetId:c.id,local:c.local,remote:c.remote,canReplace:c.canReplace,backupId,createdAt:new Date().toISOString()}));
+ await commitRecords(scope,[...plan.inserts,...conflicts]);
  return {imported:plan.inserts.length,skipped:data.records.length-valid.length+plan.skipped.length,conflicts:plan.conflicts.length};
 }
 export async function resolveConflict(scope,conflict,choice){
@@ -126,14 +125,13 @@ export async function resolveConflict(scope,conflict,choice){
   if(!stored.canReplace)throw Error('This conflict cannot replace a local record.');
   const target=rows.find(r=>r.id===stored.targetId);
   if(!target||stableString(portableRecord(target))!==stableString(stored.local))throw Error('Local record has changed. Compare again before replacing.');
-  await put(scope,{...target,...stored.remote});
+  await commitRecords(scope,[{...target,...stored.remote}],[stored.id]);return true;
  }else if(choice!=='local')throw Error('Unknown resolution');
  await remove(scope,stored.id);return true;
 }
 export async function forgetRecord(scope,id){
  const target=(await readAll(scope)).find(r=>r.id===id);
- await put(scope,{id:'tombstone:'+id,kind:'tombstone',targetId:id,localOnly:!!target?.localOnly,createdAt:new Date().toISOString()});
- await remove(scope,id);
+ await commitRecords(scope,[{id:'tombstone:'+id,kind:'tombstone',targetId:id,localOnly:!!target?.localOnly,createdAt:new Date().toISOString()}],[id]);
 }
 
 export async function fetchDocument(session,doc){
