@@ -9,12 +9,12 @@ export function evidenceRows(rows,{from='',to='',projectId=''}={}){
  const docs=new Map(rows.filter(r=>r.kind==='document').map(r=>[r.id,r]));
  const projects=new Map(rows.filter(r=>r.kind==='project').map(r=>[r.id,r]));
  return rows.filter(r=>r.kind==='event').filter(r=>{
-  const d=docs.get(r.documentId);const project=r.projectId||d?.projectId||'';
-  const day=localDay(r.createdAt);
+  const d=docs.get(r.documentId);const project=typeof r.projectId==='string'?r.projectId:d?.projectId||'';
+  const day=localDay(r.createdAt);if(!day)return false;
   return (!from||day>=from)&&(!to||day<=to)&&(!projectId||project===projectId);
  }).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt))).map(r=>{
-  const d=docs.get(r.documentId);const project=r.projectId||d?.projectId||'';
-  return {timestamp:r.createdAt,event:r.action,documentId:r.documentId||'',document:r.title||d?.name||'',project:projects.get(project)?.title||'',durationMs:Number(r.durationMs)||0,source:'observed',driveLink:d?.driveFileId?'https://drive.google.com/open?id='+encodeURIComponent(d.driveFileId):''};
+  const d=docs.get(r.documentId);const project=typeof r.projectId==='string'?r.projectId:d?.projectId||'';
+  return {timestamp:r.createdAt,event:r.action,documentId:r.documentId||'',document:r.title||d?.name||'',project:projects.get(project)?.title||'',durationMs:Number(r.durationMs)||0,source:typeof r.projectId==='string'?'observed':'observed; project association inferred from current metadata',driveLink:d?.driveFileId?'https://drive.google.com/open?id='+encodeURIComponent(d.driveFileId):''};
  });
 }
 export function csvEvidence(rows){
@@ -28,9 +28,10 @@ export function searchRecords(rows,query){
  return rows.filter(r=>['document','project','note','task','snapshot','annotation','folder'].includes(r.kind)&&terms.every(term=>norm([r.name,r.title,r.body,r.quote,...(Array.isArray(r.tags)?r.tags:[])].join(' ')).includes(term)));
 }
 
+const dayFormatter=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'});
 export function localDay(value){
  const d=new Date(value);if(!Number.isFinite(d.getTime()))return '';
- const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);
+ const parts=dayFormatter.formatToParts(d);
  const get=k=>parts.find(p=>p.type===k)?.value;return get('year')+'-'+get('month')+'-'+get('day');
 }
 export function dailyActivity(events,days=7,now=Date.now()){
