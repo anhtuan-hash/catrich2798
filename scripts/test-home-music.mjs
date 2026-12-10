@@ -48,8 +48,10 @@ assert.ok(!/supabase|youtube|\/api\//i.test(player));
 assert.equal((player.match(/<audio\s/g)||[]).length,1);
 const liveHandler=readFileSync('serverless-handlers/home-music-publish.js','utf8');
 const configModule=readFileSync('src/utils/homeMusicConfig.js','utf8');
-assert.ok(liveHandler.includes('MUSIC_VERCEL_WRITE_TOKEN'));
-assert.ok(liveHandler.includes("method:'PATCH'"));
+assert.ok(!liveHandler.includes('MUSIC_VERCEL_WRITE_TOKEN'));
+assert.ok(liveHandler.includes('augustverse_music_config'));
+assert.ok(liveHandler.includes('.upsert('));
+assert.ok(liveHandler.includes('s-maxage=60'));
 assert.ok(liveHandler.includes('Administrator access required'));
 assert.ok(!liveHandler.includes('publishCommit'));
 assert.ok(!liveHandler.includes('githubSettings'));
@@ -63,3 +65,24 @@ assert.ok(!fallbackModule.includes('/api/'));
 assert.ok(player.includes('loadDriveAudioBlob(track,request.signal)'));
 assert.ok(player.includes('URL.revokeObjectURL'));
 console.log('Drive playlist validation and integration contracts PASS');
+
+let stored={config:normalizeMusic({tracks:[publicLink]}),revision:'seed'},role='admin',auth=true,writeError=false;
+const fakeClient={from(table){
+ if(table==='profiles')return {select(){return this},eq(){return this},limit(){return this},async maybeSingle(){return {data:{role,approved:true}}}};
+ return {select(){return this},eq(){return this},upsert(row){this.row=row;return this},async single(){if(this.row){if(writeError)return {error:{code:'test'}};stored=this.row;}return {data:stored};}};
+}};
+globalThis.__musicTest={adminClient:()=>fakeClient,requireUser:async()=>{if(!auth)throw Error('auth');return {id:'mock'}},send:(res,status,payload)=>{res.statusCode=status;res.end(JSON.stringify(payload))},normalizeMusic,parseDriveTrack};
+const isolated=liveHandler.replace(/import \{ adminClient, requireUser, send \} from '[^']+';/,'const {adminClient,requireUser,send}=globalThis.__musicTest;').replace(/import \{ normalizeMusic, parseDriveTrack \} from '[^']+';/,'const {normalizeMusic,parseDriveTrack}=globalThis.__musicTest;');
+const {default:handle}=await import('data:text/javascript;base64,'+Buffer.from(isolated).toString('base64'));
+async function request(method,config){const res={headers:{},setHeader(k,v){this.headers[k]=v},end(s){this.body=JSON.parse(s)}};await handle({method,body:{config}},res);return res;}
+assert.equal((await request('GET')).body.config.tracks.length,1);
+const playlist=Array.from({length:14},(_,i)=>'https://drive.google.com/file/d/Abcdefghijk_'+String(i).padStart(4,'0')+'/view');
+const next={tracks:playlist,shuffle:true};
+assert.equal((await request('POST',next)).statusCode,200);
+assert.deepEqual((await request('GET')).body.config.tracks,playlist);
+role='teacher';assert.equal((await request('POST',next)).statusCode,403);
+auth=false;assert.equal((await request('POST',next)).statusCode,401);
+auth=true;role='admin';assert.equal((await request('POST',{tracks:['bad']})).statusCode,400);
+writeError=true;assert.equal((await request('POST',next)).statusCode,503);
+delete globalThis.__musicTest;
+console.log('Music config authenticated save and readback PASS');
