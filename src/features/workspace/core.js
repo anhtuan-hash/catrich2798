@@ -125,7 +125,7 @@ export async function backupRecords(session,scope,rows){
  if(new Blob([payload]).size>20*1024*1024)throw Error('Workspace backup exceeds 20 MB. Export local recovery ZIP before reducing metadata.');
  const digest=await scopeHash(payload);
  const checkpoint=rows.find(r=>r.id==='backup-checkpoint');
- if(checkpoint?.digest===digest&&checkpoint.account===session.account)return {id:checkpoint.driveId,unchanged:true,digest,localCheckpoint:true};
+ if(checkpoint?.driveId&&checkpoint.digest===digest&&checkpoint.account===session.account)return {id:checkpoint.driveId,unchanged:true,digest,localCheckpoint:true};
  const q="appProperties has { key='workspaceBackupDigest' and value='"+digest+"' } and appProperties has { key='workspaceScope' and value='"+hash+"' }";
  const known=await drive(session,'/files?spaces=appDataFolder&fields=files(id,name)&q='+encodeURIComponent(q));
  if(known.files?.length)return {...known.files[0],unchanged:true,digest};
@@ -149,9 +149,9 @@ export async function restoreBackup(session,scope,backupId){
 }
 async function mergeListedBackup(session,scope,backupId){
  const meta=await drive(session,'/files/'+encodeURIComponent(backupId)+'?fields=id,size,appProperties');
- if(meta.appProperties?.workspaceScope!==await scopeHash(scope)||!Number.isFinite(Number(meta.size))||Number(meta.size)>20*1024*1024)throw Error('Backup scope or size is invalid.');
+ if(meta.appProperties?.workspaceScope!==await scopeHash(scope)||!/^\d+$/.test(String(meta.size||''))||Number(meta.size)>20*1024*1024)throw Error('Backup scope or size is invalid.');
  const data=await drive(session,'/files/'+encodeURIComponent(backupId)+'?alt=media');
- if(data.schemaVersion!==1||!Array.isArray(data.records)||data.records.length>100000)throw Error('Bản sao lưu không hợp lệ.');
+ if(data?.schemaVersion!==1||!Array.isArray(data.records)||data.records.length>100000)throw Error('Bản sao lưu không hợp lệ.');
  if(new Set(data.records.map(r=>r?.id)).size!==data.records.length)throw Error('Duplicate backup record IDs.');
  const valid=data.records.filter(r=>r&&typeof r.id==='string'&&/^[A-Za-z0-9:_-]{1,160}$/.test(r.id)&&['document','project','note','task','event','state','settings','snapshot','annotation','position','folder'].includes(r.kind)&&(r.kind!=='document'||(typeof r.name==='string'&&/^[A-Za-z0-9_-]{10,160}$/.test(r.driveFileId||''))));
  const result=await mergeLocalSnapshot(scope,valid,backupId);
