@@ -148,6 +148,29 @@ try{
  const bulk=await page.evaluate(async()=>{const f=window.workspaceFixture,scope=f.scopeFor('bulk-test');await f.commitRecords(scope,[{id:'f',kind:'folder',title:'Destination'},{id:'d',kind:'document',name:'newest',blob:new Blob(['keep']),localOnly:true}]);await f.updateDocumentSelection(scope,['d'],{pinned:true,folderId:'f',name:'must not change',driveFileId:'bad'});const d=(await f.readAll(scope)).find(r=>r.id==='d');let rejected=false;try{await f.updateDocumentSelection(scope,['d'],{folderId:'missing'})}catch{rejected=true;}return {name:d.name,body:await d.blob.text(),pinned:d.pinned,folder:d.folderId,private:d.localOnly,driveId:d.driveFileId||null,rejected};});
  assert.deepEqual(bulk,{name:'newest',body:'keep',pinned:true,folder:'f',private:true,driveId:null,rejected:true});
  console.log('PASS: library grid/list, bulk pin and unpin, private drag-drop and atomic metadata safeguards.');
+ const profiles=await page.evaluate(async()=>{
+ const f=window.workspaceFixture,id='profile-reload-test',base=f.scopeFor(id),other=f.scopeFor(id,'google-other');
+ await f.claimDriveBinding(base,'google-base','Base account');
+ await f.claimDriveBinding(other,'google-other','Other account');
+ await f.claimDriveBinding(f.scopeFor('different-user','google-other'),'google-other','Different staff');
+ await f.commitRecords(base,[{id:'note-a',kind:'note',title:'Original note'}]);
+ await f.commitRecords(other,[{id:'note-b',kind:'note',title:'Other profile note'}]);
+ await f.rememberDriveProfile(id,other);
+ let rejected=false;try{await f.rememberDriveProfile(id,f.scopeFor('different-user','google-other'));}catch{rejected=true;}
+ return {labels:(await f.listDriveProfiles(id)).map(p=>p.label),remembered:(await f.rememberedDriveProfile(id))===other,rejected};
+ });
+ assert.deepEqual(profiles,{labels:['Base account','Other account'],remembered:true,rejected:true});
+ await page.evaluate(()=>window.workspaceFixture.render('profile-reload-test'));
+ await page.getByRole('button',{name:'Sổ tay',exact:true}).click();
+ await expect(page.getByText('Other profile note',{exact:true})).toBeVisible();
+ await expect(page.getByText('Original note',{exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'Cài đặt Workspace',exact:true}).click();
+ await expect(page.locator('.aws-profile-item').filter({hasText:'Other account'})).toContainText('Đang sử dụng');
+ await page.locator('.aws-profile-item').filter({hasText:'Base account'}).getByRole('button',{name:'Mở hồ sơ',exact:true}).click();
+ await page.getByRole('button',{name:'Sổ tay',exact:true}).click();
+ await expect(page.getByText('Original note',{exact:true})).toBeVisible();
+ await expect(page.getByText('Other profile note',{exact:true})).toHaveCount(0);
+ console.log('PASS: saved profile discovery, offline switch, remembered active profile and cross-user rejection.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
  console.log('PASS: real Chromium IndexedDB draft recovery, immutable versions, Office XML patch, account switch and zero external network.');
 }finally{await browser?.close();await server.close();}
