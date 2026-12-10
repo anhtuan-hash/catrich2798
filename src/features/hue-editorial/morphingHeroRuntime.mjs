@@ -1,7 +1,7 @@
 // Shared page hero morph. Existing React controls, media, and data stay mounted.
 export const COLLAPSE_DISTANCE=56;
 export const EXPAND_DISTANCE=24;
-export const MORPH_DURATION=380;
+export const MORPH_DURATION=250;
 export const excludedRoute=route=>['home','login','register','auth','setup','not-found'].includes(route);
 export function nextHeroGesture(state,delta,atTop){
  const direction=Math.sign(delta);
@@ -23,12 +23,20 @@ export function installMorphingHeroes({doc=document,win=window}={}){
  if(!root)return ()=>{};
  let main=null,hero=null,bar=null,frame=0,disposed=false,lastGesture=0,ignoreUntil=0,gestureSource='',touch=null,screen='';
  let state={compact:false,travel:0,direction:0};
+ let motionTimer=0, motionEnd=null, motionNode=null, chromeFrame=0;
+ function finishMotion(){
+  if(motionTimer)win.clearTimeout(motionTimer);motionTimer=0;
+  if(motionNode){motionNode.removeEventListener('transitionend',motionEnd);delete motionNode.dataset.avMorphAnimating;motionNode.style.removeProperty('--av-morph-live-height');}
+  motionNode=null;motionEnd=null;
+ }
  const scrollPositions=new WeakMap();
  const inertChildren=new Set();
  const reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)');
  function reset(){state={compact:false,travel:0,direction:0};lastGesture=0;gestureSource='';ignoreUntil=0;}
  function restoreChildren(){for(const child of inertChildren){child.removeAttribute('inert');}inertChildren.clear();}
  function clearHero(){
+  finishMotion();
+  if(chromeFrame)win.cancelAnimationFrame(chromeFrame);chromeFrame=0;
   restoreChildren();bar?.remove();
   if(hero){delete hero.dataset.avMorph;delete hero.dataset.avMorphMode;hero.style.removeProperty('--av-morph-top');}
   hero=null;bar=null;screen='';reset();
@@ -65,7 +73,9 @@ export function installMorphingHeroes({doc=document,win=window}={}){
    }
    bar.append(rail);
   }
-  const expand=makeButton('⌄',()=>{apply(false);hero?.querySelector('select:not([disabled]),button:not([disabled]):not(.av-morph-expand)')?.focus({preventScroll:true});});
+  const expand=makeButton('',()=>{apply(false);hero?.querySelector('select:not([disabled]),button:not([disabled]):not(.av-morph-expand)')?.focus({preventScroll:true});});
+  const icon=doc.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.setAttribute('focusable','false');
+  const path=doc.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M6.5 9.5 12 15l5.5-5.5');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.65');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');icon.append(path);expand.append(icon);
   expand.className='av-morph-expand';expand.setAttribute('aria-label',vi?'Mở rộng Hero':'Expand hero');expand.title=vi?'Mở rộng Hero':'Expand hero';bar.append(expand);
  }
  function chromeTop(){
@@ -77,8 +87,11 @@ export function installMorphingHeroes({doc=document,win=window}={}){
   if(hero.style.getPropertyValue('--av-morph-top')!==value)hero.style.setProperty('--av-morph-top',value);
  }
  function apply(compact){
-  if(!hero||!bar)return;
-  state={compact,travel:0,direction:0};ignoreUntil=Date.now()+(reduced?.matches?50:MORPH_DURATION+50);
+  if(!hero||!bar||state.compact===compact)return;
+  const node=hero;
+  const from=node.getBoundingClientRect().height;
+  finishMotion();
+  state={compact,travel:0,direction:0};ignoreUntil=Date.now()+(reduced?.matches?50:MORPH_DURATION+100);
   if(compact){
    syncBar();
    if(!hero.matches('.aug-hero')){
@@ -87,6 +100,19 @@ export function installMorphingHeroes({doc=document,win=window}={}){
    chromeTop();
   }else restoreChildren();
   hero.dataset.avMorph=compact?'compact':'expanded';
+  if(reduced?.matches)return;
+  const to=node.getBoundingClientRect().height;
+  if(!Number.isFinite(from)||!Number.isFinite(to)||Math.abs(from-to)<1)return;
+  // Measure natural end geometry once, then animate only the physical height.
+  // Keep flex-basis auto and min/max unconstrained for this short transition.
+  motionNode=node;node.dataset.avMorphAnimating='prepare';
+  node.style.setProperty('--av-morph-live-height',from+'px');
+  void node.offsetHeight;
+  node.dataset.avMorphAnimating='running';
+  motionEnd=e=>{if(e.target===node&&e.propertyName==='height')finishMotion();};
+  node.addEventListener('transitionend',motionEnd);
+  node.style.setProperty('--av-morph-live-height',to+'px');
+  motionTimer=win.setTimeout(finishMotion,MORPH_DURATION+90);
  }
  function scan(){
   frame=0;if(disposed)return;
@@ -104,7 +130,7 @@ export function installMorphingHeroes({doc=document,win=window}={}){
   }else if(hero){
    if(!bar?.isConnected){bar=doc.createElement('div');bar.className='av-morph-summary';hero.append(bar);}
    if(!state.compact)return;
-   syncBar();chromeTop();
+   if(!motionNode){syncBar();chromeTop();}
    if(!hero.matches('.aug-hero'))for(const child of hero.children){if(child!==bar&&!child.hasAttribute('inert')&&!child.matches('[aria-hidden="true"]')){child.setAttribute('inert','');inertChildren.add(child);}}
   }
  }
@@ -149,7 +175,7 @@ export function installMorphingHeroes({doc=document,win=window}={}){
   if(!target||(!main.contains(target)&&target!==doc.scrollingElement)||hero.contains(target)||target.closest?.(EXCLUDED))return;
   const top=target.scrollTop||0,previous=scrollPositions.get(target);
   scrollPositions.set(target,top);
-  if(state.compact)chromeTop();
+  if(state.compact&&!motionNode&&target===doc.scrollingElement&&!chromeFrame){chromeFrame=win.requestAnimationFrame(()=>{chromeFrame=0;if(state.compact&&!motionNode)chromeTop();});}
   if(previous===undefined||((gestureSource==='wheel'||gestureSource==='touch')&&Date.now()-lastGesture<400))return;
   consume(top-previous,top<=18,'scroll');
  }
@@ -157,7 +183,7 @@ export function installMorphingHeroes({doc=document,win=window}={}){
   if(records.some(r=>{const node=r.target.nodeType===1?r.target:r.target.parentElement;return !node?.closest?.(BAR)&&(r.type==='attributes'||!hero||hero.contains(node)||!hero.isConnected||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(CANDIDATES)||n.matches('main,.app-shell')||n.querySelector(CANDIDATES)||n.querySelector('main'))));}))schedule();
  });
  observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['data-route','data-hero-screen','data-av-dashboard-size','hidden']});
- const refresh=()=>{schedule();if(state.compact)chromeTop();};
+ const refresh=()=>{schedule();if(state.compact&&!motionNode)chromeTop();};
  doc.addEventListener('wheel',wheel,{capture:true,passive:true});
  doc.addEventListener('touchstart',touchstart,{capture:true,passive:true});
  doc.addEventListener('touchmove',touchmove,{capture:true,passive:true});

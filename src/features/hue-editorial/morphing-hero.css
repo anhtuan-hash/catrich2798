@@ -1,8 +1,8 @@
 /* Shared morph geometry, scoped to selected page heroes. Home is explicitly excluded. */
 html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content [data-av-morph]{
  --av-morph-height:64px;
- --av-morph-ease:cubic-bezier(.22,1,.36,1);
- transition:height 380ms var(--av-morph-ease),min-height 380ms var(--av-morph-ease),max-height 380ms var(--av-morph-ease),block-size 380ms var(--av-morph-ease),min-block-size 380ms var(--av-morph-ease),max-block-size 380ms var(--av-morph-ease),flex-basis 380ms var(--av-morph-ease),border-radius 380ms var(--av-morph-ease)!important;
+ --av-morph-ease:cubic-bezier(.22,.8,.25,1);
+ transition:none!important;
  overflow-anchor:none;
 }
 .av-morph-summary{display:none!important}
@@ -21,20 +21,24 @@ html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) mai
  position:absolute!important;inset:0!important;z-index:10!important;align-items:center;gap:12px;
  padding:8px 12px 8px 20px;min-width:0;color:#142f40;background:linear-gradient(90deg,#f8f1e6 0%,#f8f1e6 65%,#f8f1e6b0 86%,transparent 100%);
 }
-[data-av-morph="compact"][data-av-morph-mode="summary"]>.av-morph-summary{display:flex!important;animation:av-morph-in 380ms cubic-bezier(.22,1,.36,1) both}
-[data-av-morph-mode="summary"]>:not(.av-morph-summary):not([aria-hidden="true"]){transition:opacity 170ms ease!important}
+[data-av-morph="compact"][data-av-morph-mode="summary"]>.av-morph-summary{display:flex!important;animation:av-morph-in 200ms ease-out both}
+[data-av-morph-mode="summary"]>:not(.av-morph-summary):not([aria-hidden="true"]){transition:opacity 140ms ease!important}
 [data-av-morph="compact"][data-av-morph-mode="summary"]>:not(.av-morph-summary):not([aria-hidden="true"]){opacity:0!important;pointer-events:none!important}
 [data-av-morph="compact"][data-av-morph-mode="summary"]>:not(.av-morph-summary):not([aria-hidden="true"]) *{pointer-events:none!important}
 .av-morph-title{flex:0 1 auto;min-width:0;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-inline-start:2px solid #a52323;padding-inline-start:10px;font:700 clamp(15px,1.6vw,23px)/1.15 system-ui,sans-serif!important;color:#142f40!important}
 .av-morph-chips{display:flex;align-items:center;gap:6px;min-width:0;overflow:auto;scrollbar-width:none}
 .av-morph-chip,.av-morph-expand{flex:none;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #d9d0c2!important;background:#fffdf8!important;border-radius:999px!important;color:#142f40!important;font:600 12px/1.2 system-ui,sans-serif!important;padding:7px 10px!important}
-.av-morph-expand{margin-inline-start:auto;display:grid!important;place-items:center;width:32px;height:32px;padding:0!important;cursor:pointer;font-size:20px!important}
+.av-morph-expand{margin-inline-start:auto;display:grid!important;place-items:center;width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;cursor:pointer;box-shadow:none!important;background:#fffaf0e8!important;border:1px solid #cbbba5!important;color:#a52323!important;transition:background-color 140ms ease,color 140ms ease!important}
+.av-morph-expand svg{display:block;width:19px;height:19px;flex:none;transition:transform 140ms ease}
+.av-morph-expand:hover{background:#f2e4d5!important;color:#8f201c!important}
+.av-morph-expand:hover svg{transform:translateY(1px)}
+.av-morph-expand:active svg{transform:translateY(2px)}
 button.av-morph-chip{cursor:pointer}
 .av-morph-summary button:focus-visible{outline:2px solid #a52323!important;outline-offset:2px}
 @keyframes av-morph-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 /* Gradebook: use the original heading and actual React class / semester selects. */
-html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .aug-hero[data-av-morph] h1{transition:font-size 380ms cubic-bezier(.22,1,.36,1),letter-spacing 380ms ease!important}
-html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .aug-hero[data-av-morph] .aug-hero-art{transition:width 380ms cubic-bezier(.22,1,.36,1),opacity 380ms ease!important}
+html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .aug-hero[data-av-morph] h1{transition:none!important}
+html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .aug-hero[data-av-morph] .aug-hero-art{transition:none!important}
 html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .august-gradebook>.aug-hero[data-av-morph="compact"] .aug-hero-content{
  display:flex!important;align-items:center!important;gap:12px!important;width:calc(100% - 112px)!important;max-width:none!important;min-width:0!important;
  margin:0 0 0 16px!important;padding:0 0 0 10px!important;position:relative!important;z-index:4!important;overflow:visible!important;
@@ -58,8 +62,8 @@ html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) mai
 html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .august-gradebook>.aug-hero[data-av-morph="compact"] .aug-meta span:first-child{border:1px solid #d9d0c2;border-radius:999px;background:#fffdf8;padding:7px 10px;color:#142f40;font-weight:600}
 html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .august-gradebook>.aug-hero[data-av-morph="compact"] .aug-meta span:not(:first-child){display:none!important}
 html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .august-gradebook>.aug-hero[data-av-morph="compact"] .aug-hero-art{width:38%!important;height:100%!important;inset:0 0 0 auto!important;opacity:.7!important}
-html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .august-gradebook>.aug-hero[data-av-morph="compact"] .aug-hero-edit{right:48px!important;top:50%!important;transform:translateY(-50%)!important;width:32px!important;height:32px!important;z-index:5!important}
-[data-av-morph="compact"][data-av-morph-mode="native"]>.av-morph-summary{position:absolute!important;display:flex!important;align-items:center!important;inset:0 8px 0 auto!important;z-index:6!important;pointer-events:none!important}
+html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .august-gradebook>.aug-hero[data-av-morph="compact"] .aug-hero-edit{right:52px!important;top:50%!important;transform:translateY(-50%)!important;width:32px!important;height:32px!important;z-index:5!important}
+[data-av-morph="compact"][data-av-morph-mode="native"]>.av-morph-summary{position:absolute!important;display:flex!important;align-items:center!important;inset:0 10px 0 auto!important;z-index:6!important;pointer-events:none!important}
 [data-av-morph="compact"][data-av-morph-mode="native"]>.av-morph-summary>button{pointer-events:auto!important}
 @media(max-width:1023px){
  html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content [data-av-morph]{--av-morph-height:88px}
@@ -77,3 +81,28 @@ html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) mai
 }
 @media(prefers-reduced-motion:reduce){html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content [data-av-morph],html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content [data-av-morph] :is(h1,.aug-hero-art,.av-morph-summary),[data-av-morph-mode="summary"]>:not(.av-morph-summary){transition:none!important;animation:none!important}}
 @media print{.av-morph-summary{display:none!important}}
+
+/* One measured dimension; no competing size, text or artwork transitions. */
+@media screen{
+ html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content [data-av-morph][data-av-morph-animating]{
+  height:var(--av-morph-live-height)!important;block-size:var(--av-morph-live-height)!important;
+  min-height:0!important;min-block-size:0!important;max-height:none!important;max-block-size:none!important;
+  flex:0 0 auto!important;overflow:hidden!important;transition:none!important;
+ }
+ html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content [data-av-morph][data-av-morph-animating="running"]{
+  transition:height 250ms var(--av-morph-ease)!important;
+ }
+ html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .august-gradebook>.aug-hero[data-av-morph="compact"]{
+  align-items:center!important;
+ }
+ @media(min-width:1024px){
+  /* Gradebook has its own independently scrolling body. Sticky chrome is not
+     needed here and can overlap the first row of content. */
+  html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .august-gradebook>.aug-hero[data-av-morph="compact"]{
+   position:relative!important;top:auto!important;
+  }
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content [data-av-morph][data-av-morph-animating="running"],.av-morph-expand,.av-morph-expand svg{transition:none!important;animation:none!important}
+}
