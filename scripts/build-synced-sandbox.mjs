@@ -78,6 +78,8 @@ try{
  fs.copyFileSync(path.join(root,'scripts/test-synced-sandbox.mjs'),path.join(work,'scripts/test-synced-sandbox.mjs'));
  run('npm',['ci','--no-audit','--no-fund','--registry=https://registry.npmjs.org']);
  for(const test of ['test-admin-sandbox-isolation','test-admin-sandbox-teaching','test-admin-sandbox-grade-import','test-synced-sandbox'])run('node',['scripts/'+test+'.mjs']);
+ run('node',['scripts/test-augustophile-brand.mjs']);
+ run('node',['scripts/apply-augustophile-brand.mjs']);
  run('node',['scripts/build-admin-sandbox.mjs'],{env:{...env,ADMIN_SANDBOX_BUILD:'1',VERCEL_GIT_COMMIT_SHA:source}});
  const output=path.join(work,'dist-sandbox');
  const manifest=JSON.parse(fs.readFileSync(path.join(output,'sandbox-build.json'),'utf8'));

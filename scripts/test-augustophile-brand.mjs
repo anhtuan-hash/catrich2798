@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {renameBrand,rebrandStackedLogo} from './apply-augustophile-brand.mjs';
+assert.equal(renameBrand('@augustverse | AUGUSTVERSE NEWSROOM · Augustverse Studio'), '@augustophile | AUGUSTOPHILE NEWSROOM · Augustophile Studio');
+assert.equal(renameBrand('https://augustverse-admin-sandbox.vercel.app https://example.com/@augustverse a@augustverse.vn /augustverse-mark.svg AugustverseDynamicHub AUGUSTVERSE_TOKEN av-augustverse'), 'https://augustverse-admin-sandbox.vercel.app https://example.com/@augustverse a@augustverse.vn /augustverse-mark.svg AugustverseDynamicHub AUGUSTVERSE_TOKEN av-augustverse');
+assert.equal(renameBrand('Welcome to @augustverse. @augustverse!'), 'Welcome to @augustophile. @augustophile!');
+const original=fs.readFileSync('public/augustverse-logo.svg','utf8'),newLogo=rebrandStackedLogo(original);
+assert.ok(newLogo.includes('@augustophile'));assert.equal((newLogo.match(/<path\b/g)||[]).length,2);
+for(const p of [...original.matchAll(/<path\b[^>]*\/>/g)].slice(0,2))assert.ok(newLogo.includes(p[0]));
+console.log('PASS: display branding, preserved host/path/account/identifier contracts and original emblem.');

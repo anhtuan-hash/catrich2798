@@ -53,6 +53,8 @@ const checks=[
   ['node',['scripts/test-learning-report-attendance-contract.mjs']],
   ['node',['scripts/test-learning-reports-unified-workspace.mjs']],
   ['node',['scripts/test-auth-security-hardening.mjs']],
+  ['node',['scripts/test-augustophile-brand.mjs']],
+  ['node',['scripts/apply-augustophile-brand.mjs']],
   ['npm',['exec','--','vite','build']],
   ['node',['scripts/test-sandbox-public-news.mjs']],
   ['node',['scripts/build-synced-sandbox.mjs']],
