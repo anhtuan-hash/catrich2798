@@ -21,6 +21,15 @@ async function transaction(mode,fn){
 export const readAll=scope=>transaction('readonly',s=>s.index('scope').getAll(scope));
 export const put=(scope,record)=>transaction('readwrite',s=>s.put({...record,scope,key:scope+':'+record.id}));
 export const remove=(scope,id)=>transaction('readwrite',s=>s.delete(scope+':'+id));
+export async function commitRecords(scope,records,deleteIds=[]){
+ const db=await open();
+ try{await new Promise((resolve,reject)=>{
+  const tx=db.transaction('records','readwrite'),store=tx.objectStore('records');
+  tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Transaction aborted'));
+  for(const r of records)store.put({...r,scope,key:scope+':'+r.id});
+  for(const id of deleteIds)store.delete(scope+':'+id);
+ });}finally{db.close();}
+}
 export const record=(kind,fields={})=>({id:uid(),kind,createdAt:new Date().toISOString(),...fields});
 export const scopeFor=id=>JSON.stringify([liveDriveAllowed()?'production':'preview',String(id)]);
 export const textFile=f=>/\.(txt|md|csv|json|html|css|js|xml)$/i.test(f.name)||f.mime==='text/plain';
