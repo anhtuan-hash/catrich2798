@@ -363,7 +363,7 @@ export default function HomeHeroExperience2026({
           </div>
         </> : null}
         <div className={masterScene ? "av-master-scene-content" : "hero-cms__content"}>
-          {masterScene && <div className="av-master-seal" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 51h54M9 46h46M12 30h40v16H12zM8 30h48L48 24H16zM16 22h32L41 16H23zM24 15v-4h16v4M21 31v14M28 31v14M36 31v14M43 31v14M9 51v4h46v-4"/></svg></div>}
+          {masterScene && <button type="button" className="av-master-seal" aria-label={vi?'Giới thiệu AUGUSTVERSE':'About AUGUSTVERSE'} aria-haspopup="dialog" data-guest-allow="public-home-navigation"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 51h54M9 46h46M12 30h40v16H12zM8 30h48L48 24H16zM16 22h32L41 16H23zM24 15v-4h16v4M21 31v14M28 31v14M36 31v14M43 31v14M9 51v4h46v-4"/></svg></button>}
           {!masterScene && (november.enabled || activeConfig.badge.enabled) ? (
             <span className="hero-cms__badge" data-repeats-brand={!activeConfig.badge.logoUrl && badgeText?.trim().toUpperCase() === 'BRIAN ENGLISH' || undefined}>
               {activeConfig.badge.logoUrl ? <img src={activeConfig.badge.logoUrl} alt="" loading="eager" decoding="async" /> : <i>B</i>}

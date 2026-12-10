@@ -2,6 +2,9 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, CalendarDays, Compass, Search, X, BarChart3, Settings2 } from 'lucide-react';
 import { motionContour } from '../components/NavigationMusicalKoi.jsx';
+import { Volume2, VolumeX } from 'lucide-react';
+import { APP_VERSION } from '../config/version.js';
+import { useHueAmbient } from '../features/hue-motion/useHueAmbient.js';
 
 const GRADES=[10,11,12];
 // Living World V2: own paint clock, independent of legacy CSS animation rules.
@@ -34,6 +37,9 @@ function LivingScene({paused}){
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame=0,last=0,elapsed=clockRef.current,w=0,h=0,scale=1,hover=null,hoverAlpha=0,hoverBox=null;
     let condition=sceneConditions(),nextCondition=0,trip=null;
+    let px=0,py=0,dx=0,dy=0;
+    const move=e=>{if(e.pointerType==='touch')return;const r=stage.getBoundingClientRect();px=cap((e.clientX-r.left)/Math.max(1,r.width)*2-1,-1,1);py=cap((e.clientY-r.top)/Math.max(1,r.height)*2-1,-1,1);};
+    const reset=()=>{px=0;py=0;};
     const boat=document.createElement('canvas'),boatCtx=boat.getContext('2d');
     const maskCanvas=document.createElement('canvas'),maskCtx=maskCanvas.getContext('2d');
     let boatKey='';
@@ -55,6 +61,8 @@ function LivingScene({paused}){
       if(!enabled()){release();clear();last=0;return;}
       if(last&&now-last<32){frame=requestAnimationFrame(draw);return;}
       const dt=last?Math.min(.08,(now-last)/1000):0;last=now;elapsed+=dt;clockRef.current=elapsed;clear();
+      const follow=1-Math.exp(-dt*5);dx=lerp(dx,px,follow);dy=lerp(dy,py,follow);
+      stage.style.setProperty('--av-depth-x',(dx*8).toFixed(2)+'px');stage.style.setProperty('--av-depth-y',(dy*4).toFixed(2)+'px');
       // Follow the actual art plane, including very wide windows.
       const art=stage.querySelector('.av-master-scene-image');
       const sr=stage.getBoundingClientRect(),ar=art?.getBoundingClientRect();
@@ -96,7 +104,7 @@ function LivingScene({paused}){
       if(birdTime<15){
         const t=birdTime/15,alpha=Math.sin(t*Math.PI)*.72;
         ctx.save();ctx.strokeStyle=night>.5?'#c1c8d5':'#304c58';ctx.lineWidth=1.5;ctx.lineCap='round';ctx.globalAlpha=alpha;
-        FLOCK.forEach((b,i)=>{const x=ax+aw*(.39+t*.53+b.x),y=ay+ah*(.13+b.y+Math.sin(t*3+i)*.009),wing=(5+i%3*1.4)*cap(aw/1250,.7,1.2),flap=Math.sin(elapsed*4+b.phase)*wing*.65;ctx.beginPath();ctx.moveTo(x-wing,y-flap);ctx.quadraticCurveTo(x-wing*.4,y-3,x,y);ctx.quadraticCurveTo(x+wing*.4,y-3,x+wing,y-flap);ctx.stroke();});
+        FLOCK.forEach((b,i)=>{const x=ax+aw*(.39+t*.53+b.x)+dx*2,y=ay+ah*(.13+b.y+Math.sin(t*3+i)*.009)+dy*2,wing=(5+i%3*1.4)*cap(aw/1250,.7,1.2),flap=Math.sin(elapsed*4+b.phase)*wing*.65;ctx.beginPath();ctx.moveTo(x-wing,y-flap);ctx.quadraticCurveTo(x-wing*.4,y-3,x,y);ctx.quadraticCurveTo(x+wing*.4,y-3,x+wing,y-flap);ctx.stroke();});
         ctx.restore();
       }
       // Reuse the selected city's current weather. Unknown/stale data stays neutral.
@@ -112,8 +120,8 @@ function LivingScene({paused}){
       for(const [i,p] of PETALS.entries()){
         const t=(elapsed/p.duration+p.offset)%1;
         const fade=Math.min(1,t*12,(1-t)*9);
-        const x=ax+aw*(p.x-.16*t+.018*Math.sin(t*9+i));
-        const y=ay+ah*(p.y+t*.58);
+        const x=ax+aw*(p.x-.16*t+.018*Math.sin(t*9+i))+dx*(14+i%3*4);
+        const y=ay+ah*(p.y+t*.58)+dy*10;
         const size=p.size*cap(aw/1100,.7,1.25),turn=t*7+i*1.17;
         ctx.save();ctx.translate(x,y);ctx.rotate(turn);ctx.scale(.68+.32*Math.abs(Math.cos(turn)),1);
         ctx.globalAlpha=.80*fade;
@@ -124,7 +132,7 @@ function LivingScene({paused}){
       // Water reflection bands slide and breathe, confined to the river.
       for(const [i,p] of SHINES.entries()){
         const a=.18+.23*(.5+.5*Math.sin(elapsed*.85+p.phase));
-        const x=ax+aw*(p.x+.014*Math.sin(elapsed*.4+p.phase));
+        const x=ax+aw*(p.x+.014*Math.sin(elapsed*.4+p.phase))+dx*5;
         const y=ay+ah*(p.y+.004*Math.sin(elapsed*.63+p.phase));
         const half=aw*p.width*(.76+.24*Math.sin(elapsed*.63+p.phase));
         const gradient=ctx.createLinearGradient(x-half,y,x+half,y);
@@ -169,11 +177,12 @@ function LivingScene({paused}){
     const ro=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;
     ro?.observe(stage);resize();
     stage.addEventListener('pointerover',onOver);stage.addEventListener('pointerout',onOut);
+    stage.addEventListener('pointermove',move,{passive:true});stage.addEventListener('pointerleave',reset);
     stage.addEventListener('focusin',onOver);stage.addEventListener('focusout',onOut);
     document.addEventListener('visibilitychange',sync);reduced.addEventListener?.('change',sync);
     const motionObserver=new MutationObserver(sync);motionObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion-enabled']});
     sync();
-    return()=>{disposed=true;release();cancelAnimationFrame(frame);ro?.disconnect();motionObserver.disconnect();document.removeEventListener('visibilitychange',sync);reduced.removeEventListener?.('change',sync);stage.removeEventListener('pointerover',onOver);stage.removeEventListener('pointerout',onOut);stage.removeEventListener('focusin',onOver);stage.removeEventListener('focusout',onOut);clear();};
+    return()=>{disposed=true;release();cancelAnimationFrame(frame);ro?.disconnect();motionObserver.disconnect();document.removeEventListener('visibilitychange',sync);reduced.removeEventListener?.('change',sync);stage.removeEventListener('pointerover',onOver);stage.removeEventListener('pointerout',onOut);stage.removeEventListener('focusin',onOver);stage.removeEventListener('focusout',onOut);stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerleave',reset);stage.style.removeProperty('--av-depth-x');stage.style.removeProperty('--av-depth-y');clear();};
   },[paused]);
   return <><canvas ref={canvas} className="av-living-canvas" aria-hidden="true" style={{position:'absolute',inset:0,width:'100%',height:'100%',zIndex:4,pointerEvents:'none',display:'block'}}/>{createPortal(<svg aria-hidden="true" focusable="false" className="av-river-guest-layer" style={{position:'fixed',inset:0,width:'100%',height:'100%',zIndex:1000,pointerEvents:'none',overflow:'hidden'}}><g ref={riverFish} opacity="0"><path fillRule="evenodd" d={motionContour(0,0)}/></g></svg>,document.body)}</>;
 }
@@ -190,8 +199,30 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
   const [query,setQuery]=useState('');
   const [sort,setSort]=useState('alpha');
   const [pageVisible,setPageVisible]=useState(()=>!document.hidden);
+  const [idle,setIdle]=useState(false);
+  const ambient=useHueAmbient();
   useEffect(()=>{const sync=()=>setPageVisible(!document.hidden);document.addEventListener('visibilitychange',sync);return()=>document.removeEventListener('visibilitychange',sync);},[]);
   const stage=useRef(null), dialog=useRef(null), previousFocus=useRef(null),journey=useRef(null),closing=useRef(false);
+  useEffect(()=>{
+    let timer=0;
+    const wake=()=>{
+      clearTimeout(timer);setIdle(false);
+      if(panel!==null||document.hidden||!motionAllowed())return;
+      timer=window.setTimeout(()=>{
+        const shell=stage.current?.closest('.app-shell');
+        if(!shell||!stage.current?.querySelector('.av-cinematic-master-hero')||!motionAllowed()||document.hidden||document.querySelector('dialog[open], [role="dialog"][aria-modal="true"], .av-dynamic-hub[data-expanded="true"]')||document.activeElement?.matches('input,textarea,select,[contenteditable="true"]'))return;
+        setIdle(true);
+      },60000);
+    };
+    const events=['pointermove','pointerdown','keydown','focusin','wheel','touchstart','visibilitychange'];
+    events.forEach(e=>document.addEventListener(e,wake,{passive:true}));wake();
+    return()=>{clearTimeout(timer);events.forEach(e=>document.removeEventListener(e,wake));};
+  },[panel]);
+  useEffect(()=>{
+    const node=stage.current;if(!node)return;
+    const seal=e=>{const button=e.target.closest?.('.av-master-seal');if(!button||!node.contains(button))return;previousFocus.current=button;setPanel('about');};
+    node.addEventListener('click',seal);return()=>node.removeEventListener('click',seal);
+  },[]);
   const finishClose=(restore=true)=>{journey.current?.cancel();journey.current=null;closing.current=false;dialog.current?.close();setPanel(null);if(restore)requestAnimationFrame(()=>previousFocus.current?.isConnected&&previousFocus.current.focus({preventScroll:true}));};
   const portalFrames=()=>{
     const d=dialog.current,g=previousFocus.current;if(!d||!g?.matches('.av-grade-portal'))return null;
@@ -257,7 +288,7 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
   },[]);
   const selected=GRADES.includes(panel)?panel:null;
   const items=selected?[...(practicesByGrade[selected]||[])].filter(i=>String(i.title||'').toLowerCase().includes(query.toLowerCase())).sort((a,b)=>sort==='alpha'?String(a.title||'').localeCompare(String(b.title||''),vi?'vi':'en',{numeric:true}):new Date(b.opens_at||b.published_at||b.created_at||0)-new Date(a.opens_at||a.published_at||a.created_at||0)):[];
-  return <div className="av-cinematic-home" data-living-paused={!pageVisible||panel!==null?'true':'false'} ref={stage} aria-label={vi?'Trang chủ AUGUSTVERSE':'AUGUSTVERSE home'}>
+  return <div className="av-cinematic-home" data-living-paused={!pageVisible||panel!==null?'true':'false'} data-av-idle={idle?'true':'false'} ref={stage} aria-label={vi?'Trang chủ AUGUSTVERSE':'AUGUSTVERSE home'}>
     <div className="av-scene-hero">{hero}</div>
     <LivingScene paused={!pageVisible||panel!==null}/>
     <div className="av-scene-waterlight" aria-hidden="true">
@@ -278,12 +309,12 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
         
       </button>)}
     </section>
-    <div className="av-scene-tools" data-guest-allow="public-home-navigation"><button type="button" onClick={e=>show('explore',e)}><Compass size={16}/>{vi?'Khám phá':'Explore'}</button></div>
+    <div className="av-scene-tools" data-guest-allow="public-home-navigation"><button type="button" onClick={e=>show('explore',e)}><Compass size={16}/>{vi?'Khám phá':'Explore'}</button><button type="button" className="av-ambient-toggle" aria-pressed={ambient.active} aria-label={vi?'Âm thanh môi trường':'Ambient sound'} title={vi?'Âm thanh môi trường':'Ambient sound'} onClick={e=>{if(ambient.active){ambient.stop();return;}show('sound',e);}}>{ambient.active?<Volume2 size={16}/>:<VolumeX size={16}/>}</button></div>
     {canManagePractice&&<div className="av-scene-admin"><button type="button" onClick={onStatistics}><BarChart3 size={15}/>{vi?'Thống kê TTCM':'Statistics'}</button><button type="button" onClick={onManage}><Settings2 size={15}/>{vi?'Quản lý bài tuần':'Manage lessons'}</button></div>}
     <dialog ref={dialog} className="av-scene-dialog" onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===dialog.current)close();}} aria-labelledby="av-scene-dialog-title" data-guest-allow={selected?"public-weekly-practice":"public-home-navigation"}>
-      {panel!==null&&<div className="av-scene-dialog-inner"><header><div><small>AUGUSTVERSE / {selected?'WEEKLY ENGLISH PRACTICE':'DISCOVERY'}</small><h2 id="av-scene-dialog-title">{selected?(vi?'Tiếng Anh ':'English ')+selected:(vi?'Không gian khám phá':'Discovery')}</h2></div>{selected && !practiceLoading && !practiceError && <span className="av-dialog-lesson-total">{(practicesByGrade[selected]||[]).length}{vi?' bài luyện tập':' lessons'}</span>}<button type="button" className="av-scene-close" onClick={()=>close()} aria-label={vi?'Đóng':'Close'}><X size={21}/></button></header>
+      {panel!==null&&<div className="av-scene-dialog-inner"><header><div><small>AUGUSTVERSE / {selected?'WEEKLY ENGLISH PRACTICE':panel==='about'?'LIVING WORLD':panel==='sound'?'AMBIENCE':'DISCOVERY'}</small><h2 id="av-scene-dialog-title">{selected?(vi?'Tiếng Anh ':'English ')+selected:panel==='about'?'AUGUSTVERSE':panel==='sound'?(vi?'Âm thanh môi trường':'Ambient sound'):(vi?'Không gian khám phá':'Discovery')}</h2></div>{selected && !practiceLoading && !practiceError && <span className="av-dialog-lesson-total">{(practicesByGrade[selected]||[]).length}{vi?' bài luyện tập':' lessons'}</span>}<button type="button" className="av-scene-close" onClick={()=>close()} aria-label={vi?'Đóng':'Close'}><X size={21}/></button></header>
       {selected?<><div className="av-practice-search"><label><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={vi?'Tìm bài tập…':'Search lessons…'}/></label><select value={sort} onChange={e=>setSort(e.target.value)} aria-label={vi?'Sắp xếp':'Sort'}><option value="alpha">ABC</option><option value="date">{vi?'Ngày công bố':'Publication date'}</option></select></div>
-      <div className="av-practice-list">{practiceLoading?<p role="status">{vi?'Đang tải bài tập…':'Loading lessons…'}</p>:practiceError?<button type="button" onClick={onRetry}>{vi?'Không tải được. Thử lại':'Could not load. Retry'}</button>:items.length===0?<p>{vi?'Không tìm thấy bài tập.':'No lessons found.'}</p>:items.map(item=><button type="button" key={item.id} onClick={()=>{close(true);onOpenPractice(item);}}><span><b>{item.title}</b><small>{isOpen(item)?(vi?'Mở bài luyện tập':'Open practice'):(vi?'Xem lịch công bố':'Publication schedule')}</small></span>{isOpen(item)?<ArrowRight size={18}/>:<CalendarDays size={18}/>}</button>)}</div></>:<div className="av-scene-explorer">{slideshow}{explorer}</div>}</div>}
+      <div className="av-practice-list">{practiceLoading?<p role="status">{vi?'Đang tải bài tập…':'Loading lessons…'}</p>:practiceError?<button type="button" onClick={onRetry}>{vi?'Không tải được. Thử lại':'Could not load. Retry'}</button>:items.length===0?<p>{vi?'Không tìm thấy bài tập.':'No lessons found.'}</p>:items.map(item=><button type="button" key={item.id} onClick={()=>{close(true);onOpenPractice(item);}}><span><b>{item.title}</b><small>{isOpen(item)?(vi?'Mở bài luyện tập':'Open practice'):(vi?'Xem lịch công bố':'Publication schedule')}</small></span>{isOpen(item)?<ArrowRight size={18}/>:<CalendarDays size={18}/>}</button>)}</div></>:panel==='about'?<div className="av-spatial-about"><p>{vi?'Hệ thống quản lí dạy học số, kết hợp không gian học tập, kết nối và khám phá với bản sắc Huế.':'A digital learning and teaching workspace inspired by Hue.'}</p><dl><dt>{vi?'Phiên bản ứng dụng':'Application version'}</dt><dd>{APP_VERSION}</dd><dt>Living World</dt><dd>V4 · Spatial Experience</dd><dt>{vi?'Thiết kế và phát triển':'Design & development'}</dt><dd>Nguyễn Anh Tuấn</dd></dl><p>{vi?'Living Logo → Living Hero → Spatial Experience':'Living Logo → Living Hero → Spatial Experience'}</p></div>:panel==='sound'?<div className="av-spatial-sound"><p>{vi?'Âm thanh tổng hợp tại trình duyệt, độc lập với nhạc.':'Synthesized locally in your browser, independent of music.'}</p>{[['water','Nước chảy','Water'],['rain','Mưa','Rain'],['birds','Chim hót','Birds'],['bell','Chuông','Bell']].map(([id,label,en])=><button type="button" key={id} aria-pressed={ambient.active&&ambient.mode===id} onClick={()=>ambient.play(id)}>{vi?label:en}</button>)}<button type="button" onClick={ambient.stop}>{vi?'Tắt âm thanh':'Stop sound'}</button>{ambient.error&&<p role="status">{vi?'Không thể phát âm thanh trên trình duyệt này.':'Audio unavailable in this browser.'}</p>}<label>{vi?'Âm lượng':'Volume'} <input type="range" min="0" max="100" value={ambient.volume} onChange={e=>ambient.setVolume(Number(e.target.value))}/></label></div>:<div className="av-scene-explorer">{slideshow}{explorer}</div>}</div>}
     </dialog>
   </div>;
 }

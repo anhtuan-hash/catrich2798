@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { hasRouteAccess, hasToolAccess } from '../utils/permissions.js';
 import './AugustverseDynamicHub.css';
-import { GlobalDriveMusicControls } from './GlobalDriveMusic.jsx';
+import { GlobalDriveMusicControls, useGlobalDriveMusic } from './GlobalDriveMusic.jsx';
 import AugustverseControlCenter from './AugustverseControlCenter.jsx';
 
 const ZONE = 'Asia/Ho_Chi_Minh';
@@ -87,6 +87,22 @@ export default function AugustverseDynamicHub({ currentUser, language = 'vi', ro
   const slot = useRef(null);
   const trigger = useRef(null);
   const weather = useWeather(city);
+  const music=useGlobalDriveMusic();
+  const [activity,setActivity]=useState(null),activityTimer=useRef(0),activityPriority=useRef(0);
+  const showActivity=React.useCallback((kind,label,priority=1,duration=3600)=>{
+    if(priority<activityPriority.current)return;
+    clearTimeout(activityTimer.current);activityPriority.current=priority;setActivity({kind,label});
+    activityTimer.current=window.setTimeout(()=>{activityPriority.current=0;setActivity(null);},duration);
+  },[]);
+  useEffect(()=>{if(music?.playing&&music.trackTitle)showActivity('music',music.trackTitle,1,4200);},[music?.trackTitle,music?.playing,showActivity]);
+  useEffect(()=>{
+    const notice=e=>{if(currentUser&&e.detail?.id)showActivity('notice',vi?'Thông báo mới':'New notification',3,3800);};
+    // Only explicit save events; never infer server success from a click.
+    const saveState=e=>{const state=e.detail?.status||e.detail?.state;if(state==='saving'||state==='syncing')showActivity('saving',vi?'Đang lưu…':'Saving…',2,6500);else if(state==='saved'||state==='success')showActivity('saved',vi?'Đã lưu':'Saved',2,2800);else if(state==='error')showActivity('error',vi?'Lưu chưa thành công':'Save failed',3,4500);};
+    window.addEventListener('bes-global-notification',notice);window.addEventListener('bes-autosave-state',saveState);
+    return()=>{window.removeEventListener('bes-global-notification',notice);window.removeEventListener('bes-autosave-state',saveState);clearTimeout(activityTimer.current);};
+  },[currentUser,vi,showActivity]);
+  useEffect(()=>{activityPriority.current=0;setActivity(null);},[userKey]);
   const locale = vi ? 'vi-VN' : 'en-GB';
   const clock = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: ZONE }).format(now);
   const date = new Intl.DateTimeFormat(locale, { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: ZONE }).format(now);
@@ -126,6 +142,7 @@ export default function AugustverseDynamicHub({ currentUser, language = 'vi', ro
       <span className="av-hub-weather" title={CITIES[city].name + ' · Open-Meteo'}><span className="av-hub-weather-icon"><Glyph name={weather ? weatherGlyph(weather.code, weather.day) : 'cloud'}/></span><span><b>{weather ? weather.temp + '°C' : '—°C'}</b><small>{CITIES[city].name}</small></span></span>
       <span className="av-hub-clock"><b>{clock}</b><small>{date}</small></span>
       <span className="av-hub-compact"><Glyph name="clock"/></span>
+      {activity&&!open&&<span className="av-hub-activity" role="status" data-kind={activity.kind} title={activity.label}><span aria-hidden="true">{activity.kind==='music'?'♫':activity.kind==='notice'?'●':activity.kind==='saved'?'✓':activity.kind==='error'?'!':'↻'}</span><span>{activity.label}</span></span>}
     </button>
     <GlobalDriveMusicControls language={language}/>
     <div className="av-hub-ai-slot" ref={slot} onClickCapture={() => { setOpen(false); closeAccount?.(); }}>

@@ -125,3 +125,12 @@ html[data-theme="dark"] .av-dynamic-hub .av-drive-music-controls .av-music-playb
 @media (prefers-reduced-motion:reduce){
   .av-dynamic-hub :is(.av-hub-summary,.av-drive-music-controls .av-drive-music-button){transition:none!important}
 }
+
+/* V4 adaptive island: an overlay inside the existing summary footprint. */
+html body #root .app-shell[data-route] .av-dynamic-hub .av-hub-summary{position:relative;isolation:isolate;}
+html body #root .app-shell[data-route] .av-dynamic-hub .av-hub-activity{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;padding:0 7px;box-sizing:border-box;border-radius:18px;background:#f5f4fa;color:#27334c;font:650 11px/1.3 system-ui,sans-serif!important;animation:av-hub-status-in .22s ease both;pointer-events:none;}
+html body #root .app-shell[data-route] .av-dynamic-hub .av-hub-activity>span{font:inherit!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+html body #root .app-shell[data-route] .av-dynamic-hub .av-hub-activity[data-kind="saved"]{color:#216748;}
+html body #root .app-shell[data-route] .av-dynamic-hub .av-hub-activity[data-kind="error"]{color:#a8252b;}
+@keyframes av-hub-status-in{from{opacity:0;scale:.97;}to{opacity:1;scale:1;}}
+@media(prefers-reduced-motion:reduce){.av-hub-activity{animation:none!important;}}

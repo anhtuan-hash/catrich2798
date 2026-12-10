@@ -592,3 +592,19 @@ html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:
 
 /* A borrowed fish keeps its underlying navigation journey, but is painted by the home canvas. */
 .app-shell[data-route="home"] .av-navigation-musical-koi [data-av-river-guest="true"]{visibility:hidden!important;}
+
+/* V4: depth uses existing independent scene layers; no panorama stretch/crop. */
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-scene-portals{translate:var(--av-depth-x,0px) var(--av-depth-y,0px);}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-scene-waterlight{translate:calc(var(--av-depth-x,0px)*.45) calc(var(--av-depth-y,0px)*.45);}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) :is(.av-scene-portals,.av-scene-tools,.av-scene-admin,.av-master-scene-content){transition:opacity .9s ease!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero)[data-av-idle="true"] :is(.av-scene-portals,.av-scene-tools,.av-scene-admin){opacity:.25;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero)[data-av-idle="true"] .av-master-scene-content{opacity:.55;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-master-seal{cursor:pointer!important;border:0!important;transition:transform .22s ease,filter .22s ease!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-master-seal:hover{filter:brightness(1.09);}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-master-seal:active{transform:scale(.91)!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-master-seal:focus-visible{outline:2px solid #a8252b!important;outline-offset:5px!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) .av-ambient-toggle{width:30px!important;justify-content:center;min-width:30px!important;padding:5px!important;}
+.av-spatial-about,.av-spatial-sound{display:grid;gap:12px;color:#20384a;font:14px/1.55 system-ui,sans-serif;}
+.av-spatial-about dl{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin:0;}.av-spatial-about dd{margin:0;font-weight:650;}
+.av-spatial-sound button{padding:9px 14px;border:1px solid #d8c4ab;background:#fffaf2;border-radius:10px;color:#18384c;text-align:left;}.av-spatial-sound button[aria-pressed="true"]{background:#9e202b;color:white;}.av-spatial-sound label{display:flex;align-items:center;gap:10px;}
+@media(prefers-reduced-motion:reduce){html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) :is(.av-scene-portals,.av-scene-waterlight){translate:none!important;}html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:has(.av-cinematic-master-hero) :is(.av-scene-portals,.av-scene-tools,.av-scene-admin,.av-master-scene-content){opacity:1!important;transition:none!important;}}
