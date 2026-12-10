@@ -683,3 +683,10 @@ html:not([data-av-music-playing="true"]) body #root#root#root#root .app-shell[da
 }
 
 @media(min-width:801px){html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))):not(:has(.av-cinematic-master-hero)) .av-scene-portals.av-imperial-fans{width:56%!important;right:5%!important;bottom:9%!important;}}
+
+/* Royal Silk V3 — detailed illustration replaces the flat vector art only. */
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-fan-gate .av-fan-artwork-v3{filter:drop-shadow(0 3px 3px #392b2852);}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-grade-portal.av-fan-gate > .av-portal-number{top:17.5%!important;font-size:clamp(35px,min(5.5vw,calc(var(--av-art-height,700px)*.112)),88px)!important;text-shadow:0 1px 3px #fffbeb,0 0 8px #fff8df!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-grade-portal.av-fan-gate > .av-portal-arrow{top:40%!important;background:#fff9e8ee!important;box-shadow:0 1px 4px #6d472a25!important;}
+html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-fan-gate .av-fan-tassel-v3{transform-origin:180px 216px;}
+@media(max-width:800px){html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-grade-portal.av-fan-gate > .av-portal-number{font-size:clamp(24px,7.5vw,54px)!important;}html body #root#root#root#root .app-shell[data-route="home"] .av-cinematic-home:is(:has(.av-cinematic-master-hero),:not(:has(.av-cinematic-master-hero))) .av-grade-portal.av-fan-gate > .av-portal-arrow{top:40%!important;}}
