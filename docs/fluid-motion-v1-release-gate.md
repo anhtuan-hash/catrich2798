@@ -1,0 +1,3 @@
+# Fluid Motion V1 — preview candidate only
+Base f4ca1e7efaacfde043f6a9b225afc46419982619. New frame scheduler, motion tokens, reversible height channel, gesture bus and header owner replace legacy shell motion on authenticated routes. Native gradebook controls are preserved; FLIP uses translate rather than scale. Footer measures once per transition and follows a fixed scroll destination; upward input cancels following. No data/API or sandbox modifications.
+Release blocked until actual authenticated routes, Chromium and WebKit desktop/tablet/mobile, physical Safari and 20-cycle performance traces pass all 24 acceptance criteria. Unit and synthetic fixture results are not full application acceptance. Do not promote merely because a Preview build is READY.

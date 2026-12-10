@@ -15,6 +15,8 @@ import GlobalPageLaunchEffect from './GlobalPageLaunchEffect.jsx';
 import GlobalWindows8Experience from './GlobalWindows8Experience.jsx';
 import GlobalEditorialBriefBar from './GlobalEditorialBriefBar.jsx';
 import GlobalPinnedNavigationHub from './GlobalPinnedNavigationHub.jsx';
+import {installHeaderStability} from '../features/fluid-motion/headerStabilityController.mjs';
+import {excludedRoute as excludedMotionRoute} from '../features/fluid-motion/gestureController.mjs';
 import GlobalNativeTextScaleReset from './GlobalNativeTextScaleReset.jsx';
 import GlobalGuestNavigationHub from './GlobalGuestNavigationHub.jsx';
 import GlobalUserProfileSettingsBridge from './GlobalUserProfileSettingsBridge.jsx';
@@ -143,6 +145,7 @@ export default function GlobalFlatNavigation(props) {
   }, [presentation.presentationMode, presentation.deviceClass, presentation.orientation, presentation.override, mobile]);
 
   useEffect(() => {
+    if(props.currentUser&&!excludedMotionRoute(props.route))return installHeaderStability({route:props.route});
     const chrome = document.querySelector('.app-shell > .bes-top-chrome');
     if (!chrome) return undefined;
 
@@ -173,7 +176,7 @@ export default function GlobalFlatNavigation(props) {
         ownedProperties.forEach((property) => chrome.style.removeProperty(property));
       }
     };
-  }, [props.route, Boolean(props.currentUser)]);
+  }, [props.route, Boolean(props.currentUser), mobile]);
 
   return (
     <>
@@ -192,7 +195,7 @@ export default function GlobalFlatNavigation(props) {
         </button>
       ) : null}
 
-      {!mobile && props.route !== 'dashboard' ? <GlobalPinnedNavigationHub route={props.route} /> : null}
+      {!mobile && props.route !== 'dashboard' && (!props.currentUser||excludedMotionRoute(props.route)) ? <GlobalPinnedNavigationHub route={props.route} /> : null}
       <GlobalPageLaunchEffect route={props.route} />
       <GlobalWindows8Experience route={props.route} />
       <GlobalWindowsPhone8Loading />

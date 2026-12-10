@@ -3,6 +3,10 @@ import { createPortal } from 'react-dom';
 import { Building2, ChevronDown, GraduationCap, Landmark, Phone, ShieldCheck, UserRound } from 'lucide-react';
 import './FooterPortfolio.css';
 import './SiteFooter.css';
+import {subscribeGestures,nextFooterStage} from '../features/fluid-motion/gestureController.mjs';
+import {createFooterRevealController} from '../features/fluid-motion/footerRevealController.mjs';
+import {schedulerFor} from '../features/fluid-motion/frameScheduler.mjs';
+export {nextFooterStage};
 
 const teacherName = 'Nguyễn Anh Tuấn';
 const profile = [
@@ -181,116 +185,39 @@ function FooterPortfolioDialog({ isVi, onClose }) {
 }
 
 
-// Two separate downward gestures at the content boundary, never a scroll trap.
-export function nextFooterStage(stage, atEnd, delta, distinct) {
-  return atEnd && delta >= 32 && distinct ? Math.min(2, stage + 1) : stage;
-}
-function useFooterReveal(enabled, routeKey, footerRef, suspended) {
-  const [stage, setStage] = React.useState(0);
-  const stageRef = React.useRef(0);
-  const frame = React.useRef(0);
-  const movingUntil = React.useRef(0);
-  const cancelReveal = React.useCallback(() => { if (frame.current) window.cancelAnimationFrame(frame.current); frame.current = 0; movingUntil.current = 0; }, []);
-  const change = React.useCallback((next, reveal = false) => {
-    cancelReveal();
-    const before = stageRef.current;
-    stageRef.current = next;
-    setStage(next);
-    if (before === next) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const duration = reduced ? 0 : 600;
-    movingUntil.current = performance.now() + duration + 80;
-    if (reveal) {
-      const start = performance.now();
-      const follow = () => {
-        frame.current = 0;
-        const footer = footerRef.current;
-        if (!footer || stageRef.current !== next) return;
-        const root = document.scrollingElement;
-        if (!root) return;
-        const rect = footer.getBoundingClientRect();
-        const chrome = document.querySelector('.app-shell > .bes-top-chrome');
-        const headerBottom = Math.max(0, chrome?.getBoundingClientRect().bottom || 0);
-        const usableHeight = Math.max(1, window.innerHeight - headerBottom);
-        const offset = rect.height > usableHeight ? rect.top - headerBottom : rect.bottom - window.innerHeight;
-        const elapsed = performance.now() - start;
-        // Follow the growing footer in the same frames as its CSS reveal.
-        // Never scroll the header or start a second smooth scroll animation.
-        if (offset > 1) root.scrollTo({top:root.scrollTop + offset,behavior:'instant'});
-        if (elapsed < duration + 50) frame.current = window.requestAnimationFrame(follow);
-      };
-      frame.current = window.requestAnimationFrame(follow);
-    }
-  }, [footerRef, cancelReveal]);
-  React.useLayoutEffect(() => {
-    change(0);
-    return cancelReveal;
-  }, [enabled, routeKey, change, cancelReveal]);
-  React.useEffect(() => {
-    if (!enabled || suspended) return;
-    let last = 0, travel = 0, used = false, touch = null;
-    const allowed = target => target instanceof Element &&
-      !target.closest('dialog,[role="dialog"],[aria-modal="true"],input,textarea,select,[contenteditable="true"]') &&
-      !!target.closest('main#bes-main-content,footer[data-app-shell-footer="true"]');
-    function atEnd(target) {
-      const footer = footerRef.current;
-      if (!footer || !allowed(target)) return false;
-      const main = document.getElementById('bes-main-content');
-      if (main?.contains(target)) {
-        for (let el = target; el && main.contains(el); el = el.parentElement) {
-          const style = getComputedStyle(el);
-          if (/auto|scroll/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 3 &&
-              el.scrollTop + el.clientHeight < el.scrollHeight - 10) return false;
-        }
-      }
-      const root = document.scrollingElement;
-      const rect = footer.getBoundingClientRect();
-      return rect.top <= window.innerHeight + 140 || root.scrollTop + root.clientHeight >= root.scrollHeight - 10;
-    }
-    function wheel(event) {
-      if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || !allowed(event.target)) return;
-      const now = performance.now();
-      if (now - last > 300) { used = false; travel = 0; }
-      last = now;
-      if (event.deltaY <= 0) { travel = 0; if (frame.current) cancelReveal(); return; }
-      if (used || performance.now() < movingUntil.current || stageRef.current === 2 || !atEnd(event.target)) return;
-      travel += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
-      const next = nextFooterStage(stageRef.current, true, travel, true);
-      if (next !== stageRef.current) { used = true; change(next, true); }
-    }
-    function start(event) {
-      if (frame.current) cancelReveal();
-      touch = event.touches.length === 1 && allowed(event.target) ? {target:event.target,y:event.touches[0].clientY,x:event.touches[0].clientX} : null;
-    }
-    function end(event) {
-      if (!touch) return;
-      const point = event.changedTouches[0], delta = touch.y - point.clientY;
-      if (Math.abs(delta) > Math.abs(touch.x - point.clientX)) {
-        const next = nextFooterStage(stageRef.current, atEnd(touch.target), delta, true);
-        if (next !== stageRef.current) change(next, true);
-      }
-      touch = null;
-    }
-    function cancel() { touch = null; }
-    function scroll() {
-      const rect = footerRef.current?.getBoundingClientRect();
-      if (performance.now() < movingUntil.current) return;
-      if (stageRef.current !== 0 && rect && rect.top > window.innerHeight + 180) change(0);
-    }
-    document.addEventListener('wheel', wheel, {capture:true,passive:true});
-    document.addEventListener('touchstart', start, {capture:true,passive:true});
-    document.addEventListener('touchend', end, {capture:true,passive:true});
-    document.addEventListener('touchcancel', cancel, true);
-    window.addEventListener('scroll', scroll, {passive:true});
-    return () => {
-      document.removeEventListener('wheel', wheel, true);
-      document.removeEventListener('touchstart', start, true);
-      document.removeEventListener('touchend', end, true);
-      document.removeEventListener('touchcancel', cancel, true);
-      window.removeEventListener('scroll', scroll);
-    };
-  }, [enabled, routeKey, suspended, footerRef, change, cancelReveal]);
-  return [stage, change];
+// React owns semantic state; the shared motion engine owns transient geometry.
+function useFooterReveal(enabled,routeKey,footerRef,suspended){
+ const [stage,setStage]=React.useState(0);
+ const stageRef=React.useRef(0),pending=React.useRef(null),controller=React.useRef(null);
+ const change=React.useCallback((next,reveal=false)=>{
+ const el=footerRef.current;if(!el||next===stageRef.current)return;
+ controller.current??=createFooterRevealController(window);
+ pending.current={from:controller.current.prepare(el,next,stageRef.current),stage:next,reveal};
+ stageRef.current=next;setStage(next);
+ },[footerRef]);
+ React.useLayoutEffect(()=>{if(!pending.current||!footerRef.current)return;const p=pending.current;pending.current=null;controller.current?.start(footerRef.current,p);},[stage,footerRef]);
+ React.useLayoutEffect(()=>{stageRef.current=0;setStage(0);return()=>{pending.current=null;controller.current?.dispose();controller.current=null;};},[enabled,routeKey]);
+ React.useEffect(()=>{
+ if(!enabled||suspended)return;
+ let usedId=null,id=null,travel=0;
+ const clock=schedulerFor(window),key={};
+ const unsubscribe=subscribeGestures(g=>{
+ const el=footerRef.current;if(!el)return false;
+ if(g.delta<0){controller.current?.interruptScroll();travel=0;return false;}
+ if(stageRef.current===2||!g.atEnd)return false;
+ if(id!==g.id){id=g.id;travel=0;}
+ if(usedId===id)return true;
+ const r=el.getBoundingClientRect(),root=document.scrollingElement;
+ const atEnd=r.top<=window.innerHeight+20||root.scrollTop+root.clientHeight>=root.scrollHeight-10;
+ if(!atEnd)return false;
+ travel+=g.delta;const next=nextFooterStage(stageRef.current,true,travel,true);
+ if(next!==stageRef.current){usedId=id;change(next,true);return true;}return false;
+ },{priority:10});
+ const onScroll=()=>clock.read(key,()=>{if(!stageRef.current||controller.current?.active)return;const r=footerRef.current?.getBoundingClientRect();if(r&&r.top>window.innerHeight+180)change(0);});
+ window.addEventListener('scroll',onScroll,{passive:true});
+ return()=>{unsubscribe();clock.cancel(key);window.removeEventListener('scroll',onScroll);};
+ },[enabled,routeKey,suspended,footerRef,change]);
+ return [stage,change];
 }
 
 export default function Footer({ language, home = false, interactive = false, routeKey = '' }) {
