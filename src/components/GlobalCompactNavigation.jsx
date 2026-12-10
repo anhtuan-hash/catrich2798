@@ -17,6 +17,7 @@ import AccountAvatar from './AccountAvatar.jsx';
 import { UserRound, LayoutGrid, EyeOff, Languages, LogOut } from 'lucide-react';
 import AugustverseDynamicHub from './AugustverseDynamicHub.jsx';
 import { useGlobalDriveMusic } from './GlobalDriveMusic.jsx';
+import NavigationMusicalKoi from './NavigationMusicalKoi.jsx';
 
 /* Render actual FFT energy only. An opaque media source is not a signal. */
 function NavigationMusicSpectrum() {
@@ -541,6 +542,7 @@ export default function GlobalCompactNavigation({
     <>
       <nav ref={rootRef} className="brian-nav" style={{isolation:'isolate'}} data-halloween-nav={seasonalHome.enabled && (route === "home" || seasonalNavbar.enabled) ? "true" : "false"} aria-label={language === 'vi' ? 'Điều hướng chính' : 'Main navigation'}>
         <NavigationMusicSpectrum />
+        <NavigationMusicalKoi navRef={rootRef} />
         <button type="button" className="brian-nav__brand" onClick={(event) => openRoute('#/home', 'BE', event)}>
           <img src="/augustverse-mark.svg" alt="" aria-hidden="true" />
           <span>@augustverse</span>
