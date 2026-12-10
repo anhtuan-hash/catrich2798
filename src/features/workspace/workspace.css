@@ -126,3 +126,5 @@
 .aws-profile-item>svg{color:#41665f}
 .aws-profile-item strong{font-size:12px;overflow-wrap:anywhere}
 .aws-profile-active{font-size:11px;color:#41665f;font-weight:600}
+
+.aws-backup-preview{flex-basis:100%;padding:10px 12px;border-left:3px solid #41665f;background:#f0eade}.aws-backup-preview strong{font-size:12px;color:#41665f}.aws-backup-preview small{margin-top:4px;line-height:1.6}
