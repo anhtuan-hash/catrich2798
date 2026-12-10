@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, BookOpen, GraduationCap, Layers, Database, PlayCircle, Search, Target } from 'lucide-react';
+import { ArrowRight, BookOpen, GraduationCap, PlayCircle, Search, Target } from 'lucide-react';
 import { canPublishDepartment } from '../utils/permissions.js';
 import {
   THPT_MAX_HTML_BYTES,
@@ -61,6 +61,10 @@ export default function THPTPracticeHub({ currentUser, language = 'vi', dashboar
   const [playerKey, setPlayerKey] = useState(0);
   const [fullscreenFallback, setFullscreenFallback] = useState(false);
   const playerRef = useRef(null);
+  const compactListRef = useRef(null);
+  useEffect(() => {
+    if (dashboardCompact && compactListRef.current) compactListRef.current.scrollTop = 0;
+  }, [dashboardCompact, query, hubLoaded, resourcesLoaded, player]);
 
   useEffect(() => subscribeThptLessons(currentUser, rows => { setHubLessons(rows); setHubLoaded(true); }), [currentUser?.id, currentUser?.email, currentUser?.role]);
   useEffect(() => subscribeApprovedThptResources(rows => { setResourceLessons(rows); setResourcesLoaded(true); }), [currentUser?.id]);
@@ -240,20 +244,19 @@ export default function THPTPracticeHub({ currentUser, language = 'vi', dashboar
   }
 
   if (dashboardCompact) {
-    const approved = lessons.filter(item => item.status === 'approved');
     const shown = filtered.filter(item => item.status === 'approved');
     const ready = hubLoaded && resourcesLoaded;
     const openFull = () => { window.location.hash = '#/tool/thpt-practice-hub'; };
-    const totalBytes = approved.reduce((sum, item) => sum + Number(item.fileSize || 0), 0);
     return <aside className="av-thpt-compact" aria-label={vi ? 'Luyện thi THPT' : 'THPT practice'} aria-busy={!ready || busy}>
       <header className="av-thpt-masthead"><span className="av-thpt-emblem"><GraduationCap size={30}/></span><div><h2>{vi ? 'LUYỆN THI THPT' : 'THPT PRACTICE'}</h2><p>{vi ? 'Kho học liệu tương tác' : 'Interactive learning library'} · B2–C1</p></div></header>
-      <div className="av-thpt-metrics"><div><BookOpen size={22}/><span><strong>{ready ? approved.length : '—'}</strong><small>{vi ? 'Bài đã duyệt' : 'Approved'}</small></span></div><div><Layers size={22}/><span><strong>{ready ? resourceLessons.length : '—'}</strong><small>{vi ? 'Từ kho học liệu' : 'Resources'}</small></span></div><div><Database size={21}/><span><strong>{ready ? formatBytes(totalBytes) : '—'}</strong><small>{vi ? 'Dung lượng' : 'Storage'}</small></span></div></div>
       <div className="av-thpt-section-title"><strong>{vi ? 'CHUYÊN ĐỀ LUYỆN THI' : 'PRACTICE MODULES'}</strong><button type="button" onClick={openFull}>{vi ? 'Xem tất cả' : 'View all'} <ArrowRight size={14}/></button></div>
-      <label className="av-thpt-search"><Search size={16}/><input aria-label={vi ? 'Tìm bài luyện thi' : 'Search practice lessons'} value={query} onChange={event => setQuery(event.target.value)} placeholder={vi ? 'Tìm chuyên đề…' : 'Find a module…'}/></label>
+      <div className="av-thpt-findbar"><Search size={16} aria-hidden="true"/><input type="text" aria-label={vi ? 'Tìm bài luyện thi' : 'Search practice lessons'} value={query} onChange={event => setQuery(event.target.value)} placeholder={vi ? 'Tìm chuyên đề…' : 'Find a module…'}/></div>
       {notice && <div className="av-thpt-notice" role="status">{notice}<button type="button" onClick={() => setNotice('')} aria-label={vi ? 'Đóng thông báo' : 'Dismiss'}>×</button></div>}
-      <div className="av-thpt-modules" role="region" aria-label={vi ? 'Danh sách bài luyện thi' : 'Practice lessons'} tabIndex={0}>
+      <div ref={compactListRef} className="av-thpt-modules" role="region" aria-label={vi ? 'Danh sách bài luyện thi' : 'Practice lessons'} tabIndex={0}>
+        <div className="av-thpt-module-grid">
         {shown.map((item, index) => <button key={item.id} type="button" className={'av-thpt-module tone-' + (index % 4)} title={item.title} disabled={busy} onClick={() => runLesson(item)}><span className="av-thpt-module-icon"><BookOpen size={19}/></span><span className="av-thpt-module-copy"><strong>{item.title}</strong><small>{item.cefr || 'B2–C1'} · {formatBytes(item.fileSize)}</small></span><PlayCircle className="av-thpt-play" size={22}/></button>)}
         {!shown.length && <p className="av-thpt-empty">{!ready ? (vi ? 'Đang tải học liệu…' : 'Loading lessons…') : (vi ? 'Không có bài phù hợp.' : 'No matching lessons.')}</p>}
+        </div>
       </div>
       <button type="button" className="av-thpt-library-link" onClick={openFull}><Target size={28}/><span><strong>{vi ? 'Kho luyện thi THPT' : 'THPT practice library'}</strong><small>{vi ? 'Chuyên đề · Bài tập tương tác' : 'Modules · Interactive practice'}</small></span><ArrowRight size={20}/></button>
     </aside>;

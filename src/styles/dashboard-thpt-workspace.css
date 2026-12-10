@@ -17,14 +17,9 @@
 .av-thpt-emblem{display:grid;place-items:center;flex:0 0 49px;width:49px;height:49px;border-radius:50%;background:#f8e7df;color:var(--av-thpt-red)}
 .av-thpt-masthead h2{font:700 clamp(18px,1.7vw,27px)/1.15 Georgia,'Times New Roman',serif!important;letter-spacing:-.025em;color:var(--av-thpt-red)!important;margin:0!important}
 .av-thpt-masthead p{font-size:12px!important;margin:5px 0 0!important;color:var(--av-thpt-ink)!important}
-.av-thpt-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.av-thpt-metrics>div{display:flex;align-items:center;gap:7px;padding:10px 7px;border:1px solid #e7ded1;border-radius:10px;background:#fffdf8;min-width:0}
-.av-thpt-metrics svg{flex-shrink:0;color:var(--av-thpt-red)}
-.av-thpt-metrics>div:nth-child(2) svg{color:#a56c27}.av-thpt-metrics>div:nth-child(3) svg{color:#a56c27}
-.av-thpt-metrics strong,.av-thpt-metrics small{display:block;line-height:1.2;overflow-wrap:anywhere}.av-thpt-metrics strong{font-size:clamp(15px,1.45vw,23px)!important;color:var(--av-thpt-ink)!important;font-variant-numeric:tabular-nums}.av-thpt-metrics small{font-size:10px!important;margin-top:3px;color:#635a4e}
 .av-thpt-section-title{display:flex;align-items:center;justify-content:space-between;gap:6px;border-left:3px solid var(--av-thpt-red);padding-left:9px}.av-thpt-section-title>strong{font-size:12px!important;color:var(--av-thpt-red)!important;letter-spacing:.035em}
 .av-thpt-section-title button{display:flex;align-items:center;gap:4px;color:var(--av-thpt-ink);background:none;border:0;padding:4px;font-size:11px!important;font-weight:700;white-space:nowrap}
-.av-thpt-search{display:flex;align-items:center;gap:8px;border:1px solid #e7ded1;border-radius:8px;padding:4px 9px;background:#fffdf8;color:#827465}.av-thpt-search input{width:100%;min-width:0;border:0!important;background:transparent!important;padding:6px 0!important;box-shadow:none!important;font-size:12px!important;color:var(--av-thpt-ink)}
+.av-thpt-findbar{display:flex;align-items:center;gap:8px;border:1px solid #e7ded1;border-radius:8px;padding:4px 9px;background:#fffdf8;color:#827465}.av-thpt-findbar input{width:100%;min-width:0;border:0!important;background:transparent!important;padding:6px 0!important;box-shadow:none!important;font-size:12px!important;color:var(--av-thpt-ink)}
 .av-thpt-modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;flex:1 1 0;max-height:none;overflow:auto;scrollbar-width:thin;scrollbar-color:#bba99a transparent;padding:2px 3px 4px 1px;min-height:100px}
 .av-thpt-module{display:flex;align-items:center;gap:7px;min-width:0;min-height:76px;text-align:left;padding:9px!important;border:1px solid #edd9d3!important;border-radius:12px!important;background:#fdf3ee!important;color:var(--av-thpt-ink)!important;box-shadow:none!important}
 .av-thpt-module.tone-1{background:#fcf6e9!important;border-color:#eadfc5!important}.av-thpt-module.tone-2{background:#eff3fa!important;border-color:#dce4f1!important}.av-thpt-module.tone-3{background:#f3eef7!important;border-color:#e6daef!important}
@@ -35,7 +30,7 @@
 .av-thpt-player-overlay{position:fixed;inset:0;z-index:2147482000;background:#fff;display:flex;align-items:stretch;justify-content:stretch}.av-thpt-player-overlay .thpt-player{width:100%!important;height:100dvh!important;min-height:0!important;margin:0!important;border:0!important;box-shadow:none!important;display:flex;flex-direction:column}.av-thpt-player-overlay .thpt-player-bar{flex-shrink:0}.av-thpt-player-overlay iframe{flex:1;min-height:0;height:0!important}
 @media(max-width:1250px){#root .app-shell[data-route="dashboard"] .bwp.bwp-with-practice .bwp-layout{grid-template-columns:minmax(215px, 1fr) minmax(0,2fr)!important}.av-thpt-compact{grid-column:1/-1}.av-thpt-modules{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:840px){#root .app-shell[data-route="dashboard"] .bwp.bwp-with-practice .bwp-layout{grid-template-columns:minmax(0,1fr)!important}.av-thpt-modules{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.av-thpt-compact{padding:10px}.av-thpt-modules{grid-template-columns:1fr}.av-thpt-metrics>div{flex-direction:column;align-items:flex-start}.av-thpt-masthead h2{font-size:21px!important}}
+@media(max-width:520px){.av-thpt-compact{padding:10px}.av-thpt-modules{grid-template-columns:1fr}.av-thpt-masthead h2{font-size:21px!important}}
 
 /* Approved Dashboard workspace V2: one shared desktop row, independently
    scrolling lists, intrinsic card heights. No changes to planner data/player. */
@@ -120,12 +115,12 @@
   font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(20px,1.7vw,27px)!important;
   font-weight:700!important;line-height:1.16!important;color:#a9211b!important;
 }
-#root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-search {
+#root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-findbar {
   display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;
   width:100%!important;min-height:36px!important;height:auto!important;max-height:none!important;
   flex:0 0 auto!important;overflow:visible!important;box-sizing:border-box!important;align-items:center!important;
 }
-#root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-search input {
+#root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-findbar input {
   display:block!important;visibility:visible!important;opacity:1!important;position:static!important;
   flex:1 1 auto!important;min-width:0!important;min-height:26px!important;height:auto!important;
 }
@@ -173,3 +168,49 @@
   #root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .bwp-row .bwp-time small {font-size:10px!important}
   #root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-compact {padding:10px!important}
 }
+
+/* Compact practice: the toolbar stays outside the scrollport; the grid is a
+   separate flow child so no row can overlap a preceding control. */
+#root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-compact {
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto auto auto minmax(0,1fr) auto!important;
+  align-content:stretch!important;align-items:stretch!important;gap:9px!important;
+}
+#root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-compact:has(.av-thpt-notice) {
+  grid-template-rows:auto auto auto auto minmax(0,1fr) auto!important;
+}
+#root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-compact.av-thpt-loading {
+  display:flex!important;justify-content:center!important;align-items:center!important;
+}
+#root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-findbar {
+  display:flex!important;position:relative!important;inset:auto!important;
+  transform:none!important;clip-path:none!important;visibility:visible!important;opacity:1!important;
+  min-height:36px!important;height:auto!important;margin:0!important;z-index:auto!important;
+}
+#root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-findbar input {
+  display:block!important;position:static!important;clip-path:none!important;visibility:visible!important;opacity:1!important;
+  transform:none!important;margin:0!important;width:100%!important;
+}
+#root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-modules {
+  display:block!important;position:relative!important;inset:auto!important;
+  transform:none!important;clip-path:none!important;min-height:0!important;height:auto!important;
+  margin:0!important;padding:3px 5px 5px 2px!important;overflow-anchor:none;
+  overflow-y:auto!important;overflow-x:hidden!important;scrollbar-gutter:stable;
+  mask-image:none!important;-webkit-mask-image:none!important;
+}
+#root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-module-grid {
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:max-content!important;
+  align-content:start!important;gap:8px!important;min-width:0!important;height:max-content!important;
+  max-height:none!important;position:static!important;margin:0!important;padding:0!important;transform:none!important;
+}
+#root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-module-grid > .av-thpt-module {
+  position:relative!important;inset:auto!important;transform:none!important;min-height:76px!important;height:auto!important;
+  margin:0!important;align-self:stretch!important;
+}
+@media(max-width:1250px){
+  #root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-compact {grid-template-rows:auto auto auto auto auto!important}
+  #root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-compact:has(.av-thpt-notice) {grid-template-rows:auto auto auto auto auto auto!important}
+  #root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-module-grid {grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:840px){#root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-module-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:520px){#root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-module-grid {grid-template-columns:minmax(0,1fr)!important}}
