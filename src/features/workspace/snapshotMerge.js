@@ -39,5 +39,5 @@ export function planSnapshotMerge(local,remote){
 }
 export function backupPayload(rows){
  const protectedIds=protectedDocumentIds(rows);
- return stableString({schemaVersion:1,records:rows.filter(r=>!r.localOnly&&!protectedIds.has(r.id)&&!protectedIds.has(r.documentId)&&!protectedIds.has(r.versionOf)&&!(Array.isArray(r.tabs)&&r.tabs.some(id=>protectedIds.has(id)))&&!['binding','draft','conflict','tombstone'].includes(r.kind)&&!['last-sync','auto-sync','backup-checkpoint'].includes(r.id)&&!(r.kind==='document'&&!r.driveFileId)).map(({blob,key,scope,...r})=>r).sort((a,b)=>a.id.localeCompare(b.id))});
+ return stableString({schemaVersion:1,records:rows.filter(r=>!r.localOnly&&!protectedIds.has(r.id)&&!protectedIds.has(r.documentId)&&!protectedIds.has(r.versionOf)&&!(Array.isArray(r.tabs)&&r.tabs.some(id=>protectedIds.has(id)))&&!['binding','draft','conflict','tombstone','content-index'].includes(r.kind)&&!['last-sync','auto-sync','backup-checkpoint'].includes(r.id)&&!(r.kind==='document'&&!r.driveFileId)).map(({blob,key,scope,...r})=>r).sort((a,b)=>a.id.localeCompare(b.id))});
 }
