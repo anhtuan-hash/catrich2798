@@ -159,3 +159,17 @@ assert.equal(mapLogin('  VanThanhPek  '), 'vanthanhpek@accounts.brianenglish.stu
 assert.equal(mapLogin('gv.001'), 'gv.001@accounts.brianenglish.studio');
 assert.equal(mapLogin('Teacher@example.com'), 'teacher@example.com');
 assert.equal(mapLogin(''), '');
+
+
+// Shared desktop/mobile logout must resolve home before auth-change guards run.
+const appSource = read('src/main.jsx');
+const logoutHandler = appSource.match(/const handleLogout = async \(\) => \{([\s\S]*?)\n  \};/)?.[1];
+assert.ok(logoutHandler);
+assert.match(appSource, /onLogout=\{handleLogout\}/);
+assert.match(appSource, /currentRoute === 'login'.*<AuthPage/);
+assert.match(appSource, /<CinematicAuthDialog/);
+const events = [];
+const runLogout = new Function('setAuthDialog','setGuestHomeNotice','sessionStorage','AUTH_DIALOG_RETURN_KEY','setRoute','window','logoutUser','setCurrentUser', 'return async () => {' + logoutHandler + '}');
+await runLogout(v=>events.push(['dialog',v]),v=>events.push(['notice',v]),{removeItem:k=>events.push(['clear',k])},'av-auth-dialog-return-v1',v=>events.push(['route',v]),{location:{replace:v=>events.push(['url',v])}},async()=>events.push(['signOut']),v=>events.push(['user',v]))();
+assert.deepEqual(events,[['dialog',null],['notice',false],['clear','av-auth-dialog-return-v1'],['route','home'],['url','#/home'],['signOut'],['user',null]]);
+console.log('PASS: shared logout returns to public home, clears pending login, and retains fallback login and popup.');
