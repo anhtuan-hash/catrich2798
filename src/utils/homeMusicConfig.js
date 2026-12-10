@@ -44,10 +44,36 @@ export function driveNativeAudioSources(input,apiKey=DRIVE_MUSIC_API_KEY){
   if(track.resourcekey)uc.searchParams.set('resourcekey',track.resourcekey);
   return [...new Set([driveAudioSource(input,apiKey),drivePublicDownloadSource(input),uc.href].filter(Boolean))];
 }
+// Local-only batch paste. Preserve existing drafts, order and resource keys.
+export const MAX_MUSIC_TRACKS=100;
+export function previewMusicLinkImport(text,existing=[]){
+  const rows=existing.filter(row=>typeof row==='string'&&row.trim());
+  const byId=new Map();
+  for(let i=0;i<rows.length;i++){
+    const track=parseDriveTrack(rows[i]);
+    if(track&&(!byId.has(track.id)||track.resourcekey&&!byId.get(track.id).track.resourcekey))byId.set(track.id,{index:i,track});
+  }
+  const result={rows,added:0,duplicates:0,upgraded:0,invalid:[],overflow:[]};
+  for(const token of String(text??'').split(/[\s,;]+/).filter(Boolean)){
+    const track=parseDriveTrack(token);
+    if(!track){result.invalid.push(token);continue;}
+    const known=byId.get(track.id);
+    if(known){
+      if(track.resourcekey&&!known.track.resourcekey){
+        rows[known.index]=track.url;byId.set(track.id,{index:known.index,track});result.upgraded++;
+      }else result.duplicates++;
+      continue;
+    }
+    if(rows.length>=MAX_MUSIC_TRACKS){result.overflow.push(token);continue;}
+    byId.set(track.id,{index:rows.length,track});rows.push(track.url);result.added++;
+  }
+  return result;
+}
+
 export function normalizeMusic(value={}){
   const src=value&&typeof value==='object'?value:{};
   const unique=new Map();
-  for(const input of Array.isArray(src.tracks)?src.tracks.slice(0,100):[]){
+  for(const input of Array.isArray(src.tracks)?src.tracks.slice(0,MAX_MUSIC_TRACKS):[]){
     const track=parseDriveTrack(input);if(track&&(!unique.has(track.id)||(track.resourcekey&&!parseDriveTrack(unique.get(track.id))?.resourcekey)))unique.set(track.id,track.url);
   }
   // Retain the previous YouTube reference without loading it.

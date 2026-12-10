@@ -127,3 +127,17 @@ assert.equal(driveNativeAudioSources(publicLink,'test-browser-key').length,3);
 assert.ok(musicSettings.includes('sessionStorage.setItem(draftKey'));
 assert.ok(player.includes('failedAll.current'));
 console.log('Native source rotation and draft preservation PASS');
+
+const {previewMusicLinkImport,MAX_MUSIC_TRACKS}=await import('../src/utils/homeMusicConfig.js');
+const other='https://drive.google.com/file/d/OtherTrack_123456/view';
+const batch=previewMusicLinkImport([input,other,other,'https://example.com/bad'].join('\n'),[publicLink,'']);
+assert.equal(batch.added,1);assert.equal(batch.upgraded,1);assert.equal(batch.duplicates,1);
+assert.deepEqual(batch.rows,[track.url,other]);assert.deepEqual(batch.invalid,['https://example.com/bad']);
+assert.deepEqual(previewMusicLinkImport(other,['unsaved invalid draft']).rows,['unsaved invalid draft',other]);
+const capped=Array.from({length:MAX_MUSIC_TRACKS},(_,i)=>'https://drive.google.com/file/d/TestTrack_'+String(i).padStart(5,'0')+'/view');
+const full=previewMusicLinkImport(other,capped);assert.equal(full.added,0);assert.deepEqual(full.overflow,[other]);assert.deepEqual(full.rows,capped);
+assert.equal(previewMusicLinkImport(other+'; '+other,[]).duplicates,1);
+assert.equal(previewMusicLinkImport(input,[track.url]).duplicates,1);
+assert.ok(musicSettings.includes('previewMusicLinkImport(bulkText,rows)'));
+assert.ok(musicSettings.includes('setRows(result.rows.length?result.rows'));
+console.log('Bulk music paste: append, deduplicate by file ID, preserve resource keys, invalid drafts and capacity PASS');
