@@ -65,3 +65,8 @@ const payload=JSON.parse(backupPayload(protectedRows));assert.deepEqual(payload.
 console.log('Workspace export source and local-only backup isolation tests passed.');
 
 assert.deepEqual(JSON.parse(backupPayload([{id:'tombstone:removed',kind:'tombstone',targetId:'removed',localOnly:true},{id:'old-event',kind:'event',documentId:'removed',title:'private'}])).records,[]);
+
+const {officeKind,officePartNames,officeCopyName}=await import('../src/features/workspace/officeCopy.js');
+assert.equal(officeKind('Document.DOCX'),'docx');assert.equal(officeKind('macro.docm'),'');assert.equal(officeCopyName('test.xlsx'),'test - edited copy.xlsx');
+assert.deepEqual(officePartNames('pptx',['ppt/slides/slide10.xml','ppt/slides/slide2.xml','ppt/notesSlides/notesSlide1.xml']),['ppt/slides/slide2.xml','ppt/slides/slide10.xml']);assert.deepEqual(officePartNames('docx',['word/document.xml','word/header1.xml']),['word/document.xml']);
+console.log('Workspace Office copy scope checks passed.');
