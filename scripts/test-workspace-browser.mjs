@@ -171,6 +171,16 @@ try{
  await expect(page.getByText('Original note',{exact:true})).toBeVisible();
  await expect(page.getByText('Other profile note',{exact:true})).toHaveCount(0);
  console.log('PASS: saved profile discovery, offline switch, remembered active profile and cross-user rejection.');
+ const metaResolution=await page.evaluate(async()=>{
+ const f=window.workspaceFixture,scope=f.scopeFor('metadata-conflict-test');
+ const d={id:'doc',kind:'document',name:'old.txt',driveFileId:'abcdefghijk',mime:'text/plain',size:4,contentRevision:'r1',tags:['old'],blob:new Blob(['keep'])};
+ await f.commitRecords(scope,[d]);const remote={...d,name:'new.txt',pinned:true};delete remote.blob;delete remote.tags;
+ await f.mergeLocalSnapshot(scope,[remote],'snapshot');const conflict=(await f.readAll(scope)).find(r=>r.kind==='conflict');
+ await f.resolveConflict(scope,conflict,'remote');const after=(await f.readAll(scope)).find(r=>r.id==='doc');
+ return {name:after.name,body:await after.blob.text(),id:after.driveFileId,pinned:after.pinned,tags:after.tags||null};
+ });
+ assert.deepEqual(metaResolution,{name:'new.txt',body:'keep',id:'abcdefghijk',pinned:true,tags:null});
+ console.log('PASS: same-file metadata conflict resolution retains original cached bytes.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
  console.log('PASS: real Chromium IndexedDB draft recovery, immutable versions, Office XML patch, account switch and zero external network.');
 }finally{await browser?.close();await server.close();}
