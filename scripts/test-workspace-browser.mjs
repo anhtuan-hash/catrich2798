@@ -109,6 +109,16 @@ try{
  });
  assert.deepEqual(uploadRace,{attached:true,name:'renamed.txt',resurrected:false,exists:false});
  console.log('PASS: upload finalization preserves concurrent rename and does not resurrect deleted document.');
+ const profileTest=await page.evaluate(async()=>{
+  const f=window.workspaceFixture,base=f.scopeFor('staff-profile-test'),first=f.separateDriveScope('staff-profile-test','google-a','google-a'),other=f.separateDriveScope('staff-profile-test','google-b','google-a'),teacher=f.scopeFor('teacher-profile-test','google-b');
+  await f.claimDriveBinding(first,'google-a');await f.claimDriveBinding(other,'google-b');await f.claimDriveBinding(teacher,'google-b');
+  await f.commitRecords(first,[{id:'one',kind:'note',body:'original'}]);await f.commitRecords(other,[{id:'one',kind:'note',body:'other Gmail'}]);
+  let wrongRejected=false;try{await f.claimDriveBinding(other,'google-a')}catch{wrongRejected=true;}
+  const read=async scope=>(await f.readAll(scope)).find(x=>x.id==='one')?.body||null;
+  return {sameLegacy:base===first,first:await read(first),other:await read(other),teacher:await read(teacher),wrongRejected};
+ });
+ assert.deepEqual(profileTest,{sameLegacy:true,first:'original',other:'other Gmail',teacher:null,wrongRejected:true});
+ console.log('PASS: independent Gmail profiles, preserved legacy workspace and staff account isolation.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
  console.log('PASS: real Chromium IndexedDB draft recovery, immutable versions, Office XML patch, account switch and zero external network.');
 }finally{await browser?.close();await server.close();}
