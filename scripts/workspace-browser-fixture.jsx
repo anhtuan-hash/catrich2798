@@ -6,5 +6,5 @@ import {readOfficeFields,patchOfficeCopy} from '../src/features/workspace/office
 import JSZip from 'jszip';
 const root=createRoot(document.getElementById('workspace-fixture'));
 const render=id=>root.render(React.createElement(WorkspaceStudio,{key:id,currentUser:{id,approved:true},language:'vi'}));
-window.workspaceFixture={render,readAll,scopeFor,commitRecords,readOfficeFields,patchOfficeCopy,JSZip};
+window.workspaceFixture={render,readAll,scopeFor,commitRecords,claimDriveBinding,mergeLocalSnapshot,resolveConflict,forgetRecord,readOfficeFields,patchOfficeCopy,JSZip};
 render('browser-test-a');
