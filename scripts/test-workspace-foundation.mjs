@@ -90,3 +90,9 @@ await assert.rejects(uploadDocument({token:'test-token',expires:Date.now()+10000
 assert.equal(requests.length,1);
 assert.match(readFileSync('src/features/workspace/WorkspaceStudio.jsx','utf8'),/commitRecords\(scope,\[edited\],\['index:'/);
 console.log('Workspace checksum reuse, local-only upload protection and atomic save wiring checks passed.');
+
+const isolationRows=[{id:'private',kind:'document',localOnly:true},{id:'view',kind:'state',active:'private'},{id:'tracking',kind:'settings',enabled:false},{id:'drive-binding',kind:'binding',account:'private-account'},{id:'snapshot-secondary',kind:'snapshot',tabs:[],secondary:'private'},{id:'position:private',kind:'position',documentId:'private'},{id:'ordinary',kind:'note',body:'safe'}];
+assert.deepEqual(JSON.parse(backupPayload(isolationRows)).records.map(x=>x.id),['ordinary']);
+assert.equal(planSnapshotMerge(isolationRows,[{id:'remote-snapshot',kind:'snapshot',secondary:'private'}]).inserts.length,0);
+assert.equal(planSnapshotMerge(isolationRows,[{id:'tracking',kind:'settings',enabled:true}]).inserts.length,0);
+console.log('Workspace device preference and protected reference isolation passed.');
