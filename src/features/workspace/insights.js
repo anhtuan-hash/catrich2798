@@ -25,7 +25,7 @@ export function csvEvidence(rows){
 export function searchRecords(rows,query){
  const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d');
  const terms=norm(query).trim().split(/\s+/).filter(Boolean);
- return rows.filter(r=>['document','project','note','task','snapshot','annotation'].includes(r.kind)&&terms.every(term=>norm([r.name,r.title,r.body,r.quote,...(Array.isArray(r.tags)?r.tags:[])].join(' ')).includes(term)));
+ return rows.filter(r=>['document','project','note','task','snapshot','annotation','folder'].includes(r.kind)&&terms.every(term=>norm([r.name,r.title,r.body,r.quote,...(Array.isArray(r.tags)?r.tags:[])].join(' ')).includes(term)));
 }
 
 export function localDay(value){
@@ -38,7 +38,7 @@ export function dailyActivity(events,days=7,now=Date.now()){
  const day=localDay(now-(days-1-i)*86400000);
  const start=Date.parse(day+'T00:00:00+07:00'),end=start+86400000;
  const group=events.filter(e=>localDay(e.createdAt)===day);
- const samples=events.filter(e=>e.action==='active.sample').map(e=>{const b=Date.parse(e.createdAt),a=b-Math.min(Number(e.durationMs)||0,15000);const lo=Math.max(a,start),hi=Math.min(b,end);return {...e,createdAt:new Date(Math.max(start,hi)||start).toISOString(),durationMs:Math.max(0,hi-lo)};});
+ const samples=events.filter(e=>e.action==='active.sample'&&Number.isFinite(Date.parse(e.createdAt))).map(e=>{const b=Date.parse(e.createdAt),a=b-Math.min(Number(e.durationMs)||0,15000);const lo=Math.max(a,start),hi=Math.min(b,end);return {...e,createdAt:new Date(Math.max(start,hi)||start).toISOString(),durationMs:Math.max(0,hi-lo)};});
  return {day,ms:unionDuration(samples),documents:new Set(group.map(e=>e.documentId).filter(Boolean)).size,events:group.filter(e=>e.action!=='active.sample').length};
  });
 }
