@@ -70,14 +70,19 @@ export async function uploadDocument(session,doc,parent){
 export async function backupRecords(session,scope,rows){
  const clean=rows.filter(x=>!['binding','draft'].includes(x.kind)).map(({blob,key,scope,...x})=>x);
  const hash=await scopeHash(scope);
+ const payload=JSON.stringify({schemaVersion:1,records:clean.sort((a,b)=>a.id.localeCompare(b.id))});
+ const digest=await scopeHash(payload);
+ const q="appProperties has { key='workspaceBackupDigest' and value='"+digest+"' } and appProperties has { key='workspaceScope' and value='"+hash+"' }";
+ const known=await drive(session,'/files?spaces=appDataFolder&fields=files(id,name)&q='+encodeURIComponent(q));
+ if(known.files?.length)return {...known.files[0],unchanged:true};
  const name='workspace.'+hash+'.'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+uid()+'.json';
- return multipart(session,{name,parents:['appDataFolder']},new Blob([JSON.stringify({schemaVersion:1,records:clean})],{type:'application/json'}));
+ return multipart(session,{name,parents:['appDataFolder'],appProperties:{workspaceScope:hash,workspaceBackupDigest:digest}},new Blob([payload],{type:'application/json'}));
 }
 export function download(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
 export async function listBackups(session,scope){
  const prefix='workspace.'+await scopeHash(scope)+'.';
- const q="name contains '"+prefix+"' and trashed = false";
+ const q="name contains '"+prefix+"'";
  const r=await drive(session,'/files?spaces=appDataFolder&pageSize=100&orderBy=createdTime%20desc&fields=files(id,name,createdTime),nextPageToken&q='+encodeURIComponent(q));
  return (r.files||[]).filter(f=>f.name.startsWith(prefix));
 }
@@ -96,12 +101,40 @@ export async function restoreBackup(session,scope,backupId){
 }
 export async function fetchDocument(session,doc){
  if(!liveDriveAllowed()||!session?.token||Date.now()>=session.expires)throw Error('Google Drive chưa kết nối hoặc đã hết hạn.');
+ if(doc.canDownload===false)throw Error('Google Drive does not permit downloading this file.');
  const fileId=encodeURIComponent(doc.driveFileId||'');
  const meta=await drive(session,'/files/'+fileId+'?fields=id,name,mimeType,size,trashed');
+ if(meta.mimeType.startsWith('application/vnd.google-apps.'))return {...doc,mime:meta.mimeType,size:null};
  if(meta.trashed||Number(meta.size)>20*1024*1024)throw Error('File không khả dụng hoặc vượt giới hạn 20 MB.');
  const response=await fetch(API+'/files/'+fileId+'?alt=media',{headers:{Authorization:'Bearer '+session.token},cache:'no-store'});
  if(!response.ok)throw Error('Google Drive HTTP '+response.status);
  const blob=await response.blob();
  if(blob.size>20*1024*1024)throw Error('File vượt giới hạn 20 MB.');
  return {...doc,blob,mime:meta.mimeType,size:blob.size};
+}
+
+export function driveIdsFromLinks(input){
+ const ids=new Set();
+ for(const word of String(input||'').split(/[\s,;]+/)){
+  try{const u=new URL(word);if(u.protocol!=='https:'||!['drive.google.com','docs.google.com'].includes(u.hostname))continue;
+   const id=u.pathname.match(/\/d\/([A-Za-z0-9_-]+)/)?.[1]||u.searchParams.get('id');
+   if(id&&/^[A-Za-z0-9_-]{10,160}$/.test(id))ids.add(id);
+  }catch{}
+ }return [...ids];
+}
+export async function linkDriveDocument(session,id){
+ if(!/^[A-Za-z0-9_-]{10,160}$/.test(id))throw Error('Invalid Drive ID');
+ const f=await drive(session,'/files/'+encodeURIComponent(id)+'?fields=id,name,mimeType,size,trashed,webViewLink,capabilities(canDownload,canEdit)');
+ if(f.trashed||f.mimeType==='application/vnd.google-apps.folder')throw Error('File unavailable or is a folder');
+ return record('document',{name:f.name,mime:f.mimeType,size:f.size?Number(f.size):null,driveFileId:f.id,driveUrl:f.webViewLink,source:'drive',canDownload:f.capabilities?.canDownload!==false});
+}
+export async function createGoogleDocument(session,parent,name,type){
+ const mime={doc:'application/vnd.google-apps.document',sheet:'application/vnd.google-apps.spreadsheet',slides:'application/vnd.google-apps.presentation'}[type];
+ if(!mime)throw Error('Invalid Google document type');
+ const f=await drive(session,'/files?fields=id,name,mimeType,webViewLink',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,parents:[parent],mimeType:mime})});
+ return record('document',{name:f.name,mime:f.mimeType,size:null,driveFileId:f.id,driveUrl:f.webViewLink,source:'drive'});
+}
+export async function withWorkspaceLock(scope,action,fn){
+ if(navigator.locks?.request)return navigator.locks.request('augustophile:'+scope+':'+action,{ifAvailable:true},lock=>lock?fn():false);
+ return fn();
 }
