@@ -47,3 +47,10 @@ assert.ok(heroCss.includes('font-family:"AV Hue Calligraphy"'));
 assert.ok(heroCss.includes('white-space:nowrap!important;overflow-wrap:normal!important'));
 assert.ok(heroCss.includes('row-gap:clamp(8px,.65vw,10px)'));
 console.log('PASS: shared Dashboard native calligraphy, single-line name, SVG connector and compact planner layout (source contract).');
+
+const planner=fs.readFileSync('src/components/DashboardWorkPlanner.jsx','utf8');
+assert.ok(!planner.includes('className="bwp-stats"'));
+assert.ok(planner.includes('className="bwp-layout"')&&planner.includes('{counts[key]}'));
+assert.ok(heroCss.includes('.editorial-hero-heading h1{color:var(--av-panorama-red)!important;'));
+assert.ok(heroCss.includes('grid-template-rows:auto!important;padding:4px 0 10px!important'));
+console.log('PASS: red-ink name and no redundant dashboard summary strip; calendar filters retained.');
