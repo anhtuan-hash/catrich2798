@@ -44,3 +44,11 @@ const {planSnapshotMerge,backupPayload}=await import('../src/features/workspace/
 const local=[{id:'a',kind:'note',body:'local'},{id:'d',kind:'document',name:'local',driveFileId:'abcdefghijk'},{id:'tombstone:b',kind:'tombstone',targetId:'b'}];
 const remote=[{id:'a',kind:'note',body:'remote'},{id:'d',kind:'document',name:'remote',driveFileId:'abcdefghijk'},{id:'b',kind:'note',body:'deleted'},{id:'c',kind:'note',body:'new'}];
 const plan=planSnapshotMerge(local,remote);assert.deepEqual(plan.inserts.map(r=>r.id),['c']);assert.equal(plan.conflicts.length,2);assert.equal(plan.conflicts[0].canReplace,true);assert.equal(plan.conflicts[1].canReplace,false);assert.deepEqual(plan.skipped,['b']);assert.equal(backupPayload([{id:'a',kind:'note',body:'x'},{id:'backup-checkpoint',kind:'settings',digest:'different'}]),backupPayload([{body:'x',kind:'note',id:'a'}]));console.log('Workspace snapshot comparison and stable backup payload tests passed.');
+
+const {dailyActivity,localDay,projectRelations,parseTags}=await import('../src/features/workspace/insights.js');
+assert.equal(localDay('2026-12-09T17:00:00Z'),'2026-12-10');
+assert.equal(dailyActivity([{action:'active.sample',createdAt:'2026-12-09T17:00:05Z',durationMs:15000}],2,Date.parse('2026-12-10T08:00:00Z'))[0].ms,10000);
+assert.equal(dailyActivity([{action:'active.sample',createdAt:'2026-12-09T17:00:05Z',durationMs:15000}],2,Date.parse('2026-12-10T08:00:00Z'))[1].ms,5000);
+assert.deepEqual(parseTags('a,b,a, tiếng Anh'),['a','b','tiếng Anh']);
+assert.equal(projectRelations([{id:'1',kind:'document',projectId:'p'},{id:'2',kind:'note',projectId:'q'}],'p').documents.length,1);
+console.log('Workspace activity, tags and relationship tests passed.');
