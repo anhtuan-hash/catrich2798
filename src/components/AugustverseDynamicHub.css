@@ -54,8 +54,25 @@ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hu
 .av-hub-recent button{border:1px solid #dfdbea;border-radius:7px;background:#f5f2fc;color:#514883;padding:4px 6px;font-size:11px;cursor:pointer}
 @keyframes av-hub-enter{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:none}}
 @media(max-width:1550px){.av-dynamic-hub .av-hub-summary{gap:7px}.av-dynamic-hub .av-hub-clock{padding-left:8px;min-width:58px}.av-hub-weather-icon svg{width:20px;height:20px}}
-@media(max-width:1360px){html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub{gap:5px!important;padding-left:7px!important}.av-hub-weather{display:none}.av-hub-clock{border:0;padding-left:0!important}}
-@media(max-width:1150px){.av-hub-clock{display:none}.av-hub-compact{display:grid;place-items:center;width:25px;height:30px}.av-hub-compact svg{width:20px;height:20px}}
+/* Retain both weather and time on the shared desktop navigation. Compact
+   the information, not the feature, so the island stays clear of Settings. */
+@media(max-width:1360px){
+  html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub{gap:4px!important;padding:3px 4px 3px 7px!important}
+  .av-dynamic-hub .av-hub-summary{gap:5px;padding:0 2px}
+  .av-dynamic-hub .av-hub-weather{display:flex;gap:3px;flex-shrink:0}
+  .av-dynamic-hub .av-hub-weather-icon svg{width:17px;height:17px}
+  .av-dynamic-hub .av-hub-clock{display:flex;border-left:1px solid var(--av-glass-line);padding-left:5px;min-width:50px}
+  .av-dynamic-hub .av-hub-summary b{font-size:13px}
+  .av-dynamic-hub .av-hub-summary small{font-size:8px}
+}
+@media(max-width:1150px){
+  .av-dynamic-hub .av-hub-weather-icon{display:none}
+  .av-dynamic-hub .av-hub-summary{gap:4px}
+  .av-dynamic-hub .av-hub-clock{padding-left:4px;min-width:45px}
+  .av-dynamic-hub .av-hub-summary b{font-size:12px}
+  .av-dynamic-hub .av-hub-summary small{font-size:8px}
+  .av-dynamic-hub .av-hub-compact{display:none}
+}
 @media(max-width:1000px){html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__account>strong,html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .av-dynamic-hub .brian-nav__account>i{display:none!important}}
 @media(prefers-reduced-motion:reduce){.av-hub-panel{animation:none!important}}
 
