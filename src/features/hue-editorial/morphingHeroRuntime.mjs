@@ -6,6 +6,8 @@ export {nextHeroGesture,excludedRoute};
 export const COLLAPSE_DISTANCE=56,EXPAND_DISTANCE=24,MORPH_DURATION=MOTION.heroCollapse;
 const CANDIDATES='.aug-hero,[data-av-dashboard-size="true"],.hero-cms:not(.hero-cms--editor-preview)';
 const EXCLUDED='[role="dialog"],dialog,[aria-modal="true"],[hidden],[inert],.hero-editor,.hero-editor-preview,.hero-cms--editor-preview,[data-settings-hero-editor]';
+// Dashboard retains its full, responsive hero geometry; other routes still morph.
+const heroMorphExcluded=route=>route==='dashboard'||excludedRoute(route);
 const BAR='.av-morph-summary';
 const META='.aug-meta span,.route-hero-stat,.editorial-hero-meta span,.hr-campus-hero__meta span,.lcs-hero-meta span,.hero-cms__meta span';
 const CONTROLS='select:not([disabled])';
@@ -76,6 +78,7 @@ export function installMorphingHeroes({doc=document,win=window}={}){
   if(hero.style.getPropertyValue('--av-morph-top')!==value)hero.style.setProperty('--av-morph-top',value);
  }
  function apply(compact){
+ if(heroMorphExcluded(root.querySelector('.app-shell')?.dataset.route))return;
  if(!hero||!bar||state.compact===compact)return;
  const node=hero,from=node.getBoundingClientRect().height,wasMoving=motion.active;
  const nodes=[...node.querySelectorAll('.aug-hero-content h1,.aug-hero-selectors,.aug-meta')],before=new Map(nodes.map(el=>[el,el.getBoundingClientRect()]));
@@ -94,7 +97,7 @@ export function installMorphingHeroes({doc=document,win=window}={}){
   if(disposed)return;
   const shell=root.querySelector('.app-shell');
   const next= shell?.querySelector('main#bes-main-content');
-  if(!next||excludedRoute(shell.dataset.route)){clearHero();main=null;return;}
+  if(!next||heroMorphExcluded(shell.dataset.route)){clearHero();main=null;return;}
   const all=[...next.querySelectorAll(CANDIDATES)].filter(el=>!el.closest(EXCLUDED)&&visible(el)&&(!el.matches('.hero-cms')||el.querySelector('h1,h2')));
   const found=all.find(el=>!all.some(other=>other!==el&&other.contains(el)));
   const nextScreen=found?.dataset.heroScreen||'';
@@ -112,6 +115,7 @@ export function installMorphingHeroes({doc=document,win=window}={}){
  }
  function schedule(){if(!disposed)clock.read(scanKey,scan);}
  const unsubscribe=subscribeGestures(g=>{
+ if(heroMorphExcluded(root.querySelector('.app-shell')?.dataset.route))return false;
  if(!hero||!main||!main.contains(g.target)||hero.contains(g.target)||g.target.closest(EXCLUDED))return false;
  if(!state.compact&&hero.contains(doc.activeElement))return false;
  if(lastId!==g.id)state={...state,travel:0,direction:0};lastId=g.id;
