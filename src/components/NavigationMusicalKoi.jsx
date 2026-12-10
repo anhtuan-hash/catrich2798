@@ -20,7 +20,7 @@ const TAIL_PERIOD=[430,310,365,405,340];
 const TAIL_AMPLITUDE=[15,20,17,16,19];
 // Shared, non-personal animation state. Absolute wall time, not render frames,
 // determines the current phase. Same-origin tabs share the same random route.
-const TIMELINE_KEY='av-living-koi-school-timeline-v2';
+const TIMELINE_KEY='av-living-koi-independent-v3';
 const PRESENCE_KEY='av-living-koi-presence-v1';
 const MUSIC_OFF_KEY='av-drive-music-off-v1';
 const PRESENCE_TTL=90000;
@@ -34,10 +34,11 @@ function writeShared(key,value){
   try{if(value==null)window.localStorage.removeItem(key);else window.localStorage.setItem(key,JSON.stringify(value));}catch{}
 }
 function readTimeline(){
-  const value=readShared(TIMELINE_KEY,memoryTimeline);
-  if(!value||!Number.isFinite(value.start)||!Array.isArray(value.phases)||!value.phases.length||value.phases.length>80)return null;
-  if(!value.phases.every(p=>p&&Number.isFinite(p.duration)&&p.duration>0&&Array.isArray(p.from)&&Array.isArray(p.to)&&p.from.length===SCHOOL_SIZE&&p.to.length===SCHOOL_SIZE&&[...p.from,...p.to].every(q=>q&&['f','offset','face','alpha','lift'].every(k=>Number.isFinite(q[k])))))return null;
-  return value;
+  const v=readShared(TIMELINE_KEY,memoryTimeline);
+  const validPose=q=>q&&['f','offset','face','alpha','lift'].every(k=>Number.isFinite(q[k]));
+  if(!v||!Number.isFinite(v.start)||!Number.isFinite(v.duration)||v.duration<60000||v.duration>240000||!Array.isArray(v.tracks)||v.tracks.length!==SCHOOL_SIZE)return null;
+  if(!v.tracks.every(t=>Array.isArray(t)&&t.length>0&&t.length<150&&t.every(p=>p&&Number.isFinite(p.duration)&&p.duration>0&&validPose(p.from)&&validPose(p.to))))return null;
+  return v;
 }
 function saveTimeline(value){memoryTimeline=value;writeShared(TIMELINE_KEY,value);}
 function offRequested(){
@@ -56,22 +57,11 @@ function publishPresence(playing){
   }
 }
 function resolveTimeline(nav,g,existing){
-  const now=Date.now();
-  const shared=readTimeline();
-  const candidate=shared||existing;
-  if(candidate){
-    const duration=candidate.phases.reduce((sum,p)=>sum+p.duration,0);
-    const elapsed=Math.max(0,now-candidate.start);
-    if(elapsed<duration)return candidate;
-    // If no tab rendered the boundary, keep the clock moving and start a new
-    // random itinerary at the previous cycle boundary, not at page mount.
-    const next={start:now-(elapsed%duration),phases:makeJourney(nav,g)};
-    const nextDuration=next.phases.reduce((sum,p)=>sum+p.duration,0);
-    if(now-next.start>=nextDuration)next.start=now-((now-next.start)%nextDuration);
-    saveTimeline(next);return next;
-  }
-  const value={start:now,phases:makeJourney(nav,g)};
-  saveTimeline(value);return value;
+  const now=Date.now(),candidate=readTimeline()||existing;
+  if(candidate&&now-candidate.start<candidate.duration)return candidate;
+  const next=makeJourney(nav,g);
+  next.start=candidate?now-((now-candidate.start)%candidate.duration)%next.duration:now;
+  saveTimeline(next);return next;
 }
 // V5: restrained, logo-derived curves, an articulated tail and a tiny cut-out eye.
 // Tail motion modifies the contour itself, never creates a detached stroke.
@@ -98,23 +88,22 @@ const softBlink = (t,period) => {
 const rand=(a,b)=>a+Math.random()*(b-a);
 const pick=items=>items[Math.floor(Math.random()*items.length)];
 const pose=(f,offset=0,face=1,alpha=1,lift=0)=>({f,offset,face,alpha,lift});
-const home=()=>MEMBERS.map(()=>pose(0,0,1,0));
-const routePose=(f,face=1,formation='stream')=>{
-  const offsets=formation==='fan'?[43,12,-15,-39,-64]:formation==='cluster'?[48,17,-15,-43,-67]:[62,22,-13,-43,-70];
-  const lifts=formation==='fan'?[0,6,1,5,0]:formation==='cluster'?[0,2,6,1,5]:[0,3,0,4,1];
-  return MEMBERS.map(i=>pose(f,offsets[i]*face,face,1,lifts[i]));
-};
-const meetingPose=(f,face=1)=>[
-  pose(f,-25,1),pose(f,25,-1,1,2),
-  pose(f,-56,1,1,3),pose(f,54,-1,1,5),pose(f,78,-1,1,1)
+const home=()=>pose(0,0,1,0,0);
+const RESTS=[
+  ['nap','peek','nod','bubbles'],
+  ['happy','bubbles','peek','nod'],
+  ['peek','nap','happy','bubbles'],
+  ['nod','peek','nap','bubbles'],
+  ['happy','peek','bubbles','nap']
 ];
+const SPEED=[35,27,31,38,29]; // milliseconds per pixel, independently paced
 const clampF=f=>clamp(f,0,1);
 
 // Build each outing from actual, visible navigation targets. No synthetic
 // clicks, focus changes, class mutations or event interception are performed.
 function visibleStops(nav,g){
   const rect=nav.getBoundingClientRect();
-  const nodes=nav.querySelectorAll('.brian-nav__primary [data-nav-key], .brian-nav__primary button, .brian-nav__primary a');
+  const nodes=nav.querySelectorAll('[data-nav-key], .brian-nav__primary button, .brian-nav__primary a');
   const result=[];
   for(const node of nodes){
     const box=node.getBoundingClientRect();
@@ -127,52 +116,74 @@ function visibleStops(nav,g){
   }
   return result.sort((a,b)=>a-b);
 }
+// Each individual owns its own itinerary, direction, speed and resting time.
 function makeJourney(nav,g){
-  const phases=[];let previous=home();
-  const add=(kind,duration,to,extra={})=>{
-    phases.push({kind,duration,from:previous,to,...extra});previous=to;
-  };
-  const move=(to,kind='swim')=>{
-    const px=Math.max(...to.map((p,i)=>Math.abs((p.f-previous[i].f)*(g.right-g.left)+p.offset-previous[i].offset)));
-    add(kind,Math.max(2000,px*rand(24,32)),to);
-  };
+  const duration=rand(132000,152000), width=g.right-g.left;
   const all=visibleStops(nav,g);
-  // Randomly sample real tabs, but cover the full hub on every round trip.
-  const chosen=all.filter(()=>Math.random()<.72);
-  const stops=(chosen.length>=2?chosen:all).slice(0,8);
-  if(!stops.length)stops.push(.22,.45,.68);
-  add('dock',rand(3000,5200),home());
-  add('leave',4400,routePose(0));
-  let encounter=pick(stops);
-  for(const f of stops){
-    move(routePose(f));
-    const kind=f===encounter?'greet':pick(['peek','bubbles','happy','nap','nod']);
-    add(kind,rand(3200,5700),routePose(f),{target:f,lead:pick(MEMBERS)});
-    if(Math.random()<.42){add('formation',2400,routePose(f,1,'fan'));add('schoolRest',rand(3200,5100),routePose(f,1,'fan'),{lead:pick(MEMBERS)});add('regroup',2400,routePose(f));}
-    if(f===encounter){
-      const pair=meetingPose(f);
-      add('approach',2200,pair);
-      add(pick(['chat','dance','kiss','schoolRest']),rand(3800,5600),pair,{target:f});
-      add('regroup',2100,routePose(f));
+  const stops=all.length?all:[.15,.32,.49,.67,.84];
+  const pool=[0,...stops,1];
+  const meeting=pick(stops), first=pick(MEMBERS), second=pick(MEMBERS.filter(i=>i!==first));
+  const meetAt=duration*.47, meetLength=rand(4000,6000);
+  const meetAction=pick(['chat','dance','kiss']);
+  const tracks=MEMBERS.map(i=>{
+    const phases=[];let time=0,previous=home();
+    const lift=[0,3,6,2,5][i];
+    const add=(kind,ms,to,extra={})=>{
+      if(ms<1)return;
+      phases.push({kind,duration:ms,from:previous,to,...extra});time+=ms;previous=to;
+    };
+    const rest=ms=>add(pick(RESTS[i]),ms,previous);
+    const location=(f,face=previous.face,offset=0)=>pose(f,offset,face,1,lift);
+    const cost=(from,to)=>{
+      const dx=(to.f-from.f)*width+to.offset-from.offset;
+      return (Math.abs(dx)>2&&Math.sign(dx)!==from.face?1500:0)+Math.max(1500,Math.abs(dx)*SPEED[i])+((Math.abs(dx)>2?Math.sign(dx):from.face)!==to.face?1500:0);
+    };
+    const go=to=>{
+      const dx=(to.f-previous.f)*width+to.offset-previous.offset;
+      const face=Math.abs(dx)>2?Math.sign(dx):previous.face;
+      if(face!==previous.face)add('turn',1500,{...previous,face});
+      if(Math.abs(dx)>2)add('swim',Math.max(1500,Math.abs(dx)*SPEED[i]),{...to,face});
+      else if(previous.f!==to.f||previous.offset!==to.offset)add('swim',1500,{...to,face});
+      if(previous.face!==to.face)add('turn',1500,{...previous,face:to.face});
+    };
+    // Explore only destinations that leave sufficient time to reach the next
+    // optional meeting or home; never accelerate to catch another fish.
+    const wanderUntil=(deadline,goal)=>{
+      for(let n=0;n<25;n++){
+        const remaining=deadline-time;
+        const candidates=pool.filter(f=>Math.abs(f-previous.f)>.055).map(f=>location(f,Math.sign(f-previous.f))).filter(p=>cost(previous,p)+cost(p,goal)+2800<remaining);
+        if(!candidates.length)break;
+        const next=pick(candidates);go(next);
+        const spare=deadline-time-cost(previous,goal);
+        rest(Math.min(rand(2700,6800),Math.max(0,spare)));
+      }
+      go(goal);
+      while(deadline-time>1)rest(Math.min(deadline-time,rand(3000,7000)));
+    };
+    const depart=rand(1700,4200)+i*rand(1100,2100);
+    add('dock',depart,home());
+    add('leave',rand(2100,3100),location(0,1));
+    if(i===first||i===second){
+      const side=i===first?1:-1;
+      const target=location(meeting,side,-side*26);
+      wanderUntil(meetAt,target);
+      add(meetAction,meetLength,target,{side});
     }
+    const returnAt=duration-rand(13000,26000)-i*700;
+    wanderUntil(returnAt,location(0,-1));
+    add('home',rand(2200,3500),home());
+    add('dock',duration-time,home());
+    return phases;
+  });
+  return {duration,tracks,start:0};
+}
+function phaseAt(track,elapsed){
+  let time=elapsed;
+  for(const p of track){
+    if(time<p.duration)return {phase:p,u:clamp(time/p.duration,0,1)};
+    time-=p.duration;
   }
-  move(routePose(1));
-  add('turn',4400,routePose(1,-1));
-  const back=stops.filter(()=>Math.random()<.72).reverse();
-  if(!back.length)back.push(stops[Math.floor(stops.length/2)]);
-  const duet=pick(back);
-  for(const f of back){
-    move(routePose(f,-1));
-    if(f===duet){
-      const pair=meetingPose(f);
-      add('approach',2200,pair);
-      add(pick(['chat','dance','kiss','schoolRest']),rand(3800,5400),pair,{target:f});
-      add('regroup',2100,routePose(f,-1));
-    }else add(pick(['peek','bubbles','happy','nap','nod']),rand(2800,4500),routePose(f,-1),{target:f,lead:pick(MEMBERS)});
-  }
-  move(routePose(0,-1));
-  add('home',4600,home());
-  return phases;
+  return {phase:track[track.length-1],u:1};
 }
 export default function NavigationMusicalKoi({navRef}) {
   const music=useGlobalDriveMusic(), playing=Boolean(music?.playing);
@@ -255,7 +266,7 @@ export default function NavigationMusicalKoi({navRef}) {
           node.setAttribute('opacity',String(p.alpha*p.bubble*Math.sin(age*Math.PI)*.65));
         });
       });
-      setAway(poses.some(p=>p.alpha>.12));last=poses;
+      setAway(poses[0].alpha>.12);last=poses;
     };
     const tick=now=>{
       frame=0;if(disposed)return;
@@ -282,48 +293,41 @@ export default function NavigationMusicalKoi({navRef}) {
         }));
         if(u>=1){dock();if(isActive())frame=requestAnimationFrame(tick);return;}
       }else{
-        if(!timeline||wall-timeline.start>=timeline.phases.reduce((sum,p)=>sum+p.duration,0))timeline=resolveTimeline(nav,g,timeline);
+        if(!timeline||wall-timeline.start>=timeline.duration)timeline=resolveTimeline(nav,g,timeline);
         clock=Math.max(0,wall-timeline.start);
-        let phaseTime=clock,index=0;
-        const phases=timeline.phases;
-        while(index<phases.length-1&&phaseTime>=phases[index].duration){phaseTime-=phases[index].duration;index++;}
-        const phase=phases[index],kind=phase.kind,u=clamp(phaseTime/phase.duration,0,1);
-        if(kind==='dock'){hide();last=null;}
-        else{
-          const poses=fish.map((_,i)=>{
-            const delay=kind==='leave'?i*.115:kind==='home'?(SCHOOL_SIZE-1-i)*.085:kind==='turn'?i*.065:0;
-            const local=clamp((u-delay)/(1-delay),0,1);
-            const s=ease(local),e=Math.sin(local*Math.PI),wave=Math.sin(local*Math.PI*2);
-            const from=kind==='leave'?homeAt(g,i):at(phase.from[i],g,i);
-            const to=kind==='home'?homeAt(g,i):at(phase.to[i],g,i);
-            const p=interpolate(from,to,s);
-            p.bend=Math.sin(clock/TAIL_PERIOD[i]+i*1.7)*TAIL_AMPLITUDE[i];
-            if(kind==='leave'||kind==='home'){p.y-=5*e;p.angle=(i?5:-6)*e;}
-            else if(kind==='swim'){p.y+=Math.sin(local*Math.PI*4+i*.7)*1.6*e;p.angle=p.face*Math.sin(local*Math.PI*4)*3*e;}
-            else if(kind==='turn'){p.y-=5*e;p.angle=-8*e;}
-            else if(kind==='approach'||kind==='regroup'||kind==='formation'){p.y-=2*e*Math.sin((i+1)*1.2);}
-            else if(['chat','dance','kiss'].includes(kind)){
-              // The leading pair meets; the other three stay nearby and respond.
-              const sign=i===0?1:-1;
-              const pair=i<2;
-              if(kind==='chat'){p.angle=p.face*8*Math.sin(local*Math.PI*2+i*.65)*e;p.bubble=e*(pair?Math.max(0,sign*wave):.18*Math.max(0,Math.sin(local*Math.PI*2+i)));p.blink=i%2===0?local>.28&&local<.34:local>.61&&local<.67;}
-              if(kind==='dance'){p.y-=Math.pow(Math.sin(local*Math.PI*2+i*.8),2)*5*e;p.angle=sign*10*wave*e;p.bend*=1+.35*e;p.smile=1;}
-              if(kind==='kiss'){p.x+=pair?sign*6*e:0;p.y-=3*e;p.blink=pair&&local>.42&&local<.58;p.bubble=(pair?.45:.10)*e;p.smile=1;}
-            }else{
-              // At each real tab the lead fish reacts; its companion answers.
-              const lead=i===phase.lead, response=(lead?1:.42)*(i?1.12:.88);
-              if(kind==='schoolRest'){p.bend*=.25;p.y+=Math.sin(local*Math.PI*2+i*.4)*1.4*e;p.blink=local>.22+i*.05&&local<.69+i*.04;p.bubble=lead?.35*e:0;}
-              p.bend*=.55;
-              if(kind==='peek'||kind==='greet'){p.y-=3*e*response;p.angle=-p.face*9*wave*e*response;p.blink=lead?local>.28&&local<.34:local>.59&&local<.66;}
-              if(kind==='bubbles'){p.y-=2*e;p.angle=-p.face*5*e;p.bubble=e*(lead?1:i%2===0?.25:0);}
-              if(kind==='happy'){p.y-=5*Math.pow(Math.sin(local*Math.PI*2+i*.65),2)*e*response;p.angle=p.face*8*wave*e*response;p.bend*=1+e;p.smile=1;}
-              if(kind==='nap'){p.y+=1.2*e;p.bend*=.35;p.blink=lead&&local>.22&&local<.78;p.stretch=1+.04*wave*e;}
-              if(kind==='nod'){p.angle=p.face*9*Math.sin(local*Math.PI*4+i*.4)*e*response;p.bubble=.35*e;}
-            }
-            return p;
-          });
-          render(poses);
+        const poses=fish.map((_,i)=>{
+          const {phase,u}=phaseAt(timeline.tracks[i],clock),kind=phase.kind;
+          if(kind==='dock')return homeAt(g,i);
+          const s=ease(u),e=Math.sin(u*Math.PI),wave=Math.sin(u*Math.PI*2);
+          const from=kind==='leave'?homeAt(g,i):at(phase.from,g,i);
+          const to=kind==='home'?homeAt(g,i):at(phase.to,g,i);
+          const p=interpolate(from,to,s);
+          p.bend=Math.sin(clock/TAIL_PERIOD[i]+i*1.7)*TAIL_AMPLITUDE[i];
+          if(kind==='leave'||kind==='home'){p.y-=5*e;p.angle=(i%2?5:-6)*e;}
+          else if(kind==='swim'){p.y+=Math.sin(u*Math.PI*(2+i%3)*2+i*.7)*1.9*e;p.angle=p.face*Math.sin(u*Math.PI*4+i*.4)*3*e;}
+          else if(kind==='turn'){p.y-=4*e;p.angle=-8*e;}
+          else if(kind==='chat'){p.angle=p.face*8*wave*e;p.bubble=e*Math.max(0,phase.side*wave);p.blink=phase.side===1?u>.28&&u<.34:u>.61&&u<.67;}
+          else if(kind==='dance'){p.y-=Math.pow(Math.sin(u*Math.PI*2+i*.8),2)*5*e;p.angle=p.face*10*wave*e;p.bend*=1+.35*e;p.smile=1;}
+          else if(kind==='kiss'){p.x+=phase.side*6*e;p.y-=3*e;p.blink=u>.42&&u<.58;p.bubble=.45*e;p.smile=1;}
+          else {
+            p.bend*=.55;
+            if(kind==='peek'){p.y-=3*e;p.angle=-p.face*9*wave*e;p.blink=u>.28&&u<.34;}
+            if(kind==='bubbles'){p.y-=2*e;p.angle=-p.face*5*e;p.bubble=e;}
+            if(kind==='happy'){p.y-=5*Math.pow(Math.sin(u*Math.PI*2),2)*e;p.angle=p.face*8*wave*e;p.bend*=1+e;p.smile=1;}
+            if(kind==='nap'){p.y+=1.2*e;p.bend*=.35;p.blink=u>.22&&u<.78;p.stretch=1+.04*wave*e;}
+            if(kind==='nod'){p.angle=p.face*9*Math.sin(u*Math.PI*4)*e;p.bubble=.35*e;}
+          }
+          return p;
+        });
+        // Small vertical separation during natural crossings, without changing
+        // direction or forcing a formation. The effect is continuous.
+        for(let i=0;i<poses.length;i++)for(let j=i+1;j<poses.length;j++){
+          const a=poses[i],b=poses[j];
+          if(a.alpha<.7||b.alpha<.7)continue;
+          const near=clamp(1-Math.abs(a.x-b.x)/24,0,1);
+          if(near>0)b.y-=near*3;
         }
+        render(poses);
       }
       frame=requestAnimationFrame(tick);
     };
