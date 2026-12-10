@@ -3,7 +3,7 @@ import { APPS, SPECIAL_TOOLS } from './apps.js';
 import { isRetiredApp } from './retiredApps.js';
 
 export const ROUTE_APP_SHORTCUTS = [
-  { slug:'workspace-studio',route:'workspace',visibilityId:'route:workspace',icon:'WS',tone:'blue',title:'Workspace Studio',titleVi:'Không gian làm việc',desc:'Personal local-first workspace',descVi:'Tài liệu, ghi chú, dự án và nhật ký cá nhân',status:'Local first',statusVi:'Google Drive · Local first',group:'Management',groupVi:'Quản lý' },
+  { slug:'workspace-studio',route:'workspace',adminOnly:true,visibilityId:'route:workspace',icon:'WS',tone:'blue',title:'Workspace Studio',titleVi:'Không gian làm việc',desc:'Personal local-first workspace',descVi:'Tài liệu, ghi chú, dự án và nhật ký cá nhân',status:'Admin pilot · Local first',statusVi:'Admin · Thử nghiệm',group:'Management',groupVi:'Quản lý' },
   { slug: 'ttcm-hub', route: 'work-hub', visibilityId: 'route:work-hub', icon: 'TC', tone: 'red', group: 'School Management', groupVi: 'Quản lý trường học', title: 'Department Channel', titleVi: 'Kênh TTCM', desc: 'Department communications, work schedule, personnel and teacher files.', descVi: 'Trao đổi, lịch làm việc, nhân sự và lịch sử tệp giáo viên.', status: 'Department workspace', statusVi: 'Không gian tổ chuyên môn', hideable: false },
   {
     slug: 'photo-slideshow', route: 'slideshow', visibilityId: 'route:slideshow', icon: 'PS', tone: 'blue',
