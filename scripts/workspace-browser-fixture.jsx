@@ -1,0 +1,10 @@
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import WorkspaceStudio from '../src/features/workspace/WorkspaceStudio.jsx';
+import {readAll,scopeFor,commitRecords} from '../src/features/workspace/core.js';
+import {readOfficeFields,patchOfficeCopy} from '../src/features/workspace/officeCopy.js';
+import JSZip from 'jszip';
+const root=createRoot(document.getElementById('workspace-fixture'));
+const render=id=>root.render(React.createElement(WorkspaceStudio,{key:id,currentUser:{id,approved:true},language:'vi'}));
+window.workspaceFixture={render,readAll,scopeFor,commitRecords,readOfficeFields,patchOfficeCopy,JSZip};
+render('browser-test-a');
