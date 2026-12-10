@@ -99,7 +99,7 @@ export async function restoreBackup(session,scope,backupId){
  if(!backups.some(f=>f.id===backupId))throw Error('Bản sao lưu không thuộc Workspace này.');
  const data=await drive(session,'/files/'+encodeURIComponent(backupId)+'?alt=media');
  if(data.schemaVersion!==1||!Array.isArray(data.records)||data.records.length>100000)throw Error('Bản sao lưu không hợp lệ.');
- const valid=data.records.filter(r=>r&&typeof r.id==='string'&&/^[A-Za-z0-9:_-]{1,160}$/.test(r.id)&&['document','project','note','task','event','state','settings','snapshot','annotation','position'].includes(r.kind)&&(r.kind!=='document'||(typeof r.name==='string'&&/^[A-Za-z0-9_-]{10,160}$/.test(r.driveFileId||''))));
+ const valid=data.records.filter(r=>r&&typeof r.id==='string'&&/^[A-Za-z0-9:_-]{1,160}$/.test(r.id)&&['document','project','note','task','event','state','settings','snapshot','annotation','position','folder'].includes(r.kind)&&(r.kind!=='document'||(typeof r.name==='string'&&/^[A-Za-z0-9_-]{10,160}$/.test(r.driveFileId||''))));
  const current=await readAll(scope);
  const plan=planSnapshotMerge(current,valid);
  for(const r of plan.inserts)await put(scope,r);
