@@ -149,6 +149,8 @@ const SystemHealthCenter = lazy(() => import('./pages/SystemHealthCenter.jsx'));
 const ContentTransferHub = lazy(() => import('./components/ContentTransferHub.jsx'));
 const TransferInboxBanner = lazy(() => import('./components/TransferInboxBanner.jsx'));
 const SyncQueueIndicator = lazy(() => import('./components/SyncQueueIndicator.jsx'));
+const WorkspaceExportEntry = lazy(() => import('./features/workspace/WorkspaceExportEntry.jsx'));
+const WorkspaceStudio = lazy(() => import('./features/workspace/WorkspaceStudio.jsx'));
 const WorkDashboard = lazy(() => import('./pages/WorkDashboard.jsx'));
 const GuestPreview = lazy(() => import('./pages/GuestPreview.jsx'));
 const BrianFocus = lazy(() => import('./components/BrianFocus/BrianFocus.jsx'));
@@ -171,14 +173,14 @@ const BoardLiveJoin = lazy(() => import('./pages/BoardLiveJoin.jsx'));
 const PhotoSlideshow = lazy(() => import('./pages/PhotoSlideshow.jsx'));
 const QuestJoin = lazy(() => import('./features/questatlas/QuestJoin.jsx'));
 
-const ROUTES = ['home', 'apps', 'news', 'tools', 'homeroom', 'attendance', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'resources', 'library', 'resource-library', 'knowledge-hub', 'dashboard', 'work-hub', 'student-support', 'content-ecosystem', 'assessment-core', 'platform-readiness', 'automation-center', 'cloud-operations', 'collaboration-hub', 'data-governance', 'production-hardening', 'practice', 'qb-practice', 'qa', 'trash', 'contact', 'settings', 'login', 'register', 'admin', 'app-vault', 'gallery-create', 'setup'];
+const ROUTES = ['workspace', 'home', 'apps', 'news', 'tools', 'homeroom', 'attendance', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'resources', 'library', 'resource-library', 'knowledge-hub', 'dashboard', 'work-hub', 'student-support', 'content-ecosystem', 'assessment-core', 'platform-readiness', 'automation-center', 'cloud-operations', 'collaboration-hub', 'data-governance', 'production-hardening', 'practice', 'qb-practice', 'qa', 'trash', 'contact', 'settings', 'login', 'register', 'admin', 'app-vault', 'gallery-create', 'setup'];
 // Retain historical paths and their access checks, but show a recovery state
 // for entries that no longer have a mounted workspace.
 const UNAVAILABLE_ROUTES = new Set(['automation-center', 'collaboration-hub', 'content-ecosystem']);
 const PUBLIC_ROUTES = new Set(['not-found', 'home', 'resources', 'contact', 'login', 'register', 'setup', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'qb-practice', 'gallery-create']);
 
 // Only known internal destinations can be resumed after successful sign-in.
-const AUTH_DIALOG_DESTINATIONS = new Set(['apps','dashboard','homeroom','tool/gradebook-studio','tool/lesson-check-studio','tool/brian-team','work-hub','admin','settings']);
+const AUTH_DIALOG_DESTINATIONS = new Set(['workspace','apps','dashboard','homeroom','tool/gradebook-studio','tool/lesson-check-studio','tool/brian-team','work-hub','admin','settings']);
 const AUTH_DIALOG_RETURN_KEY = 'av-auth-dialog-return-v1';
 function authDialogTarget(value) {
   const target = String(value || '').replace(/^#\/?/, '').split('?')[0].split('&')[0];
@@ -236,6 +238,7 @@ const ROUTE_DESIGN_PROFILES = {
   library: { accent: '#6FBA7B', soft: '#E4F6E6', ink: '#17351D' },
   'resource-library': { accent: '#2878D0', soft: '#E7F2FF', ink: '#0D2947' },
   'knowledge-hub': { accent: '#315FC4', soft: '#EAF0FF', ink: '#10264A' },
+  workspace: { accent: '#A2242D', soft: '#FAF7EE', ink: '#173644' },
   dashboard: { accent: '#315FC4', soft: '#EAF3FF', ink: '#10264A' },
   'student-support': { accent: '#2F8F76', soft: '#E5F7F0', ink: '#173B31' },
   'assessment-core': { accent: '#315FC4', soft: '#EAF0FF', ink: '#14213D' },
@@ -466,7 +469,7 @@ function App() {
   const christmas = useChristmasDisplay(currentRoute, selectedTool?.slug);
   const assessmentScrapbookActive = useAssessmentScrapbookActive(currentRoute, selectedTool?.slug);
   const hueEditorial = usesHueSite && (
-    ['settings', 'dashboard', 'work-hub', 'apps', 'homeroom', 'news', 'library', 'resource-library',
+    ['workspace', 'settings', 'dashboard', 'work-hub', 'apps', 'homeroom', 'news', 'library', 'resource-library',
       'assessment-core', 'student-support', 'knowledge-hub', 'cloud-operations',
       'data-governance', 'platform-readiness', 'production-hardening', 'trash',
       'admin', 'qa', 'app-vault', 'tools', 'resources', 'contact'].includes(currentRoute)
@@ -587,7 +590,7 @@ function App() {
   const activeDesignProfile = getActiveDesignProfile(currentRoute, selectedTool);
 
   useEffect(() => {
-    if (!currentUser || !canAccessRoute || ['login', 'register', 'homeroom-portal'].includes(currentRoute)) return;
+    if (!currentUser || !canAccessRoute || ['workspace', 'login', 'register', 'homeroom-portal'].includes(currentRoute)) return;
     const routeTitles = {
       home: ['Home', 'Trang chủ'], apps: ['Apps', 'Ứng dụng'], news: ['Newsroom', 'Đọc báo'],
       homeroom: ['Homeroom', 'Giáo viên chủ nhiệm'], library: ['Library', 'Thư viện'],
@@ -785,6 +788,7 @@ function App() {
             {currentRoute === 'home' && currentUser && !visibilityReady ? <div className="windows-loader-wrap"><div className="windows-loader-card">{language === 'vi' ? 'Đang đồng bộ danh sách ứng dụng…' : 'Syncing app visibility…'}</div></div> : null}
             {requiresAuth && currentUser && !canAccessRoute && visibilityReady && !museumLink && <AccessDenied language={language} currentUser={currentUser} route={currentRoute} selectedTool={selectedTool} temporarilyHidden={temporarilyHidden} />}
             {requiresAuth && currentUser && !visibilityReady ? <div className="windows-loader-wrap"><div className="windows-loader-card">{language === 'vi' ? 'Đang đồng bộ danh sách ứng dụng…' : 'Syncing app visibility…'}</div></div> : null}
+            {import.meta.env.VITE_WORKSPACE_EXPORT_BRIDGE_ENABLED === 'true' && authReady && currentUser && canAccessRoute && hasRouteAccess(currentUser,'workspace') && visibilityReady && !isAppHiddenForUser(appVisibility.snapshot,currentUser,'route:workspace') && ['dashboard','homeroom','attendance','work-hub','assessment-core','tool'].includes(currentRoute) && <AppErrorBoundary compact scope="workspace-export-intake" label="Workspace"><WorkspaceExportEntry key={currentUser.id||currentUser.email} currentUser={currentUser} route={currentRoute} tool={selectedTool?.slug} language={language}/></AppErrorBoundary>}
             {canAccessRoute && currentRoute === 'apps' && currentUser && (
               <AppErrorBoundary scope="apps-launcher" label={language === 'vi' ? 'trang Ứng dụng' : 'Apps page'}>
                 <WebApps apps={accessibleApps} {...context} />
@@ -803,6 +807,7 @@ function App() {
             {canAccessRoute && currentRoute === 'library' && currentUser && <Library {...context} />}
             {canAccessRoute && currentRoute === 'resource-library' && currentUser && <ResourceLibrary {...context} />}
             {canAccessRoute && currentRoute === 'knowledge-hub' && currentUser && <KnowledgeHub {...context} />}
+            {authReady && canAccessRoute && currentRoute === 'workspace' && currentUser && <AppErrorBoundary scope="workspace-studio" label="Workspace Studio"><WorkspaceStudio key={currentUser.id||currentUser.email} {...context}/></AppErrorBoundary>}
             {canAccessRoute && currentRoute === 'dashboard' && currentUser && <WorkDashboard {...context} thptPracticeAllowed={Boolean(allTools.find(item => item.slug === 'thpt-practice-hub' && visibleForCurrentUser(item) && hasRouteAccess(currentUser, 'tool', item)))} />}
             {authReady && canAccessRoute && currentRoute === 'work-hub' && currentUser && <div id="ttcm-app-host" className="ttcm-app-host" />}
             {canAccessRoute && currentRoute === 'student-support' && currentUser && <StudentSupportCenter {...context} />}

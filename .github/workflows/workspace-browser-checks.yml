@@ -1,0 +1,30 @@
+name: Workspace isolated browser checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [workspace-studio-foundation-v1]
+    paths:
+      - '.github/workflows/workspace-browser-checks.yml'
+      - 'scripts/test-workspace-browser.mjs'
+      - 'scripts/workspace-browser-fixture.jsx'
+      - 'scripts/test-workspace-foundation.mjs'
+      - 'src/features/workspace/**'
+      - 'src/main.jsx'
+permissions:
+  contents: read
+concurrency:
+  group: workspace-browser-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  chromium:
+    if: github.ref == 'refs/heads/workspace-studio-foundation-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/test-workspace-foundation.mjs
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: node scripts/test-workspace-browser.mjs

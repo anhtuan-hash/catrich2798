@@ -4,7 +4,7 @@ import { launchRoute } from '../utils/navigation.js';
 import { ROUTE_APP_SHORTCUTS } from '../data/appVisibilityRegistry.js';
 
 export const APP_ORDER = [
-  'hidden-apps-vault', 'gradebook-studio', 'assessment-core', 'lesson-check-studio', 'thpt-practice-hub', 'resource-library-hub', 'textlab-activities',
+  'hidden-apps-vault', 'workspace-studio', 'gradebook-studio', 'assessment-core', 'lesson-check-studio', 'thpt-practice-hub', 'resource-library-hub', 'textlab-activities',
   'photo-slideshow', 'news-reader', 'vietnam-tax', 'textcare', 'student-practice',
   'ttcm-hub', 'homeroom-hub', 'admin-hub',
 ];
