@@ -133,3 +133,19 @@ console.log('Workspace mocked Drive listing, scoped backup filtering, direct med
 const historyFixture=[{id:'d-history',kind:'document',name:'Document',projectId:'later-project'},{id:'later-project',kind:'project',title:'Later project'},{id:'e-old',kind:'event',documentId:'d-history',projectId:'',action:'document.open',createdAt:'2026-12-10T08:00:00Z'},{id:'e-legacy',kind:'event',documentId:'d-history',action:'document.open',createdAt:'2026-12-10T08:00:01Z'}];
 const historic=evidenceRows(historyFixture,{projectId:'later-project'});assert.equal(historic.length,1);assert.match(historic[0].source,/inferred/);assert.equal(evidenceRows(historyFixture)[0].project,'');
 console.log('Workspace historical evidence attribution passed.');
+
+const {validateBackupIntegrity}=await import('../src/features/workspace/core.js');
+const digestFixture=JSON.parse(backupPayload([{id:'digest-note',kind:'note',body:'original'}]));
+const digestText=backupPayload([{id:'digest-note',kind:'note',body:'original'}]);
+const expectedDigest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(digestText)))).map(x=>x.toString(16).padStart(2,'0')).join('');
+assert.equal(await validateBackupIntegrity(digestFixture,expectedDigest),true);
+await assert.rejects(validateBackupIntegrity({...digestFixture,records:[{id:'digest-note',kind:'note',body:'tampered'}]},expectedDigest),/integrity/);
+await assert.rejects(validateBackupIntegrity(digestFixture,''),/integrity/);
+const oauthScopes='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata';
+let oauthScope=oauthScopes.split(' ')[0],oauthCalls=0;
+globalThis.window={google:{accounts:{oauth2:{initTokenClient:opts=>({requestAccessToken:()=>opts.callback({access_token:'fake-token',scope:oauthScope,expires_in:3600})})}}}};
+globalThis.fetch=async()=>{oauthCalls++;return Response.json({user:{permissionId:'synthetic-account',displayName:'Synthetic'}});};
+await assert.rejects(connectGoogle('test.apps.googleusercontent.com'),/permissions are incomplete/);assert.equal(oauthCalls,0);
+oauthScope=oauthScopes;const fakeSession=await connectGoogle('test.apps.googleusercontent.com');assert.equal(fakeSession.account,'synthetic-account');assert.equal(oauthCalls,1);
+delete globalThis.window;
+console.log('Workspace snapshot integrity and OAuth scope grant regression passed (mock responses only).');
