@@ -181,6 +181,22 @@ try{
  });
  assert.deepEqual(metaResolution,{name:'new.txt',body:'keep',id:'abcdefghijk',pinned:true,tags:null});
  console.log('PASS: same-file metadata conflict resolution retains original cached bytes.');
+ await page.evaluate(()=>window.workspaceFixture.render('browser-test-a'));
+ await page.getByRole('button',{name:'Bàn làm việc',exact:true}).click();
+ await page.getByRole('button',{name:'Mở nhanh tài liệu',exact:true}).click();
+ await page.getByPlaceholder('Tìm trong thư viện',{exact:true}).fill('private-drop');
+ await page.locator('.aws-quick-results button').filter({hasText:'private-drop.txt'}).click();
+ await expect(page.locator('.aws-tabs .active')).toContainText('private-drop.txt');
+ await page.locator('.aws-tabs .active').getByRole('button',{name:'Đóng tab',exact:true}).click();
+ await expect(page.locator('.aws-tabs .active')).not.toContainText('private-drop.txt');
+ await page.getByRole('button',{name:'Mở lại tab vừa đóng',exact:true}).click();
+ await expect(page.locator('.aws-tabs .active')).toContainText('private-drop.txt');
+ await page.getByRole('button',{name:'Chia vùng',exact:true}).click();
+ await page.getByRole('button',{name:'Chia dọc',exact:true}).click();
+ await expect(page.locator('.aws-panes')).toHaveClass(/aws-panes-vertical/);
+ await page.getByRole('button',{name:'Đảo hai vùng',exact:true}).click();
+ await expect(page.locator('.aws-tabs .active')).not.toContainText('private-drop.txt');
+ console.log('PASS: workbench quick-open, safe close/reopen, vertical split and pane swap.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
  console.log('PASS: real Chromium IndexedDB draft recovery, immutable versions, Office XML patch, account switch and zero external network.');
 }finally{await browser?.close();await server.close();}
