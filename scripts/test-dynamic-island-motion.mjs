@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const css=read('src/components/AugustverseControlCenter.css');
+const hub=read('src/components/AugustverseDynamicHub.css');
+const center=read('src/components/AugustverseControlCenter.jsx');
+const avatar=read('src/components/GlobalCompactNavigation.css');
+assert.match(avatar,/animation:av-account-unfold \.33s cubic-bezier\(\.18,\.8,\.22,1\)/);
+assert.match(css,/animation:av-cc-open \.33s cubic-bezier\(\.18,\.8,\.22,1\) both!important/);
+assert.match(css,/@keyframes av-cc-open\{0%\{opacity:0;transform:translate\(9px,-13px\)/);
+assert.match(center,/key=\{open \? "expanded" : "collapsed"\}/);
+assert.match(css,/av-cc-section\[role="tabpanel"\]/);
+assert.match(css,/@keyframes av-cc-view-enter/);
+assert.match(hub,/av-drive-music-controls \.av-drive-music-button\):active:not\(:disabled\)/);
+assert.match(css,/@media \(prefers-reduced-motion:reduce\)/);
+assert.match(hub,/prefers-reduced-motion:reduce/);
+// Motion only: do not add media controls, alter hero/footer, or change opaque surfaces.
+assert.match(css,/background:#f9f8f5!important;backdrop-filter:none!important/);
+assert.match(center,/music\?\.toggle/);
+assert.match(center,/music\?\.next/);
+console.log('PASS: Dynamic Island / avatar motion parity, repeated opening, tab transitions, reduced motion and music behavior.');

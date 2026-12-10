@@ -113,3 +113,15 @@ html[data-theme="dark"] .av-dynamic-hub .av-drive-music-controls .av-music-playb
   .av-dynamic-hub::before{background:#f0eff7f2}
   html[data-theme="dark"] .av-dynamic-hub::before{background:#293247}
 }
+
+/* Consistent tactile feedback for Dynamic Island actions.
+   Music remains a direct action, never a new popover. */
+.av-dynamic-hub :is(.av-hub-summary,.av-drive-music-controls .av-drive-music-button){
+  transition:transform .16s cubic-bezier(.2,.72,.22,1),background-color .16s ease,color .16s ease,border-color .16s ease;
+}
+.av-dynamic-hub :is(.av-hub-summary,.av-drive-music-controls .av-drive-music-button):active:not(:disabled){
+  transform:translateY(1px) scale(.97);
+}
+@media (prefers-reduced-motion:reduce){
+  .av-dynamic-hub :is(.av-hub-summary,.av-drive-music-controls .av-drive-music-button){transition:none!important}
+}
