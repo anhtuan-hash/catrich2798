@@ -20,3 +20,10 @@ Local-first Workspace, no new Supabase tables, buckets or Workspace API calls. E
 
 ## Known limitations
 20 MB binary upload limit; bounded Office text editing; no background sync after browser closes; snapshot-based, manual conflict review rather than real-time collaborative editing. Deletions are local tombstones, not propagated globally. Simultaneous uploads on separate devices may create separate snapshots or orphan files; do not silently delete Drive files. Actual Google OAuth/Drive access has not been verified. No claimed zero total site egress. Local storage is not a substitute for device-level access control.
+
+## Admin pilot rollout
+- RC5 commit 4f2484b passed Vercel and Chromium; workflow 48551706059.
+- Pilot restricts Workspace route and launcher entry to authenticated existing admins; teachers, students, guests and department heads do not enter. No change to existing role assignments.
+- Cross-app export strip disabled by default to preserve layout; use private import in Workspace library. No existing header or footer modifications.
+- Private import is device-only; normal uploads can be backed up to the linked Google Drive. Use synthetic files for acceptance, not student records.
+- The Draft PR remains unmerged until the pilot commit's checks pass and deployment is authorized. After pilot launch, use Settings > Drive connection check (read-only), then explicitly test backup/restore. Keep production rollout distinct from general availability.
