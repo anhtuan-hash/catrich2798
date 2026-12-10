@@ -129,3 +129,7 @@ const mockDoc=await fetchDocument(mockedSession,{id:'d',driveFileId:'abcdefghijk
 assert.ok(mockedRequests.every(r=>r.method==='GET'&&r.url.startsWith('https://www.googleapis.com/drive/v3/')));
 const countBefore=mockedRequests.length;globalThis.location={hostname:'augustverse-admin-sandbox.vercel.app'};await assert.rejects(fetchDocument(mockedSession,{driveFileId:'abcdefghijk'}),/Google Drive/);assert.equal(mockedRequests.length,countBefore);globalThis.location={hostname:'esl-brian.vercel.app'};
 console.log('Workspace mocked Drive listing, scoped backup filtering, direct media download and preview network gate passed.');
+
+const historyFixture=[{id:'d-history',kind:'document',name:'Document',projectId:'later-project'},{id:'later-project',kind:'project',title:'Later project'},{id:'e-old',kind:'event',documentId:'d-history',projectId:'',action:'document.open',createdAt:'2026-12-10T08:00:00Z'},{id:'e-legacy',kind:'event',documentId:'d-history',action:'document.open',createdAt:'2026-12-10T08:00:01Z'}];
+const historic=evidenceRows(historyFixture,{projectId:'later-project'});assert.equal(historic.length,1);assert.match(historic[0].source,/inferred/);assert.equal(evidenceRows(historyFixture)[0].project,'');
+console.log('Workspace historical evidence attribution passed.');
