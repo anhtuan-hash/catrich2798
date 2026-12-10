@@ -1,7 +1,7 @@
 import React,{useMemo,useState} from 'react';
 import { UsersRound, BookOpen, BarChart3, Trophy, PieChart, TrendingUp, ChartColumn, Lightbulb, Grid2X2 } from 'lucide-react';
 import { MetricCard } from './Primitives.jsx';
-import { buildOverview, buildMockProgressMap } from '../../../utils/gradebookOverview.js';
+import { buildOverview, buildMockProgressMap, selectMockProgressGroup } from '../../../utils/gradebookOverview.js';
 import { gradeRoundScore,gradeScoreNumber,gradeSemesterAverage } from '../../../utils/homeroomGradebookExport.js';
 import './GradebookOverview.css';
 const names=['TX1','TX2','TX3','TX4','GK','CK'];
@@ -21,7 +21,7 @@ function MockProgressMap({groups,onNavigate}){
  const [selection,setSelection]=useState('');
  const [filter,setFilter]=useState('all');
  const [query,setQuery]=useState('');
- const group=groups.find(g=>g.key===selection)||groups[0];
+ const group=useMemo(()=>selectMockProgressGroup(groups,selection),[groups,selection]);
  const map=useMemo(()=>buildMockProgressMap(group?.students,group?.mockExams),[group]);
  const rows=map.rows.filter(r=>(filter==='all'||direction(r.delta)===filter)&&r.name.toLocaleLowerCase('vi').includes(query.trim().toLocaleLowerCase('vi')));
  return <section className="ags-card aug-mock-map" aria-label="Bản đồ tiến bộ sau các lần thi thử">

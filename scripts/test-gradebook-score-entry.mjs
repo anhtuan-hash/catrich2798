@@ -52,3 +52,18 @@ assert.ok(Math.abs(mock.meanDelta-0.5/3)<1e-10);
 assert.equal(buildMockProgressMap(students,[]).meanDelta,null);
 assert.equal(JSON.stringify({students,exams}),snapshot);
 console.log('Mock exam progression: zero, missing marks, paired changes, active roster and immutability passed.');
+
+const {selectMockProgressGroup}=await import('../src/utils/gradebookOverview.js');
+const roster=[{id:'a',name:'A'}];
+const emptyGroup={key:'empty',students:roster,mockExams:[]};
+const blankGroup={key:'blank',students:roster,mockExams:[{id:'1',scores:{a:''}}]};
+const scoredGroup={key:'scored',students:roster,mockExams:[{id:'1',scores:{a:0}}]};
+const comparableGroup={key:'comparable',students:roster,mockExams:[{id:'1',scores:{a:5}},{id:'2',scores:{a:6}}]};
+assert.equal(selectMockProgressGroup([emptyGroup,scoredGroup]),scoredGroup);
+assert.equal(selectMockProgressGroup([emptyGroup,blankGroup,scoredGroup]),scoredGroup);
+assert.equal(selectMockProgressGroup([scoredGroup,comparableGroup]),comparableGroup);
+assert.equal(selectMockProgressGroup([emptyGroup,blankGroup]),blankGroup);
+assert.equal(selectMockProgressGroup([emptyGroup,scoredGroup],'empty'),emptyGroup);
+assert.equal(selectMockProgressGroup([emptyGroup,scoredGroup],'deleted'),scoredGroup);
+assert.equal(selectMockProgressGroup([]),undefined);
+console.log('PASS: mock map defaults to scored classes, prioritizes comparable results, preserves explicit choice and zero.');

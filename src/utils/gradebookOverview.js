@@ -58,3 +58,16 @@ export function buildMockProgressMap(students=[], exams=[]){
   declined:comparable.filter(r=>r.delta<0).length,incomparable:rows.length-comparable.length,
   meanDelta:comparable.length?comparable.reduce((n,r)=>n+r.delta,0)/comparable.length:null};
 }
+
+/** Respect manual selection; otherwise prefer actual recorded mock scores over empty ledgers. */
+export function selectMockProgressGroup(groups=[], selectedKey=''){
+ const selected=groups.find(g=>g.key===selectedKey);
+ if(selected)return selected;
+ const ranked=groups.map(group=>{
+  const map=buildMockProgressMap(group.students,group.mockExams);
+  const scored=map.rows.some(row=>row.scores.some(score=>score!==null));
+  const comparable=map.rows.length-map.incomparable;
+  return {group,priority:comparable>0?3:scored?2:map.attempts.length?1:0};
+ });
+ return ranked.reduce((best,item)=>!best||item.priority>best.priority?item:best,null)?.group;
+}
