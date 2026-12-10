@@ -100,15 +100,6 @@ export default function DashboardWorkPlanner({
   const FeatureIcon = ICONS[category(featured)] || CalendarDays;
   const chooseDay = (d) => { setSelected(dayStart(d)); setMonth(monthNumber(d)); setFilter('all'); };
   const goToToday = () => chooseDay(now);
-  // Fill the summary with actually relevant categories instead of prominent zero cards.
-  const leadingCategories = OPTIONS.filter(([key]) => key !== 'all')
-    .sort((a,b) => counts[b[0]] - counts[a[0]])
-    .slice(0, 2);
-  const stats = [
-    ['all', vi ? 'Tổng hoạt động' : 'Total events', CalendarDays],
-    ...leadingCategories.map(([key, label, en, Icon]) => [key, vi ? label : en, Icon]),
-    ['urgent', vi ? 'Cần ưu tiên' : 'Priority', AlertTriangle],
-  ];
   return <section className="bwp" id="dashboard-calendar"
     aria-label={vi ? 'Lịch làm việc' : 'Work planner'} aria-busy={loading}>
     <header className="bwp-top">
@@ -121,11 +112,6 @@ export default function DashboardWorkPlanner({
       <button type="button" className="bwp-open-all" onClick={onOpenFull}>
         {vi ? 'Xem đầy đủ' : 'Full calendar'} <ArrowRight size={17}/>
       </button>
-      <div className="bwp-stats">
-        {stats.map(([key, title, Icon]) => <div className={'bwp-stat bwp-stat-' + key} key={key}>
-          <span><Icon size={20}/></span><div><strong>{counts[key]}</strong><small>{title}</small></div>
-        </div>)}
-      </div>
     </header>
     <div className="bwp-layout">
       <aside className="bwp-sidebar" aria-label={vi ? 'Lịch chọn ngày' : 'Date picker'}>
