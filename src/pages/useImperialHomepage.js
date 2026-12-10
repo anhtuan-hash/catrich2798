@@ -19,7 +19,8 @@ export function useImperialHomepage(stage) {
     if(!root)return;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     const fine=window.matchMedia('(hover: hover) and (pointer: fine)');
-    let active=null,frame=0,point=null,interval=0;
+    let active=null,frame=0,point=null,interval=0,depthFrame=0,depthPoint=null;
+    const clearDepth=()=>{if(depthFrame)cancelAnimationFrame(depthFrame);depthFrame=0;depthPoint=null;root.style.removeProperty('--imperial-depth-x');root.style.removeProperty('--imperial-depth-y');};
     const refresh=()=>{
       const p=imperialPalette();
       root.dataset.imperialPhase=p.phase;
@@ -32,7 +33,20 @@ export function useImperialHomepage(stage) {
       frame=0;point=null;
       if(active){active.removeAttribute('data-imperial-hover');active.style.removeProperty('--imperial-tilt');active.style.removeProperty('--imperial-tassel');active=null;}
     };
+    const depth=e=>{
+      const hero=e.target.closest?.('.av-scene-hero');
+      if(!hero||!root.contains(hero)||reduced.matches||!fine.matches||document.hidden||root.dataset.livingPaused==='true'||document.documentElement.dataset.avMusicPlaying!=='true'||document.documentElement.dataset.motionEnabled==='false'){clearDepth();return;}
+      depthPoint=[e.clientX,e.clientY,hero];
+      if(!depthFrame)depthFrame=requestAnimationFrame(()=>{
+        depthFrame=0;if(!depthPoint)return;
+        const [x,y,node]=depthPoint,b=node.getBoundingClientRect();
+        root.style.setProperty('--imperial-depth-x',(Math.max(-1,Math.min(1,(x-b.left)/Math.max(1,b.width)*2-1))*7).toFixed(2)+'px');
+        root.style.setProperty('--imperial-depth-y',(Math.max(-1,Math.min(1,(y-b.top)/Math.max(1,b.height)*2-1))*4).toFixed(2)+'px');
+      });
+    };
+    const resetAll=()=>{reset();clearDepth();};
     const move=e=>{
+      depth(e);
       if(reduced.matches||!fine.matches||document.hidden||root.dataset.livingPaused==='true'){reset();return;}
       const fan=e.target.closest?.('.av-fan-hit')?.closest('.av-fan-gate');
       if(!fan||!root.contains(fan)){reset();return;}
@@ -48,20 +62,20 @@ export function useImperialHomepage(stage) {
       });
     };
     const visibility=()=>{
-      clearInterval(interval);interval=0;reset();
+      clearInterval(interval);interval=0;resetAll();
       if(!document.hidden){refresh();interval=window.setInterval(refresh,30000);}
     };
     root.addEventListener('pointermove',move,{passive:true});
-    root.addEventListener('pointerleave',reset);
-    root.addEventListener('pointerdown',reset);
+    root.addEventListener('pointerleave',resetAll);
+    root.addEventListener('pointerdown',resetAll);
     document.addEventListener('visibilitychange',visibility);
-    reduced.addEventListener?.('change',reset);fine.addEventListener?.('change',reset);
+    reduced.addEventListener?.('change',resetAll);fine.addEventListener?.('change',resetAll);
     visibility();
     return()=>{
-      clearInterval(interval);reset();
-      root.removeEventListener('pointermove',move);root.removeEventListener('pointerleave',reset);root.removeEventListener('pointerdown',reset);
+      clearInterval(interval);resetAll();
+      root.removeEventListener('pointermove',move);root.removeEventListener('pointerleave',resetAll);root.removeEventListener('pointerdown',resetAll);
       document.removeEventListener('visibilitychange',visibility);
-      reduced.removeEventListener?.('change',reset);fine.removeEventListener?.('change',reset);
+      reduced.removeEventListener?.('change',resetAll);fine.removeEventListener?.('change',resetAll);
     };
   },[stage]);
 }
