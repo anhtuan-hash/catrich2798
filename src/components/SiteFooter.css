@@ -77,15 +77,15 @@
  position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
  align-items:center;gap:12px;min-height:34px;isolation:isolate;
  border-top:1px solid #d5cbbb;
- transition:min-height 340ms cubic-bezier(.22,1,.36,1);
+ transition:min-height var(--av-shell-motion-duration,600ms) var(--av-shell-motion-ease,cubic-bezier(.4,0,.2,1));
 }
 #root#root .av-smart-footer .av-footer-rail::before{
- content:'';position:absolute;inset:-2px auto auto 0;height:3px;width:14.6%;background:var(--av-foot-red);transition:width 340ms ease;
+ content:'';position:absolute;inset:-2px auto auto 0;height:3px;width:14.6%;background:var(--av-foot-red);transition:width var(--av-shell-motion-duration,600ms) var(--av-shell-motion-ease,cubic-bezier(.4,0,.2,1));
 }
 #root#root .av-smart-footer .av-footer-rail::after{
  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
  background:url('/assets/hue-editorial/gradebook-paper-landscape.svg') center bottom/100% 100% no-repeat;
- opacity:.44;transition:opacity 340ms ease;
+ opacity:.44;transition:opacity 420ms ease;
 }
 #root#root .av-smart-footer .av-footer-rail-brand{
  grid-column:1/4;grid-row:1;display:flex;align-items:center;justify-content:center;
@@ -93,7 +93,7 @@
 }
 #root#root .av-smart-footer .av-footer-wordmark{
  color:var(--av-foot-ink);font-size:11px;font-weight:700;letter-spacing:.25em;
- transition:letter-spacing 340ms ease,font-size 340ms ease;
+ transition:opacity 360ms ease;
 }
 #root#root .av-smart-footer .av-footer-credit-mini{
  display:none;color:#655d51;font:500 12px/1.2 system-ui,sans-serif;white-space:nowrap;
@@ -108,7 +108,7 @@
  grid-column:3;grid-row:1;justify-self:end;display:grid;place-items:center;z-index:1;
  width:29px;height:29px;min-height:0!important;border:1px solid #d7c9b5!important;
  border-radius:50%!important;color:var(--av-foot-red)!important;background:#fffdf7!important;
- transition:transform 340ms ease,background 180ms ease;
+ transition:transform var(--av-shell-motion-duration,600ms) var(--av-shell-motion-ease,cubic-bezier(.4,0,.2,1)),background 180ms ease;
 }
 #root#root .av-smart-footer .av-footer-reveal:hover{background:#f1e5d6!important}
 #root#root .av-smart-footer:is([data-footer-stage="1"],[data-footer-stage="2"]) .av-footer-rail{min-height:49px}
@@ -117,7 +117,7 @@
 #root#root .av-smart-footer[data-footer-stage="1"] .av-footer-credit-mini{display:block}
 #root#root .av-smart-footer[data-footer-stage="1"] .av-footer-mini-logos{opacity:1;visibility:visible}
 #root#root .av-smart-footer[data-footer-stage="2"] .av-footer-reveal{transform:rotate(180deg)}
-#root#root .av-smart-footer .av-footer-details{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows 360ms cubic-bezier(.22,1,.36,1),opacity 250ms ease,visibility 0s linear 360ms}
+#root#root .av-smart-footer .av-footer-details{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows var(--av-shell-motion-duration,600ms) var(--av-shell-motion-ease,cubic-bezier(.4,0,.2,1)),opacity 420ms ease,visibility 0s linear var(--av-shell-motion-duration,600ms)}
 #root#root .av-smart-footer .av-footer-details-inner{min-height:0;overflow:hidden}
 #root#root .av-smart-footer[data-footer-stage="2"] .av-footer-details{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
 #root#root .av-smart-footer .hue-footer-grid{border-top:1px solid #d5cbbb}
@@ -135,3 +135,10 @@
 }
 @media(prefers-reduced-motion:reduce){#root#root .av-smart-footer *{transition:none!important;animation:none!important}}
 @media print{#root#root .av-smart-footer .av-footer-rail{display:none!important}#root#root .av-smart-footer .av-footer-details{grid-template-rows:1fr!important;visibility:visible!important;opacity:1!important}#root#root .av-smart-footer .av-footer-details-inner{overflow:visible!important}}
+
+/* Shared shell motion; public home retains its original footer. */
+.app-shell{--av-shell-motion-duration:600ms;--av-shell-motion-ease:cubic-bezier(.4,0,.2,1)}
+#root#root .av-smart-footer{overflow-anchor:none}
+#root#root .av-smart-footer .av-footer-details-inner{transform:translateY(-8px);transition:transform var(--av-shell-motion-duration,600ms) var(--av-shell-motion-ease,cubic-bezier(.4,0,.2,1))}
+#root#root .av-smart-footer[data-footer-stage="2"] .av-footer-details-inner{transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){#root#root .av-smart-footer .av-footer-details-inner{transform:none!important}}

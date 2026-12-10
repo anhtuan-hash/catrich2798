@@ -24,3 +24,9 @@ assert.match(css,/grid-template-rows:1fr/);
 assert.match(css,/prefers-reduced-motion:reduce/);
 assert.match(app,/interactive=\{Boolean\(currentUser\)/);
 console.log('PASS: two distinct footer gestures, content-end threshold, full details retained, accessible collapsed state, cleanup and public-page exclusion.');
+
+assert.match(src,/const duration = reduced \? 0 : 600/);
+assert.match(src,/requestAnimationFrame\(follow\)/);
+assert.doesNotMatch(src,/footer\.scrollIntoView/);
+assert.match(css,/--av-shell-motion-duration:600ms/);
+console.log('PASS: shared footer timing, synchronized reveal follow and no delayed scrollIntoView.');

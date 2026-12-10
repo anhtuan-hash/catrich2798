@@ -76,7 +76,8 @@ export default function GlobalPinnedNavigationHub({ route }) {
       const y = Math.max(0, activeScrollTop);
       if (!collapsed && y > HIDE_AT) setCollapsed(true);
       else if (collapsed && y < SHOW_AT) setCollapsed(false);
-      else measure();
+      // The header reserve changes only on actual resize/visibility changes,
+      // not on every frame of a hero or footer scroll.
     };
 
     const onScroll = (event) => {

@@ -1,7 +1,7 @@
 /* Shared morph geometry, scoped to selected page heroes. Home is explicitly excluded. */
 html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content [data-av-morph]{
  --av-morph-height:64px;
- --av-morph-ease:cubic-bezier(.42,0,.24,1);
+ --av-morph-ease:var(--av-shell-motion-ease,cubic-bezier(.4,0,.2,1));
  transition:none!important;
  overflow-anchor:none;
 }
@@ -21,8 +21,8 @@ html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) mai
  position:absolute!important;inset:0!important;z-index:10!important;align-items:center;gap:12px;
  padding:8px 12px 8px 20px;min-width:0;color:#142f40;background:linear-gradient(90deg,#f8f1e6 0%,#f8f1e6 65%,#f8f1e6b0 86%,transparent 100%);
 }
-[data-av-morph="compact"][data-av-morph-mode="summary"]>.av-morph-summary{display:flex!important;animation:av-morph-in 360ms cubic-bezier(.42,0,.24,1) both}
-[data-av-morph-mode="summary"]>:not(.av-morph-summary):not([aria-hidden="true"]){transition:opacity 280ms ease!important}
+[data-av-morph="compact"][data-av-morph-mode="summary"]>.av-morph-summary{display:flex!important;animation:av-morph-in 420ms var(--av-morph-ease,cubic-bezier(.4,0,.2,1)) both}
+[data-av-morph-mode="summary"]>:not(.av-morph-summary):not([aria-hidden="true"]){transition:opacity 360ms ease!important}
 [data-av-morph="compact"][data-av-morph-mode="summary"]>:not(.av-morph-summary):not([aria-hidden="true"]){opacity:0!important;pointer-events:none!important}
 [data-av-morph="compact"][data-av-morph-mode="summary"]>:not(.av-morph-summary):not([aria-hidden="true"]) *{pointer-events:none!important}
 .av-morph-title{flex:0 1 auto;min-width:0;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-inline-start:2px solid #a52323;padding-inline-start:10px;font:700 clamp(15px,1.6vw,23px)/1.15 system-ui,sans-serif!important;color:#142f40!important}
@@ -90,7 +90,7 @@ html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) mai
   flex:0 0 auto!important;overflow:hidden!important;transition:none!important;
  }
  html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content [data-av-morph][data-av-morph-animating="running"]{
-  transition:height 520ms var(--av-morph-ease)!important;
+  transition:height var(--av-shell-motion-duration,600ms) var(--av-morph-ease)!important;
  }
  html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .august-gradebook>.aug-hero[data-av-morph="compact"]{
   align-items:center!important;
@@ -105,4 +105,13 @@ html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) mai
 }
 @media(prefers-reduced-motion:reduce){
  html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content [data-av-morph][data-av-morph-animating="running"],.av-morph-expand,.av-morph-expand svg{transition:none!important;animation:none!important}
+}
+
+/* A short compositor-only reveal of the real gradebook controls, with no
+   second geometry animation. The controls are never cloned or unmounted. */
+@media screen and (prefers-reduced-motion:no-preference){
+ html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .aug-hero[data-av-morph-animating="running"] .aug-hero-content{
+  animation:av-native-hero-reveal 420ms cubic-bezier(.4,0,.2,1) both!important;
+ }
+ @keyframes av-native-hero-reveal{from{opacity:.45;translate:0 5px}to{opacity:1;translate:0 0}}
 }

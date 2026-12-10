@@ -188,24 +188,44 @@ export function nextFooterStage(stage, atEnd, delta, distinct) {
 function useFooterReveal(enabled, routeKey, footerRef, suspended) {
   const [stage, setStage] = React.useState(0);
   const stageRef = React.useRef(0);
-  const timer = React.useRef(null);
+  const frame = React.useRef(0);
+  const movingUntil = React.useRef(0);
+  const cancelReveal = React.useCallback(() => { if (frame.current) window.cancelAnimationFrame(frame.current); frame.current = 0; movingUntil.current = 0; }, []);
   const change = React.useCallback((next, reveal = false) => {
-    window.clearTimeout(timer.current);
+    cancelReveal();
+    const before = stageRef.current;
     stageRef.current = next;
     setStage(next);
+    if (before === next) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const duration = reduced ? 0 : 600;
+    movingUntil.current = performance.now() + duration + 80;
     if (reveal) {
-      timer.current = window.setTimeout(() => {
+      const start = performance.now();
+      const follow = () => {
+        frame.current = 0;
         const footer = footerRef.current;
         if (!footer || stageRef.current !== next) return;
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        footer.scrollIntoView({block: next === 2 && footer.offsetHeight > window.innerHeight ? 'start' : 'end', behavior: reduced ? 'instant' : 'smooth'});
-      }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 360);
+        const root = document.scrollingElement;
+        if (!root) return;
+        const rect = footer.getBoundingClientRect();
+        const chrome = document.querySelector('.app-shell > .bes-top-chrome');
+        const headerBottom = Math.max(0, chrome?.getBoundingClientRect().bottom || 0);
+        const usableHeight = Math.max(1, window.innerHeight - headerBottom);
+        const offset = rect.height > usableHeight ? rect.top - headerBottom : rect.bottom - window.innerHeight;
+        const elapsed = performance.now() - start;
+        // Follow the growing footer in the same frames as its CSS reveal.
+        // Never scroll the header or start a second smooth scroll animation.
+        if (offset > 1) root.scrollTo({top:root.scrollTop + offset,behavior:'instant'});
+        if (elapsed < duration + 50) frame.current = window.requestAnimationFrame(follow);
+      };
+      frame.current = window.requestAnimationFrame(follow);
     }
-  }, [footerRef]);
+  }, [footerRef, cancelReveal]);
   React.useLayoutEffect(() => {
     change(0);
-    return () => window.clearTimeout(timer.current);
-  }, [enabled, routeKey, change]);
+    return cancelReveal;
+  }, [enabled, routeKey, change, cancelReveal]);
   React.useEffect(() => {
     if (!enabled || suspended) return;
     let last = 0, travel = 0, used = false, touch = null;
@@ -232,13 +252,14 @@ function useFooterReveal(enabled, routeKey, footerRef, suspended) {
       const now = performance.now();
       if (now - last > 300) { used = false; travel = 0; }
       last = now;
-      if (event.deltaY <= 0) { travel = 0; return; }
-      if (used || stageRef.current === 2 || !atEnd(event.target)) return;
+      if (event.deltaY <= 0) { travel = 0; if (frame.current) cancelReveal(); return; }
+      if (used || performance.now() < movingUntil.current || stageRef.current === 2 || !atEnd(event.target)) return;
       travel += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
       const next = nextFooterStage(stageRef.current, true, travel, true);
       if (next !== stageRef.current) { used = true; change(next, true); }
     }
     function start(event) {
+      if (frame.current) cancelReveal();
       touch = event.touches.length === 1 && allowed(event.target) ? {target:event.target,y:event.touches[0].clientY,x:event.touches[0].clientX} : null;
     }
     function end(event) {
@@ -253,6 +274,7 @@ function useFooterReveal(enabled, routeKey, footerRef, suspended) {
     function cancel() { touch = null; }
     function scroll() {
       const rect = footerRef.current?.getBoundingClientRect();
+      if (performance.now() < movingUntil.current) return;
       if (stageRef.current !== 0 && rect && rect.top > window.innerHeight + 180) change(0);
     }
     document.addEventListener('wheel', wheel, {capture:true,passive:true});
@@ -267,7 +289,7 @@ function useFooterReveal(enabled, routeKey, footerRef, suspended) {
       document.removeEventListener('touchcancel', cancel, true);
       window.removeEventListener('scroll', scroll);
     };
-  }, [enabled, routeKey, suspended, footerRef, change]);
+  }, [enabled, routeKey, suspended, footerRef, change, cancelReveal]);
   return [stage, change];
 }
 

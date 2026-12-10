@@ -149,18 +149,18 @@ export default function GlobalFlatNavigation(props) {
     const ownedProperties = ['position', 'top', 'right', 'bottom', 'left', 'inset', 'transform', 'translate', 'width', 'max-width', 'margin', 'z-index', 'overflow'];
     if (props.route === 'dashboard') {
       chrome.dataset.dashboardStaticChrome = 'true';
-      chrome.style.setProperty('position', 'relative', 'important');
-      chrome.style.setProperty('top', 'auto', 'important');
+      chrome.style.setProperty('position', props.currentUser ? 'sticky' : 'relative', 'important');
+      chrome.style.setProperty('top', props.currentUser ? '0px' : 'auto', 'important');
       chrome.style.setProperty('right', 'auto', 'important');
       chrome.style.setProperty('bottom', 'auto', 'important');
       chrome.style.setProperty('left', 'auto', 'important');
-      chrome.style.setProperty('inset', 'auto', 'important');
+      chrome.style.setProperty('inset', props.currentUser ? '0px auto auto' : 'auto', 'important');
       chrome.style.setProperty('transform', 'none', 'important');
       chrome.style.setProperty('translate', 'none', 'important');
       chrome.style.setProperty('width', 'var(--dashboard-nav-width, var(--dashboard-shell-width))', 'important');
       chrome.style.setProperty('max-width', 'var(--dashboard-nav-max-width, 1520px)', 'important');
       chrome.style.setProperty('margin', 'var(--dashboard-nav-margin, 8px auto 0)', 'important');
-      chrome.style.setProperty('z-index', '120', 'important');
+      chrome.style.setProperty('z-index', props.currentUser ? '1600' : '120', 'important');
       chrome.style.setProperty('overflow', 'visible', 'important');
     } else if (chrome.dataset.dashboardStaticChrome === 'true') {
       delete chrome.dataset.dashboardStaticChrome;
@@ -173,7 +173,7 @@ export default function GlobalFlatNavigation(props) {
         ownedProperties.forEach((property) => chrome.style.removeProperty(property));
       }
     };
-  }, [props.route]);
+  }, [props.route, Boolean(props.currentUser)]);
 
   return (
     <>
