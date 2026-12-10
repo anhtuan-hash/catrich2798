@@ -32,3 +32,23 @@ for (const [draft, valid] of [['818', true], ['9.', true], ['8,', true], ['8.25'
     `Draft acceptance mismatch: ${draft}`);
 }
 console.log('Gradebook shorthand entry: all normalization and validation checks passed.');
+
+
+const {buildMockProgressMap}=await import('../src/utils/gradebookOverview.js');
+const students=[{id:'a',name:'A'},{id:'b',name:'B'},{id:'c',name:'C'},{id:'d',name:'D'},{id:'e',name:'E'},{id:'inactive',active:false}];
+const exams=[{id:'1',scores:{a:'0',b:'8',c:'5',d:'',e:'9',inactive:'3'}},{id:'2',scores:{a:'',b:'7',c:'5',d:'6',e:'11'}},{id:'3',scores:{a:'2,5',b:'6',c:'5',d:'',e:''}}];
+const snapshot=JSON.stringify({students,exams});
+const mock=buildMockProgressMap(students,exams);
+assert.equal(mock.rows.length,5);
+assert.deepEqual(mock.rows[0].scores,[0,null,2.5]);
+assert.deepEqual(mock.rows[0].changes,[null,null,null]);
+assert.equal(mock.rows[0].delta,2.5);
+assert.deepEqual(mock.rows[1].changes,[null,-1,-1]);
+assert.equal(mock.rows[2].delta,0);
+assert.equal(mock.rows[3].delta,null);
+assert.equal(mock.rows[4].delta,null);
+assert.deepEqual([mock.improved,mock.unchanged,mock.declined,mock.incomparable],[1,1,1,2]);
+assert.ok(Math.abs(mock.meanDelta-0.5/3)<1e-10);
+assert.equal(buildMockProgressMap(students,[]).meanDelta,null);
+assert.equal(JSON.stringify({students,exams}),snapshot);
+console.log('Mock exam progression: zero, missing marks, paired changes, active roster and immutability passed.');

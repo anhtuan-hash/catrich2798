@@ -1111,7 +1111,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
   const panelTabs=({reports:['report'],audit:['quality','finalize','history','recovery']})[studioScreen];
   const scoreScreen=studioScreen==='grades'||studioScreen==='mock';
   const statusText=savePending?'Đang lưu…':dirty?'Chưa lưu':'Đã lưu';
-  const overview=<GradebookOverview students={students} semester={activeSemester} progress={missionSummary} sections={missionSections} audit={gradebook.auditHistory||[]} onNavigate={screen=>onStudioScreen?.(screen)} onSection={openMissionSection}/>;
+  const overview=<GradebookOverview mockExams={mockExams} mockEligible={showMockExams} students={students} semester={activeSemester} progress={missionSummary} sections={missionSections} audit={gradebook.auditHistory||[]} onNavigate={screen=>onStudioScreen?.(screen)} onSection={openMissionSection}/>;
   const quickScope={workspaceId:workspace.id,subjectKey:activeSubjectKey,semesterId,view,className:workspace.classProfile?.className||'',subjectName:activeSubject?.name||'',semesterLabel,viewLabel:labels[view]};
   const quickColumns=activeRound?activeRound.columns:['midterm','final'].includes(view)?[{id:view,label:labels[view]}]:[];
   const quickScores=activeRound?activeRound.scores:Object.fromEntries(students.map(s=>[s.id,{[view]:activeSemester[view]?.scores?.[s.id]}]));

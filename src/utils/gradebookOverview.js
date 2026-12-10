@@ -1,3 +1,4 @@
+import { normalizeMockExams, mockExamScoreNumber } from './gradebookMockExams.js';
 // Read-only dashboard statistics. Missing marks are excluded; zero is valid.
 export function buildOverview(students,semester,roundScore,scoreNumber,semesterAverage){
  const roster=students.filter(s=>s.active!==false),ids=roster.map(s=>s.id);
@@ -37,4 +38,23 @@ export function buildAssignedOverview(items,roundScore,scoreNumber,semesterAvera
  });
  const total=sum(sections,s=>s.total),entered=sum(sections,s=>s.entered);
  return {rows,sections,average:mean(values),count:values.length,bands:buckets(values),complete:rows.filter(r=>r.values.every(v=>v!==null)).length,classes,progress:{total,entered,percent:total?Math.round(entered/total*100):0}};
+}
+
+/** Read-only mock exam progression, independent of semester marks.
+ * Stored ledger order is authoritative. Missing marks never become zero. */
+export function buildMockProgressMap(students=[], exams=[]){
+ const attempts=normalizeMockExams(exams);
+ const diff=(a,b)=>a===null||b===null?null:Math.round((b-a)*100)/100;
+ const rows=students.filter(s=>s.active!==false).map(s=>{
+  const scores=attempts.map(a=>mockExamScoreNumber(a.scores?.[s.id]));
+  const valid=scores.filter(n=>n!==null);
+  return {id:s.id,name:s.fullName||s.name||s.code||'—',scores,
+   changes:scores.map((n,i)=>i?diff(scores[i-1],n):null),
+   delta:valid.length>=2?diff(valid[0],valid[valid.length-1]):null};
+ });
+ const comparable=rows.filter(r=>r.delta!==null);
+ return {attempts:attempts.map(({id,label,date})=>({id,label,date})),rows,
+  improved:comparable.filter(r=>r.delta>0).length,unchanged:comparable.filter(r=>r.delta===0).length,
+  declined:comparable.filter(r=>r.delta<0).length,incomparable:rows.length-comparable.length,
+  meanDelta:comparable.length?comparable.reduce((n,r)=>n+r.delta,0)/comparable.length:null};
 }
