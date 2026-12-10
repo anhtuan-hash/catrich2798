@@ -79,7 +79,7 @@ export default function WebAppsRedesign({ apps, language = 'vi', hasApiKey, curr
 
   const safeApps = Array.isArray(apps) ? apps : [];
   const allBaseItems = useMemo(() => {
-    const routeApps = ROUTE_APPS.filter((item) => (!item.adminOnly || isAdmin) && (item.route !== 'work-hub' || hasRouteAccess(currentUser, 'work-hub')));
+    const routeApps = ROUTE_APPS.filter((item) => (!item.adminOnly || isAdmin) && (!['work-hub','workspace'].includes(item.route) || hasRouteAccess(currentUser,item.route)));
     const hiddenCount = globallyHiddenIds.size;
     const folder = isAdmin ? [{
       ...HIDDEN_APPS_FOLDER,
