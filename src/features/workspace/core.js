@@ -46,11 +46,13 @@ async function drive(session,path,options={},upload=false){
  if(!r.ok)throw Error('Google Drive HTTP '+r.status);
  return r.json();
 }
-export async function rootFolder(session){
- const q="trashed = false and mimeType = 'application/vnd.google-apps.folder' and appProperties has { key='augustophileWorkspace' and value='v1' }";
+const scopeHash=async scope=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(scope)))).map(x=>x.toString(16).padStart(2,'0')).join('');
+export async function rootFolder(session,scope){
+ const hash=await scopeHash(scope);
+ const q="trashed = false and mimeType = 'application/vnd.google-apps.folder' and appProperties has { key='augustophileWorkspace' and value='"+hash+"' }";
  const list=await drive(session,'/files?fields=files(id,name)&q='+encodeURIComponent(q));
  if(list.files?.length)return list.files[0].id;
- return (await drive(session,'/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'AUGUSTOPHILE WORKSPACE',mimeType:'application/vnd.google-apps.folder',appProperties:{augustophileWorkspace:'v1'}})})).id;
+ return (await drive(session,'/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'AUGUSTOPHILE WORKSPACE',mimeType:'application/vnd.google-apps.folder',appProperties:{augustophileWorkspace:hash}})})).id;
 }
 async function multipart(session,meta,blob){
  const boundary='ws_'+uid();
@@ -66,9 +68,40 @@ export async function uploadDocument(session,doc,parent){
  return multipart(session,{name:doc.name,parents:[parent],appProperties:{workspaceDocumentId:doc.id}},doc.blob);
 }
 export async function backupRecords(session,scope,rows){
- const clean=rows.filter(x=>x.kind!=='binding').map(({blob,key,scope,...x})=>x);
- const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(scope)))).map(x=>x.toString(16).padStart(2,'0')).join('');
+ const clean=rows.filter(x=>!['binding','draft'].includes(x.kind)).map(({blob,key,scope,...x})=>x);
+ const hash=await scopeHash(scope);
  const name='workspace.'+hash+'.'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+uid()+'.json';
  return multipart(session,{name,parents:['appDataFolder']},new Blob([JSON.stringify({schemaVersion:1,records:clean})],{type:'application/json'}));
 }
 export function download(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+
+export async function listBackups(session,scope){
+ const prefix='workspace.'+await scopeHash(scope)+'.';
+ const q="name contains '"+prefix+"' and trashed = false";
+ const r=await drive(session,'/files?spaces=appDataFolder&pageSize=100&orderBy=createdTime%20desc&fields=files(id,name,createdTime),nextPageToken&q='+encodeURIComponent(q));
+ return (r.files||[]).filter(f=>f.name.startsWith(prefix));
+}
+export async function restoreBackup(session,scope,backupId){
+ const backups=await listBackups(session,scope);
+ if(!backups.some(f=>f.id===backupId))throw Error('Bản sao lưu không thuộc Workspace này.');
+ const data=await drive(session,'/files/'+encodeURIComponent(backupId)+'?alt=media');
+ if(data.schemaVersion!==1||!Array.isArray(data.records)||data.records.length>100000)throw Error('Bản sao lưu không hợp lệ.');
+ const current=new Map((await readAll(scope)).map(r=>[r.id,r]));let imported=0,skipped=0;
+ for(const r of data.records){
+  if(!r||typeof r.id!=='string'||!['document','project','note','task','event','state','settings'].includes(r.kind)||current.has(r.id)){skipped++;continue;}
+  if(r.kind==='document'&&typeof r.name!=='string'){skipped++;continue;}
+  await put(scope,r);current.set(r.id,r);imported++;
+ }
+ return {imported,skipped};
+}
+export async function fetchDocument(session,doc){
+ if(!liveDriveAllowed()||!session?.token||Date.now()>=session.expires)throw Error('Google Drive chưa kết nối hoặc đã hết hạn.');
+ const fileId=encodeURIComponent(doc.driveFileId||'');
+ const meta=await drive(session,'/files/'+fileId+'?fields=id,name,mimeType,size,trashed');
+ if(meta.trashed||Number(meta.size)>20*1024*1024)throw Error('File không khả dụng hoặc vượt giới hạn 20 MB.');
+ const response=await fetch(API+'/files/'+fileId+'?alt=media',{headers:{Authorization:'Bearer '+session.token},cache:'no-store'});
+ if(!response.ok)throw Error('Google Drive HTTP '+response.status);
+ const blob=await response.blob();
+ if(blob.size>20*1024*1024)throw Error('File vượt giới hạn 20 MB.');
+ return {...doc,blob,mime:meta.mimeType,size:blob.size};
+}
