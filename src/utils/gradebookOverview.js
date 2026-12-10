@@ -40,6 +40,14 @@ export function buildAssignedOverview(items,roundScore,scoreNumber,semesterAvera
  return {rows,sections,average:mean(values),count:values.length,bands:buckets(values),complete:rows.filter(r=>r.values.every(v=>v!==null)).length,classes,progress:{total,entered,percent:total?Math.round(entered/total*100):0}};
 }
 
+/** Baseline-relative points: attempt one is always zero, gaps are never invented. */
+export function buildMockTrend(scores=[]){
+ const baseline=scores[0]??null;
+ const points=baseline===null?[]:scores.flatMap((score,index)=>score===null||score===undefined?[]:[{index,score,offset:Math.round((score-baseline)*100)/100}]);
+ const segments=points.slice(1).map((to,i)=>({from:points[i],to,change:Math.round((to.score-points[i].score)*100)/100,gap:to.index-points[i].index>1}));
+ return {baseline,points,segments,delta:points.length>=2?points[points.length-1].offset:null};
+}
+
 /** Read-only mock exam progression, independent of semester marks.
  * Stored ledger order is authoritative. Missing marks never become zero. */
 export function buildMockProgressMap(students=[], exams=[]){
@@ -47,10 +55,10 @@ export function buildMockProgressMap(students=[], exams=[]){
  const diff=(a,b)=>a===null||b===null?null:Math.round((b-a)*100)/100;
  const rows=students.filter(s=>s.active!==false).map(s=>{
   const scores=attempts.map(a=>mockExamScoreNumber(a.scores?.[s.id]));
-  const valid=scores.filter(n=>n!==null);
+  const trend=buildMockTrend(scores);
   return {id:s.id,name:s.fullName||s.name||s.code||'—',scores,
    changes:scores.map((n,i)=>i?diff(scores[i-1],n):null),
-   delta:valid.length>=2?diff(valid[0],valid[valid.length-1]):null};
+   trend,delta:trend.delta};
  });
  const comparable=rows.filter(r=>r.delta!==null);
  return {attempts:attempts.map(({id,label,date})=>({id,label,date})),rows,
