@@ -56,6 +56,15 @@ try{
  replace('src/utils/monthlyReportHistory.js',"import { isSupabaseConfigured, supabase } from './supabase.js';","import { isSupabaseConfigured, supabase } from '../sandbox/presentation.mjs';");
  replace('src/utils/monthlyReportHistory.js',"if (!isDepartmentLeaderRole(user?.role) || !isSupabaseConfigured || !user?.id) {","if (!isDepartmentLeaderRole(user?.role) || !isSupabaseConfigured || user?.id !== 'offline-demo-admin' || user?.sandbox !== true || user?.provider !== 'offline-demo') {");
  replace('src/pages/WorkDashboard.jsx','sandbox="allow-scripts allow-forms allow-same-origin allow-downloads allow-presentation"','sandbox="allow-scripts allow-same-origin allow-presentation"');
+ // Reuse the original Lesson Runner frame for explicitly allowed public games.
+ replace('src/pages/LessonCheckStudio.jsx',"function ActivityFrame({ embed, title, className = '' }) {", "import {sandboxArcadeUrl,SANDBOX_ARCADE_PERMISSIONS} from '../sandbox/arcadeFrame.mjs';\nfunction ActivityFrame({ embed, title, className = '' }) {");
+ replace('src/pages/LessonCheckStudio.jsx',"  if(embed.kind==='url')return <SandboxActivityPractice key={embed.source} title={title} source={embed.source} className={className}/>;",[
+  "  if(embed.kind==='url'){",
+  "    const game=sandboxArcadeUrl(embed.source);",
+  '    if(game)return <iframe key={game} className={className} {...iframeProps(embed,title)} src={game} sandbox={SANDBOX_ARCADE_PERMISSIONS} allow="fullscreen; autoplay" referrerPolicy="no-referrer"/>;',
+  "    return <SandboxActivityPractice key={embed.source} title={title} source={embed.source} className={className}/>;",
+  "  }"
+ ].join('\n'));
  let items=[];
  try{const response=await fetch('https://esl-brian.vercel.app/api/news-feed?language=vi&category=all',{signal:AbortSignal.timeout(8000),redirect:'error'});if(response.ok){const data=await response.json();items=(data.items||[]).slice(0,12).map(x=>({id:String(x.id||'').slice(0,180),title:String(x.title||'').slice(0,400),category:String(x.category||'').slice(0,60),publishedAt:String(x.publishedAt||'').slice(0,50),source:String(x.source||'').slice(0,100)})).filter(x=>x.title);}}catch{}
  fs.writeFileSync(path.join(work,'public/sandbox-news-feed.json'),JSON.stringify({items,snapshot:true}));

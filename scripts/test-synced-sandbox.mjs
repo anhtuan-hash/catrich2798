@@ -25,3 +25,16 @@ assert.ok(dash.includes('height:100vh;height:100dvh'));
 assert.ok(dash.includes('referrerPolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-presentation"'));
 assert.match(fs.readFileSync('src/sandbox/bootstrap.js','utf8'),/snapshotV2:true,sourceCommit:"[a-f0-9]{40}"/);
 console.log('PASS: version-bound sandbox, isolated assignments/reports and Dashboard.');
+
+import {sandboxArcadeUrl,SANDBOX_ARCADE_PERMISSIONS} from '../src/sandbox/arcadeFrame.mjs';
+assert.equal(sandboxArcadeUrl('https://arcade.padlet.com/game/RKMVGIxMrA?embed=1'),'https://arcade.padlet.com/game/RKMVGIxMrA?embed=1');
+assert.equal(sandboxArcadeUrl('https://arcade.padlet.com/game/abc?token=never-forward'),'https://arcade.padlet.com/game/abc?embed=1');
+for(const bad of ['https://arcade.padlet.com.evil.example/game/abc','https://arcade.padlet.com/api/test','https://arcade.padlet.com/game/abc/extra','https://esl-brian.vercel.app/api/test','javascript:alert(1)','https://user@arcade.padlet.com/game/abc'])assert.equal(sandboxArcadeUrl(bad),null);
+assert.equal(allowedRequest('https://arcade.padlet.com/game/abc'),false);
+assert.equal(allowedRequest('https://arcade.padlet.com/game/abc','POST'),false);
+assert.ok(!/allow-forms|allow-popups|allow-top-navigation|allow-downloads/.test(SANDBOX_ARCADE_PERMISSIONS));
+const lesson=fs.readFileSync('src/pages/LessonCheckStudio.jsx','utf8');
+assert.ok(lesson.includes('if(game)return <iframe key={game}'));
+assert.ok(lesson.includes('sandbox={SANDBOX_ARCADE_PERMISSIONS}'));
+assert.ok(lesson.includes('return <SandboxActivityPractice key={embed.source}'));
+console.log('PASS: original Padlet Arcade game frame, explicit origin and path, no parent external fetch or navigation escape.');

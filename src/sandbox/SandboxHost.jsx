@@ -85,6 +85,6 @@ export default function SandboxHost({currentUser,language='vi',onExit}){
       {status==='ready'&&sourceVersion&&<small title={vi?'Phiên bản Production đã xác minh':'Verified production version'}>Production · {sourceVersion}</small>}
       {error&&<span role="alert">{error}</span>}
     </div>
-    {nonce&&status!=='error'&&<iframe key={nonce} ref={frame} src={SANDBOX_ORIGIN+'/?session='+encodeURIComponent(nonce)} title={vi?'Không gian mô phỏng Admin':'Admin sandbox'} sandbox="allow-scripts allow-same-origin allow-downloads allow-modals allow-forms" referrerPolicy="no-referrer" style={{width:'100%',flex:1,border:0,minHeight:0}}/>}
+    {nonce&&status!=='error'&&<iframe key={nonce} ref={frame} src={SANDBOX_ORIGIN+'/?session='+encodeURIComponent(nonce)} title={vi?'Không gian mô phỏng Admin':'Admin sandbox'} sandbox="allow-scripts allow-same-origin allow-downloads allow-modals allow-forms" allow="fullscreen; autoplay" allowFullScreen referrerPolicy="no-referrer" style={{width:'100%',flex:1,border:0,minHeight:0}}/>}
   </div>;
 }
