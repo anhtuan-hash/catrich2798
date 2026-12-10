@@ -68,10 +68,16 @@ function Studio({scope,language,initialSession=null,originalScope,identity,onPro
  const binding=(await readAll(scope)).find(x=>x.id==='drive-binding');
  const originalBinding=(await readAll(originalScope)).find(x=>x.id==='drive-binding');
  const different=other||Boolean(binding&&binding.account!==s.account);
- if(different){
-  const nextScope=separateDriveScope(identity,s.account,originalBinding?.account);
-  if(nextScope!==scope){if(!window.confirm(t('Tài khoản Drive khác có kho dữ liệu riêng. Không chuyển hoặc xóa tài liệu của kho hiện tại. Tiếp tục?')))return;await safeSwitch();await claimDriveBinding(nextScope,s.account);if(mounted.current)onProfileChange({scope:nextScope,session:s});return;}
+ let nextScope=different?separateDriveScope(identity,s.account,originalBinding?.account):scope;
+ // On a fresh device find the previous profile rather than creating an unrelated backup namespace.
+ if(!originalBinding){
+  const isolatedScope=scopeFor(identity,s.account);
+  const isolatedRows=await readAll(isolatedScope);
+  const hasIsolated=isolatedRows.some(r=>r.id==='drive-binding'&&r.account===s.account)||(await listBackups(s,isolatedScope)).length>0;
+  if(hasIsolated)nextScope=isolatedScope;
+  else if(different&&(await listBackups(s,originalScope)).length>0)nextScope=originalScope;
  }
+ if(nextScope!==scope){if(!window.confirm(t('Tài khoản Drive khác có kho dữ liệu riêng. Không chuyển hoặc xóa tài liệu của kho hiện tại. Tiếp tục?')))return;await safeSwitch();await claimDriveBinding(nextScope,s.account);if(mounted.current)onProfileChange({scope:nextScope,session:s});return;}
  if(!binding&&!window.confirm('Liên kết Workspace với '+s.label+'?'))return;
  await claimDriveBinding(scope,s.account);await refresh();if(mounted.current)setSession(s);});
  const openOriginal=()=>run(async()=>{await safeSwitch();if(mounted.current)onProfileChange({scope:originalScope,session:null});});
