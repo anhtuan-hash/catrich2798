@@ -18,37 +18,46 @@ import { UserRound, LayoutGrid, EyeOff, Languages, LogOut } from 'lucide-react';
 import AugustverseDynamicHub from './AugustverseDynamicHub.jsx';
 import { useGlobalDriveMusic } from './GlobalDriveMusic.jsx';
 
-/* Playback-only visual layer. Never reroute native audio or fetch media again. */
+/* Render actual FFT energy only. An opaque media source is not a signal. */
 function NavigationMusicSpectrum() {
   const music = useGlobalDriveMusic();
   const canvas = useRef(null);
   const playing = Boolean(music?.playing);
+  const audioRef = music?.audioRef, sourceMode = music?.sourceMode;
   useEffect(() => {
-    if (!playing || !canvas.current) return;
-    const el = canvas.current, ctx = el.getContext('2d');
+    if (!playing || !canvas.current || !audioRef?.current) return;
+    const el = canvas.current, ctx = el.getContext('2d'), player = audioRef.current;
     if (!ctx) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const player = el.closest('.app-shell')?.parentElement?.querySelector(':scope > audio[preload="none"]');
-    let context, source, analyser, stream, samples, frame = 0, last = 0, attempted = false;
-    let width = 0, height = 0, gradient, levels = [];
-    function connect() {
-      if (attempted || !player || reduced.matches) return;
-      attempted = true;
+    let context, source, analyser, stream, samples, frame = 0, last = 0, retryAt = 0;
+    let width = 0, height = 0, gradient, levels = [], bands = [];
+    const closeCapture = () => {
+      try { source?.disconnect(); analyser?.disconnect(); } catch {}
+      context?.close().catch(() => {});
+      stream?.getTracks().forEach(track => track.stop());
+      context = source = analyser = stream = samples = null;
+      bands = [];
+    };
+    function connect(now) {
+      if (analyser || sourceMode?.current === 'opaque' || now < retryAt) return;
+      retryAt = now + 1000;
       const capture = player.captureStream || player.mozCaptureStream;
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (!capture || !AudioContext) return;
       try {
         stream = capture.call(player);
-        if (!stream.getAudioTracks().length) return;
+        if (!stream.getAudioTracks().some(track => track.readyState === 'live')) { closeCapture(); return; }
         context = new AudioContext();
         source = context.createMediaStreamSource(stream);
         analyser = context.createAnalyser();
-        analyser.fftSize = 1024;
-        analyser.smoothingTimeConstant = .78;
-        source.connect(analyser);
+        analyser.fftSize = 2048;
+        analyser.minDecibels = -85;
+        analyser.maxDecibels = -23;
+        analyser.smoothingTimeConstant = .42;
+        source.connect(analyser); // Analysis only, never connect captured audio to speakers.
         samples = new Uint8Array(analyser.frequencyBinCount);
         context.resume().catch(() => {});
-      } catch { analyser = null; }
+      } catch { closeCapture(); }
     }
     function resize() {
       const rect = el.getBoundingClientRect(), ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -63,46 +72,64 @@ function NavigationMusicSpectrum() {
       gradient.addColorStop(.76, '#8ed5ed');
       gradient.addColorStop(1, '#b4a0f0');
       levels = Array(Math.max(12, Math.floor(width / 11))).fill(0);
+      bands = [];
+    }
+    function buildBands() {
+      const binHz = context.sampleRate / analyser.fftSize;
+      const hi = Math.min(14000, context.sampleRate / 2 - binHz);
+      const hz = p => 32 * Math.pow(hi / 32, p);
+      bands = levels.map((_, i) => {
+        const lo = Math.max(1, Math.min(samples.length - 1, Math.floor(hz(i / levels.length) / binHz)));
+        const end = Math.min(samples.length, Math.max(lo + 1, Math.ceil(hz((i + 1) / levels.length) / binHz)));
+        return [lo, end];
+      });
     }
     function draw(now) {
       frame = 0;
       if (document.hidden) return;
-      if (!reduced.matches && now - last < 30) { frame = requestAnimationFrame(draw); return; }
+      const delay = reduced.matches ? 180 : 15;
+      if (now - last < delay) { frame = requestAnimationFrame(draw); return; }
       last = now;
       ctx.clearRect(0, 0, width, height);
-      if (player && (player.paused || player.ended || player.readyState < 2)) {
-        if (!reduced.matches) frame = requestAnimationFrame(draw);
-        return;
+      if (player.paused || player.ended || player.readyState < 2 || sourceMode?.current === 'opaque') {
+        if (analyser) closeCapture();
+        levels.fill(0);
+        frame = requestAnimationFrame(draw); return;
       }
-      if (!reduced.matches) connect();
-      let actual = false;
+      if (stream && !stream.getAudioTracks().some(track => track.readyState === 'live')) closeCapture();
+      connect(now);
       if (analyser && context?.state === 'running') {
         analyser.getByteFrequencyData(samples);
-        actual = samples.some(v => v > 3);
-      }
-      const t = reduced.matches ? 0 : now / 1000;
-      ctx.fillStyle = gradient;
-      ctx.globalAlpha = .13;
-      ctx.fillRect(0, 0, width, height);
-      const step = width / levels.length, bar = Math.min(6, step * .58);
-      for (let i = 0; i < levels.length; i++) {
-        const p = i / Math.max(1, levels.length - 1);
-        const bin = Math.min((samples?.length || 1) - 1, Math.floor(2 + Math.pow(p, 2.3) * 215));
-        // Playback-driven visual fallback for cross-origin media and browsers without captureStream.
-        const simulated = .10 + .59 * Math.pow((1 + Math.sin(t * 3.1 + i * .59)) / 2, 2) * (.45 + .55 * Math.pow((1 + Math.sin(t * 1.7 - i * .21)) / 2, 2));
-        const target = reduced.matches ? .18 : actual ? Math.max(.055, (samples[bin] || 0) / 255) : simulated;
-        levels[i] += (target - levels[i]) * .38;
-        const h = Math.max(3, height * .88 * (reduced.matches ? target : levels[i]));
-        const x = i * step + (step - bar) / 2, y = height - h - 3;
-        ctx.globalAlpha = .40;
-        ctx.fillRect(x, y, bar, h);
-        ctx.globalAlpha = .63;
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = .8;
-        ctx.strokeRect(x + .4, y + .4, Math.max(1, bar - .8), Math.max(1, h - .8));
+        if (bands.length !== levels.length) buildBands();
+        const audible = !player.muted && player.volume > 0;
+        let highest = 0;
+        for (let i = 0; i < levels.length; i++) {
+          const [lo, end] = bands[i];
+          let peak = 0, sum = 0;
+          for (let k = lo; k < end; k++) { const value = samples[k]; peak = Math.max(peak, value); sum += value; }
+          const energy = .65 * peak + .35 * sum / (end - lo);
+          const target = audible ? Math.pow(Math.max(0, (energy - 12) / 243), 1.2) : 0;
+          // Fast attack for beats, slower release for natural decay.
+          levels[i] += (target - levels[i]) * (target > levels[i] ? .78 : .24);
+          highest = Math.max(highest, levels[i]);
+        }
+        if (highest > .012) {
+          ctx.fillStyle = gradient;
+          ctx.globalAlpha = .13 * Math.min(1, highest * 3);
+          ctx.fillRect(0, 0, width, height);
+          const step = width / levels.length, bar = Math.min(6, step * .58);
+          for (let i = 0; i < levels.length; i++) {
+            if (levels[i] < .012) continue;
+            const h = Math.max(2, height * .88 * levels[i]);
+            const x = i * step + (step - bar) / 2, y = height - h - 3;
+            ctx.globalAlpha = .40; ctx.fillRect(x, y, bar, h);
+            ctx.globalAlpha = .63; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = .8;
+            ctx.strokeRect(x + .4, y + .4, Math.max(1, bar - .8), Math.max(1, h - .8));
+          }
+        }
       }
       ctx.globalAlpha = 1;
-      if (!reduced.matches) frame = requestAnimationFrame(draw);
+      frame = requestAnimationFrame(draw);
     }
     function restart() {
       cancelAnimationFrame(frame);
@@ -110,24 +137,26 @@ function NavigationMusicSpectrum() {
       if (!document.hidden) frame = requestAnimationFrame(draw);
     }
     function refresh() { resize(); restart(); }
+    function resume() { if (context?.state === 'suspended') context.resume().catch(() => {}); }
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(refresh) : null;
     observer?.observe(el);
     window.addEventListener('resize', refresh);
     document.addEventListener('visibilitychange', restart);
+    document.addEventListener('pointerdown', resume, true);
+    document.addEventListener('keydown', resume, true);
     reduced.addEventListener?.('change', restart);
     refresh();
     return () => {
-      cancelAnimationFrame(frame);
-      observer?.disconnect();
+      cancelAnimationFrame(frame); observer?.disconnect();
       window.removeEventListener('resize', refresh);
       document.removeEventListener('visibilitychange', restart);
+      document.removeEventListener('pointerdown', resume, true);
+      document.removeEventListener('keydown', resume, true);
       reduced.removeEventListener?.('change', restart);
-      try { source?.disconnect(); analyser?.disconnect(); } catch {}
-      context?.close().catch(() => {});
-      stream?.getTracks().forEach(track => track.stop());
+      closeCapture();
     };
-  }, [playing]);
-  if (!playing) return null;
+  }, [playing, audioRef, sourceMode]);
+  if (!playing || !audioRef) return null;
   return <canvas ref={canvas} className="av-navigation-music-spectrum" aria-hidden="true" style={{position:'absolute',inset:0,width:'100%',height:'100%',borderRadius:'inherit',pointerEvents:'none',zIndex:-1,display:'block'}}/>;
 }
 
