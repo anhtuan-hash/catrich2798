@@ -153,7 +153,7 @@ export default function AugustverseControlCenter({
     <div className="av-cc-panel-shine" aria-hidden="true"/>
     <div className="av-cc-content">
       <header className="av-cc-head">
-        <div><div className="av-cc-kicker">AUGUSTVERSE / <span>CONTROL CENTER</span></div><div className="av-cc-time"><strong>{clock}</strong><span>{date}</span></div></div>
+        <div className="av-cc-time"><strong>{clock}</strong><span>{date}</span></div>
         <button className="av-cc-close" type="button" onClick={onClose} aria-label={vi?'Đóng bảng điều khiển':'Close control center'}><X size={17}/></button>
       </header>
       <div className="av-cc-tabs" role="tablist" aria-label={vi?'Chế độ xem':'View'}>
