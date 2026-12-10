@@ -2,7 +2,7 @@ name: Workspace isolated browser checks
 on:
   workflow_dispatch:
   push:
-    branches: [workspace-studio-foundation-v1, workspace-layout-hotfix, workspace-multi-account, workspace-editorial-redesign, workspace-library-v22, workspace-profiles-v23, workspace-sync-v24, workspace-conflicts-v25, workspace-workbench-v26]
+    branches: [workspace-studio-foundation-v1, workspace-layout-hotfix, workspace-multi-account, workspace-editorial-redesign, workspace-library-v22, workspace-profiles-v23, workspace-sync-v24, workspace-conflicts-v25, workspace-workbench-v26, workspace-project-v27]
     paths:
       - '.github/workflows/workspace-browser-checks.yml'
       - 'scripts/test-workspace-browser.mjs'
@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   chromium:
-    if: github.ref == 'refs/heads/workspace-studio-foundation-v1' || github.ref == 'refs/heads/workspace-layout-hotfix' || github.ref == 'refs/heads/workspace-multi-account' || github.ref == 'refs/heads/workspace-editorial-redesign' || github.ref == 'refs/heads/workspace-library-v22' || github.ref == 'refs/heads/workspace-profiles-v23' || github.ref == 'refs/heads/workspace-sync-v24' || github.ref == 'refs/heads/workspace-conflicts-v25' || github.ref == 'refs/heads/workspace-workbench-v26'
+    if: github.ref == 'refs/heads/workspace-studio-foundation-v1' || github.ref == 'refs/heads/workspace-layout-hotfix' || github.ref == 'refs/heads/workspace-multi-account' || github.ref == 'refs/heads/workspace-editorial-redesign' || github.ref == 'refs/heads/workspace-library-v22' || github.ref == 'refs/heads/workspace-profiles-v23' || github.ref == 'refs/heads/workspace-sync-v24' || github.ref == 'refs/heads/workspace-conflicts-v25' || github.ref == 'refs/heads/workspace-workbench-v26' || github.ref == 'refs/heads/workspace-project-v27'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -26,6 +26,7 @@ jobs:
         with:
           persist-credentials: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run audit:i18n
       - run: node scripts/test-workspace-foundation.mjs
       - run: npx --no-install playwright install --with-deps chromium
       - run: node scripts/test-workspace-browser.mjs

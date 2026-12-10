@@ -197,6 +197,28 @@ try{
  await page.getByRole('button',{name:'Đảo hai vùng',exact:true}).click();
  await expect(page.locator('.aws-tabs .active')).not.toContainText('private-drop.txt');
  console.log('PASS: workbench quick-open, safe close/reopen, vertical split and pane swap.');
+ await page.evaluate(()=>window.workspaceFixture.render('project-notebook-test'));
+ await page.getByRole('button',{name:'Dự án',exact:true}).click();
+ await page.getByPlaceholder('Tiêu đề',{exact:true}).fill('English research');
+ await page.getByPlaceholder('Nội dung',{exact:true}).fill('Corpus analysis');
+ await page.getByRole('button',{name:'Tạo mới',exact:true}).click();
+ await expect(page.locator('.aws-project-card')).toContainText('English research');
+ await page.getByRole('button',{name:'Sổ tay',exact:true}).click();
+ await page.getByPlaceholder('Tiêu đề',{exact:true}).fill('Ghi chú nghiên cứu');
+ await page.getByPlaceholder('Nội dung',{exact:true}).fill('Phân tích ngữ liệu');
+ await page.getByLabel('Gắn dự án',{exact:true}).selectOption({label:'English research'});
+ await page.getByRole('button',{name:'Tạo mới',exact:true}).click();
+ await expect(page.locator('.aws-note-card')).toContainText('Ghi chú nghiên cứu');
+ await page.getByPlaceholder('Tìm ghi chú',{exact:true}).fill('phan tich ngu lieu');
+ await expect(page.locator('.aws-note-card')).toHaveCount(1);
+ await page.getByRole('button',{name:'Ghim Ghi chú nghiên cứu',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Bỏ ghim Ghi chú nghiên cứu',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Dự án',exact:true}).click();
+ await page.locator('.aws-project-title').filter({hasText:'English research'}).click();
+ await expect(page.locator('.aws-project-detail')).toContainText('Ghi chú nghiên cứu');
+ await page.getByRole('button',{name:'Xem tài liệu dự án',exact:true}).click();
+ await expect(page.getByLabel('Lọc dự án',{exact:true})).not.toHaveValue('');
+ console.log('PASS: notebook accent-insensitive search, note pinning, project drill-down and scoped document library.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
  console.log('PASS: real Chromium IndexedDB draft recovery, immutable versions, Office XML patch, account switch and zero external network.');
 }finally{await browser?.close();await server.close();}

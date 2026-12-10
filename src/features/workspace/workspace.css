@@ -153,3 +153,29 @@
 .aws-panes.split.aws-panes-vertical{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,var(--ws-ratio,50%)) minmax(0,1fr)}
 .aws-viewer>header{font-size:12px;font-weight:600}
 @media(max-width:760px){.aws-workbench-controls .aws-actions{gap:4px}.aws-workbench-controls button{font-size:10px;padding:5px}.aws-tabs>div{max-width:185px}.aws-panes.split{grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-columns:minmax(0,1fr)}.aws-panes.split.aws-panes-vertical{grid-template-rows:minmax(0,var(--ws-ratio,50%)) minmax(0,1fr)}.aws-quick-results{max-height:96px}}
+
+/* Notebook and Project Studio: editorial index cards and drill-down. */
+.aws-notebook,.aws-project-studio{padding-top:8px}
+.aws-notebook-grid,.aws-project-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:8px 0;align-items:start}
+.aws-note-card,.aws-project-card{min-width:0;border:1px solid var(--ws-line);border-top:2px solid #b49a65;padding:12px;background:#fffdf7;border-radius:3px}
+.aws-note-heading{display:flex;gap:7px;align-items:center}
+.aws-note-heading>svg{color:#41665f;flex-shrink:0}
+.aws-note-heading strong{flex:1;overflow-wrap:anywhere;font-size:14px}
+.aws-note-heading button{padding:5px;color:#8e7648}
+.aws-note-card p,.aws-project-card p{font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;max-height:115px;overflow:auto;margin:8px 0;color:#514947}
+.aws-note-card .aws-actions,.aws-project-card .aws-actions{margin-top:9px;gap:5px}
+.aws-note-card .aws-actions button{display:inline-flex;align-items:center;gap:4px}
+.aws-project-title{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0!important;background:transparent!important;padding:0!important}
+.aws-project-title strong{flex:1;overflow-wrap:anywhere;font-size:14px}
+.aws-project-title>svg:first-child{color:#41665f}
+.aws-project-progress{height:5px;background:#e6dfd0;margin:10px 0 8px}
+.aws-project-progress span{display:block;height:100%;background:#41665f}
+.aws-project-stats{display:flex;flex-wrap:wrap;gap:10px;color:#41665f;font-size:11px;margin:8px 0}
+.aws-project-stats span{display:inline-flex;align-items:center;gap:4px}
+.aws-project-card.is-selected{border-color:#a2242d}
+.aws-project-detail{border-top:2px solid #a2242d;margin-top:12px;padding:10px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.aws-project-detail header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.aws-project-detail h4{font-size:12px;margin:5px 0}
+.aws-project-detail>div{min-width:0;border-top:1px solid var(--ws-line);padding-top:5px}
+.aws-project-detail>div button{display:block;text-align:left;width:100%;margin:4px 0;overflow-wrap:anywhere}
+@media(max-width:760px){.aws-notebook-grid,.aws-project-grid{grid-template-columns:minmax(0,1fr)}.aws-project-detail{grid-template-columns:minmax(0,1fr)}}
