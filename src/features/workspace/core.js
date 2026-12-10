@@ -59,6 +59,7 @@ export function finalizeDocumentUpload(scope,doc,uploaded){
 }
 export function claimDriveBinding(scope,account){
  if(typeof account!=='string'||!account)throw Error('Invalid Google account.');
+ const parts=JSON.parse(scope);if(parts[2]==='google'&&parts[3]!==account)throw Error('Drive account does not match this profile.');
  return mutateScope(scope,rows=>{
   const existing=rows.find(r=>r.id==='drive-binding');
   if(existing&&existing.account!==account)throw Error('Drive account does not match Workspace.');
@@ -73,7 +74,11 @@ export function mergeLocalSnapshot(scope,valid,backupId){
  });
 }
 export const record=(kind,fields={})=>({id:uid(),kind,createdAt:new Date().toISOString(),...fields});
-export const scopeFor=id=>JSON.stringify([liveDriveAllowed()?'production':'preview',String(id)]);
+export const scopeFor=(id,account)=>JSON.stringify([liveDriveAllowed()?'production':'preview',String(id),...(account?['google',String(account)]:[])]);
+export function separateDriveScope(identity,account,originalBinding){
+ if(typeof account!=='string'||!account)throw Error('Invalid Google account.');
+ return originalBinding===account?scopeFor(identity):scopeFor(identity,account);
+}
 export const textFile=f=>/\.(txt|md|csv|json|html|css|js|xml)$/i.test(f.name)||f.mime==='text/plain';
 let gis;
 export async function connectGoogle(clientId){
