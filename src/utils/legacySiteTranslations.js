@@ -1,5 +1,12 @@
 // Safe, exact-match translations for legacy UI chrome. Personal and authored content is never translated.
 export const LEGACY_SITE_EN = Object.freeze({
+  "Xu hướng": "Trend",
+  "Tăng": "Increased",
+  "Giảm": "Decreased",
+  "Không đổi": "Unchanged",
+  "Chưa đủ điểm": "Insufficient scores",
+  "Mức tăng giảm so với lần thi liền trước. Biểu đồ lấy lần thi thứ nhất làm mốc 0.": "Changes are compared with the immediately preceding exam. The chart uses the first exam as the zero baseline.",
+  "Nét đứt nối các điểm thực tế qua lần thi bị thiếu. Thi thử không tính vào điểm học kỳ.": "Dashed lines connect recorded scores across missing attempts. Mock exams do not count toward semester grades.",
   "Bảng tiến bộ học sinh theo lần thi": "Student progress table by exam attempt",
   "Tìm học sinh trong bản đồ thi thử": "Search students in the mock exam progress map",
   "Lớp và môn thi thử": "Mock exam class and subject",

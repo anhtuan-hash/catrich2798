@@ -67,3 +67,20 @@ assert.equal(selectMockProgressGroup([emptyGroup,scoredGroup],'empty'),emptyGrou
 assert.equal(selectMockProgressGroup([emptyGroup,scoredGroup],'deleted'),scoredGroup);
 assert.equal(selectMockProgressGroup([]),undefined);
 console.log('PASS: mock map defaults to scored classes, prioritizes comparable results, preserves explicit choice and zero.');
+
+const {buildMockTrend}=await import('../src/utils/gradebookOverview.js');
+const wave=buildMockTrend([7,8,7.5,null,9,null]);
+assert.deepEqual(wave.points.map(p=>[p.index,p.offset]),[[0,0],[1,1],[2,.5],[4,2]]);
+assert.deepEqual(wave.segments.map(s=>[s.change,s.gap]),[[1,false],[-.5,false],[1.5,true]]);
+assert.equal(wave.delta,2);
+assert.deepEqual(buildMockTrend([null,7,8]).points,[]);
+assert.equal(buildMockTrend([null,7,8]).delta,null);
+assert.equal(buildMockTrend([0,null,2.5]).delta,2.5);
+assert.equal(buildMockTrend([9,null,null]).delta,null);
+assert.equal(buildMockTrend([8,9,8]).delta,0);
+assert.equal(buildMockTrend([9,8,7]).delta,-2);
+const absentBaseline=buildMockProgressMap([{id:'a'}],[{scores:{}},{scores:{a:7}},{scores:{a:8}}]);
+assert.equal(absentBaseline.rows[0].changes[2],1);
+assert.equal(absentBaseline.rows[0].delta,null);
+assert.equal(absentBaseline.incomparable,1);
+console.log('PASS: fixed first-attempt baseline, signed changes, real gap segments, zero and missing baseline.');
