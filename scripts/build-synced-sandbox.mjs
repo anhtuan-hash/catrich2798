@@ -57,11 +57,11 @@ try{
  replace('src/utils/monthlyReportHistory.js',"if (!isDepartmentLeaderRole(user?.role) || !isSupabaseConfigured || !user?.id) {","if (!isDepartmentLeaderRole(user?.role) || !isSupabaseConfigured || user?.id !== 'offline-demo-admin' || user?.sandbox !== true || user?.provider !== 'offline-demo') {");
  replace('src/pages/WorkDashboard.jsx','sandbox="allow-scripts allow-forms allow-same-origin allow-downloads allow-presentation"','sandbox="allow-scripts allow-same-origin allow-presentation"');
  // Reuse the original Lesson Runner frame for explicitly allowed public games.
- replace('src/pages/LessonCheckStudio.jsx','function ActivityFrame({ embed, title, className = \'\' }) {', "import {sandboxArcadeUrl,SANDBOX_ARCADE_PERMISSIONS} from '../sandbox/arcadeFrame.mjs';\nfunction ActivityFrame({ embed, title, className = '' }) {");
+ replace('src/pages/LessonCheckStudio.jsx',"function ActivityFrame({ embed, title, className = '' }) {", "import {sandboxArcadeUrl,SANDBOX_ARCADE_PERMISSIONS} from '../sandbox/arcadeFrame.mjs';\nfunction ActivityFrame({ embed, title, className = '' }) {");
  replace('src/pages/LessonCheckStudio.jsx',"  if(embed.kind==='url')return <SandboxActivityPractice key={embed.source} title={title} source={embed.source} className={className}/>;",[
   "  if(embed.kind==='url'){",
   "    const game=sandboxArcadeUrl(embed.source);",
-  "    if(game)return <iframe key={game} className={className} {...iframeProps(embed,title)} src={game} sandbox={SANDBOX_ARCADE_PERMISSIONS} allow=\"fullscreen; autoplay\" referrerPolicy=\"no-referrer\"/>;",
+  '    if(game)return <iframe key={game} className={className} {...iframeProps(embed,title)} src={game} sandbox={SANDBOX_ARCADE_PERMISSIONS} allow="fullscreen; autoplay" referrerPolicy="no-referrer"/>;',
   "    return <SandboxActivityPractice key={embed.source} title={title} source={embed.source} className={className}/>;",
   "  }"
  ].join('\n'));
