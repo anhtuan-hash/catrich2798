@@ -1,5 +1,5 @@
 // Browser-only fallback for native media loading failures. No audio proxy.
-import {driveAudioSource} from './homeMusicConfig.js';
+import {driveApiAudioRequest} from './homeMusicConfig.js';
 const MAX_AUDIO_BYTES=20*1024*1024;
 export function driveAudioErrorCode(status,reason=''){
   const r=String(reason).toLowerCase();
@@ -11,15 +11,15 @@ export function driveAudioErrorCode(status,reason=''){
 }
 const fail=code=>Object.assign(new Error(code),{code});
 export async function loadDriveAudioBlob(track,signal){
-  const source=driveAudioSource(track);
-  if(!source)throw fail('invalid-link');
+  const request=driveApiAudioRequest(track);
+  if(!request)throw fail('invalid-link');
   const controller=new AbortController();
   const cancel=()=>controller.abort();
   if(signal?.aborted)controller.abort();
   else signal?.addEventListener('abort',cancel,{once:true});
   const timer=setTimeout(cancel,20000);
   try{
-    const response=await fetch(source,{credentials:'omit',mode:'cors',referrerPolicy:'strict-origin-when-cross-origin',signal:controller.signal});
+    const response=await fetch(request.url,{headers:request.headers,credentials:'omit',mode:'cors',referrerPolicy:'strict-origin-when-cross-origin',signal:controller.signal});
     if(!response.ok){
       let reason='';
       try{const json=await response.json();const e=json.error||{};reason=[e.status,...(e.errors||[]).map(x=>x.reason),...(e.details||[]).map(x=>x.reason)].filter(Boolean).join(' ');}catch{}
