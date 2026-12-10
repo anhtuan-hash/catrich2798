@@ -122,7 +122,8 @@ export async function resolveConflict(scope,conflict,choice){
  await remove(scope,stored.id);return true;
 }
 export async function forgetRecord(scope,id){
- await put(scope,{id:'tombstone:'+id,kind:'tombstone',targetId:id,createdAt:new Date().toISOString()});
+ const target=(await readAll(scope)).find(r=>r.id===id);
+ await put(scope,{id:'tombstone:'+id,kind:'tombstone',targetId:id,localOnly:!!target?.localOnly,createdAt:new Date().toISOString()});
  await remove(scope,id);
 }
 
