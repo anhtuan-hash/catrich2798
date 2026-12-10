@@ -31,6 +31,20 @@ function canonical(v){
  return v;
 }
 export const stableString=v=>JSON.stringify(canonical(v));
+// Only metadata on the same immutable Drive file/revision may be adopted.
+const documentEditableFields=['name','tags','pinned','folderId','projectId','modifiedAt'];
+export function sameDocumentIdentity(a,b){
+ if(!a||!b||a.kind!=='document'||b.kind!=='document'||!a.driveFileId||a.driveFileId!==b.driveFileId||!a.contentRevision||a.contentRevision!==b.contentRevision)return false;
+ const immutable=['id','createdAt','mime','size','driveFileId','canDownload','versionOf','sourceApp','source','contentRevision'];
+ return immutable.every(k=>stableString(a[k])===stableString(b[k]));
+}
+export function applyRemoteDocumentMetadata(local,remote){
+ const current=portableRecord(local);
+ if(!sameDocumentIdentity(current,remote))throw Error('Document identity changed.');
+ const next={...local};
+ for(const k of documentEditableFields){if(Object.hasOwn(remote,k))next[k]=remote[k];else delete next[k];}
+ return next;
+}
 export function planSnapshotMerge(local,remote){
  const byId=new Map(local.map(r=>[r.id,r]));
  const tombstones=new Set(local.filter(r=>r.kind==='tombstone').map(r=>r.targetId));
@@ -44,6 +58,7 @@ export function planSnapshotMerge(local,remote){
   const current=portableRecord(existing);
   if(current&&stableString(current)===stableString(r))continue;
   // Immutable event IDs and differing file identities are never overwritten.
+  if(r.kind==='document'&&sameDocumentIdentity(current,r)){conflicts.push({id:r.id,kind:r.kind,local:current,remote:r,canReplace:true,metadataOnly:true});continue;}
   if(!current||existing.kind!==r.kind||r.kind==='event'||r.kind==='document'||r.kind==='snapshot'){conflicts.push({id:r.id,kind:r.kind,local:current||{id:existing.id,kind:existing.kind},remote:r,canReplace:false});continue;}
   conflicts.push({id:r.id,kind:r.kind,local:current,remote:r,canReplace:['note','task','project','annotation','folder'].includes(r.kind)});
  }

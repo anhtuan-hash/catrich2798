@@ -1,4 +1,4 @@
-import {backupPayload,planSnapshotMerge,stableString,portableRecord,protectedDocumentIds} from './snapshotMerge.js';
+import {backupPayload,planSnapshotMerge,stableString,portableRecord,protectedDocumentIds,applyRemoteDocumentMetadata} from './snapshotMerge.js';
 // Workspace local-first foundation. No Supabase dependencies.
 const DB = 'augustophile-workspace-v1';
 const API = 'https://www.googleapis.com/drive/v3';
@@ -88,7 +88,7 @@ export function claimDriveBinding(scope,account,label){
 export function mergeLocalSnapshot(scope,valid,backupId){
  return mutateScope(scope,rows=>{
   const plan=planSnapshotMerge(rows,valid);
-  const conflicts=plan.conflicts.map(c=>({id:'conflict:'+c.id,kind:'conflict',targetId:c.id,local:c.local,remote:c.remote,canReplace:c.canReplace,backupId,createdAt:new Date().toISOString()}));
+  const conflicts=plan.conflicts.map(c=>({id:'conflict:'+c.id,kind:'conflict',targetId:c.id,local:c.local,remote:c.remote,canReplace:c.canReplace,metadataOnly:!!c.metadataOnly,backupId,createdAt:new Date().toISOString()}));
   return {records:[...plan.inserts,...conflicts],result:{imported:plan.inserts.length,skipped:plan.skipped.length,conflicts:plan.conflicts.length}};
  });
 }
@@ -265,6 +265,12 @@ export async function resolveConflict(scope,conflict,choice){
    if(!stored.canReplace)throw Error('This conflict cannot replace a local record.');
    const target=rows.find(r=>r.id===stored.targetId);
    if(!target||stableString(portableRecord(target))!==stableString(stored.local))throw Error('Local record has changed. Compare again before replacing.');
+   const protectedIds=protectedDocumentIds(rows);
+   if(protectedIds.has(target.id)||[stored.remote.projectId,stored.remote.folderId,stored.remote.documentId,stored.remote.versionOf].some(id=>id&&protectedIds.has(id)))throw Error('Private record cannot be overwritten from Drive.');
+   if(target.kind==='document'){
+    if(!stored.metadataOnly)throw Error('Document content cannot be replaced.');
+    return {records:[applyRemoteDocumentMetadata(target,stored.remote)],deleteIds:[stored.id],result:true};
+   }
    return {records:[{...target,...stored.remote}],deleteIds:[stored.id],result:true};
   }
   if(choice!=='local')throw Error('Unknown resolution');
