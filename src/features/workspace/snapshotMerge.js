@@ -1,7 +1,7 @@
 // Conservative snapshot comparison. No remote write or automatic overwrite.
 const ignored=new Set(['blob','key','scope']);
 const deviceIds=new Set(['view','last-sync','auto-sync','tracking']);
-const allowed=new Set(['document','project','note','task','event','snapshot','annotation','position','settings','state']);
+const allowed=new Set(['document','project','note','task','event','snapshot','annotation','position','settings','state','folder']);
 export function portableRecord(r){
  if(!r||typeof r.id!=='string'||!allowed.has(r.kind)||deviceIds.has(r.id)||r.kind==='position')return null;
  if(r.kind==='document'&&!r.driveFileId)return null;
@@ -26,7 +26,7 @@ export function planSnapshotMerge(local,remote){
   if(current&&stableString(current)===stableString(r))continue;
   // Immutable event IDs and differing file identities are never overwritten.
   if(!current||existing.kind!==r.kind||r.kind==='event'||r.kind==='document'||r.kind==='snapshot'){conflicts.push({id:r.id,kind:r.kind,local:current||{id:existing.id,kind:existing.kind},remote:r,canReplace:false});continue;}
-  conflicts.push({id:r.id,kind:r.kind,local:current,remote:r,canReplace:['note','task','project','annotation'].includes(r.kind)});
+  conflicts.push({id:r.id,kind:r.kind,local:current,remote:r,canReplace:['note','task','project','annotation','folder'].includes(r.kind)});
  }
  return {inserts,conflicts,skipped};
 }
