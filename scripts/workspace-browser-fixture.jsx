@@ -1,7 +1,7 @@
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import WorkspaceStudio from '../src/features/workspace/WorkspaceStudio.jsx';
-import {readAll,scopeFor,commitRecords} from '../src/features/workspace/core.js';
+import {readAll,scopeFor,commitRecords,claimDriveBinding,mergeLocalSnapshot,resolveConflict,forgetRecord} from '../src/features/workspace/core.js';
 import {readOfficeFields,patchOfficeCopy} from '../src/features/workspace/officeCopy.js';
 import JSZip from 'jszip';
 const root=createRoot(document.getElementById('workspace-fixture'));
