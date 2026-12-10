@@ -788,7 +788,7 @@ function App() {
             {canAccessRoute && currentRoute === 'library' && currentUser && <Library {...context} />}
             {canAccessRoute && currentRoute === 'resource-library' && currentUser && <ResourceLibrary {...context} />}
             {canAccessRoute && currentRoute === 'knowledge-hub' && currentUser && <KnowledgeHub {...context} />}
-            {canAccessRoute && currentRoute === 'dashboard' && currentUser && <WorkDashboard {...context} />}
+            {canAccessRoute && currentRoute === 'dashboard' && currentUser && <WorkDashboard {...context} thptPracticeAllowed={Boolean(allTools.find(item => item.slug === 'thpt-practice-hub' && visibleForCurrentUser(item) && hasRouteAccess(currentUser, 'tool', item)))} />}
             {authReady && canAccessRoute && currentRoute === 'work-hub' && currentUser && <div id="ttcm-app-host" className="ttcm-app-host" />}
             {canAccessRoute && currentRoute === 'student-support' && currentUser && <StudentSupportCenter {...context} />}
             {canAccessRoute && currentRoute === 'assessment-core' && currentUser && (

@@ -33,6 +33,8 @@ const EventPopupHost = React.lazy(() => import('../features/events/dashboard/Eve
 import '../styles/dashboard-align-homeroom-edges.css';
 import '../styles/dashboard-hue-editorial.css';
 import '../styles/dashboard-hero-hue-panorama.css';
+import '../styles/dashboard-thpt-workspace.css';
+const DashboardTHPTPracticeHub = React.lazy(() => import('./THPTPracticeHub.jsx'));
 
 
 const BABADUM_URL = 'https://babadum.com/';
@@ -374,7 +376,7 @@ function DashboardCalendarDoodle({ language }) {
   </span>;
 }
 
-export default function WorkDashboard({ currentUser, language = 'vi', hueEditorial = false }) {
+export default function WorkDashboard({ currentUser, language = 'vi', hueEditorial = false, thptPracticeAllowed = false }) {
   const t = COPY[language] || COPY.vi;
   const [snapshot, setSnapshot] = useState(() => createEmptyDashboardSnapshot(currentUser));
   const [loading, setLoading] = useState(true);
@@ -649,6 +651,7 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
         coverage={snapshot.calendarCoverage}
         onOpenFull={() => openTtcm('schedule')}
         onOpenItem={openDashboardTarget}
+        practiceHub={thptPracticeAllowed ? <React.Suspense fallback={<aside className="av-thpt-compact av-thpt-loading" aria-busy="true">{language === 'vi' ? 'Đang tải Luyện thi THPT…' : 'Loading THPT practice…'}</aside>}><DashboardTHPTPracticeHub key={currentUser?.id || currentUser?.email} currentUser={currentUser} language={language} dashboardCompact /></React.Suspense> : null}
       />
       <DashboardBaBaDum key={currentUser?.id || 'dashboard'} language={language} />
       <DashboardNewsHub language={language} />
