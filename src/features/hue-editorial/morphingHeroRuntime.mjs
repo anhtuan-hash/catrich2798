@@ -1,17 +1,9 @@
-// Shared page hero morph. Existing React controls, media, and data stay mounted.
-export const COLLAPSE_DISTANCE=56;
-export const EXPAND_DISTANCE=24;
-export const MORPH_DURATION=600;
-export const excludedRoute=route=>['home','login','register','auth','setup','not-found'].includes(route);
-export function nextHeroGesture(state,delta,atTop){
- const direction=Math.sign(delta);
- if(!direction)return state;
- if(state.compact&&direction<0&&!atTop)return {...state,travel:0,direction:0};
- if((state.compact&&direction>0)||(!state.compact&&direction<0))return {...state,travel:0,direction:0};
- const travel=(state.direction===direction?state.travel:0)+Math.abs(delta);
- const threshold=state.compact?EXPAND_DISTANCE:COLLAPSE_DISTANCE;
- return travel>=threshold?{compact:!state.compact,travel:0,direction:0}:{...state,travel,direction};
-}
+import {MOTION} from '../fluid-motion/motionTokens.mjs';
+import {createNativeHeightMotion,remainingDuration} from '../fluid-motion/motionEngine.mjs';
+import {subscribeGestures,nextHeroGesture,excludedRoute} from '../fluid-motion/gestureController.mjs';
+import {schedulerFor} from '../fluid-motion/frameScheduler.mjs';
+export {nextHeroGesture,excludedRoute};
+export const COLLAPSE_DISTANCE=56,EXPAND_DISTANCE=24,MORPH_DURATION=MOTION.heroCollapse;
 const CANDIDATES='.aug-hero,[data-av-dashboard-size="true"],.hero-cms:not(.hero-cms--editor-preview)';
 const EXCLUDED='[role="dialog"],dialog,[aria-modal="true"],[hidden],[inert],.hero-editor,.hero-editor-preview,.hero-cms--editor-preview,[data-settings-hero-editor]';
 const BAR='.av-morph-summary';
@@ -21,23 +13,17 @@ const clean=value=>String(value||'').replace(/\s+/g,' ').trim();
 export function installMorphingHeroes({doc=document,win=window}={}){
  const root=doc.getElementById('root');
  if(!root)return ()=>{};
- let main=null,hero=null,bar=null,frame=0,disposed=false,lastGesture=0,ignoreUntil=0,gestureSource='',touch=null,screen='';
+ let main=null,hero=null,bar=null,toggle=null,disposed=false,lastId=null,screen='',fullDistance=0;
+ const clock=schedulerFor(win),scanKey={},motion=createNativeHeightMotion(win);
  let state={compact:false,travel:0,direction:0};
- let motionTimer=0, motionEnd=null, motionNode=null, chromeFrame=0;
- function finishMotion(){
-  if(motionTimer)win.clearTimeout(motionTimer);motionTimer=0;
-  if(motionNode){motionNode.removeEventListener('transitionend',motionEnd);delete motionNode.dataset.avMorphAnimating;motionNode.style.removeProperty('--av-morph-live-height');}
-  motionNode=null;motionEnd=null;
- }
- const scrollPositions=new WeakMap();
+ function finishMotion(){motion.cancel();if(hero){delete hero.dataset.avMorphAnimating;hero.style.removeProperty('--av-morph-live-height');}}
  const inertChildren=new Set();
  const reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)');
- function reset(){state={compact:false,travel:0,direction:0};lastGesture=0;gestureSource='';ignoreUntil=0;}
+ function reset(){state={compact:false,travel:0,direction:0};lastId=null;fullDistance=0;}
  function restoreChildren(){for(const child of inertChildren){child.removeAttribute('inert');}inertChildren.clear();}
  function clearHero(){
   finishMotion();
-  if(chromeFrame)win.cancelAnimationFrame(chromeFrame);chromeFrame=0;
-  restoreChildren();bar?.remove();
+  restoreChildren();bar?.remove();toggle?.remove();toggle=null;
   if(hero){delete hero.dataset.avMorph;delete hero.dataset.avMorphMode;hero.style.removeProperty('--av-morph-top');}
   hero=null;bar=null;screen='';reset();
  }
@@ -58,7 +44,7 @@ export function installMorphingHeroes({doc=document,win=window}={}){
   const chips=controls.map(control=>({control,text:clean(control.selectedOptions?.[0]?.textContent)})).filter(item=>item.text);
   const metadata=native?[]:[...hero.querySelectorAll(META)].slice(0,3).map(el=>clean(el.textContent)).filter(Boolean);
   const signature=JSON.stringify([native,vi,title,chips.map(c=>c.text),metadata]);
-  if(bar.dataset.signature===signature&&bar.children.length)return;
+  if(bar.dataset.signature===signature&&toggle?.isConnected)return;
   bar.dataset.signature=signature;
   bar.replaceChildren();
   if(!native){
@@ -73,11 +59,14 @@ export function installMorphingHeroes({doc=document,win=window}={}){
    }
    bar.append(rail);
   }
-  const expand=makeButton('',()=>{apply(false);hero?.querySelector('select:not([disabled]),button:not([disabled]):not(.av-morph-expand)')?.focus({preventScroll:true});});
+  if(!toggle?.isConnected){
+  const expand=makeButton('',()=>apply(!state.compact));
   const icon=doc.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.setAttribute('focusable','false');
   const path=doc.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M6.5 9.5 12 15l5.5-5.5');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.65');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');icon.append(path);expand.append(icon);
-  expand.className='av-morph-expand';expand.setAttribute('aria-label',vi?'Mở rộng Hero':'Expand hero');expand.title=vi?'Mở rộng Hero':'Expand hero';bar.append(expand);
+  expand.className='av-morph-expand';toggle=expand;hero.append(expand);}
+  syncToggle();
  }
+ function syncToggle(){if(!toggle)return;const vi=doc.documentElement.lang!=='en',label=state.compact?(vi?'Mở rộng Hero':'Expand hero'):(vi?'Thu gọn Hero':'Collapse hero');toggle.setAttribute('aria-label',label);toggle.setAttribute('aria-expanded',String(!state.compact));toggle.title=label;}
  function chromeTop(){
   if(!hero)return;
   const chrome=root.querySelectorAll('.bes-top-chrome,.bes-top-chrome .brian-nav,.bes-mobile-topbar,.av-news-ticker,.brian-news-ticker');
@@ -87,35 +76,22 @@ export function installMorphingHeroes({doc=document,win=window}={}){
   if(hero.style.getPropertyValue('--av-morph-top')!==value)hero.style.setProperty('--av-morph-top',value);
  }
  function apply(compact){
-  if(!hero||!bar||state.compact===compact)return;
-  const node=hero;
-  const from=node.getBoundingClientRect().height;
-  finishMotion();
-  state={compact,travel:0,direction:0};ignoreUntil=Date.now()+(reduced?.matches?50:MORPH_DURATION+100);
-  if(compact){
-   syncBar();
-   if(!hero.matches('.aug-hero')){
-    for(const child of hero.children){if(child===bar||child.hasAttribute('inert')||child.matches('[aria-hidden="true"]'))continue;child.setAttribute('inert','');inertChildren.add(child);}
-   }
-   chromeTop();
-  }else restoreChildren();
-  hero.dataset.avMorph=compact?'compact':'expanded';
-  if(reduced?.matches)return;
-  const to=node.getBoundingClientRect().height;
-  if(!Number.isFinite(from)||!Number.isFinite(to)||Math.abs(from-to)<1)return;
-  // Measure natural end geometry once, then animate only the physical height.
-  // Keep flex-basis auto and min/max unconstrained for this short transition.
-  motionNode=node;node.dataset.avMorphAnimating='prepare';
-  node.style.setProperty('--av-morph-live-height',from+'px');
-  void node.offsetHeight;
-  node.dataset.avMorphAnimating='running';
-  motionEnd=e=>{if(e.target===node&&e.propertyName==='height')finishMotion();};
-  node.addEventListener('transitionend',motionEnd);
-  node.style.setProperty('--av-morph-live-height',to+'px');
-  motionTimer=win.setTimeout(finishMotion,MORPH_DURATION+90);
+ if(!hero||!bar||state.compact===compact)return;
+ const node=hero,from=node.getBoundingClientRect().height,wasMoving=motion.active;
+ const nodes=[...node.querySelectorAll('.aug-hero-content h1,.aug-hero-selectors,.aug-meta')],before=new Map(nodes.map(el=>[el,el.getBoundingClientRect()]));
+ finishMotion();state={compact,travel:0,direction:0};
+ if(compact){syncBar();if(!hero.matches('.aug-hero'))for(const child of hero.children){if(child===bar||child===toggle||child.hasAttribute('inert')||child.matches('[aria-hidden="true"]'))continue;child.setAttribute('inert','');inertChildren.add(child);}}
+ else restoreChildren();
+ node.dataset.avMorph=compact?'compact':'expanded';syncToggle();
+ const to=node.getBoundingClientRect().height,after=new Map(nodes.map(el=>[el,el.getBoundingClientRect()]));
+ if(!wasMoving)fullDistance=Math.abs(to-from);
+ const base=compact?MOTION.heroCollapse:MOTION.heroExpand,duration=wasMoving?remainingDuration(base,from,to,fullDistance):base;
+ node.dataset.avMorphAnimating='true';node.style.setProperty('--av-morph-live-height',from+'px');
+ motion.run({node,from,to,duration,write:v=>node.style.setProperty('--av-morph-live-height',v+'px'),finish:()=>{delete node.dataset.avMorphAnimating;node.style.removeProperty('--av-morph-live-height');}});
+ motion.flip(before,nodes,duration,after);
  }
  function scan(){
-  frame=0;if(disposed)return;
+  if(disposed)return;
   const shell=root.querySelector('.app-shell');
   const next= shell?.querySelector('main#bes-main-content');
   if(!next||excludedRoute(shell.dataset.route)){clearHero();main=null;return;}
@@ -126,70 +102,28 @@ export function installMorphingHeroes({doc=document,win=window}={}){
    clearHero();main=next;
    if(!found)return;
    hero=found;screen=nextScreen;hero.dataset.avMorph='expanded';hero.dataset.avMorphMode=hero.matches('.aug-hero')?'native':'summary';
-   bar=doc.createElement('div');bar.className='av-morph-summary';hero.append(bar);syncBar();
+   bar=doc.createElement('div');bar.className='av-morph-summary';hero.append(bar);syncBar();chromeTop();
   }else if(hero){
    if(!bar?.isConnected){bar=doc.createElement('div');bar.className='av-morph-summary';hero.append(bar);}
+   if(!motion.active){syncBar();chromeTop();}
    if(!state.compact)return;
-   if(!motionNode){syncBar();chromeTop();}
-   if(!hero.matches('.aug-hero'))for(const child of hero.children){if(child!==bar&&!child.hasAttribute('inert')&&!child.matches('[aria-hidden="true"]')){child.setAttribute('inert','');inertChildren.add(child);}}
+   if(!hero.matches('.aug-hero'))for(const child of hero.children){if(child!==bar&&child!==toggle&&!child.hasAttribute('inert')&&!child.matches('[aria-hidden="true"]')){child.setAttribute('inert','');inertChildren.add(child);}}
   }
  }
- function schedule(){if(!disposed&&!frame)frame=win.requestAnimationFrame(scan);}
- function scrollContainer(target){
-  if(target===doc||target===win||target===doc.documentElement||target===doc.body)return doc.scrollingElement;
-  if(!target?.closest||!main?.contains(target))return null;
-  for(let el=target;el&&main.contains(el);el=el.parentElement){
-   if(el===hero||hero?.contains(el))return null;
-   const style=win.getComputedStyle(el);
-   if(/auto|scroll/.test(style.overflowY)&&el.scrollHeight>el.clientHeight+2)return el;
-  }
-  return doc.scrollingElement;
- }
- function validTarget(target){return Boolean(hero&&main&&target?.closest&&main.contains(target)&&!target.closest(EXCLUDED)&&!hero.contains(target));}
- function consume(delta,atTop,source){
-  if(!hero||!delta||Date.now()<ignoreUntil)return;
-  if(!state.compact&&hero.contains(doc.activeElement))return;
-  const now=Date.now();
-  if(now-lastGesture>350||gestureSource!==source)state={...state,travel:0,direction:0};
-  lastGesture=now;gestureSource=source;
-  const next=nextHeroGesture(state,delta,atTop);
-  if(next.compact!==state.compact)apply(next.compact);else state=next;
- }
- function wheel(e){
-  if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!validTarget(e.target))return;
-  const scroller=scrollContainer(e.target);if(!scroller)return;
-  const scale=e.deltaMode===1?16:e.deltaMode===2?Math.max(1,scroller.clientHeight):1;
-  consume(e.deltaY*scale,scroller.scrollTop<=18,'wheel');
- }
- function touchstart(e){touch=validTarget(e.target)&&e.touches.length===1?{y:e.touches[0].clientY,x:e.touches[0].clientX,scroller:scrollContainer(e.target)}:null;}
- function touchmove(e){
-  if(!touch||e.touches.length!==1)return;
-  const {clientY:y,clientX:x}=e.touches[0],delta=touch.y-y;
-  if(Math.abs(delta)>Math.abs(touch.x-x))consume(delta,(touch.scroller?.scrollTop||0)<=18,'touch');
-  touch.y=y;touch.x=x;
- }
- function touchend(){touch=null;}
- function scroll(e){
-  if(!hero||!main)return;
-  const target=e.target===doc?doc.scrollingElement:e.target;
-  if(!target||(!main.contains(target)&&target!==doc.scrollingElement)||hero.contains(target)||target.closest?.(EXCLUDED))return;
-  const top=target.scrollTop||0,previous=scrollPositions.get(target);
-  scrollPositions.set(target,top);
-  if(state.compact&&!motionNode&&target===doc.scrollingElement&&!chromeFrame){chromeFrame=win.requestAnimationFrame(()=>{chromeFrame=0;if(state.compact&&!motionNode)chromeTop();});}
-  if(previous===undefined||((gestureSource==='wheel'||gestureSource==='touch')&&Date.now()-lastGesture<400))return;
-  consume(top-previous,top<=18,'scroll');
- }
+ function schedule(){if(!disposed)clock.read(scanKey,scan);}
+ const unsubscribe=subscribeGestures(g=>{
+ if(!hero||!main||!main.contains(g.target)||hero.contains(g.target)||g.target.closest(EXCLUDED))return false;
+ if(!state.compact&&hero.contains(doc.activeElement))return false;
+ if(lastId!==g.id)state={...state,travel:0,direction:0};lastId=g.id;
+ const next=nextHeroGesture(state,g.delta,g.atTop);
+ if(next.compact!==state.compact){apply(next.compact);return true;}state=next;return false;
+ },{doc,win});
  const observer=new win.MutationObserver(records=>{
-  if(records.some(r=>{const node=r.target.nodeType===1?r.target:r.target.parentElement;return !node?.closest?.(BAR)&&(r.type==='attributes'||!hero||hero.contains(node)||!hero.isConnected||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(CANDIDATES)||n.matches('main,.app-shell')||n.querySelector(CANDIDATES)||n.querySelector('main'))));}))schedule();
+  if(records.some(r=>{const node=r.target.nodeType===1?r.target:r.target.parentElement;return !node?.closest?.(BAR+',.av-morph-expand')&&(r.type==='attributes'||!hero||hero.contains(node)||!hero.isConnected||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(CANDIDATES)||n.matches('main,.app-shell')||n.querySelector(CANDIDATES)||n.querySelector('main'))));}))schedule();
  });
  observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['data-route','data-hero-screen','data-av-dashboard-size','hidden']});
- const refresh=()=>{schedule();if(state.compact&&!motionNode)chromeTop();};
- doc.addEventListener('wheel',wheel,{capture:true,passive:true});
- doc.addEventListener('touchstart',touchstart,{capture:true,passive:true});
- doc.addEventListener('touchmove',touchmove,{capture:true,passive:true});
- doc.addEventListener('touchend',touchend,true);doc.addEventListener('touchcancel',touchend,true);
- doc.addEventListener('scroll',scroll,{capture:true,passive:true});
+ const refresh=()=>schedule();
  doc.addEventListener('change',refresh,true);win.addEventListener('resize',refresh,{passive:true});
  schedule();
- return()=>{disposed=true;observer.disconnect();if(frame)win.cancelAnimationFrame(frame);clearHero();doc.removeEventListener('wheel',wheel,true);doc.removeEventListener('touchstart',touchstart,true);doc.removeEventListener('touchmove',touchmove,true);doc.removeEventListener('touchend',touchend,true);doc.removeEventListener('touchcancel',touchend,true);doc.removeEventListener('scroll',scroll,true);doc.removeEventListener('change',refresh,true);win.removeEventListener('resize',refresh);};
+ return()=>{disposed=true;observer.disconnect();clock.cancel(scanKey);unsubscribe();clearHero();doc.removeEventListener('change',refresh,true);win.removeEventListener('resize',refresh);};
 }

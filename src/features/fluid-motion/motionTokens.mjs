@@ -1,0 +1,2 @@
+export const MOTION=Object.freeze({heroCollapse:600,heroExpand:650,footerPreview:420,footerExpand:650,footerCollapse:600,crossfade:320,chevron:400,ease:'cubic-bezier(.65,0,.35,1)',gestureGap:300});
+export function ease(t){if(t<=0)return 0;if(t>=1)return 1;let lo=0,hi=1;for(let i=0;i<16;i++){const u=(lo+hi)/2,v=1-u,x=3*v*v*u*.65+3*v*u*u*.35+u*u*u;if(x<t)lo=u;else hi=u;}const u=(lo+hi)/2;return 3*u*u-2*u*u*u;}
