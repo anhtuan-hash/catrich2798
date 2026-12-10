@@ -16,6 +16,121 @@ import './GlobalCompactNavigation.css';
 import AccountAvatar from './AccountAvatar.jsx';
 import { UserRound, LayoutGrid, EyeOff, Languages, LogOut } from 'lucide-react';
 import AugustverseDynamicHub from './AugustverseDynamicHub.jsx';
+import { useGlobalDriveMusic } from './GlobalDriveMusic.jsx';
+
+/* Playback-only visual layer. Never reroute native audio or fetch media again. */
+function NavigationMusicSpectrum() {
+  const music = useGlobalDriveMusic();
+  const canvas = useRef(null);
+  const playing = Boolean(music?.playing);
+  useEffect(() => {
+    if (!playing || !canvas.current) return;
+    const el = canvas.current, ctx = el.getContext('2d');
+    if (!ctx) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const player = el.closest('.app-shell')?.parentElement?.querySelector(':scope > audio[preload="none"]');
+    let context, source, analyser, stream, samples, frame = 0, last = 0, attempted = false;
+    let width = 0, height = 0, gradient, levels = [];
+    function connect() {
+      if (attempted || !player || reduced.matches) return;
+      attempted = true;
+      const capture = player.captureStream || player.mozCaptureStream;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!capture || !AudioContext) return;
+      try {
+        stream = capture.call(player);
+        if (!stream.getAudioTracks().length) return;
+        context = new AudioContext();
+        source = context.createMediaStreamSource(stream);
+        analyser = context.createAnalyser();
+        analyser.fftSize = 1024;
+        analyser.smoothingTimeConstant = .78;
+        source.connect(analyser);
+        samples = new Uint8Array(analyser.frequencyBinCount);
+        context.resume().catch(() => {});
+      } catch { analyser = null; }
+    }
+    function resize() {
+      const rect = el.getBoundingClientRect(), ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width; height = rect.height;
+      el.width = Math.max(1, Math.round(width * ratio));
+      el.height = Math.max(1, Math.round(height * ratio));
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      gradient = ctx.createLinearGradient(0, 0, width || 1, 0);
+      gradient.addColorStop(0, '#73cce6');
+      gradient.addColorStop(.25, '#b4a0f0');
+      gradient.addColorStop(.5, '#ec93cb');
+      gradient.addColorStop(.76, '#8ed5ed');
+      gradient.addColorStop(1, '#b4a0f0');
+      levels = Array(Math.max(12, Math.floor(width / 11))).fill(0);
+    }
+    function draw(now) {
+      frame = 0;
+      if (document.hidden) return;
+      if (!reduced.matches && now - last < 30) { frame = requestAnimationFrame(draw); return; }
+      last = now;
+      ctx.clearRect(0, 0, width, height);
+      if (player && (player.paused || player.ended || player.readyState < 2)) {
+        if (!reduced.matches) frame = requestAnimationFrame(draw);
+        return;
+      }
+      if (!reduced.matches) connect();
+      let actual = false;
+      if (analyser && context?.state === 'running') {
+        analyser.getByteFrequencyData(samples);
+        actual = samples.some(v => v > 3);
+      }
+      const t = reduced.matches ? 0 : now / 1000;
+      ctx.fillStyle = gradient;
+      ctx.globalAlpha = .13;
+      ctx.fillRect(0, 0, width, height);
+      const step = width / levels.length, bar = Math.min(6, step * .58);
+      for (let i = 0; i < levels.length; i++) {
+        const p = i / Math.max(1, levels.length - 1);
+        const bin = Math.min((samples?.length || 1) - 1, Math.floor(2 + Math.pow(p, 2.3) * 215));
+        // Playback-driven visual fallback for cross-origin media and browsers without captureStream.
+        const simulated = .10 + .59 * Math.pow((1 + Math.sin(t * 3.1 + i * .59)) / 2, 2) * (.45 + .55 * Math.pow((1 + Math.sin(t * 1.7 - i * .21)) / 2, 2));
+        const target = reduced.matches ? .18 : actual ? Math.max(.055, (samples[bin] || 0) / 255) : simulated;
+        levels[i] += (target - levels[i]) * .38;
+        const h = Math.max(3, height * .88 * (reduced.matches ? target : levels[i]));
+        const x = i * step + (step - bar) / 2, y = height - h - 3;
+        ctx.globalAlpha = .40;
+        ctx.fillRect(x, y, bar, h);
+        ctx.globalAlpha = .63;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = .8;
+        ctx.strokeRect(x + .4, y + .4, Math.max(1, bar - .8), Math.max(1, h - .8));
+      }
+      ctx.globalAlpha = 1;
+      if (!reduced.matches) frame = requestAnimationFrame(draw);
+    }
+    function restart() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (!document.hidden) frame = requestAnimationFrame(draw);
+    }
+    function refresh() { resize(); restart(); }
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(refresh) : null;
+    observer?.observe(el);
+    window.addEventListener('resize', refresh);
+    document.addEventListener('visibilitychange', restart);
+    reduced.addEventListener?.('change', restart);
+    refresh();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener('resize', refresh);
+      document.removeEventListener('visibilitychange', restart);
+      reduced.removeEventListener?.('change', restart);
+      try { source?.disconnect(); analyser?.disconnect(); } catch {}
+      context?.close().catch(() => {});
+      stream?.getTracks().forEach(track => track.stop());
+    };
+  }, [playing]);
+  if (!playing) return null;
+  return <canvas ref={canvas} className="av-navigation-music-spectrum" aria-hidden="true" style={{position:'absolute',inset:0,width:'100%',height:'100%',borderRadius:'inherit',pointerEvents:'none',zIndex:-1,display:'block'}}/>;
+}
+
 
 const copy = {
   vi: {
@@ -395,7 +510,8 @@ export default function GlobalCompactNavigation({
 
   return (
     <>
-      <nav ref={rootRef} className="brian-nav" data-halloween-nav={seasonalHome.enabled && (route === "home" || seasonalNavbar.enabled) ? "true" : "false"} aria-label={language === 'vi' ? 'Điều hướng chính' : 'Main navigation'}>
+      <nav ref={rootRef} className="brian-nav" style={{isolation:'isolate'}} data-halloween-nav={seasonalHome.enabled && (route === "home" || seasonalNavbar.enabled) ? "true" : "false"} aria-label={language === 'vi' ? 'Điều hướng chính' : 'Main navigation'}>
+        <NavigationMusicSpectrum />
         <button type="button" className="brian-nav__brand" onClick={(event) => openRoute('#/home', 'BE', event)}>
           <img src="/augustverse-mark.svg" alt="" aria-hidden="true" />
           <span>@augustverse</span>
