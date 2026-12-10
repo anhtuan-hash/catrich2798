@@ -7,6 +7,9 @@ on:
       - '.github/workflows/workspace-browser-checks.yml'
       - 'scripts/test-workspace-browser.mjs'
       - 'scripts/workspace-browser-fixture.jsx'
+      - 'scripts/test-workspace-foundation.mjs'
+      - 'src/features/workspace/**'
+      - 'src/main.jsx'
 permissions:
   contents: read
 concurrency:
