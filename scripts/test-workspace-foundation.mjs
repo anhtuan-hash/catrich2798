@@ -52,3 +52,8 @@ assert.equal(dailyActivity([{action:'active.sample',createdAt:'2026-12-09T17:00:
 assert.deepEqual(parseTags('a,b,a, tiếng Anh'),['a','b','tiếng Anh']);
 assert.equal(projectRelations([{id:'1',kind:'document',projectId:'p'},{id:'2',kind:'note',projectId:'q'}],'p').documents.length,1);
 console.log('Workspace activity, tags and relationship tests passed.');
+
+const {evidenceHtml,reorderTabs,splitRatio}=await import('../src/features/workspace/workbenchTools.js');
+assert.deepEqual(reorderTabs(['a','b','c'],'a','c'),['b','c','a']);assert.deepEqual(reorderTabs(['a','b'],'a','missing'),['a','b']);assert.equal(splitRatio(90),75);assert.equal(splitRatio(5),25);
+const html=evidenceHtml([{event:'document.open',timestamp:'2026-12-10T08:00:00Z',document:'<script>alert(1)</script>',documentId:'d',project:'P',driveLink:'javascript:alert(1)'}]);assert.ok(html.includes('&lt;script&gt;'));assert.ok(!html.includes('<script>'));assert.ok(!html.includes('href="javascript:'));assert.ok(html.includes('Content-Security-Policy'));
+console.log('Workspace printable evidence and workbench layout tests passed.');
