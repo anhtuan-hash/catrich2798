@@ -50,11 +50,12 @@ export async function readRecoveryZip(file,makeId=()=>crypto.randomUUID()){
  if(total>260*MB)throw Error('Expanded archive exceeds 260 MB.');
  const meta=zip.file('metadata.json');if(!meta||meta._data?.uncompressedSize>10*MB)throw Error('Missing or oversized metadata.');
  const raw=JSON.parse(await meta.async('string'));if(raw?.schemaVersion!==1||!Array.isArray(raw.records)||raw.records.length>20000)throw Error('Invalid recovery metadata.');
- const files=new Map();
+ const files=new Map(),seen=new Set(),byDoc=new Map();
+ for(const e of entries){const m=e.name.match(/^documents\/([A-Za-z0-9_-]+)\/[^/]+$/);if(m){const list=byDoc.get(m[1])||[];list.push(e);byDoc.set(m[1],list);}}
  for(const r of raw.records){
-  if(r?.kind!=='document'||!validId(r.id))continue;
-  const prefix='documents/'+r.id.replace(/[^a-zA-Z0-9_-]/g,'_')+'/';
-  const found=entries.filter(e=>e.name.startsWith(prefix)&&!e.name.slice(prefix.length).includes('/'));
+  if(r?.kind!=='document'||typeof r.id!=='string'||!/^[A-Za-z0-9_-]{1,160}$/.test(r.id))continue;
+  if(seen.has(r.id))throw Error('Duplicate recovery document ID.');seen.add(r.id);
+  const found=byDoc.get(r.id)||[];
   if(found.length>1)throw Error('Ambiguous recovered document.');
   if(found.length===1){const data=await found[0].async('uint8array');files.set(r.id,new Blob([data],{type:safeMime(r.name)}));}
  }
