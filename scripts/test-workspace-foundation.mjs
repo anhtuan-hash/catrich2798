@@ -33,3 +33,9 @@ assert.equal(ev.length,2);
 assert.match(csvEvidence(ev),/"'=danger"/);
 assert.match(csvEvidence(ev),/https:\/\/drive.google.com\/open\?id=abcdefghijk/);
 console.log('Workspace insights tests passed: overlapping intervals, accent-insensitive search, project evidence and CSV formula protection.');
+
+const {parseCsv}=await import('../src/features/workspace/documentPreview.js');
+assert.deepEqual(parseCsv('a,b\r\n"c,d","e""f"\r\n'),[['a','b'],['c,d','e"f']]);
+assert.deepEqual(parseCsv('"line1\nline2",x'),[['line1\nline2','x']]);
+assert.equal(parseCsv('1\n2\n3',2).length,2);
+console.log('Workspace CSV preview tests passed.');
