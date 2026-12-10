@@ -23,3 +23,13 @@ assert.doesNotMatch(core+ui,/from ['"]@supabase|supabase\.from\(|supabase\.stora
 assert.match(core,/appDataFolder/);
 assert.match(ui,/withWorkspaceLock\(scope,'sync'/);
 console.log('Workspace core tests passed: isolation, link parsing, snapshot deduplication and no Supabase dependencies.');
+
+const {unionDuration,evidenceRows,csvEvidence,searchRecords}=await import('../src/features/workspace/insights.js');
+const events=[{kind:'event',action:'active.sample',createdAt:'2026-12-10T08:00:15Z',durationMs:15000,documentId:'d'},{kind:'event',action:'active.sample',createdAt:'2026-12-10T08:00:20Z',durationMs:15000,documentId:'d'}];
+assert.equal(unionDuration(events),20000);
+assert.equal(searchRecords([{kind:'note',title:'Nghiên cứu tiếng Anh'}],'nghien cuu').length,1);
+const ev=evidenceRows([...events,{kind:'document',id:'d',name:'=danger',projectId:'p',driveFileId:'abcdefghijk'},{kind:'project',id:'p',title:'Research'}],{projectId:'p'});
+assert.equal(ev.length,2);
+assert.match(csvEvidence(ev),/"'=danger"/);
+assert.match(csvEvidence(ev),/https:\/\/drive.google.com\/open\?id=abcdefghijk/);
+console.log('Workspace insights tests passed: overlapping intervals, accent-insensitive search, project evidence and CSV formula protection.');
