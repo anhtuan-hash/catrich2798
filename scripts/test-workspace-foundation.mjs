@@ -39,3 +39,8 @@ assert.deepEqual(parseCsv('a,b\r\n"c,d","e""f"\r\n'),[['a','b'],['c,d','e"f']]);
 assert.deepEqual(parseCsv('"line1\nline2",x'),[['line1\nline2','x']]);
 assert.equal(parseCsv('1\n2\n3',2).length,2);
 console.log('Workspace CSV preview tests passed.');
+
+const {planSnapshotMerge,backupPayload}=await import('../src/features/workspace/snapshotMerge.js');
+const local=[{id:'a',kind:'note',body:'local'},{id:'d',kind:'document',name:'local',driveFileId:'abcdefghijk'},{id:'tombstone:b',kind:'tombstone',targetId:'b'}];
+const remote=[{id:'a',kind:'note',body:'remote'},{id:'d',kind:'document',name:'remote',driveFileId:'abcdefghijk'},{id:'b',kind:'note',body:'deleted'},{id:'c',kind:'note',body:'new'}];
+const plan=planSnapshotMerge(local,remote);assert.deepEqual(plan.inserts.map(r=>r.id),['c']);assert.equal(plan.conflicts.length,2);assert.equal(plan.conflicts[0].canReplace,true);assert.equal(plan.conflicts[1].canReplace,false);assert.deepEqual(plan.skipped,['b']);assert.equal(backupPayload([{id:'a',kind:'note',body:'x'},{id:'backup-checkpoint',kind:'settings',digest:'different'}]),backupPayload([{body:'x',kind:'note',id:'a'}]));console.log('Workspace snapshot comparison and stable backup payload tests passed.');
