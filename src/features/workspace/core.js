@@ -30,6 +30,39 @@ export async function commitRecords(scope,records,deleteIds=[]){
   for(const id of deleteIds)store.delete(scope+':'+id);
  });}finally{db.close();}
 }
+// Read and mutate within one IndexedDB transaction; other tabs cannot interleave writes.
+export async function mutateScope(scope,fn){
+ const db=await open();
+ try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction('records','readwrite'),store=tx.objectStore('records');
+  let result, failure;
+  tx.oncomplete=()=>resolve(result);
+  tx.onerror=()=>reject(failure||tx.error);
+  tx.onabort=()=>reject(failure||tx.error||Error('Transaction aborted'));
+  const req=store.index('scope').getAll(scope);
+  req.onsuccess=()=>{try{
+   const change=fn(req.result);
+   for(const r of change.records||[])store.put({...r,scope,key:scope+':'+r.id});
+   for(const id of change.deleteIds||[])store.delete(scope+':'+id);
+   result=change.result;
+  }catch(e){failure=e;tx.abort();}};
+ });}finally{db.close();}
+}
+export function claimDriveBinding(scope,account){
+ if(typeof account!=='string'||!account)throw Error('Invalid Google account.');
+ return mutateScope(scope,rows=>{
+  const existing=rows.find(r=>r.id==='drive-binding');
+  if(existing&&existing.account!==account)throw Error('Drive account does not match Workspace.');
+  return {records:existing?[]:[{id:'drive-binding',kind:'binding',account}],result:true};
+ });
+}
+export function mergeLocalSnapshot(scope,valid,backupId){
+ return mutateScope(scope,rows=>{
+  const plan=planSnapshotMerge(rows,valid);
+  const conflicts=plan.conflicts.map(c=>({id:'conflict:'+c.id,kind:'conflict',targetId:c.id,local:c.local,remote:c.remote,canReplace:c.canReplace,backupId,createdAt:new Date().toISOString()}));
+  return {records:[...plan.inserts,...conflicts],result:{imported:plan.inserts.length,skipped:plan.skipped.length,conflicts:plan.conflicts.length}};
+ });
+}
 export const record=(kind,fields={})=>({id:uid(),kind,createdAt:new Date().toISOString(),...fields});
 export const scopeFor=id=>JSON.stringify([liveDriveAllowed()?'production':'preview',String(id)]);
 export const textFile=f=>/\.(txt|md|csv|json|html|css|js|xml)$/i.test(f.name)||f.mime==='text/plain';
@@ -121,11 +154,8 @@ async function mergeListedBackup(session,scope,backupId){
  if(data.schemaVersion!==1||!Array.isArray(data.records)||data.records.length>100000)throw Error('Bản sao lưu không hợp lệ.');
  if(new Set(data.records.map(r=>r?.id)).size!==data.records.length)throw Error('Duplicate backup record IDs.');
  const valid=data.records.filter(r=>r&&typeof r.id==='string'&&/^[A-Za-z0-9:_-]{1,160}$/.test(r.id)&&['document','project','note','task','event','state','settings','snapshot','annotation','position','folder'].includes(r.kind)&&(r.kind!=='document'||(typeof r.name==='string'&&/^[A-Za-z0-9_-]{10,160}$/.test(r.driveFileId||''))));
- const current=await readAll(scope);
- const plan=planSnapshotMerge(current,valid);
- const conflicts=plan.conflicts.map(c=>({id:'conflict:'+c.id,kind:'conflict',targetId:c.id,local:c.local,remote:c.remote,canReplace:c.canReplace,backupId,createdAt:new Date().toISOString()}));
- await commitRecords(scope,[...plan.inserts,...conflicts]);
- return {imported:plan.inserts.length,skipped:data.records.length-valid.length+plan.skipped.length,conflicts:plan.conflicts.length};
+ const result=await mergeLocalSnapshot(scope,valid,backupId);
+ return {...result,skipped:result.skipped+data.records.length-valid.length};
 }
 // Explicit pull: examine remote history, never silently replace divergent data.
 export async function pullLatestBackup(session,scope){
@@ -140,19 +170,24 @@ export async function pullLatestBackup(session,scope){
  return {...result,backupId:latest.id};
 }
 export async function resolveConflict(scope,conflict,choice){
- const rows=await readAll(scope);const stored=rows.find(r=>r.id===conflict.id&&r.kind==='conflict');
- if(!stored)return false;
- if(choice==='remote'){
-  if(!stored.canReplace)throw Error('This conflict cannot replace a local record.');
-  const target=rows.find(r=>r.id===stored.targetId);
-  if(!target||stableString(portableRecord(target))!==stableString(stored.local))throw Error('Local record has changed. Compare again before replacing.');
-  await commitRecords(scope,[{...target,...stored.remote}],[stored.id]);return true;
- }else if(choice!=='local')throw Error('Unknown resolution');
- await remove(scope,stored.id);return true;
+ return mutateScope(scope,rows=>{
+  const stored=rows.find(r=>r.id===conflict.id&&r.kind==='conflict');
+  if(!stored)return {result:false};
+  if(choice==='remote'){
+   if(!stored.canReplace)throw Error('This conflict cannot replace a local record.');
+   const target=rows.find(r=>r.id===stored.targetId);
+   if(!target||stableString(portableRecord(target))!==stableString(stored.local))throw Error('Local record has changed. Compare again before replacing.');
+   return {records:[{...target,...stored.remote}],deleteIds:[stored.id],result:true};
+  }
+  if(choice!=='local')throw Error('Unknown resolution');
+  return {deleteIds:[stored.id],result:true};
+ });
 }
 export async function forgetRecord(scope,id){
- const target=(await readAll(scope)).find(r=>r.id===id);
- await commitRecords(scope,[{id:'tombstone:'+id,kind:'tombstone',targetId:id,localOnly:!!target?.localOnly,createdAt:new Date().toISOString()}],[id]);
+ return mutateScope(scope,rows=>{
+  const target=rows.find(r=>r.id===id);
+  return {records:[{id:'tombstone:'+id,kind:'tombstone',targetId:id,localOnly:!!target?.localOnly,createdAt:new Date().toISOString()}],deleteIds:[id]};
+ });
 }
 
 export async function fetchDocument(session,doc){
