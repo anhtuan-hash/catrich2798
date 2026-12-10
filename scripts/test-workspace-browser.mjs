@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'vite';
+import {chromium} from '@playwright/test';
+import {expect} from '@playwright/test';
+const server=await createServer({configFile:false,server:{host:'127.0.0.1',port:0,strictPort:true},resolve:{alias:[{find:/^read-excel-file$/,replacement:'read-excel-file/browser'}]},plugins:[{name:'workspace-isolated-test',configureServer(s){s.middlewares.use('/__workspace_test',(req,res)=>{res.setHeader('Content-Type','text/html');res.end('<!doctype html><meta charset="utf-8"><div id="workspace-fixture"></div><script type="module" src="/scripts/workspace-browser-fixture.jsx"></script>');});}}]});
+let browser;
+try{
+ await server.listen();
+ const address=server.httpServer.address();const base='http://127.0.0.1:'+address.port;
+ browser=await chromium.launch({headless:true,...(process.env.BES_CHROMIUM_EXECUTABLE?{executablePath:process.env.BES_CHROMIUM_EXECUTABLE}:{})});
+ const page=await browser.newPage({viewport:{width:1440,height:900}});
+ const blocked=[],errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',route=>{const url=route.request().url();if(url.startsWith(base+'/'))return route.continue();blocked.push(url);return route.abort();});
+ await page.goto(base+'/__workspace_test');
+ await expect(page.getByRole('button',{name:'Thư viện tài liệu',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Thư viện tài liệu',exact:true}).click();
+ await page.getByPlaceholder('Tên tài liệu TXT mới').fill('browser-regression');
+ await page.getByRole('button',{name:'Tạo tài liệu văn bản',exact:true}).click();
+ const editor=page.locator('.aws-viewer textarea');
+ await expect(editor).toBeVisible();await editor.fill('Đề kiểm tra - kiểm thử bản nháp.');
+ await expect(page.locator('.aws-draft-state')).toContainText('Bản nháp đã lưu trên thiết bị');
+ await page.reload();
+ await page.getByRole('button',{name:'Bàn làm việc',exact:true}).click();
+ await expect(editor).toHaveValue('Đề kiểm tra - kiểm thử bản nháp.');
+ await page.getByRole('button',{name:'Lưu thành phiên bản mới',exact:true}).click();
+ await expect.poll(()=>page.evaluate(async()=>{const f=window.workspaceFixture;return (await f.readAll(f.scopeFor('browser-test-a'))).filter(r=>r.kind==='document').length;})).toBe(2);
+ const result=await page.evaluate(async()=>{
+  const f=window.workspaceFixture;const rows=await f.readAll(f.scopeFor('browser-test-a'));
+  const docs=rows.filter(r=>r.kind==='document');const original=docs.find(r=>!r.versionOf),copy=docs.find(r=>r.versionOf);
+  const zip=new f.JSZip();zip.file('word/document.xml','<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Original</w:t></w:r></w:p></w:body></w:document>');
+  const blob=await zip.generateAsync({type:'blob'});const fields=await f.readOfficeFields(blob,'fixture.docx');
+  const edited=await f.patchOfficeCopy(blob,'fixture.docx',{[fields[0].id]:'Edited'});
+  return {original:await original.blob.text(),copy:await copy.blob.text(),sameRoot:copy.versionOf===original.id,drafts:rows.filter(r=>r.kind==='draft').length,officeOriginal:(await f.readOfficeFields(blob,'fixture.docx'))[0].text,officeEdited:(await f.readOfficeFields(edited,'fixture.docx'))[0].text};
+ });
+ assert.deepEqual(result,{original:'',copy:'Đề kiểm tra - kiểm thử bản nháp.',sameRoot:true,drafts:0,officeOriginal:'Original',officeEdited:'Edited'});
+ await page.evaluate(()=>window.workspaceFixture.render('browser-test-b'));
+ await page.getByRole('button',{name:'Thư viện tài liệu',exact:true}).click();
+ await expect(page.getByText('browser-regression.txt',{exact:true})).toHaveCount(0);
+ await page.evaluate(()=>window.workspaceFixture.render('browser-test-a'));
+ await page.getByRole('button',{name:'Thư viện tài liệu',exact:true}).click();
+ await expect(page.getByText('browser-regression.txt',{exact:true}).first()).toBeVisible();
+ assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
+ console.log('PASS: real Chromium IndexedDB draft recovery, immutable versions, Office XML patch, account switch and zero external network.');
+}finally{await browser?.close();await server.close();}
