@@ -16,7 +16,7 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
   const stopTest=()=>{releaseTest();setTest(null);};
   const checkTrack=(row,i)=>{
     const source=driveAudioSource(row);
-    if(!source){setStatus(!DRIVE_MUSIC_API_KEY?(vi?'Chưa cấu hình Google Drive API cho website.':'Google Drive API key not configured.'):(vi?'Link này cần resource key hoặc không hợp lệ; hãy dùng file công khai không cần resource key.':'Invalid or resource-key-protected file.'));return;}
+    if(!source){setStatus(!DRIVE_MUSIC_API_KEY?(vi?'Chưa cấu hình Google Drive API cho website.':'Google Drive API key not configured.'):(vi?'Link Google Drive không hợp lệ.':'Invalid Google Drive file link.'));return;}
     stopTest();const id=++testId.current;testSession.current={id,controller:new AbortController(),fallback:0,blobUrl:null,track:row,expectedSource:source};setTest({id,row:i,source,state:'loading'});
   };
   async function testFailed(id,source){
@@ -25,7 +25,7 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
     if(session.fallback===0){
       session.fallback=1;
       const alternate=drivePublicDownloadSource(session.track);
-      if(alternate){session.expectedSource=alternate;setTest(old=>old?.id===id?{...old,source:alternate,state:'loading'}:old);return;}
+      if(alternate&&alternate!==source){session.expectedSource=alternate;setTest(old=>old?.id===id?{...old,source:alternate,state:'loading'}:old);return;}
     }
     if(session.fallback===2){if(session.blobUrl)setTest(old=>old?.id===id?{...old,state:'error',code:'decode'}:old);return;}
     session.fallback=2;
@@ -40,7 +40,7 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
   const save=async(e)=>{
     e.preventDefault();if(!ready||busy)return;
     const tracks=rows.map(x=>x.trim()).filter(Boolean);
-    if(tracks.some(x=>!parseDriveTrack(x)||parseDriveTrack(x).resourcekey)){setStatus(vi?'Vui lòng nhập link chia sẻ file Google Drive hợp lệ.':'Enter valid Google Drive file links.');return;}
+    if(tracks.some(x=>!parseDriveTrack(x))){setStatus(vi?'Vui lòng nhập link chia sẻ file Google Drive hợp lệ.':'Enter valid Google Drive file links.');return;}
     stopTest();setBusy(true);setStatus('');
     try{
       const {data,error}=await supabase.auth.getSession();
@@ -56,7 +56,7 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
     <div><small>AUGUSTVERSE MUSIC</small><h3>{vi?'Nhạc nền toàn website':'Sitewide background music'}</h3></div>
     <div style={{display:'grid',gap:8}}>
       <strong>{vi?'Danh sách phát Google Drive':'Google Drive playlist'}</strong>
-      {!DRIVE_MUSIC_API_KEY&&<p role="status">{vi?'Chưa cấu hình API key Google Drive (VITE_GOOGLE_DRIVE_MUSIC_API_KEY) trên Vercel. Chưa thể phát thử.':'Google Drive API key is not configured on Vercel. Playback is unavailable.'}</p>}
+      {!DRIVE_MUSIC_API_KEY&&<p role="status">{vi?'Chưa cấu hình API key Google Drive. Website sẽ thử phát qua đường tải công khai.':'Google Drive API key is not configured. Public download playback will be attempted.'}</p>}
       {rows.map((row,i)=><div key={i} style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}}>
         <input style={{...fieldStyle,flex:'1 1 170px',width:'auto'}} type="url" aria-label={(vi?'Link bài ':'Track URL ')+(i+1)} placeholder="https://drive.google.com/file/d/…/view" value={row} onChange={e=>{stopTest();setRows(old=>old.map((x,j)=>j===i?e.target.value:x))}}/>
         <button type="button" onClick={()=>checkTrack(row,i)} disabled={!parseDriveTrack(row)}>{vi?'Thử':'Test'}</button>

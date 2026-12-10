@@ -53,7 +53,7 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
   const audio=useRef(null),index=useRef(0),failures=useRef(0),intent=useRef(false),fallback=useRef(false),lastConfig=useRef(null),wasEligible=useRef(false),activeTrack=useRef(null),blobRequest=useRef(null),blobUrl=useRef(null);
   function releaseBlob(){blobRequest.current?.abort();blobRequest.current=null;if(blobUrl.current){URL.revokeObjectURL(blobUrl.current);blobUrl.current=null;}}
   useEffect(()=>()=>releaseBlob(),[]);
-  const eligible=Boolean(config?.enabled&&DRIVE_MUSIC_API_KEY&&(config.guest||currentUser)&&tracks.some(t=>driveAudioSource(t)));
+  const eligible=Boolean(config?.enabled&&(config.guest||currentUser)&&tracks.some(t=>driveAudioSource(t)));
   useEffect(()=>subscribeMusicConfig(c=>{
     if(JSON.stringify(c)===JSON.stringify(lastConfig.current))return;
     const old=lastConfig.current;lastConfig.current=c;
@@ -93,7 +93,7 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
     if(track&&!fallback.current){
       fallback.current=1;
       const alternate=drivePublicDownloadSource(track);
-      if(alternate&&audio.current){audio.current.src=alternate;play();return;}
+      if(alternate&&audio.current&&alternate!==audio.current.getAttribute('src')){audio.current.src=alternate;play();return;}
     }
     if(track&&fallback.current<2){
       fallback.current=2;

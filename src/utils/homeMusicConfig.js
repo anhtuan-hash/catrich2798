@@ -16,28 +16,32 @@ export function parseDriveTrack(input){
 }
 // A browser-restricted Google Cloud API key, never an OAuth token or service-account secret.
 export const DRIVE_MUSIC_API_KEY=String(import.meta.env?.VITE_GOOGLE_DRIVE_MUSIC_API_KEY||'').trim();
-export function driveAudioSource(input,apiKey=DRIVE_MUSIC_API_KEY){
-  const track=parseDriveTrack(input);if(!track||typeof apiKey!=='string'||!apiKey.trim())return '';
-  // Resource-key protected files require an HTTP header; the native audio element
-  // cannot set it. Do not attempt to bypass Google's access requirements.
-  if(track.resourcekey)return '';
+export function driveApiAudioRequest(input,apiKey=DRIVE_MUSIC_API_KEY){
+  const track=parseDriveTrack(input);if(!track||typeof apiKey!=='string'||!apiKey.trim())return null;
   const u=new URL('https://www.googleapis.com/drive/v3/files/'+track.id);
   u.searchParams.set('alt','media');u.searchParams.set('key',apiKey.trim());
-  return u.href;
+  return {url:u.href,headers:track.resourcekey?{'X-Goog-Drive-Resource-Keys':track.id+'/'+track.resourcekey}:{}};
+}
+export function driveAudioSource(input,apiKey=DRIVE_MUSIC_API_KEY){
+  const track=parseDriveTrack(input);if(!track)return '';
+  // Native audio cannot set a custom header. For link-shared files use the
+  // public download URL carrying the supplied key; API blob fallback uses the header.
+  return track.resourcekey?drivePublicDownloadSource(input):(driveApiAudioRequest(input,apiKey)?.url||drivePublicDownloadSource(input));
 }
 // Public Drive download endpoint; no server proxy or authorization bypass.
 export function drivePublicDownloadSource(input){
   const track=parseDriveTrack(input);
-  if(!track||track.resourcekey)return '';
+  if(!track)return '';
   const u=new URL('https://drive.usercontent.google.com/download');
   u.searchParams.set('id',track.id);u.searchParams.set('export','download');
+  if(track.resourcekey)u.searchParams.set('resourcekey',track.resourcekey);
   return u.href;
 }
 export function normalizeMusic(value={}){
   const src=value&&typeof value==='object'?value:{};
   const unique=new Map();
   for(const input of Array.isArray(src.tracks)?src.tracks.slice(0,100):[]){
-    const track=parseDriveTrack(input);if(track&&!unique.has(track.id))unique.set(track.id,track.url);
+    const track=parseDriveTrack(input);if(track&&(!unique.has(track.id)||(track.resourcekey&&!parseDriveTrack(unique.get(track.id))?.resourcekey)))unique.set(track.id,track.url);
   }
   // Retain the previous YouTube reference without loading it.
   const legacy=typeof src.url==='string'&&/^https:\/\/(www\.)?youtube\.com\/watch\?/.test(src.url)?src.url.slice(0,1024):'';

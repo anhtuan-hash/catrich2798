@@ -30,7 +30,7 @@ export default async function handler(req,res){
     if(!['admin','administrator'].includes(role)||profile?.approved===false)return send(res,403,{error:'Administrator access required'});
     const raw=req.body?.config;
     if(!raw||typeof raw!=='object'||Array.isArray(raw)||Buffer.byteLength(JSON.stringify(raw),'utf8')>MAX_BYTES)return send(res,400,{error:'Cấu hình không hợp lệ.'});
-    if(!Array.isArray(raw.tracks)||raw.tracks.length>100||raw.tracks.some(track=>!parseDriveTrack(track)||parseDriveTrack(track).resourcekey))return send(res,400,{error:'Danh sách Google Drive không hợp lệ.'});
+    if(!Array.isArray(raw.tracks)||raw.tracks.length>100||raw.tracks.some(track=>!parseDriveTrack(track)))return send(res,400,{error:'Danh sách Google Drive không hợp lệ.'});
     const config=normalizeMusic(raw);
     const item={config,revision:randomUUID()};
     const {data,error}=await client.from(TABLE).upsert({id:'global',...item,updated_at:new Date().toISOString()},{onConflict:'id'}).select('config,revision').single();
