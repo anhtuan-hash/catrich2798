@@ -6,6 +6,7 @@ import GradebookWorkspace from '../components/gradebook/GradebookWorkspace.jsx';
 import { normalizeGradebook } from '../components/gradebook/GradebookMacEngine.jsx';
 import GradebookOverview from '../features/gradebook/components/GradebookOverview.jsx';
 import { buildAssignedOverview } from '../utils/gradebookOverview.js';
+import { isGrade12Class } from '../utils/gradebookMockExams.js';
 import { gradeRoundScore,gradeScoreNumber,gradeSemesterAverage } from '../utils/homeroomGradebookExport.js';
 import { semesterProgressSections } from '../utils/gradebookSemesterMission.js';
 import { UsersRound, Plus, BookOpenCheck, Pencil, LayoutDashboard, BookOpen, BarChart3 } from 'lucide-react';
@@ -231,7 +232,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
       if(!w)return base;
       const book=normalizeGradebook(w.learningGradebook,w.learningRecords);
       const subject=Object.entries(book.subjects).find(([key,v])=>norm(key)===norm(a.subject)||norm(v.name)===norm(a.subject))?.[1];
-      return {...base,semester:subject?.semesters?.[selectedSemester]||{regular:[],midterm:{},final:{}},audit:book.auditHistory||[]};
+      return {...base,semester:subject?.semesters?.[selectedSemester]||{regular:[],midterm:{},final:{}},mockEligible:isGrade12Class(w.classProfile),mockExams:isGrade12Class(w.classProfile)?subject?.mockExams||[]:[],audit:book.auditHistory||[]};
     });
   },[assignmentSource,portfolioSnapshot,portfolioKey,teachingAssignments,portfolioYear,selectedSemester]);
   const portfolio=useMemo(()=>buildAssignedOverview(portfolioItems,gradeRoundScore,gradeScoreNumber,gradeSemesterAverage,semesterProgressSections),[portfolioItems]);
