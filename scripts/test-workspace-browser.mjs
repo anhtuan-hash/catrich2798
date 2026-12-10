@@ -66,6 +66,22 @@ try{
  await page.evaluate(()=>window.workspaceFixture.render('browser-test-a'));
  await page.getByRole('button',{name:'Thư viện tài liệu',exact:true}).click();
  await expect(page.getByText('browser-regression.txt',{exact:true}).first()).toBeVisible();
+ const concurrent=await page.evaluate(async()=>{
+  const f=window.workspaceFixture;const scope=f.scopeFor('atomic-sync-test');
+  const claims=await Promise.allSettled([f.claimDriveBinding(scope,'synthetic-account-a'),f.claimDriveBinding(scope,'synthetic-account-b')]);
+  await f.commitRecords(scope,[{id:'note-1',kind:'note',body:'local'}]);
+  const merge=await f.mergeLocalSnapshot(scope,[{id:'note-1',kind:'note',body:'remote'},{id:'note-2',kind:'note',body:'new'}],'fake-snapshot');
+  const conflict=(await f.readAll(scope)).find(r=>r.kind==='conflict');
+  await f.commitRecords(scope,[{id:'note-1',kind:'note',body:'newer local'}]);
+  let staleRejected=false;try{await f.resolveConflict(scope,conflict,'remote');}catch{staleRejected=true;}
+  await f.resolveConflict(scope,conflict,'local');
+  await f.forgetRecord(scope,'note-2');
+  const restore=await f.mergeLocalSnapshot(scope,[{id:'note-2',kind:'note',body:'old'}],'older-snapshot');
+  const rows=await f.readAll(scope);
+  return {claims:claims.map(r=>r.status).sort(),merge,staleRejected,body:rows.find(r=>r.id==='note-1').body,deleted:!rows.some(r=>r.id==='note-2'),restore};
+ });
+ assert.deepEqual(concurrent,{claims:['fulfilled','rejected'],merge:{imported:1,skipped:0,conflicts:1},staleRejected:true,body:'newer local',deleted:true,restore:{imported:0,skipped:1,conflicts:0}});
+ console.log('PASS: concurrent account claims, atomic snapshot merge, stale conflict rejection and local tombstone protection in real IndexedDB.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
  console.log('PASS: real Chromium IndexedDB draft recovery, immutable versions, Office XML patch, account switch and zero external network.');
 }finally{await browser?.close();await server.close();}
