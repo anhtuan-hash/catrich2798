@@ -34,7 +34,7 @@ export const stableString=v=>JSON.stringify(canonical(v));
 // Only metadata on the same immutable Drive file/revision may be adopted.
 const documentEditableFields=['name','tags','pinned','folderId','projectId','modifiedAt'];
 export function sameDocumentIdentity(a,b){
- if(!a||!b||a.kind!=='document'||b.kind!=='document'||!a.driveFileId||a.driveFileId!==b.driveFileId)return false;
+ if(!a||!b||a.kind!=='document'||b.kind!=='document'||!a.driveFileId||a.driveFileId!==b.driveFileId||!a.contentRevision||a.contentRevision!==b.contentRevision)return false;
  const immutable=['id','createdAt','mime','size','driveFileId','canDownload','versionOf','sourceApp','source','contentRevision'];
  return immutable.every(k=>stableString(a[k])===stableString(b[k]));
 }
