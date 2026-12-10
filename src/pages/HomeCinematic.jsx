@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowRight, CalendarDays, Compass, Search, X, BarChart3, Settings2 } from 'lucide-react';
 import { motionContour } from '../components/NavigationMusicalKoi.jsx';
 
@@ -25,16 +26,18 @@ function motionAllowed(){return !window.matchMedia('(prefers-reduced-motion: red
 const FLOCK=Array.from({length:5},(_,i)=>({x:i*.024,y:Math.sin(i*1.6)*.023,phase:i*.8}));
 
 function LivingScene({paused}){
-  const canvas=useRef(null),clockRef=useRef(0),nextTrip=useRef(19);
+  const canvas=useRef(null),riverFish=useRef(null),clockRef=useRef(0),nextTrip=useRef(12);
   useEffect(()=>{
     const el=canvas.current,stage=el?.parentElement,ctx=el?.getContext('2d');
-    if(!el||!stage||!ctx)return;
+    const guest=riverFish.current,guestPath=guest?.querySelector('path');
+    if(!el||!stage||!ctx||!guest||!guestPath)return;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame=0,last=0,elapsed=clockRef.current,w=0,h=0,scale=1,hover=null,hoverAlpha=0,hoverBox=null;
     let condition=sceneConditions(),nextCondition=0,trip=null;
     const boat=document.createElement('canvas'),boatCtx=boat.getContext('2d');
+    const maskCanvas=document.createElement('canvas'),maskCtx=maskCanvas.getContext('2d');
     let boatKey='';
-    const release=()=>{if(trip?.node)trip.node.removeAttribute('data-av-river-guest');trip=null;};
+    const release=()=>{if(trip?.node)trip.node.removeAttribute('data-av-river-guest');guest.setAttribute('opacity','0');trip=null;};
     let disposed=false;
     const clear=()=>ctx.clearRect(0,0,w,h);
     const enabled=()=>!paused&&!document.hidden&&!reduced.matches&&document.documentElement.dataset.motionEnabled!=='false'&&Boolean(stage.querySelector('.av-cinematic-master-hero'));
@@ -72,16 +75,20 @@ function LivingScene({paused}){
       // Rock the original painted boat and its reflection as a feathered local
       // image region. The underlying panorama is never replaced or downloaded again.
       if(boatCtx&&art?.complete&&art.naturalWidth&&aw>800){
-        const bx=ax+aw*.14,by=ay+ah*.765,bw=aw*.228,bh=ah*.24;
+        const bx=ax+aw*.138,by=ay+ah*.767,bw=aw*.238,bh=ah*.255;
         const pw=Math.max(1,Math.ceil(bw)),ph=Math.max(1,Math.ceil(bh)),key=pw+'x'+ph;
-        if(boatKey!==key){boat.width=pw;boat.height=ph;boatKey=key;}
+        if(boatKey!==key){
+          boat.width=pw;boat.height=ph;maskCanvas.width=pw;maskCanvas.height=ph;boatKey=key;
+          if(maskCtx){maskCtx.setTransform(1,0,0,1,0,0);maskCtx.translate(pw/2,ph/2);maskCtx.scale(pw/2,ph/2);const mask=maskCtx.createRadialGradient(0,0,0,0,0,1);mask.addColorStop(0,'#fff');mask.addColorStop(.79,'#fff');mask.addColorStop(1,'#ffffff00');maskCtx.fillStyle=mask;maskCtx.fillRect(-1,-1,2,2);}
+        }
         const sx=(bx-bw/2-ax)/aw*art.naturalWidth,sy=(by-bh/2-ay)/ah*art.naturalHeight;
         const sw=bw/aw*art.naturalWidth,sh=bh/ah*art.naturalHeight;
         boatCtx.setTransform(1,0,0,1,0,0);boatCtx.clearRect(0,0,pw,ph);
-        boatCtx.save();boatCtx.translate(pw/2,ph/2);boatCtx.rotate(Math.sin(elapsed*.48)*.014);boatCtx.translate(Math.sin(elapsed*.36)*3.8,Math.sin(elapsed*.61)*1.5);
-        boatCtx.drawImage(art,sx,sy,sw,sh,-pw/2-8,-ph/2-5,pw+16,ph+10);boatCtx.restore();
-        boatCtx.globalCompositeOperation='destination-in';boatCtx.save();boatCtx.translate(pw/2,ph/2);boatCtx.scale(pw/2,ph/2);
-        const mask=boatCtx.createRadialGradient(0,0,0,0,0,1);mask.addColorStop(0,'#fff');mask.addColorStop(.72,'#fff');mask.addColorStop(1,'#ffffff00');boatCtx.fillStyle=mask;boatCtx.fillRect(-1,-1,2,2);boatCtx.restore();boatCtx.globalCompositeOperation='source-over';
+        boatCtx.save();boatCtx.translate(pw/2,ph/2);boatCtx.rotate(Math.sin(elapsed*.54)*.018);boatCtx.translate(Math.sin(elapsed*.42)*5,Math.sin(elapsed*.68)*2.5);
+        // Overscan at the same scale, not a zoomed duplicate of the boat.
+        const mx=12*sw/pw,my=9*sh/ph;
+        boatCtx.drawImage(art,sx-mx,sy-my,sw+2*mx,sh+2*my,-pw/2-12,-ph/2-9,pw+24,ph+18);boatCtx.restore();
+        if(maskCtx){boatCtx.globalCompositeOperation='destination-in';boatCtx.drawImage(maskCanvas,0,0);boatCtx.globalCompositeOperation='source-over';}
         ctx.drawImage(boat,bx-bw/2,by-bh/2,bw,bh);
       }
       // A flock crosses the mountain horizon only occasionally, with individual wing beats.
@@ -128,10 +135,10 @@ function LivingScene({paused}){
       // running underneath, so the same fish returns to its current position.
       if(!trip&&elapsed>=nextTrip.current){
         const candidates=[...document.querySelectorAll('.av-navigation-musical-koi [data-koi]')].filter(n=>{
-          const r=n.getBoundingClientRect();return Number(n.getAttribute('opacity'))>.9&&r.width>10&&r.left>sr.left+w*.44&&r.right<sr.right-w*.06;
+          const r=n.getBoundingClientRect();return !n.hasAttribute('data-av-river-guest')&&Number(n.getAttribute('opacity'))>.9&&r.width>10&&r.left>sr.left+w*.36&&r.right<sr.right-w*.09;
         });
         const node=candidates[Math.floor(Math.random()*candidates.length)];
-        if(node){const r=node.getBoundingClientRect();trip={node,start:elapsed,x:r.left+r.width/2-sr.left,y:r.top+r.height/2-sr.top,size:cap(r.width/413,.034,.10),color:node.querySelector('[data-motion-body]')?.getAttribute('fill')||'#022f60'};node.setAttribute('data-av-river-guest','true');}
+        if(node){const r=node.getBoundingClientRect();trip={node,start:elapsed,x:r.left+r.width/2-sr.left,y:r.top+r.height/2-sr.top,size:cap(r.width/413,.034,.10),color:node.querySelector('[data-motion-body]')?.getAttribute('fill')||'#022f60'};node.setAttribute('data-av-river-guest','true');guestPath.setAttribute('fill',trip.color);}
         nextTrip.current=elapsed+(node?35+Math.random()*16:3);
       }
       if(trip){
@@ -139,10 +146,12 @@ function LivingScene({paused}){
         if(!live||t>=19){release();}else{
           const tx=ax+aw*.77,ty=ay+ah*.87;let x,y,angle,face=1;
           if(t<5){const q=smooth(t/5);x=lerp(trip.x,tx,q)+Math.sin(q*Math.PI)*aw*.075;y=lerp(trip.y,ty,q);angle=65*Math.sin(Math.PI*q);}
-          else if(t<14){const q=(t-5)/9; x=tx+Math.sin(q*Math.PI*2)*aw*.13;y=ty+Math.sin(q*Math.PI*4)*ah*.023;face=Math.cos(q*Math.PI*2)>=0?1:-1;angle=Math.sin(q*Math.PI*4)*8;}
+          else if(t<14){const q=(t-5)/9; x=tx+Math.sin(q*Math.PI*2)*aw*.13;y=ty+Math.sin(q*Math.PI*4)*ah*.023;const heading=Math.cos(q*Math.PI*2);face=cap(heading*4,-1,1);angle=Math.sin(q*Math.PI*4)*8;}
           else{const q=smooth((t-14)/5);x=lerp(tx,r.left+r.width/2-sr.left,q);y=lerp(ty,r.top+r.height/2-sr.top,q);angle=-65*Math.sin(q*Math.PI);}
           if(t>=5&&t<14){ctx.save();ctx.strokeStyle='#fff7d5';ctx.globalAlpha=.42;ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(x,y+4,15+Math.sin(elapsed*1.7)*4,4,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
-          ctx.save();ctx.translate(x,y);ctx.rotate(angle*Math.PI/180);ctx.scale(trip.size*face,trip.size);ctx.translate(-730,-606);ctx.fillStyle=trip.color;ctx.fill(new Path2D(motionContour(Math.sin(elapsed*6)*17,Math.sin(elapsed*3),0,0)),'evenodd');ctx.restore();
+          // Fixed viewport SVG spans the header and hero without the hero's overflow clipping.
+          guest.setAttribute('transform','translate('+(x+sr.left).toFixed(2)+' '+(y+sr.top).toFixed(2)+') rotate('+angle.toFixed(2)+') scale('+(trip.size*face).toFixed(4)+' '+trip.size.toFixed(4)+') translate(-730 -606)');
+          guestPath.setAttribute('d',motionContour(Math.sin(elapsed*5)*17,Math.sin(elapsed*2.8),0,0));guest.setAttribute('opacity','1');
         }
       }
       if(hover?.isConnected){const r=hover.getBoundingClientRect();hoverBox={x:r.left-sr.left+r.width/2,y:r.bottom-sr.top-1,width:r.width};}
@@ -166,7 +175,7 @@ function LivingScene({paused}){
     sync();
     return()=>{disposed=true;release();cancelAnimationFrame(frame);ro?.disconnect();motionObserver.disconnect();document.removeEventListener('visibilitychange',sync);reduced.removeEventListener?.('change',sync);stage.removeEventListener('pointerover',onOver);stage.removeEventListener('pointerout',onOut);stage.removeEventListener('focusin',onOver);stage.removeEventListener('focusout',onOut);clear();};
   },[paused]);
-  return <canvas ref={canvas} className="av-living-canvas" aria-hidden="true" style={{position:'absolute',inset:0,width:'100%',height:'100%',zIndex:4,pointerEvents:'none',display:'block'}}/>;
+  return <><canvas ref={canvas} className="av-living-canvas" aria-hidden="true" style={{position:'absolute',inset:0,width:'100%',height:'100%',zIndex:4,pointerEvents:'none',display:'block'}}/>{createPortal(<svg aria-hidden="true" focusable="false" className="av-river-guest-layer" style={{position:'fixed',inset:0,width:'100%',height:'100%',zIndex:1000,pointerEvents:'none',overflow:'hidden'}}><g ref={riverFish} opacity="0"><path fillRule="evenodd" d={motionContour(0,0)}/></g></svg>,document.body)}</>;
 }
 function lockPortalNumber(node) {
   if (!node) return;
@@ -182,8 +191,8 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
   const [sort,setSort]=useState('alpha');
   const [pageVisible,setPageVisible]=useState(()=>!document.hidden);
   useEffect(()=>{const sync=()=>setPageVisible(!document.hidden);document.addEventListener('visibilitychange',sync);return()=>document.removeEventListener('visibilitychange',sync);},[]);
-  const stage=useRef(null), dialog=useRef(null), previousFocus=useRef(null),journey=useRef(null);
-  const finishClose=()=>{journey.current?.cancel();journey.current=null;dialog.current?.close();setPanel(null);requestAnimationFrame(()=>previousFocus.current?.focus({preventScroll:true}));};
+  const stage=useRef(null), dialog=useRef(null), previousFocus=useRef(null),journey=useRef(null),closing=useRef(false);
+  const finishClose=(restore=true)=>{journey.current?.cancel();journey.current=null;closing.current=false;dialog.current?.close();setPanel(null);if(restore)requestAnimationFrame(()=>previousFocus.current?.isConnected&&previousFocus.current.focus({preventScroll:true}));};
   const portalFrames=()=>{
     const d=dialog.current,g=previousFocus.current;if(!d||!g?.matches('.av-grade-portal'))return null;
     const a=g.getBoundingClientRect(),b=d.getBoundingClientRect();if(!b.width||!b.height)return null;
@@ -191,12 +200,14 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
     return [{transform:'translate('+dx+'px,'+dy+'px) scale('+cap(a.width/b.width,.1,1)+','+cap(a.height/b.height,.1,1)+')',opacity:.35,borderRadius:'42% 42% 12px 12px'},{transform:'none',opacity:1,borderRadius:'20px'}];
   };
   const close=(instant=false)=>{
-    if(instant||!motionAllowed()||!dialog.current?.animate){finishClose();return;}
-    journey.current?.cancel();const frames=portalFrames();if(!frames){finishClose();return;}
+    if(instant){finishClose(false);return;}
+    if(closing.current)return;
+    if(!motionAllowed()||!dialog.current?.animate){finishClose();return;}
+    closing.current=true;journey.current?.cancel();const frames=portalFrames();if(!frames){finishClose();return;}
     const anim=dialog.current.animate([...frames].reverse(),{duration:420,easing:'cubic-bezier(.45,0,.3,1)',fill:'both'});
-    journey.current=anim;anim.onfinish=finishClose;
+    journey.current=anim;anim.onfinish=()=>finishClose();
   };
-  const show=(value,event)=>{journey.current?.cancel();previousFocus.current=event.currentTarget;setQuery('');setPanel(value);};
+  const show=(value,event)=>{journey.current?.cancel();closing.current=false;previousFocus.current=event.currentTarget;setQuery('');setPanel(value);};
   useEffect(()=>{
     const d=dialog.current;if(panel===null||!d||d.open)return;
     d.showModal();const frames=portalFrames();
