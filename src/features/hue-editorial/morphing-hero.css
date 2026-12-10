@@ -22,8 +22,9 @@ html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) mai
  padding:8px 12px 8px 20px;min-width:0;color:#142f40;background:linear-gradient(90deg,#f8f1e6 0%,#f8f1e6 65%,#f8f1e6b0 86%,transparent 100%);
 }
 [data-av-morph="compact"][data-av-morph-mode="summary"]>.av-morph-summary{display:flex!important;animation:av-morph-in 380ms cubic-bezier(.22,1,.36,1) both}
-[data-av-morph="compact"][data-av-morph-mode="summary"]>:not(.av-morph-summary):not([aria-hidden="true"]){visibility:hidden!important;pointer-events:none!important}
-[data-av-morph="compact"][data-av-morph-mode="summary"]>:not(.av-morph-summary):not([aria-hidden="true"]) *{visibility:hidden!important;pointer-events:none!important}
+[data-av-morph-mode="summary"]>:not(.av-morph-summary):not([aria-hidden="true"]){transition:opacity 170ms ease!important}
+[data-av-morph="compact"][data-av-morph-mode="summary"]>:not(.av-morph-summary):not([aria-hidden="true"]){opacity:0!important;pointer-events:none!important}
+[data-av-morph="compact"][data-av-morph-mode="summary"]>:not(.av-morph-summary):not([aria-hidden="true"]) *{pointer-events:none!important}
 .av-morph-title{flex:0 1 auto;min-width:0;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-inline-start:2px solid #a52323;padding-inline-start:10px;font:700 clamp(15px,1.6vw,23px)/1.15 system-ui,sans-serif!important;color:#142f40!important}
 .av-morph-chips{display:flex;align-items:center;gap:6px;min-width:0;overflow:auto;scrollbar-width:none}
 .av-morph-chip,.av-morph-expand{flex:none;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #d9d0c2!important;background:#fffdf8!important;border-radius:999px!important;color:#142f40!important;font:600 12px/1.2 system-ui,sans-serif!important;padding:7px 10px!important}
@@ -32,6 +33,8 @@ button.av-morph-chip{cursor:pointer}
 .av-morph-summary button:focus-visible{outline:2px solid #a52323!important;outline-offset:2px}
 @keyframes av-morph-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 /* Gradebook: use the original heading and actual React class / semester selects. */
+html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .aug-hero[data-av-morph] h1{transition:font-size 380ms cubic-bezier(.22,1,.36,1),letter-spacing 380ms ease!important}
+html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .aug-hero[data-av-morph] .aug-hero-art{transition:width 380ms cubic-bezier(.22,1,.36,1),opacity 380ms ease!important}
 html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content .august-gradebook>.aug-hero[data-av-morph="compact"] .aug-hero-content{
  display:flex!important;align-items:center!important;gap:12px!important;width:calc(100% - 112px)!important;max-width:none!important;min-width:0!important;
  margin:0 0 0 16px!important;padding:0 0 0 10px!important;position:relative!important;z-index:4!important;overflow:visible!important;
@@ -72,5 +75,5 @@ html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) mai
  .august-gradebook:has(>.aug-hero[data-av-morph="compact"]) .aug-nav-trigger{top:calc(var(--gb-chrome-bottom,80px) + 96px)!important}
 }
 }
-@media(prefers-reduced-motion:reduce){[data-av-morph],.av-morph-summary{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content [data-av-morph],html body #root#root#root#root#root#root .app-shell:not([data-route="home"]) main#bes-main-content [data-av-morph] :is(h1,.aug-hero-art,.av-morph-summary),[data-av-morph-mode="summary"]>:not(.av-morph-summary){transition:none!important;animation:none!important}}
 @media print{.av-morph-summary{display:none!important}}
