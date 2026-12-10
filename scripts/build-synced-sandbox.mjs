@@ -2,6 +2,7 @@ import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import {capturePublicNews,normalizePublicNews,SNAPSHOT_PATHS} from '../src/utils/sandboxPublicNews.mjs';
 
 const root=process.cwd();
 const source=String(process.env.VERCEL_GIT_COMMIT_SHA||'');
@@ -65,9 +66,15 @@ try{
   "    return <SandboxActivityPractice key={embed.source} title={title} source={embed.source} className={className}/>;",
   "  }"
  ].join('\n'));
- let items=[];
- try{const response=await fetch('https://esl-brian.vercel.app/api/news-feed?language=vi&category=all',{signal:AbortSignal.timeout(8000),redirect:'error'});if(response.ok){const data=await response.json();items=(data.items||[]).slice(0,12).map(x=>({id:String(x.id||'').slice(0,180),title:String(x.title||'').slice(0,400),category:String(x.category||'').slice(0,60),publishedAt:String(x.publishedAt||'').slice(0,50),source:String(x.source||'').slice(0,100)})).filter(x=>x.title);}}catch{}
- fs.writeFileSync(path.join(work,'public/sandbox-news-feed.json'),JSON.stringify({items,snapshot:true}));
+ // The dashboard and ticker use the same exact-release, public, static news snapshot.
+ const captures=await Promise.allSettled(['vi','en'].map(channel=>capturePublicNews(channel)));
+ for(const [index,channel] of ['vi','en'].entries()){
+  const result=captures[index];
+  const snapshot=result.status==='fulfilled'?result.value:normalizePublicNews({},channel);
+  if(!snapshot.items.length)console.warn('[isolated-release] public news unavailable for '+channel);
+  fs.writeFileSync(path.join(work,'public'+SNAPSHOT_PATHS[channel]),JSON.stringify(snapshot));
+  console.log('[isolated-release] public news '+channel+': '+snapshot.items.length+' items');
+ }
  fs.copyFileSync(path.join(root,'scripts/test-synced-sandbox.mjs'),path.join(work,'scripts/test-synced-sandbox.mjs'));
  run('npm',['ci','--no-audit','--no-fund','--registry=https://registry.npmjs.org']);
  for(const test of ['test-admin-sandbox-isolation','test-admin-sandbox-teaching','test-admin-sandbox-grade-import','test-synced-sandbox'])run('node',['scripts/'+test+'.mjs']);

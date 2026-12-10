@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { compactSecondaryCount } from '../utils/dashboardNewsLayout.js';
+import { SNAPSHOT_PATHS, snapshotReader } from '../utils/sandboxPublicNews.mjs';
 import './DashboardNewsHub.css';
 import './DashboardNewsHubExpanded.css';
 
@@ -79,6 +80,7 @@ function ReaderBlocks({ blocks = [] }) {
 
 export default function DashboardNewsHub({ language = 'vi' }) {
   const t = COPY[language] || COPY.vi;
+  const isolatedNews = typeof window !== 'undefined' && window.location.origin === 'https://augustverse-admin-sandbox.vercel.app';
   const [channel, setChannel] = useState('vi');
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -126,7 +128,9 @@ export default function DashboardNewsHub({ language = 'vi' }) {
     setLoading(true);
     try {
       const category = CHANNEL_CATEGORY[channel] || 'all';
-      const response = await fetch(`/api/news-feed?language=${encodeURIComponent(channel)}&category=${encodeURIComponent(category)}${force ? `&t=${Date.now()}` : ''}`);
+      const response = isolatedNews
+        ? await fetch(SNAPSHOT_PATHS[channel], { credentials: 'omit', cache: force ? 'reload' : 'default' })
+        : await fetch(`/api/news-feed?language=${encodeURIComponent(channel)}&category=${encodeURIComponent(category)}${force ? `&t=${Date.now()}` : ''}`);
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data?.error || `HTTP ${response.status}`);
       if (id !== requestRef.current) return;
@@ -144,6 +148,10 @@ export default function DashboardNewsHub({ language = 'vi' }) {
 
   async function openArticle(item) {
     setSelected(item);
+    if (isolatedNews) {
+      setArticle({ status: 'partial', data: snapshotReader(item), error: language === 'en' ? 'Public RSS snapshot from this release; full publisher text may not be available.' : 'Nội dung RSS công khai tại phiên bản này; có thể chưa có toàn văn từ nhà xuất bản.' });
+      return;
+    }
     setArticle({ status: 'loading', data: null, error: '' });
     try {
       const response = await fetch('/api/news-article', {
