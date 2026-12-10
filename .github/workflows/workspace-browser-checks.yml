@@ -2,7 +2,7 @@ name: Workspace isolated browser checks
 on:
   workflow_dispatch:
   push:
-    branches: [workspace-studio-foundation-v1]
+    branches: [workspace-studio-foundation-v1, workspace-layout-hotfix]
     paths:
       - '.github/workflows/workspace-browser-checks.yml'
       - 'scripts/test-workspace-browser.mjs'
@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   chromium:
-    if: github.ref == 'refs/heads/workspace-studio-foundation-v1'
+    if: github.ref == 'refs/heads/workspace-studio-foundation-v1' || github.ref == 'refs/heads/workspace-layout-hotfix'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
