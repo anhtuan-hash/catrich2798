@@ -86,3 +86,15 @@ auth=true;role='admin';assert.equal((await request('POST',{tracks:['bad']})).sta
 writeError=true;assert.equal((await request('POST',next)).statusCode,503);
 delete globalThis.__musicTest;
 console.log('Music config authenticated save and readback PASS');
+
+const musicControlSource=player.slice(player.indexOf('export function GlobalDriveMusicControls'));
+assert.match(musicControlSource,/className="av-drive-music-button av-music-playback"/);
+assert.match(musicControlSource,/className="av-drive-music-button av-music-next"/);
+assert.match(musicControlSource,/onClick=\{\(\)=>music.toggle\(\)\}/);
+assert.match(musicControlSource,/onClick=\{\(\)=>music.next\(\)\}/);
+assert.match(musicControlSource,/disabled=\{music.count<2\}/);
+assert.match(musicControlSource,/music.playing\?<Pause/);
+assert.ok(!/onPointerDown|onPointerUp|MUSIC_HOLD_MS/.test(musicControlSource));
+const hub=readFileSync('src/components/AugustverseDynamicHub.jsx','utf8');
+assert.match(hub,/<GlobalDriveMusicControls language=\{language\}\/>/);
+console.log('Dedicated next and play/pause controls PASS');

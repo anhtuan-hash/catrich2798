@@ -1,5 +1,5 @@
 import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
-import {Volume2,VolumeX} from 'lucide-react';
+import {Play,Pause,SkipForward} from 'lucide-react';
 import {subscribeMusicConfig,driveAudioSource,DRIVE_MUSIC_API_KEY,routeMusicVolume,interpolateMusicVolume,MUSIC_FADE_MS} from '../utils/homeMusicConfig.js';
 import {loadDriveAudioBlob} from '../utils/driveAudioFallback.js';
 import './GlobalDriveMusic.css';
@@ -170,44 +170,19 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
     <audio ref={audio} preload="none" onPlaying={()=>{failures.current=0;setPlaying(true);setBlocked(false)}} onPause={()=>setPlaying(false)} onEnded={()=>{setPlaying(false);advance()}} onError={e=>{if(e.currentTarget.error)handleFailure()}}/>
   </MusicContext.Provider>;
 }
-// One control: release a short press to skip, release a long press to
-// toggle playback. Acting on pointerup preserves the browser's user activation.
-const MUSIC_HOLD_MS = 600;
+// Separate controls use ordinary button clicks for mouse, touch and keyboard.
 export function GlobalDriveMusicControls({language='vi',mobile=false}){
   const music=useContext(MusicContext);
-  const gesture=useRef(null);
-  const [holding,setHolding]=useState(false);
   if(!music?.available)return null;
   const vi=language!=='en';
-  const hint=vi?'Nhấn: bài tiếp theo · Giữ 0,6 giây: bật/tắt nhạc':'Press: next track · Hold 0.6 seconds: play/pause';
-  function cancel(){gesture.current=null;setHolding(false);}
-  function start(event){
-    if(!event.isPrimary||event.button!==0)return;
-    gesture.current={id:event.pointerId,at:performance.now(),x:event.clientX,y:event.clientY};
-    setHolding(true);
-    try{event.currentTarget.setPointerCapture(event.pointerId)}catch{}
-  }
-  function move(event){
-    const g=gesture.current;
-    if(g&&g.id===event.pointerId&&Math.hypot(event.clientX-g.x,event.clientY-g.y)>14)cancel();
-  }
-  function end(event){
-    const g=gesture.current;
-    if(!g||g.id!==event.pointerId)return;
-    const long=performance.now()-g.at>=MUSIC_HOLD_MS;
-    cancel();
-    if(long)music.toggle();
-    else if(music.count>1)music.next();
-  }
+  const playbackLabel=music.playing?(vi?'Tạm dừng nhạc':'Pause music'):(vi?'Phát nhạc':'Play music');
+  const nextLabel=vi?'Bài tiếp theo':'Next track';
   return <span className={'av-drive-music-controls'+(mobile?' is-mobile':'')} data-guest-allow="public-home-navigation" data-av-music-control="true">
-    <button type="button" className={'av-drive-music-button av-music-gesture'+(holding?' is-holding':'')}
-      aria-label={hint+(music.playing?(vi?' · Đang phát':' · Playing'):(vi?' · Đang tắt':' · Paused'))}
-      title={hint} aria-pressed={music.playing}
-      onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} onLostPointerCapture={cancel}
-      onContextMenu={event=>event.preventDefault()}
-      onClick={event=>{if(event.detail===0){if(music.count>1)music.next();else music.toggle();}}}
-      onKeyDown={event=>{if(event.key===' '||event.key==='Enter'){event.preventDefault();if(!event.repeat){if(event.key===' '||music.count<2)music.toggle();else music.next();}}}}>
-      {music.playing?<Volume2 size={18}/>:<VolumeX size={18}/>}
+    <button type="button" className="av-drive-music-button av-music-playback" aria-label={playbackLabel} title={playbackLabel} aria-pressed={music.playing} onClick={()=>music.toggle()}>
+      {music.playing?<Pause size={17} fill="currentColor" strokeWidth={1.6}/>:<Play size={17} fill="currentColor" strokeWidth={1.6}/>}
+    </button>
+    <button type="button" className="av-drive-music-button av-music-next" aria-label={nextLabel} title={nextLabel} disabled={music.count<2} onClick={()=>music.next()}>
+      <SkipForward size={17} fill="currentColor" strokeWidth={1.6}/>
     </button>
   </span>;
 }
