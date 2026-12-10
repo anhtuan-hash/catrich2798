@@ -1,8 +1,11 @@
 .av-drive-music-controls{display:inline-flex;align-items:center;justify-content:center;gap:1px;flex:0 0 auto;white-space:nowrap}.av-dynamic-hub .av-drive-music-button,.av-drive-music-controls.is-mobile .av-drive-music-button{display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 28px;width:28px;height:32px;min-width:28px;min-height:32px;border:0;border-radius:50%;padding:0;background:transparent;color:inherit;cursor:pointer}.av-dynamic-hub .av-drive-music-button{color:#f7f4ff}.av-dynamic-hub .av-drive-music-button[aria-pressed=true]{color:#ffe18b}.av-dynamic-hub .av-drive-music-button:hover,.av-dynamic-hub .av-drive-music-button:focus-visible{background:#ffffff24}.av-drive-music-button:disabled{opacity:.35;cursor:default}.av-drive-music-controls.is-mobile{gap:0}.av-drive-music-controls.is-mobile .av-drive-music-button{width:30px;height:34px;flex-basis:30px}.av-drive-music-button:focus-visible{outline:2px solid #b7afff;outline-offset:1px}@media(max-width:1200px){.av-dynamic-hub .av-drive-music-button{flex-basis:25px;width:25px;min-width:25px}}
-/* A single, compact music control with press-and-hold progress ring. */
-.av-dynamic-hub .av-drive-music-button.av-music-gesture,.av-drive-music-controls.is-mobile .av-music-gesture{position:relative!important;flex:0 0 34px!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .16s ease,transform .16s ease;}
-.av-music-gesture svg{pointer-events:none;}
-.av-music-gesture.is-holding{transform:scale(.94);background:#ffffff26!important;}
-.av-music-gesture.is-holding::after{content:"";position:absolute;inset:2px;border:1.5px solid #ffe18b;border-radius:50%;pointer-events:none;animation:av-music-hold .6s linear both;}
-@keyframes av-music-hold{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){.av-music-gesture,.av-music-gesture.is-holding::after{animation:none!important;transition:none!important;}}
+
+/* Two independent playback buttons, kept in the existing hub flow. */
+.av-drive-music-controls{gap:2px}
+.av-dynamic-hub .av-drive-music-button.av-music-playback,
+.av-dynamic-hub .av-drive-music-button.av-music-next,
+.av-drive-music-controls.is-mobile .av-drive-music-button{width:28px!important;min-width:28px!important;flex:0 0 28px!important;height:34px!important;min-height:34px!important;}
+.av-drive-music-controls .av-drive-music-button svg{pointer-events:none;flex-shrink:0}
+.av-dynamic-hub .av-music-playback{color:#ffe18b}
+.av-drive-music-button:disabled{opacity:.35;cursor:default}
+@media(max-width:1200px){.av-dynamic-hub .av-drive-music-button.av-music-playback,.av-dynamic-hub .av-drive-music-button.av-music-next{width:26px!important;min-width:26px!important;flex-basis:26px!important}}
