@@ -12,7 +12,7 @@ try{
  const blocked=[],errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',route=>{const url=route.request().url();if(url.startsWith(base+'/'))return route.continue();blocked.push(url);return route.abort();});
  await page.goto(base+'/__workspace_test');
- const nav=async route=>{const groups={'Tổng quan':'today','Thư viện tài liệu':'documents','Bàn làm việc':'documents','Lịch sử phiên bản':'documents','Nhiệm vụ':'work','Dự án':'work','Sổ tay':'notes','Phân tích':'activity','Cài đặt Workspace':'settings'};await page.locator('.aws-nav [data-workspace-group="'+groups[route]+'"]').click();const sub=page.locator('.aws-nav [data-workspace-route="'+route+'"]');if(await sub.count())await sub.click();};
+ const nav=async route=>{const groups={'Tổng quan':'today','Thư viện tài liệu':'documents','Bàn làm việc':'documents','Lịch sử phiên bản':'documents','Nhiệm vụ':'work','Dự án':'work','Sổ tay':'notes','Dòng thời gian':'activity','Minh chứng công việc':'activity','Phân tích':'activity','Cài đặt Workspace':'settings'};await page.locator('.aws-nav [data-workspace-group="'+groups[route]+'"]').click();const sub=page.locator('.aws-nav [data-workspace-route="'+route+'"]');if(await sub.count())await sub.click();};
 
  await expect(page.locator('.aws-nav [data-workspace-group="documents"]')).toBeVisible();
  await expect(page.locator('.aws-nav .aws-main-nav')).toHaveCount(7);
