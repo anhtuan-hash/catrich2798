@@ -164,7 +164,7 @@ function LivingScene({paused}){
       // running underneath, so the same fish returns to its current position.
       if(!trip&&elapsed>=nextTrip.current){
         const candidates=[...document.querySelectorAll('.av-navigation-musical-koi [data-koi]')].filter(n=>{
-          const r=n.getBoundingClientRect();return !n.hasAttribute('data-av-river-guest')&&Number(n.getAttribute('opacity'))>.9&&r.width>10&&r.left>sr.left+w*.36&&r.right<sr.right-w*.09;
+          const r=n.getBoundingClientRect();return !n.hasAttribute('data-av-river-guest')&&!n.hasAttribute('data-av-footer-tour')&&Number(n.getAttribute('opacity'))>.9&&r.width>10&&r.left>sr.left+w*.36&&r.right<sr.right-w*.09;
         });
         const node=candidates[Math.floor(Math.random()*candidates.length)];
         if(node){const r=node.getBoundingClientRect();trip={node,start:elapsed,x:r.left+r.width/2-sr.left,y:r.top+r.height/2-sr.top,size:cap(r.width/413,.034,.10),color:node.querySelector('[data-motion-body]')?.getAttribute('fill')||'#022f60'};node.setAttribute('data-av-river-guest','true');guestPath.setAttribute('fill',trip.color);}

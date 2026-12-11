@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useGlobalDriveMusic } from './GlobalDriveMusic.jsx';
 
 // The original Augustverse mark draws its fish in negative space. The
@@ -15,6 +16,7 @@ const LOGO_EYE = FISH.slice(FISH.lastIndexOf(' M '));
 const PALETTE = ['#022F60','#286779','#427f89','#376780','#659b9d','#164d72','#397782','#51898e','#244f6b'];
 const SCHOOL_SIZE=PALETTE.length;
 const MEMBERS=Array.from({length:SCHOOL_SIZE},(_,i)=>i);
+const FOOTER_MEMBERS=new Set([4,6,8]);
 // Two larger adults, three medium fish, and four juveniles.
 const SCALES=[1.65,1.32,1.03,.92,.83,.69,.61,.54,.48];
 const TAIL_PERIOD=[530,465,390,420,365,330,355,310,345];
@@ -22,7 +24,7 @@ const TAIL_AMPLITUDE=[15,16,18,16,19,20,17,21,18];
 const LIFTS=[0,2,4,1,5,2,6,3,5];
 // Shared, non-personal animation state. Absolute wall time, not render frames,
 // determines the current phase. Same-origin tabs share the same random route.
-const TIMELINE_KEY='av-living-koi-nine-v4';
+const TIMELINE_KEY='av-living-koi-nine-v5';
 const PRESENCE_KEY='av-living-koi-presence-v1';
 const MUSIC_OFF_KEY='av-drive-music-off-v1';
 const PRESENCE_TTL=90000;
@@ -128,7 +130,7 @@ function makeJourney(nav,g){
   const all=visibleStops(nav,g);
   const stops=all.length?all:[.15,.32,.49,.67,.84];
   const pool=[0,...stops,1];
-  const meeting=pick(stops.filter(f=>f<=.67).length?stops.filter(f=>f<=.67):[.45]), first=pick(MEMBERS), second=pick(MEMBERS.filter(i=>i!==first));
+  const meeting=pick(stops.filter(f=>f<=.67).length?stops.filter(f=>f<=.67):[.45]), first=pick(MEMBERS.filter(i=>!FOOTER_MEMBERS.has(i))), second=pick(MEMBERS.filter(i=>i!==first&&!FOOTER_MEMBERS.has(i)));
   const meetAt=duration*.47, meetLength=rand(4000,6000);
   const meetAction=pick(['chat','dance','kiss']);
   const tracks=MEMBERS.map(i=>{
@@ -169,6 +171,10 @@ function makeJourney(nav,g){
     const depart=rand(1500,4200)+i*rand(700,1250);
     add('dock',depart,home());
     add('leave',rand(2100,3100),location(0,1));
+    if(FOOTER_MEMBERS.has(i)){
+      rest(2500+(i-4)*1250);
+      add('footer-tour',Math.min(94000,duration*.64),location(0,1));
+    }
     if(i===first||i===second){
       const side=i===first?1:-1;
       const gap=25+10*(SCALES[first]+SCALES[second]);
@@ -192,14 +198,33 @@ function phaseAt(track,elapsed){
   }
   return {phase:track[track.length-1],u:1};
 }
+// Pure piecewise route; all coordinates are in the navigation SVG's pixel space.
+// Turn in place briefly at corners, without touching any UI or scroll state.
+export function footerRoutePoint(points,u){
+  const segments=points.slice(1).map((b,i)=>({a:points[i],b,d:Math.hypot(b.x-points[i].x,b.y-points[i].y)}));
+  const total=segments.reduce((sum,p)=>sum+p.d,0)||1;
+  let distance=clamp(u,0,1)*total;
+  for(let i=0;i<segments.length;i++){
+    const {a,b,d}=segments[i];
+    if(distance<=d||i===segments.length-1){
+      const t=ease(clamp(distance/Math.max(1,d),0,1)), dx=b.x-a.x,dy=b.y-a.y;
+      const face=Math.abs(dx)>1?Math.sign(dx):1;
+      const angle=Math.atan2(dy,Math.abs(dx)||.001)*180/Math.PI*face;
+      return {x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),face,angle:clamp(angle,-84,84)};
+    }
+    distance-=d;
+  }
+  return {...points[0],face:1,angle:0};
+}
 export default function NavigationMusicalKoi({navRef}) {
   const music=useGlobalDriveMusic(), playing=Boolean(music?.playing);
-  const playingRef=useRef(playing), wake=useRef(null), overlay=useRef(null);
+  const playingRef=useRef(playing), wake=useRef(null), overlay=useRef(null), travelOverlay=useRef(null);
   useEffect(()=>{
-    const svg=overlay.current,nav=navRef.current;
-    if(!svg||!nav)return;
+    const svg=overlay.current,travel=travelOverlay.current,nav=navRef.current;
+    if(!svg||!travel||!nav)return;
     const fish=[...svg.querySelectorAll('[data-koi]')].map(group=>({group,path:group.querySelector('[data-motion-body]'),logo:group.querySelector('[data-logo-body]'),fin:group.querySelector('[data-fin]'),bubbles:[...svg.querySelectorAll('[data-bubbles="'+group.dataset.koi+'"] circle')]}));
-    if(fish.length!==SCHOOL_SIZE||fish.some(f=>!f.path||!f.logo||!f.fin))return;
+    const travellers=[...travel.querySelectorAll('[data-footer-koi]')].map(group=>({group,path:group.querySelector('[data-motion-body]'),logo:group.querySelector('[data-logo-body]'),fin:group.querySelector('[data-fin]')}));
+    if(fish.length!==SCHOOL_SIZE||travellers.length!==SCHOOL_SIZE||fish.some(f=>!f.path||!f.logo||!f.fin))return;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     const preload=new Image();preload.src=EMPTY_MARK;
     let frame=0,lastTime=0,clock=0,timeline=readTimeline(),last=null,returning=null,mark=null,disposed=false;
@@ -218,9 +243,9 @@ export default function NavigationMusicalKoi({navRef}) {
     // Depart and dock at distinct times. Nearer fish lead; a river visitor
     // gets time to rejoin the nav before its own homeward leg.
     const returnPlan=(poses,g)=>{
-      const order=poses.map((p,i)=>({i,d:Math.abs(p.x-g.x),visitor:fish[i].group.hasAttribute('data-av-river-guest')})).filter(q=>poses[q.i].alpha>.005).sort((a,b)=>Number(a.visitor)-Number(b.visitor)||a.d-b.d);
+      const order=poses.map((p,i)=>({i,d:Math.hypot(p.x-g.x,p.y-g.y),visitor:fish[i].group.hasAttribute('data-av-river-guest')})).filter(q=>poses[q.i].alpha>.005).sort((a,b)=>Number(a.visitor)-Number(b.visitor)||a.d-b.d);
       const plans=poses.map(()=>({delay:0,arrival:0}));let previous=0;
-      order.forEach((q,rank)=>{const delay=q.visitor?Math.max(3400,rank*350):rank*350;const duration=Math.max(1600,Math.min(11000,q.d*9.5));const arrival=Math.max(delay+duration,previous+650);plans[q.i]={delay,arrival};previous=arrival;});
+      order.forEach((q,rank)=>{const delay=q.visitor?Math.max(3400,rank*350):rank*350;const duration=Math.max(1600,Math.min(19000,q.d*9.5));const arrival=Math.max(delay+duration,previous+650);plans[q.i]={delay,arrival};previous=arrival;});
       return {from:poses,time:0,plans,duration:Math.max(1,previous)};
     };
     const setAway=value=>{
@@ -234,7 +259,7 @@ export default function NavigationMusicalKoi({navRef}) {
         mark=null;
       }
     };
-    const hide=()=>{fish.forEach(f=>{f.group.setAttribute('opacity','0');f.bubbles.forEach(n=>n.setAttribute('opacity','0'));});setAway(false);};
+    const hide=()=>{fish.forEach(f=>{f.group.setAttribute('opacity','0');f.bubbles.forEach(n=>n.setAttribute('opacity','0'));});travellers.forEach(f=>f.group.setAttribute('opacity','0'));setAway(false);};
     const dock=()=>{hide();last=null;returning=null;lastTime=0;};
     const geometry=()=>{
       const rect=svg.getBoundingClientRect(),img=nav.querySelector('.brian-nav__brand img')?.getBoundingClientRect();
@@ -244,7 +269,12 @@ export default function NavigationMusicalKoi({navRef}) {
       const y=img.top-rect.top+(img.height-610*unit)/2+(606-138)*unit;
       const margin=Math.min(82,rect.width*.19);
       const left=Math.min(rect.width-margin-32,x+margin),right=Math.max(left+32,rect.width-margin);
-      return {x,y,left,right,lane:rect.height-12,unit,width:rect.width,height:rect.height};
+      const shell=nav.closest('.app-shell')||document;
+      const footer=shell.querySelector('[data-app-shell-footer="true"]')?.getBoundingClientRect();
+      const vw=document.documentElement.clientWidth,vh=window.innerHeight;
+      const visible=footer&&footer.width>180&&footer.height>=22&&footer.top<vh-18&&footer.bottom>rect.bottom+80;
+      const foot=visible?{left:Math.max(14,footer.left+15)-rect.left,right:Math.min(vw-14,footer.right-15)-rect.left,y:Math.min(vh-13,footer.bottom-13)-rect.top}:null;
+      return {x,y,left,right,lane:rect.height-12,unit,width:rect.width,height:rect.height,ox:rect.left,oy:rect.top,edgeLeft:Math.max(14,rect.left-14)-rect.left,edgeRight:Math.min(vw-14,rect.right+14)-rect.left,foot};
     };
     const swimmingScale=(g,i)=>Math.min(clamp(g.unit*1.25,.046,.083)*SCALES[i]*Math.min(1,g.width/400),Math.max(.035,(g.height-10)/280));
     const at=(p,g,i)=>({
@@ -253,6 +283,17 @@ export default function NavigationMusicalKoi({navRef}) {
       scale:swimmingScale(g,i),
       bend:Math.sin(clock/TAIL_PERIOD[i]+i*1.9)*TAIL_AMPLITUDE[i],blink:false,bubble:0,brandBlend:0,smile:0
     });
+    const footerTour=(p,g,i,u)=>{
+      if(!g.foot||g.foot.right-g.foot.left<140)return p;
+      const side=i===6?'right':'left', edge=side==='right'?g.edgeRight:g.edgeLeft;
+      const fy=g.foot.y-Math.min(5,(i-4)*1.3);
+      const start={x:p.x,y:p.y};
+      const endX=side==='right'?mix(g.foot.left,g.foot.right,.16):mix(g.foot.left,g.foot.right,.84);
+      const innerX=side==='right'?g.foot.right:g.foot.left;
+      const route=[start,{x:edge,y:p.y},{x:edge,y:fy},{x:innerX,y:fy},{x:endX,y:fy},{x:innerX,y:fy},{x:edge,y:fy},{x:edge,y:p.y},start];
+      const q=footerRoutePoint(route,u),blend=Math.min(1,u*18,(1-u)*18);
+      return {...p,...q,angle:q.angle*blend,face:blend<.001?p.face:q.face,footerTrip:true,bubble:0};
+    };
     const homeAt=(g,i)=>({x:g.x,y:g.y,face:1,alpha:0,angle:0,stretch:1,scale:g.unit*Math.min(1,SCALES[i]),bend:0,blink:false,bubble:0,brandBlend:1,smile:0});
     const interpolate=(a,b,t)=>({
       ...a,x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),scale:mix(a.scale,b.scale,t),
@@ -260,10 +301,14 @@ export default function NavigationMusicalKoi({navRef}) {
       alpha:mix(a.alpha,b.alpha,t),angle:mix(a.angle,b.angle,t),
       stretch:mix(a.stretch,b.stretch,t),bend:mix(a.bend,b.bend,t),blink:false,bubble:0,brandBlend:mix(a.brandBlend,b.brandBlend,t),smile:0
     });
-    const render=(poses)=>{
+    const render=(poses,g)=>{
       poses.forEach((p,i)=>{
-        const f=fish[i];
-        f.group.setAttribute('transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+') rotate('+p.angle.toFixed(2)+') scale('+(p.scale*p.face).toFixed(4)+' '+(p.scale*p.stretch).toFixed(4)+') translate(-730 -606)');
+        const original=fish[i],floating=travellers[i];
+        const outside=Boolean(p.footerTrip&&(p.y>g.height-2||p.x<0||p.x>g.width));
+        const f=outside?floating:original;
+        (outside?original:floating).group.setAttribute('opacity','0');
+        if(outside)original.bubbles.forEach(n=>n.setAttribute('opacity','0'));
+        f.group.setAttribute('transform','translate('+(p.x+(outside?g.ox:0)).toFixed(2)+' '+(p.y+(outside?g.oy:0)).toFixed(2)+') rotate('+p.angle.toFixed(2)+') scale('+(p.scale*p.face).toFixed(4)+' '+(p.scale*p.stretch).toFixed(4)+') translate(-730 -606)');
         f.group.setAttribute('opacity',String(p.alpha));
         const eyelid=p.blink?1:softBlink(clock+800+i*1250,7900-i*310);
         const brand=clamp(p.brandBlend||0,0,1);
@@ -274,7 +319,7 @@ export default function NavigationMusicalKoi({navRef}) {
         // A discreet, attached pectoral fin: monochrome and local to the body.
         f.fin.setAttribute('d','M 765 599 Q 783 '+(615+p.bend*.24)+' 806 '+(615+p.bend*.18)+' Q 795 603 787 597 Z');
         f.fin.setAttribute('opacity',String((1-brand)*.40));
-        f.bubbles.forEach((node,j)=>{
+        (f.bubbles||[]).forEach((node,j)=>{
           if(p.alpha*p.bubble<.005){node.setAttribute('opacity','0');return;}
           const age=(clock/1800+j*.32+i*.24)%1;
           node.setAttribute('cx',String(p.x+p.face*(206*p.scale+age*5)+Math.sin(age*6+j)*2));
@@ -309,8 +354,14 @@ export default function NavigationMusicalKoi({navRef}) {
           const end=homeAt(g,i),p=interpolate(a,{...end,alpha:a.alpha},s),settle=ease(clamp((u-.88)/.12,0,1));
           const heading=g.x<a.x?-1:1;
           p.alpha=a.alpha*(1-settle);p.face=mix(mix(a.face,heading,ease(clamp(t/600,0,1))),1,settle);
+          if(a.footerTrip){
+            const edge=Math.abs(a.x-g.edgeLeft)<Math.abs(a.x-g.edgeRight)?g.edgeLeft:g.edgeRight;
+            const route=[{x:a.x,y:a.y},{x:edge,y:a.y},{x:edge,y:g.lane},{x:g.x,y:g.lane},{x:g.x,y:g.y}];
+            const q=footerRoutePoint(route,u);
+            p.x=q.x;p.y=q.y;p.angle=q.angle*(1-settle);p.face=mix(q.face,1,settle);p.footerTrip=true;
+          }
           p.y+=Math.sin(u*Math.PI*3+i)*2*Math.sin(u*Math.PI);p.bend=Math.sin(clock/TAIL_PERIOD[i]+i)*13*(1-u);p.brandBlend=settle;return p;
-        }));
+        }),g);
         if(returning.time>=returning.duration){dock();if(isActive())frame=requestAnimationFrame(tick);return;}
       }else{
         if(!timeline||wall-timeline.start>=timeline.duration)timeline=resolveTimeline(nav,g,timeline);
@@ -323,6 +374,7 @@ export default function NavigationMusicalKoi({navRef}) {
           const to=kind==='home'?homeAt(g,i):at(phase.to,g,i);
           const p=interpolate(from,to,s);
           p.bend=Math.sin(clock/TAIL_PERIOD[i]+i*1.7)*TAIL_AMPLITUDE[i];
+          if(kind==='footer-tour')return footerTour(p,g,i,u);
           if(kind==='leave'||kind==='home'){p.y-=5*e;p.angle=(i%2?5:-6)*e;}
           else if(kind==='swim'){p.y+=Math.sin(u*Math.PI*(2+i%3)*2+i*.7)*1.9*e;p.angle=p.face*Math.sin(u*Math.PI*4+i*.4)*3*e;}
           else if(kind==='turn'){p.y-=4*e;p.angle=-8*e;}
@@ -343,13 +395,13 @@ export default function NavigationMusicalKoi({navRef}) {
         // direction or forcing a formation. The effect is continuous.
         for(let i=0;i<poses.length;i++)for(let j=i+1;j<poses.length;j++){
           const a=poses[i],b=poses[j];
-          if(a.alpha<.7||b.alpha<.7)continue;
+          if(a.alpha<.7||b.alpha<.7||a.footerTrip||b.footerTrip||Math.abs(a.y-b.y)>18)continue;
           const gap=Math.max(24,205*(a.scale+b.scale));
           const near=clamp(1-Math.abs(a.x-b.x)/gap,0,1);
           if(near>0)b.y-=near*2.2;
         }
-        poses.forEach(p=>{if(p.brandBlend<.05)p.y=clamp(p.y,115*p.scale+2,g.height-112*p.scale-2);});
-        render(poses);
+        poses.forEach(p=>{if(!p.footerTrip&&p.brandBlend<.05)p.y=clamp(p.y,115*p.scale+2,g.height-112*p.scale-2);});
+        render(poses,g);
       }
       frame=requestAnimationFrame(tick);
     };
@@ -374,12 +426,18 @@ export default function NavigationMusicalKoi({navRef}) {
     return()=>{disposed=true;cancelAnimationFrame(frame);window.clearInterval(pulse);hide();wake.current=null;window.removeEventListener('storage',storage);window.removeEventListener('pageshow',refresh);reduced.removeEventListener?.('change',visibility);document.removeEventListener('visibilitychange',visibility);};
   },[navRef]);
   useEffect(()=>{playingRef.current=playing;wake.current?.();},[playing]);
-  return <svg ref={overlay} className="av-navigation-musical-koi" aria-hidden="true" focusable="false" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none',overflow:'hidden',borderRadius:'inherit',zIndex:-1,display:'block'}}>
+  return <><svg ref={overlay} className="av-navigation-musical-koi" aria-hidden="true" focusable="false" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none',overflow:'hidden',borderRadius:'inherit',zIndex:-1,display:'block'}}>
     {MEMBERS.map(i=><g key={'bubbles'+i} data-bubbles={i} fill="none" stroke="#4f9eae" strokeWidth=".8"><circle opacity="0"/><circle opacity="0"/><circle opacity="0"/></g>)}
-    {MEMBERS.map(i=><g key={i} data-koi={i} opacity="0">
+    {MEMBERS.map(i=><g key={i} data-koi={i} data-av-footer-tour={FOOTER_MEMBERS.has(i)?'true':undefined} opacity="0">
       <path data-logo-body="" d={FISH} fill={PALETTE[i]} fillRule="evenodd" opacity="1"/>
       <path data-motion-body="" d={motionContour(0,0)} fill={PALETTE[i]} fillRule="evenodd" opacity="0"/>
       <path data-fin="" d="M 765 599 Q 783 615 806 615 Q 795 603 787 597 Z" fill={i===0?'#527f96':'#75a8a9'} opacity="0"/>
     </g>)}
-  </svg>;
+  </svg>{typeof document!=='undefined'&&createPortal(<svg ref={travelOverlay} className="av-footer-koi-travel" aria-hidden="true" focusable="false" style={{position:'fixed',inset:0,width:'100%',height:'100%',pointerEvents:'none',overflow:'hidden',zIndex:990,display:'block'}}>
+    {MEMBERS.map(i=><g key={i} data-footer-koi={i} opacity="0">
+      <path data-logo-body="" d={FISH} fill={PALETTE[i]} fillRule="evenodd" opacity="1"/>
+      <path data-motion-body="" d={motionContour(0,0)} fill={PALETTE[i]} fillRule="evenodd" opacity="0"/>
+      <path data-fin="" d="M 765 599 Q 783 615 806 615 Q 795 603 787 597 Z" fill={i===0?'#527f96':'#75a8a9'} opacity="0"/>
+    </g>)}
+  </svg>,document.body)}</>;
 }
