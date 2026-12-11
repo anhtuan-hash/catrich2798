@@ -1,32 +1,17 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-
-const footer = await readFile(new URL('../src/components/FooterDashboardMockup.css', import.meta.url), 'utf8');
-const footerComponent = await readFile(new URL('../src/components/Footer.jsx', import.meta.url), 'utf8');
-
-const marker = '/* Dashboard footer V12 · compact mockup closure */';
-const start = footer.indexOf(marker);
-assert.ok(start >= 0, 'Dashboard footer V12 layer must exist.');
-const v12 = footer.slice(start);
-
-for (const token of [
-  'padding-bottom: 46px !important',
-  'min-height: 246px !important',
-  'width: min(220px, 82%) !important',
-  'min-height: 34px !important',
-  'margin-top: 5px !important',
-  'height: 48px !important',
-  'height: 55px !important',
-  'font-size: 13px !important',
-]) {
-  assert.ok(v12.includes(token), `Footer V12 token missing: ${token}`);
-}
-
-assert.ok(footerComponent.includes('Teach Better Together ♡'), 'Footer V12 must retain the real sign-off.');
-assert.ok(!/font-family\s*:/i.test(v12), 'Footer V12 must preserve custom/regional font authority.');
-
-const opens=(v12.match(/{/g)||[]).length;
-const closes=(v12.match(/}/g)||[]).length;
-assert.equal(opens, closes, 'Footer V12 CSS braces must be balanced.');
-
-console.log('PASS: Dashboard footer V12 reduces dead space, strengthens the brand card and closes the page with a shallower landscape.');
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const footer=read('src/components/Footer.jsx'),css=read('src/components/SiteFooter.css');
+// The approved December footer replaces the October V12 markup, not its content and accessibility requirements.
+assert.match(footer,/Designed &amp; developed by/);
+assert.match(footer,/const teacherName = 'Nguyễn Anh Tuấn'/);
+assert.match(footer,/className="hue-credit"/);
+assert.match(footer,/aria-haspopup="dialog"/);
+assert.match(footer,/className="hue-partners"/);
+assert.match(footer,/logo-so-gddt-tphcm\.webp/);
+assert.match(footer,/logo-petrus-ky\.webp/);
+assert.match(footer,/logo-cambridge-assessment\.webp/);
+assert.match(css,/\.hue-footer-grid\s*\{[^}]*grid-template-columns:/);
+assert.match(css,/@media\s*\(max-width: 800px\)[\s\S]*?\.hue-footer-grid\s*\{[^}]*grid-template-columns: 1fr/);
+assert.equal((css.match(/{/g)||[]).length,(css.match(/}/g)||[]).length);
+console.log('PASS: current shared footer preserves attribution, partner logos and responsive content.');

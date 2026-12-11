@@ -1,3 +1,5 @@
+import { driveFetch, getConnection } from '../server/api/_googleDrive.js';
+import { containsWorkHubDriveFile, isWorkHubDriveFile } from '../server/api/_workHubFilePolicy.js';
 import { signResourcePreviewToken } from '../server/api/_resourcePreviewToken.js';
 import { requireApprovedUser, sendJson } from '../server/api/_security.js';
 
@@ -22,10 +24,10 @@ function arrayContains(values, userId) {
   return Array.isArray(values) && values.map(String).includes(String(userId));
 }
 
-async function assertWorkItemAccess(context, itemId) {
+async function assertWorkItemAccess(context, itemId, fileId) {
   const { data, error } = await context.adminClient
     .from('work_hub_items')
-    .select('id,owner_id,created_by,assignee_ids,watcher_ids')
+    .select('id,owner_id,created_by,assignee_ids,watcher_ids,attachments')
     .eq('id', itemId)
     .maybeSingle();
   if (error) throw error;
@@ -45,6 +47,10 @@ async function assertWorkItemAccess(context, itemId) {
     denied.status = 403;
     throw denied;
   }
+  if (containsWorkHubDriveFile(data.attachments,fileId)) return;
+  const {data:comments,error:commentError}=await context.adminClient.from('work_hub_comments').select('attachments').eq('item_id',itemId).limit(200);
+  if(commentError)throw commentError;
+  if(!(comments||[]).some(c=>containsWorkHubDriveFile(c.attachments,fileId))){const missing=new Error('Tệp không thuộc công việc này.');missing.status=404;throw missing;}
 }
 
 export default async function handler(req, res) {
@@ -56,7 +62,10 @@ export default async function handler(req, res) {
     const fileId = String(body.fileId || '').trim();
     if (!itemId) return sendJson(res, 400, { error: 'Mã công việc không hợp lệ.' });
     if (!isDriveFileId(fileId)) return sendJson(res, 400, { error: 'Mã tệp Google Drive không hợp lệ.' });
-    await assertWorkItemAccess(context, itemId);
+    await assertWorkItemAccess(context, itemId, fileId);
+    const {accessToken}=await getConnection();
+    const file=await driveFetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(fileId)+'?fields=id,trashed,appProperties',accessToken);
+    if(!isWorkHubDriveFile(file,itemId,fileId))return sendJson(res,403,{error:'Không xác minh được nguồn tệp Google Drive.'});
 
     const expiresAt = Date.now() + ACCESS_TTL_MS;
     const token = signResourcePreviewToken({

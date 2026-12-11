@@ -90,6 +90,25 @@ async function getOcclusionReport(page, boundarySelector) {
   }, { boundarySelector, collisionSelector: COLLISION_SELECTOR });
 }
 
+// Alt+Q is the dock's supported keyboard toggle in both reserve and overlay
+// modes. Separate existing edge-hover tests still exercise pointer disclosure.
+async function revealQuickAccess(page) {
+  const root=page.locator('.bqa-root');
+  await expect(root).toBeVisible();
+  await page.mouse.move(700, 20);
+  await page.locator('body').press('Escape');
+  // After a context menu closes, allow the scheduled collapse to finish.
+  await expect.poll(async()=>{
+    const state=await root.getAttribute('class');
+    return !state?.includes('is-collapsing');
+  }).toBe(true);
+  if(!(await root.getAttribute('class'))?.includes('is-open')){
+    await page.keyboard.press('Alt+q');
+  }
+  await expect(root).toHaveClass(/is-open/);
+  await expect(page.locator('.bqa-rail')).toBeInViewport();
+}
+
 const routes = [
   ['Ứng dụng', '#/apps', 'apps'],
   ['Dashboard', '#/dashboard', 'dashboard'],
@@ -199,14 +218,20 @@ test.describe('Global Quick Access safe area', () => {
     await expect(page.locator('.bqa-root')).toBeVisible();
     await page.keyboard.press(process.platform === 'darwin' ? 'Meta+K' : 'Control+K');
 
-    await expect(page.locator('.bqa-command-palette')).toBeVisible();
-    const input = page.locator('.bqa-command-palette-search input');
+    const palette=page.locator('.global-command-palette.command-v21');
+    await expect(palette).toBeVisible();
+    const input=palette.locator('.command-v21-header input');
     await expect(input).toBeFocused();
     await input.fill('Dashboard');
-    await expect(page.locator('.bqa-command-palette-result').first()).toContainText('Dashboard');
+    const result=palette.locator('.command-v21-result-main').filter({hasText:/Bảng điều hành|Work Dashboard/i}).first();
+    await expect(result).toBeVisible();
+    await result.click();
+    await expect(page.locator('.app-shell')).toHaveAttribute('data-route','dashboard');
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+K' : 'Control+K');
+    await expect(palette).toBeVisible();
 
     await page.keyboard.press('Escape');
-    await expect(page.locator('.bqa-command-palette')).toBeHidden();
+    await expect(palette).toBeHidden();
   });
 
   test('V2: Focus mode hides the resting rail and edge hover restores it', async ({ page }) => {
@@ -721,7 +746,7 @@ test.describe('Global Quick Access safe area', () => {
 
     // Search remains available only through the full-screen command palette.
     await page.keyboard.press(process.platform === 'darwin' ? 'Meta+K' : 'Control+K');
-    await expect(page.locator('.bqa-command-palette-backdrop')).toBeVisible();
+    await expect(page.locator('.global-command-palette.command-v21')).toBeVisible();
   });
 
   test('global footer follows the same Quick Access safe area', async ({ page }) => {
@@ -840,8 +865,8 @@ test.describe('Global Quick Access safe area', () => {
     await expect(rail.locator('.bqa-rail-button[title="Ứng dụng"]')).toHaveCount(0);
     await expect(rail.locator('.bqa-rail-button[title="Chủ nhiệm"]')).toHaveCount(0);
 
-    await rail.hover();
-    await expect(page.locator('.bqa-panel-header')).toContainText('Brian Action Dock');
+    await revealQuickAccess(page);
+    await expect(page.locator('.bqa-panel-header')).toContainText(/(?:Brian|AUGUSTVERSE|@augustophile) Action Dock/i);
 
     await rail.locator('.bqa-rail-button[title="Soạn đề nhanh"]').click();
     await expect(page.locator('.app-shell')).toHaveAttribute('data-route', 'assessment-core');
@@ -992,6 +1017,7 @@ test.describe('Global Quick Access safe area', () => {
     await expect(config).toBeVisible();
     await config.selectOption('today-gradebook');
     await page.keyboard.press('Escape');
+    await revealQuickAccess(page);
     await todayButton.dblclick();
     await expect.poll(async () => page.evaluate(() => window.location.hash)).toBe('#/tool/gradebook-studio');
   });
@@ -1142,7 +1168,7 @@ test.describe('Global Quick Access safe area', () => {
             {
               videoId: 'dQw4w9WgXcQ',
               title: 'Relative Clauses for English Learners',
-              channelTitle: 'Brian Test Channel',
+              channelTitle: 'English QA Channel',
               thumbnail: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg',
               url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
             },
@@ -1172,7 +1198,7 @@ test.describe('Global Quick Access safe area', () => {
     const results = panel.locator('.bqa-youtube-result');
     await expect(results).toHaveCount(2);
     await expect(results.first()).toContainText('Relative Clauses for English Learners');
-    await expect(results.first()).toContainText('Brian Test Channel');
+    await expect(results.first()).toContainText('English QA Channel');
 
     const pagesBefore = page.context().pages().length;
     await results.first().click();
@@ -1294,8 +1320,7 @@ test.describe('Global right-edge containment audit', () => {
     await page.setViewportSize({ width: 1536, height: 960 });
     await installDemoSession(page);
     await page.goto('/#/tool/gradebook-studio');
-    await expect(page.locator('.bqa-root')).toBeVisible();
-    await page.locator('.bqa-rail').hover();
+    await revealQuickAccess(page);
     await page.locator('.bqa-mode-switch button').nth(1).click();
     await expect(page.locator('.bqa-root')).toHaveClass(/is-pinned/);
     await page.waitForTimeout(1000);

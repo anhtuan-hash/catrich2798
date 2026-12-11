@@ -8383,3 +8383,14 @@ html[data-brian-classroom-mode='true'] .app-shell .brian-nav__bell {
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+/* The canonical Huế footer replaced signature-footer-dashboard-global. Reserve
+   the same measured left inset as routed content, without shifting it twice. */
+html body #root .app-shell[data-quick-access-layout="true"][data-quick-access-safe-mode="reserve"] > footer.hue-footer[data-app-shell-footer="true"] {
+  box-sizing: border-box !important;
+  width: min(1680px, calc(100% - var(--bqa-content-safe-shift, 0px))) !important;
+  max-width: calc(100% - var(--bqa-content-safe-shift, 0px)) !important;
+  margin-left: max(var(--bqa-content-safe-shift, 0px), calc((100% - 1680px) / 2)) !important;
+  margin-right: auto !important;
+  translate: none !important;
+}

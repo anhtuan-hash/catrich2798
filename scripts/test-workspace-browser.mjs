@@ -15,8 +15,18 @@ try{
  const nav=async route=>{const groups={'Tổng quan':'today','Thư viện tài liệu':'documents','Bàn làm việc':'documents','Lịch sử phiên bản':'documents','Nhiệm vụ':'work','Dự án':'work','Sổ tay':'notes','Phân tích':'activity','Cài đặt Workspace':'settings'};await page.locator('.aws-nav [data-workspace-group="'+groups[route]+'"]').click();const sub=page.locator('.aws-nav [data-workspace-route="'+route+'"]');if(await sub.count())await sub.click();};
 
  await expect(page.locator('.aws-nav [data-workspace-group="documents"]')).toBeVisible();
- await expect(page.locator('.aws-nav .aws-main-nav')).toHaveCount(6);
+ await expect(page.locator('.aws-nav .aws-main-nav')).toHaveCount(7);
  await expect(page.locator('.aws-today-actions button')).toHaveCount(4);
+ await expect(page.locator('.aws-edu-kpi')).toHaveCount(4);
+ await expect(page.locator('.aws-edu-chart')).toHaveCount(3);
+ await page.locator('[data-workspace-group="professional"]').click();
+ await expect(page.locator('.aws-prof-notice')).toContainText('Bản xem trước không kết nối dữ liệu chuyên môn thật.');
+ await page.locator('[data-workspace-group="professional"]').click();
+ await page.locator('[data-workspace-route="Thông báo"]').click();
+ await expect(page.locator('.aws-prof-notice')).toContainText('Bản xem trước không kết nối dữ liệu chuyên môn thật.');
+ await page.locator('[data-workspace-route="Báo cáo chuyên môn"]').click();
+ await expect(page.locator('.aws-service-report')).toBeVisible();
+ await nav('Tổng quan');
  const layout=async()=>page.evaluate(()=>{
   const root=document.querySelector('.aws-root'),banner=root.querySelector('.aws-banner'),shell=root.querySelector('.aws-shell'),nav=root.querySelector('.aws-nav'),toolbar=root.querySelector('.aws-toolbar'),status=root.querySelector('.aws-status');
   const rect=e=>e.getBoundingClientRect();

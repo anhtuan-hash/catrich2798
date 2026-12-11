@@ -1,4 +1,5 @@
-import { ensureFolder, getConnection, moveFile } from '../server/api/_googleDrive.js';
+import { canArchiveWorkHubDriveFile } from '../server/api/_workHubFilePolicy.js';
+import { ensureFolder, getConnection, moveFile, driveFetch } from '../server/api/_googleDrive.js';
 import { appendApiAudit, createRequestId, requireApprovedUser, sendJson } from '../server/api/_security.js';
 
 const ARCHIVE_FOLDER = '99_LUU_TRU';
@@ -45,6 +46,7 @@ async function assertWorkItemAccess(context, itemId) {
     denied.status = 403;
     throw denied;
   }
+  return data;
 }
 
 export default async function handler(req, res) {
@@ -60,9 +62,11 @@ export default async function handler(req, res) {
     if (action !== 'archive') throw new Error('Thao tác tệp không hợp lệ.');
     if (!itemId) throw new Error('Mã công việc không hợp lệ.');
     if (!isDriveFileId(fileId)) throw new Error('Mã tệp Google Drive không hợp lệ.');
-    await assertWorkItemAccess(context, itemId);
+    const item=await assertWorkItemAccess(context, itemId);
 
     const { connection, accessToken } = await getConnection();
+    const file=await driveFetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(fileId)+'?fields=id,trashed,appProperties',accessToken);
+    if(!canArchiveWorkHubDriveFile(file,itemId,fileId,context.user.id,context.role,item))return sendJson(res,403,{error:'Tệp không thuộc phạm vi lưu trữ của bạn.'});
     const archiveFolderId = connection.folder_map?.[ARCHIVE_FOLDER]
       || await ensureFolder(accessToken, ARCHIVE_FOLDER, connection.root_folder_id);
     await moveFile(accessToken, fileId, archiveFolderId);

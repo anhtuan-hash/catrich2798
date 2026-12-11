@@ -27,7 +27,7 @@ assert.match(hub, /\/api\/news-article/, 'Backend article reader preserved');
 const imports = [...page.matchAll(/import '\.\.\/styles\/([^']+\.css)';/g)].map((m) => m[1]);
 assert.equal(imports[6], 'dashboard-newsroom-editorial-20261023.css',
   'Newsroom still follows the six original editorial CSS layers');
-assert.deepEqual(imports.slice(7), ['dashboard-hero-cms.css', 'dashboard-hero-minimal-20261023.css', 'dashboard-hero-typography.css', 'dashboard-align-homeroom-edges.css', 'dashboard-hue-editorial.css'],
+assert.deepEqual(imports.slice(7), ['dashboard-hero-cms.css', 'dashboard-hero-minimal-20261023.css', 'dashboard-hero-typography.css', 'dashboard-align-homeroom-edges.css', 'dashboard-hue-editorial.css', 'dashboard-hero-hue-panorama.css', 'dashboard-thpt-workspace.css'],
   'Dashboard-specific Huế presentation follows layout and preserves the compact Newsroom rules');
 const hue = read('src/styles/dashboard-hue-editorial.css');
 assert.match(hue, /\.app-shell\[data-route="dashboard"\]\[data-hue-editorial="on"\] \.gd-hue-editorial .*\.dnh-grid/);

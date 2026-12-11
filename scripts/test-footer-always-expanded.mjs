@@ -1,23 +1,24 @@
-import fs from 'node:fs';
 import assert from 'node:assert/strict';
-
-const footerUrl = new URL('../src/components/Footer.jsx', import.meta.url);
-const footerCssUrl = new URL('../src/components/FooterCompactDisclosure.css', import.meta.url);
-
-const footer = fs.readFileSync(footerUrl, 'utf8');
-const footerCss = fs.readFileSync(footerCssUrl, 'utf8');
-
-assert.doesNotMatch(footer, /\[\s*(?:expanded|isExpanded|collapsed|isCollapsed)\s*,\s*set\w+\s*\]\s*=\s*(?:React\.)?useState\s*\(/, 'Footer must not keep collapse/expand state; independent portfolio dialog state is permitted');
-assert.doesNotMatch(footer, /aria-expanded=/, 'Footer must not expose a collapse control');
-assert.doesNotMatch(footer, /data-expanded=/, 'Footer must not have collapsed/expanded variants');
-assert.doesNotMatch(footer, /signature-footer-disclosure-action/, 'Footer must not render the collapse/expand action or chevron');
-assert.doesNotMatch(footer, /collapseLabel|detailsLabel/, 'Footer copy must not contain collapse/expand labels');
-assert.doesNotMatch(footer, /\{\s*expanded\s*\?/, 'Footer detail panel must not be conditionally hidden');
-assert.match(footer, /className="signature-footer-static-summary(?:\s|")/, 'Footer must render the permanent summary bar; independent portfolio-link styling is allowed');
-assert.match(footer, /<div[^>]*className="signature-footer-expanded-panel">/, 'Footer detail panel must render unconditionally');
-
-assert.doesNotMatch(footerCss, /\[data-expanded=/, 'Footer CSS must not depend on collapse state');
-assert.doesNotMatch(footerCss, /signature-footer-disclosure-action/, 'Footer CSS must not style a removed collapse action');
-assert.match(footerCss, /\.signature-footer-static-summary\s*\{/, 'Footer CSS must style the permanent summary bar');
-
-console.log('Footer always-expanded contract OK');
+import {readFileSync} from 'node:fs';
+import {nextFooterStage} from '../src/features/fluid-motion/gestureController.mjs';
+const footer=readFileSync(new URL('../src/components/Footer.jsx',import.meta.url),'utf8');
+const css=readFileSync(new URL('../src/components/SiteFooter.css',import.meta.url),'utf8');
+// December approved staged disclosure replaces the always-expanded requirement.
+assert.equal(nextFooterStage(0,false,100,true),0);
+assert.equal(nextFooterStage(0,true,31,true),0);
+assert.equal(nextFooterStage(0,true,32,true),1);
+assert.equal(nextFooterStage(1,true,100,false),1);
+assert.equal(nextFooterStage(1,true,32,true),2);
+assert.equal(nextFooterStage(2,true,100,true),2);
+assert.match(footer,/useFooterReveal\(interactive && !home && !routeKey\.startsWith\('workspace:'\)/);
+assert.match(footer,/usedId===id/);
+assert.match(footer,/className="av-footer-reveal" type="button"/);
+assert.match(footer,/aria-controls=\{detailsId\}/);
+assert.match(footer,/aria-expanded=\{stage === 2\}/);
+assert.match(footer,/inert=\{stage !== 2\} aria-hidden=\{stage !== 2\}/);
+assert.match(footer,/onClick=\{\(\) => setFooterStage\(stage === 2 \? 0 : 2, stage !== 2\)\}/);
+assert.match(css,/grid-template-rows:0fr/);
+assert.match(css,/grid-template-rows:1fr/);
+assert.match(css,/prefers-reduced-motion:reduce/);
+assert.match(css,/@media print[\s\S]*?visibility:visible!important/);
+console.log('PASS: approved compact footer, two-gesture reveal, accessible disclosure and print.');
