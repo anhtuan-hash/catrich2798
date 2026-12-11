@@ -299,6 +299,32 @@ try{
  await page.getByRole('button',{name:'Mở để làm việc',exact:true}).click();
  await expect(page.locator('.aws-text-editor textarea')).toHaveValue('Unfinished core document');
  console.log('PASS: visible folder navigation, in-folder document creation, local quick look and resume unfinished draft.');
+ // Generate a deterministic two-page PDF without any external file or network.
+ await page.evaluate(async()=>{
+ const f=window.workspaceFixture,scope=f.scopeFor('pdf-reader-test');
+ const a='BT /F1 16 Tf 20 150 Td (First page classroom) Tj ET',b='BT /F1 16 Tf 20 150 Td (Second page corpus) Tj ET';
+ const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 5 0 R >> >> /Contents 6 0 R >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 5 0 R >> >> /Contents 7 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Length '+a.length+' >>\nstream\n'+a+'\nendstream','<< /Length '+b.length+' >>\nstream\n'+b+'\nendstream'];
+ let source='%PDF-1.4\n',offsets=[0];for(let i=0;i<objs.length;i++){offsets.push(source.length);source+=(i+1)+' 0 obj\n'+objs[i]+'\nendobj\n';}const xref=source.length;source+='xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
+ const blob=new Blob([source],{type:'application/pdf'});await f.commitRecords(scope,[{id:'test-pdf',kind:'document',name:'reading.pdf',mime:'application/pdf',blob,size:blob.size,createdAt:new Date().toISOString()}]);f.render('pdf-reader-test');
+ });
+ await nav('Thư viện tài liệu');
+ await page.getByRole('button',{name:'reading.pdf',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Trang sau',exact:true})).toBeEnabled({timeout:15000});
+ await page.getByPlaceholder('Tìm trong PDF',{exact:true}).fill('corpus');
+ await page.locator('.aws-pdf-search').getByRole('button',{name:'Tìm kiếm',exact:true}).click();
+ await expect(page.locator('.aws-pdf-matches button')).toHaveCount(1);
+ await page.locator('.aws-pdf-matches button').click();
+ await expect(page.getByRole('spinbutton',{name:'Trang PDF',exact:true})).toHaveValue('2');
+ await page.getByRole('button',{name:'Đánh dấu trang',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Bỏ đánh dấu trang',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Trang trước',exact:true}).click();
+ await page.locator('.aws-pdf-bookmarks button').click();
+ await expect(page.getByRole('spinbutton',{name:'Trang PDF',exact:true})).toHaveValue('2');
+ await page.getByRole('button',{name:'Đóng ghi chú',exact:true}).click();
+ await expect(page.locator('.aws-reader-notes')).toHaveCount(0);
+ await nav('Thư viện tài liệu');await page.getByRole('button',{name:'reading.pdf',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Bỏ đánh dấu trang',exact:true})).toBeVisible();
+ console.log('PASS: real two-page PDF text search, page navigation, bookmarks and local reading recovery.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
  console.log('PASS: real Chromium IndexedDB draft recovery, immutable versions, Office XML patch, account switch and zero external network.');
 }finally{await browser?.close();await server.close();}
