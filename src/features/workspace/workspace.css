@@ -516,3 +516,15 @@
  .aws-root[data-workspace-mode=open] .aws-content button{min-height:36px}
 }
 @media(prefers-reduced-motion:no-preference){.aws-root[data-workspace-mode=open] .aws-content button{transition:background-color .15s ease,color .15s ease,border-color .15s ease}}
+
+.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=open] .aws-today-grid{margin:18px 0 32px}
+.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=open] .aws-today-actions.aws-overview-links{margin-top:6px}
+.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=open] .aws-edu-kpi:focus-visible{outline-offset:-3px}
+/* Quiet editor chrome; keep bounded document panes and independent scroll. */
+.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=editor] .aws-friendly-nav{background:transparent;border-right:1px solid var(--ws-line)}
+.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=editor] .aws-friendly-nav .aws-main-nav.selected{background:#a2242d0c;color:var(--ws-red);border-left:2px solid var(--ws-red);border-radius:0}
+.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=editor] .aws-workbench-controls{background:transparent}
+.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=editor] .aws-viewer>header{background:#f7f3eb}
+.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=editor] .aws-tabs>div{border-radius:4px 4px 0 0;background:transparent}
+.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=editor] .aws-tabs>div.active>button:first-child{background:#a2242d0c;color:var(--ws-red)}
+@media(max-width:760px){.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=editor] .aws-friendly-nav{border-right:0}.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=editor] .aws-friendly-nav .aws-main-nav.selected{border-left:0;border-bottom:2px solid var(--ws-red)}}
