@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle, CalendarClock, CheckCircle2, ClipboardList, Download, FileCheck2, FileText,
   LoaderCircle, MessageSquareWarning, Printer, RefreshCw, Save, Send,
@@ -19,6 +19,7 @@ import {
   toLocalDateTimeInput,
 } from '../utils/monthlyReportAdmin.js';
 import './MonthlyReportsWorkspace.css';
+import MonthlyReportsInteractiveHero, { REPORT_PAGES } from './MonthlyReportsInteractiveHero.jsx';
 import ReportProofreadingStudio from '../components/ReportProofreadingStudio.jsx';
 
 const teacherName = (user) => user?.full_name || user?.name || user?.email || 'Giáo viên';
@@ -63,12 +64,12 @@ function ProgressMeter({ payload }) {
   );
 }
 
-function SectionCard({ number, title, description, complete, children }) {
+function SectionCard({ number, title, description, complete, children, hidden = false }) {
   return (
-    <section className={`mr-section ${complete ? 'is-complete' : ''}`}>
+    <section hidden={hidden} id={`mr-page-${number}`} aria-labelledby={`mr-page-title-${number}`} className={`mr-section ${complete ? 'is-complete' : ''}`}>
       <header>
         <span className="mr-section-icon"><ClipboardList /></span>
-        <div><small>PHẦN {number}</small><h2>{title}</h2><p>{description}</p></div>
+        <div><small>PHẦN {number}</small><h2 id={`mr-page-title-${number}`}>{title}</h2><p>{description}</p></div>
         {complete && <CheckCircle2 className="mr-section-check" />}
       </header>
       <div className="mr-section-body">{children}</div>
@@ -151,7 +152,7 @@ function PreviewPayload({ payload, context, user, report }) {
   );
 }
 
-function TeacherMonthlyReports({ currentUser }) {
+function TeacherMonthlyReports({ currentUser, studioNavigation }) {
   const [month, setMonth] = useState(currentReportMonth());
   const [contexts, setContexts] = useState([]);
   const [contextIndex, setContextIndex] = useState(0);
@@ -162,6 +163,11 @@ function TeacherMonthlyReports({ currentUser }) {
   const [saving, setSaving] = useState(false);
   const [warning, setWarning] = useState('');
   const [preview, setPreview] = useState(false);
+  const [page, setPage] = useState(0);
+  const editorRef = useRef(null);
+  const isStudio = studioNavigation != null;
+  useEffect(() => { setPage(0); }, [month, contextIndex]);
+  useEffect(() => { if (editorRef.current) editorRef.current.scrollTop = 0; }, [page]);
   const context = contexts[contextIndex] || null;
 
   useEffect(() => {
@@ -231,10 +237,15 @@ function TeacherMonthlyReports({ currentUser }) {
     if (result.payload) setPayload(result.payload);
   };
 
-  if (loading || !payload) return <main className="mr-shell"><div className="mr-loading"><LoaderCircle className="spin" /><h2>Đang mở báo cáo tháng…</h2></div></main>;
+  if (loading || !payload) return <>{isStudio && <div className="mr-studio-tabs">{studioNavigation}</div>}<main className="mr-shell mr-studio-loading"><div className="mr-loading"><LoaderCircle className="spin" /><h2>Đang mở báo cáo tháng…</h2></div></main></>;
 
+  const sectionComplete = [Boolean(checks[0] && checks[1]), Boolean(checks[2]), Boolean(checks[3]), Boolean(checks[4]), Boolean(text(payload.recommendationNarrative).trim())];
+  const selectPage = (value) => setPage(Math.max(0, Math.min(REPORT_PAGES.length - 1, value)));
+  const editReport = () => { const missing = sectionComplete.slice(0,4).findIndex((done) => !done); selectPage(missing < 0 ? page : missing); };
   return (
-    <main className="mr-shell mr-teacher-shell">
+    <>
+    {isStudio && <><MonthlyReportsInteractiveHero month={month} onMonthChange={setMonth} contexts={contexts} contextIndex={contextIndex} onContextChange={setContextIndex} status={report?.status || 'draft'} completion={completion} sectionComplete={sectionComplete} page={page} onPageChange={selectPage} locked={locked} saving={saving} canSave={Boolean(!locked && !saving && context)} canSubmit={Boolean(!locked && !saving && context && completion.ready)} onPreview={() => setPreview(true)} onEdit={editReport} onSave={() => save(false)} onSubmit={() => save(true)} deadline={deadline ? <DeadlineCard deadline={deadline}/> : null}/><div className="mr-studio-tabs">{studioNavigation}</div></>}
+    <main className={`mr-shell mr-teacher-shell ${isStudio ? 'mr-paged-editor' : ''}`}>
       <header className="mr-topbar">
         <div className="mr-brand"><span><FileText /></span><div><small>BRIAN REPORTS</small><h1>Báo cáo công việc tháng</h1></div></div>
         <div className="mr-top-actions">
@@ -262,32 +273,37 @@ function TeacherMonthlyReports({ currentUser }) {
       {report?.status === 'revision' && <div className="mr-revision"><MessageSquareWarning /><div><b>TTCM yêu cầu chỉnh sửa</b><p>{report.reviewerComment || 'Vui lòng rà soát và gửi lại báo cáo.'}</p></div></div>}
       {locked && <div className="mr-lock"><ShieldCheck /><div><b>{report.status === 'approved' ? 'Báo cáo đã được duyệt' : 'Báo cáo đang chờ TTCM duyệt'}</b><p>Nội dung đang khóa để bảo toàn bản đã gửi.</p></div></div>}
 
-      <div className="mr-form-stack" aria-disabled={locked}>
-        <SectionCard number="01" title="Công tác tổ chức" description="Chỉ nhập nội dung bằng chữ; hệ thống đã hiển thị gợi ý để giáo viên viết nhanh." complete={checks[0] && checks[1]}>
+      <div ref={editorRef} className="mr-form-stack" aria-disabled={locked}>
+        <SectionCard hidden={isStudio && page !== 0} number="01" title="Công tác tổ chức" description="Chỉ nhập nội dung bằng chữ; hệ thống đã hiển thị gợi ý để giáo viên viết nhanh." complete={checks[0] && checks[1]}>
           <div className="mr-form-grid mr-text-only-grid">
             <Field label="1. Thực hiện nội quy, nề nếp giáo viên"><textarea disabled={locked} rows="5" value={text(payload.organizationNarrative)} onChange={(event) => patch({ organizationNarrative: event.target.value })} placeholder={PLACEHOLDERS.organization} /></Field>
             <Field label="2. Công tác bồi dưỡng thường xuyên"><textarea disabled={locked} rows="5" value={text(payload.professionalDevelopmentNarrative)} onChange={(event) => patch({ professionalDevelopmentNarrative: event.target.value })} placeholder={PLACEHOLDERS.development} /></Field>
           </div>
         </SectionCard>
 
-        <SectionCard number="02" title="Số liệu chuyên môn" description="Giữ nguyên đầy đủ bảng số liệu của mẫu báo cáo. Nếu không phát sinh, nhập 0." complete={checks[2]}>
+        <SectionCard hidden={isStudio && page !== 1} number="02" title="Số liệu chuyên môn" description="Giữ nguyên đầy đủ bảng số liệu của mẫu báo cáo. Nếu không phát sinh, nhập 0." complete={checks[2]}>
           <ProfessionalStatsTable stats={payload.professionalStats} locked={locked} onChange={patchStat} />
           <label className="mr-confirm mr-table-confirm"><input disabled={locked} type="checkbox" checked={Boolean(payload.professionalStatsConfirmed)} onChange={(event) => patch({ professionalStatsConfirmed: event.target.checked })} /><span>Tôi đã kiểm tra và xác nhận toàn bộ số liệu trong bảng trên.</span></label>
         </SectionCard>
 
-        <SectionCard number="03" title="Tình hình thực hiện chuyên môn trong tháng" description="Một ô báo cáo tổng hợp, không khai báo chi tiết từng hoạt động." complete={checks[3]}>
+        <SectionCard hidden={isStudio && page !== 2} number="03" title="Tình hình thực hiện chuyên môn trong tháng" description="Một ô báo cáo tổng hợp, không khai báo chi tiết từng hoạt động." complete={checks[3]}>
           <div className="mr-form-grid mr-text-only-grid"><Field label="Nội dung báo cáo"><textarea disabled={locked} rows="9" value={text(payload.monthlyProfessionalNarrative)} onChange={(event) => patch({ monthlyProfessionalNarrative: event.target.value })} placeholder={PLACEHOLDERS.monthly} /></Field></div>
         </SectionCard>
 
-        <SectionCard number="04" title="Kế hoạch thực hiện trong thời gian tới" description="Chỉ nhập các nhiệm vụ trọng tâm, không cần tạo từng dòng công việc." complete={checks[4]}>
+        <SectionCard hidden={isStudio && page !== 3} number="04" title="Kế hoạch thực hiện trong thời gian tới" description="Chỉ nhập các nhiệm vụ trọng tâm, không cần tạo từng dòng công việc." complete={checks[4]}>
           <div className="mr-form-grid mr-text-only-grid"><Field label="Kế hoạch"><textarea disabled={locked} rows="8" value={text(payload.nextPlanNarrative)} onChange={(event) => patch({ nextPlanNarrative: event.target.value })} placeholder={PLACEHOLDERS.plan} /></Field></div>
         </SectionCard>
 
-        <SectionCard number="05" title="Một số ý kiến, kiến nghị (nếu có)" description="Mục này không bắt buộc." complete={Boolean(text(payload.recommendationNarrative).trim())}>
+        <SectionCard hidden={isStudio && page !== 4} number="05" title="Một số ý kiến, kiến nghị (nếu có)" description="Mục này không bắt buộc." complete={Boolean(text(payload.recommendationNarrative).trim())}>
           <div className="mr-form-grid mr-text-only-grid"><Field label="Ý kiến / kiến nghị"><textarea disabled={locked} rows="5" value={text(payload.recommendationNarrative)} onChange={(event) => patch({ recommendationNarrative: event.target.value })} placeholder={PLACEHOLDERS.recommendation} /></Field></div>
         </SectionCard>
       </div>
 
+      {isStudio && <nav className="mr-studio-pager" aria-label="Chuyển trang báo cáo">
+        <button type="button" disabled={page===0} onClick={()=>selectPage(page-1)}><span aria-hidden="true">‹</span> Phần trước</button>
+        <div className="mr-studio-page-count"><strong>{page+1} / {REPORT_PAGES.length}</strong><div>{REPORT_PAGES.map((item,index)=><button key={item.number} type="button" className={page===index?'is-current':''} aria-label={item.title} aria-current={page===index?'page':undefined} onClick={()=>selectPage(index)}/>)}</div></div>
+        <button type="button" className="mr-studio-next" onClick={()=>page===REPORT_PAGES.length-1?setPreview(true):selectPage(page+1)}>{page===REPORT_PAGES.length-1?'Xem báo cáo':'Phần tiếp theo'} <span aria-hidden="true">›</span></button>
+      </nav>}
       <footer className="mr-sticky-actions">
         <div><ProgressMeter payload={payload} /></div>
         <div className="mr-action-buttons">
@@ -299,6 +315,7 @@ function TeacherMonthlyReports({ currentUser }) {
 
       {preview && <Modal title="Xem trước báo cáo" onClose={() => setPreview(false)} wide><PreviewPayload payload={payload} context={context} user={currentUser} report={report} /></Modal>}
     </main>
+    </>
   );
 }
 
@@ -515,7 +532,7 @@ function LeaderMonthlyReportsLoader({ currentUser, department: suppliedDepartmen
   return <><Notice warning={state.warning} /><LeaderMonthlyReports currentUser={currentUser} department={state.department} members={state.members} /></>;
 }
 
-export default function MonthlyReportsWorkspace({ currentUser, department = null, members = [] }) {
+export default function MonthlyReportsWorkspace({ currentUser, department = null, members = [], studioNavigation = null }) {
   if (isDepartmentLeaderRole(currentUser?.role)) return <LeaderMonthlyReportsLoader currentUser={currentUser} department={department} members={members} />;
-  return <TeacherMonthlyReports currentUser={currentUser} />;
+  return <TeacherMonthlyReports studioNavigation={studioNavigation} currentUser={currentUser} />;
 }
