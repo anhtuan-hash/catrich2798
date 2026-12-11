@@ -46,7 +46,7 @@ function RemoteMusicProvider({children,route}){
   send('sync');send('route',{route:route==='home'?'home':'other'});
   return()=>window.removeEventListener('message',receive);
  },[nonce,route]);
- return <MusicContext.Provider value={{...state,toggle:()=>send('toggle'),next:()=>send('next')}}>{children}</MusicContext.Provider>;
+ return <MusicContext.Provider value={{...state,toggle:()=>send('toggle'),next:()=>send('next'),previous:()=>send('previous'),toggleShuffle:()=>send('shuffle'),selectTrack:position=>send('select',{position}),requestPlaylist:()=>send('playlist')}}>{children}</MusicContext.Provider>;
 }
 export function GlobalDriveMusicProvider(props){
  const remote=props.currentUser?.sandbox===true&&props.currentUser?.provider==='offline-demo'&&typeof window!=='undefined'&&window.location.origin===SANDBOX_ORIGIN&&window.parent!==window;
@@ -54,6 +54,9 @@ export function GlobalDriveMusicProvider(props){
 }
 function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly=false}){
   const [config,setConfig]=useState(null),[tracks,setTracks]=useState([]),[off,setOff]=useState(()=>sessionOnly?false:readOff()),[playing,setPlaying]=useState(false),[blocked,setBlocked]=useState(false),[currentTrack,setCurrentTrack]=useState(''),[trackTitle,setTrackTitle]=useState('');
+  const [shuffleOverride,setShuffleOverride]=useState(null),[playlistRequested,setPlaylistRequested]=useState(false),[playlistTitles,setPlaylistTitles]=useState({});
+  const shufflePreference=useRef(null);
+  const shuffle=shuffleOverride??Boolean(config?.shuffle);
   useMusicVisualGate(playing);
   const sessionOff=useRef(false);
   const sourceMode=useRef('cors');
@@ -68,7 +71,7 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
     if(JSON.stringify(c)===JSON.stringify(lastConfig.current))return;
     const old=lastConfig.current;lastConfig.current=c;
     setConfig(c);
-    if(!old||old.shuffle!==c.shuffle||JSON.stringify(old.tracks)!==JSON.stringify(c.tracks))setTracks(orderTracks(c.tracks.filter(t=>driveAudioSource(t)),c.shuffle));
+    if(!old||old.shuffle!==c.shuffle||JSON.stringify(old.tracks)!==JSON.stringify(c.tracks))setTracks(orderTracks(c.tracks.filter(t=>driveAudioSource(t)),shufflePreference.current??c.shuffle));
   }),[]);
   useEffect(()=>{
     setTrackTitle('');
@@ -90,6 +93,31 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
       }).catch(()=>{}).finally(()=>window.clearTimeout(timeout));
     return()=>{window.clearTimeout(timeout);controller.abort();};
   },[currentTrack]);
+  // Metadata only, and only after the listener opens the playlist. Limit concurrency.
+  useEffect(()=>{
+    if(!playlistRequested||!eligible)return;
+    const controller=new AbortController();
+    const pending=tracks.filter(track=>!trackTitleCache.has(track));
+    const publish=()=>{if(!controller.signal.aborted)setPlaylistTitles(Object.fromEntries(tracks.map(track=>[track,trackTitleCache.get(track)||''])));};
+    publish();
+    async function worker(){
+      while(pending.length&&!controller.signal.aborted){
+        const track=pending.shift(),request=driveTrackMetadataRequest(track);
+        if(!request)continue;
+        const timeout=new AbortController();
+        const abort=()=>timeout.abort();
+        controller.signal.addEventListener('abort',abort,{once:true});
+        const timer=setTimeout(abort,6500);
+        try{
+          const response=await fetch(request.url,{headers:request.headers,credentials:'omit',mode:'cors',signal:timeout.signal});
+          if(response.ok){const title=displayMusicFileName((await response.json())?.name);if(title){if(trackTitleCache.size>=200)trackTitleCache.clear();trackTitleCache.set(track,title);}}
+        }catch{}finally{clearTimeout(timer);controller.signal.removeEventListener('abort',abort);}
+        publish();
+      }
+    }
+    for(let i=0;i<Math.min(4,pending.length);i++)worker();
+    return()=>controller.abort();
+  },[playlistRequested,eligible,tracks]);
   function play(){
     const el=audio.current;
     if(!el||!eligible||!intent.current)return;
@@ -218,7 +246,34 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
     else{failedAll.current=false;intent.current=true;savePlaybackOff(false);setOff(false);failures.current=0;if(blobRequest.current)return;if(audio.current?.error)assign(Math.max(0,index.current));play();}
   }
   function next(){if(!eligible)return;if(failedAll.current&&!readPlaybackOff()){failedAll.current=false;intent.current=true;}advance(true);}
-  return <MusicContext.Provider value={{available:eligible,playing,blocked,toggle,next,count:tracks.length,trackTitle,audioRef:audio,sourceMode}}>
+  function previous(){
+    if(!eligible)return;
+    const el=audio.current;
+    if(el&&el.currentTime>3){try{el.currentTime=0;return;}catch{}}
+    failures.current=0;
+    assign((Math.max(0,index.current)-1+tracks.length)%tracks.length);
+    if(intent.current)play();
+  }
+  function selectTrack(position){
+    if(!eligible||!Number.isInteger(position)||position<0||position>=tracks.length)return;
+    failedAll.current=false;failures.current=0;intent.current=true;savePlaybackOff(false);setOff(false);setBlocked(false);
+    if(activeTrack.current!==tracks[position]||audio.current?.error)assign(position);
+    play();
+  }
+  function toggleShuffle(){
+    if(!eligible||tracks.length<2)return;
+    const enabled=!shuffle;
+    shufflePreference.current=enabled;setShuffleOverride(enabled);
+    const source=(config?.tracks||[]).filter(t=>driveAudioSource(t));
+    const ordered=orderTracks(source,enabled);
+    // Preserve the source and elapsed time; randomise only the remaining queue.
+    const active=activeTrack.current;
+    if(enabled&&active&&ordered.includes(active)){ordered.splice(ordered.indexOf(active),1);ordered.unshift(active);}
+    setTracks(ordered);
+  }
+  const currentIndex=eligible?tracks.indexOf(currentTrack):-1;
+  const playlist=eligible&&playlistRequested?tracks.map((track,i)=>({title:track===currentTrack&&trackTitle?trackTitle:(playlistTitles[track]||trackTitleCache.get(track)||''),position:i})):[];
+  return <MusicContext.Provider value={{available:eligible,playing,blocked,toggle,next,count:tracks.length,trackTitle,audioRef:audio,sourceMode,previous,selectTrack,toggleShuffle,shuffle,currentIndex,playlist,requestPlaylist:()=>setPlaylistRequested(true)}}>
     {children}
     <audio ref={audio} preload="none" onPlaying={()=>{clearLoadTimer();failedAll.current=false;failures.current=0;setPlaying(true);setBlocked(false)}} onWaiting={()=>setPlaying(false)} onPause={()=>{if(!intent.current)clearLoadTimer();setPlaying(false)}} onEnded={()=>{setPlaying(false);advance()}} onError={e=>{if(e.currentTarget.error)handleFailure()}}/>
   </MusicContext.Provider>;

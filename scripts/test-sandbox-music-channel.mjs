@@ -10,6 +10,15 @@ assert.equal(trustedChildEvent({...event,source:{}},child,nonce,MUSIC_COMMAND),f
 assert.equal(trustedChildEvent({...event,data:{...event.data,nonce:'wrong'}},child,nonce,MUSIC_COMMAND),false);
 assert.deepEqual(musicCommand({...event.data,url:'https://evil.example',secret:'ignored'}),{action:'toggle',route:undefined});
 assert.equal(musicCommand({...event.data,action:'fetch'}),null);
+assert.equal(musicCommand({...event.data,action:'select',position:-1}),null);
+assert.equal(musicCommand({...event.data,action:'select',position:100}),null);
+assert.equal(musicCommand({...event.data,action:'select',position:2}).position,2);
+assert.equal(musicCommand({...event.data,action:'shuffle'}).action,'shuffle');
+assert.equal(musicCommand({...event.data,action:'previous'}).action,'previous');
+const extended=musicState({type:MUSIC_STATE,available:true,playing:true,blocked:false,count:2,shuffle:true,currentIndex:1,trackTitle:'Song',playlist:[{title:'First',url:'ignored'},{title:'Song'}]});
+assert.deepEqual(extended.playlist,[{title:'First',position:0},{title:'Song',position:1}]);
+assert.equal(extended.shuffle,true);
+assert.equal(extended.currentIndex,1);
 assert.equal(musicCommand({...event.data,action:'route',route:'https://evil.example'}),null);
 assert.deepEqual(musicState({type:MUSIC_STATE,available:true,playing:false,blocked:true,count:3,token:'ignored'}),{available:true,playing:false,blocked:true,count:3});
 assert.equal(musicState({type:MUSIC_STATE,available:true,playing:false,blocked:false,count:101}),null);

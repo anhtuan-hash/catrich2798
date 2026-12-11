@@ -56,7 +56,8 @@ export function professionalOverdue(item,today,dayOf){
  return !!(item?.due_at&&['assigned','accepted','in_progress','changes_requested'].includes(item.status)&&dayOf(item.due_at)<today);
 }
 export function professionalManagedReport(rows,owner,today,dayOf,limited=false){
- const unique=[...new Map(rows.filter(x=>x.id&&x.owner_id===owner).map(x=>[x.id,x])).values()];
+ const seen=new Set();
+ const unique=rows.filter(x=>{if(!x.id||x.owner_id!==owner||seen.has(x.id))return false;seen.add(x.id);return true;});
  const active=unique.filter(x=>!['draft','archived','cancelled'].includes(x.status));
  const done=active.filter(x=>['approved','completed'].includes(x.status)).length;
  const review=active.filter(x=>x.status==='submitted').length;
