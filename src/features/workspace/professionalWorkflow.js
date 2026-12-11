@@ -15,13 +15,16 @@ export function professionalScope(item,userId,leader=false){
 }
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export function assignmentPayloads({owner,group,title,description='',due='',priority='normal',itemType='task',makeId}){
+export function assignmentPayloads({owner,group,title,description='',due='',priority='normal',itemType='task',makeId,recipientIds}){
  if(!uuid.test(owner)||!uuid.test(group?.id)||!['task','approval','document'].includes(itemType)||!['normal','high','urgent','low'].includes(priority))throw Error('Invalid assignment');
- const members=[...new Set(group.member_ids||[])];
- if(!members.length||members.length>100||members.some(id=>!uuid.test(id)))throw Error('Invalid group members');
+ const groupMembers=[...new Set(group.member_ids||[])];
+ if(!groupMembers.length||groupMembers.length>100||groupMembers.some(id=>!uuid.test(id)))throw Error('Invalid group members');
+ if(recipientIds!==undefined&&!Array.isArray(recipientIds))throw Error('Invalid recipients');
+ const members=recipientIds===undefined?groupMembers:[...new Set(recipientIds)];
+ if(!members.length||members.some(id=>!groupMembers.includes(id)))throw Error('Recipients must belong to the selected group');
  const name=String(title).trim(),body=String(description).trim();
  if(!name||name.length>240||body.length>4000)throw Error('Invalid title or description');
- if(due&&(!/^\d{4}-\d{2}-\d{2}$/.test(due)||!Number.isFinite(Date.parse(due+'T23:59:59+07:00'))))throw Error('Invalid deadline');
+ if(due&&(!/^\d{4}-\d{2}-\d{2}$/.test(due)||!Number.isFinite(Date.parse(due+'T00:00:00Z'))||new Date(due+'T00:00:00Z').toISOString().slice(0,10)!==due))throw Error('Invalid deadline');
  return members.map(id=>({id:makeId(),title:name,description:body,item_type:itemType,status:'assigned',priority,visibility:'restricted',owner_id:owner,created_by:owner,assignee_ids:[id],watcher_ids:[],due_at:due?due+'T23:59:59+07:00':null,attachments:[],source_module:'workspace-studio',metadata:{workspace_group_id:group.id,notify_assignee:id!==owner}}));
 }
 
@@ -69,3 +72,16 @@ export function professionalReportText(r,today,en=false){
 
 // A selected file belongs to a submission, never to a status change or text comment.
 export function submissionDraftAllowsAction(action,files){return action==='submitted'||!Array.isArray(files)||files.length===0;}
+
+export const normalizeProfessionalText=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').trim();
+export function filterProfessionalProgress(rows,nameFor,{query='',status='all',sort='attention'}={}){
+ const terms=normalizeProfessionalText(query).split(/\s+/).filter(Boolean);
+ return rows.filter(p=>terms.every(term=>normalizeProfessionalText(nameFor(p.id)).includes(term))&&(status==='all'||(status==='overdue'?p.overdue>0:status==='review'?p.review>0:status==='open'?p.open>0:status==='done'?p.total>0&&p.done===p.total:false))).slice().sort((a,b)=>sort==='name'?nameFor(a.id).localeCompare(nameFor(b.id),'vi'):sort==='completion'?b.percent-a.percent||nameFor(a.id).localeCompare(nameFor(b.id),'vi'):b.overdue-a.overdue||b.review-a.review||a.percent-b.percent||a.id.localeCompare(b.id));
+}
+export function professionalReviewState(item,comments,count){
+ const loaded=Array.isArray(comments)?comments:[];
+ const attachments=(Array.isArray(item?.attachments)?item.attachments.length:0)+loaded.reduce((n,c)=>n+(Array.isArray(c.attachments)?c.attachments.length:0),0);
+ const complete=Number.isInteger(count)&&count===loaded.length;
+ const hasSubmission=loaded.some(c=>c.comment_type==='submission'&&item?.assignee_ids?.includes(c.author_id));
+ return {attachments,complete,hasSubmission,canApproveTextOnly:complete&&!attachments&&hasSubmission};
+}
