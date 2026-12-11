@@ -1,7 +1,7 @@
 export function mergeDeadlineRows(tasks,items,today,end,dayOf){
  const map=new Map();
- for(const t of tasks||[]){if(t.completed||!t.due||t.due<today||t.due>end)continue;map.set('personal:'+t.id,{key:'personal:'+t.id,id:t.id,title:t.title,day:t.due,source:'personal'});}
- for(const x of items||[]){const day=dayOf(x.due_at);if(!day||day<today||day>end||['completed','approved','archived','cancelled','draft'].includes(x.status))continue;map.set('assigned:'+x.id,{key:'assigned:'+x.id,id:x.id,title:x.title,day,source:'assigned'});}
+ for(const t of tasks||[]){if(!t.id||t.completed||!t.due||t.due<today||t.due>end)continue;map.set('personal:'+t.id,{key:'personal:'+t.id,id:t.id,title:t.title,day:t.due,source:'personal'});}
+ for(const x of items||[]){if(!x.id||!x.due_at)continue;const day=dayOf(x.due_at);if(!day||day<today||day>end||['submitted','completed','approved','archived','cancelled','draft'].includes(x.status))continue;if(map.has('assigned:'+x.id))continue;map.set('assigned:'+x.id,{key:'assigned:'+x.id,id:x.id,title:x.title,day,source:'assigned'});}
  return [...map.values()].sort((a,b)=>a.day.localeCompare(b.day)||String(a.title).localeCompare(String(b.title)));
 }
 export function serviceReport({tasks=[],docs=[],projects=[],events=[],today,days=7,dayOf}){

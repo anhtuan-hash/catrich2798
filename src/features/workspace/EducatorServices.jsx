@@ -34,7 +34,7 @@ export default function EducatorServices({section,currentUser,language='vi',task
    }else if(kind==='notifications'){
     result=await client.from('work_hub_notifications').select('id,user_id,item_id,title,body,read_at,created_at').eq('user_id',id).order('created_at',{ascending:false}).limit(31);
    }else{
-    let request=client.from('work_hub_items').select('id,title,item_type,status,due_at,owner_id,assignee_ids').contains('assignee_ids',[id]).not('status','in','(completed,approved,archived,cancelled,draft)').gte('due_at',today+'T00:00:00+07:00').lte('due_at',end+'T23:59:59+07:00');
+    let request=client.from('work_hub_items').select('id,title,item_type,status,due_at,owner_id,assignee_ids').contains('assignee_ids',[id]).not('status','in','(submitted,completed,approved,archived,cancelled,draft)').gte('due_at',today+'T00:00:00+07:00').lt('due_at',new Date(Date.parse(end+'T00:00:00+07:00')+86400000).toISOString());
     result=await request.order('due_at',{ascending:true}).limit(101);
    }
    if(!active)return;if(result.error)throw result.error;

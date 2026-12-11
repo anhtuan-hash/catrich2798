@@ -59,3 +59,12 @@ assert.equal(canArchiveWorkHubDriveFile(file,'item1',file.id,'other','teacher',a
 assert.equal(canArchiveWorkHubDriveFile(file,'item1',file.id,'other','department_head',archiveItem),false);
 assert.equal(canArchiveWorkHubDriveFile(file,'item1',file.id,owner,'department_head',archiveItem),true);
 console.log('Work Hub signed file and archive scope guards passed');
+
+import {mergeDeadlineRows,serviceReport,reportText} from '../src/features/workspace/educatorServiceModel.js';
+const dayVN=v=>{if(!v)return '';const d=new Date(v);return Number.isFinite(d.getTime())?new Date(d.getTime()+7*3600000).toISOString().slice(0,10):'';};
+const deadlines=mergeDeadlineRows([{id:'p1',title:'Personal',due:'2026-12-11'}],[{id:'a1',title:'Assigned',status:'assigned',due_at:'2026-12-10T17:00:00Z'},{id:'a1',status:'assigned',due_at:'2026-12-12'},{id:'a2',status:'submitted',due_at:'2026-12-12'},{id:'a3',status:'assigned',due_at:null}], '2026-12-11','2026-12-17',dayVN);
+assert.equal(deadlines.length,2);assert.equal(deadlines.find(x=>x.id==='a1').day,'2026-12-11');
+const personal=serviceReport({tasks:[{completed:true},{completed:false,due:'2026-12-01'}],events:[{action:'edit',createdAt:'2026-12-04T17:00:00Z'},{action:'active.sample',createdAt:'2026-12-11T00:00:00Z'},{action:'edit',createdAt:'2026-12-11T17:00:00Z'}],today:'2026-12-11',days:7,dayOf:dayVN});
+assert.equal(personal.start,'2026-12-05');assert.equal(personal.activity,1);assert.equal(personal.overdue,1);assert.ok(reportText(personal).includes('BẢN NHÁP'));
+assert.equal(isWorkHubDriveFile({id:file.id},'item1',file.id),false);
+console.log('Educator service deadline, timezone, report and legacy provenance guards passed');
