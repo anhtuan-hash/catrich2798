@@ -1,0 +1,24 @@
+import React,{useEffect,useMemo,useRef,useState} from 'react';
+import {Search,ChevronUp,ChevronDown,WrapText,Download,X,Replace,AlignLeft} from 'lucide-react';
+import {textMatches,replaceTextMatches,textMetrics} from './textEditorTools.js';
+export default function TextEditorPro({doc,text,onChange,disabled,t,onExport}){
+ const ref=useRef(null),findRef=useRef(null);
+ const [find,setFind]=useState(false),[query,setQuery]=useState(''),[replacement,setReplacement]=useState(''),[sensitive,setSensitive]=useState(false),[wrap,setWrap]=useState(true),[index,setIndex]=useState(-1),[font,setFont]=useState(14),[cursor,setCursor]=useState({line:1,column:1});
+ const matches=useMemo(()=>find?textMatches(text,query,sensitive):[],[find,text,query,sensitive]);
+ const metrics=useMemo(()=>textMetrics(text),[text]);
+ const position=()=>{const e=ref.current;if(!e)return;const prior=e.value.slice(0,e.selectionStart).split('\n');setCursor({line:prior.length,column:Array.from(prior.at(-1)||'').length+1});};
+ useEffect(()=>{setIndex(-1);},[query,sensitive,text]);
+ useEffect(()=>{if(find)findRef.current?.focus();},[find]);
+ const selectMatch=i=>{if(!matches.length)return;const k=(i+matches.length)%matches.length,m=matches[k];setIndex(k);ref.current?.focus();ref.current?.setSelectionRange(m.start,m.end);position();};
+ const update=next=>{if(!disabled&&next!==text)onChange(next);};
+ const replaceOne=()=>{if(!matches.length)return;const m=matches[index>=0&&index<matches.length?index:0];update(replaceTextMatches(text,[m],replacement));};
+ const replaceAll=()=>{if(matches.length)update(replaceTextMatches(text,matches,replacement));};
+ const markdown=/\.md$/i.test(doc.name);
+ const insert=(prefix,suffix='')=>{const e=ref.current;if(!e||disabled)return;const start=e.selectionStart,end=e.selectionEnd;update(text.slice(0,start)+prefix+text.slice(start,end)+suffix+text.slice(end));requestAnimationFrame(()=>{e.focus();e.setSelectionRange(start+prefix.length,end+prefix.length);position();});};
+ return <div className="aws-text-editor" onKeyDown={e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();if(find)findRef.current?.focus();else setFind(true);}if(e.key==='Escape'&&find){e.stopPropagation();setFind(false);ref.current?.focus();}}}>
+ <div className="aws-text-tools"><button aria-expanded={find} onClick={()=>setFind(v=>!v)}><Search size={14}/>{t('Tìm và thay thế')}</button><button aria-pressed={wrap} onClick={()=>setWrap(v=>!v)}><WrapText size={14}/>{t('Tự xuống dòng')}</button><select aria-label={t('Cỡ chữ biên tập')} value={font} onChange={e=>setFont(Number(e.target.value))}>{[12,14,16,18,20].map(n=><option key={n} value={n}>{n}px</option>)}</select><button disabled={disabled} onClick={()=>onExport(text)}><Download size={14}/>{t('Tải bản đang soạn')}</button>{markdown&&<div className="aws-md-tools"><button disabled={disabled} aria-label={t('Tiêu đề Markdown')} onClick={()=>insert('## ')}>H2</button><button disabled={disabled} aria-label={t('In đậm Markdown')} onClick={()=>insert('**','**')}>B</button><button disabled={disabled} aria-label={t('Danh sách Markdown')} onClick={()=>insert('- ')}><AlignLeft size={14}/></button></div>}</div>
+ {find&&<div className="aws-find-tools"><input ref={findRef} placeholder={t('Tìm trong nội dung')} value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();selectMatch(index+(e.shiftKey?-1:1));}}}/><button disabled={!matches.length} aria-label={t('Kết quả trước')} onClick={()=>selectMatch(index<0?matches.length-1:index-1)}><ChevronUp size={14}/></button><button disabled={!matches.length} aria-label={t('Kết quả tiếp theo')} onClick={()=>selectMatch(index+1)}><ChevronDown size={14}/></button><small role="status">{index<0?0:index+1}/{matches.length}</small><button aria-pressed={sensitive} onClick={()=>setSensitive(v=>!v)}>Aa</button><button aria-label={t('Đóng tìm kiếm')} onClick={()=>{setFind(false);ref.current?.focus();}}><X size={14}/></button><input placeholder={t('Thay bằng')} value={replacement} onChange={e=>setReplacement(e.target.value)}/><button disabled={disabled||!matches.length} onClick={replaceOne}><Replace size={14}/>{t('Thay thế')}</button><button disabled={disabled||!matches.length} onClick={replaceAll}>{t('Thay thế tất cả')}</button></div>}
+ <textarea ref={ref} aria-label={t('Nội dung tài liệu')} value={text} disabled={disabled} wrap={wrap?'soft':'off'} spellCheck={false} style={{fontSize:font}} onSelect={position} onClick={position} onKeyUp={position} onChange={e=>{update(e.target.value);position();}}/>
+ <div className="aws-editor-status"><span>{t('Dòng')} {cursor.line} · {t('Cột')} {cursor.column}</span><span>{metrics.words} {t('Từ')} · {metrics.characters} {t('Ký tự')} · {metrics.lines} {t('Dòng')} · {(metrics.bytes/1024).toFixed(1)} KB</span></div>
+ </div>;
+}

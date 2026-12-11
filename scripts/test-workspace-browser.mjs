@@ -231,6 +231,24 @@ try{
  await page.locator('.aws-dash-project').filter({hasText:'English research'}).click();
  await expect(page.getByLabel('Lọc dự án',{exact:true})).not.toHaveValue('');
  console.log('PASS: dashboard date range, activity calendar and project drill-down.');
+ await page.evaluate(()=>window.workspaceFixture.render('editor-pro-test'));
+ await page.locator('.aws-nav').getByRole('button',{name:'Thư viện tài liệu',exact:true}).click();
+ await page.getByPlaceholder('Tên tài liệu TXT mới').fill('editor-pro.md');
+ await page.getByRole('button',{name:'Tạo tài liệu văn bản',exact:true}).click();
+ const proEditor=page.locator('.aws-text-editor textarea');
+ await proEditor.fill('Alpha alpha a.b');
+ await page.getByRole('button',{name:'Tìm và thay thế',exact:true}).click();
+ await page.getByPlaceholder('Tìm trong nội dung',{exact:true}).fill('alpha');
+ await expect(page.locator('.aws-find-tools [role=status]')).toHaveText('0/2');
+ await page.getByPlaceholder('Thay bằng',{exact:true}).fill('Beta');
+ await page.getByRole('button',{name:'Thay thế tất cả',exact:true}).click();
+ await expect(proEditor).toHaveValue('Beta Beta a.b');
+ await expect(page.locator('.aws-draft-state')).toContainText('Bản nháp đã lưu trên thiết bị');
+ await page.getByRole('button',{name:'Tự xuống dòng',exact:true}).click();
+ await expect(proEditor).toHaveAttribute('wrap','off');
+ await page.reload();await page.locator('.aws-nav').getByRole('button',{name:'Bàn làm việc',exact:true}).click();
+ await expect(proEditor).toHaveValue('Beta Beta a.b');
+ console.log('PASS: document editor literal replacement, wrap control and durable draft recovery.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
  console.log('PASS: real Chromium IndexedDB draft recovery, immutable versions, Office XML patch, account switch and zero external network.');
 }finally{await browser?.close();await server.close();}

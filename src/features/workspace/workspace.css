@@ -217,3 +217,14 @@
 .aws-dash-storage{display:grid;grid-template-columns:24px 40px minmax(0,1fr);align-items:center;gap:7px;padding:9px;border-bottom:1px solid var(--ws-line);font-size:11px}.aws-dash-storage svg{color:#41665f}.aws-dash-storage strong{font-size:19px}
 @media(max-width:900px){.aws-dash-heatmap{grid-template-columns:repeat(10,minmax(0,1fr))}.aws-dash-metric strong{font-size:17px}}
 @media(max-width:760px){.aws-dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.aws-dash-grid{grid-template-columns:minmax(0,1fr)}.aws-dash-period small{margin-left:0}.aws-dash-heatmap{grid-template-columns:repeat(10,minmax(0,1fr))}}
+
+/* Text Editor Pro: compact controls, independent editor scroll and status line. */
+.aws-text-editor{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;gap:5px;padding:6px 0 0}
+.aws-text-tools,.aws-find-tools{display:flex;align-items:center;flex-wrap:wrap;gap:5px;flex-shrink:0;padding:4px 0;border-bottom:1px solid var(--ws-line)}
+.aws-text-tools button,.aws-find-tools button{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:5px 7px}
+.aws-text-tools button[aria-pressed=true],.aws-find-tools button[aria-pressed=true]{color:#a2242d;background:#e6dfd0}
+.aws-md-tools{display:flex;gap:4px}
+.aws-find-tools input{min-width:100px;flex:1;max-width:240px;padding:5px 7px}
+.aws-text-editor>textarea{flex:1;min-height:0!important;resize:none;max-width:100%;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;line-height:1.65;tab-size:4;box-sizing:border-box;background:#fffdf7;padding:12px!important}
+.aws-editor-status{display:flex;justify-content:space-between;gap:7px;flex-wrap:wrap;flex-shrink:0;font-size:10px;color:#66716d;padding:5px 2px;border-top:1px solid var(--ws-line)}
+@media(max-width:760px){.aws-text-tools button,.aws-find-tools button{font-size:10px;padding:4px}.aws-find-tools input{max-width:none}.aws-editor-status{font-size:9px}}

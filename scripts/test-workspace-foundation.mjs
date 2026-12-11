@@ -191,3 +191,12 @@ const dashboardNow=Date.parse('2026-12-11T05:00:00Z');
 const dash=dashboardSummary({docs:[{id:'d',blob:new Blob(['x'])},{id:'p',blob:new Blob(['x'])}],events:[{id:'e1',action:'document.open',documentId:'d',createdAt:'2026-12-11T02:00:00Z'},{id:'e2',action:'document.open',documentId:'d',createdAt:'2026-12-11T03:00:00Z'},{id:'future',action:'document.open',documentId:'p',createdAt:'2026-12-11T08:00:00Z'},{action:'active.sample',durationMs:15000,createdAt:'2026-12-11T02:00:15Z'},{action:'active.sample',durationMs:15000,createdAt:'2026-12-11T02:00:20Z'}],tasks:[{id:'t',due:'2026-12-10',projectId:'pr'},{id:'t2',completed:true,projectId:'pr'}],projects:[{id:'pr',title:'Project'}],tabs:['d','missing'],protectedIds:new Set(['p'])},7,dashboardNow);
 assert.equal(dash.daily.length,7);assert.equal(dash.openedCount,1);assert.equal(dash.ms,20000);assert.equal(dash.activeDays,1);assert.equal(dash.overdue,1);assert.equal(dash.pending,1);assert.equal(dash.privateCount,1);assert.equal(dash.byProject[0].percent,50);assert.equal(dash.activeDocuments.length,1);
 console.log('Workspace dashboard metrics, overlap deduplication and private pending counts passed.');
+
+const {textMatches,replaceTextMatches,textMetrics}=await import('../src/features/workspace/textEditorTools.js');
+const literal=textMatches('A.b a.b axb','a.b');assert.deepEqual(literal,[{start:0,end:3},{start:4,end:7}]);
+assert.equal(replaceTextMatches('A.b a.b axb',literal,'$&'),'$& $& axb');
+assert.equal(textMatches('A.b a.b','a.b',true).length,1);
+assert.equal(textMatches('x [y] x','[y]').length,1);
+assert.equal(textMatches('abc','').length,0);
+assert.deepEqual(textMetrics('Xin chào\n🌿'),{words:3,characters:10,lines:2,bytes:14});
+console.log('Workspace literal text search, replace and Unicode metrics passed.');
