@@ -45,7 +45,7 @@ try{
  await expect(editor).toBeVisible();await editor.fill('Đề kiểm tra - kiểm thử bản nháp.');
  await expect(page.locator('.aws-draft-state')).toContainText('Bản nháp đã lưu trên thiết bị');
  await page.reload();
- await page.getByRole('button',{name:'Bàn làm việc',exact:true}).click();
+ await page.locator('.aws-nav').getByRole('button',{name:'Bàn làm việc',exact:true}).click();
  await expect(editor).toHaveValue('Đề kiểm tra - kiểm thử bản nháp.');
  await page.getByRole('button',{name:'Lưu thành phiên bản mới',exact:true}).click();
  await expect.poll(()=>page.evaluate(async()=>{const f=window.workspaceFixture;return (await f.readAll(f.scopeFor('browser-test-a'))).filter(r=>r.kind==='document').length;})).toBe(2);
@@ -182,7 +182,7 @@ try{
  assert.deepEqual(metaResolution,{name:'new.txt',body:'keep',id:'abcdefghijk',pinned:true,tags:null});
  console.log('PASS: same-file metadata conflict resolution retains original cached bytes.');
  await page.evaluate(()=>window.workspaceFixture.render('browser-test-a'));
- await page.getByRole('button',{name:'Bàn làm việc',exact:true}).click();
+ await page.locator('.aws-nav').getByRole('button',{name:'Bàn làm việc',exact:true}).click();
  await page.getByRole('button',{name:'Mở nhanh tài liệu',exact:true}).click();
  await page.getByPlaceholder('Tìm trong thư viện',{exact:true}).fill('private-drop');
  await page.locator('.aws-quick-results button').filter({hasText:'private-drop.txt'}).click();
@@ -219,6 +219,18 @@ try{
  await page.getByRole('button',{name:'Xem tài liệu dự án',exact:true}).click();
  await expect(page.getByLabel('Lọc dự án',{exact:true})).not.toHaveValue('');
  console.log('PASS: notebook accent-insensitive search, note pinning, project drill-down and scoped document library.');
+ await page.getByRole('button',{name:'Tổng quan',exact:true}).click();
+ await expect(page.locator('.aws-dashboard-pro')).toBeVisible();
+ await expect(page.locator('.aws-dash-metric')).toHaveCount(4);
+ await expect(page.locator('.aws-heat-cell')).toHaveCount(7);
+ await page.getByRole('button',{name:'30 Ngày',exact:true}).click();
+ await expect(page.locator('.aws-heat-cell')).toHaveCount(30);
+ await page.locator('.aws-heat-cell').first().click();
+ await expect(page.locator('.aws-heat-cell').first()).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('.aws-dash-project').filter({hasText:'English research'})).toBeVisible();
+ await page.locator('.aws-dash-project').filter({hasText:'English research'}).click();
+ await expect(page.getByLabel('Lọc dự án',{exact:true})).not.toHaveValue('');
+ console.log('PASS: dashboard date range, activity calendar and project drill-down.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
  console.log('PASS: real Chromium IndexedDB draft recovery, immutable versions, Office XML patch, account switch and zero external network.');
 }finally{await browser?.close();await server.close();}
