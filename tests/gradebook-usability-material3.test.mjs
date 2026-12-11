@@ -2,58 +2,54 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const load=(p)=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const css=load('src/styles/GradebookAcademicWorkspace.css');
+const css=load('src/features/gradebook/design-system/workspace.css');
+const shellCss=load('src/features/gradebook/design-system/shell.css');
+const page=load('src/pages/GradebookStudio.jsx');
 const productivityCss=load('src/components/gradebook/GradebookProductivityPanel.css');
-const editor=load('src/components/gradebook/GradebookEngine.jsx');
+const editor=load('src/components/gradebook/GradebookMacEngine.jsx');
 const productivity=load('src/components/gradebook/GradebookProductivityPanel.jsx');
 
-test('scores display is a large independent scroll area, with a full-class expansion button',()=>{
-  assert.match(css,/max-height:clamp\(610px,84vh,830px\)/);
-  assert.match(editor,/const \[showFullRoster, setShowFullRoster\] = useState\(\(\) => students\.length <= 45\)/);
-  assert.match(editor,/\[workspace\.id, students\.length\]/);
-  assert.match(editor,/className="gbv3-expand-table" aria-pressed=\{showFullRoster\}/);
-  assert.match(editor,/setShowFullRoster\(\(value\) => !value\)/);
-  assert.match(editor,/hr-grade-table-wrap\$\{showFullRoster \? ' gbv3-table-expanded' : ''\}/);
-  assert.match(css,/\.hr-grade-table-wrap\.gbv3-table-expanded\s*\{[\s\S]*?max-height:none/);
-  assert.match(css,/\.hr-gradebook \.hr-grade-table-wrap\s*\{[\s\S]*?overflow:auto/);
-  assert.match(css,/\.hr-grade-table \.hr-grade-index\s*\{[\s\S]*?position:sticky;[\s\S]*?left:0/);
-  assert.match(css,/\.hr-grade-table \.hr-grade-student\s*\{[\s\S]*?position:sticky;[\s\S]*?left:48px/);
+test('scores display in an independent scrolling area, with the whole filtered roster',()=>{
+  assert.match(editor,/<DataTable className="gbmac-table-viewport" ref=\{scoreTableRef\}/);
+  assert.match(editor,/visibleStudents\.map\(\(student\)/);
+  assert.match(editor,/filterGradebookStudentView/);
+  assert.match(css,/\.aug-data-scroll\{[^}]*overflow:auto/);
+  assert.match(css,/gbmac-pin-index[^}]*position:sticky;left:0/);
+  assert.match(css,/gbmac-pin-name[^}]*position:sticky;left:44px/);
+  assert.match(shellCss,/\.aug-scroll-area\{overflow:auto/);
 });
-
-test('all semester and score tabs remain present with legible two-row layout',()=>{
-  assert.match(editor,/SEMESTERS\.map\(/);
-  assert.match(editor,/VIEWS\.map\(/);
-  assert.match(css,/Gradebook Material 3 usability refinement/);
-  assert.match(css,/\.hr-grade-navigation-dock\.is-always-visible \.hr-grade-views\s*\{[\s\S]*?grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
-  assert.match(css,/@media\(max-width:740px\)/);
-  assert.match(css,/@media\(max-width:430px\)/);
+test('semester selection and all seven score views remain available',()=>{
+  assert.match(page,/<option value="semester1">/);
+  assert.match(page,/<option value="semester2">/);
+  assert.match(editor,/VIEWS\.filter\(item=>item.id!=='mock'\)\.map/);
+  for(const id of ['regular-0','regular-1','regular-2','regular-3','midterm','final','summary'])assert.ok(editor.includes(id),id);
+  assert.match(css,/@media\(max-width:767px\)/);
+  assert.match(css,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
-
-test('Excel xlsx flow is available but not expanded with quick paste by default',()=>{
-  assert.match(productivity,/<details className="gb-prod-excel">/);
-  assert.match(productivity,/<summary className="gb-prod-excel-trigger">/);
-  assert.match(productivity,/<div className="gb-prod-excel-content">/);
-  assert.match(productivity,/<\/details>:null\}/);
+test('Excel import is opt-in, with preview, error checking and finalization guards',()=>{
+  assert.match(productivity,/const \[importMode,setImportMode\]=useState\('paste'\)/);
+  assert.match(productivity,/<section className="gb-prod-excel" hidden=\{importMode!=='excel'\}>/);
   assert.match(productivity,/loadExcel\(file\)/);
   assert.match(productivity,/applyExcel/);
   assert.match(productivity,/readGradebookXlsx/);
-  assert.match(productivityCss,/\.gb-prod-excel-trigger/);
-  assert.match(productivityCss,/\.gb-prod-excel-content/);
+  assert.match(productivity,/if\(!excelReview\|\|finalized\|\|!excelSummary\?\.entries\.length\|\|excelSummary\.errors\.length\)return/);
+  assert.match(editor,/function QuickGradeImport/);
+  assert.match(editor,/preview\.errors\.length/);
+  assert.match(editor,/onApplyAll\(importEntries,preview\.newColumns\|\|\[\]\)/);
+  assert.match(editor,/if\(finalized\|\|savePending\|\|!quickColumns\.length\)return/);
 });
-
-test('preserve all scoring calculations, permissions, undo and exports',()=>{
+test('preserve calculations, permissions, undo and exports',()=>{
   assert.match(editor,/gradeRoundBonus\(activeRound/);
-  assert.match(editor,/roundScore\(activeRound, student\.id, studentIds\)/);
+  assert.match(editor,/roundScore\(activeRound,student\.id,studentIds\)/);
   assert.match(editor,/await onCommit\(/);
   assert.match(editor,/disabled=\{finalized\}/);
-  assert.match(editor,/onClick=\{save\}>Lưu điểm/);
-  assert.match(editor,/onClick=\{discard\}>Hoàn tác/);
+  assert.match(editor,/onClick=\{save\}/);
+  assert.match(editor,/onClick=\{discard\}/);
   assert.match(editor,/onClick=\{openClassGradebook\}/);
   assert.match(editor,/onClick=\{openStudentReport\}/);
   assert.match(editor,/GradebookProductivityPanel/);
 });
-
 test('strict route scoping: no global nav/footer selectors or extra CSS authorities',()=>{
-  assert.doesNotMatch(css+productivityCss,/(?:\.brian-nav|\.bes-top-chrome|\.signature-footer|html body footer)/);
-  for(const source of [css,productivityCss]) assert.equal((source.match(/\{/g)||[]).length,(source.match(/\}/g)||[]).length);
+  assert.doesNotMatch(css+shellCss+productivityCss,/(?:\.brian-nav|\.bes-top-chrome|\.signature-footer|html body footer)/);
+  for(const source of [css,shellCss,productivityCss]) assert.equal((source.match(/\{/g)||[]).length,(source.match(/\}/g)||[]).length);
 });

@@ -39,6 +39,8 @@ jobs:
           tests/gradebook-academic-workspace.test.mjs
           tests/gradebook-visual-defects.test.mjs
           tests/assessment-4-workbench.test.mjs
+          tests/gradebook-usability-material3.test.mjs
+          tests/lesson-check-approved-mockup-1.test.mjs
           scripts/test-workspace-foundation.mjs
           scripts/test-workspace-professional.mjs
       - name: Current Quick Access and dashboard contracts

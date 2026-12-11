@@ -6,7 +6,7 @@ import {normalizeActivityTitle, matchesActivityTitle} from '../src/utils/lessonC
 const load=(path)=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const page=load('src/pages/LessonCheckStudio.jsx');
 const skin=load('src/pages/LessonCheckApprovedMockupOne.css');
-const mascot=load('public/lesson-check-approved-mascot.svg');
+const mascot=load('public/lesson-check-hero-mascot-minimal.svg');
 
 test('approved mockup is isolated from global top navigation and footer',()=>{
   assert.ok(page.includes("import './LessonCheckApprovedMockupOne.css'"));
@@ -16,22 +16,24 @@ test('approved mockup is isolated from global top navigation and footer',()=>{
 });
 test('Hero is composed of accessible real text, live stats, and functioning buttons',()=>{
   assert.match(page,/className="lcs-arcade-title-row"/);
-  assert.match(page,/Fun<\/span>/);
-  assert.match(page,/is-assessment">Assessment/);
+  assert.match(page,/<span className="is-fun">\{isVi \? 'Hệ thống' : 'Assessment'\}<\/span>/);
+  assert.match(page,/<span className="is-assessment">\{isVi \? 'Kiểm tra, đánh giá' : 'System'\}<\/span>/);
   assert.match(page,/\{activities\.length\}/);
   assert.match(page,/\{focusCounts\.grammar\}/);
   assert.match(page,/\{focusCounts\.vocabulary\}/);
   assert.match(page,/\{focusCounts\.skills\}/);
   assert.match(page,/className="lcs-start-assessment"[\s\S]*?setAssessmentWorkspaceView\('session'\)/);
   assert.match(page,/className="lcs-open-reports"[\s\S]*?setAssessmentWorkspaceView\('reports'\)/);
-  assert.match(page,/isLeader \? <button className="lcs-arcade-create"[\s\S]*?onClick=\{openNewActivity\}/);
+  assert.match(page,/isLeader && <button className="lcs-arcade-create"[\s\S]*?onClick=\{openNewActivity\}/);
   assert.match(page,/className="lcs-cta-copy"/);
 });
 test('Old full-bleed raster is replaced with a scalable decorative SVG',()=>{
-  assert.match(page,/src="\/lesson-check-approved-mascot\.svg"/);
+  assert.match(page,/src="\/lesson-check-hero-mascot-minimal\.svg"/);
+  assert.match(page,/className="lcs-hero-art"[\s\S]*?alt=""[\s\S]*?aria-hidden="true"/);
+  assert.match(page,/isLeader && <button type="button" className="lch-hero-edit"[\s\S]*?onClick=\{openLessonHeroEditor\}/);
   assert.ok(!page.includes('src="/lesson-check-hero-fullwidth-v22.webp"'));
   assert.match(mascot,/<svg[^>]+viewBox="0 0 560 400"/);
-  assert.match(mascot,/<linearGradient/);
+  assert.match(mascot,/<(?:linear|radial)Gradient/);
   assert.ok(!mascot.includes('data:image/'));
   assert.match(skin,/\.lcs-page--library \.lcs-hero-art\s*\{/);
   assert.match(skin,/object-fit:contain!important/);
