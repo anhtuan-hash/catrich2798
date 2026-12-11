@@ -1,0 +1,52 @@
+name: Workspace release candidate preflight
+on:
+  workflow_dispatch:
+  push:
+    branches: [workspace-release-gradebook-contracts]
+permissions:
+  contents: read
+jobs:
+  static-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      # Run the independent suites together so a first failure does not hide
+      # the remaining failures. Existing release gates are unchanged.
+      - name: Report all Gradebook, Assessment and Workspace regressions
+        run: >-
+          node --test --test-concurrency=1
+          scripts/test-gradebook-command-deck-v3.mjs
+          scripts/test-gradebook-mock-exams.mjs
+          scripts/test-gradebook-mock-exams-v2.mjs
+          scripts/test-gradebook-score-entry.mjs
+          scripts/test-gradebook-colorful-hero-v1.mjs
+          tests/gradebook-focus-v5.test.mjs
+          tests/gradebook-roster-layout-hotfix.test.mjs
+          tests/gradebook-spectrum-v4.test.mjs
+          tests/gradebook-permanent-palette.test.mjs
+          tests/gradebook-workbench-two.test.mjs
+          tests/gradebook-material3-colorful.test.mjs
+          tests/gradebook-approved-v2.test.mjs
+          tests/gradebook-approved-mockup-4.test.mjs
+          tests/gradebook-academic-workspace.test.mjs
+          tests/gradebook-visual-defects.test.mjs
+          tests/assessment-4-workbench.test.mjs
+          scripts/test-workspace-foundation.mjs
+          scripts/test-workspace-professional.mjs
+      - name: Current Quick Access and dashboard contracts
+        if: always()
+        run: >-
+          node --test --test-concurrency=1
+          scripts/test-global-quick-access-rail.mjs
+          scripts/test-dashboard-editorial-restore-20261010.mjs
+          scripts/test-dashboard-newsroom-editorial-20261023.mjs
+          scripts/test-smart-footer.mjs
+          scripts/test-global-brian-newswire.mjs
