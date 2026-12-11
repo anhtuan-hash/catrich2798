@@ -21,6 +21,11 @@ try{
  await expect(page.locator('.aws-edu-chart')).toHaveCount(3);
  await page.locator('[data-workspace-group="professional"]').click();
  await expect(page.locator('.aws-prof-notice')).toContainText('Bản xem trước không kết nối dữ liệu chuyên môn thật.');
+ await page.locator('[data-workspace-group="professional"]').click();
+ await page.locator('[data-workspace-route="Thông báo"]').click();
+ await expect(page.locator('.aws-prof-notice')).toContainText('Bản xem trước không kết nối dữ liệu chuyên môn thật.');
+ await page.locator('[data-workspace-route="Báo cáo chuyên môn"]').click();
+ await expect(page.locator('.aws-service-report')).toBeVisible();
  await nav('Tổng quan');
  const layout=async()=>page.evaluate(()=>{
   const root=document.querySelector('.aws-root'),banner=root.querySelector('.aws-banner'),shell=root.querySelector('.aws-shell'),nav=root.querySelector('.aws-nav'),toolbar=root.querySelector('.aws-toolbar'),status=root.querySelector('.aws-status');
