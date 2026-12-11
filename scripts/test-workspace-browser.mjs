@@ -30,7 +30,7 @@ try{
  const layout=async()=>page.evaluate(()=>{
   const root=document.querySelector('.aws-root'),banner=root.querySelector('.aws-banner'),shell=root.querySelector('.aws-shell'),nav=root.querySelector('.aws-nav'),toolbar=root.querySelector('.aws-toolbar'),status=root.querySelector('.aws-status');
   const rect=e=>e.getBoundingClientRect();
-  return {bannerHeight:rect(banner).height,nonoverlap:rect(banner).bottom<=rect(shell).top+1&&rect(shell).bottom<=rect(status).top+1,toolbarVisible:rect(toolbar).top>=rect(shell).top-1&&rect(toolbar).bottom<=rect(shell).bottom+1,navVisible:rect(nav.querySelector('button')).top>=rect(nav).top-1,globalHero:banner.hasAttribute('data-av-dashboard-size')||banner.hasAttribute('data-av-morph'),mainCount:document.querySelectorAll('main').length,shellHeight:rect(shell).height};
+  return {bannerHeight:rect(banner).height,nonoverlap:rect(banner).bottom<=rect(shell).top+1&&rect(shell).bottom<=rect(status||root).bottom+1,toolbarVisible:rect(toolbar).top>=rect(shell).top-1&&rect(toolbar).bottom<=rect(shell).bottom+1,navVisible:rect(nav.querySelector('button')).top>=rect(nav).top-1,globalHero:banner.hasAttribute('data-av-dashboard-size')||banner.hasAttribute('data-av-morph'),mainCount:document.querySelectorAll('main').length,shellHeight:rect(shell).height};
  });
  await expect.poll(layout).toMatchObject({nonoverlap:true,toolbarVisible:true,navVisible:true,globalHero:false,mainCount:1});
  const desktop=await layout();assert.ok(desktop.bannerHeight<=146&&desktop.shellHeight>=350);
@@ -39,23 +39,26 @@ try{
  const mobile=await layout();assert.ok(mobile.bannerHeight<=100&&mobile.shellHeight>=250);
  await page.setViewportSize({width:1440,height:900});
  console.log('PASS: Workspace banner, sidebar and toolbar remain non-overlapping within shared hero runtime on desktop and mobile.');
- await expect.poll(()=>page.evaluate(()=>{const r=document.querySelector('.aws-root').getBoundingClientRect(),f=document.querySelector('[data-app-shell-footer]').getBoundingClientRect();return r.bottom<=f.top+1&&f.bottom<=window.innerHeight+2;})).toBe(true);
+ await expect.poll(()=>page.evaluate(()=>{const r=document.querySelector('.aws-root'),content=r.querySelector('.aws-content'),toolbar=r.querySelector('.aws-toolbar'),footer=document.querySelector('[data-app-shell-footer]'),kpis=[...r.querySelectorAll('.aws-edu-kpi')];return r.dataset.workspaceMode==='open'&&getComputedStyle(r).overflowY==='visible'&&getComputedStyle(r).borderTopWidth==='0px'&&getComputedStyle(content).overflowY==='visible'&&content.scrollHeight<=content.clientHeight+2&&r.getBoundingClientRect().bottom<=footer.getBoundingClientRect().top+1&&kpis.every(k=>k.getBoundingClientRect().top>=toolbar.getBoundingClientRect().bottom&&k.getBoundingClientRect().height>=70)&&!r.querySelector('.aws-status');})).toBe(true);
  await nav('Cài đặt Workspace');
  await expect(page.getByRole('heading',{name:'Tài khoản và đồng bộ',exact:true})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Dung lượng và bộ nhớ',exact:true})).toBeVisible();
- await page.locator('.aws-content').evaluate(e=>e.scrollTop=e.scrollHeight);
+ await expect(page.locator('.aws-root')).toHaveAttribute('data-workspace-mode','open');
+ await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
  await expect(page.locator('[data-app-shell-footer]')).toHaveAttribute('data-footer-stage','0');
  await page.getByRole('button',{name:'Mở rộng footer',exact:true}).click();
  await expect(page.locator('[data-app-shell-footer]')).toHaveAttribute('data-footer-stage','2');
  await page.getByRole('button',{name:'Thu gọn footer',exact:true}).click();
  await expect(page.locator('[data-app-shell-footer]')).toHaveAttribute('data-footer-stage','0');
- console.log('PASS: viewport footer budget, grouped settings, explicit footer reveal and collapse.');
+ console.log('PASS: open Workspace flow, full KPI cards, single storage status, grouped settings and explicit footer reveal/collapse.');
 
 
  await nav('Thư viện tài liệu');
  await page.getByRole('button',{name:'Tạo tài liệu',exact:true}).click();
  await page.getByPlaceholder('Tên tài liệu mới').fill('browser-regression');
  await page.getByRole('button',{name:'Tạo văn bản',exact:true}).click();
+ await expect(page.locator('.aws-root')).toHaveAttribute('data-workspace-mode','editor');
+ await expect.poll(()=>page.locator('.aws-root').evaluate(e=>getComputedStyle(e).overflowY)).toBe('hidden');
  const editor=page.locator('.aws-viewer textarea');
  await expect(editor).toBeVisible();await editor.fill('Đề kiểm tra - kiểm thử bản nháp.');
  await expect(page.locator('.aws-draft-state')).toContainText('Bản nháp đã lưu trên thiết bị');
