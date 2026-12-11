@@ -9,6 +9,9 @@ function orbit(i,p,intensity){const o=data[i],isLetter=i>=3,idx=i-3,q=isLetter?i
 // Preserve the actual glyph size instead of collapsing it into thin lines.
 const ORBIT_DURATION=3.8;
 const FINAL_HOLD_MS=3000;
+const ORBIT_INTERVAL_MS=180000;
+// Persist cadence across shared-header remounts in the same page.
+let lastCycleStart=null;
 // The animated renderer owns the brand from the first verified frame onward.
 // Both ends of the cycle have identical assembled geometry: no static crossfade.
 export function advanceOrbitPlayback(state,dt,now){
@@ -16,8 +19,8 @@ export function advanceOrbitPlayback(state,dt,now){
  if(next.stage==='playing'){
   next.phase=Math.min(1,next.phase+Math.max(0,dt)/ORBIT_DURATION);
   if(next.phase>=1){next.stage='hold';next.holdAt=now;}
- }else if(next.stage==='hold'&&now-next.holdAt>=FINAL_HOLD_MS){
-  next.stage='playing';next.phase=0;next.holdAt=0;
+ }else if(next.stage==='hold'&&now>=Math.max(next.cycleAt+ORBIT_INTERVAL_MS,next.holdAt+FINAL_HOLD_MS)){
+  next.stage='playing';next.phase=0;next.holdAt=0;next.cycleAt=now;
  }
  return next;
 }
@@ -45,8 +48,8 @@ export default function HeaderImpossibleOrbit({navRef}){
   if(!ctx)return;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const paths=data.map(o=>new Path2D(o.d));
-  let frame=0,last=0,geometry=null,verified=false,failed=false,disposed=false;
-  let playback={stage:'playing',phase:0,holdAt:0};
+  let frame=0,timer=0,last=0,geometry=null,verified=false,failed=false,disposed=false;
+  let playback={stage:'playing',phase:0,holdAt:0,cycleAt:0};
   const permitted=()=>!reduce.matches&&document.documentElement.dataset.motionEnabled!=='false'&&!document.hidden;
   const measure=()=>{
    const b=brand.getBoundingClientRect(),a=img.getBoundingClientRect(),t=word.getBoundingClientRect();
@@ -58,7 +61,7 @@ export default function HeaderImpossibleOrbit({navRef}){
    return {width,height,dpr,ix:a.left+a.width/2-b.left,iy:a.top+a.height/2-b.top,tx:t.left+t.width/2-b.left,ty:t.top+t.height/2-b.top,iconScale:Math.min(a.width/720,a.height/610),textScale:Math.min(t.width/1096,t.height/150),center:(left+right)/2,ox:Math.max(1,right-left-24)/1380,oy:Math.max(1,height-18)/1000};
   };
   const restore=()=>{brand.removeAttribute('data-av-orbit-active');brand.style.removeProperty('--av-orbit-blend');canvas.style.visibility='hidden';};
-  const reset=()=>{cancelAnimationFrame(frame);frame=0;last=0;playback={stage:'playing',phase:0,holdAt:0};verified=false;restore();if(geometry)ctx.clearRect(0,0,geometry.width,geometry.height);};
+  const reset=()=>{cancelAnimationFrame(frame);clearTimeout(timer);frame=0;timer=0;last=0;verified=false;restore();if(geometry)ctx.clearRect(0,0,geometry.width,geometry.height);};
   const render=()=>{
    const m=geometry;if(!m)return;
    const {p,e,alpha}=orbitVisual(playback);
@@ -92,27 +95,42 @@ export default function HeaderImpossibleOrbit({navRef}){
    try{render();if(!verified){failed=true;reset();return false;}return true;}
    catch{failed=true;reset();return false;}
   };
+  const schedule=()=>{
+   if(disposed||failed||!permitted())return;
+   if(playback.stage==='hold'){
+    const due=Math.max(playback.cycleAt+ORBIT_INTERVAL_MS,playback.holdAt+FINAL_HOLD_MS);
+    timer=window.setTimeout(()=>{timer=0;last=0;tick(performance.now());},Math.max(1,Math.ceil(due-performance.now())));
+   }else frame=requestAnimationFrame(tick);
+  };
   const tick=now=>{
    frame=0;if(disposed||!permitted()){reset();return;}
    const dt=last?Math.min(.05,(now-last)/1000):0;last=now;
    const previous=playback.stage;
    playback=advanceOrbitPlayback(playback,dt,now);
-   // Keep the exact assembled canvas frame for three seconds.
+   if(previous==='hold'&&playback.stage==='playing')lastCycleStart=playback.cycleAt;
    if(previous!=='hold'||playback.stage!=='hold'){
     if(!paint())return;
    }
-   frame=requestAnimationFrame(tick);
+   schedule();
   };
   const start=()=>{
-   if(disposed||failed||frame||!permitted())return;
+   if(disposed||failed||frame||timer||!permitted())return;
    geometry=measure();if(!geometry)return;
    verified=false;last=0;
-   playback={stage:'playing',phase:0,holdAt:0};
-   if(paint())frame=requestAnimationFrame(tick);
+   const now=performance.now();
+   // First visit plays immediately; a remount or tab return cannot restart
+   // the animation before the existing three-minute cadence expires.
+   if(lastCycleStart!==null&&now-lastCycleStart<ORBIT_INTERVAL_MS){
+    playback={stage:'hold',phase:1,holdAt:Math.min(now,lastCycleStart+ORBIT_DURATION*1000),cycleAt:lastCycleStart};
+   }else{
+    lastCycleStart=now;
+    playback={stage:'playing',phase:0,holdAt:0,cycleAt:now};
+   }
+   if(paint())schedule();
   };
   const update=()=>{
    if(!permitted()){reset();return;}
-   if(!frame){start();return;}
+   if(!frame&&!timer){start();return;}
    geometry=measure();verified=false;
    if(!geometry){reset();return;}paint();
   };
