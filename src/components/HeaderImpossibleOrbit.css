@@ -1,0 +1,4 @@
+/* Hover motion is detached from layout and never captures a pointer. */
+.av-header-impossible-orbit{position:fixed!important;display:block!important;visibility:hidden;overflow:hidden!important;pointer-events:none!important;z-index:1003!important;background:transparent!important;margin:0!important;padding:0!important;max-width:none!important;max-height:none!important;}
+.brian-nav__brand[data-av-orbit-active="true"]>img,.brian-nav__brand[data-av-orbit-active="true"]>span{opacity:calc(1 - var(--av-orbit-blend,0))!important;}
+@media(prefers-reduced-motion:reduce){.av-header-impossible-orbit{display:none!important;}.brian-nav__brand[data-av-orbit-active="true"]>img,.brian-nav__brand[data-av-orbit-active="true"]>span{opacity:1!important;}}
