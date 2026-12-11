@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const read=p=>fs.readFileSync(p,'utf8');
+const global=read('src/styles/GlobalDocumentFlow.css'),main=read('src/main.jsx'),report=read('src/pages/BrianTeamPortal.jsx'),studio=read('src/pages/MonthlyReportsPagedStudio.css'),work=read('src/pages/MonthlyReportsWorkspace.jsx');
+assert.match(main,/import '\.\/styles\/GlobalDocumentFlow\.css'/);
+assert.match(main,/data-page-flow=\{/);
+assert.match(global,/data-page-flow="document"/);
+assert.match(global,/main#bes-main-content\{[\s\S]*?height:auto!important[\s\S]*?overflow-y:visible!important/);
+assert.match(global,/footer\[data-app-shell-footer="true"\]\{[\s\S]*?position:relative!important/);
+assert.doesNotMatch(report,/footerHeight|--mr-studio-available|ResizeObserver/);
+assert.doesNotMatch(studio,/--mr-studio-available|max-height:65dvh/);
+assert.match(studio,/mr-paged-editor>\.mr-form-stack\{[\s\S]*?overflow:visible!important/);
+assert.match(studio,/\.mr-section\[hidden\]\{display:none!important/);
+assert.equal((work.match(/hidden=\{isStudio && page !== /g)||[]).length,5);
+assert.match(main,/'specialized' : 'document'/);
+console.log('PASS: global document flow, full footer, open report editor, five-page navigation preserved.');

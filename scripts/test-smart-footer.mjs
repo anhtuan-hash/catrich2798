@@ -9,7 +9,6 @@ assert.doesNotMatch(src,/useFooterReveal|setFooterStage|data-footer-stage|av-foo
 assert.match(css,/av-footer-always-open\[data-app-shell-footer="true"\][\s\S]*?position:relative!important/);
 assert.match(css,/av-footer-details-inner[\s\S]*?visibility:visible!important/);
 assert.doesNotMatch(css,/grid-template-rows:0fr|data-footer-stage|av-footer-live-height/);
-assert.match(report,/const reserve=footerHeight\+margins/);
-assert.match(report,/Math.max\(440,/);
-assert.doesNotMatch(report,/Math.min\(110,footerHeight/);
-console.log('PASS: permanent full footer, natural flow, report reserves actual footer height.');
+assert.doesNotMatch(report,/footerHeight|--mr-studio-available/);
+assert.match(report,/data-layout-flow="document"/);
+console.log('PASS: permanent full footer, natural flow, report is independent of footer height.');
