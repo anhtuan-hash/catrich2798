@@ -68,3 +68,8 @@ const personal=serviceReport({tasks:[{completed:true},{completed:false,due:'2026
 assert.equal(personal.start,'2026-12-05');assert.equal(personal.activity,1);assert.equal(personal.overdue,1);assert.ok(reportText(personal).includes('BẢN NHÁP'));
 assert.equal(isWorkHubDriveFile({id:file.id},'item1',file.id),false);
 console.log('Educator service deadline, timezone, report and legacy provenance guards passed');
+
+import {submissionDraftAllowsAction} from '../src/features/workspace/professionalWorkflow.js';
+for(const action of ['comment','accepted','in_progress','approved','changes_requested']){assert.equal(submissionDraftAllowsAction(action,[{name:'draft.pdf'}]),false);assert.equal(submissionDraftAllowsAction(action,[]),true);}
+assert.equal(submissionDraftAllowsAction('submitted',[{name:'draft.pdf'}]),true);
+console.log('Submission draft action guard passed');

@@ -66,3 +66,6 @@ export function professionalManagedReport(rows,owner,today,dayOf,limited=false){
 export function professionalReportText(r,today,en=false){
  return (en?['MANAGED PROFESSIONAL WORK — DRAFT','Snapshot date: '+today,'Teachers represented: '+r.teachers,'Active and completed items: '+r.total,'Completed: '+r.done,'Awaiting review: '+r.review,'In progress: '+r.open,'Overdue (not submitted): '+r.overdue,'Completion: '+r.percent+'%','Coverage: '+(r.limited?'Partial; more records available.':'Loaded records in your management scope.'),'Verify against official records before submitting.']:['BÁO CÁO CÔNG VIỆC CHUYÊN MÔN — BẢN NHÁP','Ngày tổng hợp: '+today,'Giáo viên có nhiệm vụ: '+r.teachers,'Nhiệm vụ đang xử lý và đã hoàn thành: '+r.total,'Hoàn thành: '+r.done,'Chờ duyệt: '+r.review,'Đang xử lý: '+r.open,'Quá hạn chưa nộp: '+r.overdue,'Tỷ lệ hoàn thành: '+r.percent+'%','Phạm vi: '+(r.limited?'Chưa đầy đủ; còn dữ liệu chưa tải.':'Dữ liệu đã tải thuộc phạm vi quản lý của tài khoản.'),'Đối chiếu hồ sơ chính thức trước khi nộp.']).join('\n');
 }
+
+// A selected file belongs to a submission, never to a status change or text comment.
+export function submissionDraftAllowsAction(action,files){return action==='submitted'||!Array.isArray(files)||files.length===0;}
