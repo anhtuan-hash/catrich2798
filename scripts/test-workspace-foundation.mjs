@@ -212,3 +212,15 @@ assert.deepEqual(orderTasks(progressFixture,{project:'p',deadline:'today',now:ta
 assert.ok(taskReportCsv(progressFixture,[{id:'p',title:'English'}],false,taskNow).includes('"\'=unsafe"'));
 assert.ok(taskReportCsv(progressFixture,[{id:'p',title:'English'}],false,taskNow).includes('"English"'));
 console.log('Task progress, deadline and accent-insensitive filters and safe report export passed.');
+
+const {noteKind,noteTags,noteTemplate,noteExportText}=await import('../src/features/workspace/notebookModel.js');
+assert.equal(noteKind('legacy'),'general');
+assert.deepEqual(noteTags(' HKI,HKI; 12, ,dự giờ'),['HKI','12','dự giờ']);
+assert.ok(noteTemplate('meeting').includes('## Kết luận'));
+assert.ok(noteTemplate('observation',true).includes('Observed evidence'));
+assert.equal(noteTemplate('general'),'');
+const notebookFixture={id:'note-a',kind:'note',title:'Meeting',noteType:'meeting',tags:['HKI'],documentId:'file-a',body:'Meeting notes'};
+assert.deepEqual(JSON.parse(backupPayload([notebookFixture])).records[0],notebookFixture);
+assert.deepEqual(JSON.parse(backupPayload([notebookFixture,{id:'file-a',kind:'document',localOnly:true}])).records,[]);
+assert.ok(noteExportText(notebookFixture,'Biên bản họp','plan.pdf').includes('Tài liệu liên kết: plan.pdf'));
+console.log('Notebook templates, tags, export metadata and linked-document privacy passed.');
