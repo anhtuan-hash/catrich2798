@@ -14,12 +14,12 @@ export function evidenceRows(rows,{from='',to='',projectId=''}={}){
   return (!from||day>=from)&&(!to||day<=to)&&(!projectId||project===projectId);
  }).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt))).map(r=>{
   const d=docs.get(r.documentId);const project=typeof r.projectId==='string'?r.projectId:d?.projectId||'';
-  return {timestamp:r.createdAt,event:r.action,documentId:r.documentId||'',document:r.title||d?.name||'',project:projects.get(project)?.title||'',durationMs:Number(r.durationMs)||0,source:typeof r.projectId==='string'?'observed':'observed; project association inferred from current metadata',driveLink:d?.driveFileId?'https://drive.google.com/open?id='+encodeURIComponent(d.driveFileId):''};
+  return {id:r.id||'',itemId:r.itemId||'',timestamp:r.createdAt,event:r.action,documentId:r.documentId||'',document:r.title||d?.name||'',project:projects.get(project)?.title||'',durationMs:Number(r.durationMs)||0,source:typeof r.projectId==='string'?'observed':'observed; project association inferred from current metadata',driveLink:d?.driveFileId?'https://drive.google.com/open?id='+encodeURIComponent(d.driveFileId):''};
  });
 }
 export function csvEvidence(rows){
  const cols=['timestamp','event','document','project','durationMs','source','driveLink'];
- const cell=v=>{let s=String(v??'');if(/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
+ const cell=v=>{let s=String(v??'');if(/^[\s\u0000-\u001f]*[=+@-]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
  return '\ufeff'+[cols.join(','),...rows.map(r=>cols.map(k=>cell(r[k])).join(','))].join('\r\n');
 }
 export function searchRecords(rows,query){
@@ -73,4 +73,17 @@ export function dashboardSummary({docs=[],events=[],tasks=[],projects=[],tabs=[]
  const upcoming=outstanding.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.due||'')).sort((a,b)=>a.due.localeCompare(b.due)||String(a.title).localeCompare(String(b.title)));
  const byProject=projects.map(p=>{const linked=tasks.filter(x=>x.projectId===p.id),done=linked.filter(x=>x.completed).length;return {project:p,total:linked.length,done,percent:linked.length?Math.round(done/linked.length*100):null,documents:docs.filter(d=>d.projectId===p.id).length};});
  return {daily,first,today,ms:daily.reduce((n,d)=>n+d.ms,0),activeDays:daily.filter(d=>d.ms>0||d.events>0).length,openedCount:recent.size,activeDocuments:tabs.map(id=>documents.get(id)).filter(Boolean),recentDocuments:[...recent.values()].slice(0,5),outstanding:outstanding.length,upcoming:upcoming.slice(0,5),overdue:upcoming.filter(x=>x.due<today).length,pending:docs.filter(d=>d.blob&&!d.driveFileId&&!protectedIds.has(d.id)).length,privateCount:docs.filter(d=>protectedIds.has(d.id)).length,byProject};
+}
+
+export function activityEvidence(rows,{from='',to='',projectId='',query='',category='all',includePrivate=true,now=Date.now(),privateIds=new Set()}={}){
+ if(from&&to&&from>to)return [];
+ const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d');
+ const terms=normalize(query).trim().split(/\s+/).filter(Boolean);
+ const byId=new Map(rows.map(r=>[r.id,r]));
+ const safe=includePrivate?rows:rows.filter(r=>r.kind!=='event'||(!r.localOnly&&!privateIds.has(r.id)&&!privateIds.has(r.documentId)&&!privateIds.has(r.itemId)&&!privateIds.has(r.projectId)));
+ return evidenceRows(safe,{from,to,projectId}).filter(e=>Date.parse(e.timestamp)<=now&&(category==='all'||e.event.split('.')[0]===category)&&terms.every(term=>normalize([e.document,e.project,e.event].join(' ')).includes(term))).map(e=>({...e,localOnly:!!byId.get(e.id)?.localOnly||privateIds.has(e.id)||privateIds.has(e.documentId)||privateIds.has(e.itemId),driveLink:includePrivate&&privateIds.has(e.documentId)?'':e.driveLink}));
+}
+export function activityEvidenceSummary(entries){
+ const work=entries.filter(e=>e.event!=='active.sample');
+ return {events:work.length,documents:new Set(entries.map(e=>e.documentId).filter(Boolean)).size,days:new Set(entries.map(e=>localDay(e.timestamp)).filter(Boolean)).size,ms:unionDuration(entries.map(e=>({action:e.event,createdAt:e.timestamp,durationMs:e.durationMs})))};
 }
