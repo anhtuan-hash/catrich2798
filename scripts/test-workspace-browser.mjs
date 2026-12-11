@@ -45,7 +45,7 @@ try{
  await expect(editor).toBeVisible();await editor.fill('Đề kiểm tra - kiểm thử bản nháp.');
  await expect(page.locator('.aws-draft-state')).toContainText('Bản nháp đã lưu trên thiết bị');
  await page.reload();
- await page.getByRole('button',{name:'Bàn làm việc',exact:true}).click();
+ await page.locator('.aws-nav').getByRole('button',{name:'Bàn làm việc',exact:true}).click();
  await expect(editor).toHaveValue('Đề kiểm tra - kiểm thử bản nháp.');
  await page.getByRole('button',{name:'Lưu thành phiên bản mới',exact:true}).click();
  await expect.poll(()=>page.evaluate(async()=>{const f=window.workspaceFixture;return (await f.readAll(f.scopeFor('browser-test-a'))).filter(r=>r.kind==='document').length;})).toBe(2);
@@ -182,7 +182,7 @@ try{
  assert.deepEqual(metaResolution,{name:'new.txt',body:'keep',id:'abcdefghijk',pinned:true,tags:null});
  console.log('PASS: same-file metadata conflict resolution retains original cached bytes.');
  await page.evaluate(()=>window.workspaceFixture.render('browser-test-a'));
- await page.getByRole('button',{name:'Bàn làm việc',exact:true}).click();
+ await page.locator('.aws-nav').getByRole('button',{name:'Bàn làm việc',exact:true}).click();
  await page.getByRole('button',{name:'Mở nhanh tài liệu',exact:true}).click();
  await page.getByPlaceholder('Tìm trong thư viện',{exact:true}).fill('private-drop');
  await page.locator('.aws-quick-results button').filter({hasText:'private-drop.txt'}).click();
