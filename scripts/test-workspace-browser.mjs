@@ -107,6 +107,17 @@ try{
  await task.getByLabel('Trạng thái',{exact:true}).selectOption('done');
  await expect(task.getByLabel('Trạng thái',{exact:true})).toHaveValue('done');
  console.log('PASS: Chromium Kanban create, move, prioritize and complete.');
+ await expect(page.getByRole('progressbar',{name:'Tỷ lệ hoàn thành'})).toHaveAttribute('aria-valuenow','100');
+ await page.getByLabel('Lọc trạng thái',{exact:true}).selectOption('doing');
+ await expect(task).toHaveCount(0);
+ await page.getByRole('button',{name:'Xóa bộ lọc',exact:true}).click();
+ await expect(task).toBeVisible();
+ const [taskDownload]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Xuất tiến độ CSV',exact:true}).click()]);
+ assert.match(taskDownload.suggestedFilename(),/^workspace-tasks-.*\.csv$/);
+ const {readFile:readTaskReport}=await import('node:fs/promises');
+ assert.match(await readTaskReport(await taskDownload.path(),'utf8'),/Browser task/);
+ console.log('PASS: task progress, status filter, reset and actual CSV export.');
+
  await page.evaluate(()=>window.workspaceFixture.render('browser-test-b'));
  await nav('Thư viện tài liệu');
  await expect(page.getByText('browser-regression.txt',{exact:true})).toHaveCount(0);
