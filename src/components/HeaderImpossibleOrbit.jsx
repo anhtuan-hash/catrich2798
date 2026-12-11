@@ -7,6 +7,26 @@ function orbit(i,p,intensity){const o=data[i],isLetter=i>=3,idx=i-3,q=isLetter?i
 
 // Project the approved 3D orbit into the brand's horizontal stage.
 // Preserve the actual glyph size instead of collapsing it into thin lines.
+const ORBIT_DURATION=3.8;
+const FINAL_SHOW_PHASE=.88;
+const FINAL_HOLD_MS=3000;
+const OUTRO_RATE=1.65;
+// One hover, one performance: the final visible orbital composition holds,
+// then all pieces contract and blend back to the exact original brand.
+export function advanceOrbitPlayback(state,dt,now){
+ const next={...state};
+ if(next.stage==='playing'){
+  next.amount=Math.min(1,next.amount+dt*3.6);
+  next.phase=Math.min(FINAL_SHOW_PHASE,next.phase+dt/ORBIT_DURATION);
+  if(next.phase>=FINAL_SHOW_PHASE){next.stage='hold';next.holdAt=now;next.amount=1;}
+ }else if(next.stage==='hold'){
+  if(now-next.holdAt>=FINAL_HOLD_MS)next.stage='outro';
+ }else if(next.stage==='outro'){
+  next.amount=Math.max(0,next.amount-dt*OUTRO_RATE);
+  if(next.amount===0)next.stage='idle';
+ }
+ return next;
+}
 export function projectOrbit(i,p,e,m){
  const o=data[i],letter=i>=3,r=orbit(i,p,.92),homeScale=letter?m.textScale:m.iconScale;
  const hx=letter?m.tx+(o.cx-778)*homeScale:m.ix+(o.cx-780)*homeScale;
@@ -26,7 +46,8 @@ export default function HeaderImpossibleOrbit({navRef}){
   if(!ctx)return;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const paths=data.map(o=>new Path2D(o.d));
-  let frame=0,last=0,phase=0,hover=false,amount=0,geometry=null,verified=false;
+  let frame=0,last=0,hover=false,geometry=null,verified=false;
+  let playback={stage:'idle',phase:0,amount:0,holdAt:0};
   const permitted=()=>!reduce.matches&&document.documentElement.dataset.motionEnabled!=='false'&&!document.hidden;
   const measure=()=>{
    const b=brand.getBoundingClientRect(),a=img.getBoundingClientRect(),t=word.getBoundingClientRect();
@@ -38,10 +59,10 @@ export default function HeaderImpossibleOrbit({navRef}){
    return {width,height,dpr,ix:a.left+a.width/2-b.left,iy:a.top+a.height/2-b.top,tx:t.left+t.width/2-b.left,ty:t.top+t.height/2-b.top,iconScale:Math.min(a.width/720,a.height/610),textScale:Math.min(t.width/1096,t.height/150),center:(left+right)/2,ox:Math.max(1,right-left-24)/1380,oy:Math.max(1,height-18)/1000};
   };
   const restore=()=>{brand.removeAttribute('data-av-orbit-active');brand.style.removeProperty('--av-orbit-blend');canvas.style.visibility='hidden';};
-  const reset=()=>{cancelAnimationFrame(frame);frame=0;last=0;phase=0;amount=0;verified=false;restore();if(geometry)ctx.clearRect(0,0,geometry.width,geometry.height);};
+  const reset=()=>{cancelAnimationFrame(frame);frame=0;last=0;playback={stage:'idle',phase:0,amount:0,holdAt:0};verified=false;restore();if(geometry)ctx.clearRect(0,0,geometry.width,geometry.height);};
   const render=()=>{
    const m=geometry;if(!m)return;
-   const p=phase,env=sm((p-.035)/.16)*(1-sm((p-.78)/.20)),e=sm(amount)*env;
+   const p=playback.phase,env=sm((p-.035)/.16)*(1-sm((p-.78)/.20)),e=sm(playback.amount)*env;
    const alpha=sm(e/.28);
    ctx.clearRect(0,0,m.width,m.height);
    if(e<.005){restore();return;}
@@ -73,16 +94,32 @@ export default function HeaderImpossibleOrbit({navRef}){
   const tick=now=>{
    frame=0;if(!permitted()){reset();return;}
    const dt=last?Math.min(.05,(now-last)/1000):0;last=now;
-   amount=clamp(amount+dt*(hover?3.6:-1.65));
-   if(hover)phase=(phase+dt/3.8)%1;
-   if(!hover&&amount<=0){reset();return;}
-   try{render();}catch{hover=false;reset();return;}
+   const previous=playback.stage;
+   playback=advanceOrbitPlayback(playback,dt,now);
+   if(playback.stage==='idle'){reset();return;}
+   // During the 3-second hold the artwork is still; no redundant canvas work.
+   if(previous!=='hold'||playback.stage!=='hold'||!verified){
+    try{render();}catch{hover=false;reset();return;}
+   }
    frame=requestAnimationFrame(tick);
   };
-  const enter=ev=>{if(ev.pointerType==='touch'||!permitted())return;hover=true;if(!frame){geometry=measure();if(!geometry){hover=false;return;}last=0;frame=requestAnimationFrame(tick);}};
-  const leave=()=>{hover=false;};
+  const enter=ev=>{
+   if(ev.pointerType==='touch'||!permitted()||hover)return;
+   hover=true;
+   if(playback.stage!=='idle')return;
+   geometry=measure();if(!geometry){hover=false;return;}
+   playback={stage:'playing',phase:0,amount:0,holdAt:0};
+   verified=false;last=0;
+   if(!frame)frame=requestAnimationFrame(tick);
+  };
+  const leave=()=>{
+   hover=false;
+   // Leaving early cancels gracefully. Once the final pose is reached,
+   // let the complete 3-second viewing interval finish even after leaving.
+   if(playback.stage==='playing')playback={...playback,stage:'outro'};
+  };
   const stop=()=>{hover=false;reset();};
-  const update=()=>{if(frame){geometry=measure();verified=false;if(!geometry)stop();}};
+  const update=()=>{if(frame){geometry=measure();verified=false;if(!geometry){stop();return;}try{render();}catch{stop();}}};
   brand.addEventListener('pointerenter',enter);brand.addEventListener('pointerleave',leave);brand.addEventListener('pointercancel',leave);brand.addEventListener('click',stop);
   window.addEventListener('blur',stop);window.addEventListener('resize',update);document.addEventListener('visibilitychange',stop);reduce.addEventListener?.('change',stop);
   const mo=new MutationObserver(()=>{if(!permitted())stop();});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion-enabled']});
