@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {professionalActions,professionalScope,assignmentPayloads} from '../src/features/workspace/professionalWorkflow.js';
+import {professionalActions,professionalScope,assignmentPayloads,professionalProgressRows,professionalCsv} from '../src/features/workspace/professionalWorkflow.js';
 const item={owner_id:'head',assignee_ids:['teacher'],status:'assigned'};
 assert.deepEqual(professionalActions(item,'teacher'),['accepted','in_progress','submitted']);
 assert.deepEqual(professionalActions(item,'other',true),[]);
@@ -19,3 +19,9 @@ assert.equal(rows.length,1);assert.equal(rows[0].owner_id,owner);assert.equal(ro
 assert.throws(()=>assignmentPayloads({...inputs,group:{...group,member_ids:['unknown']}}));
 assert.throws(()=>assignmentPayloads({...inputs,title:' '}));
 console.log('Group assignment payload guards passed');
+
+const work=[{...rows[0],id:'a',status:'completed'},{...rows[0],id:'b',status:'assigned',due_at:'2026-12-01'},{...rows[0],id:'c',status:'submitted'},{...rows[0],id:'d',status:'cancelled'},{...rows[0],id:'e',owner_id:'other'},{...rows[0],id:'b',status:'assigned'}];
+const progress=professionalProgressRows(work,owner,'2026-12-11',v=>v.slice(0,10));
+assert.deepEqual(progress,[{id:teacher,total:3,done:1,review:1,overdue:1,open:1,percent:33}]);
+assert.ok(professionalCsv([{...progress[0],name:'=unsafe'}]).includes('"\'=unsafe"'));
+console.log('Teacher progress scope, deduplication and CSV guards passed');
