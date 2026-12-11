@@ -219,6 +219,18 @@ try{
  await page.getByRole('button',{name:'Xem tài liệu dự án',exact:true}).click();
  await expect(page.getByLabel('Lọc dự án',{exact:true})).not.toHaveValue('');
  console.log('PASS: notebook accent-insensitive search, note pinning, project drill-down and scoped document library.');
+ await page.getByRole('button',{name:'Tổng quan',exact:true}).click();
+ await expect(page.locator('.aws-dashboard-pro')).toBeVisible();
+ await expect(page.locator('.aws-dash-metric')).toHaveCount(4);
+ await expect(page.locator('.aws-heat-cell')).toHaveCount(7);
+ await page.getByRole('button',{name:'30 Ngày',exact:true}).click();
+ await expect(page.locator('.aws-heat-cell')).toHaveCount(30);
+ await page.locator('.aws-heat-cell').first().click();
+ await expect(page.locator('.aws-heat-cell').first()).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('.aws-dash-project').filter({hasText:'English research'})).toBeVisible();
+ await page.locator('.aws-dash-project').filter({hasText:'English research'}).click();
+ await expect(page.getByLabel('Lọc dự án',{exact:true})).not.toHaveValue('');
+ console.log('PASS: dashboard date range, activity calendar and project drill-down.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
  console.log('PASS: real Chromium IndexedDB draft recovery, immutable versions, Office XML patch, account switch and zero external network.');
 }finally{await browser?.close();await server.close();}

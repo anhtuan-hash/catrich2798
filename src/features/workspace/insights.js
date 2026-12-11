@@ -59,3 +59,18 @@ export function projectRelations(rows,projectId){
  return {documents:nodes.filter(r=>r.kind==='document'),notes:nodes.filter(r=>r.kind==='note'),tasks:nodes.filter(r=>r.kind==='task'),annotations:nodes.filter(r=>r.kind==='annotation')};
 }
 export function parseTags(value){return [...new Set(String(value||'').split(/[,;\n]/).map(s=>s.trim()).filter(Boolean).map(s=>s.slice(0,60)))].slice(0,20);}
+
+export function dashboardSummary({docs=[],events=[],tasks=[],projects=[],tabs=[],protectedIds=new Set()},days=7,now=Date.now()){
+ const today=localDay(now),daily=dailyActivity(events.filter(e=>Date.parse(e.createdAt)<=now),days,now);
+ const first=daily[0]?.day||today;
+ const inPeriod=events.filter(e=>{const d=localDay(e.createdAt);return d>=first&&d<=today&&Date.parse(e.createdAt)<=now;});
+ const documents=new Map(docs.map(d=>[d.id,d]));
+ const recent=new Map();
+ for(const e of inPeriod.filter(e=>e.action==='document.open').sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))){
+  if(documents.has(e.documentId)&&!recent.has(e.documentId))recent.set(e.documentId,documents.get(e.documentId));
+ }
+ const outstanding=tasks.filter(x=>!x.completed);
+ const upcoming=outstanding.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.due||'')).sort((a,b)=>a.due.localeCompare(b.due)||String(a.title).localeCompare(String(b.title)));
+ const byProject=projects.map(p=>{const linked=tasks.filter(x=>x.projectId===p.id),done=linked.filter(x=>x.completed).length;return {project:p,total:linked.length,done,percent:linked.length?Math.round(done/linked.length*100):null,documents:docs.filter(d=>d.projectId===p.id).length};});
+ return {daily,first,today,ms:daily.reduce((n,d)=>n+d.ms,0),activeDays:daily.filter(d=>d.ms>0||d.events>0).length,openedCount:recent.size,activeDocuments:tabs.map(id=>documents.get(id)).filter(Boolean),recentDocuments:[...recent.values()].slice(0,5),outstanding:outstanding.length,upcoming:upcoming.slice(0,5),overdue:upcoming.filter(x=>x.due<today).length,pending:docs.filter(d=>d.blob&&!d.driveFileId&&!protectedIds.has(d.id)).length,privateCount:docs.filter(d=>protectedIds.has(d.id)).length,byProject};
+}
