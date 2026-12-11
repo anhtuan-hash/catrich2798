@@ -51,7 +51,24 @@ export function nearestEdgeFraction(x,y,w,h,inset){
   for(let j=0;j<160;j++){const t=j/160,p=edgePoint(t,w,h,inset),d=(p.x-x)**2+(p.y-y)**2;if(d<error){error=d;best=t;}}
   return best;
 }
-const makeFish=i=>({i,s:0,dir:Math.random()<.5?-1:1,speed:rand(20,52),lane:rand(17,38),size:i<5?rand(25,32):rand(13,25),phase:rand(0,6.28),change:rand(3,13),delay:i*.11+rand(0,.32),age:0,alpha:0,food:null,bite:0,turn:0,angle:null,from:null,returnAge:0});
+// A travelling body wave grows toward the tail; the head stays nearly steady.
+// All contour commands use absolute paired coordinates, including the eye.
+export function swimContour(phase,bite=false){
+  const body=motionContour(Math.sin(phase)*13,Math.cos(phase));
+  const mouth=bite?body.replace('936 538 C 908 581','936 538 L 902 551 L 927 553 C 908 581'):body;
+  return mouth.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g,(_,sx,sy)=>{
+    const x=Number(sx),y=Number(sy),k=clamp((910-x)/387,0,1);
+    const wave=Math.sin(phase-k*2.6)*Math.pow(k,1.55)*57;
+    return sx+' '+(y+wave).toFixed(2);
+  });
+}
+export function swimVelocity(current,cruise,phase,dt,braking=false){
+  const thrust=.70+.56*Math.pow(Math.sin(phase),2);
+  const target=braking?0:Math.max(0,cruise)*thrust;
+  return mix(Math.max(0,current),target,1-Math.exp(-Math.max(0,dt)*(braking?9:5)));
+}
+const angleDelta=(from,to)=>Math.atan2(Math.sin(to-from),Math.cos(to-from));
+const makeFish=i=>({i,s:0,dir:Math.random()<.5?-1:1,speed:rand(20,52),lane:rand(17,38),size:i<5?rand(25,32):rand(13,25),phase:rand(0,6.28),stroke:rand(0,6.28),frequency:rand(1.6,2.6),velocity:0,change:rand(3,13),delay:i*.11+rand(0,.32),age:0,alpha:0,food:null,bite:0,turn:0,angle:null,from:null,returnAge:0});
 export default function NavigationMusicalKoi({navRef}){
  const music=useGlobalDriveMusic(),playing=Boolean(music?.playing);
  const activeRef=useRef(playing),wake=useRef(null),canvasRef=useRef(null),glowRef=useRef(null);
@@ -61,9 +78,7 @@ export default function NavigationMusicalKoi({navRef}){
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   const markImage=new Image();markImage.src=EMPTY_MARK;
   const paths=Array.from({length:24},(_,k)=>Array.from({length:2},(_,bite)=>{
-    let d=motionContour(Math.sin(k*Math.PI/12)*19,Math.cos(k*Math.PI/12));
-    if(bite)d=d.replace('936 538 C 908 581','936 538 L 902 551 L 927 553 C 908 581');
-    return new Path2D(d);
+    return new Path2D(swimContour(k*Math.PI/12,Boolean(bite)));
   }));
   const dockPath=new Path2D(FISH);
   let w=1,h=1,dpr=1,frame=0,last=0,elapsed=0,school=[],mark=null,logo={x:20,y:24},homeS=0,remote=false,localWas=false,returning=false,disposed=false,nextSync=0,wasActive=false,activeAt=0;
@@ -88,13 +103,13 @@ export default function NavigationMusicalKoi({navRef}){
   const clear=()=>ctx.clearRect(0,0,w,h);
   const reset=()=>{school=[];returning=false;clear();markAway(false);};
   const launch=()=>{school=Array.from({length:SCHOOL_SIZE},(_,i)=>({...makeFish(i),s:homeS}));returning=false;elapsed=0;};
-  const position=f=>{const p=edgePoint(f.s,w,h,f.lane+Math.sin(elapsed*.85+f.phase)*2.4);return p;};
+  const position=f=>{const p=edgePoint(f.s,w,h,f.lane+Math.sin(f.stroke)*.9);return p;};
   const startReturn=()=>{returning=true;school.forEach((f,i)=>{f.food=null;f.returnAge=0;f.returnDelay=i*.045+rand(0,.35);f.from=null;});};
   const paint=(f,p,angle,alpha,docking=false)=>{
     if(alpha<=.005)return;
     const scale=f.size/413;
-    const k=Math.floor(wrap((elapsed*1.7+f.phase)/Math.PI/2)*24);
-    ctx.save();ctx.globalAlpha=alpha;ctx.translate(p.x,p.y);ctx.rotate(angle);ctx.scale(scale,scale);ctx.translate(-730,-606);
+    const k=Math.floor(wrap(f.stroke/(Math.PI*2))*24);
+    ctx.save();ctx.globalAlpha=alpha;ctx.translate(p.x,p.y);ctx.rotate(angle+.22+Math.sin(f.stroke)*.055);ctx.scale(scale,scale);ctx.translate(-730,-606);
     ctx.fillStyle=PALETTE[f.i%PALETTE.length];ctx.fill(docking?dockPath:paths[k][f.bite>0?1:0],'evenodd');
     ctx.restore();
   };
@@ -113,7 +128,7 @@ export default function NavigationMusicalKoi({navRef}){
     clear();
     const total=edgePoint(0,w,h,23).total;
     for(const f of school){
-      f.age+=dt;f.bite=Math.max(0,f.bite-dt);
+      f.age+=dt;f.bite=Math.max(0,f.bite-dt);f.stroke=wrap((f.stroke+dt*Math.PI*2*f.frequency*(f.bite>0?.55:1))/(Math.PI*2))*Math.PI*2;
       if(f.age<f.delay)continue;
       let p=position(f),angle=p.angle+(f.dir<0?Math.PI:0);
       if(returning){
@@ -121,16 +136,22 @@ export default function NavigationMusicalKoi({navRef}){
         f.returnAge+=dt;
         if(f.returnAge>f.returnDelay){
           if(!f.from){
-            const d=delta(f.s,homeS),step=Math.min(Math.abs(d),Math.max(100,total/12)*dt/total);
-            f.dir=Math.sign(d)||f.dir;f.s=wrap(f.s+f.dir*step);p=position(f);angle=p.angle+(f.dir<0?Math.PI:0);
+            const d=delta(f.s,homeS);
+            f.dir=Math.sign(d)||f.dir;
+            const target=p.angle+(f.dir<0?Math.PI:0);
+            f.angle=f.angle??target;
+            const err=angleDelta(f.angle,target);f.angle+=err*Math.min(1,dt*6);
+            f.velocity=swimVelocity(f.velocity,Math.max(90,total/24),f.stroke,dt,Math.abs(err)>.55);
+            const step=Math.min(Math.abs(d),f.velocity*dt/total);
+            f.s=wrap(f.s+f.dir*step);p=position(f);angle=f.angle;
             if(Math.abs(d)<=step+.0002){f.from={x:p.x,y:p.y};f.dockAge=0;}
           }
-          if(f.from){f.dockAge+=dt;const q=clamp(f.dockAge/.9,0,1);p={x:mix(f.from.x,logo.x,ease(q)),y:mix(f.from.y,logo.y,ease(q))};angle=0;f.alpha=1-ease(q);}
+          if(f.from){f.dockAge+=dt;const q=clamp(f.dockAge/.9,0,1);p={x:mix(f.from.x,logo.x,ease(q)),y:mix(f.from.y,logo.y,ease(q))};angle=Math.atan2(logo.y-f.from.y,logo.x-f.from.x);f.alpha=1-ease(q);}
         }
-        paint(f,p,angle,f.alpha,Boolean(f.from));continue;
+        paint(f,p,angle,f.alpha,Boolean(f.from)&&f.dockAge>.75);continue;
       }
       const age=f.age-f.delay,depart=clamp(age/1.25,0,1);f.alpha=ease(depart);
-      if(depart<1){p={x:mix(logo.x,p.x,ease(depart)),y:mix(logo.y,p.y,ease(depart))};paint(f,p,angle,f.alpha,true);continue;}
+      if(depart<1){p={x:mix(logo.x,p.x,ease(depart)),y:mix(logo.y,p.y,ease(depart))};paint(f,p,Math.atan2(p.y-logo.y,p.x-logo.x),f.alpha,depart<.15);continue;}
       f.change-=dt;
       if(f.change<=0){
         f.change=rand(4,15);f.speed=rand(18,55);
@@ -145,9 +166,14 @@ export default function NavigationMusicalKoi({navRef}){
           else{ctx.save();ctx.globalAlpha=.72;if(f.food.kind==='bubble'){ctx.strokeStyle='#62aeba';ctx.lineWidth=.9;ctx.beginPath();ctx.arc(target.x,target.y,2.5,0,Math.PI*2);ctx.stroke();}else{ctx.fillStyle='#c8944b';ctx.beginPath();ctx.arc(target.x,target.y,1.7,0,Math.PI*2);ctx.fill();}ctx.restore();}
         }
       }
-      f.s=wrap(f.s+f.dir*f.speed*dt/total*(f.bite>0?.30:1));
-      p=position(f);const target=p.angle+(f.dir<0?Math.PI:0);
-      f.angle=f.angle===null?target:f.angle+Math.atan2(Math.sin(target-f.angle),Math.cos(target-f.angle))*Math.min(1,dt*7);
+      const target=p.angle+(f.dir<0?Math.PI:0);
+      f.angle=f.angle??target;
+      const error=angleDelta(f.angle,target);
+      // Brake first, bend and turn head-first, then resume tail-driven propulsion.
+      f.angle+=error*Math.min(1,dt*5.5);
+      f.velocity=swimVelocity(f.velocity,f.speed*(f.bite>0?.12:1),f.stroke,dt,Math.abs(error)>.48);
+      if(Math.abs(error)<.65)f.s=wrap(f.s+f.dir*f.velocity*dt/total);
+      p=position(f);
       paint(f,p,f.angle,f.alpha);
     }
     markAway(school.some(f=>f.alpha>.12));
