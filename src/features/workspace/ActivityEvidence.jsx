@@ -9,14 +9,14 @@ export default function ActivityEvidence({rows,projects,language='vi',clock,mode
  const [from,setFrom]=useState(''),[to,setTo]=useState(''),[project,setProject]=useState(''),[query,setQuery]=useState(''),[category,setCategory]=useState('all'),[includePrivate,setIncludePrivate]=useState(false),[limit,setLimit]=useState(100);
  const report=mode==='report',invalid=!!(from&&to&&from>to);
  const privateIds=useMemo(()=>protectedDocumentIds(rows),[rows]);
- const entries=useMemo(()=>activityEvidence(rows,{from,to,projectId:project,query,category,includePrivate:!report||includePrivate,now:clock,privateIds}),[rows,from,to,project,query,category,report,includePrivate,clock,privateIds]);
+ const entries=useMemo(()=>activityEvidence(rows,{from,to,projectId:project,query,category,includePrivate:!report||includePrivate,now:Math.max(clock,Date.now()),privateIds}),[rows,from,to,project,query,category,report,includePrivate,clock,privateIds]);
  const summary=activityEvidenceSummary(entries);
  const shown=entries.filter(e=>category==='active'||e.event!=='active.sample').slice().reverse();
  const itemMap=new Map(rows.filter(r=>['document','project','note','task'].includes(r.kind)).map(r=>[r.id,r]));
  const change=f=>v=>{f(v);setLimit(100);};
  const range=n=>{setFrom(localDay(clock-(n-1)*86400000));setTo(localDay(clock));setLimit(100);};
  const reset=()=>{setFrom('');setTo('');setProject('');setQuery('');setCategory('all');setLimit(100);};
- const exportRows=()=>report?entries:activityEvidence(rows,{from,to,projectId:project,query,category,includePrivate,now:clock,privateIds});
+ const exportRows=()=>report?entries:activityEvidence(rows,{from,to,projectId:project,query,category,includePrivate,now:Math.max(clock,Date.now()),privateIds});
  const exportFile=kind=>{const data=exportRows();if(invalid||!data.length)return;if(includePrivate&&!window.confirm(tr('Bản xuất có thể chứa thông tin riêng tư. Tiếp tục?','Export may contain private information. Continue?')))return;const html=kind==='html';download(new Blob([html?evidenceHtml(data,{from,to,project:projects.find(p=>p.id===project)?.title||'',language}):csvEvidence(data)],{type:html?'text/html;charset=utf-8':'text/csv;charset=utf-8'}),'workspace-evidence-'+localDay(clock)+(html?'.html':'.csv'));};
  return <div className="aws-activity-studio">
  <div className="aws-actions"><button onClick={()=>range(1)}>{tr('Hôm nay','Today')}</button><button onClick={()=>range(7)}>{tr('7 ngày','7 days')}</button><button onClick={()=>range(30)}>{tr('30 ngày','30 days')}</button><button onClick={reset}>{t('Xóa bộ lọc')}</button></div>
