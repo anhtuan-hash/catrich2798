@@ -10,7 +10,7 @@ function SessionMusicBridge({frame,nonce,onRoute,language}){
  const send=()=>{
   const m=latest.current;
   if(!m)return;
-  frame.current?.contentWindow?.postMessage({type:MUSIC_STATE,protocol:PROTOCOL_VERSION,nonce,available:Boolean(m.available),playing:Boolean(m.playing),blocked:Boolean(m.blocked),count:Math.min(100,Math.max(0,m.count||0))},SANDBOX_ORIGIN);
+  frame.current?.contentWindow?.postMessage({type:MUSIC_STATE,protocol:PROTOCOL_VERSION,nonce,available:Boolean(m.available),playing:Boolean(m.playing),blocked:Boolean(m.blocked),count:Math.min(100,Math.max(0,m.count||0)),shuffle:Boolean(m.shuffle),currentIndex:m.currentIndex,trackTitle:m.available?m.trackTitle||'':'',playlist:m.available?m.playlist||[]:[]},SANDBOX_ORIGIN);
  };
  useEffect(()=>{
   function receive(e){
@@ -20,13 +20,17 @@ function SessionMusicBridge({frame,nonce,onRoute,language}){
    if(command.action==='route')onRoute(command.route);
    else if(command.action==='toggle')latest.current?.toggle();
    else if(command.action==='next')latest.current?.next();
+   else if(command.action==='previous')latest.current?.previous?.();
+   else if(command.action==='shuffle')latest.current?.toggleShuffle?.();
+   else if(command.action==='select')latest.current?.selectTrack?.(command.position);
+   else if(command.action==='playlist')latest.current?.requestPlaylist?.();
    send();
   }
   window.addEventListener('message',receive);
   send();
   return()=>window.removeEventListener('message',receive);
  },[frame,nonce,onRoute]);
- useEffect(()=>{send()},[nonce,music?.available,music?.playing,music?.blocked,music?.count]);
+ useEffect(()=>{send()},[nonce,music?.available,music?.playing,music?.blocked,music?.count,music?.shuffle,music?.currentIndex,music?.trackTitle,JSON.stringify(music?.playlist||[])]);
  // Explicit top-document user gesture for browsers (especially iOS) that
  // reject audio activation via cross-origin postMessage.
  if(!music?.available||music.playing)return null;

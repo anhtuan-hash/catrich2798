@@ -151,3 +151,29 @@ html body #root .brian-nav .av-dynamic-hub .av-cc-panel:not(#av-cc-font-a#av-cc-
   .av-dynamic-hub .av-cc-panel .av-cc-section[role="tabpanel"]{animation:none!important}
   .av-dynamic-hub .av-cc-panel .av-cc-tabs button{transition:none!important}
 }
+
+/* Expanded player uses the same solid Control Center surface, not another overlay. */
+.av-cc-music .av-cc-player{padding:11px 12px 9px}
+.av-cc-panel .av-cc-music-expand{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;border:0;border-top:1px solid #e9e7ec;background:transparent;color:#514193;text-align:left;font-size:12px;font-weight:650}
+.av-cc-music-expand span{flex:1;min-width:0}
+.av-cc-music-expand small{color:#657084;font-size:11px;white-space:nowrap}
+.av-cc-music-expand svg:last-child{transition:transform .2s ease}
+.av-cc-music.is-expanded .av-cc-music-expand svg:last-child{transform:rotate(180deg)}
+.av-cc-music-detail{display:grid;gap:12px;padding:4px 12px 12px}
+.av-cc-music-timeline input{width:100%;accent-color:#6750a3;cursor:pointer;margin:0}
+.av-cc-music-timeline>div{display:flex;justify-content:space-between;color:#657084;font-size:11px;font-variant-numeric:tabular-nums}
+.av-cc-music-controls{display:flex;justify-content:center;align-items:center;gap:10px}
+.av-cc-panel .av-cc-music-controls button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:#25344c;flex:none}
+.av-cc-panel .av-cc-music-controls button.is-on{color:#514193;background:#e9e0fa}
+.av-cc-panel .av-cc-music-controls .av-cc-music-play{width:51px;height:51px;background:#6750a3;color:white}
+.av-cc-shuffle-status{font-size:10px;color:#62538b;min-width:62px;text-align:center}
+.av-cc-music-list-head{display:flex;justify-content:space-between;align-items:center;padding:3px 2px 0;border-top:1px solid #e9e7ec;color:#23324a;font-size:13px}
+.av-cc-music-list-head small{color:#657084;font-size:11px}
+.av-cc-music-list{max-height:220px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:grid;gap:3px}
+.av-cc-panel .av-cc-music-list button{display:grid;grid-template-columns:25px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:42px;padding:8px;border:1px solid transparent;border-radius:9px;text-align:left;background:transparent;color:#25344c;font-size:12px}
+.av-cc-music-list button>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av-cc-music-index{font-size:11px;color:#7b728e;font-variant-numeric:tabular-nums}
+.av-cc-panel .av-cc-music-list button.is-current{background:#f1ecfa;border-color:#e6ddf5;color:#514193;font-weight:650}
+.av-cc-music-list button small{font-size:10px;color:#6750a3;white-space:nowrap}
+@media(hover:hover){.av-cc-panel .av-cc-music-list button:hover,.av-cc-panel .av-cc-music-expand:hover{background:#f5f1fa}.av-cc-panel .av-cc-music-controls button:not(.av-cc-music-play):hover{background:#ece6f7}}
+@media(max-width:390px){.av-cc-music-controls{gap:3px}.av-cc-shuffle-status{min-width:55px}.av-cc-music-list{max-height:175px}}
