@@ -274,3 +274,36 @@
 .aws-technical summary,.aws-analytics-detail summary{cursor:pointer;font-size:12px;color:#66716d;padding:4px 0}
 @media(max-width:1050px){.aws-shell{grid-template-columns:175px minmax(0,1fr)}.aws-today-actions{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}}
 @media(max-width:760px){.aws-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.aws-shell>.aws-friendly-nav{display:flex;flex-direction:row;gap:4px;padding:6px;align-items:flex-start;max-height:110px}.aws-shell>.aws-friendly-nav .aws-main-nav{padding:6px;font-size:11px;min-height:35px;white-space:nowrap;gap:5px}.aws-shell>.aws-friendly-nav .aws-main-nav svg{width:15px;flex-basis:15px}.aws-friendly-nav .aws-nav-group:last-child{margin-top:0;border:0;padding-top:0}.aws-subnav{margin:3px 0 0;padding-left:3px}.aws-shell>.aws-friendly-nav .aws-subnav button{font-size:10px;min-height:24px;padding:4px;white-space:nowrap}.aws-today-grid{grid-template-columns:1fr;gap:12px}.aws-today-actions>button{min-height:70px;padding:10px!important}.aws-today-storage{flex-wrap:wrap}.aws-toolbar h2{font-size:18px}}
+
+/* Stable usability polish: content first, optional commands on demand. */
+.aws-library-main-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 0}
+.aws-library-main-tools .aws-library-filter{flex:1;min-width:240px;margin:0;padding:0}
+.aws-library-primary,.aws-simple-section-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.aws-library-primary button,.aws-simple-section-head button{display:inline-flex;align-items:center;gap:5px;font-size:12px}
+.aws-root .aws-primary-action{background:var(--ws-red);color:#fff;border-color:var(--ws-red)}
+.aws-library-advanced{padding:10px;background:#f0eadf;border:1px solid var(--ws-line);margin-bottom:10px;border-radius:5px}
+.aws-filter-summary{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 8px;font-size:11px;color:#41665f}
+.aws-filter-summary button{font-size:11px;padding:3px 6px}
+.aws-compose{padding:12px;margin:8px 0 14px;border:1px solid #c5bbab;background:#fffdf7;border-radius:5px}
+.aws-compose header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.aws-compose header button{border:0;background:transparent;padding:4px}
+.aws-compose .aws-create{margin:0}
+.aws-compose .aws-create textarea{min-height:110px}
+.aws-simple-section-head{justify-content:space-between;padding:12px 0 4px}
+.aws-simple-section-head>span{font-size:12px;color:#66716d}
+.aws-root .aws-doc-name{background:transparent;border:0;padding:0;text-align:left;font-weight:600;line-height:1.5;overflow-wrap:anywhere;max-width:100%;color:var(--ws-ink)}
+.aws-root .aws-doc-name:hover{text-decoration:underline;text-underline-offset:3px}
+.aws-task-card .aws-task-heading{display:flex;gap:9px;align-items:center}
+.aws-task-heading input{accent-color:#41665f;width:16px;height:16px;flex-shrink:0}
+.aws-task-heading>button{flex:1;background:transparent;border:0;text-align:left;padding:0;font-weight:600;overflow-wrap:anywhere}
+.aws-task-card[data-completed=true] .aws-task-heading>button{text-decoration:line-through;color:#66716d}
+.aws-task-card .aws-task-actions{padding:6px 0 0}
+.aws-task-options>summary,.aws-note-options>summary,.aws-project-options>summary{cursor:pointer;color:#66716d;font-size:11px;padding:6px 0}
+.aws-note-card>p{cursor:default}
+.aws-note-heading .aws-note-title{flex:1;min-width:0;border:0;background:transparent;text-align:left;padding:0!important;color:var(--ws-ink);font-weight:600;overflow-wrap:anywhere}
+.aws-note-heading .aws-note-title:hover{text-decoration:underline}
+.aws-note-options .aws-actions,.aws-project-options .aws-actions{margin-top:3px}
+.aws-task-list{display:flex;flex-direction:column;gap:6px}
+.aws-task-list .aws-task-card{padding:11px 12px;border-left:3px solid #b49a65}
+.aws-task-list .aws-task-card[data-completed=true]{border-left-color:#41665f}
+@media(max-width:760px){.aws-library-main-tools .aws-library-filter{min-width:0;flex-basis:100%}.aws-library-primary{gap:4px}.aws-library-primary button{font-size:10px;padding:5px}.aws-compose{padding:8px}}
