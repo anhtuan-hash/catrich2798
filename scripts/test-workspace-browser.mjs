@@ -19,6 +19,11 @@ try{
  await expect(page.locator('.aws-today-actions:not(.aws-overview-links) button')).toHaveCount(4);
  await expect(page.locator('.aws-edu-kpi')).toHaveCount(4);
  await expect(page.locator('.aws-edu-chart')).toHaveCount(3);
+ await expect(page.locator('.aws-root')).toHaveAttribute('data-workspace-design','editorial-2');
+ const designLayout=()=>page.evaluate(()=>{const root=document.querySelector('.aws-root'),grid=root.querySelector('.aws-today-grid'),charts=root.querySelector('.aws-edu-charts'),kpi=root.querySelector('.aws-edu-kpi'),chart=root.querySelector('.aws-edu-chart'),style=e=>getComputedStyle(e);return {contentBeforeAnalytics:grid.getBoundingClientRect().bottom<=charts.getBoundingClientRect().top+1,openKpi:style(kpi).borderTopWidth==='0px'&&style(kpi).borderRadius==='0px',openChart:style(chart).borderLeftWidth==='0px'&&style(chart).backgroundColor==='rgba(0, 0, 0, 0)',rootOverflow:root.scrollWidth<=root.clientWidth+2};});
+ await expect.poll(designLayout).toEqual({contentBeforeAnalytics:true,openKpi:true,openChart:true,rootOverflow:true});
+ console.log('PASS: editorial overview prioritizes real work, flat KPI and chart surfaces, no horizontal overflow.');
+
  await page.locator('[data-workspace-group="professional"]').click();
  await expect(page.locator('.aws-prof-notice')).toContainText('Bản xem trước không kết nối dữ liệu chuyên môn thật.');
  await page.locator('[data-workspace-group="professional"]').click();
