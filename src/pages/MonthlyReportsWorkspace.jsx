@@ -19,6 +19,7 @@ import {
   toLocalDateTimeInput,
 } from '../utils/monthlyReportAdmin.js';
 import './MonthlyReportsWorkspace.css';
+import MonthlyReportSuggestions from './MonthlyReportSuggestions.jsx';
 import MonthlyReportsInteractiveHero, { REPORT_PAGES } from './MonthlyReportsInteractiveHero.jsx';
 import ReportProofreadingStudio from '../components/ReportProofreadingStudio.jsx';
 
@@ -276,8 +277,8 @@ function TeacherMonthlyReports({ currentUser, studioNavigation }) {
       <div ref={editorRef} className="mr-form-stack" aria-disabled={locked}>
         <SectionCard hidden={isStudio && page !== 0} number="01" title="Công tác tổ chức" description="Chỉ nhập nội dung bằng chữ; hệ thống đã hiển thị gợi ý để giáo viên viết nhanh." complete={checks[0] && checks[1]}>
           <div className="mr-form-grid mr-text-only-grid">
-            <Field label="1. Thực hiện nội quy, nề nếp giáo viên"><textarea disabled={locked} rows="5" value={text(payload.organizationNarrative)} onChange={(event) => patch({ organizationNarrative: event.target.value })} placeholder={PLACEHOLDERS.organization} /></Field>
-            <Field label="2. Công tác bồi dưỡng thường xuyên"><textarea disabled={locked} rows="5" value={text(payload.professionalDevelopmentNarrative)} onChange={(event) => patch({ professionalDevelopmentNarrative: event.target.value })} placeholder={PLACEHOLDERS.development} /></Field>
+            <div className="mr-suggest-field span-2">{isStudio && <MonthlyReportSuggestions key={month+'-'+contextIndex+'-organization'} field="organization" month={month} schoolYear={payload.schoolYear} value={text(payload.organizationNarrative)} locked={locked} onChange={(value)=>patch({organizationNarrative:value})}/>} <Field label="1. Thực hiện nội quy, nề nếp giáo viên"><textarea disabled={locked} rows="5" value={text(payload.organizationNarrative)} onChange={(event) => patch({ organizationNarrative: event.target.value })} placeholder={PLACEHOLDERS.organization} /></Field></div>
+            <div className="mr-suggest-field span-2">{isStudio && <MonthlyReportSuggestions key={month+'-'+contextIndex+'-development'} field="development" month={month} schoolYear={payload.schoolYear} value={text(payload.professionalDevelopmentNarrative)} locked={locked} onChange={(value)=>patch({professionalDevelopmentNarrative:value})}/>} <Field label="2. Công tác bồi dưỡng thường xuyên"><textarea disabled={locked} rows="5" value={text(payload.professionalDevelopmentNarrative)} onChange={(event) => patch({ professionalDevelopmentNarrative: event.target.value })} placeholder={PLACEHOLDERS.development} /></Field></div>
           </div>
         </SectionCard>
 
@@ -287,15 +288,15 @@ function TeacherMonthlyReports({ currentUser, studioNavigation }) {
         </SectionCard>
 
         <SectionCard hidden={isStudio && page !== 2} number="03" title="Tình hình thực hiện chuyên môn trong tháng" description="Một ô báo cáo tổng hợp, không khai báo chi tiết từng hoạt động." complete={checks[3]}>
-          <div className="mr-form-grid mr-text-only-grid"><Field label="Nội dung báo cáo"><textarea disabled={locked} rows="9" value={text(payload.monthlyProfessionalNarrative)} onChange={(event) => patch({ monthlyProfessionalNarrative: event.target.value })} placeholder={PLACEHOLDERS.monthly} /></Field></div>
+          <div className="mr-form-grid mr-text-only-grid"><div className="mr-suggest-field span-2">{isStudio && <MonthlyReportSuggestions key={month+'-'+contextIndex+'-monthly'} field="monthly" month={month} schoolYear={payload.schoolYear} value={text(payload.monthlyProfessionalNarrative)} locked={locked} onChange={(value)=>patch({monthlyProfessionalNarrative:value})}/>} <Field label="Nội dung báo cáo"><textarea disabled={locked} rows="9" value={text(payload.monthlyProfessionalNarrative)} onChange={(event) => patch({ monthlyProfessionalNarrative: event.target.value })} placeholder={PLACEHOLDERS.monthly} /></Field></div></div>
         </SectionCard>
 
         <SectionCard hidden={isStudio && page !== 3} number="04" title="Kế hoạch thực hiện trong thời gian tới" description="Chỉ nhập các nhiệm vụ trọng tâm, không cần tạo từng dòng công việc." complete={checks[4]}>
-          <div className="mr-form-grid mr-text-only-grid"><Field label="Kế hoạch"><textarea disabled={locked} rows="8" value={text(payload.nextPlanNarrative)} onChange={(event) => patch({ nextPlanNarrative: event.target.value })} placeholder={PLACEHOLDERS.plan} /></Field></div>
+          <div className="mr-form-grid mr-text-only-grid"><div className="mr-suggest-field span-2">{isStudio && <MonthlyReportSuggestions key={month+'-'+contextIndex+'-plan'} field="plan" month={month} schoolYear={payload.schoolYear} value={text(payload.nextPlanNarrative)} locked={locked} onChange={(value)=>patch({nextPlanNarrative:value})}/>} <Field label="Kế hoạch"><textarea disabled={locked} rows="8" value={text(payload.nextPlanNarrative)} onChange={(event) => patch({ nextPlanNarrative: event.target.value })} placeholder={PLACEHOLDERS.plan} /></Field></div></div>
         </SectionCard>
 
         <SectionCard hidden={isStudio && page !== 4} number="05" title="Một số ý kiến, kiến nghị (nếu có)" description="Mục này không bắt buộc." complete={Boolean(text(payload.recommendationNarrative).trim())}>
-          <div className="mr-form-grid mr-text-only-grid"><Field label="Ý kiến / kiến nghị"><textarea disabled={locked} rows="5" value={text(payload.recommendationNarrative)} onChange={(event) => patch({ recommendationNarrative: event.target.value })} placeholder={PLACEHOLDERS.recommendation} /></Field></div>
+          <div className="mr-form-grid mr-text-only-grid"><div className="mr-suggest-field span-2">{isStudio && <MonthlyReportSuggestions key={month+'-'+contextIndex+'-recommendation'} field="recommendation" month={month} schoolYear={payload.schoolYear} value={text(payload.recommendationNarrative)} locked={locked} onChange={(value)=>patch({recommendationNarrative:value})}/>} <Field label="Ý kiến / kiến nghị"><textarea disabled={locked} rows="5" value={text(payload.recommendationNarrative)} onChange={(event) => patch({ recommendationNarrative: event.target.value })} placeholder={PLACEHOLDERS.recommendation} /></Field></div></div>
         </SectionCard>
       </div>
 
