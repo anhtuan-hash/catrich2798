@@ -224,3 +224,13 @@ assert.deepEqual(JSON.parse(backupPayload([notebookFixture])).records[0],noteboo
 assert.deepEqual(JSON.parse(backupPayload([notebookFixture,{id:'file-a',kind:'document',localOnly:true}])).records,[]);
 assert.ok(noteExportText(notebookFixture,'Biên bản họp','plan.pdf').includes('Tài liệu liên kết: plan.pdf'));
 console.log('Notebook templates, tags, export metadata and linked-document privacy passed.');
+
+const {activityEvidence,activityEvidenceSummary}=await import('../src/features/workspace/insights.js');
+const activityNow=Date.parse('2026-12-11T10:00:00Z');
+const activityFixture=[{id:'d-public',kind:'document',name:'Đề kiểm tra'},{id:'d-private',kind:'document',name:'Private',localOnly:true},{id:'a1',kind:'event',action:'document.create',documentId:'d-public',createdAt:'2026-12-11T08:00:00Z'},{id:'a2',kind:'event',action:'document.open',documentId:'d-private',createdAt:'2026-12-11T08:00:01Z'},{id:'a3',kind:'event',action:'active.sample',documentId:'d-public',durationMs:15000,createdAt:'2026-12-11T08:00:15Z'},{id:'a4',kind:'event',action:'active.sample',documentId:'d-public',durationMs:15000,createdAt:'2026-12-11T08:00:20Z'},{id:'future-event',kind:'event',action:'note.create',createdAt:'2026-12-12T08:00:00Z'}];
+const publicActivity=activityEvidence(activityFixture,{includePrivate:false,privateIds:new Set(['d-private']),now:activityNow});
+assert.deepEqual(publicActivity.map(e=>e.id),['a1','a3','a4']);
+assert.deepEqual(activityEvidenceSummary(publicActivity),{events:1,documents:1,days:1,ms:20000});
+assert.equal(activityEvidence(activityFixture,{query:'de kiem tra',category:'document',now:activityNow}).length,1);
+assert.deepEqual(activityEvidence(activityFixture,{from:'2026-12-12',to:'2026-12-10'}),[]);
+console.log('Activity evidence date, category, search, privacy and deduplicated interaction checks passed.');
