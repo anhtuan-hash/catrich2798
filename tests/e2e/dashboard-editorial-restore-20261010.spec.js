@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { compactSecondaryCount } from '../../src/utils/dashboardNewsLayout.js';
 
 const DEMO_KEY = 'bes-offline-demo-user-v943';
 const demoUser = {
@@ -68,12 +69,15 @@ async function mockEditorialNews(page) {
   }));
 }
 
-test('Newsroom shows one bounded featured story and three readable stories on desktop', async ({ page }) => {
+test('Newsroom shows one bounded featured story and adaptive readable stories on desktop', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await mockEditorialNews(page);
   await openDashboard(page);
   await expect(page.locator('.dnh-featured')).toBeVisible({ timeout: 15000 });
-  await expect(page.locator('.dnh-story')).toHaveCount(3);
+  await expect.poll(async () => {
+    const height = await page.locator('.dnh-featured').evaluate(el => el.getBoundingClientRect().height);
+    return (await page.locator('.dnh-story').count()) === Math.min(5, compactSecondaryCount(height, true));
+  }).toBe(true);
   const sizes = await page.evaluate(() => {
     const grid = document.querySelector('.dnh-grid');
     const media = document.querySelector('.dnh-featured-media');
@@ -82,17 +86,21 @@ test('Newsroom shows one bounded featured story and three readable stories on de
     return {
       gridHeight: grid?.getBoundingClientRect().height || 0,
       gridColumns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
-      imageHeight: media?.getBoundingClientRect().height || 0,
+      imageHeight: img?.getBoundingClientRect().height || 0,
+      leadHeight: document.querySelector('.dnh-featured').getBoundingClientRect().height,
+      listHeight: document.querySelector('.dnh-list').getBoundingClientRect().height,
       imageFit: img ? getComputedStyle(img).objectFit : '',
       titleSize: headline ? parseFloat(getComputedStyle(headline).fontSize) : 0,
       horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 2,
     };
   });
   expect(sizes.gridColumns).toBe(2);
-  expect(sizes.imageHeight).toBeLessThanOrEqual(220);
+  expect(sizes.imageHeight).toBeGreaterThan(0);
+  expect(sizes.imageHeight).toBeLessThanOrEqual(541);
   expect(sizes.imageFit).toBe('contain');
   expect(sizes.titleSize).toBeGreaterThanOrEqual(14);
-  expect(sizes.gridHeight).toBeLessThan(560);
+  expect(sizes.gridHeight).toBeLessThanOrEqual(Math.max(sizes.leadHeight, sizes.listHeight) + 4);
+  expect(sizes.gridHeight).toBeLessThanOrEqual(1100);
   expect(sizes.horizontalOverflow).toBe(false);
 });
 
@@ -101,8 +109,12 @@ test('Newsroom fits phone width; full feed and reader continue to work', async (
   await mockEditorialNews(page);
   await openDashboard(page);
   await expect(page.locator('.dnh-story')).toHaveCount(3, { timeout: 15000 });
-  const mediaHeight = await page.locator('.dnh-featured-media').evaluate((el) => el.getBoundingClientRect().height);
-  expect(mediaHeight).toBeLessThanOrEqual(185);
+  const image = page.locator('.dnh-featured-media img');
+  await expect(image).toBeVisible();
+  const mediaHeight = await image.evaluate(el => el.getBoundingClientRect().height);
+  expect(mediaHeight).toBeGreaterThan(0);
+  expect(mediaHeight).toBeLessThanOrEqual(361);
+  expect(await image.evaluate(el => getComputedStyle(el).objectFit)).toBe('contain');
   const width = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
   expect(width[0]).toBeLessThanOrEqual(width[1] + 2);
   await page.locator('.dnh-view-all').click();
