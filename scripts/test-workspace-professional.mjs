@@ -37,3 +37,13 @@ assert.deepEqual(report,{total:3,done:1,review:1,open:1,overdue:1,percent:33,tea
 assert.equal(professionalOverdue({...item,status:'submitted',due_at:'2026-12-01'},'2026-12-11',v=>v.slice(0,10)),false);
 assert.ok(professionalReportText(report,'2026-12-11').includes('Chưa đầy đủ'));
 console.log('Managed report and overdue consistency passed');
+
+import {driveArchiveFileId,assertDriveArchiveSource} from '../server/api/_workHubArchivePolicy.js';
+const attachment={provider:'google-drive',path:'exampleDriveFile123'};
+const archiveItem={id:'item1',owner_id:owner,assignee_ids:[teacher],status:'approved'};
+const comment={item_id:'item1',author_id:teacher,comment_type:'submission'};
+const file={id:attachment.path,size:'1024',appProperties:{category:'work-hub-submission',workHubItemId:'item1',uploaderId:teacher}};
+const archive={file,item:archiveItem,comment,attachment,userId:owner,role:'department_head',maxBytes:2048};
+assert.equal(driveArchiveFileId(attachment),attachment.path);assert.equal(assertDriveArchiveSource(archive),1024);
+assert.throws(()=>assertDriveArchiveSource({...archive,userId:'other'}));assert.throws(()=>assertDriveArchiveSource({...archive,item:{...archiveItem,status:'submitted'}}));assert.throws(()=>assertDriveArchiveSource({...archive,file:{...file,appProperties:{...file.appProperties,workHubItemId:'other'}}}));assert.throws(()=>assertDriveArchiveSource({...archive,file:{...file,size:4096}}));
+console.log('Drive archive authorization guards passed');

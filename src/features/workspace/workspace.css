@@ -369,3 +369,5 @@
 .aws-detail-upload{display:grid;gap:5px;padding:10px;background:#f1ece3;border-radius:7px;margin:8px 0}.aws-detail-upload label{display:grid;gap:6px;font-size:12px;font-weight:600}.aws-detail-upload input{width:100%}.aws-detail-attachment{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--ws-line)}.aws-detail-attachment>span{flex:1;min-width:0;overflow-wrap:anywhere}.aws-detail-attachment>svg{color:var(--ws-red);flex-shrink:0}
 
 .aws-prof-views{display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--ws-line);padding-bottom:8px}.aws-root .aws-prof-views button[aria-pressed=true]{background:var(--ws-red);border-color:var(--ws-red);color:#fff}.aws-prof-archive-note{margin:0;color:#66716d;font-size:12px}.aws-prof-detail{scroll-margin-top:75px}
+
+.aws-detail-attachment{flex-wrap:wrap}.aws-detail-attachment>button{flex-shrink:0}
