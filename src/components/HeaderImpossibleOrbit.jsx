@@ -8,11 +8,11 @@ function orbit(i,p,intensity){const o=data[i],isLetter=i>=3,idx=i-3,q=isLetter?i
 // Project the approved 3D orbit into the brand's horizontal stage.
 // Preserve the actual glyph size instead of collapsing it into thin lines.
 const ORBIT_DURATION=3.8;
-const FINAL_SHOW_PHASE=.88;
+const FINAL_SHOW_PHASE=1;
 const FINAL_HOLD_MS=3000;
 const OUTRO_RATE=1.65;
-// One hover, one performance: the final visible orbital composition holds,
-// then all pieces contract and blend back to the exact original brand.
+// Finish all orbital motion and reassemble before the three-second hold.
+// The final assembled vector artwork crossfades into the unchanged live brand.
 export function advanceOrbitPlayback(state,dt,now){
  const next={...state};
  if(next.stage==='playing'){
@@ -27,14 +27,22 @@ export function advanceOrbitPlayback(state,dt,now){
  }
  return next;
 }
+export function orbitVisual(state){
+ const p=state.phase;
+ const e=sm(state.amount)*sm((p-.035)/.16)*(1-sm((p-.78)/.20));
+ // Alpha is independent of orbital displacement: a fully assembled logo
+ // must remain opaque for the entire hold, not vanish when e reaches zero.
+ const alpha=sm((p-.035)/.16)*sm(state.amount);
+ return {p,e,alpha};
+}
 export function projectOrbit(i,p,e,m){
  const o=data[i],letter=i>=3,r=orbit(i,p,.92),homeScale=letter?m.textScale:m.iconScale;
  const hx=letter?m.tx+(o.cx-778)*homeScale:m.ix+(o.cx-780)*homeScale;
  const hy=letter?m.ty+(o.cy-823)*homeScale:m.iy+(o.cy-443)*homeScale;
  const s=mix(homeScale,letter?Math.min(.145,m.textScale*1.16)*r.scale:Math.min(.055,m.iconScale*.75)*r.scale,e);
- const x=mix(hx,m.center+(r.x-cx)*m.ox,e);
- const y=mix(hy,m.height/2+(r.y-cy)*m.oy,e);
- return {x:clamp(x,9,m.width-9),y:clamp(y,8,m.height-8),sx:s*mix(1,.68+.32*Math.abs(Math.cos(r.theta*.91+i)),e),sy:s*mix(1,.82+.18*Math.abs(Math.sin(r.theta*.72+i)),e),angle:e*(Math.sin(r.theta)*.82+Math.sin(r.theta*2)*.22),z:r.z};
+ const x=mix(hx,clamp(m.center+(r.x-cx)*m.ox,9,m.width-9),e);
+ const y=mix(hy,clamp(m.height/2+(r.y-cy)*m.oy,8,m.height-8),e);
+ return {x,y,sx:s*mix(1,.68+.32*Math.abs(Math.cos(r.theta*.91+i)),e),sy:s*mix(1,.82+.18*Math.abs(Math.sin(r.theta*.72+i)),e),angle:e*(Math.sin(r.theta)*.82+Math.sin(r.theta*2)*.22),z:r.z};
 }
 export default function HeaderImpossibleOrbit({navRef}){
  const ref=useRef(null);
@@ -62,12 +70,11 @@ export default function HeaderImpossibleOrbit({navRef}){
   const reset=()=>{cancelAnimationFrame(frame);frame=0;last=0;playback={stage:'idle',phase:0,amount:0,holdAt:0};verified=false;restore();if(geometry)ctx.clearRect(0,0,geometry.width,geometry.height);};
   const render=()=>{
    const m=geometry;if(!m)return;
-   const p=playback.phase,env=sm((p-.035)/.16)*(1-sm((p-.78)/.20)),e=sm(playback.amount)*env;
-   const alpha=sm(e/.28);
+   const {p,e,alpha}=orbitVisual(playback);
    ctx.clearRect(0,0,m.width,m.height);
-   if(e<.005){restore();return;}
+   if(alpha<.005){restore();return;}
    // Draw every logo fragment and letter before any trail; verify actual pixels.
-   const ordered=data.map((o,i)=>({o,i,...projectOrbit(i,p,e,m)})).sort((a,b)=>a.z-b.z);
+   const ordered=data.map((o,i)=>({o,i,...projectOrbit(i,p,e,m)})).sort((a,b)=>e<.00001?a.i-b.i:a.z-b.z);
    for(const v of ordered){
     ctx.save();ctx.globalAlpha=alpha;ctx.translate(v.x,v.y);ctx.rotate(v.angle);ctx.scale(v.sx,v.sy);ctx.translate(-v.o.cx,-v.o.cy);
     ctx.fillStyle=v.o.fill;ctx.fill(paths[v.i],'evenodd');
@@ -89,7 +96,7 @@ export default function HeaderImpossibleOrbit({navRef}){
    }
    ctx.restore();
    canvas.style.visibility='visible';brand.setAttribute('data-av-orbit-active','true');
-   brand.style.setProperty('--av-orbit-blend',String(alpha*.94));
+   brand.style.setProperty('--av-orbit-blend',String(alpha));
   };
   const tick=now=>{
    frame=0;if(!permitted()){reset();return;}
