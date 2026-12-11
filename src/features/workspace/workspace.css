@@ -228,3 +228,49 @@
 .aws-text-editor>textarea{flex:1;min-height:0!important;resize:none;max-width:100%;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;line-height:1.65;tab-size:4;box-sizing:border-box;background:#fffdf7;padding:12px!important}
 .aws-editor-status{display:flex;justify-content:space-between;gap:7px;flex-wrap:wrap;flex-shrink:0;font-size:10px;color:#66716d;padding:5px 2px;border-top:1px solid var(--ws-line)}
 @media(max-width:760px){.aws-text-tools button,.aws-find-tools button{font-size:10px;padding:4px}.aws-find-tools input{max-width:none}.aws-editor-status{font-size:9px}}
+
+/* Friendly Stable: five clear destinations; advanced tools remain inside their context. */
+.aws-shell{grid-template-columns:190px minmax(0,1fr)}
+.aws-shell>.aws-friendly-nav{padding:14px 10px;gap:8px;background:#f1ebdf}
+.aws-nav-group{flex-shrink:0;min-width:0}
+.aws-shell>.aws-friendly-nav .aws-main-nav{width:100%;font-size:14px;min-height:42px;font-weight:600;padding:10px 11px;gap:10px;border-radius:5px}
+.aws-shell>.aws-friendly-nav .aws-main-nav svg{flex:0 0 19px}
+.aws-friendly-nav .aws-nav-group:last-child{margin-top:auto;padding-top:10px;border-top:1px solid var(--ws-line)}
+.aws-subnav{display:flex;flex-direction:column;gap:2px;margin:5px 0 4px 12px;border-left:1px solid #c9c0ad;padding-left:5px}
+.aws-shell>.aws-friendly-nav .aws-subnav button{font-size:12px;min-height:32px;padding:6px 9px;white-space:normal;line-height:1.35}
+.aws-shell>.aws-friendly-nav .aws-subnav button.is-active{color:#a2242d;background:#e9dfce;font-weight:600}
+.aws-banner-copy h1{margin:0}
+.aws-toolbar h2{font-size:23px;font-weight:500;letter-spacing:-.025em}
+.aws-toolbar .aws-actions button{display:inline-flex;align-items:center;gap:5px}
+.aws-status{padding:4px 13px;background:#f1ebdf}
+.aws-status>span,.aws-status>button{display:inline-flex;gap:5px;align-items:center;font-size:10px;color:#41665f}
+.aws-status>button{border:0;background:transparent;padding:2px 4px}
+.aws-today{max-width:1120px;margin:auto;padding:12px 0 8px}
+.aws-today-date{display:flex;align-items:center;gap:7px;color:#66716d;font-size:12px;margin-bottom:13px}
+.aws-today h3{font-size:15px;font-weight:600;margin:0 0 10px}
+.aws-today-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.aws-today-actions>button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:9px;padding:13px!important;min-height:86px;background:#fffdf7;border:1px solid #d8d1c3;border-radius:5px}
+.aws-today-actions>button>svg:first-child{grid-column:1/-1;color:#41665f}
+.aws-today-actions>button>svg:last-child{color:#a89b84}
+.aws-today-actions>button>span{font-size:13px;font-weight:600;line-height:1.35}
+.aws-today-actions>button:hover{background:#f0eadf}
+.aws-today-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px}
+.aws-today-grid>section{min-width:0;border-top:1px solid var(--ws-line);padding-top:12px}
+.aws-today-grid header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.aws-today-grid header h3{margin:0}
+.aws-today-grid header button{background:transparent;border:0;padding:4px;display:flex;align-items:center;gap:3px;color:#41665f;font-size:11px}
+.aws-today-doc{display:flex;align-items:center;gap:10px;width:100%;min-width:0;text-align:left;border:0!important;border-bottom:1px solid #e5ddce!important;border-radius:0!important;padding:8px 3px!important;background:transparent!important}
+.aws-today-doc>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px}
+.aws-today-doc>svg:last-child{color:#9e927f;flex-shrink:0}
+.aws-today-doc small{margin-top:3px;font-size:11px}
+.aws-today-task{display:flex;align-items:center;gap:8px;border-bottom:1px solid #e5ddce;padding:5px 0}
+.aws-today-task input{accent-color:#41665f;width:16px;height:16px;flex-shrink:0}
+.aws-today-task>button{flex:1;min-width:0;background:transparent;border:0;text-align:left;padding:7px 0;overflow-wrap:anywhere}
+.aws-today-task small{font-size:11px;margin-top:3px}
+.aws-today-empty{color:#66716d;font-size:13px;padding:16px 0;line-height:1.6}
+.aws-today-storage{display:flex;align-items:center;gap:10px;margin-top:19px;padding:12px;background:#eee9dc;border-radius:4px;color:#41665f}
+.aws-today-storage>div{flex:1;min-width:0}.aws-today-storage strong{font-size:12px}.aws-today-storage small{font-size:10px;margin-top:3px}.aws-today-storage button{flex-shrink:0}
+.aws-technical,.aws-analytics-detail{border-top:1px solid var(--ws-line);margin-top:10px;padding:8px 0}
+.aws-technical summary,.aws-analytics-detail summary{cursor:pointer;font-size:12px;color:#66716d;padding:4px 0}
+@media(max-width:1050px){.aws-shell{grid-template-columns:175px minmax(0,1fr)}.aws-today-actions{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}}
+@media(max-width:760px){.aws-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.aws-shell>.aws-friendly-nav{display:flex;flex-direction:row;gap:4px;padding:6px;align-items:flex-start;max-height:110px}.aws-shell>.aws-friendly-nav .aws-main-nav{padding:6px;font-size:11px;min-height:35px;white-space:nowrap;gap:5px}.aws-shell>.aws-friendly-nav .aws-main-nav svg{width:15px;flex-basis:15px}.aws-friendly-nav .aws-nav-group:last-child{margin-top:0;border:0;padding-top:0}.aws-subnav{margin:3px 0 0;padding-left:3px}.aws-shell>.aws-friendly-nav .aws-subnav button{font-size:10px;min-height:24px;padding:4px;white-space:nowrap}.aws-today-grid{grid-template-columns:1fr;gap:12px}.aws-today-actions>button{min-height:70px;padding:10px!important}.aws-today-storage{flex-wrap:wrap}.aws-toolbar h2{font-size:18px}}
