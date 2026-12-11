@@ -93,8 +93,8 @@ assert.throws(()=>assignmentPayloads({...inputs,group:multi,recipientIds:[owner]
 assert.throws(()=>assignmentPayloads({...inputs,group:multi,recipientIds:[]}));
 assert.throws(()=>assignmentPayloads({...inputs,due:'2026-02-30'}));
 const teamProgress=[{id:teacher,total:2,done:1,review:1,open:0,overdue:0,percent:50},{id:secondTeacher,total:1,done:0,review:0,open:1,overdue:1,percent:0}];
-const teacherName=id=>id===teacher?'Đào Ngọc Nhã':'Nguyễn Anh Tuấn';
-assert.deepEqual(filterProfessionalProgress(teamProgress,teacherName,{query:'dao ngoc',status:'review'}).map(x=>x.id),[teacher]);
+const teacherName=id=>id===teacher?'Đỗ Minh An':'Trần Gia Bình';
+assert.deepEqual(filterProfessionalProgress(teamProgress,teacherName,{query:'do minh',status:'review'}).map(x=>x.id),[teacher]);
 assert.deepEqual(filterProfessionalProgress(teamProgress,teacherName,{status:'overdue'}).map(x=>x.id),[secondTeacher]);
 assert.deepEqual(filterProfessionalProgress(teamProgress,teacherName,{sort:'completion'}).map(x=>x.id),[teacher,secondTeacher]);
 const reviewItem={assignee_ids:[teacher],attachments:[]};
