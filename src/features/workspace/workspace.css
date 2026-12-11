@@ -307,3 +307,45 @@
 .aws-task-list .aws-task-card{padding:11px 12px;border-left:3px solid #b49a65}
 .aws-task-list .aws-task-card[data-completed=true]{border-left-color:#41665f}
 @media(max-width:760px){.aws-library-main-tools .aws-library-filter{min-width:0;flex-basis:100%}.aws-library-primary{gap:4px}.aws-library-primary button{font-size:10px;padding:5px}.aws-compose{padding:8px}}
+
+/* Core experience: calm home, visible folders and local preview. */
+.aws-today-actions>button{min-height:76px}
+.aws-today-task-group>small{margin-top:6px;color:#66716d;font-size:11px}
+.aws-today-notes{border-top:1px solid var(--ws-line);margin-top:17px;padding-top:12px}
+.aws-today-notes header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.aws-today-notes header h3{margin:0}
+.aws-today-notes header button{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;font-size:11px;color:#41665f;padding:3px}
+.aws-today-note-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.aws-today-note-grid button{display:grid;grid-template-columns:18px minmax(0,1fr);gap:5px;text-align:left;background:#f3ecdf;padding:9px}
+.aws-today-note-grid button svg{color:#9b835b}
+.aws-today-note-grid button strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.aws-today-note-grid button small{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aws-folder-browser{border-bottom:1px solid var(--ws-line);padding:0 0 10px;margin-bottom:8px}
+.aws-folder-heading{display:flex;align-items:center;gap:7px;color:#41665f;font-size:12px}
+.aws-folder-heading button{display:flex;align-items:center;gap:5px;padding:5px 8px;font-size:12px}
+.aws-folder-heading .aws-folder-crumb{border:0;background:transparent}
+.aws-folder-add{margin-left:auto}
+.aws-folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:7px;margin-top:8px}
+.aws-folder-grid button{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:3px 7px;text-align:left;background:#f1eadb;padding:9px}
+.aws-folder-grid svg{grid-row:span 2;color:#a48752}.aws-folder-grid span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:12px}.aws-folder-grid small{font-size:10px}
+.aws-root .aws-quicklook-button{padding:5px;border:0;background:transparent;color:#41665f}
+.aws-quicklook{position:sticky;bottom:0;z-index:3;background:#fffdf7;border:1px solid #c5bbab;padding:12px;margin:12px 0;box-shadow:0 -5px 20px #17364415;max-height:45vh;overflow:auto}
+.aws-quicklook header{display:flex;align-items:center;gap:8px;margin-bottom:7px}.aws-quicklook header strong{flex:1;overflow-wrap:anywhere}.aws-quicklook header button{padding:4px}
+.aws-quicklook pre{font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;max-height:150px;overflow:auto;background:#f2eee4;padding:8px}
+.aws-quicklook img{display:block;max-width:100%;max-height:150px;object-fit:contain}
+.aws-quicklook>button{margin:7px 6px 0 0}
+.aws-reader-tools{flex-wrap:wrap;justify-content:flex-start;gap:5px}
+.aws-reader-tools button{font-size:11px;padding:5px 7px}
+.aws-reader-tools input[type=number]{width:55px;padding:3px}
+.aws-pdf-search{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:5px 7px;border-bottom:1px solid var(--ws-line)}
+.aws-pdf-search input{flex:1;min-width:100px;padding:5px 7px}.aws-pdf-search button{font-size:11px;padding:5px}
+.aws-pdf-matches{max-height:105px;overflow:auto;padding:5px 8px;border-bottom:1px solid var(--ws-line)}
+.aws-pdf-matches strong{font-size:11px}.aws-pdf-matches button{display:block;width:100%;text-align:left;font-size:11px;margin:3px 0;padding:4px;overflow-wrap:anywhere}
+.aws-reader-body.aws-reader-wide{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.aws-pdf-bookmarks button{padding:4px 7px;margin:2px;font-size:11px}
+.aws-image-view{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.aws-image-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px;border-bottom:1px solid var(--ws-line)}
+.aws-image-tools button{padding:5px 7px;font-size:11px}
+.aws-image-paper{min-height:0;flex:1;overflow:auto;text-align:center;background:#e9e5da;padding:10px}
+.aws-image-paper img{display:block;max-width:none!important;max-height:none!important;height:auto;object-fit:contain}
+@media(max-width:760px){.aws-today-note-grid{grid-template-columns:1fr}.aws-folder-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.aws-quicklook{max-height:40vh}}
