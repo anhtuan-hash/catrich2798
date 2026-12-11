@@ -2,7 +2,7 @@ name: Workspace isolated browser checks
 on:
   workflow_dispatch:
   push:
-    branches: [main, workspace-studio-foundation-v1, workspace-layout-hotfix, workspace-multi-account, workspace-editorial-redesign, workspace-library-v22, workspace-profiles-v23, workspace-sync-v24, workspace-conflicts-v25, workspace-workbench-v26, workspace-project-v27, workspace-analytics-v28, workspace-editor-v29, workspace-friendly-stable, workspace-friendly-polish, workspace-educator-editorial-v2, workspace-v2-scoped-release]
+    branches: [main, workspace-studio-foundation-v1, workspace-layout-hotfix, workspace-multi-account, workspace-editorial-redesign, workspace-library-v22, workspace-profiles-v23, workspace-sync-v24, workspace-conflicts-v25, workspace-workbench-v26, workspace-project-v27, workspace-analytics-v28, workspace-editor-v29, workspace-friendly-stable, workspace-friendly-polish, workspace-educator-editorial-v2, workspace-v2-scoped-release, workspace-open-layout-v2]
     paths:
       - '.github/workflows/workspace-browser-checks.yml'
       - 'scripts/test-workspace-browser.mjs'
