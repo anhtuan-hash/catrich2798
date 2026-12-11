@@ -1,15 +1,29 @@
-/* Siri-like perimeter only: physically bounded edge strips, no masks or full-screen painted gradients. */
-.av-siri-edge-glow,.av-screen-edge-koi{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;user-select:none!important;margin:0!important;padding:0!important;display:block!important;}
-.av-screen-edge-koi{z-index:990!important;}
-.av-siri-edge-glow{z-index:991!important;overflow:hidden!important;border-radius:12px;background:none!important;opacity:0;transition:opacity .35s ease;}
+/* Separate physically clipped strips: no mask, no full-screen paint. */
+.av-header-koi{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;display:block!important;pointer-events:none!important;user-select:none!important;z-index:-1!important;border-radius:inherit!important;background:transparent!important;margin:0!important;padding:0!important;}
+.av-siri-edge-glow{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;user-select:none!important;margin:0!important;padding:0!important;display:block!important;z-index:2147480000!important;overflow:hidden!important;border-radius:12px;background:none!important;opacity:0;transition:opacity .38s ease;}
 .av-siri-edge-glow[data-active="true"]{opacity:1;}
-/* No painted child is larger than 12px across its narrow dimension. */
-.av-siri-edge-glow>i,.av-siri-edge-glow>b,.av-siri-edge-glow::before,.av-siri-edge-glow::after{position:absolute!important;display:block!important;content:"";padding:0!important;margin:0!important;border:0!important;border-radius:0!important;box-sizing:border-box!important;overflow:hidden!important;pointer-events:none!important;mask:none!important;-webkit-mask:none!important;filter:none!important;box-shadow:none!important;animation:none;}
-.av-siri-edge-glow>i{inset:0 0 auto!important;width:100%!important;height:12px!important;background:linear-gradient(to bottom,#fff9,transparent 22%),linear-gradient(90deg,#75f4ed,#87b8ff,#c6a1ff,#ff9ede) top/100% 3px no-repeat,linear-gradient(90deg,#75f4ed55,#87b8ff55,#c6a1ff55,#ff9ede55) top/100% 5px no-repeat!important;}
-.av-siri-edge-glow>b{inset:auto 0 0!important;width:100%!important;height:12px!important;background:linear-gradient(to top,#fff9,transparent 22%),linear-gradient(90deg,#75f4ed,#87b8ff,#c6a1ff,#ff9ede) bottom/100% 3px no-repeat,linear-gradient(90deg,#75f4ed55,#87b8ff55,#c6a1ff55,#ff9ede55) bottom/100% 5px no-repeat!important;}
-.av-siri-edge-glow::before{inset:0 auto 0 0!important;width:12px!important;height:100%!important;background:linear-gradient(to right,#fff9,transparent 22%),linear-gradient(#75f4ed,#90ccff,#75f4ed) left/3px 100% no-repeat,linear-gradient(#75f4ed55,#90ccff55,#75f4ed55) left/5px 100% no-repeat!important;}
-.av-siri-edge-glow::after{inset:0 0 0 auto!important;width:12px!important;height:100%!important;background:linear-gradient(to left,#fff9,transparent 22%),linear-gradient(#ff9ede,#c6a1ff,#ff9ede) right/3px 100% no-repeat,linear-gradient(#ff9ede55,#c6a1ff55,#ff9ede55) right/5px 100% no-repeat!important;}
-.av-siri-edge-glow[data-active="true"]>i,.av-siri-edge-glow[data-active="true"]>b,.av-siri-edge-glow[data-active="true"]::before,.av-siri-edge-glow[data-active="true"]::after{animation:av-edge-breathe 5s ease-in-out infinite;}
-@keyframes av-edge-breathe{0%,100%{opacity:.65;}50%{opacity:1;}}
-@media(prefers-reduced-motion:reduce){.av-siri-edge-glow,.av-screen-edge-koi{display:none!important;}}
-html[data-motion-enabled="false"] :is(.av-siri-edge-glow,.av-screen-edge-koi){display:none!important;}
+/* Every illuminated pixel belongs to a strip at most 26px deep. */
+.av-siri-edge-glow>[data-edge]{position:absolute!important;display:block!important;padding:0!important;margin:0!important;border:0!important;box-sizing:border-box!important;overflow:hidden!important;pointer-events:none!important;background:none!important;}
+.av-siri-edge-glow>[data-edge="top"]{top:0;left:0;right:0;height:26px;}
+.av-siri-edge-glow>[data-edge="bottom"]{bottom:0;left:0;right:0;height:26px;}
+.av-siri-edge-glow>[data-edge="left"]{left:0;top:0;bottom:0;width:26px;}
+.av-siri-edge-glow>[data-edge="right"]{right:0;top:0;bottom:0;width:26px;}
+.av-siri-edge-glow>[data-edge]::before,.av-siri-edge-glow>[data-edge]::after{content:"";position:absolute;display:block;pointer-events:none;background:var(--edge-color);border-radius:12px;}
+.av-siri-edge-glow>[data-edge="top"]{--edge-color:linear-gradient(90deg,#58f2ec,#80b4ff 38%,#b69aff 68%,#ff8ed5);}
+.av-siri-edge-glow>[data-edge="bottom"]{--edge-color:linear-gradient(90deg,#58f2ec,#91aaff 36%,#d393ff 70%,#ff8ed5);}
+.av-siri-edge-glow>[data-edge="left"]{--edge-color:linear-gradient(#58f2ec,#7abfff 55%,#58f2ec);}
+.av-siri-edge-glow>[data-edge="right"]{--edge-color:linear-gradient(#ff8ed5,#b69aff 55%,#ff8ed5);}
+.av-siri-edge-glow>[data-edge="top"]::before{top:-3px;left:0;right:0;height:13px;}
+.av-siri-edge-glow>[data-edge="bottom"]::before{bottom:-3px;left:0;right:0;height:13px;}
+.av-siri-edge-glow>[data-edge="left"]::before{left:-3px;top:0;bottom:0;width:13px;}
+.av-siri-edge-glow>[data-edge="right"]::before{right:-3px;top:0;bottom:0;width:13px;}
+.av-siri-edge-glow>[data-edge]::before{filter:blur(8px);opacity:.86;}
+.av-siri-edge-glow>[data-edge="top"]::after{top:0;left:0;right:0;height:5px;}
+.av-siri-edge-glow>[data-edge="bottom"]::after{bottom:0;left:0;right:0;height:5px;}
+.av-siri-edge-glow>[data-edge="left"]::after{left:0;top:0;bottom:0;width:5px;}
+.av-siri-edge-glow>[data-edge="right"]::after{right:0;top:0;bottom:0;width:5px;}
+.av-siri-edge-glow>[data-edge]::after{box-shadow:inset 0 0 2px #fffc;opacity:.94;}
+.av-siri-edge-glow[data-active="true"]>[data-edge]::before{animation:av-edge-breathe 4.5s ease-in-out infinite;}
+@keyframes av-edge-breathe{0%,100%{opacity:.60;filter:blur(7px);}50%{opacity:1;filter:blur(10px);}}
+@media(prefers-reduced-motion:reduce){.av-siri-edge-glow,.av-header-koi{display:none!important;}}
+html[data-motion-enabled="false"] :is(.av-siri-edge-glow,.av-header-koi){display:none!important;}
