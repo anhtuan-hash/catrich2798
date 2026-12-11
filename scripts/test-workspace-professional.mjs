@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {professionalActions,professionalScope,assignmentPayloads,professionalProgressRows,professionalCsv,submissionAllowed} from '../src/features/workspace/professionalWorkflow.js';
+import {professionalActions,professionalScope,assignmentPayloads,professionalProgressRows,professionalCsv,submissionAllowed,professionalManagedReport,professionalOverdue,professionalReportText} from '../src/features/workspace/professionalWorkflow.js';
 const item={owner_id:'head',assignee_ids:['teacher'],status:'assigned'};
 assert.deepEqual(professionalActions(item,'teacher'),['accepted','in_progress','submitted']);
 assert.deepEqual(professionalActions(item,'other',true),[]);
@@ -31,3 +31,9 @@ assert.equal(submissionAllowed(item,'head'),false);
 assert.equal(submissionAllowed({...item,status:'submitted'},'teacher'),false);
 assert.equal(submissionAllowed({...item,status:'changes_requested'},'teacher'),true);
 console.log('Submission eligibility passed');
+
+const report=professionalManagedReport(work,owner,'2026-12-11',v=>v.slice(0,10),true);
+assert.deepEqual(report,{total:3,done:1,review:1,open:1,overdue:1,percent:33,teachers:1,limited:true});
+assert.equal(professionalOverdue({...item,status:'submitted',due_at:'2026-12-01'},'2026-12-11',v=>v.slice(0,10)),false);
+assert.ok(professionalReportText(report,'2026-12-11').includes('Chưa đầy đủ'));
+console.log('Managed report and overdue consistency passed');

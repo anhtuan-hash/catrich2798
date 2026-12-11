@@ -38,7 +38,7 @@ export function professionalProgressRows(rows,owner,today,dayOf){
    if(['approved','completed'].includes(item.status))p.done++;
    else if(item.status==='submitted')p.review++;
    else p.open++;
-   if(item.due_at&&!['approved','completed','submitted'].includes(item.status)&&dayOf(item.due_at)<today)p.overdue++;
+   if(professionalOverdue(item,today,dayOf))p.overdue++;
    map.set(id,p);
   }
  }
@@ -51,3 +51,17 @@ export function professionalCsv(rows,en=false){
 }
 
 export function submissionAllowed(item,userId){return !!(item&&Array.isArray(item.assignee_ids)&&item.assignee_ids.includes(userId)&&['assigned','accepted','in_progress','changes_requested'].includes(item.status));}
+
+export function professionalOverdue(item,today,dayOf){
+ return !!(item?.due_at&&['assigned','accepted','in_progress','changes_requested'].includes(item.status)&&dayOf(item.due_at)<today);
+}
+export function professionalManagedReport(rows,owner,today,dayOf,limited=false){
+ const unique=[...new Map(rows.filter(x=>x.id&&x.owner_id===owner).map(x=>[x.id,x])).values()];
+ const active=unique.filter(x=>!['draft','archived','cancelled'].includes(x.status));
+ const done=active.filter(x=>['approved','completed'].includes(x.status)).length;
+ const review=active.filter(x=>x.status==='submitted').length;
+ return {total:active.length,done,review,open:active.length-done-review,overdue:active.filter(x=>professionalOverdue(x,today,dayOf)).length,percent:active.length?Math.round(done*100/active.length):0,teachers:professionalProgressRows(unique,owner,today,dayOf).length,limited};
+}
+export function professionalReportText(r,today,en=false){
+ return (en?['MANAGED PROFESSIONAL WORK — DRAFT','Snapshot date: '+today,'Teachers represented: '+r.teachers,'Active and completed items: '+r.total,'Completed: '+r.done,'Awaiting review: '+r.review,'In progress: '+r.open,'Overdue (not submitted): '+r.overdue,'Completion: '+r.percent+'%','Coverage: '+(r.limited?'Partial; more records available.':'Loaded records in your management scope.'),'Verify against official records before submitting.']:['BÁO CÁO CÔNG VIỆC CHUYÊN MÔN — BẢN NHÁP','Ngày tổng hợp: '+today,'Giáo viên có nhiệm vụ: '+r.teachers,'Nhiệm vụ đang xử lý và đã hoàn thành: '+r.total,'Hoàn thành: '+r.done,'Chờ duyệt: '+r.review,'Đang xử lý: '+r.open,'Quá hạn chưa nộp: '+r.overdue,'Tỷ lệ hoàn thành: '+r.percent+'%','Phạm vi: '+(r.limited?'Chưa đầy đủ; còn dữ liệu chưa tải.':'Dữ liệu đã tải thuộc phạm vi quản lý của tài khoản.'),'Đối chiếu hồ sơ chính thức trước khi nộp.']).join('\n');
+}
