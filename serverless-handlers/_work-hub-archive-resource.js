@@ -1,11 +1,13 @@
 import crypto from 'node:crypto';
-import { ensureFolder, getConnection, resourceCategoryFolderName, uploadFile } from '../server/api/_googleDrive.js';
+import { ensureFolder, getConnection, resourceCategoryFolderName, uploadFile, driveFetch } from '../server/api/_googleDrive.js';
 import { normaliseResourceCategory } from '../server/api/_resourceCategoryFolders.js';
 import { appendApiAudit, createRequestId, enforceRateLimit, requireApprovedUser, sendJson } from '../server/api/_security.js';
 
+import { driveArchiveFileId, assertDriveArchiveSource } from '../server/api/_workHubArchivePolicy.js';
+
 const MAX_ARCHIVE_BYTES = 25 * 1024 * 1024;
-const COMMENT_COLUMNS = 'id,item_id,author_id,body,attachments,created_at,updated_at';
-const WORK_ITEM_COLUMNS = 'id,title';
+const COMMENT_COLUMNS = 'id,item_id,author_id,body,comment_type,attachments,created_at,updated_at';
+const WORK_ITEM_COLUMNS = 'id,title,owner_id,assignee_ids,status';
 const RESOURCE_COLUMNS = [
   'id', 'title', 'description', 'category', 'grade', 'school_year', 'unit_name', 'cefr', 'skills', 'tags',
   'source', 'copyright_status', 'visibility', 'allow_download', 'status', 'is_featured', 'uploader_id',
@@ -79,6 +81,16 @@ export default async function handler(req, res) {
     const attachments = Array.isArray(comment.attachments) ? comment.attachments : [];
     const attachment = attachments.find((entry) => attachmentPath(entry) === requestedPath);
     if (!attachment) throw new Error('Tệp không còn thuộc phản hồi này.');
+    const fileId = driveArchiveFileId(attachment);
+    let driveSource = null;
+    if (fileId || attachment.provider === 'google-drive' || attachment.bucket === 'google-drive') {
+      if (!fileId) throw new Error('Mã tệp Google Drive không hợp lệ.');
+      if (req.body?.confirmDepartmentShare !== true) throw new Error('Cần xác nhận chia sẻ học liệu với tổ chuyên môn.');
+      const { accessToken } = await getConnection();
+      const file = await driveFetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(fileId)+'?fields=id,size,trashed,appProperties,mimeType', accessToken);
+      const size = assertDriveArchiveSource({file,item,comment,attachment,userId:context.user.id,role:context.role,maxBytes:MAX_ARCHIVE_BYTES});
+      driveSource = {accessToken,size,mimeType:file.mimeType};
+    }
 
     if (attachment.library_resource_id) {
       const { data: existingResource } = await context.adminClient
@@ -97,9 +109,18 @@ export default async function handler(req, res) {
 
     const bucket = cleanText(attachment.bucket || 'work-hub-submissions', 120);
     const sourcePath = attachmentPath(attachment);
-    const { data: sourceBlob, error: downloadError } = await context.adminClient.storage.from(bucket).download(sourcePath);
-    if (downloadError || !sourceBlob) throw new Error(downloadError?.message || 'Không thể đọc tệp nộp từ kho lưu trữ.');
-
+    let sourceBlob;
+    if (driveSource) {
+      const response = await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(fileId)+'?alt=media',{headers:{Authorization:'Bearer '+driveSource.accessToken},cache:'no-store'});
+      if(!response.ok||!response.body)throw new Error('Không thể tải tệp hồ sơ từ Google Drive.');
+      const reader=response.body.getReader();const chunks=[];let received=0;
+      try{while(true){const {done,value}=await reader.read();if(done)break;received+=value.byteLength;if(received>MAX_ARCHIVE_BYTES||received>driveSource.size){await reader.cancel();throw new Error('Dung lượng tệp đã thay đổi.');}chunks.push(value);}}finally{reader.releaseLock();}
+      if(received!==driveSource.size)throw new Error('Dung lượng tệp đã thay đổi.');
+      sourceBlob=new Blob(chunks,{type:driveSource.mimeType||'application/octet-stream'});
+    }else{
+      const result=await context.adminClient.storage.from(bucket).download(sourcePath);
+      if(result.error||!result.data)throw new Error(result.error?.message||'Không thể đọc tệp nộp từ kho lưu trữ.');sourceBlob=result.data;
+    }
     const buffer = Buffer.from(await sourceBlob.arrayBuffer());
     if (!buffer.length) throw new Error('Tệp nộp không có dữ liệu.');
     if (buffer.length > MAX_ARCHIVE_BYTES) throw new Error('Tệp vượt quá giới hạn lưu trữ 25 MB.');
@@ -109,7 +130,7 @@ export default async function handler(req, res) {
       .from('resource_items')
       .select(RESOURCE_COLUMNS)
       .eq('checksum', checksum)
-      .neq('status', 'archived')
+      .eq('status','approved').eq('visibility','department').is('deleted_at',null)
       .limit(1)
       .maybeSingle();
 
@@ -221,6 +242,7 @@ export default async function handler(req, res) {
       .from('work_hub_comments')
       .update({ attachments: nextAttachments, updated_at: now })
       .eq('id', comment.id)
+      .eq('updated_at',comment.updated_at)
       .select(COMMENT_COLUMNS)
       .single();
     if (updateError) throw new Error(updateError.message);
