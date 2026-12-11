@@ -224,3 +224,11 @@ assert.deepEqual(JSON.parse(backupPayload([notebookFixture])).records[0],noteboo
 assert.deepEqual(JSON.parse(backupPayload([notebookFixture,{id:'file-a',kind:'document',localOnly:true}])).records,[]);
 assert.ok(noteExportText(notebookFixture,'Biên bản họp','plan.pdf').includes('Tài liệu liên kết: plan.pdf'));
 console.log('Notebook templates, tags, export metadata and linked-document privacy passed.');
+
+const metadataRecovery={schemaVersion:1,records:[{id:'doc1',kind:'document',name:'meeting.txt'},{id:'note1',kind:'note',title:'Meeting',noteType:'meeting',tags:['HKI','HKI'],documentId:'doc1',pinned:true},{id:'task1',kind:'task',title:'Review',status:'doing',priority:'high'}]};
+let metadataSequence=0;const metadataPlan=planLocalRecovery(metadataRecovery,new Map([['doc1',new Blob(['meeting'],{type:'text/plain'})]]),()=>String(++metadataSequence));
+const restoredNote=metadataPlan.records.find(r=>r.kind==='note');
+assert.equal(restoredNote.noteType,'meeting');assert.deepEqual(restoredNote.tags,['HKI']);assert.equal(restoredNote.documentId,metadataPlan.records.find(r=>r.kind==='document').id);assert.equal(restoredNote.pinned,true);
+assert.equal(metadataPlan.records.find(r=>r.kind==='task').priority,'high');assert.equal(metadataPlan.records.find(r=>r.kind==='task').status,'doing');assert.ok(metadataPlan.records.every(r=>r.localOnly));
+assert.deepEqual(JSON.parse(backupPayload(metadataPlan.records)).records,[]);
+console.log('Recovery preserves note metadata, remaps linked files, keeps task state and isolates private copies.');
