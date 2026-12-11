@@ -43,6 +43,7 @@ try{
 
 
  await nav('Thư viện tài liệu');
+ await page.getByRole('button',{name:'Tạo tài liệu',exact:true}).click();
  await page.getByPlaceholder('Tên tài liệu mới').fill('browser-regression');
  await page.getByRole('button',{name:'Tạo văn bản',exact:true}).click();
  const editor=page.locator('.aws-viewer textarea');
@@ -81,10 +82,12 @@ try{
  assert.deepEqual(officeResult,{oldCells:['Shared','Shared'],newCells:['Edited cell','Shared'],formulaPreserved:true,oldSlide:'Slide original',newSlide:'Slide edited'});
  console.log('PASS: Chromium XLSX shared-string isolation, formula preservation and PPTX text patch.');
  await nav('Nhiệm vụ');
+ await page.getByRole('button',{name:'Thêm nhiệm vụ',exact:true}).click();
  await page.getByPlaceholder('Tiêu đề',{exact:true}).fill('Browser task');
- await page.getByRole('button',{name:'Tạo mới',exact:true}).click();
+ await page.getByRole('button',{name:'Lưu công việc',exact:true}).click();
  const task=page.locator('.aws-task-card').filter({hasText:'Browser task'});
  await expect(task).toBeVisible();
+ await task.locator('summary').click();
  await task.getByLabel('Trạng thái',{exact:true}).selectOption('doing');
  await task.getByLabel('Ưu tiên',{exact:true}).selectOption('high');
  await expect(task.getByLabel('Trạng thái',{exact:true})).toHaveValue('doing');
@@ -203,15 +206,17 @@ try{
  console.log('PASS: workbench quick-open, safe close/reopen, vertical split and pane swap.');
  await page.evaluate(()=>window.workspaceFixture.render('project-notebook-test'));
  await nav('Dự án');
+ await page.getByRole('button',{name:'Tạo dự án',exact:true}).click();
  await page.getByPlaceholder('Tiêu đề',{exact:true}).fill('English research');
  await page.getByPlaceholder('Nội dung',{exact:true}).fill('Corpus analysis');
- await page.getByRole('button',{name:'Tạo mới',exact:true}).click();
+ await page.getByRole('button',{name:'Lưu dự án',exact:true}).click();
  await expect(page.locator('.aws-project-card')).toContainText('English research');
  await nav('Sổ tay');
+ await page.getByRole('button',{name:'Viết ghi chú mới',exact:true}).click();
  await page.getByPlaceholder('Tiêu đề',{exact:true}).fill('Ghi chú nghiên cứu');
  await page.getByPlaceholder('Nội dung',{exact:true}).fill('Phân tích ngữ liệu');
  await page.getByLabel('Gắn dự án',{exact:true}).selectOption({label:'English research'});
- await page.getByRole('button',{name:'Tạo mới',exact:true}).click();
+ await page.getByRole('button',{name:'Lưu ghi chú',exact:true}).click();
  await expect(page.locator('.aws-note-card')).toContainText('Ghi chú nghiên cứu');
  await page.getByPlaceholder('Tìm ghi chú',{exact:true}).fill('phan tich ngu lieu');
  await expect(page.locator('.aws-note-card')).toHaveCount(1);
@@ -237,6 +242,7 @@ try{
  console.log('PASS: dashboard date range, activity calendar and project drill-down.');
  await page.evaluate(()=>window.workspaceFixture.render('editor-pro-test'));
  await nav('Thư viện tài liệu');
+ await page.getByRole('button',{name:'Tạo tài liệu',exact:true}).click();
  await page.getByPlaceholder('Tên tài liệu mới').fill('editor-pro.md');
  await page.getByRole('button',{name:'Tạo văn bản',exact:true}).click();
  const proEditor=page.locator('.aws-text-editor textarea');
@@ -255,6 +261,13 @@ try{
  console.log('PASS: document editor literal replacement, wrap control and durable draft recovery.');
  await nav('Tổng quan');
  await expect(page.locator('.aws-today')).toBeVisible();
+ await nav('Thư viện tài liệu');
+ await expect(page.locator('.aws-compose')).toHaveCount(0);
+ await expect(page.locator('.aws-library-advanced')).toHaveCount(0);
+ await page.getByRole('button',{name:'Bộ lọc',exact:true}).click();
+ await expect(page.locator('.aws-library-advanced')).toBeVisible();
+ await page.getByRole('button',{name:'Bộ lọc',exact:true}).click();
+ await nav('Tổng quan');
  await expect(page.locator('.aws-dashboard-pro')).toHaveCount(0);
  await page.locator('.aws-today-actions').getByRole('button',{name:'Viết ghi chú',exact:true}).click();
  await expect(page.getByPlaceholder('Tiêu đề',{exact:true})).toBeFocused();
