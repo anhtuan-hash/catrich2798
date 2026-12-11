@@ -1,0 +1,25 @@
+/* Global document-flow contract.
+   General pages have one natural vertical document; footer follows content.
+   Fullscreen media, live activities and specialized home retain own geometry.
+   Local tables, dialogs and explicit editor panes keep their intentional scroll. */
+html body #root#root#root#root .app-shell[data-page-flow="document"]{
+ height:auto!important;min-height:100dvh!important;max-height:none!important;
+ overflow-y:visible!important;overflow-x:clip!important;
+}
+html body #root#root#root#root .app-shell[data-page-flow="document"] > main#bes-main-content{
+ height:auto!important;min-height:0!important;max-height:none!important;
+ flex:1 0 auto!important;overflow-y:visible!important;overflow-x:clip!important;
+ contain:none!important;aspect-ratio:auto!important;
+}
+html body #root#root#root#root .app-shell[data-page-flow="document"] > main#bes-main-content > .bqa-content-safe-frame{
+ height:auto!important;min-height:0!important;max-height:none!important;
+ overflow-y:visible!important;overflow-x:clip!important;contain:none!important;
+ aspect-ratio:auto!important;border:0!important;box-shadow:none!important;background:transparent!important;
+}
+html body #root#root#root#root .app-shell[data-page-flow="document"] > footer[data-app-shell-footer="true"]{
+ position:relative!important;inset:auto!important;flex:0 0 auto!important;
+ height:auto!important;max-height:none!important;overflow:visible!important;
+}
+html body #root#root#root#root .app-shell[data-page-flow="document"] [data-layout-flow="document"]{
+ height:auto!important;max-height:none!important;overflow:visible!important;
+}

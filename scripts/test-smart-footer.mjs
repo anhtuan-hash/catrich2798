@@ -1,1 +1,14 @@
-import assert from 'node:assert/strict';import fs from 'node:fs';import {nextFooterStage} from '../src/features/fluid-motion/gestureController.mjs';assert.equal(nextFooterStage(0,false,100,true),0);assert.equal(nextFooterStage(0,true,31,true),0);assert.equal(nextFooterStage(0,true,32,true),1);assert.equal(nextFooterStage(1,true,100,false),1);assert.equal(nextFooterStage(1,true,32,true),2);assert.equal(nextFooterStage(2,true,100,true),2);const src=fs.readFileSync('src/components/Footer.jsx','utf8'),css=fs.readFileSync('src/components/SiteFooter.css','utf8');assert.match(src,/usedId===id/);assert.match(src,/inert=\{stage !== 2\}/);assert.match(src,/interactive && !home/);assert.doesNotMatch(src,/scrollIntoView|requestAnimationFrame\(follow\)/);assert.match(css,/grid-template-rows:0fr/);assert.match(css,/grid-template-rows:1fr/);assert.match(css,/prefers-reduced-motion:reduce/);console.log('PASS: footer two-gesture state, shared input, accessibility and no delayed scroll loop.');
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const src=fs.readFileSync('src/components/Footer.jsx','utf8');
+const css=fs.readFileSync('src/components/SiteFooter.css','utf8');
+const report=fs.readFileSync('src/pages/BrianTeamPortal.jsx','utf8');
+assert.match(src,/av-footer-always-open/);
+assert.match(src,/<div className="av-footer-details"><div className="av-footer-details-inner">\{details\}/);
+assert.doesNotMatch(src,/useFooterReveal|setFooterStage|data-footer-stage|av-footer-reveal|inert=\{stage|subscribeGestures/);
+assert.match(css,/av-footer-always-open\[data-app-shell-footer="true"\][\s\S]*?position:relative!important/);
+assert.match(css,/av-footer-details-inner[\s\S]*?visibility:visible!important/);
+assert.doesNotMatch(css,/grid-template-rows:0fr|data-footer-stage|av-footer-live-height/);
+assert.doesNotMatch(report,/footerHeight|--mr-studio-available/);
+assert.match(report,/data-layout-flow="document"/);
+console.log('PASS: permanent full footer, natural flow, report is independent of footer height.');

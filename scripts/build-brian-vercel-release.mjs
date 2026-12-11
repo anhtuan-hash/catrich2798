@@ -12,6 +12,7 @@ const checks=[
   ['node',['scripts/test-hue-in-motion.mjs']],
   ['node',['scripts/test-morphing-hero.mjs']],
   ['node',['scripts/test-smart-footer.mjs']],
+  ['node',['scripts/test-document-flow.mjs']],
   ['node',['scripts/test-fluid-motion.mjs']],
   ['node',['scripts/test-egress-bootstrap.mjs']],
   ['node',['scripts/test-egress-font-sources.mjs']],

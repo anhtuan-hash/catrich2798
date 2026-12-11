@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Award, BarChart3, BookOpenCheck, CalendarRange, FileText, UsersRound } from 'lucide-react';
 import { isDepartmentLeaderRole } from '../utils/roles.js';
 import MonthlyReportsWorkspace from './MonthlyReportsWorkspace.jsx';
@@ -71,31 +71,5 @@ export default function BrianTeamPortal(props) {
 }
 
 function PersonalReportFrame({navigation,currentUser}){
-  const ref=useRef(null);
-  useEffect(()=>{
-    const shell=ref.current;
-    if(!shell)return;
-    let raf=0;
-    const measure=()=>{
-      const r=shell.getBoundingClientRect();
-      const footer=shell.closest('.app-shell')?.querySelector(':scope > .footer, :scope > footer');
-      const footerHeight=footer?.getBoundingClientRect().height||0;
-      const footerStyle=footer?getComputedStyle(footer):null;
-      const margins=footerStyle?(parseFloat(footerStyle.marginTop)||0)+(parseFloat(footerStyle.marginBottom)||0):0;
-      // Reserve the collapsed global footer, not its expanded overlay.
-      const reserve=Math.min(110,footerHeight+margins)||48;
-      const height=Math.max(320,window.innerHeight-Math.max(0,r.top+window.scrollY)-reserve-10);
-      const next=height+'px';
-      if(shell.style.getPropertyValue('--mr-studio-available')!==next)shell.style.setProperty('--mr-studio-available',next);
-    };
-    const schedule=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(measure);};
-    const ro=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
-    const app=shell.closest('.app-shell');
-    const chrome=app?.querySelector('.bes-top-chrome'),footer=app?.querySelector(':scope > .footer, :scope > footer');
-    if(chrome)ro?.observe(chrome);if(footer)ro?.observe(footer);
-    window.addEventListener('resize',schedule);window.visualViewport?.addEventListener('resize',schedule);
-    schedule();
-    return()=>{cancelAnimationFrame(raf);ro?.disconnect();window.removeEventListener('resize',schedule);window.visualViewport?.removeEventListener('resize',schedule);};
-  },[]);
-  return <div ref={ref} className="btp-shell mr-has-interactive-hero mr-studio-shell"><div className="btp-report-grid mr-paged-studio"><MonthlyReportsWorkspace currentUser={currentUser} studioNavigation={navigation}/></div></div>;
+  return <div className="btp-shell mr-has-interactive-hero mr-studio-shell" data-layout-flow="document"><div className="btp-report-grid mr-paged-studio"><MonthlyReportsWorkspace currentUser={currentUser} studioNavigation={navigation}/></div></div>;
 }

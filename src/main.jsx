@@ -3,6 +3,7 @@ import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'rea
 import { createRoot } from 'react-dom/client';
 import { useAssessmentScrapbookActive } from './features/assessment-scrapbook/theme.js';
 import './index.css';
+import './styles/GlobalDocumentFlow.css';
 import './styles/v1093.css';
 import './styles/v1095.css';
 import './styles/v1096.css';
@@ -648,6 +649,7 @@ function App() {
       <div
         className="app-shell metro-shell metro-clean-system"
         data-route={currentRoute}
+        data-page-flow={['home','slideshow','board-live','classroom-join','homeroom-portal','quest-join','gallery-create'].includes(currentRoute)||publicMuseum ? 'specialized' : 'document'}
         data-hue-editorial={hueEditorial ? 'on' : undefined}
         data-hue-navigation={usesHueSite && (currentUser || hueEditorial) ? 'on' : undefined}
         data-christmas={christmas !== 'off' ? 'on' : undefined}

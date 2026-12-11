@@ -1,7 +1,7 @@
 /* Personal report studio only. No global header/footer or shared artwork rules. */
 html body #root#root#root#root .app-shell .btp-shell.mr-studio-shell{min-height:0!important;height:auto!important;max-height:none!important;padding:0!important;margin:0!important;background:transparent!important;--mrs-paper:#fffdf8;--mrs-ink:#142f40;--mrs-line:#dfd6c8;--mrs-red:#a32328;--mrs-soft:#f5eee4;--mrs-muted:#65717a;}
 html[data-theme="dark"] body #root#root#root#root .app-shell .btp-shell.mr-studio-shell{--mrs-paper:#202932;--mrs-ink:#edf1f5;--mrs-line:#3c4954;--mrs-red:#be5055;--mrs-soft:#29343f;--mrs-muted:#aebcc6;}
-html body #root#root#root#root .app-shell .mr-studio-shell .btp-report-grid.mr-paged-studio{width:100%!important;max-width:none!important;min-height:0!important;height:var(--mr-studio-available,calc(100dvh - 145px))!important;max-height:none!important;margin:0!important;padding:0 0 8px!important;display:grid!important;grid-template-columns:minmax(168px, .85fr) minmax(0, 2.35fr) minmax(218px,1.02fr)!important;grid-template-rows:auto auto minmax(0,1fr)!important;grid-template-areas:"lead lead lead" "tabs tabs tabs" "pages editor status"!important;gap:10px 12px!important;align-items:stretch!important;overflow:visible!important;box-sizing:border-box!important;color:var(--mrs-ink);}
+html body #root#root#root#root .app-shell .mr-studio-shell .btp-report-grid.mr-paged-studio{width:100%!important;max-width:none!important;min-height:0!important;height:auto!important;max-height:none!important;margin:0!important;padding:0 0 8px!important;display:grid!important;grid-template-columns:minmax(168px, .74fr) minmax(0, 2.65fr) minmax(218px,.9fr)!important;grid-template-rows:auto auto auto!important;grid-template-areas:"lead lead lead" "tabs tabs tabs" "pages editor status"!important;gap:12px 20px!important;align-items:start!important;overflow:visible!important;box-sizing:border-box!important;color:var(--mrs-ink);}
 html body #root#root#root#root .app-shell .mr-studio-shell .mr-paged-studio > .mr-report-lead{grid-area:lead!important;position:relative!important;inset:auto!important;transform:none!important;translate:none!important;z-index:1!important;width:100%!important;max-width:none!important;margin:0!important;align-self:start!important;flex-shrink:0!important;}
 .mr-studio-hero-actions{position:absolute;z-index:8;right:clamp(12px,2.5vw,36px);bottom:12px;display:flex;gap:10px;align-items:center;}
 .mr-studio-hero-actions button{display:grid;justify-items:center;gap:4px;border:1px solid #e5d3c0;border-radius:14px;background:#fffdf3ef;color:#a32328;min-width:64px;padding:9px 10px;font:600 11px/1.2 system-ui;cursor:pointer;}
@@ -12,7 +12,7 @@ html body #root#root#root#root .app-shell .mr-studio-shell .mr-paged-studio > .m
 html body #root#root#root#root .app-shell .mr-studio-shell .mr-studio-tabs>.btp-switcher{position:relative!important;inset:auto!important;transform:none!important;translate:none!important;width:100%!important;max-width:none!important;margin:0!important;padding:4px 6px!important;min-height:0!important;border:1px solid var(--mrs-line)!important;border-radius:12px!important;background:var(--mrs-paper)!important;box-shadow:none!important;}
 html body #root#root#root#root .app-shell .mr-studio-shell .mr-studio-tabs>.btp-switcher button{min-height:32px!important;padding:5px 13px!important;font-size:12px!important;}
 html body #root#root#root#root .app-shell .mr-studio-shell .mr-studio-tabs>.btp-switcher button.is-active{background:var(--mrs-red)!important;color:white!important;border-color:transparent!important;}
-.mr-studio-pages,.mr-studio-status{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;border:1px solid var(--mrs-line);border-radius:14px;background:var(--mrs-paper);padding:12px;box-sizing:border-box;color:var(--mrs-ink);}
+ .mr-studio-pages,.mr-studio-status{min-width:0;min-height:0;height:auto;max-height:none;overflow:visible;border:0;border-radius:0;background:transparent;padding:12px 0;box-sizing:border-box;color:var(--mrs-ink);}
 .mr-studio-pages{grid-area:pages;display:flex;flex-direction:column;gap:8px;}
 .mr-studio-pages-title{display:flex;justify-content:space-between;align-items:center;padding:4px 3px 8px;border-bottom:1px solid var(--mrs-line);font-size:13px;gap:5px;}
 .mr-studio-pages-title small{color:var(--mrs-muted);white-space:nowrap;}
@@ -27,8 +27,8 @@ html body #root#root#root#root .app-shell .mr-studio-shell .mr-studio-tabs>.btp-
 .mr-studio-empty-dot{width:10px;height:10px;border:1px solid currentColor;border-radius:50%;opacity:.6;}
 .mr-studio-pages>button .mr-studio-check{color:#158052;width:13px;height:13px;}
 .mr-studio-pages>button.is-current .mr-studio-check{color:#fff;}
-html body #root#root#root#root .app-shell .mr-studio-shell .mr-paged-studio>.mr-paged-editor{grid-area:editor!important;display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;height:100%!important;max-height:none!important;max-width:none!important;overflow:hidden!important;padding:0!important;margin:0!important;border:1px solid var(--mrs-line)!important;border-radius:14px!important;background:var(--mrs-paper)!important;box-shadow:none!important;}
-html body #root#root#root#root .app-shell .mr-studio-shell .mr-paged-editor>.mr-form-stack{display:block!important;flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:auto!important;overscroll-behavior:contain!important;padding:0!important;margin:0!important;}
+html body #root#root#root#root .app-shell .mr-studio-shell .mr-paged-studio>.mr-paged-editor{grid-area:editor!important;display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;height:auto!important;max-height:none!important;max-width:none!important;overflow:visible!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;}
+html body #root#root#root#root .app-shell .mr-studio-shell .mr-paged-editor>.mr-form-stack{display:block!important;flex:0 0 auto!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important;margin:0!important;}
 html body #root#root#root#root .app-shell .mr-studio-shell .mr-paged-editor .mr-form-stack>.mr-section[hidden]{display:none!important;}
 html body #root#root#root#root .app-shell .mr-studio-shell .mr-paged-editor .mr-form-stack>.mr-section:not([hidden]){display:block!important;width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;padding:0!important;margin:0!important;overflow:visible!important;box-shadow:none!important;border:0!important;border-radius:0!important;background:transparent!important;--section-accent:var(--mrs-red)!important;--section-soft:var(--mrs-soft)!important;}
 html body #root#root#root#root .app-shell .mr-studio-shell .mr-paged-editor .mr-section>header{display:grid!important;grid-template-columns:34px minmax(0,1fr) auto!important;min-height:0!important;padding:12px 14px!important;background:var(--mrs-paper)!important;border-bottom:1px solid var(--mrs-line)!important;box-shadow:none!important;}
@@ -80,5 +80,25 @@ html body #root#root#root#root .app-shell .mr-studio-shell .mr-paged-editor>:is(
 }
 @media(max-width:660px){
  html body #root#root#root#root .app-shell .mr-studio-shell .btp-report-grid.mr-paged-studio{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto auto auto!important;grid-template-areas:"lead" "tabs" "pages" "editor" "status"!important;}
- .mr-studio-hero-actions{position:relative;right:auto;bottom:auto;flex-wrap:wrap;gap:5px;margin-top:8px;}.mr-studio-hero-actions button{min-width:48px;padding:5px;font-size:10px;}.mr-studio-hero-actions button svg{width:16px;height:16px;}.mr-paged-editor{max-height:65dvh!important;}.mr-studio-actions>div{grid-template-columns:1fr 1fr;}
+ .mr-studio-hero-actions{position:relative;right:auto;bottom:auto;flex-wrap:wrap;gap:5px;margin-top:8px;}.mr-studio-hero-actions button{min-width:48px;padding:5px;font-size:10px;}.mr-studio-hero-actions button svg{width:16px;height:16px;}.mr-studio-actions>div{grid-template-columns:1fr 1fr;}
+}
+
+/* Open editorial page, not a dashboard box: only actual fields and controls
+   own borders. Footer must never determine the editor's available height. */
+html body #root#root#root#root .app-shell .mr-studio-shell .mr-paged-studio > :is(.mr-studio-pages,.mr-studio-status){
+ height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;align-self:start!important;
+}
+html body #root#root#root#root .app-shell .mr-studio-shell .mr-paged-editor .mr-section>header{
+ background:transparent!important;padding:14px 0!important;
+}
+html body #root#root#root#root .app-shell .mr-studio-shell .mr-paged-editor .mr-section-body{padding:16px 0!important;}
+html body #root#root#root#root .app-shell .mr-studio-shell .mr-paged-editor .mr-studio-pager{
+ background:transparent!important;padding:14px 0!important;margin-top:8px!important;
+}
+html body #root#root#root#root .app-shell .mr-studio-shell .mr-paged-editor .mr-field textarea{font-weight:400!important;min-height:120px!important;}
+@media(min-width:1000px){
+ html body #root#root#root#root .app-shell .mr-studio-shell .mr-paged-editor{border-inline:1px solid var(--mrs-line)!important;padding-inline:20px!important;}
+}
+@media(max-width:999px),(max-height:679px){
+ html body #root#root#root#root .app-shell .mr-studio-shell .mr-paged-studio>.mr-studio-pages{overflow-x:auto!important;}
 }
