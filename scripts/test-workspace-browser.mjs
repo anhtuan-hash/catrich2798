@@ -316,6 +316,23 @@ try{
  await page.reload();await page.waitForFunction(()=>!!window.workspaceFixture);await page.evaluate(()=>window.workspaceFixture.render('library-functional-test'));await nav('Thư viện tài liệu');
  await expect(page.getByText('settings-data.json',{exact:true})).toBeVisible();
  console.log('PASS: actual document format and privacy, persistent IndexedDB, ZIP contents, accessible Drive connection state.');
+ await page.getByText('settings-data.json',{exact:true}).click();
+ const jsonEditor=page.locator('.aws-viewer textarea');
+ await expect(jsonEditor).toHaveValue('{}\n');
+ await jsonEditor.fill('{"draft":true}');
+ await expect(page.locator('.aws-draft-state')).toContainText('Bản nháp đã lưu trên thiết bị');
+ await page.reload();await page.waitForFunction(()=>!!window.workspaceFixture);await page.evaluate(()=>window.workspaceFixture.render('library-functional-test'));await nav('Bàn làm việc');
+ await expect(jsonEditor).toHaveValue('{"draft":true}');
+ await expect(page.locator('.aws-draft-state')).toContainText('Bản nháp đã lưu trên thiết bị');
+ page.once('dialog',dialog=>dialog.dismiss());
+ await page.getByRole('button',{name:'Hủy bản nháp',exact:true}).click();
+ await expect(jsonEditor).toHaveValue('{"draft":true}');
+ page.once('dialog',dialog=>dialog.accept());
+ await page.getByRole('button',{name:'Hủy bản nháp',exact:true}).click();
+ await expect(jsonEditor).toHaveValue('{}\n');
+ await expect(page.locator('.aws-draft-state')).toHaveCount(0);
+ await expect.poll(()=>page.evaluate(async()=>{const f=window.workspaceFixture;return (await f.readAll(f.scopeFor('library-functional-test'))).filter(r=>r.kind==='draft').length;})).toBe(0);
+ console.log('PASS: restored draft status, cancelled discard preserves draft, confirmed discard restores original bytes.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
  console.log('PASS: real Chromium IndexedDB draft recovery, immutable versions, Office XML patch, account switch and zero external network.');
 }finally{await browser?.close();await server.close();}
