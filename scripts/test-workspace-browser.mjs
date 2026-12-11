@@ -381,6 +381,23 @@ try{
  await page.locator('.aws-note-card').getByRole('button',{name:'meeting-evidence.txt',exact:true}).click();
  await expect(page.locator('.aws-viewer')).toContainText('meeting-evidence.txt');
  console.log('PASS: professional notebook template, metadata, private document link, export and persisted reopen.');
+ await page.evaluate(()=>window.workspaceFixture.render('activity-evidence-test'));
+ await nav('Thư viện tài liệu');
+ await page.getByRole('button',{name:'Tạo tài liệu',exact:true}).click();
+ await page.getByPlaceholder('Tên tài liệu mới').fill('Đề kiểm tra');
+ await page.getByRole('button',{name:'Tạo văn bản',exact:true}).click();
+ await nav('Dòng thời gian');
+ await page.getByLabel('Loại hoạt động',{exact:true}).selectOption('document');
+ await page.getByLabel('Tìm hoạt động',{exact:true}).fill('de kiem tra');
+ await expect(page.locator('.aws-activity-studio .aws-row').first()).toContainText('Đề kiểm tra');
+ await page.getByLabel('Tìm hoạt động',{exact:true}).fill('not-a-match');
+ await expect(page.locator('.aws-activity-studio .aws-row')).toHaveCount(0);
+ await page.getByRole('button',{name:'Xóa bộ lọc',exact:true}).click();
+ const [activityDownload]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Xuất nhật ký CSV',exact:true}).click()]);
+ assert.match(activityDownload.suggestedFilename(),/^workspace-evidence-.*\.csv$/);
+ const {readFile:readActivityCsv}=await import('node:fs/promises');
+ assert.match(await readActivityCsv(await activityDownload.path(),'utf8'),/Đề kiểm tra/);
+ console.log('PASS: real activity log search and filtered CSV download.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
  console.log('PASS: real Chromium IndexedDB draft recovery, immutable versions, Office XML patch, account switch and zero external network.');
 }finally{await browser?.close();await server.close();}
