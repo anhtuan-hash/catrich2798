@@ -379,3 +379,5 @@
 .aws-prof-views{display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--ws-line);padding-bottom:8px}.aws-root .aws-prof-views button[aria-pressed=true]{background:var(--ws-red);border-color:var(--ws-red);color:#fff}.aws-prof-archive-note{margin:0;color:#66716d;font-size:12px}.aws-prof-detail{scroll-margin-top:75px}
 
 .aws-detail-attachment{flex-wrap:wrap}.aws-detail-attachment>button{flex-shrink:0}
+
+.aws-assign fieldset.aws-assign-wide{min-width:0;border:1px solid #d5cbbc;border-radius:5px;padding:10px;margin:0}.aws-recipient-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:6px;max-height:230px;overflow:auto;margin-top:8px}.aws-assign .aws-recipient-list label{display:flex;flex-direction:row;align-items:center;gap:7px;padding:6px 4px;min-width:0}.aws-assign .aws-recipient-list input[type=checkbox]{width:15px;height:15px;flex:none}.aws-recipient-list span{overflow-wrap:anywhere}.aws-progress-toolbar{flex-wrap:wrap}
