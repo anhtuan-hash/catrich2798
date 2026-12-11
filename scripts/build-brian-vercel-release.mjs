@@ -42,6 +42,7 @@ const checks=[
   ['npm',['run','version:sync']],
   ['npm',['run','audit:inactive-modules']],
   ['npm',['run','audit:i18n']],
+  ['node',['scripts/test-monthly-report-suggestions.mjs']],
   ['node',['scripts/test-gradebook-score-entry.mjs']],
   ['node',['scripts/test-immersive-gallery.mjs']],
   ['node',['scripts/test-museum-approved-layouts.mjs']],

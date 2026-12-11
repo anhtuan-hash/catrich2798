@@ -73,3 +73,14 @@ import {submissionDraftAllowsAction} from '../src/features/workspace/professiona
 for(const action of ['comment','accepted','in_progress','approved','changes_requested']){assert.equal(submissionDraftAllowsAction(action,[{name:'draft.pdf'}]),false);assert.equal(submissionDraftAllowsAction(action,[]),true);}
 assert.equal(submissionDraftAllowsAction('submitted',[{name:'draft.pdf'}]),true);
 console.log('Submission draft action guard passed');
+
+import {sharedLibraryRows,sharedLibraryOptions,sharedResourceItem} from '../src/features/workspace/educatorServiceModel.js';
+const shared={id:'a',title:'Đề kiểm tra học kỳ',category:'assessment',grade:'12',school_year:'2026–2027',unit_name:'Unit 5',tags:['Global Success'],status:'approved',visibility:'department',drive_file_id:'drive1',file_name:'exam.pdf',mime_type:'application/pdf',allow_download:false,updated_at:'2026-12-11'};
+const libraryRows=[shared,{...shared,id:'b',grade:'11',title:'Bài giảng',category:'presentation',allow_download:true},{...shared,id:'c',status:'pending'},{...shared,id:'d',visibility:'private'},{...shared,id:'e',deleted_at:'2026-12-10'}];
+assert.deepEqual(sharedLibraryRows(libraryRows,{query:'de kiem tra unit 5',grade:'12',year:'2026–2027'}).map(r=>r.id),['a']);
+assert.deepEqual(sharedLibraryRows(libraryRows,{category:'presentation'}).map(r=>r.id),['b']);
+assert.deepEqual(sharedLibraryRows(libraryRows,{query:'global success',sort:'title'}).map(r=>r.id),['b','a']);
+assert.deepEqual(sharedLibraryOptions(libraryRows,'grade'),['11','12']);
+assert.equal(sharedResourceItem(shared).cloudId,'a');assert.equal(sharedResourceItem(shared).allowDownload,false);
+for(const item of libraryRows.slice(2))assert.equal(sharedResourceItem(item),null);
+console.log('Shared library scoped filters, Vietnamese search and approved resource viewer guards passed');
