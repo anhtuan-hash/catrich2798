@@ -8,32 +8,23 @@ function orbit(i,p,intensity){const o=data[i],isLetter=i>=3,idx=i-3,q=isLetter?i
 // Project the approved 3D orbit into the brand's horizontal stage.
 // Preserve the actual glyph size instead of collapsing it into thin lines.
 const ORBIT_DURATION=3.8;
-const FINAL_SHOW_PHASE=1;
 const FINAL_HOLD_MS=3000;
-const OUTRO_RATE=1.65;
-// Finish all orbital motion and reassemble before the three-second hold.
-// The final assembled vector artwork crossfades into the unchanged live brand.
+// The animated renderer owns the brand from the first verified frame onward.
+// Both ends of the cycle have identical assembled geometry: no static crossfade.
 export function advanceOrbitPlayback(state,dt,now){
  const next={...state};
  if(next.stage==='playing'){
-  next.amount=Math.min(1,next.amount+dt*3.6);
-  next.phase=Math.min(FINAL_SHOW_PHASE,next.phase+dt/ORBIT_DURATION);
-  if(next.phase>=FINAL_SHOW_PHASE){next.stage='hold';next.holdAt=now;next.amount=1;}
- }else if(next.stage==='hold'){
-  if(now-next.holdAt>=FINAL_HOLD_MS)next.stage='outro';
- }else if(next.stage==='outro'){
-  next.amount=Math.max(0,next.amount-dt*OUTRO_RATE);
-  if(next.amount===0)next.stage='idle';
+  next.phase=Math.min(1,next.phase+Math.max(0,dt)/ORBIT_DURATION);
+  if(next.phase>=1){next.stage='hold';next.holdAt=now;}
+ }else if(next.stage==='hold'&&now-next.holdAt>=FINAL_HOLD_MS){
+  next.stage='playing';next.phase=0;next.holdAt=0;
  }
  return next;
 }
 export function orbitVisual(state){
  const p=state.phase;
- const e=sm(state.amount)*sm((p-.035)/.16)*(1-sm((p-.78)/.20));
- // Alpha is independent of orbital displacement: a fully assembled logo
- // must remain opaque for the entire hold, not vanish when e reaches zero.
- const alpha=sm((p-.035)/.16)*sm(state.amount);
- return {p,e,alpha};
+ const e=sm((p-.035)/.16)*(1-sm((p-.78)/.20));
+ return {p,e,alpha:1};
 }
 export function projectOrbit(i,p,e,m){
  const o=data[i],letter=i>=3,r=orbit(i,p,.92),homeScale=letter?m.textScale:m.iconScale;
@@ -54,8 +45,8 @@ export default function HeaderImpossibleOrbit({navRef}){
   if(!ctx)return;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const paths=data.map(o=>new Path2D(o.d));
-  let frame=0,last=0,hover=false,geometry=null,verified=false;
-  let playback={stage:'idle',phase:0,amount:0,holdAt:0};
+  let frame=0,last=0,geometry=null,verified=false,failed=false,disposed=false;
+  let playback={stage:'playing',phase:0,holdAt:0};
   const permitted=()=>!reduce.matches&&document.documentElement.dataset.motionEnabled!=='false'&&!document.hidden;
   const measure=()=>{
    const b=brand.getBoundingClientRect(),a=img.getBoundingClientRect(),t=word.getBoundingClientRect();
@@ -67,12 +58,11 @@ export default function HeaderImpossibleOrbit({navRef}){
    return {width,height,dpr,ix:a.left+a.width/2-b.left,iy:a.top+a.height/2-b.top,tx:t.left+t.width/2-b.left,ty:t.top+t.height/2-b.top,iconScale:Math.min(a.width/720,a.height/610),textScale:Math.min(t.width/1096,t.height/150),center:(left+right)/2,ox:Math.max(1,right-left-24)/1380,oy:Math.max(1,height-18)/1000};
   };
   const restore=()=>{brand.removeAttribute('data-av-orbit-active');brand.style.removeProperty('--av-orbit-blend');canvas.style.visibility='hidden';};
-  const reset=()=>{cancelAnimationFrame(frame);frame=0;last=0;playback={stage:'idle',phase:0,amount:0,holdAt:0};verified=false;restore();if(geometry)ctx.clearRect(0,0,geometry.width,geometry.height);};
+  const reset=()=>{cancelAnimationFrame(frame);frame=0;last=0;playback={stage:'playing',phase:0,holdAt:0};verified=false;restore();if(geometry)ctx.clearRect(0,0,geometry.width,geometry.height);};
   const render=()=>{
    const m=geometry;if(!m)return;
    const {p,e,alpha}=orbitVisual(playback);
    ctx.clearRect(0,0,m.width,m.height);
-   if(alpha<.005){restore();return;}
    // Draw every logo fragment and letter before any trail; verify actual pixels.
    const ordered=data.map((o,i)=>({o,i,...projectOrbit(i,p,e,m)})).sort((a,b)=>e<.00001?a.i-b.i:a.z-b.z);
    for(const v of ordered){
@@ -96,42 +86,44 @@ export default function HeaderImpossibleOrbit({navRef}){
    }
    ctx.restore();
    canvas.style.visibility='visible';brand.setAttribute('data-av-orbit-active','true');
-   brand.style.setProperty('--av-orbit-blend',String(alpha));
+   brand.style.setProperty('--av-orbit-blend','1');
+  };
+  const paint=()=>{
+   try{render();if(!verified){failed=true;reset();return false;}return true;}
+   catch{failed=true;reset();return false;}
   };
   const tick=now=>{
-   frame=0;if(!permitted()){reset();return;}
+   frame=0;if(disposed||!permitted()){reset();return;}
    const dt=last?Math.min(.05,(now-last)/1000):0;last=now;
    const previous=playback.stage;
    playback=advanceOrbitPlayback(playback,dt,now);
-   if(playback.stage==='idle'){reset();return;}
-   // During the 3-second hold the artwork is still; no redundant canvas work.
-   if(previous!=='hold'||playback.stage!=='hold'||!verified){
-    try{render();}catch{hover=false;reset();return;}
+   // Keep the exact assembled canvas frame for three seconds.
+   if(previous!=='hold'||playback.stage!=='hold'){
+    if(!paint())return;
    }
    frame=requestAnimationFrame(tick);
   };
-  const enter=ev=>{
-   if(ev.pointerType==='touch'||!permitted()||hover)return;
-   hover=true;
-   if(playback.stage!=='idle')return;
-   geometry=measure();if(!geometry){hover=false;return;}
-   playback={stage:'playing',phase:0,amount:0,holdAt:0};
+  const start=()=>{
+   if(disposed||failed||frame||!permitted())return;
+   geometry=measure();if(!geometry)return;
    verified=false;last=0;
-   if(!frame)frame=requestAnimationFrame(tick);
+   playback={stage:'playing',phase:0,holdAt:0};
+   if(paint())frame=requestAnimationFrame(tick);
   };
-  const leave=()=>{
-   hover=false;
-   // Leaving early cancels gracefully. Once the final pose is reached,
-   // let the complete 3-second viewing interval finish even after leaving.
-   if(playback.stage==='playing')playback={...playback,stage:'outro'};
+  const update=()=>{
+   if(!permitted()){reset();return;}
+   if(!frame){start();return;}
+   geometry=measure();verified=false;
+   if(!geometry){reset();return;}paint();
   };
-  const stop=()=>{hover=false;reset();};
-  const update=()=>{if(frame){geometry=measure();verified=false;if(!geometry){stop();return;}try{render();}catch{stop();}}};
-  brand.addEventListener('pointerenter',enter);brand.addEventListener('pointerleave',leave);brand.addEventListener('pointercancel',leave);brand.addEventListener('click',stop);
-  window.addEventListener('blur',stop);window.addEventListener('resize',update);document.addEventListener('visibilitychange',stop);reduce.addEventListener?.('change',stop);
-  const mo=new MutationObserver(()=>{if(!permitted())stop();});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion-enabled']});
-  const ro=typeof ResizeObserver==='function'?new ResizeObserver(update):null;ro?.observe(brand);reset();
-  return()=>{stop();mo.disconnect();ro?.disconnect();brand.removeEventListener('pointerenter',enter);brand.removeEventListener('pointerleave',leave);brand.removeEventListener('pointercancel',leave);brand.removeEventListener('click',stop);window.removeEventListener('blur',stop);window.removeEventListener('resize',update);document.removeEventListener('visibilitychange',stop);reduce.removeEventListener?.('change',stop);};
+  const sync=()=>{if(!permitted())reset();else start();};
+  window.addEventListener('resize',update);document.addEventListener('visibilitychange',sync);reduce.addEventListener?.('change',sync);
+  const mo=new MutationObserver(sync);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion-enabled']});
+  const ro=typeof ResizeObserver==='function'?new ResizeObserver(update):null;ro?.observe(brand);
+  // Start automatically when the shared navigation mounts, not on pointer events.
+  reset();start();
+  return()=>{disposed=true;reset();mo.disconnect();ro?.disconnect();window.removeEventListener('resize',update);document.removeEventListener('visibilitychange',sync);reduce.removeEventListener?.('change',sync);};
+
  },[navRef]);
  return <canvas ref={ref} className="av-header-impossible-orbit" aria-hidden="true"/>;
 }
