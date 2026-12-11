@@ -200,3 +200,7 @@ assert.equal(textMatches('x [y] x','[y]').length,1);
 assert.equal(textMatches('abc','').length,0);
 assert.deepEqual(textMetrics('Xin chào\n🌿'),{words:3,characters:10,lines:2,bytes:14});
 console.log('Workspace literal text search, replace and Unicode metrics passed.');
+
+const {portableRecord}=await import('../src/features/workspace/snapshotMerge.js');
+assert.equal(portableRecord({id:'bookmark',kind:'annotation',documentId:'pdf',page:2,bookmark:true}).bookmark,true);
+console.log('Workspace PDF bookmark metadata survives portable backup.');
