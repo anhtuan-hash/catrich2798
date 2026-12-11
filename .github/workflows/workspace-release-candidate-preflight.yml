@@ -50,3 +50,26 @@ jobs:
           scripts/test-dashboard-newsroom-editorial-20261023.mjs
           scripts/test-smart-footer.mjs
           scripts/test-global-brian-newswire.mjs
+
+  focused-browser-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Verify remaining Quick Access paths
+        run: >-
+          npx playwright test tests/e2e/quick-access-safe-area.spec.js
+          --project=chromium-desktop
+          --grep 'Command Palette opens|configurable double-click|Gradebook: remains contained|global footer follows'
+      - name: Verify Workspace isolated browser
+        if: always()
+        run: node scripts/test-workspace-browser.mjs

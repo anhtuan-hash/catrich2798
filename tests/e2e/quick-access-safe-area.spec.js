@@ -90,20 +90,22 @@ async function getOcclusionReport(page, boundarySelector) {
   }, { boundarySelector, collisionSelector: COLLISION_SELECTOR });
 }
 
-// In overlay mode the resting rail is intentionally outside the viewport.
-// Exercise its real, reachable edge affordance rather than forcing a hidden control.
+// Alt+Q is the dock's supported keyboard toggle in both reserve and overlay
+// modes. Separate existing edge-hover tests still exercise pointer disclosure.
 async function revealQuickAccess(page) {
   const root=page.locator('.bqa-root');
   await expect(root).toBeVisible();
+  await page.mouse.move(700, 20);
+  await page.locator('body').press('Escape');
+  // After a context menu closes, allow the scheduled collapse to finish.
+  await expect.poll(async()=>{
+    const state=await root.getAttribute('class');
+    return !state?.includes('is-collapsing');
+  }).toBe(true);
   if(!(await root.getAttribute('class'))?.includes('is-open')){
-    const overlay=await page.locator('.app-shell').getAttribute('data-quick-access-safe-mode');
-    if(overlay==='overlay'||(await root.getAttribute('class'))?.includes('is-focus')){
-      await page.locator('.bqa-edge-trigger').hover();
-    }else{
-      await page.locator('.bqa-rail').hover();
-    }
-    await expect(root).toHaveClass(/is-open/);
+    await page.keyboard.press('Alt+q');
   }
+  await expect(root).toHaveClass(/is-open/);
   await expect(page.locator('.bqa-rail')).toBeInViewport();
 }
 
@@ -221,7 +223,12 @@ test.describe('Global Quick Access safe area', () => {
     const input=palette.locator('.command-v21-header input');
     await expect(input).toBeFocused();
     await input.fill('Dashboard');
-    await expect(palette.locator('.command-v21-result-main').filter({hasText:/Dashboard|Trang chủ|Tổng quan/i}).first()).toBeVisible();
+    const result=palette.locator('.command-v21-result-main').filter({hasText:/Bảng điều hành|Work Dashboard/i}).first();
+    await expect(result).toBeVisible();
+    await result.click();
+    await expect(page.locator('.app-shell')).toHaveAttribute('data-route','dashboard');
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+K' : 'Control+K');
+    await expect(palette).toBeVisible();
 
     await page.keyboard.press('Escape');
     await expect(palette).toBeHidden();
