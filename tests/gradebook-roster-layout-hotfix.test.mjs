@@ -1,24 +1,23 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const read=(path)=>readFileSync(new URL('../'+path, import.meta.url), 'utf8');
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const page=read('src/pages/GradebookStudio.jsx');
-const fix=read('src/styles/GradebookRosterLayoutHotfix.css');
-const engine=read('src/components/gradebook/GradebookEngine.jsx');
-assert.match(page,/import '..\/styles\/GradebookSpectrumV4.css';\s*import '..\/styles\/GradebookRosterLayoutHotfix.css';/);
-for (const part of ['.gb-roster-workbench {','.gb-roster-workbench-main {','.gb-roster-workbench-side {','.gb-roster-missing > span {','.gb-roster-search input {','@media (max-width: 850px)','@media (max-width: 620px)']) {
-  assert.ok(fix.includes(part),'Layout repair missing '+part);
-}
-assert.match(fix,/grid-template-columns:\s*minmax\(0,\s*1fr\) !important/);
-assert.match(fix,/min-width:\s*190px !important/);
-assert.match(fix,/white-space:\s*nowrap !important/);
-assert.match(fix,/writing-mode:\s*horizontal-tb !important/);
-assert.match(fix,/#root \.gradebook-studio \.hr-gradebook/);
-assert.equal((fix.match(/\{/g)||[]).length,(fix.match(/\}/g)||[]).length,'balanced hotfix CSS');
-assert.match(engine,/className="gb-roster-missing"/);
-assert.match(engine,/Chỉ học sinh còn thiếu điểm/);
-assert.match(engine,/className="gb-roster-workbench"/);
-assert.match(engine,/className="gb-roster-workbench-side"/);
-assert.match(engine,/onChange=\{\(event\) => setMissingOnly\(event.target.checked\)\}/);
-assert.match(engine,/onChange=\{\(event\) => setSortBy\(event.target.value\)\}/);
-assert.match(engine,/onChange=\{\(event\) => setStudentQuery\(event.target.value\)\}/);
-console.log('PASS Gradebook roster layout hotfix preserves working filters and prevents character-wide label');
+const engine=read('src/components/gradebook/GradebookMacEngine.jsx');
+const shell=read('src/features/gradebook/shell/GradebookShell.jsx');
+const css=read('src/features/gradebook/design-system/workspace.css');
+const shellCss=read('src/features/gradebook/design-system/shell.css');
+
+assert.match(page,/import '\.\.\/features\/gradebook\/design-system\/workspace.css'/);
+assert.match(css,/\.aug-regular-toolbar\{display:flex;align-items:center;flex-wrap:wrap/);
+assert.match(css,/\.aug-regular-filter\{[^}]*white-space:nowrap/);
+assert.match(css,/\.aug-regular-toolbar \.aug-search input\{[^}]*min-width:0/);
+assert.match(css,/\.aug-regular-actions\{[^}]*flex-wrap:wrap/);
+assert.match(css,/@media\(max-width:767px\)/);
+assert.match(engine,/aug-regular-filter/);
+assert.match(engine,/Chỉ còn thiếu/);
+assert.match(engine,/onChange=\{\(event\)=>setMissingOnly\(event.target.checked\)\}/);
+assert.match(engine,/onChange=\{\(event\)=>setSortBy\(event.target.value\)\}/);
+assert.match(engine,/setStudentQuery\(event.target.value\)/);
+assert.match(engine,/filterGradebookStudentView/);
+assert.equal((css.match(/\{/g)||[]).length,(css.match(/\}/g)||[]).length);
+console.log('PASS current roster filters and responsive toolbar');
