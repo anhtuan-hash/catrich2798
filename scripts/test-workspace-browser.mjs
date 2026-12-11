@@ -16,7 +16,7 @@ try{
 
  await expect(page.locator('.aws-nav [data-workspace-group="documents"]')).toBeVisible();
  await expect(page.locator('.aws-nav .aws-main-nav')).toHaveCount(7);
- await expect(page.locator('.aws-today-actions button')).toHaveCount(4);
+ await expect(page.locator('.aws-today-actions:not(.aws-overview-links) button')).toHaveCount(4);
  await expect(page.locator('.aws-edu-kpi')).toHaveCount(4);
  await expect(page.locator('.aws-edu-chart')).toHaveCount(3);
  await page.locator('[data-workspace-group="professional"]').click();
@@ -400,6 +400,24 @@ try{
  await nav('Sổ tay');await expect(page.locator('.aws-note-card')).toContainText('Recovery preview test');
  await expect(page.locator('.aws-note-card')).toContainText('Chỉ trên thiết bị');
  console.log('PASS: recovery preview is read-only, cancel preserves state, confirmed recovery creates private copies.');
+ await page.evaluate(()=>window.workspaceFixture.render('overview-drilldown-test'));
+ await nav('Nhiệm vụ');await page.getByRole('button',{name:'Thêm nhiệm vụ',exact:true}).click();
+ await page.getByPlaceholder('Tiêu đề',{exact:true}).fill('Overdue overview task');
+ await page.locator('.aws-compose input[type=date]').fill('2020-01-01');
+ await page.getByRole('button',{name:'Lưu công việc',exact:true}).click();
+ await page.getByRole('button',{name:'Thêm nhiệm vụ',exact:true}).click();
+ await page.getByPlaceholder('Tiêu đề',{exact:true}).fill('Undated overview task');
+ await page.getByRole('button',{name:'Lưu công việc',exact:true}).click();
+ await nav('Tổng quan');
+ await page.locator('.aws-edu-kpi').filter({hasText:'Quá hạn'}).click();
+ await expect(page.getByLabel('Lọc thời hạn',{exact:true})).toHaveValue('overdue');
+ await expect(page.locator('.aws-task-card')).toHaveCount(1);
+ await expect(page.locator('.aws-task-card')).toContainText('Overdue overview task');
+ await nav('Tổng quan');await page.locator('.aws-overview-links').getByRole('button',{name:'Chuyên môn',exact:true}).click();
+ await expect(page.locator('.aws-professional')).toBeVisible();
+ await nav('Tổng quan');await page.locator('.aws-overview-attention').getByRole('button',{name:/Dữ liệu cần kiểm tra/}).click();
+ await expect(page.locator('.aws-toolbar h2')).toContainText('Dữ liệu cần kiểm tra');
+ console.log('PASS: overview KPI opens exact task filter, direct professional navigation and conflict queue.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
  console.log('PASS: real Chromium IndexedDB draft recovery, immutable versions, Office XML patch, account switch and zero external network.');
 }finally{await browser?.close();await server.close();}
