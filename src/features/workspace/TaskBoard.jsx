@@ -2,9 +2,9 @@ import React,{useMemo,useState} from 'react';
 import {localDay} from './insights.js';
 import {taskState,taskPriority,orderTasks,taskProgress,taskReportCsv} from './taskBoardModel.js';
 import {download} from './core.js';
-export function TaskBoard({tasks,projects,t,busy,onChange,onEdit,onDelete,language='vi',clock=Date.now()}){
+export function TaskBoard({tasks,projects,t,busy,onChange,onEdit,onDelete,language='vi',clock=Date.now(),initialFilter='all'}){
  const [mode,setMode]=useState('list'),[project,setProject]=useState(''),[priority,setPriority]=useState('all'),[query,setQuery]=useState(''),[todayOnly,setTodayOnly]=useState(false);
- const [status,setStatus]=useState('all'),[deadline,setDeadline]=useState('all'),[sort,setSort]=useState('priority');
+ const [status,setStatus]=useState(initialFilter==='done'?'done':'all'),[deadline,setDeadline]=useState(initialFilter==='overdue'?'overdue':initialFilter==='today'?'today':'all'),[sort,setSort]=useState('priority');
  const en=language==='en',tr=(vi,e)=>en?e:vi;
  const filtered=useMemo(()=>orderTasks(tasks,{project,priority,query,todayOnly,status,deadline,sort,now:clock}),[tasks,project,priority,query,todayOnly,status,deadline,sort,clock]);
  const today=localDay(clock),metrics=taskProgress(tasks,clock);
