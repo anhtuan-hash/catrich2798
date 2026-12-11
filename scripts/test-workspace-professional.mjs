@@ -47,3 +47,15 @@ const archive={file,item:archiveItem,comment,attachment,userId:owner,role:'depar
 assert.equal(driveArchiveFileId(attachment),attachment.path);assert.equal(assertDriveArchiveSource(archive),1024);
 assert.throws(()=>assertDriveArchiveSource({...archive,userId:'other'}));assert.throws(()=>assertDriveArchiveSource({...archive,item:{...archiveItem,status:'submitted'}}));assert.throws(()=>assertDriveArchiveSource({...archive,file:{...file,appProperties:{...file.appProperties,workHubItemId:'other'}}}));assert.throws(()=>assertDriveArchiveSource({...archive,file:{...file,size:4096}}));
 console.log('Drive archive authorization guards passed');
+
+import {isWorkHubDriveFile,canArchiveWorkHubDriveFile,containsWorkHubDriveFile} from '../server/api/_workHubFilePolicy.js';
+assert.equal(isWorkHubDriveFile(file,'item1',file.id),true);
+assert.equal(isWorkHubDriveFile(file,'different',file.id),false);
+assert.equal(isWorkHubDriveFile({...file,trashed:true},'item1',file.id),false);
+assert.equal(containsWorkHubDriveFile([attachment],file.id),true);
+assert.equal(containsWorkHubDriveFile([attachment],'otherFile'),false);
+assert.equal(canArchiveWorkHubDriveFile(file,'item1',file.id,teacher,'teacher',archiveItem),true);
+assert.equal(canArchiveWorkHubDriveFile(file,'item1',file.id,'other','teacher',archiveItem),false);
+assert.equal(canArchiveWorkHubDriveFile(file,'item1',file.id,'other','department_head',archiveItem),false);
+assert.equal(canArchiveWorkHubDriveFile(file,'item1',file.id,owner,'department_head',archiveItem),true);
+console.log('Work Hub signed file and archive scope guards passed');
