@@ -324,13 +324,16 @@ try{
  await page.reload();await page.waitForFunction(()=>!!window.workspaceFixture);await page.evaluate(()=>window.workspaceFixture.render('library-functional-test'));await nav('Bàn làm việc');
  await expect(jsonEditor).toHaveValue('{"draft":true}');
  await expect(page.locator('.aws-draft-state')).toContainText('Bản nháp đã lưu trên thiết bị');
- page.once('dialog',dialog=>dialog.dismiss());
+ await page.evaluate(()=>{window.__workspaceConfirmCalls=0;window.__workspaceOriginalConfirm=window.confirm;window.confirm=()=>{window.__workspaceConfirmCalls++;return false;};});
  await page.getByRole('button',{name:'Hủy bản nháp',exact:true}).click();
  await expect(jsonEditor).toHaveValue('{"draft":true}');
- page.once('dialog',dialog=>dialog.accept());
+ await expect.poll(()=>page.evaluate(()=>window.__workspaceConfirmCalls)).toBe(1);
+ await page.evaluate(()=>{window.confirm=()=>{window.__workspaceConfirmCalls++;return true;};});
  await page.getByRole('button',{name:'Hủy bản nháp',exact:true}).click();
  await expect(jsonEditor).toHaveValue('{}\n');
  await expect(page.locator('.aws-draft-state')).toHaveCount(0);
+ await expect.poll(()=>page.evaluate(()=>window.__workspaceConfirmCalls)).toBe(2);
+ await page.evaluate(()=>{window.confirm=window.__workspaceOriginalConfirm;delete window.__workspaceOriginalConfirm;delete window.__workspaceConfirmCalls;});
  await expect.poll(()=>page.evaluate(async()=>{const f=window.workspaceFixture;return (await f.readAll(f.scopeFor('library-functional-test'))).filter(r=>r.kind==='draft').length;})).toBe(0);
  console.log('PASS: restored draft status, cancelled discard preserves draft, confirmed discard restores original bytes.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
