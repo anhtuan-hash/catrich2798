@@ -43,7 +43,7 @@ export function createWorkHubArchiveDraft({ attachment, item, comment, submitter
   };
 }
 
-export async function archiveWorkHubAttachmentToResourceLibrary({ commentId, attachment, metadata }) {
+export async function archiveWorkHubAttachmentToResourceLibrary({ commentId, attachment, metadata, confirmDepartmentShare = false }) {
   const client = getRuntimeClient();
   if (!client) return { ok: false, message: 'Supabase chưa được cấu hình.' };
   const { data: sessionData } = await client.auth.getSession();
@@ -61,6 +61,7 @@ export async function archiveWorkHubAttachmentToResourceLibrary({ commentId, att
       body: JSON.stringify({
         commentId,
         attachmentPath: attachment.path,
+        confirmDepartmentShare,
         title: metadata?.title,
         category: metadata?.category,
         description: metadata?.description,
