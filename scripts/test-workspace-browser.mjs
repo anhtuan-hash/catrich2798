@@ -12,7 +12,11 @@ try{
  const blocked=[],errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',route=>{const url=route.request().url();if(url.startsWith(base+'/'))return route.continue();blocked.push(url);return route.abort();});
  await page.goto(base+'/__workspace_test');
- await expect(page.getByRole('button',{name:'Thư viện tài liệu',exact:true})).toBeVisible();
+ const nav=async route=>{const groups={'Tổng quan':'today','Thư viện tài liệu':'documents','Bàn làm việc':'documents','Lịch sử phiên bản':'documents','Nhiệm vụ':'work','Dự án':'work','Sổ tay':'notes','Phân tích':'activity','Cài đặt Workspace':'settings'};await page.locator('.aws-nav [data-workspace-group="'+groups[route]+'"]').click();const sub=page.locator('.aws-nav [data-workspace-route="'+route+'"]');if(await sub.count())await sub.click();};
+
+ await expect(page.locator('.aws-nav [data-workspace-group="documents"]')).toBeVisible();
+ await expect(page.locator('.aws-nav .aws-main-nav')).toHaveCount(6);
+ await expect(page.locator('.aws-today-actions button')).toHaveCount(4);
  const layout=async()=>page.evaluate(()=>{
   const root=document.querySelector('.aws-root'),banner=root.querySelector('.aws-banner'),shell=root.querySelector('.aws-shell'),nav=root.querySelector('.aws-nav'),toolbar=root.querySelector('.aws-toolbar'),status=root.querySelector('.aws-status');
   const rect=e=>e.getBoundingClientRect();
@@ -26,7 +30,7 @@ try{
  await page.setViewportSize({width:1440,height:900});
  console.log('PASS: Workspace banner, sidebar and toolbar remain non-overlapping within shared hero runtime on desktop and mobile.');
  await expect.poll(()=>page.evaluate(()=>{const r=document.querySelector('.aws-root').getBoundingClientRect(),f=document.querySelector('[data-app-shell-footer]').getBoundingClientRect();return r.bottom<=f.top+1&&f.bottom<=window.innerHeight+2;})).toBe(true);
- await page.getByRole('button',{name:'Cài đặt Workspace',exact:true}).click();
+ await nav('Cài đặt Workspace');
  await expect(page.getByRole('heading',{name:'Tài khoản và đồng bộ',exact:true})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Dung lượng và bộ nhớ',exact:true})).toBeVisible();
  await page.locator('.aws-content').evaluate(e=>e.scrollTop=e.scrollHeight);
@@ -38,18 +42,18 @@ try{
  console.log('PASS: viewport footer budget, grouped settings, explicit footer reveal and collapse.');
 
 
- await page.getByRole('button',{name:'Thư viện tài liệu',exact:true}).click();
- await page.getByPlaceholder('Tên tài liệu TXT mới').fill('browser-regression');
- await page.getByRole('button',{name:'Tạo tài liệu văn bản',exact:true}).click();
+ await nav('Thư viện tài liệu');
+ await page.getByPlaceholder('Tên tài liệu mới').fill('browser-regression');
+ await page.getByRole('button',{name:'Tạo văn bản',exact:true}).click();
  const editor=page.locator('.aws-viewer textarea');
  await expect(editor).toBeVisible();await editor.fill('Đề kiểm tra - kiểm thử bản nháp.');
  await expect(page.locator('.aws-draft-state')).toContainText('Bản nháp đã lưu trên thiết bị');
  await page.reload();
- await page.locator('.aws-nav').getByRole('button',{name:'Bàn làm việc',exact:true}).click();
+ await nav('Bàn làm việc');
  await expect(editor).toHaveValue('Đề kiểm tra - kiểm thử bản nháp.');
  await page.getByRole('button',{name:'Lưu thành phiên bản mới',exact:true}).click();
  await expect.poll(()=>page.evaluate(async()=>{const f=window.workspaceFixture;return (await f.readAll(f.scopeFor('browser-test-a'))).filter(r=>r.kind==='document').length;})).toBe(2);
- await page.getByRole('button',{name:'Thư viện tài liệu',exact:true}).click();
+ await nav('Thư viện tài liệu');
  const firstRow=page.locator('.aws-document-row').first();await expect(firstRow).toBeVisible();await expect(firstRow.locator('.aws-more')).not.toHaveAttribute('open','');await firstRow.locator('.aws-more summary').click();await expect(firstRow.getByRole('button',{name:'Đổi tên cục bộ',exact:true})).toBeVisible();await firstRow.locator('.aws-more summary').click();
  const result=await page.evaluate(async()=>{
   const f=window.workspaceFixture;const rows=await f.readAll(f.scopeFor('browser-test-a'));
@@ -76,7 +80,7 @@ try{
  });
  assert.deepEqual(officeResult,{oldCells:['Shared','Shared'],newCells:['Edited cell','Shared'],formulaPreserved:true,oldSlide:'Slide original',newSlide:'Slide edited'});
  console.log('PASS: Chromium XLSX shared-string isolation, formula preservation and PPTX text patch.');
- await page.getByRole('button',{name:'Nhiệm vụ',exact:true}).click();
+ await nav('Nhiệm vụ');
  await page.getByPlaceholder('Tiêu đề',{exact:true}).fill('Browser task');
  await page.getByRole('button',{name:'Tạo mới',exact:true}).click();
  const task=page.locator('.aws-task-card').filter({hasText:'Browser task'});
@@ -88,10 +92,10 @@ try{
  await expect(task.getByLabel('Trạng thái',{exact:true})).toHaveValue('done');
  console.log('PASS: Chromium Kanban create, move, prioritize and complete.');
  await page.evaluate(()=>window.workspaceFixture.render('browser-test-b'));
- await page.getByRole('button',{name:'Thư viện tài liệu',exact:true}).click();
+ await nav('Thư viện tài liệu');
  await expect(page.getByText('browser-regression.txt',{exact:true})).toHaveCount(0);
  await page.evaluate(()=>window.workspaceFixture.render('browser-test-a'));
- await page.getByRole('button',{name:'Thư viện tài liệu',exact:true}).click();
+ await nav('Thư viện tài liệu');
  await expect(page.getByText('browser-regression.txt',{exact:true}).first()).toBeVisible();
  const concurrent=await page.evaluate(async()=>{
   const f=window.workspaceFixture;const scope=f.scopeFor('atomic-sync-test');
@@ -161,13 +165,13 @@ try{
  });
  assert.deepEqual(profiles,{labels:['Base account','Other account'],remembered:true,rejected:true});
  await page.evaluate(()=>window.workspaceFixture.render('profile-reload-test'));
- await page.getByRole('button',{name:'Sổ tay',exact:true}).click();
+ await nav('Sổ tay');
  await expect(page.getByText('Other profile note',{exact:true})).toBeVisible();
  await expect(page.getByText('Original note',{exact:true})).toHaveCount(0);
- await page.getByRole('button',{name:'Cài đặt Workspace',exact:true}).click();
+ await nav('Cài đặt Workspace');
  await expect(page.locator('.aws-profile-item').filter({hasText:'Other account'})).toContainText('Đang sử dụng');
- await page.locator('.aws-profile-item').filter({hasText:'Base account'}).getByRole('button',{name:'Mở hồ sơ',exact:true}).click();
- await page.getByRole('button',{name:'Sổ tay',exact:true}).click();
+ await page.locator('.aws-profile-item').filter({hasText:'Base account'}).getByRole('button',{name:'Mở kho tài liệu',exact:true}).click();
+ await nav('Sổ tay');
  await expect(page.getByText('Original note',{exact:true})).toBeVisible();
  await expect(page.getByText('Other profile note',{exact:true})).toHaveCount(0);
  console.log('PASS: saved profile discovery, offline switch, remembered active profile and cross-user rejection.');
@@ -182,7 +186,7 @@ try{
  assert.deepEqual(metaResolution,{name:'new.txt',body:'keep',id:'abcdefghijk',pinned:true,tags:null});
  console.log('PASS: same-file metadata conflict resolution retains original cached bytes.');
  await page.evaluate(()=>window.workspaceFixture.render('browser-test-a'));
- await page.locator('.aws-nav').getByRole('button',{name:'Bàn làm việc',exact:true}).click();
+ await nav('Bàn làm việc');
  await page.getByRole('button',{name:'Mở nhanh tài liệu',exact:true}).click();
  await page.getByPlaceholder('Tìm trong thư viện',{exact:true}).fill('private-drop');
  await page.locator('.aws-quick-results button').filter({hasText:'private-drop.txt'}).click();
@@ -198,12 +202,12 @@ try{
  await expect(page.locator('.aws-tabs .active')).not.toContainText('private-drop.txt');
  console.log('PASS: workbench quick-open, safe close/reopen, vertical split and pane swap.');
  await page.evaluate(()=>window.workspaceFixture.render('project-notebook-test'));
- await page.getByRole('button',{name:'Dự án',exact:true}).click();
+ await nav('Dự án');
  await page.getByPlaceholder('Tiêu đề',{exact:true}).fill('English research');
  await page.getByPlaceholder('Nội dung',{exact:true}).fill('Corpus analysis');
  await page.getByRole('button',{name:'Tạo mới',exact:true}).click();
  await expect(page.locator('.aws-project-card')).toContainText('English research');
- await page.getByRole('button',{name:'Sổ tay',exact:true}).click();
+ await nav('Sổ tay');
  await page.getByPlaceholder('Tiêu đề',{exact:true}).fill('Ghi chú nghiên cứu');
  await page.getByPlaceholder('Nội dung',{exact:true}).fill('Phân tích ngữ liệu');
  await page.getByLabel('Gắn dự án',{exact:true}).selectOption({label:'English research'});
@@ -213,13 +217,13 @@ try{
  await expect(page.locator('.aws-note-card')).toHaveCount(1);
  await page.getByRole('button',{name:'Ghim Ghi chú nghiên cứu',exact:true}).click();
  await expect(page.getByRole('button',{name:'Bỏ ghim Ghi chú nghiên cứu',exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Dự án',exact:true}).click();
+ await nav('Dự án');
  await page.locator('.aws-project-title').filter({hasText:'English research'}).click();
  await expect(page.locator('.aws-project-detail')).toContainText('Ghi chú nghiên cứu');
  await page.getByRole('button',{name:'Xem tài liệu dự án',exact:true}).click();
  await expect(page.getByLabel('Lọc dự án',{exact:true})).not.toHaveValue('');
  console.log('PASS: notebook accent-insensitive search, note pinning, project drill-down and scoped document library.');
- await page.getByRole('button',{name:'Tổng quan',exact:true}).click();
+ await nav('Phân tích');
  await expect(page.locator('.aws-dashboard-pro')).toBeVisible();
  await expect(page.locator('.aws-dash-metric')).toHaveCount(4);
  await expect(page.locator('.aws-heat-cell')).toHaveCount(7);
@@ -232,9 +236,9 @@ try{
  await expect(page.getByLabel('Lọc dự án',{exact:true})).not.toHaveValue('');
  console.log('PASS: dashboard date range, activity calendar and project drill-down.');
  await page.evaluate(()=>window.workspaceFixture.render('editor-pro-test'));
- await page.locator('.aws-nav').getByRole('button',{name:'Thư viện tài liệu',exact:true}).click();
- await page.getByPlaceholder('Tên tài liệu TXT mới').fill('editor-pro.md');
- await page.getByRole('button',{name:'Tạo tài liệu văn bản',exact:true}).click();
+ await nav('Thư viện tài liệu');
+ await page.getByPlaceholder('Tên tài liệu mới').fill('editor-pro.md');
+ await page.getByRole('button',{name:'Tạo văn bản',exact:true}).click();
  const proEditor=page.locator('.aws-text-editor textarea');
  await proEditor.fill('Alpha alpha a.b');
  await page.getByRole('button',{name:'Tìm và thay thế',exact:true}).click();
@@ -246,9 +250,18 @@ try{
  await expect(page.locator('.aws-draft-state')).toContainText('Bản nháp đã lưu trên thiết bị');
  await page.getByRole('button',{name:'Tự xuống dòng',exact:true}).click();
  await expect(proEditor).toHaveAttribute('wrap','off');
- await page.reload();await page.waitForFunction(()=>!!window.workspaceFixture);await page.evaluate(()=>window.workspaceFixture.render('editor-pro-test'));await page.locator('.aws-nav').getByRole('button',{name:'Bàn làm việc',exact:true}).click();
+ await page.reload();await page.waitForFunction(()=>!!window.workspaceFixture);await page.evaluate(()=>window.workspaceFixture.render('editor-pro-test'));await nav('Bàn làm việc');
  await expect(proEditor).toHaveValue('Beta Beta a.b');
  console.log('PASS: document editor literal replacement, wrap control and durable draft recovery.');
+ await nav('Tổng quan');
+ await expect(page.locator('.aws-today')).toBeVisible();
+ await expect(page.locator('.aws-dashboard-pro')).toHaveCount(0);
+ await page.locator('.aws-today-actions').getByRole('button',{name:'Viết ghi chú',exact:true}).click();
+ await expect(page.getByPlaceholder('Tiêu đề',{exact:true})).toBeFocused();
+ await nav('Tổng quan');
+ await page.locator('.aws-today-actions').getByRole('button',{name:'Soạn tài liệu',exact:true}).click();
+ await expect(page.getByPlaceholder('Tên tài liệu mới',{exact:true})).toBeFocused();
+ console.log('PASS: five primary destinations, contextual navigation, simple home and direct creation actions.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
  console.log('PASS: real Chromium IndexedDB draft recovery, immutable versions, Office XML patch, account switch and zero external network.');
 }finally{await browser?.close();await server.close();}
