@@ -200,3 +200,15 @@ assert.equal(textMatches('x [y] x','[y]').length,1);
 assert.equal(textMatches('abc','').length,0);
 assert.deepEqual(textMetrics('Xin chào\n🌿'),{words:3,characters:10,lines:2,bytes:14});
 console.log('Workspace literal text search, replace and Unicode metrics passed.');
+
+const {taskProgress,taskDeadline,taskReportCsv}=await import('../src/features/workspace/taskBoardModel.js');
+const taskNow=Date.parse('2026-12-11T08:00:00Z');
+const progressFixture=[{id:'one',title:'Soạn đề kiểm tra',body:'Tiếng Anh 12',priority:'high',due:'2026-12-10',status:'doing'},{id:'two',title:'Chấm bài',due:'2026-12-11',projectId:'p'},{id:'three',title:'=unsafe',completed:true,due:'2026-12-09'},{id:'four',title:'Lập kế hoạch'}];
+assert.deepEqual(taskProgress(progressFixture,taskNow),{total:4,todo:2,doing:1,done:1,overdue:1,today:1,none:1,percent:25});
+assert.equal(taskDeadline(progressFixture[2],taskNow),'done');
+assert.deepEqual(orderTasks(progressFixture,{query:'soan de tieng anh',now:taskNow}).map(x=>x.id),['one']);
+assert.deepEqual(orderTasks(progressFixture,{status:'doing',deadline:'overdue',now:taskNow}).map(x=>x.id),['one']);
+assert.deepEqual(orderTasks(progressFixture,{project:'p',deadline:'today',now:taskNow}).map(x=>x.id),['two']);
+assert.ok(taskReportCsv(progressFixture,[{id:'p',title:'English'}],false,taskNow).includes('"\'=unsafe"'));
+assert.ok(taskReportCsv(progressFixture,[{id:'p',title:'English'}],false,taskNow).includes('"English"'));
+console.log('Task progress, deadline and accent-insensitive filters and safe report export passed.');
