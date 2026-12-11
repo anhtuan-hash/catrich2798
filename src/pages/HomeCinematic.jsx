@@ -1,10 +1,8 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useImperialHomepage } from './useImperialHomepage.js';
 import './ImperialHomepageV4.css';
 import ImperialGradeFan from '../components/ImperialGradeFan.jsx';
 import { ArrowRight, CalendarDays, Compass, Search, X, BarChart3, Settings2 } from 'lucide-react';
-import { motionContour } from '../components/NavigationMusicalKoi.jsx';
 import { Volume2, VolumeX } from 'lucide-react';
 import { APP_VERSION } from '../config/version.js';
 import { useHueAmbient } from '../features/hue-motion/useHueAmbient.js';
@@ -33,35 +31,24 @@ function motionAllowed(){return document.documentElement.dataset.avMusicPlaying=
 const FLOCK=Array.from({length:5},(_,i)=>({x:i*.024,y:Math.sin(i*1.6)*.023,phase:i*.8}));
 
 function LivingScene({paused}){
-  const canvas=useRef(null),riverFish=useRef(null),clockRef=useRef(0),nextTrip=useRef(12);
+  const canvas=useRef(null),clockRef=useRef(0);
   useEffect(()=>{
     const el=canvas.current,stage=el?.parentElement,ctx=el?.getContext('2d');
-    const guest=riverFish.current,guestPath=guest?.querySelector('path');
-    if(!el||!stage||!ctx||!guest||!guestPath)return;
+    if(!el||!stage||!ctx)return;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame=0,last=0,elapsed=clockRef.current,w=0,h=0,scale=1,hover=null,hoverAlpha=0,hoverBox=null;
-    let condition=sceneConditions(),nextCondition=0,trip=null,guestReturn=null,guestPosition=null;
+    let condition=sceneConditions(),nextCondition=0;
     let px=0,py=0,dx=0,dy=0;
     const move=e=>{if(e.pointerType==='touch')return;const r=stage.getBoundingClientRect();px=cap((e.clientX-r.left)/Math.max(1,r.width)*2-1,-1,1);py=cap((e.clientY-r.top)/Math.max(1,r.height)*2-1,-1,1);};
     const reset=()=>{px=0;py=0;};
     const boat=document.createElement('canvas'),boatCtx=boat.getContext('2d');
     const maskCanvas=document.createElement('canvas'),maskCtx=maskCanvas.getContext('2d');
     let boatKey='';
-    const release=()=>{if(trip?.node)trip.node.removeAttribute('data-av-river-guest');guest.setAttribute('opacity','0');trip=null;guestReturn=null;guestPosition=null;};
     let disposed=false;
     const clear=()=>ctx.clearRect(0,0,w,h);
     const canPaint=()=>!paused&&!document.hidden&&!reduced.matches&&document.documentElement.dataset.motionEnabled!=='false'&&Boolean(stage.querySelector('.av-cinematic-master-hero'));
     const enabled=()=>canPaint()&&document.documentElement.dataset.avMusicPlaying==='true';
     const resetDepth=()=>{dx=dy=px=py=0;stage.style.removeProperty('--av-depth-x');stage.style.removeProperty('--av-depth-y');};
-    const returnGuest=now=>{
-      if(!canPaint()||!trip?.node?.isConnected||!guestPosition){release();return false;}
-      guestReturn??={at:now,...guestPosition};const q=cap((now-guestReturn.at)/2700,0,1),s=smooth(q),r=trip.node.getBoundingClientRect();
-      const x=lerp(guestReturn.x,r.left+r.width/2,s),y=lerp(guestReturn.y,r.top+r.height/2,s);
-      const face=r.left+r.width/2<guestReturn.x?-1:1;
-      guest.setAttribute('transform','translate('+x+' '+y+') rotate('+(-face*45*Math.sin(q*Math.PI))+') scale('+(trip.size*face)+' '+trip.size+') translate(-730 -606)');
-      guestPath.setAttribute('d',motionContour(Math.sin(now/100)*17,0));
-      if(q>=1){release();return false;}return true;
-    };
     const resize=()=>{
       const r=stage.getBoundingClientRect();w=r.width;h=r.height;
       scale=Math.min(window.devicePixelRatio||1,1.5);
@@ -73,8 +60,7 @@ function LivingScene({paused}){
     const onOut=e=>{const gate=getGate(e.target);if(gate&&getGate(e.relatedTarget)!==gate&&hover===gate)hover=null;};
     const draw=now=>{
       frame=0;if(disposed)return;
-      if(!enabled()){clear();resetDepth();last=0;if(returnGuest(now))frame=requestAnimationFrame(draw);return;}
-      if(guestReturn){if(returnGuest(now)){frame=requestAnimationFrame(draw);return;}}
+      if(!enabled()){clear();resetDepth();last=0;return;}
       if(last&&now-last<32){frame=requestAnimationFrame(draw);return;}
       const dt=last?Math.min(.08,(now-last)/1000):0;last=now;elapsed+=dt;clockRef.current=elapsed;clear();
       const follow=1-Math.exp(-dt*5);dx=lerp(dx,px,follow);dy=lerp(dy,py,follow);
@@ -160,29 +146,6 @@ function LivingScene({paused}){
         gradient.addColorStop(0,'#fff3cb00');gradient.addColorStop(.5,i%3===0?'#fff3cf':'#fffdf1');gradient.addColorStop(1,'#fff3cb00');
         ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=gradient;ctx.lineWidth=1.2+(i%3)*.45;ctx.beginPath();ctx.moveTo(x-half,y);ctx.quadraticCurveTo(x,y+1.9*Math.sin(elapsed+i),x+half,y);ctx.stroke();ctx.restore();
       }
-      // Borrow an actual member of the navigation school; its itinerary keeps
-      // running underneath, so the same fish returns to its current position.
-      if(!trip&&elapsed>=nextTrip.current){
-        const candidates=[...document.querySelectorAll('.av-navigation-musical-koi [data-koi]')].filter(n=>{
-          const r=n.getBoundingClientRect();return !n.hasAttribute('data-av-river-guest')&&!n.hasAttribute('data-av-footer-tour')&&Number(n.getAttribute('opacity'))>.9&&r.width>10&&r.left>sr.left+w*.36&&r.right<sr.right-w*.09;
-        });
-        const node=candidates[Math.floor(Math.random()*candidates.length)];
-        if(node){const r=node.getBoundingClientRect();trip={node,start:elapsed,x:r.left+r.width/2-sr.left,y:r.top+r.height/2-sr.top,size:cap(r.width/413,.034,.10),color:node.querySelector('[data-motion-body]')?.getAttribute('fill')||'#022f60'};node.setAttribute('data-av-river-guest','true');guestPath.setAttribute('fill',trip.color);}
-        nextTrip.current=elapsed+(node?35+Math.random()*16:3);
-      }
-      if(trip){
-        const t=elapsed-trip.start,r=trip.node.getBoundingClientRect(),live=trip.node.isConnected&&Number(trip.node.getAttribute('opacity'))>.12;
-        if(!live||t>=19){release();}else{
-          const tx=ax+aw*.77,ty=ay+ah*.87;let x,y,angle,face=1;
-          if(t<5){const q=smooth(t/5);x=lerp(trip.x,tx,q)+Math.sin(q*Math.PI)*aw*.075;y=lerp(trip.y,ty,q);angle=65*Math.sin(Math.PI*q);}
-          else if(t<14){const q=(t-5)/9; x=tx+Math.sin(q*Math.PI*2)*aw*.13;y=ty+Math.sin(q*Math.PI*4)*ah*.023;const heading=Math.cos(q*Math.PI*2);face=cap(heading*4,-1,1);angle=Math.sin(q*Math.PI*4)*8;}
-          else{const q=smooth((t-14)/5);x=lerp(tx,r.left+r.width/2-sr.left,q);y=lerp(ty,r.top+r.height/2-sr.top,q);angle=-65*Math.sin(q*Math.PI);}
-          if(t>=5&&t<14){ctx.save();ctx.strokeStyle='#fff7d5';ctx.globalAlpha=.42;ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(x,y+4,15+Math.sin(elapsed*1.7)*4,4,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
-          // Fixed viewport SVG spans the header and hero without the hero's overflow clipping.
-          guest.setAttribute('transform','translate('+(x+sr.left).toFixed(2)+' '+(y+sr.top).toFixed(2)+') rotate('+angle.toFixed(2)+') scale('+(trip.size*face).toFixed(4)+' '+trip.size.toFixed(4)+') translate(-730 -606)');
-          guestPath.setAttribute('d',motionContour(Math.sin(elapsed*5)*17,Math.sin(elapsed*2.8),0,0));guest.setAttribute('opacity','1');guestPosition={x:x+sr.left,y:y+sr.top};
-        }
-      }
       if(hover?.isConnected){const r=hover.getBoundingClientRect();hoverBox={x:r.left-sr.left+r.width/2,y:r.bottom-sr.top-1,width:r.width};}
       hoverAlpha=cap(hoverAlpha+(hover?1:-1)*dt*3,0,1);
       if(hoverBox&&hoverAlpha>0){
@@ -194,7 +157,7 @@ function LivingScene({paused}){
       }
       frame=requestAnimationFrame(draw);
     };
-    const sync=()=>{if(enabled()&&!frame){last=0;frame=requestAnimationFrame(draw);}else if(!enabled()){cancelAnimationFrame(frame);frame=0;last=0;clear();resetDepth();if(canPaint()&&trip&&guestPosition)frame=requestAnimationFrame(draw);else release();}};
+    const sync=()=>{if(enabled()&&!frame){last=0;frame=requestAnimationFrame(draw);}else if(!enabled()){cancelAnimationFrame(frame);frame=0;last=0;clear();resetDepth();}};
     const ro=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;
     ro?.observe(stage);resize();
     stage.addEventListener('pointerover',onOver);stage.addEventListener('pointerout',onOut);
@@ -203,9 +166,9 @@ function LivingScene({paused}){
     document.addEventListener('visibilitychange',sync);reduced.addEventListener?.('change',sync);
     const motionObserver=new MutationObserver(sync);motionObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion-enabled','data-av-music-playing']});
     sync();
-    return()=>{disposed=true;release();cancelAnimationFrame(frame);ro?.disconnect();motionObserver.disconnect();document.removeEventListener('visibilitychange',sync);reduced.removeEventListener?.('change',sync);stage.removeEventListener('pointerover',onOver);stage.removeEventListener('pointerout',onOut);stage.removeEventListener('focusin',onOver);stage.removeEventListener('focusout',onOut);stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerleave',reset);stage.style.removeProperty('--av-depth-x');stage.style.removeProperty('--av-depth-y');clear();};
+    return()=>{disposed=true;cancelAnimationFrame(frame);ro?.disconnect();motionObserver.disconnect();document.removeEventListener('visibilitychange',sync);reduced.removeEventListener?.('change',sync);stage.removeEventListener('pointerover',onOver);stage.removeEventListener('pointerout',onOut);stage.removeEventListener('focusin',onOver);stage.removeEventListener('focusout',onOut);stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerleave',reset);stage.style.removeProperty('--av-depth-x');stage.style.removeProperty('--av-depth-y');clear();};
   },[paused]);
-  return <><canvas ref={canvas} className="av-living-canvas" aria-hidden="true" style={{position:'absolute',inset:0,width:'100%',height:'100%',zIndex:4,pointerEvents:'none',display:'block'}}/>{createPortal(<svg aria-hidden="true" focusable="false" className="av-river-guest-layer" style={{position:'fixed',inset:0,width:'100%',height:'100%',zIndex:1000,pointerEvents:'none',overflow:'hidden'}}><g ref={riverFish} opacity="0"><path fillRule="evenodd" d={motionContour(0,0)}/></g></svg>,document.body)}</>;
+  return <canvas ref={canvas} className="av-living-canvas" aria-hidden="true" style={{position:'absolute',inset:0,width:'100%',height:'100%',zIndex:4,pointerEvents:'none',display:'block'}}/>;
 }
 function lockPortalNumber(node) {
   if (!node) return;
