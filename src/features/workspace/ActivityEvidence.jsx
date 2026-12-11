@@ -1,0 +1,29 @@
+import React,{useMemo,useState} from 'react';
+import {activityEvidence,activityEvidenceSummary,csvEvidence,localDay} from './insights.js';
+import {protectedDocumentIds} from './snapshotMerge.js';
+import {evidenceHtml} from './workbenchTools.js';
+import {download} from './core.js';
+const categories=[['all','Tất cả hoạt động','All activity'],['document','Tài liệu','Documents'],['task','Nhiệm vụ','Tasks'],['project','Dự án','Projects'],['note','Ghi chú','Notes'],['version','Phiên bản','Versions'],['annotation','Chú thích','Annotations'],['active','Thời gian tương tác','Interaction time']];
+export default function ActivityEvidence({rows,projects,language='vi',clock,mode,tracking,t,eventLabels,onOpen}){
+ const en=language==='en',tr=(vi,e)=>en?e:vi;
+ const [from,setFrom]=useState(''),[to,setTo]=useState(''),[project,setProject]=useState(''),[query,setQuery]=useState(''),[category,setCategory]=useState('all'),[includePrivate,setIncludePrivate]=useState(false),[limit,setLimit]=useState(100);
+ const report=mode==='report',invalid=!!(from&&to&&from>to);
+ const privateIds=useMemo(()=>protectedDocumentIds(rows),[rows]);
+ const entries=useMemo(()=>activityEvidence(rows,{from,to,projectId:project,query,category,includePrivate:!report||includePrivate,now:clock,privateIds}),[rows,from,to,project,query,category,report,includePrivate,clock,privateIds]);
+ const summary=activityEvidenceSummary(entries);
+ const shown=entries.filter(e=>category==='active'||e.event!=='active.sample').slice().reverse();
+ const itemMap=new Map(rows.filter(r=>['document','project','note','task'].includes(r.kind)).map(r=>[r.id,r]));
+ const change=f=>v=>{f(v);setLimit(100);};
+ const range=n=>{setFrom(localDay(clock-(n-1)*86400000));setTo(localDay(clock));setLimit(100);};
+ const reset=()=>{setFrom('');setTo('');setProject('');setQuery('');setCategory('all');setLimit(100);};
+ const exportRows=()=>report?entries:activityEvidence(rows,{from,to,projectId:project,query,category,includePrivate,now:clock,privateIds});
+ const exportFile=kind=>{const data=exportRows();if(invalid||!data.length)return;if(includePrivate&&!window.confirm(tr('Bản xuất có thể chứa thông tin riêng tư. Tiếp tục?','Export may contain private information. Continue?')))return;const html=kind==='html';download(new Blob([html?evidenceHtml(data,{from,to,project:projects.find(p=>p.id===project)?.title||'',language}):csvEvidence(data)],{type:html?'text/html;charset=utf-8':'text/csv;charset=utf-8'}),'workspace-evidence-'+localDay(clock)+(html?'.html':'.csv'));};
+ return <div className="aws-activity-studio">
+ <div className="aws-actions"><button onClick={()=>range(1)}>{tr('Hôm nay','Today')}</button><button onClick={()=>range(7)}>{tr('7 ngày','7 days')}</button><button onClick={()=>range(30)}>{tr('30 ngày','30 days')}</button><button onClick={reset}>{t('Xóa bộ lọc')}</button></div>
+ <div className="aws-create"><label>{t('Từ ngày')}<input type="date" value={from} onChange={e=>change(setFrom)(e.target.value)}/></label><label>{t('Đến ngày')}<input type="date" value={to} onChange={e=>change(setTo)(e.target.value)}/></label><select aria-label={t('Gắn dự án')} value={project} onChange={e=>change(setProject)(e.target.value)}><option value="">{t('Tất cả dự án')}</option>{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select><select aria-label={tr('Loại hoạt động','Activity type')} value={category} onChange={e=>change(setCategory)(e.target.value)}>{categories.map(([key,vi,e])=><option key={key} value={key}>{tr(vi,e)}</option>)}</select><input aria-label={tr('Tìm hoạt động','Search activity')} placeholder={tr('Tìm hoạt động','Search activity')} value={query} onChange={e=>change(setQuery)(e.target.value)}/></div>
+ <div className="aws-metrics"><div><b>{summary.events}</b><small>{tr('Sự kiện công việc','Work events')}</small></div><div><b>{summary.documents}</b><small>{t('Tài liệu')}</small></div><div><b>{summary.days}</b><small>{tr('Ngày có hoạt động','Active days')}</small></div><div><b>{Math.floor(summary.ms/60000)}m</b><small>{tr('Tương tác ước tính','Estimated interaction')}</small></div></div>
+ <small>{tr('Thời gian tương tác là ước tính từ nhật ký, không phải thời gian giảng dạy hoặc chấm công.','Interaction is estimated from logs, not teaching or attendance time.')}{!tracking?' · '+tr('Đang tắt ghi nhật ký mới.','New activity tracking is off.'):''}</small>
+ <div className="aws-actions"><label><input type="checkbox" checked={includePrivate} onChange={e=>{setIncludePrivate(e.target.checked);setLimit(100);}}/>{tr('Bao gồm dữ liệu riêng tư khi xuất','Include private records in export')}</label><button disabled={invalid||!exportRows().length} onClick={()=>exportFile('csv')}>{t('Xuất nhật ký CSV')}</button><button disabled={invalid||!exportRows().length} onClick={()=>exportFile('html')}>{t('Xuất báo cáo in')}</button></div>
+ {invalid?<p role="alert">{t('Khoảng thời gian không hợp lệ')}</p>:<><small>{shown.length} {tr('dòng phù hợp','matching entries')} · {report?tr('Phạm vi bản xuất','Export scope'):tr('Nhật ký cá nhân','Personal log')}</small>{shown.slice(0,limit).map((e,i)=>{const item=itemMap.get(e.documentId||e.itemId);return <div className="aws-row" key={e.id||i}><small>{new Date(e.timestamp).toLocaleString(en?'en-GB':'vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})}</small><span><strong>{t(eventLabels[e.event]||e.event)}</strong>{e.document?' · '+e.document:''}{e.localOnly?' · '+t('Chỉ trên thiết bị'):''}</span><small>{e.project}</small>{item?<button onClick={()=>onOpen(item)}>{tr('Mở hồ sơ','Open record')}</button>:<small>{e.durationMs?Math.round(e.durationMs/1000)+'s':'—'}</small>}</div>;})}{!shown.length&&<p className="aws-empty">{tr('Không có dòng nhật ký phù hợp.','No matching activity entries.')}</p>}{shown.length>limit&&<button onClick={()=>setLimit(n=>n+100)}>{tr('Xem thêm 100 hoạt động','Show 100 more activities')}</button>}</>}
+ </div>;
+}
