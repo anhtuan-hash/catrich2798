@@ -8,7 +8,7 @@ const FISH = "M 746.6 629 C 746.89 628.93 746.72 628.29 747 628.19 C 749.11 627.
 const PALETTE = ['#022F60','#286779','#427f89','#376780','#659b9d','#164d72','#397782','#51898e','#244f6b'];
 
 const MARK='/augustverse-mark.svg', EMPTY_MARK='/augustverse-mark-swimming.svg';
-const SCHOOL_SIZE=20;
+const SCHOOL_SIZE=10;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const mix=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t*t*(3-2*t);
