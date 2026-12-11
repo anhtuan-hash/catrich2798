@@ -49,3 +49,5 @@ export function professionalCsv(rows,en=false){
  const header=en?['Teacher','Assigned','Done','Review','Open','Overdue','Completion %']:['Giáo viên','Đã giao','Hoàn thành','Chờ duyệt','Đang xử lý','Quá hạn','Tiến độ (%)'];
  return '\ufeff'+[header,...rows.map(p=>[p.name,p.total,p.done,p.review,p.open,p.overdue,p.percent])].map(r=>r.map(cell).join(',')).join('\r\n');
 }
+
+export function submissionAllowed(item,userId){return !!(item&&Array.isArray(item.assignee_ids)&&item.assignee_ids.includes(userId)&&['assigned','accepted','in_progress','changes_requested'].includes(item.status));}

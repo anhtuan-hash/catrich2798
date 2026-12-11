@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {professionalActions,professionalScope,assignmentPayloads,professionalProgressRows,professionalCsv} from '../src/features/workspace/professionalWorkflow.js';
+import {professionalActions,professionalScope,assignmentPayloads,professionalProgressRows,professionalCsv,submissionAllowed} from '../src/features/workspace/professionalWorkflow.js';
 const item={owner_id:'head',assignee_ids:['teacher'],status:'assigned'};
 assert.deepEqual(professionalActions(item,'teacher'),['accepted','in_progress','submitted']);
 assert.deepEqual(professionalActions(item,'other',true),[]);
@@ -25,3 +25,9 @@ const progress=professionalProgressRows(work,owner,'2026-12-11',v=>v.slice(0,10)
 assert.deepEqual(progress,[{id:teacher,total:3,done:1,review:1,overdue:1,open:1,percent:33}]);
 assert.ok(professionalCsv([{...progress[0],name:'=unsafe'}]).includes('"\'=unsafe"'));
 console.log('Teacher progress scope, deduplication and CSV guards passed');
+
+assert.equal(submissionAllowed(item,'teacher'),true);
+assert.equal(submissionAllowed(item,'head'),false);
+assert.equal(submissionAllowed({...item,status:'submitted'},'teacher'),false);
+assert.equal(submissionAllowed({...item,status:'changes_requested'},'teacher'),true);
+console.log('Submission eligibility passed');
