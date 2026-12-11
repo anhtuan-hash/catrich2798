@@ -19,6 +19,7 @@ import {
   toLocalDateTimeInput,
 } from '../utils/monthlyReportAdmin.js';
 import './MonthlyReportsWorkspace.css';
+import MonthlyReportDocumentPreview from './MonthlyReportDocumentPreview.jsx';
 import MonthlyReportSuggestions from './MonthlyReportSuggestions.jsx';
 import MonthlyReportsInteractiveHero, { REPORT_PAGES } from './MonthlyReportsInteractiveHero.jsx';
 import ReportProofreadingStudio from '../components/ReportProofreadingStudio.jsx';
@@ -132,24 +133,6 @@ function DeadlineCard({ deadline }) {
       </div>
       <div className="mr-countdown"><small>{state.expired ? 'Trạng thái' : 'Còn lại'}</small><strong>{state.label}</strong></div>
     </section>
-  );
-}
-
-function PreviewPayload({ payload, context, user, report }) {
-  const completion = reportCompletion(payload);
-  return (
-    <div className="mr-preview mr-template-preview">
-      <div className="mr-preview-head">
-        <div><small>{reportMonthLabel(payload.month)}</small><h3>{teacherName(user)}</h3><p>{context?.departmentName || 'Tổ chuyên môn'} · Năm học {payload.schoolYear}</p></div>
-        <span className={statusClass(report?.status)}>{REPORT_STATUS[report?.status || 'draft']}</span>
-      </div>
-      <section className="mr-read-section"><h4>I. Công tác tổ chức</h4><div className="mr-read-block"><b>Thực hiện nội quy, nề nếp giáo viên</b><p>{payload.organizationNarrative || '—'}</p></div><div className="mr-read-block"><b>Công tác bồi dưỡng thường xuyên</b><p>{payload.professionalDevelopmentNarrative || '—'}</p></div></section>
-      <section className="mr-read-section"><h4>Số liệu chuyên môn</h4><ProfessionalStatsTable stats={payload.professionalStats} compact /></section>
-      <section className="mr-read-section"><h4>II. Tình hình thực hiện chuyên môn trong tháng</h4><p>{payload.monthlyProfessionalNarrative || '—'}</p></section>
-      <section className="mr-read-section"><h4>III. Kế hoạch thực hiện trong thời gian tới</h4><p>{payload.nextPlanNarrative || '—'}</p></section>
-      <section className="mr-read-section"><h4>IV. Một số ý kiến, kiến nghị (nếu có)</h4><p>{payload.recommendationNarrative || 'Không có.'}</p></section>
-      <p className="mr-preview-ready">{completion.ready ? 'Báo cáo đã đủ dữ liệu bắt buộc để gửi TTCM.' : `Còn ${completion.total - completion.completed} mục bắt buộc cần hoàn thiện.`}</p>
-    </div>
   );
 }
 
@@ -314,7 +297,7 @@ function TeacherMonthlyReports({ currentUser, studioNavigation }) {
         </div>
       </footer>
 
-      {preview && <Modal title="Xem trước báo cáo" onClose={() => setPreview(false)} wide><PreviewPayload payload={payload} context={context} user={currentUser} report={report} /></Modal>}
+      {preview && <MonthlyReportDocumentPreview payload={payload} context={context} user={currentUser} report={report} onClose={() => setPreview(false)} />}
     </main>
     </>
   );
