@@ -45,12 +45,12 @@ try{
  await expect(page.getByRole('heading',{name:'Dung lượng và bộ nhớ',exact:true})).toBeVisible();
  await expect(page.locator('.aws-root')).toHaveAttribute('data-workspace-mode','open');
  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
- await expect(page.locator('[data-app-shell-footer]')).toHaveAttribute('data-footer-stage','0');
- await page.getByRole('button',{name:'Mở rộng footer',exact:true}).click();
- await expect(page.locator('[data-app-shell-footer]')).toHaveAttribute('data-footer-stage','2');
- await page.getByRole('button',{name:'Thu gọn footer',exact:true}).click();
- await expect(page.locator('[data-app-shell-footer]')).toHaveAttribute('data-footer-stage','0');
- console.log('PASS: open Workspace flow, full KPI cards, single storage status, grouped settings and explicit footer reveal/collapse.');
+ const footer=page.locator('[data-app-shell-footer]');
+ await expect(footer).toHaveClass(/av-footer-always-open/);
+ await expect(footer.locator('.av-footer-details-inner')).toBeVisible();
+ await expect(footer).not.toHaveAttribute('data-footer-stage','0');
+ await expect(page.getByRole('button',{name:'Mở rộng footer',exact:true})).toHaveCount(0);
+ console.log('PASS: open Workspace flow, full KPI cards, grouped settings and permanently expanded shared footer.');
 
 
  await nav('Thư viện tài liệu');
