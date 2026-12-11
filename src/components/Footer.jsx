@@ -1,12 +1,9 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { Building2, ChevronDown, GraduationCap, Landmark, Phone, ShieldCheck, UserRound } from 'lucide-react';
+import { Building2, GraduationCap, Landmark, Phone, ShieldCheck, UserRound } from 'lucide-react';
 import './FooterPortfolio.css';
 import './SiteFooter.css';
-import {subscribeGestures,nextFooterStage} from '../features/fluid-motion/gestureController.mjs';
-import {createFooterRevealController} from '../features/fluid-motion/footerRevealController.mjs';
-import {schedulerFor} from '../features/fluid-motion/frameScheduler.mjs';
-export {nextFooterStage};
+export {nextFooterStage} from '../features/fluid-motion/gestureController.mjs';
 
 const teacherName = 'Nguyễn Anh Tuấn';
 const profile = [
@@ -186,47 +183,9 @@ function FooterPortfolioDialog({ isVi, onClose }) {
 
 
 // React owns semantic state; the shared motion engine owns transient geometry.
-function useFooterReveal(enabled,routeKey,footerRef,suspended){
- const [stage,setStage]=React.useState(0);
- const stageRef=React.useRef(0),pending=React.useRef(null),controller=React.useRef(null);
- const change=React.useCallback((next,reveal=false)=>{
- const el=footerRef.current;if(!el||next===stageRef.current)return;
- controller.current??=createFooterRevealController(window);
- pending.current={from:controller.current.prepare(el,next,stageRef.current),stage:next,reveal};
- stageRef.current=next;setStage(next);
- },[footerRef]);
- React.useLayoutEffect(()=>{if(!pending.current||!footerRef.current)return;const p=pending.current;pending.current=null;controller.current?.start(footerRef.current,p);},[stage,footerRef]);
- React.useLayoutEffect(()=>{stageRef.current=0;setStage(0);return()=>{pending.current=null;controller.current?.dispose();controller.current=null;};},[enabled,routeKey]);
- React.useEffect(()=>{
- if(!enabled||suspended)return;
- let usedId=null,id=null,travel=0;
- const clock=schedulerFor(window),key={};
- const unsubscribe=subscribeGestures(g=>{
- const el=footerRef.current;if(!el)return false;
- if(g.delta<0){controller.current?.interruptScroll();travel=0;return false;}
- if(stageRef.current===2||!g.atEnd)return false;
- if(id!==g.id){id=g.id;travel=0;}
- if(usedId===id)return true;
- const r=el.getBoundingClientRect(),root=document.scrollingElement;
- const atEnd=r.top<=window.innerHeight+20||root.scrollTop+root.clientHeight>=root.scrollHeight-10;
- if(!atEnd)return false;
- travel+=g.delta;const next=nextFooterStage(stageRef.current,true,travel,true);
- if(next!==stageRef.current){usedId=id;change(next,true);return true;}return false;
- },{priority:10});
- const onScroll=()=>clock.read(key,()=>{if(!stageRef.current||controller.current?.active)return;const r=footerRef.current?.getBoundingClientRect();if(r&&r.top>window.innerHeight+180)change(0);});
- window.addEventListener('scroll',onScroll,{passive:true});
- return()=>{unsubscribe();clock.cancel(key);window.removeEventListener('scroll',onScroll);};
- },[enabled,routeKey,suspended,footerRef,change]);
- return [stage,change];
-}
-
-export default function Footer({ language, home = false, interactive = false, routeKey = '' }) {
+export default function Footer({ language, home = false, interactive = false }) {
   const [portfolioOpen, setPortfolioOpen] = React.useState(false);
   const portfolioTriggerRef = React.useRef(null);
-  const footerRef = React.useRef(null);
-  const [stage, setFooterStage] = useFooterReveal(interactive && !home && !routeKey.startsWith('workspace:'), routeKey, footerRef, portfolioOpen);
-  const detailsId = React.useId();
-  const vi = language === 'vi';
   const closePortfolio = React.useCallback(() => {
     setPortfolioOpen(false);
     window.requestAnimationFrame(() => portfolioTriggerRef.current?.focus({ preventScroll: true }));
@@ -262,18 +221,12 @@ export default function Footer({ language, home = false, interactive = false, ro
       </button></div>}
   </>;
   return <>
-    <footer ref={footerRef} className={`hue-footer${home ? ' av-home-signature-footer' : ''}${interactive && !home ? ' av-smart-footer' : ''}`} data-app-shell-footer="true" data-footer-stage={interactive && !home ? stage : undefined} lang="en" aria-label="@augustverse">
+    <footer className={`hue-footer${home ? ' av-home-signature-footer' : ''}${interactive && !home ? ' av-smart-footer av-footer-always-open' : ''}`} data-app-shell-footer="true" lang="en" aria-label="@augustverse">
       {interactive && !home ? <>
         <div className="av-footer-rail">
-          <div className="av-footer-rail-brand"><span className="av-footer-wordmark">@augustverse</span><span className="av-footer-credit-mini">{teacherName}</span></div>
-          <div className="av-footer-mini-logos" aria-hidden="true">
-            <img src="/assets/home/cinematic-v2/logo-so-gddt-tphcm.webp" alt="" width="30" height="30" />
-            <img src="/assets/home/cinematic-v2/logo-petrus-ky.webp" alt="" width="30" height="30" />
-            <img src="/assets/home/cinematic-v2/logo-cambridge-assessment.webp" alt="" width="30" height="30" />
-          </div>
-          <button className="av-footer-reveal" type="button" aria-controls={detailsId} aria-expanded={stage === 2} aria-label={stage === 2 ? (vi?'Thu gọn footer':'Collapse footer') : (vi?'Mở rộng footer':'Expand footer')} onClick={() => setFooterStage(stage === 2 ? 0 : 2, stage !== 2)}><ChevronDown size={18} aria-hidden="true"/></button>
+          <div className="av-footer-rail-brand"><span className="av-footer-wordmark">@augustophile</span></div>
         </div>
-        <div id={detailsId} className="av-footer-details" inert={stage !== 2} aria-hidden={stage !== 2}><div className="av-footer-details-inner">{details}</div></div>
+        <div className="av-footer-details"><div className="av-footer-details-inner">{details}</div></div>
       </> : details}
     </footer>
     {portfolioOpen && createPortal(

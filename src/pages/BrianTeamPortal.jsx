@@ -82,9 +82,10 @@ function PersonalReportFrame({navigation,currentUser}){
       const footerHeight=footer?.getBoundingClientRect().height||0;
       const footerStyle=footer?getComputedStyle(footer):null;
       const margins=footerStyle?(parseFloat(footerStyle.marginTop)||0)+(parseFloat(footerStyle.marginBottom)||0):0;
-      // Reserve the collapsed global footer, not its expanded overlay.
-      const reserve=Math.min(110,footerHeight+margins)||48;
-      const height=Math.max(320,window.innerHeight-Math.max(0,r.top+window.scrollY)-reserve-10);
+      // Measure the full, permanent footer. On short screens the document may
+      // scroll naturally rather than squeezing the report editor to zero.
+      const reserve=footerHeight+margins;
+      const height=Math.max(440,window.innerHeight-Math.max(0,r.top+window.scrollY)-reserve-10);
       const next=height+'px';
       if(shell.style.getPropertyValue('--mr-studio-available')!==next)shell.style.setProperty('--mr-studio-available',next);
     };
