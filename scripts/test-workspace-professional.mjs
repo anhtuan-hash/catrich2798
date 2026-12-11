@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {professionalActions,professionalScope} from '../src/features/workspace/professionalWorkflow.js';
+const item={owner_id:'head',assignee_ids:['teacher'],status:'assigned'};
+assert.deepEqual(professionalActions(item,'teacher'),['accepted','in_progress','submitted']);
+assert.deepEqual(professionalActions(item,'other',true),[]);
+assert.equal(professionalScope(item,'other',true),false);
+assert.equal(professionalScope(item,'head',false),false);
+assert.equal(professionalScope(item,'head',true),true);
+assert.deepEqual(professionalActions({...item,status:'submitted'},'head',true),['changes_requested','approved']);
+assert.deepEqual(professionalActions({...item,status:'submitted'},'teacher'),[]);
+assert.deepEqual(professionalActions({...item,status:'approved'},'head',true),[]);
+assert.deepEqual(professionalActions({...item,status:'changes_requested'},'teacher'),['in_progress','submitted']);
+console.log('Professional workflow role and status guards passed');

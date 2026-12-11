@@ -5,6 +5,7 @@ import {isDepartmentLeaderRole} from '../../utils/roles.js';
 import {rememberWorkHubItem} from '../../utils/workHubDelivery.js';
 import {liveDriveAllowed} from './core.js';
 import {localDay} from './insights.js';
+import ProfessionalDetail from './ProfessionalDetail.jsx';
 
 const CLOSED=new Set(['completed','approved','archived','cancelled']);
 const STATUS={draft:['Bản nháp','Draft'],assigned:['Đã giao','Assigned'],accepted:['Đã nhận','Accepted'],in_progress:['Đang làm','In progress'],submitted:['Chờ duyệt','Submitted'],changes_requested:['Cần chỉnh sửa','Changes requested'],approved:['Đã duyệt','Approved'],completed:['Hoàn thành','Completed'],archived:['Lưu trữ','Archived'],cancelled:['Đã hủy','Cancelled']};
@@ -14,10 +15,10 @@ const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export default function ProfessionalDesk({currentUser,language='vi'}){
  const en=language==='en',tr=(vi,enText)=>en?enText:vi;
  const id=String(currentUser?.id||''),leader=isDepartmentLeaderRole(currentUser?.role);
- const [mode,setMode]=useState('assigned'),[rows,setRows]=useState([]),[state,setState]=useState('loading'),[query,setQuery]=useState(''),[filter,setFilter]=useState('all'),[revision,refresh]=useState(0);
+ const [mode,setMode]=useState('assigned'),[rows,setRows]=useState([]),[state,setState]=useState('loading'),[query,setQuery]=useState(''),[filter,setFilter]=useState('all'),[revision,refresh]=useState(0),[selected,setSelected]=useState(null);
  const effectiveMode=leader&&mode==='issued'?'issued':'assigned';
  useEffect(()=>{
-  let live=true;setRows([]);setState('loading');
+  let live=true;setRows([]);setSelected(null);setState('loading');
   if(!liveDriveAllowed()){setState('preview');return;}
   const client=getRuntimeClient();
   if(!client||!UUID.test(id)){setState('unavailable');return;}
@@ -48,7 +49,8 @@ export default function ProfessionalDesk({currentUser,language='vi'}){
   {state==='ready'?<>
    <div className="aws-prof-metrics">{metrics.map(([Icon,label,n,key])=><button aria-pressed={filter===key} key={key} onClick={()=>setFilter(key)}><Icon size={20}/><span>{label}<strong>{n}</strong></span></button>)}</div>
    <div className="aws-prof-chart"><h3>{tr('Trạng thái công việc','Work status')}</h3><div className="aws-prof-bar" role="img" aria-label={tr('Hoàn thành','Done')+': '+summary.done+' / '+summary.total}>{[['#497867',summary.done,tr('Hoàn thành','Done')],['#b58b51',summary.review,tr('Chờ duyệt','Review')],['#a2242d',Math.max(0,summary.total-summary.done-summary.review),tr('Khác','Other')]].map(([color,n,label])=><span key={label} title={label+': '+n} style={{background:color,width:(summary.total?n*100/summary.total:0)+'%'}}/>)}</div><small>{tr('Thống kê trên tối đa 40 công việc gần nhất trong phạm vi đã chọn.','Statistics cover up to 40 most recently updated items in the selected scope.')}</small></div>
-   <section className="aws-prof-table"><header><h3>{tr('Danh sách công việc','Work items')}</h3><label><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr('Tìm công việc','Find items')}/></label></header>{visible.length?visible.map(x=><button key={x.id} onClick={()=>open(x)} className="aws-prof-row"><FileCheck size={18}/><span>{x.title}<small>{x.due_at?tr('Hạn: ','Due: ')+localDay(x.due_at):tr('Không có hạn','No deadline')}</small></span><span className={'aws-prof-status '+(x.status==='submitted'?'review':CLOSED.has(x.status)?'closed':'')}>{STATUS[x.status]?.[en?1:0]||x.status}</span><ChevronRight size={16}/></button>):<p className="aws-empty">{tr('Không có công việc phù hợp.','No matching items.')}</p>}</section>
+   <section className="aws-prof-table"><header><h3>{tr('Danh sách công việc','Work items')}</h3><label><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr('Tìm công việc','Find items')}/></label></header>{visible.length?visible.map(x=><button key={x.id} onClick={()=>setSelected(x)} className="aws-prof-row"><FileCheck size={18}/><span>{x.title}<small>{x.due_at?tr('Hạn: ','Due: ')+localDay(x.due_at):tr('Không có hạn','No deadline')}</small></span><span className={'aws-prof-status '+(x.status==='submitted'?'review':CLOSED.has(x.status)?'closed':'')}>{STATUS[x.status]?.[en?1:0]||x.status}</span><ChevronRight size={16}/></button>):<p className="aws-empty">{tr('Không có công việc phù hợp.','No matching items.')}</p>}</section>
   </>:<p className="aws-prof-notice" role="status">{state==='loading'?tr('Đang tải công việc…','Loading work…'):state==='preview'?tr('Bản xem trước không kết nối dữ liệu chuyên môn thật.','Preview does not connect to live professional data.'):tr('Không thể tải dữ liệu. Hãy đăng nhập đúng tài khoản hoặc mở lại kênh chuyên môn.','Unable to load data. Sign in with the correct account or open Work Hub.')}</p>}
+ {selected&&state==='ready'&&<ProfessionalDetail key={selected.id} item={selected} userId={id} leader={leader&&effectiveMode==='issued'} language={language} onClose={()=>setSelected(null)} onChanged={()=>refresh(n=>n+1)} openFull={()=>open(selected)}/>}
  </div>;
 }
