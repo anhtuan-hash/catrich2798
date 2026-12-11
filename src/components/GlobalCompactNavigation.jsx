@@ -544,10 +544,10 @@ export default function GlobalCompactNavigation({
       <nav ref={rootRef} className="brian-nav" style={{isolation:'isolate'}} data-halloween-nav={seasonalHome.enabled && (route === "home" || seasonalNavbar.enabled) ? "true" : "false"} aria-label={language === 'vi' ? 'Điều hướng chính' : 'Main navigation'}>
         <NavigationMusicSpectrum />
         <NavigationMusicalKoi navRef={rootRef} />
-        <HeaderImpossibleOrbit navRef={rootRef} />
         <button type="button" className="brian-nav__brand" onClick={(event) => openRoute('#/home', 'BE', event)}>
           <img src="/augustverse-mark.svg" alt="" aria-hidden="true" />
           <span>@augustverse</span>
+          <HeaderImpossibleOrbit navRef={rootRef} />
         </button>
 
         <div className="brian-nav__primary" aria-label={language === 'vi' ? 'Khu vực chính' : 'Primary areas'}>

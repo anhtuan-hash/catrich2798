@@ -1,4 +1,6 @@
-/* Hover motion is detached from layout and never captures a pointer. */
-.av-header-impossible-orbit{position:fixed!important;display:block!important;visibility:hidden;overflow:hidden!important;pointer-events:none!important;z-index:1003!important;background:transparent!important;margin:0!important;padding:0!important;max-width:none!important;max-height:none!important;}
-.brian-nav__brand[data-av-orbit-active="true"]>img,.brian-nav__brand[data-av-orbit-active="true"]>span{opacity:calc(1 - var(--av-orbit-blend,0))!important;}
-@media(prefers-reduced-motion:reduce){.av-header-impossible-orbit{display:none!important;}.brian-nav__brand[data-av-orbit-active="true"]>img,.brian-nav__brand[data-av-orbit-active="true"]>span{opacity:1!important;}}
+/* Local brand layer: its own stacking context and hard clip. No body portal. */
+html body .brian-nav .brian-nav__brand{position:relative!important;}
+html body .brian-nav .brian-nav__brand > svg.av-header-impossible-orbit{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;display:block!important;visibility:hidden;overflow:hidden!important;pointer-events:none!important;z-index:4!important;background:transparent!important;margin:0!important;padding:0!important;transform:none!important;border:0!important;box-shadow:none!important;filter:none!important;flex:none!important;clip-path:inset(0)!important;}
+html body .brian-nav .brian-nav__brand[data-av-orbit-active="true"]{background:transparent!important;background-image:none!important;box-shadow:none!important;}
+html body .brian-nav .brian-nav__brand[data-av-orbit-active="true"]>img,html body .brian-nav .brian-nav__brand[data-av-orbit-active="true"]>span{opacity:calc(1 - var(--av-orbit-blend,0))!important;}
+@media(prefers-reduced-motion:reduce){.av-header-impossible-orbit{display:none!important;}html body .brian-nav .brian-nav__brand[data-av-orbit-active="true"]>img,html body .brian-nav .brian-nav__brand[data-av-orbit-active="true"]>span{opacity:1!important;}}
