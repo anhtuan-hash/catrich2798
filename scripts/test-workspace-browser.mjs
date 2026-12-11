@@ -398,6 +398,25 @@ try{
  const {readFile:readActivityCsv}=await import('node:fs/promises');
  assert.match(await readActivityCsv(await activityDownload.path(),'utf8'),/Đề kiểm tra/);
  console.log('PASS: real activity log search and filtered CSV download.');
+ await page.evaluate(()=>window.workspaceFixture.render('settings-recovery-test'));
+ await nav('Cài đặt Workspace');
+ const restoreZip=new JSZip();restoreZip.file('metadata.json',JSON.stringify({schemaVersion:1,records:[{id:'test-note',kind:'note',title:'Recovery preview test',noteType:'meeting',tags:['HKI']}]}));
+ const restoreBytes=await restoreZip.generateAsync({type:'nodebuffer'});
+ const recoveryFile=page.locator('input[type=file][accept=".zip,application/zip"]');
+ await recoveryFile.setInputFiles({name:'fixture-recovery.zip',mimeType:'application/zip',buffer:restoreBytes});
+ await expect(page.locator('.aws-backup-preview')).toContainText('fixture-recovery.zip');
+ await expect.poll(()=>page.evaluate(async()=>{const f=window.workspaceFixture;return (await f.readAll(f.scopeFor('settings-recovery-test'))).filter(r=>r.kind==='note').length;})).toBe(0);
+ await page.locator('.aws-backup-preview').getByRole('button',{name:'Hủy',exact:true}).click();
+ await expect(page.locator('.aws-backup-preview')).toHaveCount(0);
+ await recoveryFile.setInputFiles({name:'fixture-recovery.zip',mimeType:'application/zip',buffer:restoreBytes});
+ await expect(page.locator('.aws-backup-preview')).toBeVisible();
+ await page.evaluate(()=>{window.__workspaceOriginalConfirm=window.confirm;window.confirm=()=>true;});
+ await page.getByRole('button',{name:'Nhập bản sao riêng',exact:true}).click();
+ await expect(page.locator('.aws-backup-preview')).toHaveCount(0);
+ await page.evaluate(()=>{window.confirm=window.__workspaceOriginalConfirm;delete window.__workspaceOriginalConfirm;});
+ await nav('Sổ tay');await expect(page.locator('.aws-note-card')).toContainText('Recovery preview test');
+ await expect(page.locator('.aws-note-card')).toContainText('Chỉ trên thiết bị');
+ console.log('PASS: recovery preview is read-only, cancel preserves state, confirmed recovery creates private copies.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
  console.log('PASS: real Chromium IndexedDB draft recovery, immutable versions, Office XML patch, account switch and zero external network.');
 }finally{await browser?.close();await server.close();}
