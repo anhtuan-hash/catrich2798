@@ -1,5 +1,17 @@
 // Safe, exact-match translations for legacy UI chrome. Personal and authored content is never translated.
 export const LEGACY_SITE_EN = Object.freeze({
+  // Personal report studio — exact interface labels.
+  "Nội dung báo cáo": "Report content",
+  "Mục bắt buộc hoàn thành": "Required items completed",
+  "Thao tác báo cáo": "Report actions",
+  "Đến phần cần hoàn thiện": "Go to the next incomplete section",
+  "Xem toàn bộ báo cáo": "View full report",
+  "Gửi báo cáo đến TTCM": "Submit report to department head",
+  "Các phần báo cáo": "Report sections",
+  "Tiến độ báo cáo": "Report progress",
+  "Phần trước": "Previous section",
+  "Chuyển trang báo cáo": "Navigate report pages",
+  "Phần tiếp theo": "Next section",
   "Xu hướng": "Trend",
   "Tăng": "Increased",
   "Giảm": "Decreased",
