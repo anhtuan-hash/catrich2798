@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {professionalActions,professionalScope} from '../src/features/workspace/professionalWorkflow.js';
+import {professionalActions,professionalScope,assignmentPayloads} from '../src/features/workspace/professionalWorkflow.js';
 const item={owner_id:'head',assignee_ids:['teacher'],status:'assigned'};
 assert.deepEqual(professionalActions(item,'teacher'),['accepted','in_progress','submitted']);
 assert.deepEqual(professionalActions(item,'other',true),[]);
@@ -11,3 +11,11 @@ assert.deepEqual(professionalActions({...item,status:'submitted'},'teacher'),[])
 assert.deepEqual(professionalActions({...item,status:'approved'},'head',true),[]);
 assert.deepEqual(professionalActions({...item,status:'changes_requested'},'teacher'),['in_progress','submitted']);
 console.log('Professional workflow role and status guards passed');
+
+const owner='00000000-0000-4000-8000-000000000001',teacher='00000000-0000-4000-8000-000000000002',group={id:'00000000-0000-4000-8000-000000000003',member_ids:[teacher,teacher]};
+const inputs={owner,group,title:'  Lesson plan  ',due:'2026-12-15',makeId:()=> '00000000-0000-4000-8000-000000000004'};
+const rows=assignmentPayloads(inputs);
+assert.equal(rows.length,1);assert.equal(rows[0].owner_id,owner);assert.equal(rows[0].visibility,'restricted');assert.deepEqual(rows[0].assignee_ids,[teacher]);assert.equal(rows[0].title,'Lesson plan');assert.equal(rows[0].due_at,'2026-12-15T23:59:59+07:00');
+assert.throws(()=>assignmentPayloads({...inputs,group:{...group,member_ids:['unknown']}}));
+assert.throws(()=>assignmentPayloads({...inputs,title:' '}));
+console.log('Group assignment payload guards passed');
