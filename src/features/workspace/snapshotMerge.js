@@ -7,8 +7,8 @@ export function protectedDocumentIds(rows){
  return ids;
 }
 const common=['id','kind','createdAt','modifiedAt','source'];
-const fields={document:['name','mime','size','driveFileId','canDownload','projectId','folderId','versionOf','sourceApp','tags','pinned','contentRevision'],project:['title','body','status','completed'],note:['title','body','projectId','pinned'],task:['title','body','projectId','due','completed','status','priority'],event:['action','documentId','projectId','itemId','title','durationMs'],snapshot:['title','tabs','active','secondary','split','ratio','direction'],annotation:['documentId','projectId','page','quote','body'],folder:['title','body'],settings:[],state:[]};
-const booleanFields=new Set(['canDownload','pinned','completed','split']);
+const fields={document:['name','mime','size','driveFileId','canDownload','projectId','folderId','versionOf','sourceApp','tags','pinned','contentRevision'],project:['title','body','status','completed'],note:['title','body','projectId','pinned'],task:['title','body','projectId','due','completed','status','priority'],event:['action','documentId','projectId','itemId','title','durationMs'],snapshot:['title','tabs','active','secondary','split','ratio','direction'],annotation:['documentId','projectId','page','quote','body','bookmark'],folder:['title','body'],settings:[],state:[]};
+const booleanFields=new Set(['canDownload','pinned','completed','split','bookmark']);
 const numericFields=new Set(['size','durationMs','page','ratio']);
 const deviceIds=new Set(['view','last-sync','auto-sync','tracking','backup-checkpoint','drive-binding']);
 const allowed=new Set(['document','project','note','task','event','snapshot','annotation','position','settings','state','folder']);

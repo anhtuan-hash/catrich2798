@@ -200,3 +200,10 @@ assert.equal(textMatches('x [y] x','[y]').length,1);
 assert.equal(textMatches('abc','').length,0);
 assert.deepEqual(textMetrics('Xin chào\n🌿'),{words:3,characters:10,lines:2,bytes:14});
 console.log('Workspace literal text search, replace and Unicode metrics passed.');
+
+const {portableRecord}=await import('../src/features/workspace/snapshotMerge.js');
+assert.equal(portableRecord({id:'bookmark',kind:'annotation',documentId:'pdf',page:2,bookmark:true}).bookmark,true);
+console.log('Workspace PDF bookmark metadata survives portable backup.');
+
+const {groupTasks,monthDays}=await import('../src/features/workspace/taskBoardModel.js');
+assert.equal(monthDays('2028-02').length,29);assert.equal(monthDays('2026-02').length,28);assert.deepEqual(groupTasks([{id:'a',due:'2026-12-10'},{id:'b',due:'2026-12-12'},{id:'c'},{id:'d',completed:true}], '2026-12-11'),{due:[{id:'a',due:'2026-12-10'}],upcoming:[{id:'b',due:'2026-12-12'}],undated:[{id:'c'}],done:[{id:'d',completed:true}]});
