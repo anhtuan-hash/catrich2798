@@ -54,7 +54,8 @@ test('Protected activity source remains gated through the existing service', () 
  assert.match(page,/getLessonCheckActivityContent\(item.id\)/);
  assert.match(service,/supabase.rpc\('lesson_check_bulk_teacher_access'/);
  assert.match(service,/readActivityVersion/);
- assert.match(workbench,/window.confirm\('Khôi phục nội dung phiên bản cũ/);
+ assert.match(workbench,/if\(!current \|\| !window\.confirm\(t\("Khôi phục nội dung phiên bản cũ[^"]*"\)\)\)return;/);
+ assert.match(workbench,/const r=await readActivityVersion\(v.id\)/);
 });
 
 test('Extended catalog facets and authentic score analytics are available without AI', () => {
