@@ -246,7 +246,7 @@ try{
  await expect(page.locator('.aws-draft-state')).toContainText('Bản nháp đã lưu trên thiết bị');
  await page.getByRole('button',{name:'Tự xuống dòng',exact:true}).click();
  await expect(proEditor).toHaveAttribute('wrap','off');
- await page.reload();await page.locator('.aws-nav').getByRole('button',{name:'Bàn làm việc',exact:true}).click();
+ await page.reload();await page.waitForFunction(()=>!!window.workspaceFixture);await page.evaluate(()=>window.workspaceFixture.render('editor-pro-test'));await page.locator('.aws-nav').getByRole('button',{name:'Bàn làm việc',exact:true}).click();
  await expect(proEditor).toHaveValue('Beta Beta a.b');
  console.log('PASS: document editor literal replacement, wrap control and durable draft recovery.');
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
