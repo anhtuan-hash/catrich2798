@@ -1,44 +1,42 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-const load=(p)=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const page=load('src/pages/GradebookStudio.jsx');
-const workspace=load('src/components/gradebook/GradebookWorkspace.jsx');
-const engine=load('src/components/gradebook/GradebookEngine.jsx');
-const css=load('src/styles/GradebookAcademicWorkspace.css');
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const page=read('src/pages/GradebookStudio.jsx');
+const engine=read('src/components/gradebook/GradebookMacEngine.jsx');
+const workspace=read('src/components/gradebook/GradebookWorkspace.jsx');
+const shell=read('src/features/gradebook/shell/GradebookShell.jsx');
+const css=read('src/features/gradebook/design-system/workspace.css');
+const shellCss=read('src/features/gradebook/design-system/shell.css');
 
-test('Academic Workspace owns Gradebook hero, not a DOM observer',()=>{
-  assert.match(page,/className="gradebook-studio-hero gb-academic-hero"/);
-  assert.match(page,/gradebook-studio-hero gb-academic-hero/);
-  assert.match(page,/switchGradebookClass\(item.id\)/);
-  assert.match(page,/const switchGradebookClass = \(nextId\) =>/);
-  assert.match(page,/if \(!canLeaveGradebook\(\)\) return/);
-  assert.doesNotMatch(workspace,/installGradebookMaterialHero|GradebookEditorialV2|GradebookMaterialHeroRuntime|GradebookColorfulWorkspace|GradebookApprovedV2|GradebookApprovedMockupFour/);
-  assert.match(page,/import '\.\.\/styles\/GradebookAcademicWorkspace.css'/);
+test('Current shared Gradebook hero is native and class changes preserve unsaved scores',()=>{
+ assert.match(page,/<GradebookShell/);assert.match(page,/<GradebookHero/);
+ assert.match(shell,/className="aug-hero"/);assert.match(shell,/data-hero-config/);
+ assert.match(page,/switchGradebookClass\(event.target.value\)/);
+ assert.match(page,/const switchGradebookClass = \(nextId\) => \{[\s\S]*?if \(!canLeaveGradebook\(\)\) return/);
+ assert.match(page,/const canLeaveGradebook = \(\) => !gradebookDirty/);
+ assert.doesNotMatch(workspace,/installGradebookMaterialHero|GradebookEditorialV2|GradebookMaterialHeroRuntime|GradebookColorfulWorkspace|GradebookApprovedV2|GradebookApprovedMockupFour/);
+ assert.match(page,/import '\.\.\/features\/gradebook\/design-system\/shell.css'/);
 });
-test('Class-management, assignments, support, grading, and export actions still exist',()=>{
-  assert.match(page,/onClick=\{\(\) => openAssignment\(assignment\)\}/);
-  assert.match(page,/setCreateOpen\(\(value\) => !value\)/);
-  assert.match(page,/setView\('students'\)/);
-  assert.match(page,/teachingOverview=\{teachingOverview\} classManagement=\{classManagement\}/);
-  assert.match(engine,/className="gb-academic-administration"/);
-  assert.match(workspace,/onClick=\{openStudentSupport\}/);
-  assert.match(engine,/onClick=\{save\}>Lưu điểm/);
-  assert.match(engine,/onClick=\{discard\}>Hoàn tác/);
-  assert.match(engine,/onClick=\{openClassGradebook\}/);
-  assert.match(engine,/onClick=\{openStudentReport\}/);
+test('Class-management, assignments, support, grading and export actions remain wired',()=>{
+ assert.match(page,/const openAssignment = async/);assert.match(page,/await openAssignment\(assignment\)/);
+ assert.match(page,/onAdd=\{\(\)=>setCreateOpen\(true\)\}/);
+ assert.match(page,/lifecycle.rosterEditable \? <SubjectStudentsTab/);
+ assert.match(page,/classManagement=\{classManagement\}/);
+ assert.match(workspace,/onClick=\{openStudentSupport\}/);
+ assert.match(engine,/onClick=\{save\}/);assert.match(engine,/onClick=\{discard\}/);
+ assert.match(engine,/onClick=\{openClassGradebook\}/);assert.match(engine,/onClick=\{openStudentReport\}/);
+ assert.match(workspace,/<GradebookMacEngine key=\{props.workspace\?\.id\}/);
 });
-test('Score storage and automatic scores remain unchanged',()=>{
-  assert.match(engine,/gradeRoundBonus\(activeRound/);
-  assert.match(engine,/roundScore\(activeRound, student\.id, studentIds\)/);
-  assert.match(engine,/await onCommit\(/);
-  assert.match(engine,/renderRegularTable\(/);
-  assert.match(engine,/renderExamTable\(/);
-  assert.match(engine,/renderSummary\(/);
-  assert.match(engine,/value=\{activeSubjectKey\} onChange=\{\(event\) => setActiveSubjectKey\(event.target.value\)\}/);
+test('Score persistence and automatic scoring remain connected',()=>{
+ assert.match(engine,/gradeRoundBonus\(activeRound,student.id,studentIds\)/);
+ assert.match(engine,/roundScore\(activeRound,student.id,studentIds\)/);
+ assert.match(engine,/await onCommit\(/);
+ for(const table of ['regularTable','examTable','summaryTable'])assert.ok(engine.includes('const '+table+' = '));
+ assert.match(engine,/value=\{activeSubjectKey\} onChange=\{\(event\)=>setActiveSubjectKey\(event.target.value\)\}/);
+ assert.match(engine,/disabled=\{finalized\}/);assert.match(page,/onCommit=\{commit\}/);
 });
-test('Visual styling does not override global navigation or footer',()=>{
-  assert.doesNotMatch(css,/\.brian-nav|\.bes-top-chrome|\.signature-footer|html body footer/);
-  assert.match(css,/#root \.gradebook-studio/);
-  assert.match(css,/@media\(max-width:500px\)/);
+test('Shared Gradebook CSS does not override global navigation or footer',()=>{
+ for(const style of [css,shellCss]){assert.doesNotMatch(style,/\.brian-nav|\.bes-top-chrome|\.signature-footer|html body footer/);assert.equal((style.match(/\{/g)||[]).length,(style.match(/\}/g)||[]).length);}
+ assert.match(shellCss,/@media\(max-width:767px\)/);
 });
