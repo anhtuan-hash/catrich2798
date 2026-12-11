@@ -11,11 +11,17 @@ const regionalRuntime = fs.readFileSync('src/utils/globalRegionalFontSystem.js',
 const motionReset = fs.readFileSync('src/styles/v1159.css', 'utf8');
 
 assert.match(bar, /fetch\('\/api\/news-feed\?language=vi&category=all'\)/);
-assert.match(bar, /ROTATE_MS = 6500/);
-assert.match(bar, /TRANSITION_MS = 640/);
-assert.match(bar, /direction: delta < 0 \? 'backward' : 'forward'/);
-assert.match(bar, /is-motion-layer is-exit/);
-assert.match(bar, /is-motion-layer is-enter/);
+// Approved measured right-to-left ticker.
+assert.match(bar, /SCROLL_PX_PER_SECOND = 65/);
+assert.match(bar, /lane\.clientWidth/);
+assert.match(bar, /story\.scrollWidth/);
+assert.match(bar, /--wire-start/);
+assert.match(bar, /--wire-end/);
+assert.match(bar, /\(start \+ storyWidth \+ 20\) \/ SCROLL_PX_PER_SECOND/);
+assert.match(bar, /event\.animationName === "av-wire-cross"\) move\(1, false\)/);
+assert.match(bar, /new ResizeObserver\(measure\)/);
+assert.match(bar, /onFocus=\{\(\) => setFocused\(true\)\}/);
+assert.match(bar, /paused \|\| hovered \|\| focused/);
 assert.match(bar, /onMouseEnter=\{\(\) => setHovered\(true\)\}/);
 assert.match(bar, /setPaused\(\(value\) => !value\)/);
 assert.match(bar, /bes-newswire-open-item/);
@@ -25,18 +31,17 @@ assert.match(bar, /aria-label=\{t\.prev\}/);
 assert.match(bar, /aria-label=\{paused \? t\.play : t\.pause\}/);
 assert.match(bar, /aria-label=\{t\.next\}/);
 
-assert.match(css, /font-family:var\(--bes-font-newswire,var\(--bes-global-font-family,inherit\)\)/);
-assert.match(css, /backdrop-filter:blur\(20px\)/);
-assert.match(css, /brian-newswire-enter-forward/);
-assert.match(css, /brian-newswire-exit-forward/);
-assert.match(css, /brian-newswire-enter-backward/);
-assert.match(css, /brian-newswire-exit-backward/);
-assert.match(css, /height:max\(34px,2\.4em\)/);
+assert.match(css, /av-cinematic-newswire/);
+assert.match(css, /animation:av-wire-cross var\(--wire-duration,20s\) linear both/);
+assert.match(css, /@keyframes av-wire-cross\{from\{transform:translate3d\(var\(--wire-start,1000px\),0,0\)\}to\{transform:translate3d\(var\(--wire-end,-1000px\),0,0\)\}\}/);
+assert.match(css, /animation-play-state:paused/);
+assert.match(css, /white-space:nowrap/);
 assert.match(css, /contain:layout paint/);
-assert.match(css, /grid-area:1 \/ 1/);
+assert.match(css, /overflow:hidden/);
 assert.equal(/translate3d\(0,[^0]/.test(css), false, 'newswire transitions must not move vertically');
 assert.match(css, /@media\(max-width:620px\)/);
-assert.match(css, /@media \(prefers-reduced-motion:reduce\)/);
+assert.match(css, /@media\s*\(prefers-reduced-motion:reduce\)/);
+assert.match(css, /animation:none!important;transform:none!important/);
 assert.equal(css.includes('marquee'), false, 'newswire must not use legacy marquee motion');
 assert.match(motionReset, /:not\(\.brian-newswire\):not\(\.brian-newswire \*\)/);
 

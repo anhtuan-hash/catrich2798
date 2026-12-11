@@ -18,6 +18,7 @@ import { UserRound, LayoutGrid, EyeOff, Languages, LogOut } from 'lucide-react';
 import AugustverseDynamicHub from './AugustverseDynamicHub.jsx';
 import { useGlobalDriveMusic } from './GlobalDriveMusic.jsx';
 import NavigationMusicalKoi from './NavigationMusicalKoi.jsx';
+import HeaderImpossibleOrbit from './HeaderImpossibleOrbit.jsx';
 
 /* Render actual FFT energy only. An opaque media source is not a signal. */
 function NavigationMusicSpectrum() {
@@ -546,6 +547,7 @@ export default function GlobalCompactNavigation({
         <button type="button" className="brian-nav__brand" onClick={(event) => openRoute('#/home', 'BE', event)}>
           <img src="/augustverse-mark.svg" alt="" aria-hidden="true" />
           <span>@augustverse</span>
+          <HeaderImpossibleOrbit navRef={rootRef} />
         </button>
 
         <div className="brian-nav__primary" aria-label={language === 'vi' ? 'Khu vực chính' : 'Primary areas'}>

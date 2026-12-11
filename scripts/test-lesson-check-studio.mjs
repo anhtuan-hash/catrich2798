@@ -121,10 +121,10 @@ assert.match(studio, /Grammar/);
 assert.match(studio, /Chuyên đề \/ kỹ năng/);
 assert.match(studio, /Hãy chọn chuyên đề/);
 assert.match(studio, /lcs-arcade-head/);
-assert.match(studio, /KIỂM TRA & ĐÁNH GIÁ/);
-assert.match(studio, /<span className="is-fun">Fun<\/span>/);
-assert.match(studio, /<span className="is-assessment">Assessment<\/span>/);
-assert.match(studio, /Thiết kế · Tổ chức · Theo dõi kết quả/);
+// Approved compact Vietnamese Assessment hero.
+assert.match(studio, /<span className="is-fun">\{isVi \? 'Hệ thống' : 'Assessment'\}<\/span>/);
+assert.match(studio, /<span className="is-assessment">\{isVi \? 'Kiểm tra, đánh giá' : 'System'\}<\/span>/);
+assert.doesNotMatch(studio, /Thiết kế · Tổ chức · Theo dõi kết quả/);
 assert.match(studio, /lcs-hero-statline/);
 assert.match(studio, /lcs-assessment-launchers/, 'Current Assessment hero must expose teacher-led actions.');
 assert.match(studio, /lch-hero--compact/, 'Current editable hero must remain compact.');
