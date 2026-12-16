@@ -4,7 +4,8 @@ const LOGO='/assets/weekly-practice/06_Mono_Black.svg';
 const ART='/assets/home/hue-editorial/fine-ink/imperial-citadel.webp';
 const PARTNERS=['/assets/home/cinematic-v2/logo-so-gddt-tphcm.webp','/assets/home/cinematic-v2/logo-petrus-ky.webp','/assets/home/cinematic-v2/logo-cambridge-assessment.webp'];
 const FONT='system-ui, -apple-system, Segoe UI, sans-serif', SERIF='Georgia, Times New Roman, serif';
-export function proofMode({early=false,partial=false,viewing=false}={}){
+export function proofMode({early=false,partial=false,viewing=false,teacherRecord=false,dateReview=false}={}){
+ if(teacherRecord)return {title:'Phiếu xác nhận',en:'PRACTICE RECORD CONFIRMATION',note:dateReview?'Dữ liệu do TTCM cung cấp · Cần đối chiếu thời điểm nộp.':'Dữ liệu do TTCM cung cấp · Xác nhận thông tin đã ghi nhận.'};
  if(viewing)return {title:'Đã theo dõi bài tập',en:'VIEWING COMPLETION CONFIRMATION',note:'Đã hiển thị đầy đủ 10 hoạt động; không ghi điểm.'};
  if(partial)return {title:'Nộp bài sớm',en:'EARLY SUBMISSION CONFIRMATION',note:'Nộp sớm theo quyền giáo viên; bài chưa hoàn thành, chưa ghi điểm.'};
  if(early)return {title:'Nộp bài sớm',en:'EARLY SUBMISSION CONFIRMATION',note:'Nộp bài theo quyền giáo viên cho phép.'};
@@ -30,12 +31,12 @@ function fit(ctx,value,x,y,w,size=28,min=13,weight=700,color=INK,family=FONT){
 }
 function field(ctx,label,value,x,y,w,size=28){text(ctx,label,x,y,15,650,MUTED);fit(ctx,value,x,y+33,w,size,13);}
 export async function createEditorialProof(options){
- const {item={},identity={},startedAt,confirmedAt,proofCode,durationLabel}=options;
+ const {item={},identity={},startedAt,confirmedAt,proofCode,durationLabel,teacherRecord=false,recordedAt,scoreLabel,recordId}=options;
  const mode=proofMode(options);
  // Exact SVG is required; avoid silently substituting a different mark.
  const [logo,art,...partners]=await Promise.all([loadImage(LOGO),loadImage(ART).catch(()=>null),...PARTNERS.map(src=>loadImage(src).catch(()=>null))]);
- const canvas=document.createElement('canvas');canvas.width=1536;canvas.height=960;
- const ctx=canvas.getContext('2d');if(!ctx)throw Error('Trình duyệt không thể tạo ảnh xác nhận.');
+ const canvas=document.createElement('canvas');const scale=teacherRecord?2:1;canvas.width=1536*scale;canvas.height=960*scale;
+ const ctx=canvas.getContext('2d');if(!ctx)throw Error('Trình duyệt không thể tạo ảnh xác nhận.');if(scale!==1)ctx.scale(scale,scale);
  ctx.fillStyle=PAPER;ctx.fillRect(0,0,1536,960);
  if(art){
    cover(ctx,art,965,100,571,686);
@@ -46,15 +47,17 @@ export async function createEditorialProof(options){
  contain(ctx,logo,55,22,150,110);line(ctx,230,35,230,123);
  text(ctx,'WEEKLY PRACTICE STUDIO',256,60,23,750);text(ctx,'HỆ THỐNG QUẢN LÍ DẠY HỌC SỐ',256,96,15,450,MUTED);
  text(ctx,'ENGLISH PRACTICE',1238,58,16,750);text(ctx,'SERIES / '+(item.school_year||'2026–2027'),1238,81,14,450,MUTED);line(ctx,55,151,1481,151);
- ctx.fillStyle=RED;ctx.fillRect(55,188,6,110);text(ctx,'PHIẾU XÁC NHẬN',79,206,20,750,RED);
+ ctx.fillStyle=RED;ctx.fillRect(55,188,6,110);text(ctx,teacherRecord?'KẾT QUẢ LUYỆN TẬP':'PHIẾU XÁC NHẬN',79,206,20,750,RED);
  fit(ctx,mode.title,77,269,865,68,42,700,INK,SERIF);text(ctx,mode.en,80,315,16,700,MUTED);
  const vals=proofMetadata(item);['HỌC KỲ','KHỐI','TUẦN','NGÀY'].forEach((label,n)=>{const x=80+n*162;text(ctx,label,x,363,14,650,MUTED);text(ctx,vals[n],x,397,35,700,RED,SERIF);if(n<3)line(ctx,x+151,350,x+151,406);});
  line(ctx,80,425,926,425);
  field(ctx,'HỌ VÀ TÊN HỌC SINH',identity.student_name,80,460,455);field(ctx,'LỚP',identity.class_code,563,460,363);
  line(ctx,80,514,926,514);
- field(ctx,'BẮT ĐẦU',dateLabel(startedAt),80,543,455);field(ctx,'XÁC NHẬN',dateLabel(confirmedAt),563,543,363);
+ if(teacherRecord){field(ctx,'THỜI ĐIỂM NỘP GHI TRONG HỒ SƠ',dateLabel(confirmedAt),80,543,455);field(ctx,'THỜI ĐIỂM GHI NHẬN',dateLabel(recordedAt),563,543,363);}
+ else {field(ctx,'BẮT ĐẦU',dateLabel(startedAt),80,543,455);field(ctx,'XÁC NHẬN',dateLabel(confirmedAt),563,543,363);}
  line(ctx,80,595,926,595);
- field(ctx,'THỜI LƯỢNG HOẠT ĐỘNG',durationLabel,80,628,255,38);field(ctx,'MÃ MINH CHỨNG',proofCode,358,628,568,24);
+ if(teacherRecord){field(ctx,'THỜI LƯỢNG HOẠT ĐỘNG',durationLabel,80,628,260,34);field(ctx,'ĐIỂM /10',scoreLabel,360,628,185,34);field(ctx,'MÃ HỒ SƠ',recordId,570,628,356,25);}
+ else {field(ctx,'THỜI LƯỢNG HOẠT ĐỘNG',durationLabel,80,628,255,38);field(ctx,'MÃ MINH CHỨNG',proofCode,358,628,568,24);}
  round(ctx,80,702,846,54,11,'#e9e9dd','#d7dccc');ctx.fillStyle='#325c43';ctx.beginPath();ctx.arc(107,729,11,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(102,729);ctx.lineTo(106,733);ctx.lineTo(113,725);ctx.stroke();
  fit(ctx,mode.note,129,735,778,19,14,500,'#325c43');
  line(ctx,55,789,1481,789);

@@ -4,6 +4,9 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Phiếu xác nhận thông tin do TTCM cung cấp.": "Confirmation of information provided by the department head.",
+  "Đang tạo phiếu…": "Creating confirmation…",
+  "Tải phiếu xác nhận": "Download confirmation",
   "Tỉ lệ ghi nhận": "Recorded-result rate",
   "Tiến độ ghi nhận trong tuần": "Weekly recorded-result progress",
   "Theo ngày học · kết quả ghi nhận / sĩ số": "By study day · recorded results / roster",

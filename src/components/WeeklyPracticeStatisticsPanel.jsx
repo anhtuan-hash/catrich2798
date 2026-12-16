@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { createEditorialProof } from '../utils/weeklyProofEditorial.js';
 import { WEEKLY_PRACTICE_CLASSES } from '../utils/weeklyPractice.js';
 import {
   buildWeeklyPracticeResultsCsv,
@@ -92,19 +93,17 @@ function MetricCard({ label, value, note, tone = '', icon }) {
   return <article className={`bes-weekly-stat-metric ${tone ? `is-${tone}` : ''}`}><span>{icon&&<SubmissionIcon name={icon}/>} {label}</span><strong>{value}</strong>{note ? <small>{note}</small> : null}</article>;
 }
 
-function downloadImportReceipt(item,row){
-  const canvas=document.createElement('canvas');canvas.width=1800;canvas.height=1200;
-  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Không thể tạo phiếu CSV.');
-  ctx.fillStyle='#fbf7ed';ctx.fillRect(0,0,1800,1200);ctx.fillStyle='#174b3d';ctx.fillRect(0,0,1800,18);
-  ctx.fillStyle='#174b3d';ctx.font='bold 42px system-ui, sans-serif';ctx.fillText('@augustophile',85,105);
-  ctx.font='bold 66px system-ui, sans-serif';ctx.fillText('PHIẾU GHI NHẬN CSV',85,215);
-  ctx.font='32px system-ui, sans-serif';ctx.fillStyle='#605c51';ctx.fillText('Nguồn: dữ liệu do TTCM nhập',85,275);
-  let y=360;
-  const lines=[['Bài luyện tập',item.title],['Học sinh',row.student_name],['Lớp',row.class_code],['Thời gian nộp ghi trong CSV',formatDateTime(row.created_at)],['Thời lượng ghi trong CSV',formatDuration(row.duration_seconds)],['Điểm',row.score!=null&&Number(row.max_score)>0?(10*Number(row.score)/Number(row.max_score)).toFixed(2)+'/10':'—'],['Thời điểm nhập',formatDateTime(row.imported_at)]];
-  for(const [label,value] of lines){ctx.fillStyle='#6a695d';ctx.font='26px system-ui,sans-serif';ctx.fillText(label,85,y);ctx.fillStyle='#183d35';ctx.font='bold 32px system-ui,sans-serif';ctx.fillText(String(value||'—'),580,y,1120);ctx.fillStyle='#ded3bd';ctx.fillRect(85,y+25,1630,1);y+=90;}
-  ctx.fillStyle='#9b4b24';ctx.font='bold 27px system-ui,sans-serif';ctx.fillText(row.future_at_import?'Ngày nộp ghi trong CSV sau thời điểm nhập.':'Phiếu xác nhận bản ghi đã được nhập từ CSV.',85,1040,1630);
-  ctx.fillStyle='#605c51';ctx.font='25px system-ui,sans-serif';ctx.fillText('Không phải ảnh nộp bài gốc hoặc nhật ký truy cập của học sinh.',85,1090,1630);
-  canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='CSV-record-'+row.archive_id+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);},'image/png');
+async function downloadImportReceipt(item,row){
+  const blob=await createEditorialProof({
+    item,identity:{student_name:row.student_name,class_code:row.class_code},
+    confirmedAt:row.created_at,recordedAt:row.imported_at,
+    durationLabel:formatDuration(row.duration_seconds),
+    scoreLabel:row.score!=null&&Number(row.max_score)>0?(10*Number(row.score)/Number(row.max_score)).toFixed(2):'—',
+    recordId:'HS-'+String(row.archive_id),teacherRecord:true,dateReview:row.future_at_import===true
+  });
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='Phieu-xac-nhan-'+row.archive_id+'.png';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function downloadCsv(item, rows) {
   const csv = buildWeeklyPracticeResultsCsv(item, rows);
@@ -135,6 +134,10 @@ export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem 
   const [message, setMessage] = useState('');
   const [openingProofId, setOpeningProofId] = useState(null);
   const [detailRow,setDetailRow]=useState(null);
+  const [receiptBusy,setReceiptBusy]=useState(false);
+  const [receiptError,setReceiptError]=useState('');
+  useEffect(()=>setReceiptError(''),[detailRow]);
+  const exportReceipt=async()=>{if(!detailRow||!selectedItem||receiptBusy)return;setReceiptBusy(true);setReceiptError('');try{await downloadImportReceipt(selectedItem,detailRow);}catch(e){setReceiptError(errorText(e));}finally{setReceiptBusy(false);}};
   useEffect(()=>setDetailRow(null),[practiceId]);
 
 
@@ -283,7 +286,7 @@ export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem 
     <p>{formatDateTime(detailRow.created_at)} · {formatDuration(detailRow.duration_seconds)}</p>
     <p>{'Nguồn: '+(detailRow.source==='teacher_csv'?'CSV do TTCM cung cấp':'Học sinh nộp trực tiếp')}</p>
     {detailRow.future_at_import&&<p>Ngày nộp sau ngày nhập; chưa tính vào kết quả hoàn thành.</p>}
-    {detailRow.source==='teacher_csv'?<><p>Phiếu ghi nhận từ CSV, không phải ảnh nộp bài gốc.</p><button type="button" onClick={()=>downloadImportReceipt(selectedItem,detailRow)}>Tải phiếu ghi nhận</button></>:<button type="button" disabled={!detailRow.proof_path||openingProofId===detailRow.id} onClick={()=>openProof(detailRow)}>{detailRow.proof_path?'Xem ảnh gốc':'Không có ảnh'}</button>}
+    {detailRow.source==='teacher_csv'?<><p>Phiếu xác nhận thông tin do TTCM cung cấp.</p><button type="button" disabled={receiptBusy} onClick={exportReceipt}>{receiptBusy?'Đang tạo phiếu…':'Tải phiếu xác nhận'}</button>{receiptError&&<p role="alert">{receiptError}</p>}</>:<button type="button" disabled={!detailRow.proof_path||openingProofId===detailRow.id} onClick={()=>openProof(detailRow)}>{detailRow.proof_path?'Xem ảnh gốc':'Không có ảnh'}</button>}
   </section></div>,document.body):null;
   return <>{embedded?content:createPortal(<div className="bes-weekly-stat-backdrop">{content}</div>,document.body)}{detail}</>;
 }
