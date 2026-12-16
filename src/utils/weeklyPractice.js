@@ -505,9 +505,9 @@ export async function uploadWeeklyPracticeProof(practiceId, proofBlob) {
 }
 
 export async function startDailyPractice(practiceId, identity) {
-  const {data,error}=await requireClient().rpc('weekly_daily_start',{p_practice:practiceId,p_name:identity.student_name,p_class:identity.class_code,p_code:identity.student_code,p_device:getWeeklyPracticeDeviceId()});
+  const {data,error}=await requireClient().rpc('weekly_daily_start',{p_practice:practiceId,p_name:identity.student_name,p_class:identity.class_code,p_code:'',p_device:getWeeklyPracticeDeviceId()});
   if(error)throw error;
-  if(!data?.token)throw new Error('Thông tin không khớp danh sách hoặc đã vượt giới hạn xác minh. Hãy kiểm tra họ tên, lớp và mã học sinh.');
+  if(!data?.token)throw new Error('Không thể bắt đầu bài. Hãy kiểm tra họ tên, lớp và lịch mở bài hoặc thử lại sau.');
   return data;
 }
 export async function heartbeatDailyPractice(token, active=true, progress=null) {

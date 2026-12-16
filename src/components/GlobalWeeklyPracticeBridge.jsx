@@ -253,7 +253,6 @@ async function createCompletionProof({ item, identity, durationSeconds, startedA
 function StudentIdentityGate({ item, initialIdentity, onConfirm, onClose }) {
   const [studentName, setStudentName] = useState(initialIdentity?.student_name || '');
   const [classCode, setClassCode] = useState(initialIdentity?.class_code || '');
-  const [studentCode,setStudentCode]=useState(initialIdentity?.student_code||'');
   const [checking,setChecking]=useState(false);
   const checkingRef=useRef(false);
   const [message, setMessage] = useState('');
@@ -271,7 +270,7 @@ function StudentIdentityGate({ item, initialIdentity, onConfirm, onClose }) {
       return;
     }
     checkingRef.current=true;setChecking(true);setMessage('');
-    try { await onConfirm({ student_name:name,class_code:classCode,student_code:studentCode.trim() }); }
+    try { await onConfirm({ student_name:name,class_code:classCode }); }
     catch(e){setMessage(e?.message||'Không thể xác minh thông tin.');}
     finally{checkingRef.current=false;setChecking(false);}
   };
@@ -285,9 +284,8 @@ function StudentIdentityGate({ item, initialIdentity, onConfirm, onClose }) {
       <form onSubmit={submit}>
         <label>Họ và tên học sinh<input autoFocus required maxLength={120} value={studentName} onChange={(event) => setStudentName(event.target.value)} placeholder="Nhập đầy đủ họ và tên" /></label>
         <label>Lớp<select required value={classCode} onChange={(event) => setClassCode(event.target.value)}><option value="">Chọn lớp</option>{WEEKLY_PRACTICE_CLASSES.filter(value => !/^(10|11|12)$/.test(String(item.grade)) || value.startsWith(item.grade+'.')).map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
-        {item.day_index!=null?<label>Mã học sinh<input required maxLength={80} autoComplete="off" value={studentCode} onChange={e=>setStudentCode(e.target.value)}/></label>:null}
         {message ? <div className="bes-weekly-identity-error">{message}</div> : null}
-        <div className="bes-weekly-identity-actions"><button type="button" onClick={onClose}>Quay lại</button><button className="bes-weekly-primary" type="submit" disabled={checking}>{checking?'Đang xác minh…':'Xác nhận và bắt đầu'}</button></div>
+        <div className="bes-weekly-identity-actions"><button type="button" onClick={onClose}>Quay lại</button><button className="bes-weekly-primary" type="submit" disabled={checking}>{checking?'Đang xác nhận…':'Xác nhận và bắt đầu'}</button></div>
       </form>
     </section>
   </div>;
