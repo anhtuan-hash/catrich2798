@@ -461,6 +461,7 @@ export function hasRouteAccess(user, route, selectedTool = null) {
   if (RETIRED_ROUTES.has(route)) return false;
   if (PUBLIC_ROUTES.has(route)) return true;
   if (!user) return false;
+  if (route === 'weekly-practice') return isDepartmentLeaderRole(user.role);
   if (route === 'workspace') return workspacePilotAccess(user);
   if (isAdminRole(user.role)) return true;
   if (route === 'work-hub') return [SYSTEM_ROLES.DEPARTMENT_HEAD, SYSTEM_ROLES.TEACHER].includes(normalizeSystemRole(user.role, SYSTEM_ROLES.GUEST));

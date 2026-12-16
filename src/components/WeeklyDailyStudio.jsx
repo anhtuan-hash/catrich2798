@@ -6,6 +6,8 @@ import {supabase,invalidateSupabaseReadCacheForTable} from '../utils/supabase.js
 import {isDepartmentLeaderRole} from '../utils/roles.js';
 import './WeeklyDailyStudio.css';
 import WeeklyDailyFastImport from './WeeklyDailyFastImport.jsx';
+import WeeklyPracticeStatisticsPanel from './WeeklyPracticeStatisticsPanel.jsx';
+import './GlobalWeeklyPracticeStatistics.css';
 import {parseDailyFilename} from '../utils/weeklyDailyImport.js';
 import {publishedScope} from '../utils/weeklyPublishedCleanup.js';
 const DAYS=['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu'];
@@ -20,7 +22,7 @@ function StudioIcon({name}){
   const paths={upload:<><path d="M7 17H5a4 4 0 0 1-.3-8 7 7 0 0 1 13.5-1.2A4.5 4.5 0 0 1 18.5 17H17"/><path d="M12 20V11m-4 4 4-4 4 4"/></>,calendar:<><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2m-8 3h2"/></>,chart:<><path d="M4 20h16M6 16v-5m6 5V4m6 12V8"/></>,file:<><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6m-6 4h6"/></>,trash:<><path d="M4 7h16m-10-3h4m-8 3 1 14h10l1-14m-8 4v6m4-6v6"/></>};
   return <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
-function Manager({close}){
+export function Manager({close,embedded=false}){
   const [tab,setTab]=useState('quick');
   const [summaryState,setSummaryState]=useState('idle');
   const [summaryError,setSummaryError]=useState('');
@@ -101,7 +103,7 @@ function Manager({close}){
   const disabled=busy||importBusy;
   const library=items.filter(i=>String(i.grade)===String(grade)&&i.school_year===YEAR&&i.week_key===key);
   const ordered=[...library].sort((a,b)=>(a.day_index??0)-(b.day_index??0));
-  const tabs=[{id:'quick',icon:'upload',label:'Import nhanh',detail:'Không giới hạn số file'},{id:'manual',icon:'calendar',label:'Giao bài theo tuần',detail:'Thiết lập 5 ngày học'},{id:'manage',icon:'file',label:'Quản lí bài tập',detail:'Công bố · Ẩn · Lưu trữ'},{id:'stats',icon:'chart',label:'Thống kê & báo cáo',detail:'Tiến độ · Kết quả · Xuất file'}];
+  const tabs=[{id:'quick',icon:'upload',label:'Import nhanh',detail:'Không giới hạn số file'},{id:'manual',icon:'calendar',label:'Giao bài theo tuần',detail:'Thiết lập 5 ngày học'},{id:'manage',icon:'file',label:'Quản lí bài tập',detail:'Công bố · Ẩn · Lưu trữ'},{id:'stats',icon:'chart',label:'Thống kê tuần',detail:'Tiến độ · Điểm trung bình'},{id:'submissions',icon:'file',label:'Bài nộp học sinh',detail:'Điểm · Minh chứng · CSV'}];
   const sums=(summary||[]).reduce((a,x)=>({roster:a.roster+Number(x.roster_count||0),submitted:a.submitted+Number(x.submitted_count||0),started:a.started+Number(x.started_count||0),scored:a.scored+(x.average_score_10==null?0:Number(x.scored_count||0)),points:a.points+(x.average_score_10==null?0:Number(x.average_score_10)*Number(x.scored_count||0))}),{roster:0,submitted:0,started:0,scored:0,points:0});
   const rate=sums.roster?Math.round(sums.submitted/sums.roster*1000)/10:null;
   const pct=x=>x==null?'—':x.toLocaleString('vi-VN',{maximumFractionDigits:1})+'%';
@@ -115,7 +117,7 @@ function Manager({close}){
     {!ordered.length&&<p className="wd-v3-empty">Chưa có bài trong tuần này.</p>}
     {ordered.map(i=><article key={i.id}><span className="wd-v3-file-icon"><StudioIcon name="file"/></span><div className="wd-v3-file-copy"><strong>{i.title}</strong><small>{i.day_index==null?'Bài tuần cũ':'Ngày '+i.day_index} · {i.file_name}</small><span className={'wd-v3-status is-'+i.status}>{({published:'Đã công bố',draft:'Nháp',maintenance:'Bảo trì',archived:'Lưu trữ'})[i.status]||i.status}</span></div>{actions&&<div className="wd-v3-item-actions"><button type="button" disabled={disabled} onClick={()=>status(i,i.status==='published'?'draft':'published')}>{i.status==='published'?'Ẩn':'Công bố'}</button><button type="button" disabled={disabled} onClick={()=>status(i,'maintenance')}>Bảo trì</button><button type="button" disabled={disabled} onClick={()=>status(i,'archived')}>Lưu trữ</button></div>}</article>)}
   </div>;
-  const host=document.querySelector('#bes-main-content[data-route="home"]');
+  const host=embedded?null:document.querySelector('#bes-main-content[data-route="home"]');
   const readyToPublish=selected.length===5&&new Set(selected.map(i=>i.day_index)).size===5&&selected.every(i=>i.status==='draft');
   const weekPublished=selected.filter(i=>i.status==='published').length;
   const selectedDate=monday(term,week);
@@ -128,10 +130,10 @@ function Manager({close}){
     const href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
     const a=document.createElement('a');a.href=href;a.download='WeeklyPractice_G'+grade+'_'+key+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);
   }
-  return createPortal(<div className="wd-v3-screen wd-v4-screen" data-guest-allow="public-weekly-practice" role={host?"region":"dialog"} aria-modal={host?undefined:true} aria-label="Weekly Practice Studio">
+  const content=<div className={'wd-v3-screen wd-v4-screen'+(embedded?' wd-app-page':'')} role={embedded||host?'region':'dialog'} aria-modal={embedded||host?undefined:true} aria-label="Weekly Practice Studio">
     <div className="wd-v4-hero">
       <div className="wd-v4-hero-art" aria-hidden="true"/>
-      <div className="wd-v4-heading"><span className="wd-v4-seal"><StudioIcon name="calendar"/></span><div><small>WEEKLY PRACTICE STUDIO</small><h1><span>Giao bài</span> <em>theo tuần</em></h1><p>{'Quản lí bài luyện tập Tiếng Anh · Năm học '+YEAR}</p></div></div>
+      <div className="wd-v4-heading"><span className="wd-v4-seal"><StudioIcon name="calendar"/></span><div><small>WEEKLY PRACTICE STUDIO</small><h1><span>Luyện tập</span> <em>tiếng Anh</em></h1><p>{'Quản lí bài luyện tập Tiếng Anh · Năm học '+YEAR}</p></div></div>
       <button type="button" className="wd-v4-exit" disabled={disabled} onClick={close}>← Trở về trang chủ</button>
     </div>
     <nav className="wd-v4-tabs" aria-label="Chọn công cụ">{tabs.map(t=><button key={t.id} type="button" aria-pressed={tab===t.id} disabled={disabled} onClick={()=>setTab(t.id)}><StudioIcon name={t.icon}/><span><strong>{t.label}</strong><small>{t.detail}</small></span></button>)}</nav>
@@ -166,18 +168,20 @@ function Manager({close}){
       {summaryState==='loading'?<p className="wd-v3-empty" role="status">Đang tải thống kê…</p>:summaryState==='error'?<p className="wd-v3-empty" role="alert">{summaryError}</p>:summaryState==='empty'?<p className="wd-v3-empty">Chưa có bài để thống kê.</p>:null}
       <div className="wd-v3-bars" aria-label="Tỉ lệ nộp bài mỗi ngày">{DAYS.map((d,i)=>{const row=summary?.find(x=>Number(x.day_index)===i+1);const p=row&&Number(row.roster_count)>0?Number(row.submitted_count||0)/Number(row.roster_count)*100:null;return <div key={d}><span>{pct(p)}</span><div className="wd-v3-bar-track"><div style={{height:Math.min(100,Math.max(0,p||0))+'%'}}/></div><small>Ngày {i+1}</small>{row&&<small>{row.submitted_count}/{row.roster_count}</small>}</div>;})}</div></div><div className="wd-v4-detail"><h3>Tiến độ chi tiết</h3>{DAYS.map((d,i)=>{const row=summary?.find(x=>Number(x.day_index)===i+1);const p=row&&Number(row.roster_count)>0?100*Number(row.submitted_count||0)/Number(row.roster_count):null;return <div className="wd-v4-detail-row" key={d}><strong>{d}</strong><progress max={100} value={p??0}/><span>{pct(p)}</span><small>{row?row.submitted_count+'/'+row.roster_count:'—'}</small></div>;})}</div></div>
       </section>
+      {tab==='submissions'&&<section className="wd-v3-paper wd-app-submissions"><div className="wd-v3-section-title"><h2>Bài nộp học sinh</h2><small>Chọn bài để xem kết quả chi tiết</small></div>{filter}<WeeklyPracticeStatisticsPanel embedded items={ordered} initialGradeOverride={grade} key={grade+key}/></section>}
       <section className="wd-v4-metrics" aria-label="Thống kê tuần">{metrics.map((m,i)=><div key={m.label}><StudioIcon name={m.icon}/><div><small>{m.label}</small><strong>{m.value}</strong><small className="wd-v4-metric-scope">{m.scope}</small></div></div>)}</section>
-      <div className="wd-cleanup wd-v3-cleanup"><div><h3><StudioIcon name="trash"/> Xóa tất cả bài đã công bố</h3><small>Toàn bộ khối, học kỳ và tuần. Không phụ thuộc bộ lọc. Bảo toàn kết quả học sinh.</small></div><button type="button" className="wd-danger" disabled={disabled||!cleanupTargets.length} onClick={clearPublished}>{busy&&cleanupProgress?cleanupProgress.done+'/'+cleanupProgress.total:'Xóa tất cả · '+cleanupTargets.length+' bài'}</button>{busy&&cleanupProgress&&<progress max={cleanupProgress.total} value={cleanupProgress.done}/>}</div>
+      <div className="wd-cleanup wd-v3-cleanup" hidden={tab!=='manage'}><div><h3><StudioIcon name="trash"/> Xóa tất cả bài đã công bố</h3><small>Toàn bộ khối, học kỳ và tuần. Không phụ thuộc bộ lọc. Bảo toàn kết quả học sinh.</small></div><button type="button" className="wd-danger" disabled={disabled||!cleanupTargets.length} onClick={clearPublished}>{busy&&cleanupProgress?cleanupProgress.done+'/'+cleanupProgress.total:'Xóa tất cả · '+cleanupTargets.length+' bài'}</button>{busy&&cleanupProgress&&<progress max={cleanupProgress.total} value={cleanupProgress.done}/>}</div>
     </div>
-    {!host&&<footer className="wd-v3-footer"><span>© augustophile.</span><span>Weekly Practice Studio</span><span>2026–2027</span></footer>}
-  </div>,host||document.body);
+    {!embedded&&!host&&<footer className="wd-v3-footer"><span>© augustophile.</span><span>Weekly Practice Studio</span><span>2026–2027</span></footer>}
+  </div>;
+  return embedded?content:createPortal(content,host||document.body);
 }
 export default function WeeklyDailyStudio({currentUser}){
   const [ownStatus,setOwnStatus]=useState(null);
   const [manager,setManager]=useState(false),[group,setGroup]=useState(null),[runner,setRunner]=useState(null),[error,setError]=useState(''),[,tick]=useState(0);
   useEffect(()=>{
     const onOpen=async e=>{const item=e.detail;if(!item)return;setError('');setOwnStatus(null);if(item.openDailyDirect){setGroup(null);if(getWeeklyPracticeAvailability(item).canOpen)setRunner(item);else setError('Bài chưa mở hoặc đã hết hạn.');return;}if(item.day_index==null){if(getWeeklyPracticeAvailability(item).canOpen)setRunner(item);else setError('Bài chưa mở hoặc đã hết hạn.');return;}try{const all=await listPublicWeeklyPractices();setGroup({item,days:all.filter(x=>sameWeek(x,item)&&x.day_index!=null)});}catch(err){setError(err.message);}};
-    const onManager=()=>{if(isDepartmentLeaderRole(currentUser?.role))setManager(true);};
+    const onManager=()=>{if(isDepartmentLeaderRole(currentUser?.role))window.location.hash='#/weekly-practice';};
     const onRoute=()=>setManager(false);
     window.addEventListener('hashchange',onRoute);window.addEventListener('bes-weekly-v2-open',onOpen);window.addEventListener('bes-weekly-v2-manager',onManager);window.__weeklyDailyReady=true;
     return()=>{window.removeEventListener('hashchange',onRoute);window.removeEventListener('bes-weekly-v2-open',onOpen);window.removeEventListener('bes-weekly-v2-manager',onManager);delete window.__weeklyDailyReady;};

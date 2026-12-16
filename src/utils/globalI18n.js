@@ -4,6 +4,14 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  'Luyện tập':'Practice',
+  'tiếng Anh':'English',
+  'Thống kê tuần':'Weekly statistics',
+  'Tiến độ · Điểm trung bình':'Progress · Average score',
+  'Bài nộp học sinh':'Student submissions',
+  'Điểm · Minh chứng · CSV':'Scores · Evidence · CSV',
+  'Chọn bài để xem kết quả chi tiết':'Select a lesson to view detailed results',
+  'Điểm /10':'Score /10',
   'Đã nộp trên máy':'Submitted on device',
   'Đã nộp (máy này)':'Submitted (device)',
   'Tìm bài luyện tập':'Search lessons',

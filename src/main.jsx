@@ -151,6 +151,7 @@ const ContentTransferHub = lazy(() => import('./components/ContentTransferHub.js
 const TransferInboxBanner = lazy(() => import('./components/TransferInboxBanner.jsx'));
 const SyncQueueIndicator = lazy(() => import('./components/SyncQueueIndicator.jsx'));
 const WorkspaceExportEntry = lazy(() => import('./features/workspace/WorkspaceExportEntry.jsx'));
+const WeeklyPracticePage = lazy(() => import('./pages/WeeklyPracticePage.jsx'));
 const WorkspaceStudio = lazy(() => import('./features/workspace/WorkspaceStudio.jsx'));
 const WorkDashboard = lazy(() => import('./pages/WorkDashboard.jsx'));
 const GuestPreview = lazy(() => import('./pages/GuestPreview.jsx'));
@@ -174,7 +175,7 @@ const BoardLiveJoin = lazy(() => import('./pages/BoardLiveJoin.jsx'));
 const PhotoSlideshow = lazy(() => import('./pages/PhotoSlideshow.jsx'));
 const QuestJoin = lazy(() => import('./features/questatlas/QuestJoin.jsx'));
 
-const ROUTES = ['workspace', 'home', 'apps', 'news', 'tools', 'homeroom', 'attendance', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'resources', 'library', 'resource-library', 'knowledge-hub', 'dashboard', 'work-hub', 'student-support', 'content-ecosystem', 'assessment-core', 'platform-readiness', 'automation-center', 'cloud-operations', 'collaboration-hub', 'data-governance', 'production-hardening', 'practice', 'qb-practice', 'qa', 'trash', 'contact', 'settings', 'login', 'register', 'admin', 'app-vault', 'gallery-create', 'setup'];
+const ROUTES = ['weekly-practice', 'workspace', 'home', 'apps', 'news', 'tools', 'homeroom', 'attendance', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'resources', 'library', 'resource-library', 'knowledge-hub', 'dashboard', 'work-hub', 'student-support', 'content-ecosystem', 'assessment-core', 'platform-readiness', 'automation-center', 'cloud-operations', 'collaboration-hub', 'data-governance', 'production-hardening', 'practice', 'qb-practice', 'qa', 'trash', 'contact', 'settings', 'login', 'register', 'admin', 'app-vault', 'gallery-create', 'setup'];
 // Retain historical paths and their access checks, but show a recovery state
 // for entries that no longer have a mounted workspace.
 const UNAVAILABLE_ROUTES = new Set(['automation-center', 'collaboration-hub', 'content-ecosystem']);
@@ -227,6 +228,7 @@ function getInitialRoute() {
 }
 
 const ROUTE_DESIGN_PROFILES = {
+  'weekly-practice': { accent: '#A2242D', soft: '#FAF7EE', ink: '#173644' },
   home: { accent: '#FFC69D', soft: '#FFF1E2', ink: '#171312' },
   apps: { accent: '#F05A7E', soft: '#FFE1EA', ink: '#2F111A' },
   news: { accent: '#167D78', soft: '#DDF5F1', ink: '#083B38' },
@@ -593,6 +595,7 @@ function App() {
   useEffect(() => {
     if (!currentUser || !canAccessRoute || ['workspace', 'login', 'register', 'homeroom-portal'].includes(currentRoute)) return;
     const routeTitles = {
+      'weekly-practice': ['Weekly Practice Studio','Luyện tập tiếng Anh'],
       home: ['Home', 'Trang chủ'], apps: ['Apps', 'Ứng dụng'], news: ['Newsroom', 'Đọc báo'],
       homeroom: ['Homeroom', 'Giáo viên chủ nhiệm'], library: ['Library', 'Thư viện'],
       'resource-library': ['Resource Library', 'Kho học liệu'], 'knowledge-hub': ['Smart Knowledge Library', 'Kho học liệu thông minh'],
@@ -796,6 +799,7 @@ function App() {
                 <WebApps apps={accessibleApps} {...context} />
               </AppErrorBoundary>
             )}
+            {authReady && canAccessRoute && currentRoute === 'weekly-practice' && currentUser && <AppErrorBoundary scope="weekly-practice-studio" label="Weekly Practice Studio"><WeeklyPracticePage key={currentUser.id||currentUser.email} {...context}/></AppErrorBoundary>}
             {canAccessRoute && currentRoute === 'news' && currentUser && <NewsReader {...context} />}
             {canAccessRoute && currentRoute === 'tools' && currentUser && <SpecialTools tools={accessibleTools} {...context} />}
             {canAccessRoute && currentRoute === 'homeroom' && currentUser && <HomeroomWorkspace {...context} />}

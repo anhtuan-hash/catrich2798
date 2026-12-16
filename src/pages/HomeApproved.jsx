@@ -180,19 +180,7 @@ function openLegacyPractice(item, language, attempt = 0) {
   window.alert(language === 'en' ? 'The lesson is still syncing. Please try again.' : 'Bài đang được đồng bộ. Hãy thử lại sau vài giây.');
 }
 
-function openLegacyManager(language, attempt = 0) {
-  if (window.__weeklyDailyReady) { window.dispatchEvent(new CustomEvent('bes-weekly-v2-manager')); return; }
-  const button = document.querySelector('#bes-weekly-practice-root .bes-weekly-manage-button');
-  if (button) {
-    button.click();
-    return;
-  }
-  if (attempt < 10) {
-    window.setTimeout(() => openLegacyManager(language, attempt + 1), 160);
-    return;
-  }
-  window.alert(language === 'en' ? 'The manager is still syncing.' : 'Trình quản lý đang được đồng bộ.');
-}
+function openLegacyManager() { window.location.hash = '#/weekly-practice'; }
 
 function ToolCard({ item, currentUser, language }) {
   const Icon = item.Icon;
@@ -341,13 +329,13 @@ export default function HomeApproved({ currentUser, language = 'vi', appVisibili
         onOpenTool={(item, event) => launch(item.target, item.id.toUpperCase().slice(0, 2), item.accent, currentUser, event?.currentTarget)}
         onOpenPractice={(item) => openLegacyPractice(item, language)}
         onRetryPractice={() => refreshPractice()}
-        onOpenStatistics={() => window.dispatchEvent(new CustomEvent('bes-open-weekly-statistics'))}
+        onOpenStatistics={() => openLegacyManager()}
         onOpenManager={() => openLegacyManager(language)}
       />
     );
   }
 
-  if (cinematic) return <HomeCinematic hero={hero} language={language} practicesByGrade={practicesByGrade} practiceLoading={practiceLoading} practiceError={practiceError} onRetry={()=>refreshPractice()} onOpenPractice={item=>openLegacyPractice(item,language)} isOpen={isAlreadyOpen} canManagePractice={canManagePractice} onManage={()=>openLegacyManager(language)} onStatistics={()=>window.dispatchEvent(new CustomEvent('bes-open-weekly-statistics'))} explorer={<WorldExplorer currentUser={currentUser} language={language}/>} slideshow={<HomePublishedSlideshow language={language}/>}/>;
+  if (cinematic) return <HomeCinematic hero={hero} language={language} practicesByGrade={practicesByGrade} practiceLoading={practiceLoading} practiceError={practiceError} onRetry={()=>refreshPractice()} onOpenPractice={item=>openLegacyPractice(item,language)} isOpen={isAlreadyOpen} canManagePractice={canManagePractice} onManage={()=>openLegacyManager(language)} onStatistics={()=>openLegacyManager()} explorer={<WorldExplorer currentUser={currentUser} language={language}/>} slideshow={<HomePublishedSlideshow language={language}/>}/>;
 
   const toolCards = (
       <section className="bha-tools">
@@ -387,8 +375,8 @@ export default function HomeApproved({ currentUser, language = 'vi', appVisibili
               <small>{language === 'en' ? 'weekly lessons' : 'bài luyện tập'}</small>
             </div>
             <div className="bha-practice-header-actions">
-              {canManagePractice ? <button type="button" className="bha-statistics-practice" onClick={() => window.dispatchEvent(new CustomEvent('bes-open-weekly-statistics'))}><BarChart3 size={17} />{t.statistics}</button> : null}
-              {canManagePractice ? <button type="button" className="bha-manage-practice" onClick={() => openLegacyManager(language)}>{t.manage}</button> : null}
+              
+              {canManagePractice ? <button type="button" className="bha-manage-practice" onClick={() => openLegacyManager(language)}>Weekly Practice Studio</button> : null}
             </div>
           </div>
         </header>
