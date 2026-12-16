@@ -4,6 +4,8 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  'Xóa tất cả bài đã công bố':'Delete all published lessons',
+  'Toàn bộ khối, học kỳ và tuần. Không phụ thuộc bộ lọc. Bảo toàn kết quả học sinh.':'All grades, terms and weeks, regardless of filters. Student results are preserved.',
   "Xóa sạch bài đã công bố":"Clear published lessons",
   "Bảo toàn kết quả và phiên làm bài đã ghi nhận.":"Preserve recorded results and attempts.",
   "Phạm vi":"Scope",

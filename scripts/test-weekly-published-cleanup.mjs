@@ -5,3 +5,4 @@ assert.equal(publishedScope(items,'week','10','2026-2027','SY26-HK2-W01').length
 assert.equal(publishedScope(items,'grade','10','2026-2027','SY26-HK2-W01').length,2);
 assert.equal(publishedScope(items,'all','10','2026-2027','SY26-HK2-W01').length,4);
 console.log('PASS: published cleanup scopes, draft/maintenance/archive exclusion');
+assert.equal(publishedScope(items,'all').length,4);
