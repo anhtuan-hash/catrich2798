@@ -1,7 +1,7 @@
 {
   "enabled": true,
   "guest": true,
-  "autoplay": true,
+  "autoplay": false,
   "loop": true,
   "shuffle": true,
   "volume": 75,
