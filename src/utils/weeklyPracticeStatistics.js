@@ -219,7 +219,7 @@ function csvCell(value) {
 export function buildWeeklyPracticeResultsCsv(item, results) {
   const headings = [
     'Bài luyện tập', 'Họ và tên', 'Lớp', 'Thời gian nộp', 'Thời lượng (giây)',
-    'Hình thức ghi nhận', 'Số hoạt động đã theo dõi', 'Điểm', 'Điểm tối đa', 'Số câu đúng', 'Tổng số câu', 'Mã minh chứng', 'Đường dẫn ảnh xác nhận',
+    'Hình thức ghi nhận', 'Số hoạt động đã theo dõi', 'Điểm', 'Điểm tối đa', 'Số câu đúng', 'Tổng số câu', 'Mã minh chứng', 'Đường dẫn ảnh xác nhận', 'Mã bài tập', 'Năm học', 'Ngày công bố',
   ];
   const dataRows = (results || []).map((row) => [
     item?.title || '',
@@ -235,6 +235,7 @@ export function buildWeeklyPracticeResultsCsv(item, results) {
     row.question_count ?? '',
     row.metadata?.proofCode || '',
     row.proof_path || '',
+    item?.id || row.practice_id || '', item?.school_year || '', item?.opens_at || '',
   ]);
   return `\uFEFF${[headings, ...dataRows].map((row) => row.map(csvCell).join(',')).join('\r\n')}`;
 }

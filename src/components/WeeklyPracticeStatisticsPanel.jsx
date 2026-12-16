@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import WeeklyCsvImport from './WeeklyCsvImport.jsx';
 import { createPortal } from 'react-dom';
 import { WEEKLY_PRACTICE_CLASSES } from '../utils/weeklyPractice.js';
 import {
@@ -118,8 +117,7 @@ export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem 
   const [filters, setFilters] = useState({ start: '', end: '', classCode: '' });
   const [message, setMessage] = useState('');
   const [openingProofId, setOpeningProofId] = useState(null);
-  const [importOpen,setImportOpen]=useState(false);
-  useEffect(()=>setImportOpen(false),[practiceId]);
+
 
   const gradeCounts = useMemo(() => GRADE_VALUES.reduce((accumulator, value) => ({
     ...accumulator,
@@ -228,10 +226,9 @@ export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem 
           <div className="wd-sub-data-layout"><div className="wd-sub-data-main"><section className="wd-sub-results-card">
           <section className="bes-weekly-stat-explain">
             <div><h3><SubmissionIcon name="shield"/>Dữ liệu xác nhận</h3><p>Mỗi bài nộp gồm họ tên, lớp, thời lượng hoạt động, thời điểm gửi và ảnh xác nhận được lưu riêng trong kho bảo mật.</p></div>
-            <div className="bes-weekly-stat-actions"><button type="button" onClick={()=>setImportOpen(v=>!v)}>Import CSV</button><button type="button" onClick={() => downloadCsv(selectedItem, resultRows)} disabled={!resultRows.length}>Xuất CSV</button><button className="bes-weekly-stat-danger" type="button" onClick={clearAll} disabled={!rawData.events.length && !rawData.results.length}>Xóa dữ liệu</button></div>
+            <div className="bes-weekly-stat-actions"><button type="button" onClick={() => downloadCsv(selectedItem, resultRows)} disabled={!resultRows.length}>Xuất CSV</button><button className="bes-weekly-stat-danger" type="button" onClick={clearAll} disabled={!rawData.events.length && !rawData.results.length}>Xóa dữ liệu</button></div>
           </section>
 
-          {importOpen&&<WeeklyCsvImport key={selectedItem.id} item={selectedItem} existing={rawData.results} truncated={rawData.truncated} onClose={()=>setImportOpen(false)}/>}
           {resultRows.length ? <section className="bes-weekly-result-section"><div className="bes-weekly-stat-section-head"><div><h3>Danh sách học sinh đã gửi</h3><p>{resultRows.length} bài nộp phù hợp bộ lọc hiện tại.</p></div></div><div className="bes-weekly-result-table"><div className="is-head"><span>Họ và tên</span><span>Lớp</span><span>Thời lượng</span><span>Điểm /10</span><span>Thời điểm gửi</span><span>Minh chứng</span></div>{resultRows.map((row) => <div key={row.id}><strong>{row.student_name}</strong><span>{row.class_code}</span><span>{formatDuration(row.duration_seconds)}</span><span>{row.score!=null&&Number(row.max_score)>0?(10*Number(row.score)/Number(row.max_score)).toLocaleString('vi-VN',{maximumFractionDigits:2}):(row.metadata?.recognition_mode==='viewing'?'Đã theo dõi':row.metadata?.partial_submission?'Chưa chấm':'—')}</span><span>{formatDateTime(row.created_at)}</span><button type="button" disabled={!row.proof_path || openingProofId === row.id} onClick={() => openProof(row)}>{openingProofId === row.id ? 'Đang mở…' : row.proof_path ? 'Xem ảnh' : 'Không có ảnh'}</button></div>)}</div></section> : <div className="bes-weekly-stat-empty"><strong>Chưa có bài nộp</strong><p>Học sinh cần tạo ảnh xác nhận và bấm “Gửi cho TTCM” thì mới xuất hiện tại đây.</p></div>}
 
           </section>

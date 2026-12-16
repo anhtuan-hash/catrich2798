@@ -4,6 +4,14 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Import CSV toàn lịch": "Calendar-wide CSV import",
+  "Nhập một hoặc nhiều file CSV cho toàn bộ lịch công bố. Hệ thống tự ghép từng dòng với bài tương ứng, không phụ thuộc bộ lọc hiện tại.": "Import one or more CSV files across the publication calendar. Rows are automatically matched to lessons regardless of the current filters.",
+  "Không thay thế bài nộp xác thực, không tạo lượt mở hoặc ảnh minh chứng.": "Does not replace verified submissions or create device opens or evidence.",
+  "Số bản ghi": "Record count",
+  "Toàn bộ khối, học kỳ và tuần": "All grades, terms and weeks",
+  "bài trong lịch": "scheduled lessons",
+  "Tất cả khối, học kỳ và tuần": "All grades, terms and weeks",
+  "Hiển thị tối đa 100 bản ghi gần nhất": "Showing up to 100 latest records",
   "Nhập lại dữ liệu đã xuất của đúng bài đang chọn. Bản ghi nhập không thay thế bài nộp xác thực hoặc ảnh minh chứng.": "Re-import exported data for the selected lesson. Imported records do not replace verified submissions or evidence.",
   "Chọn file CSV": "Choose CSV file",
   "Xác nhận import": "Confirm import",
