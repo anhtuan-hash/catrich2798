@@ -93,7 +93,7 @@ export function normalizeMusic(value={}){
   }
   // Retain the previous YouTube reference without loading it.
   const legacy=typeof src.url==='string'&&/^https:\/\/(www\.)?youtube\.com\/watch\?/.test(src.url)?src.url.slice(0,1024):'';
-  return {enabled:src.enabled!==false,guest:src.guest!==false,autoplay:src.autoplay!==false,loop:src.loop!==false,shuffle:src.shuffle===true,volume:typeof src.volume==='number'&&Number.isFinite(src.volume)?Math.max(0,Math.min(100,Math.round(src.volume))):25,tracks:[...unique.values()],url:legacy};
+  return {enabled:src.enabled!==false,guest:src.guest!==false,autoplay:false,loop:src.loop!==false,shuffle:src.shuffle===true,volume:typeof src.volume==='number'&&Number.isFinite(src.volume)?Math.max(0,Math.min(100,Math.round(src.volume))):25,tracks:[...unique.values()],url:legacy};
 }
 const LIVE_MUSIC_PATH='/api/homepage-hero-gateway?handler=music-publish';
 const MUSIC_CACHE_KEY='av-music-config-cache-v2';
