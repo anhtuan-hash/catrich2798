@@ -62,7 +62,7 @@ export default function NavigationMusicalKoi({navRef}){
   const markImage=new Image();markImage.src=EMPTY_MARK;
   const paths=Array.from({length:32},(_,k)=>Array.from({length:2},(_,bite)=>new Path2D(swimContour(k*Math.PI/16,Boolean(bite)))));
   const dockPath=new Path2D(FISH);
-  let w=1,h=1,dpr=1,frame=0,last=0,elapsed=0,school=[],mark=null,logo={x:20,y:24},left=36,right=300,remote=false,localWas=false,returning=false,disposed=false,nextSync=0,activeAt=0;
+  let w=1,h=1,dpr=1,frame=0,last=0,elapsed=0,school=[],mark=null,logo={x:20,y:24},left=36,right=300,remote=false,localWas=false,returning=false,disposed=false,nextSync=0;
   const motion=()=>!reduced.matches&&document.documentElement.dataset.motionEnabled!=='false';
   const active=()=>!offRequested()&&(activeRef.current||remote);
   const syncPresence=()=>{
@@ -109,8 +109,9 @@ export default function NavigationMusicalKoi({navRef}){
    if(last&&now-last<32){frame=requestAnimationFrame(tick);return;}
    const dt=last?Math.min(.08,(now-last)/1000):0;last=now;elapsed+=dt;
    if(Date.now()>=nextSync){syncPresence();measure();}
-   const on=active();if(on)activeAt=Date.now();
-   const keep=on||(!offRequested()&&Date.now()-activeAt<1100);
+   const on=active();
+   // The decorative koi are independent of music. Only the edge glow follows playback.
+   const keep=motion();
    glow.dataset.active=String(on);
    if(keep&&!school.length)launch();
    if(!keep&&school.length&&!returning)startReturn();
@@ -148,7 +149,7 @@ export default function NavigationMusicalKoi({navRef}){
    if(returning&&school.every(f=>f.alpha<=.005)){reset();if(!keep)return;}
    if(keep||school.length)frame=requestAnimationFrame(tick);
   };
-  const refresh=()=>{syncPresence();const valid=measure();glow.dataset.active=String(active()&&motion()&&!document.hidden);if(valid&&!document.hidden&&motion()&&(active()||school.length)&&!frame){last=0;frame=requestAnimationFrame(tick);}};
+  const refresh=()=>{syncPresence();const valid=measure();glow.dataset.active=String(active()&&motion()&&!document.hidden);if(valid&&!document.hidden&&motion()&&!frame){last=0;frame=requestAnimationFrame(tick);}};
   const visibility=()=>{if(document.hidden||!motion()){cancelAnimationFrame(frame);frame=0;last=0;glow.dataset.active='false';if(!motion())reset();}else refresh();};
   const observer=new MutationObserver(visibility);observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion-enabled']});
   const ro=typeof ResizeObserver==='function'?new ResizeObserver(refresh):null;ro?.observe(nav);

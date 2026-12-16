@@ -152,3 +152,15 @@ assert.equal(previewMusicLinkImport(input,[track.url]).duplicates,1);
 assert.ok(musicSettings.includes('previewMusicLinkImport(bulkText,rows)'));
 assert.ok(musicSettings.includes('setRows(result.rows.length?result.rows'));
 console.log('Bulk music paste: append, deduplicate by file ID, preserve resource keys, invalid drafts and capacity PASS');
+
+// Manual playback and independent header koi policy.
+assert.equal(normalizeMusic({}).autoplay,false);
+assert.equal(normalizeMusic({autoplay:true}).autoplay,false);
+assert.equal(JSON.parse(readFileSync('public/augustverse-music.json','utf8')).autoplay,false);
+assert.match(player,/if\(!previouslyEligible\)\{intent\.current=false;setBlocked\(false\);\}/);
+assert.ok(!player.includes('config.autoplay'));
+const koiSource=readFileSync('src/components/NavigationMusicalKoi.jsx','utf8');
+assert.ok(koiSource.includes('const keep=motion();'));
+assert.ok(koiSource.includes("glow.dataset.active=String(on)"));
+assert.ok(koiSource.includes('valid&&!document.hidden&&motion()&&!frame'));
+console.log('Manual playback and independent header koi PASS');
