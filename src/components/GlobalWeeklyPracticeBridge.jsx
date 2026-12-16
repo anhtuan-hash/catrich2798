@@ -576,8 +576,9 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
     try {
       if(viewing){const seen=normalizeViewed(readWeeklyPracticeProgress(item.id)?.viewed);if(seen.length!==10)throw Error('Chưa theo dõi đủ 10 hoạt động.');const draft=getDailyDraft();const compact=new Blob([JSON.stringify(draft)]).size<=60000?draft:{viewed:seen};await heartbeatDailyPractice(sessionToken,true,compact);}
       const existingPath=fresh?fresh.path:proofPath;
-      const uploadedPath = existingPath || await uploadWeeklyPracticeProof(item.id, blob);
+      const uploadedPath = existingPath || await uploadWeeklyPracticeProof(item.id, blob, daily?sessionToken:null);
       if (!existingPath) setProofPath(uploadedPath);
+      if(daily)setNotice('Đã lưu ảnh vào Google Drive TTCM. Đang ghi nhận kết quả…');
       const partial=!viewing&&earlyAllowed&&item.result_mode==='scored'&&!reportedComplete;
       const draft=partial?getDailyDraft():null;
       const draftAnswers=partial?{draft:{storage:draft.storage,runtime:draft.runtime}}:null;
@@ -600,7 +601,7 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
       });
       const submittedAt = result?.created_at || new Date().toISOString();
       setSubmitted(true);
-      setNotice('Đã gửi thành công cho TTCM. Em có thể lưu ảnh hoặc đóng bài.');
+      setNotice(daily?'Đã ghi nhận kết quả và lưu ảnh trên Google Drive TTCM. Em có thể lưu ảnh hoặc đóng bài.':'Đã gửi thành công cho TTCM. Em có thể lưu ảnh hoặc đóng bài.');
       writeWeeklyPracticeProgress(item.id, {
         activeSeconds,
         completed: !partial,
@@ -617,8 +618,7 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
         duration_seconds: activeSeconds,
       });
     } catch (sendError) {
-      setError(errorText(sendError));
-      setNotice('Chưa gửi được cho TTCM. Ảnh xác nhận vẫn được giữ để thử lại.');
+      setNotice(`${errorText(sendError)} Ảnh xác nhận vẫn được giữ để thử lại.`);
     } finally {
       setSending(false);
     }
