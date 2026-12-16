@@ -176,7 +176,7 @@ export default function WeeklyDailyStudio({currentUser}){
   const [ownStatus,setOwnStatus]=useState(null);
   const [manager,setManager]=useState(false),[group,setGroup]=useState(null),[runner,setRunner]=useState(null),[error,setError]=useState(''),[,tick]=useState(0);
   useEffect(()=>{
-    const onOpen=async e=>{const item=e.detail;if(!item)return;setError('');setOwnStatus(null);if(item.day_index==null){if(getWeeklyPracticeAvailability(item).canOpen)setRunner(item);else setError('Bài chưa mở hoặc đã hết hạn.');return;}try{const all=await listPublicWeeklyPractices();setGroup({item,days:all.filter(x=>sameWeek(x,item)&&x.day_index!=null)});}catch(err){setError(err.message);}};
+    const onOpen=async e=>{const item=e.detail;if(!item)return;setError('');setOwnStatus(null);if(item.openDailyDirect){setGroup(null);if(getWeeklyPracticeAvailability(item).canOpen)setRunner(item);else setError('Bài chưa mở hoặc đã hết hạn.');return;}if(item.day_index==null){if(getWeeklyPracticeAvailability(item).canOpen)setRunner(item);else setError('Bài chưa mở hoặc đã hết hạn.');return;}try{const all=await listPublicWeeklyPractices();setGroup({item,days:all.filter(x=>sameWeek(x,item)&&x.day_index!=null)});}catch(err){setError(err.message);}};
     const onManager=()=>{if(isDepartmentLeaderRole(currentUser?.role))setManager(true);};
     const onRoute=()=>setManager(false);
     window.addEventListener('hashchange',onRoute);window.addEventListener('bes-weekly-v2-open',onOpen);window.addEventListener('bes-weekly-v2-manager',onManager);window.__weeklyDailyReady=true;

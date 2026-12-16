@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useImperialHomepage } from './useImperialHomepage.js';
 import './ImperialHomepageV4.css';
 import ImperialGradeFan from '../components/ImperialGradeFan.jsx';
+import WeeklyPracticeDrawer from '../components/WeeklyPracticeDrawer.jsx';
 import { ArrowRight, CalendarDays, Compass, Search, X, BarChart3, Settings2 } from 'lucide-react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { APP_VERSION } from '../config/version.js';
@@ -180,8 +181,6 @@ function lockPortalNumber(node) {
 export default function HomeCinematic({ hero, language, practicesByGrade, practiceLoading, practiceError, onRetry, onOpenPractice, isOpen, canManagePractice, onManage, onStatistics, explorer, slideshow }) {
   const vi=language!=='en';
   const [panel,setPanel]=useState(null);
-  const [query,setQuery]=useState('');
-  const [sort,setSort]=useState('alpha');
   const [pageVisible,setPageVisible]=useState(()=>!document.hidden);
   const [idle,setIdle]=useState(false);
   const ambient=useHueAmbient();
@@ -227,7 +226,7 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
     const currentFrame=current?{transform:current.transform,opacity:current.opacity}:null;
     journey.current?.cancel();journey.current=null;
     const rest={transform:'translate3d(0,0,0) scale(1)',opacity:1};
-    const tucked={transform:'translate3d(0,18px,0) scale(.96)',opacity:0};
+    const tucked={transform:d.hasAttribute('data-imperial-grade')?'translate3d(72px,0,0) scale(.99)':'translate3d(0,18px,0) scale(.96)',opacity:0};
     d.dataset.avDialogPhase=isClosing?'closing':'opening';
     const frames=isClosing?[currentFrame||rest,tucked]:[tucked,rest];
     const anim=d.animate(frames,{duration:isClosing?320:420,easing:'cubic-bezier(.25,.8,.25,1)',fill:'both'});
@@ -240,7 +239,7 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
     closing.current=true;
     if(!animateDialog(true,after))finishClose(!after,after);
   };
-  const show=(value,event)=>{if(closing.current)return;previousFocus.current=event.currentTarget;setQuery('');setPanel(value);};
+  const show=(value,event)=>{if(closing.current)return;previousFocus.current=event.currentTarget;setPanel(value);};
   useLayoutEffect(()=>{
     const d=dialog.current;if(panel===null||!d||d.open)return;
     d.dataset.avDialogPhase='opening';
@@ -290,7 +289,6 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
     return()=>{observer?.disconnect();window.removeEventListener('resize',schedule);window.visualViewport?.removeEventListener('resize',schedule);if(frame)cancelAnimationFrame(frame);};
   },[]);
   const selected=GRADES.includes(panel)?panel:null;
-  const items=selected?[...(practicesByGrade[selected]||[])].filter(i=>String(i.title||'').toLowerCase().includes(query.toLowerCase())).sort((a,b)=>sort==='alpha'?String(a.title||'').localeCompare(String(b.title||''),vi?'vi':'en',{numeric:true}):new Date(b.opens_at||b.published_at||b.created_at||0)-new Date(a.opens_at||a.published_at||a.created_at||0)):[];
   return <div className="av-cinematic-home" data-living-paused={!pageVisible||panel!==null?'true':'false'} data-av-idle={idle&&musicPlaying?'true':'false'} ref={stage} aria-label={vi?'Trang chủ AUGUSTVERSE':'AUGUSTVERSE home'}>
     <div className="av-scene-hero">{hero}<div className="av-imperial-atmosphere" aria-hidden="true"><i className="av-imperial-paper"/><i className="av-imperial-mist"/><i className="av-imperial-motif"/></div></div>
     <LivingScene paused={!pageVisible||panel!==null}/>
@@ -314,9 +312,8 @@ export default function HomeCinematic({ hero, language, practicesByGrade, practi
     <div className="av-scene-tools" data-guest-allow="public-home-navigation"><button type="button" onClick={e=>show('explore',e)}><Compass size={16}/>{vi?'Khám phá':'Explore'}</button><button type="button" className="av-ambient-toggle" aria-pressed={ambient.active} aria-label={vi?'Âm thanh môi trường':'Ambient sound'} title={vi?'Âm thanh môi trường':'Ambient sound'} onClick={e=>{if(ambient.active){ambient.stop();return;}show('sound',e);}}>{ambient.active?<Volume2 size={16}/>:<VolumeX size={16}/>}</button></div>
     {canManagePractice&&<div className="av-scene-admin"><button type="button" onClick={onStatistics}><BarChart3 size={15}/>{vi?'Thống kê TTCM':'Statistics'}</button><button type="button" onClick={onManage}><Settings2 size={15}/>{vi?'Quản lý bài tuần':'Manage lessons'}</button></div>}
     <dialog ref={dialog} className="av-scene-dialog" data-imperial-grade={selected||undefined} onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===dialog.current)close();}} aria-labelledby="av-scene-dialog-title" data-guest-allow={selected?"public-weekly-practice":"public-home-navigation"}>
-      {panel!==null&&<div className="av-scene-dialog-inner"><header><div><small>AUGUSTVERSE / {selected?'WEEKLY ENGLISH PRACTICE':panel==='about'?'LIVING WORLD':panel==='sound'?'AMBIENCE':'DISCOVERY'}</small><h2 id="av-scene-dialog-title">{selected?(vi?'Tiếng Anh ':'English ')+selected:panel==='about'?'AUGUSTVERSE':panel==='sound'?(vi?'Âm thanh môi trường':'Ambient sound'):(vi?'Không gian khám phá':'Discovery')}</h2></div>{selected && !practiceLoading && !practiceError && <span className="av-dialog-lesson-total">{(practicesByGrade[selected]||[]).length}{vi?' bài luyện tập':' lessons'}</span>}<button type="button" className="av-scene-close" onClick={()=>close()} aria-label={vi?'Đóng':'Close'}><X size={21}/></button></header>
-      {selected?<><div className="av-practice-search"><label><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={vi?'Tìm bài tập…':'Search lessons…'}/></label><select value={sort} onChange={e=>setSort(e.target.value)} aria-label={vi?'Sắp xếp':'Sort'}><option value="alpha">ABC</option><option value="date">{vi?'Ngày công bố':'Publication date'}</option></select></div>
-      <div className="av-practice-list">{practiceLoading?<p role="status">{vi?'Đang tải bài tập…':'Loading lessons…'}</p>:practiceError?<button type="button" onClick={onRetry}>{vi?'Không tải được. Thử lại':'Could not load. Retry'}</button>:items.length===0?<p>{vi?'Không tìm thấy bài tập.':'No lessons found.'}</p>:items.map(item=><button type="button" key={item.id} onClick={()=>close(()=>onOpenPractice(item))}><span><b>{item.title}</b><small>{isOpen(item)?(vi?'Mở bài luyện tập':'Open practice'):(vi?'Xem lịch công bố':'Publication schedule')}</small></span>{isOpen(item)?<ArrowRight size={18}/>:<CalendarDays size={18}/>}</button>)}</div></>:panel==='about'?<div className="av-spatial-about"><p>{vi?'Hệ thống quản lí dạy học số, kết hợp không gian học tập, kết nối và khám phá với bản sắc Huế.':'A digital learning and teaching workspace inspired by Hue.'}</p><dl><dt>{vi?'Phiên bản ứng dụng':'Application version'}</dt><dd>{APP_VERSION}</dd><dt>Living World</dt><dd>V4 · Spatial Experience</dd><dt>{vi?'Thiết kế và phát triển':'Design & development'}</dt><dd>Nguyễn Anh Tuấn</dd></dl><p>{vi?'Living Logo → Living Hero → Spatial Experience':'Living Logo → Living Hero → Spatial Experience'}</p></div>:panel==='sound'?<div className="av-spatial-sound"><p>{vi?'Âm thanh môi trường chỉ phát khi nhạc đang bật.':'Ambient sound is available while music is playing.'}</p>{[['water','Nước chảy','Water'],['rain','Mưa','Rain'],['birds','Chim hót','Birds'],['bell','Chuông','Bell']].map(([id,label,en])=><button type="button" key={id} aria-pressed={ambient.active&&ambient.mode===id} disabled={!musicPlaying} onClick={()=>{if(musicPlaying)ambient.play(id);}}>{vi?label:en}</button>)}<button type="button" onClick={ambient.stop}>{vi?'Tắt âm thanh':'Stop sound'}</button>{ambient.error&&<p role="status">{vi?'Không thể phát âm thanh trên trình duyệt này.':'Audio unavailable in this browser.'}</p>}<label>{vi?'Âm lượng':'Volume'} <input type="range" min="0" max="100" value={ambient.volume} onChange={e=>ambient.setVolume(Number(e.target.value))}/></label></div>:<div className="av-scene-explorer">{slideshow}{explorer}</div>}</div>}
+      {selected?<WeeklyPracticeDrawer key={selected} grade={selected} items={practicesByGrade[selected]||[]} language={language} loading={practiceLoading} error={practiceError} onRetry={onRetry} onClose={()=>close()} onOpen={item=>close(()=>onOpenPractice({...item,openDailyDirect:true}))} onSchedule={item=>close(()=>window.dispatchEvent(new CustomEvent('bes-weekly-show-schedule',{detail:{item}})))}/>:panel!==null&&<div className="av-scene-dialog-inner"><header><div><small>AUGUSTVERSE / {selected?'WEEKLY ENGLISH PRACTICE':panel==='about'?'LIVING WORLD':panel==='sound'?'AMBIENCE':'DISCOVERY'}</small><h2 id="av-scene-dialog-title">{selected?(vi?'Tiếng Anh ':'English ')+selected:panel==='about'?'AUGUSTVERSE':panel==='sound'?(vi?'Âm thanh môi trường':'Ambient sound'):(vi?'Không gian khám phá':'Discovery')}</h2></div>{selected && !practiceLoading && !practiceError && <span className="av-dialog-lesson-total">{(practicesByGrade[selected]||[]).length}{vi?' bài luyện tập':' lessons'}</span>}<button type="button" className="av-scene-close" onClick={()=>close()} aria-label={vi?'Đóng':'Close'}><X size={21}/></button></header>
+      {panel==='about'?<div className="av-spatial-about"><p>{vi?'Hệ thống quản lí dạy học số, kết hợp không gian học tập, kết nối và khám phá với bản sắc Huế.':'A digital learning and teaching workspace inspired by Hue.'}</p><dl><dt>{vi?'Phiên bản ứng dụng':'Application version'}</dt><dd>{APP_VERSION}</dd><dt>Living World</dt><dd>V4 · Spatial Experience</dd><dt>{vi?'Thiết kế và phát triển':'Design & development'}</dt><dd>Nguyễn Anh Tuấn</dd></dl><p>{vi?'Living Logo → Living Hero → Spatial Experience':'Living Logo → Living Hero → Spatial Experience'}</p></div>:panel==='sound'?<div className="av-spatial-sound"><p>{vi?'Âm thanh môi trường chỉ phát khi nhạc đang bật.':'Ambient sound is available while music is playing.'}</p>{[['water','Nước chảy','Water'],['rain','Mưa','Rain'],['birds','Chim hót','Birds'],['bell','Chuông','Bell']].map(([id,label,en])=><button type="button" key={id} aria-pressed={ambient.active&&ambient.mode===id} disabled={!musicPlaying} onClick={()=>{if(musicPlaying)ambient.play(id);}}>{vi?label:en}</button>)}<button type="button" onClick={ambient.stop}>{vi?'Tắt âm thanh':'Stop sound'}</button>{ambient.error&&<p role="status">{vi?'Không thể phát âm thanh trên trình duyệt này.':'Audio unavailable in this browser.'}</p>}<label>{vi?'Âm lượng':'Volume'} <input type="range" min="0" max="100" value={ambient.volume} onChange={e=>ambient.setVolume(Number(e.target.value))}/></label></div>:<div className="av-scene-explorer">{slideshow}{explorer}</div>}</div>}
     </dialog>
   </div>;
 }

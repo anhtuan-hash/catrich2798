@@ -4,6 +4,10 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  'Đã nộp trên máy':'Submitted on device',
+  'Đã nộp (máy này)':'Submitted (device)',
+  'Tìm bài luyện tập':'Search lessons',
+  'Bài sắp mở: ':'Next: ',
   'Import nhanh · Không giới hạn':'Quick import · Unlimited files',
   'Kéo thả toàn bộ file HTML vào đây':'Drag all HTML files here',
   'Không giới hạn số file':'No file-count limit',
