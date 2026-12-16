@@ -104,7 +104,7 @@ begin
  return jsonb_build_object('id',receipt.id,'created_at',receipt.created_at);
 end $$;
 create or replace function public.weekly_daily_week_status(p_token uuid) returns jsonb
-language plpgsql security definer set search_path='' as $
+language plpgsql security definer set search_path='' as $$
 declare a private.weekly_daily_attempts%rowtype; item public.weekly_practice_items%rowtype;
 begin
  select * into a from private.weekly_daily_attempts where token=p_token;
@@ -113,9 +113,9 @@ begin
  return coalesce((select jsonb_agg(jsonb_build_object('day_index',i.day_index,'started',s.token is not null,'submitted',s.result_id is not null) order by i.day_index)
  from public.weekly_practice_items i left join private.weekly_daily_attempts s on s.practice_id=i.id and s.student_code=a.student_code and s.class_code=a.class_code
  where i.school_year=item.school_year and i.grade=item.grade and i.week_key=item.week_key and i.day_index is not null and i.status='published'),'[]'::jsonb);
-end $;
+end $$;
 create or replace function public.weekly_daily_admin_summary(p_grade text,p_year text,p_week text) returns jsonb
-language plpgsql security definer set search_path='' as $
+language plpgsql security definer set search_path='' as $$
 declare n integer;
 begin
  if not coalesce(public.can_publish_department(),false) then raise exception 'Không có quyền xem thống kê';end if;
@@ -125,7 +125,7 @@ begin
  where r.school_year=p_year and r.grade=p_grade and coalesce(s->>'active','true')='true' and coalesce(s->>'archivedAt','')='' and coalesce(btrim(s->>'code'),'')<>'';
  return coalesce((select jsonb_agg(jsonb_build_object('day_index',i.day_index,'roster_count',n,'started_count',(select count(*) from private.weekly_daily_attempts a where a.practice_id=i.id),'submitted_count',(select count(*) from public.weekly_practice_results r where r.practice_id=i.id),'scored_count',(select count(*) from public.weekly_practice_results r where r.practice_id=i.id and r.score is not null and r.max_score>0),'average_score_10',(select round(avg(r.score/nullif(r.max_score,0)*10),2) from public.weekly_practice_results r where r.practice_id=i.id and r.score is not null and r.max_score>0)) order by i.day_index)
  from public.weekly_practice_items i where i.grade=p_grade and i.school_year=p_year and i.week_key=p_week and i.day_index is not null),'[]'::jsonb);
-end $;
+end $$;
 revoke all on function public.weekly_daily_start(uuid,text,text,text,text),public.weekly_daily_heartbeat(uuid,boolean,jsonb),public.weekly_daily_finish(uuid,jsonb),public.weekly_daily_week_status(uuid),public.weekly_daily_admin_summary(text,text,text) from public,anon,authenticated;
 grant execute on function public.weekly_daily_start(uuid,text,text,text,text),public.weekly_daily_heartbeat(uuid,boolean,jsonb),public.weekly_daily_finish(uuid,jsonb),public.weekly_daily_week_status(uuid) to anon,authenticated;
 grant execute on function public.weekly_daily_admin_summary(text,text,text) to authenticated;
