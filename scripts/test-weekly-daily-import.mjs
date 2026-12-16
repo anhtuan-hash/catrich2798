@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {DAILY_IMPORT_MAX_FILES,parseDailyFilename,dailySlot,hasScoreBridge,classifyDailyBatch} from '../src/utils/weeklyDailyImport.js';
+assert.equal(DAILY_IMPORT_MAX_FILES,50);
+const a=parseDailyFilename('G10_W01_D01_2026-12-16.html');
+assert.deepEqual([a.grade,a.term,a.week,a.day,a.date,a.week_key,a.opens_at],['10',2,1,1,'2026-12-16','SY26-HK2-W01','2026-12-15T17:00:00.000Z']);
+assert.equal(a.warning,'');
+for(const g of ['11','12'])assert.equal(parseDailyFilename('G'+g+'_W01_D01_2026-12-16.html').grade,g);
+for(const n of ['index.html','QUALITY_REPORT.html','manifest.json','G10_W22_D01_2026-12-16.html','G10_W01_D06_2026-12-16.html','G10_W01_D01_2027-02-30.html','G10_W01_D01_2028-01-01.html'])assert.ok(parseDailyFilename(n).error,n);
+assert.equal(parseDailyFilename('G10_W08_D01_2027-02-15.html').week_key,'SY26-HK2-W08');
+assert.equal(parseDailyFilename('G10_W01_D01_2026-07-20.html').term,1);
+assert.ok(parseDailyFilename('G10_W01_D01_2027-03-03.html').warning);
+assert.equal(hasScoreBridge('window.BrianWeeklyPractice.complete({})'),true);
+assert.equal(hasScoreBridge('function complete() {}'),false);
+assert.ok(classifyDailyBatch([{meta:a},{meta:a}]).every(x=>x.status==='duplicate'));
+assert.equal(classifyDailyBatch([{meta:a}],[{...a,day_index:1}])[0].status,'exists');
+assert.ok(classifyDailyBatch([{meta:a},{meta:parseDailyFilename('G11_W01_D01_2026-12-16.html')}]).every(x=>x.status==='ready'));
+assert.equal(classifyDailyBatch([{meta:a,status:'success'}],[a])[0].status,'success');
+console.log('PASS: fast import 50 — pilot files, dates, academic weeks, duplicate slots, score bridge and retries');

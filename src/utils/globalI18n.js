@@ -4,6 +4,23 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Import nhanh · 50 file":"Quick import · 50 files",
+  "Giao 5 bài theo tuần":"Assign five lessons",
+  "Quản lí và thống kê":"Manage and statistics",
+  "Kéo thả nhiều file từ Finder vào đây":"Drag multiple files from Finder here",
+  "Tự nhận diện khối, học kỳ, tuần, ngày học và lịch mở.":"Automatically detect grade, term, week, day and release date.",
+  "Theo ngày trong tên file":"Use date in filename",
+  "Lưu bản nháp":"Save draft",
+  "Tự nhận diện giao thức HTML":"Detect HTML integration automatically",
+  "Thu điểm và câu trả lời":"Collect scores and answers",
+  "Xác nhận hoàn thành":"Confirm completion",
+  "Thu kết quả":"Result collection",
+  "Ngày học":"Lesson date",
+  "Chưa thấy bridge":"Bridge not detected",
+  "Xóa danh sách":"Clear list",
+  "Trạng thái":"Status",
+  "Công bố":"Publish",
+  "HK":"Term",
   'Mở từng ngày từ thứ Hai đến thứ Sáu (giờ Việt Nam)':'Open each day from Monday to Friday (Vietnam time)',
   'Mỗi ngày có tiến độ, điểm và bài nộp độc lập.':'Each day has independent progress, score and submission.',
   'Quản lí bài hiện có':'Manage existing lessons',
