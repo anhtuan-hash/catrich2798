@@ -184,6 +184,7 @@ export function groupWeeklyPracticeEventsByDay(data) {
     if (!key) return;
     const group = groups.get(key) || { date: key, openEvents: 0, openedDevices: new Set(), submissions: 0, classes: new Set() };
     group.submissions += 1;
+    if(result.score!=null&&Number(result.max_score)>0)group.scoredCount=(group.scoredCount||0)+1;
     if (result.class_code) group.classes.add(result.class_code);
     groups.set(key, group);
   });
@@ -192,6 +193,7 @@ export function groupWeeklyPracticeEventsByDay(data) {
     openEvents: group.openEvents,
     openedStudentEstimate: group.openedDevices.size,
     submissions: group.submissions,
+    scoredCount:group.scoredCount||0,
     classCount: group.classes.size,
     completionRate: group.openedDevices.size ? Math.min(100, (group.submissions / group.openedDevices.size) * 100) : 0,
   })).sort((a, b) => b.date.localeCompare(a.date));

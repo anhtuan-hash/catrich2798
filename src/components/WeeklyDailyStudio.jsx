@@ -46,7 +46,7 @@ export function Manager({close,embedded=false}){
     setSummaryState('loading');
     loadDailyWeekSummary(grade,YEAR,key).then(rows=>{if(live){setSummary(Array.isArray(rows)?rows:[]);setSummaryState('ready');}}).catch(e=>{if(live){setSummaryError(e.message||'Không tải được thống kê');setSummaryState('error');}});
     return()=>{live=false;};
-  },[key,grade,items,summaryRefresh]);
+  },[key,grade,items,summaryRefresh,csvRevision]);
   async function refresh(){try{setItems(await listManagedWeeklyPractices());}catch(e){setMessage(e.message);}}
   useEffect(()=>{refresh();},[]);
   async function save(e){
@@ -126,10 +126,10 @@ export function Manager({close,embedded=false}){
   const selectedDate=monday(term,week);
   const lastDate=new Date(selectedDate);lastDate.setUTCDate(lastDate.getUTCDate()+4);
   const shortDate=d=>d.toLocaleDateString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit'});
-  const metrics=[{icon:'file',label:'Tổng bài đã công bố',value:cleanupTargets.length,scope:'Toàn hệ thống'},{icon:'calendar',label:'Lượt nộp bài',value:counts?sums.submitted.toLocaleString('vi-VN'):'—',scope:'Tuần đang chọn'},{icon:'chart',label:'Tỉ lệ hoàn thành',value:counts?pct(rate):'—',scope:'Tuần đang chọn'},{icon:'chart',label:'Điểm trung bình',value:counts&&sums.scored?(sums.points/sums.scored).toLocaleString('vi-VN',{maximumFractionDigits:1})+'/10':'—',scope:'Tuần đang chọn'}];
+  const metrics=[{icon:'file',label:'Tổng bài đã công bố',value:cleanupTargets.length,scope:'Toàn hệ thống'},{icon:'calendar',label:'Kết quả ghi nhận',value:counts?sums.submitted.toLocaleString('vi-VN'):'—',scope:'Tuần đang chọn'},{icon:'chart',label:'Tỉ lệ ghi nhận',value:counts?pct(rate):'—',scope:'Tuần đang chọn'},{icon:'chart',label:'Điểm trung bình',value:counts&&sums.scored?(sums.points/sums.scored).toLocaleString('vi-VN',{maximumFractionDigits:1})+'/10':'—',scope:'Tuần đang chọn'}];
   function exportSummary(){
     if(!counts||!summary?.length)return;
-    const csv=[['Day','Roster','Started','Submitted','Scored','Average / 10'],...summary.map(x=>[x.day_index,x.roster_count,x.started_count,x.submitted_count,x.scored_count,x.average_score_10??''])].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+    const csv=[['Day','Roster','Started (logged)','Recorded results','Direct submissions','Teacher CSV records','Scored','Average / 10'],...summary.map(x=>[x.day_index,x.roster_count,x.started_count,x.submitted_count,x.direct_submitted_count,x.csv_recorded_count,x.scored_count,x.average_score_10??''])].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
     const href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
     const a=document.createElement('a');a.href=href;a.download='WeeklyPractice_G'+grade+'_'+key+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);
   }

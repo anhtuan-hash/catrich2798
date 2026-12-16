@@ -496,7 +496,7 @@ export async function heartbeatDailyPractice(token, active=true, progress=null) 
   return data;
 }
 export async function loadDailyWeekSummary(grade,schoolYear,weekKey) {
-  const {data,error}=await requireClient().rpc('weekly_daily_admin_summary',{p_grade:grade,p_year:schoolYear,p_week:weekKey});
+  const {data,error}=await requireClient().rpc('bes_weekly_recorded_summary',{p_grade:grade,p_year:schoolYear,p_week:weekKey});
   if(error)throw error;
   return data||[];
 }
