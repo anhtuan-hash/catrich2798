@@ -4,6 +4,13 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Nộp sớm":"Submit early",
+  "Nộp bài sớm":"Early submission",
+  "Nhập mật khẩu do giáo viên cung cấp.":"Enter the password provided by your teacher.",
+  "Mật khẩu":"Password",
+  "Hủy":"Cancel",
+  "Xác nhận":"Confirm",
+  "Được phép nộp sớm":"Early submission allowed",
   "Bài tập tiếng Anh hằng tuần":"Weekly English practice",
   "Hướng dẫn làm bài":"Practice instructions",
   "Thời lượng khuyến nghị":"Recommended duration",

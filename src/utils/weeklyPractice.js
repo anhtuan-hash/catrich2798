@@ -484,6 +484,11 @@ export async function startDailyPractice(practiceId, identity) {
   if(!data?.token)throw new Error('Không thể bắt đầu bài. Hãy kiểm tra họ tên, lớp và lịch mở bài hoặc thử lại sau.');
   return data;
 }
+export async function allowEarlyDailyPractice(token,password) {
+  const {data,error}=await requireClient().rpc('weekly_daily_allow_early',{p_token:token,p_password:password});
+  if(error)throw error;
+  return data;
+}
 export async function heartbeatDailyPractice(token, active=true, progress=null) {
   const {data,error}=await requireClient().rpc('weekly_daily_heartbeat',{p_token:token,p_active:active,p_progress:progress});
   if(error)throw error;
@@ -517,7 +522,7 @@ export async function submitWeeklyPracticeResult(practiceId, identity, result = 
 
   if (!studentName) throw new Error('Họ và tên học sinh không được để trống.');
   if (!WEEKLY_PRACTICE_CLASSES.includes(classCode)) throw new Error('Lớp đã chọn không hợp lệ.');
-  if (durationSeconds < WEEKLY_PRACTICE_MINIMUM_SECONDS) throw new Error('Chưa đủ 20 phút để gửi bài.');
+  if (!result.sessionToken && durationSeconds < WEEKLY_PRACTICE_MINIMUM_SECONDS) throw new Error('Chưa đủ 20 phút để gửi bài.');
   if (!proofPath) throw new Error('Chưa có ảnh xác nhận hoàn thành.');
 
   const payload = {

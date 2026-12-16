@@ -11,6 +11,7 @@ import {
   weeklyPracticeStorageWarning,
   startDailyPractice,
   heartbeatDailyPractice,
+  allowEarlyDailyPractice,
   createWeeklyPractice,
   deleteWeeklyPractice,
   downloadWeeklyPracticeHtml,
@@ -325,6 +326,13 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
   const lastUploadedDraft=useRef('');
   const lastActivity=useRef(0);
   const heartbeatBusy=useRef(false);
+  const clockAnchor=useRef(null);
+  const [displayTick,setDisplayTick]=useState(0);
+  const [earlyAllowed,setEarlyAllowed]=useState(false);
+  const [earlyOpen,setEarlyOpen]=useState(false);
+  const [earlyPassword,setEarlyPassword]=useState('');
+  const [earlyMessage,setEarlyMessage]=useState('');
+  const [earlyBusy,setEarlyBusy]=useState(false);
   const [identity, setIdentity] = useState(daily?null:initialProgress.identity || null);
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
@@ -389,6 +397,13 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
     return () => window.clearInterval(timer);
   }, [daily, identity, item.id, submitted, loading, error, url]);
 
+  useEffect(()=>{
+    if(!daily||!identity||submitted||loading||error||!url){clockAnchor.current=null;return;}
+    const timer=window.setInterval(()=>setDisplayTick(v=>v+1),250);
+    const visibility=()=>{if(document.visibilityState!=='visible')clockAnchor.current=null;setDisplayTick(v=>v+1);};
+    document.addEventListener('visibilitychange',visibility);
+    return()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);clockAnchor.current=null;};
+  },[daily,identity,submitted,loading,error,url]);
   const getDailyDraft=()=>{const p=readWeeklyPracticeProgress(item.id)||{};return {storage:p.storage||{},runtime:p.runtime||{},htmlResult:p.htmlResult||{}};};
   useEffect(()=>{
     if(!daily||!sessionToken||!identity||submitted||loading||error||!url)return;
@@ -400,7 +415,7 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
       const changed=serialized!==lastUploadedDraft.current && new Blob([serialized]).size<=60000;
       if(!active&&!changed)return;
       heartbeatBusy.current=true;
-      try{const result=await heartbeatDailyPractice(sessionToken,active,changed?draft:null);if(changed)lastUploadedDraft.current=serialized;if(disposed)return;if(result?.submitted){setSubmitted(true);writeWeeklyPracticeProgress(item.id,{submitted:true,resultId:result.id});return;}const seconds=Number(result?.active_seconds||0);setActiveSeconds(seconds);writeWeeklyPracticeProgress(item.id,{activeSeconds:seconds});}catch(e){if(!disposed)setNotice(e?.message||'Mất kết nối xác nhận thời gian.');}finally{heartbeatBusy.current=false;}
+      try{const result=await heartbeatDailyPractice(sessionToken,active,changed?draft:null);if(changed)lastUploadedDraft.current=serialized;if(disposed)return;if(result?.submitted){setSubmitted(true);writeWeeklyPracticeProgress(item.id,{submitted:true,resultId:result.id});return;}const seconds=Number(result?.active_seconds||0);clockAnchor.current=active?performance.now():null;setActiveSeconds(seconds);setDisplayTick(v=>v+1);writeWeeklyPracticeProgress(item.id,{activeSeconds:seconds});}catch(e){clockAnchor.current=null;if(!disposed)setNotice(e?.message||'Mất kết nối xác nhận thời gian.');}finally{heartbeatBusy.current=false;}
     };
     const timer=window.setInterval(beat,30000);beat();
     return()=>{disposed=true;window.clearInterval(timer);};
@@ -462,7 +477,7 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
     }
     const now=session?.started_at||new Date().toISOString();
     const seconds=Number(session?.active_seconds||0);
-    setSessionToken(session?.token||'');lastActivity.current=Date.now();
+    setSessionToken(session?.token||'');setEarlyAllowed(Boolean(session?.early_allowed));setEarlyOpen(false);setEarlyPassword('');setEarlyMessage('');clockAnchor.current=null;lastActivity.current=Date.now();
     setIdentity(nextIdentity);
     setStartedAt(now);
     setActiveSeconds(seconds);
@@ -487,6 +502,7 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
     proofUrlRef.current = '';
     setIdentity(null);
     setSessionToken('');
+    setEarlyAllowed(false);setEarlyOpen(false);setEarlyPassword('');setEarlyMessage('');clockAnchor.current=null;
     setReceiptCode('');
     setUrl('');
     setActiveSeconds(0);
@@ -598,16 +614,31 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
   };
 
   const remainingSeconds = Math.max(0, WEEKLY_PRACTICE_MINIMUM_SECONDS - activeSeconds);
+  const estimatedExtra=daily&&identity&&!submitted&&!loading&&!error&&url&&clockAnchor.current!=null&&document.visibilityState==='visible'&&Date.now()-lastActivity.current<=120000?Math.max(0,Math.min(29,Math.floor((performance.now()-clockAnchor.current)/1000))):0;
+  const displaySeconds=activeSeconds+estimatedExtra;
+  const displayRemaining=Math.max(remainingSeconds>0?1:0,WEEKLY_PRACTICE_MINIMUM_SECONDS-displaySeconds);
+  const timeAllowed=remainingSeconds===0||earlyAllowed;
+  async function unlockEarly(event){
+    event.preventDefault();
+    if(!sessionToken||earlyBusy||!earlyPassword)return;
+    setEarlyBusy(true);setEarlyMessage('');
+    try{
+      const result=await allowEarlyDailyPractice(sessionToken,earlyPassword);
+      if(result?.allowed){setEarlyAllowed(true);setEarlyOpen(false);setNotice('Đã cho phép nộp sớm. Hoàn thành bài để gửi TTCM.');}
+      else setEarlyMessage(result?.limited?'Quá nhiều lần thử. Hãy thử lại sau 10 phút.':'Mật khẩu không đúng hoặc chưa thể xác nhận.');
+    }catch(e){setEarlyMessage(e?.message||'Không thể xác nhận mật khẩu.');}
+    finally{setEarlyPassword('');setEarlyBusy(false);}
+  }
   const total = Number(htmlResult?.questionCount ?? htmlResult?.question_count);
   const reportedComplete = total > 0 && htmlResult?.answers && Object.keys(htmlResult.answers).length >= total && htmlResult.score != null && Number.isFinite(Number(htmlResult.score)) && Number(htmlResult.maxScore ?? htmlResult.max_score) > 0;
-  const canConfirm = Boolean(identity) && !submitted && !loading && !error && Boolean(url) && remainingSeconds === 0 && (item.result_mode !== 'scored' || reportedComplete) && (!daily || Boolean(sessionToken));
+  const canConfirm = Boolean(identity) && !submitted && !loading && !error && Boolean(url) && timeAllowed && (item.result_mode !== 'scored' || reportedComplete) && (!daily || Boolean(sessionToken));
 
   return createPortal(
     <div onPointerDown={()=>{lastActivity.current=Date.now();}} onKeyDown={()=>{lastActivity.current=Date.now();}} className="bes-weekly-runner wse-runner" data-weekly-v2="true" data-guest-allow="public-weekly-practice" ref={shellRef} role="dialog" aria-modal="true" aria-label={item.title}>
       <header className="bes-weekly-runner__bar" inert={!identity?true:undefined}>
         <button type="button" onClick={closeRunner}>← Trang chủ</button>
         <div><strong>{item.title}</strong><span>{identity ? `${identity.student_name} · Lớp ${identity.class_code}` : 'Chưa bắt đầu'}</span></div>
-        <div className={`bes-weekly-timer ${remainingSeconds === 0 ? 'is-ready' : ''}`}><small>THỜI GIAN HOẠT ĐỘNG</small><strong>{formatDuration(activeSeconds)}</strong><span>{remainingSeconds ? `Còn ${formatDuration(remainingSeconds)} để được nộp` : 'Đã đủ điều kiện xác nhận'}</span></div>
+        <div className={`bes-weekly-timer ${timeAllowed ? 'is-ready' : ''}`}><small>THỜI GIAN HOẠT ĐỘNG</small><strong>{formatDuration(displaySeconds)}</strong><span>{earlyAllowed?'Được phép nộp sớm':remainingSeconds ? `Còn ${formatDuration(displayRemaining)} để được nộp` : 'Đã đủ điều kiện xác nhận'}</span></div>
         <nav aria-label="Điều khiển bài tập">
           <button type="button" onClick={() => setFontScale((value) => Math.max(.8, +(value - .1).toFixed(1)))} aria-label="Giảm cỡ chữ">A−</button>
           <button type="button" onClick={() => setFontScale((value) => Math.min(1.5, +(value + .1).toFixed(1)))} aria-label="Tăng cỡ chữ">A+</button>
@@ -622,14 +653,16 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
         {!loading && url ? <iframe ref={iframeRef} src={url} title={item.title} sandbox="allow-scripts allow-forms allow-downloads" referrerPolicy="no-referrer" /> : null}
       </main>
       <footer inert={!identity?true:undefined} className={`bes-weekly-completion-bar ${submitted ? 'is-completed' : ''} ${proofUrl ? 'has-proof' : ''}`}>
-        <div className="bes-weekly-completion-copy"><strong>{submitted ? '✓ Đã gửi cho TTCM' : proofUrl ? 'Ảnh xác nhận đã sẵn sàng' : remainingSeconds ? 'Chưa thể nộp bài' : 'Đã đủ 20 phút'}</strong><span>{storageWarning||notice || (remainingSeconds ? 'Tiếp tục làm bài. Đồng hồ chỉ tăng khi cửa sổ bài tập đang hiển thị.' : 'Bấm xác nhận để hệ thống tạo ảnh hoàn thành.')}</span></div>
+        <div className="bes-weekly-completion-copy"><strong>{submitted ? '✓ Đã gửi cho TTCM' : proofUrl ? 'Ảnh xác nhận đã sẵn sàng' : !timeAllowed ? 'Chưa thể nộp bài' : earlyAllowed ? 'Được phép nộp sớm' : 'Đã đủ 20 phút'}</strong><span>{storageWarning||notice || (!timeAllowed ? 'Tiếp tục làm bài. Đồng hồ chỉ tăng khi cửa sổ bài tập đang hiển thị.' : 'Bấm xác nhận để hệ thống tạo ảnh hoàn thành.')}</span></div>
         {proofUrl ? <button className="bes-weekly-proof-preview" type="button" onClick={() => window.open(proofUrl, '_blank', 'noopener,noreferrer')}><img src={proofUrl} alt="Ảnh xác nhận hoàn thành" /><span>Xem ảnh xác nhận</span></button> : null}
         <div className="bes-weekly-submit-actions">
-          {!proofUrl && !submitted ? <button type="button" disabled={!canConfirm || generatingProof} onClick={confirmCompletion}>{generatingProof ? 'Đang tạo ảnh…' : remainingSeconds ? `Còn ${formatDuration(remainingSeconds)}` : item.result_mode === 'scored' && !reportedComplete ? 'Hoàn thành tất cả câu hỏi trước' : 'Xác nhận đã hoàn thành'}</button> : null}
+          {daily&&identity&&!submitted&&!timeAllowed&&sessionToken&&<button type="button" className="is-secondary wse-early-toggle" onClick={()=>{setEarlyOpen(v=>!v);setEarlyMessage('');setEarlyPassword('');}}>Nộp sớm</button>}
+          {!proofUrl && !submitted ? <button type="button" disabled={!canConfirm || generatingProof} onClick={confirmCompletion}>{generatingProof ? 'Đang tạo ảnh…' : !timeAllowed ? `Còn ${formatDuration(displayRemaining)}` : item.result_mode === 'scored' && !reportedComplete ? 'Hoàn thành tất cả câu hỏi trước' : 'Xác nhận đã hoàn thành'}</button> : null}
           {proofUrl && !submitted ? <><button className="is-secondary" type="button" disabled={generatingProof || sending} onClick={confirmCompletion}>Tạo lại ảnh</button><button type="button" disabled={sending} onClick={sendToTtcm}>{sending ? 'Đang gửi…' : 'Gửi cho TTCM'}</button></> : null}
           {submitted ? <button type="button" disabled>✓ Đã gửi thành công</button> : null}
         </div>
       </footer>
+      {earlyOpen&&!timeAllowed&&identity&&!submitted&&<div className="wse-early-overlay" role="presentation"><form className="wse-early-form" role="dialog" aria-modal="true" aria-label="Nộp sớm" onSubmit={unlockEarly}><h3>Nộp bài sớm</h3><p>Nhập mật khẩu do giáo viên cung cấp.</p><label>Mật khẩu<input type="password" autoFocus autoComplete="off" maxLength={128} required value={earlyPassword} onChange={e=>setEarlyPassword(e.target.value)}/></label>{earlyMessage&&<p role="alert">{earlyMessage}</p>}<div><button type="button" disabled={earlyBusy} onClick={()=>{setEarlyOpen(false);setEarlyPassword('');}}>Hủy</button><button type="submit" disabled={earlyBusy||!earlyPassword}>{earlyBusy?'Đang xác nhận…':'Xác nhận'}</button></div></form></div>}
       {!identity ? <StudentIdentityGate item={item} initialIdentity={daily?null:initialProgress.identity} onConfirm={confirmIdentity} onClose={closeRunner} /> : null}
     </div>, document.body,
   );
