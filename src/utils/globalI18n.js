@@ -4,6 +4,7 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  'Đang khôi phục tiến độ…':'Restoring progress…',
   'Luyện tập':'Practice',
   'tiếng Anh':'English',
   'Thống kê tuần':'Weekly statistics',
