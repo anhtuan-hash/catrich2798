@@ -4,6 +4,23 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Phân tích &amp; tiến độ": "Analytics & progress",
+  "Phân tích & tiến độ": "Analytics & progress",
+  "Tiến độ nộp bài trong tuần": "Weekly submission progress",
+  "Theo ngày học · số bài nộp / sĩ số được giao": "By study day · submissions / assigned students",
+  "Tỷ lệ nộp trên thiết bị đã mở": "Submission rate among devices that opened the lesson",
+  "Bài và bộ lọc đang chọn": "Selected lesson and filters",
+  "Đã nộp:": "Submitted:",
+  "Chưa nộp:": "Not submitted:",
+  "Dữ liệu bị giới hạn; số liệu phản ánh phần đã tải.": "Data is limited; figures reflect the loaded records.",
+  "Bộ lọc dữ liệu": "Data filters",
+  "Phân tích và tiến độ": "Analytics and progress",
+  "Tỷ lệ nộp từng ngày trong tuần": "Daily submission rates for the week",
+  "Chưa có dữ liệu": "No data available",
+  "Đang tải thống kê tuần…": "Loading weekly statistics…",
+  "Chưa có dữ liệu tuần.": "No weekly data available.",
+  "Chưa có lượt mở": "No recorded opens",
+  "Chưa nộp": "Not submitted",
   'Xác nhận đã theo dõi':'Confirm viewed',
   'Đã theo dõi':'Viewed',
   'Nộp bài ngay':'Submit now',
