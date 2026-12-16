@@ -300,19 +300,21 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
   const blobUrlRef = useRef('');
   const proofUrlRef = useRef('');
   const daily=item.day_index!=null;
-  const [sessionToken,setSessionToken]=useState(initialProgress.sessionToken||'');
+  const [sessionToken,setSessionToken]=useState('');
+  const [receiptCode,setReceiptCode]=useState('');
+  const lastUploadedDraft=useRef('');
   const lastActivity=useRef(0);
   const heartbeatBusy=useRef(false);
-  const [identity, setIdentity] = useState(daily&&!initialProgress.sessionToken?null:initialProgress.identity || null);
+  const [identity, setIdentity] = useState(daily?null:initialProgress.identity || null);
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [fontScale, setFontScale] = useState(1);
-  const [activeSeconds, setActiveSeconds] = useState(Math.max(0, Number(initialProgress.activeSeconds || 0)));
+  const [activeSeconds, setActiveSeconds] = useState(daily?0:Math.max(0, Number(initialProgress.activeSeconds || 0)));
   const [startedAt, setStartedAt] = useState(initialProgress.startedAt || '');
-  const [submitted, setSubmitted] = useState(Boolean(initialProgress.submitted));
-  const [notice, setNotice] = useState(initialProgress.submitted ? 'Bài đã được gửi cho TTCM.' : '');
-  const [htmlResult, setHtmlResult] = useState(initialProgress.htmlResult || {});
+  const [submitted, setSubmitted] = useState(!daily&&Boolean(initialProgress.submitted));
+  const [notice, setNotice] = useState(!daily&&initialProgress.submitted ? 'Bài đã được gửi cho TTCM.' : '');
+  const [htmlResult, setHtmlResult] = useState(daily?{}:initialProgress.htmlResult || {});
   const [proofBlob, setProofBlob] = useState(null);
   const [proofUrl, setProofUrl] = useState('');
   const [proofCode, setProofCode] = useState(initialProgress.proofCode || '');
@@ -365,13 +367,18 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
     return () => window.clearInterval(timer);
   }, [daily, identity, item.id, submitted, loading, error, url]);
 
+  const getDailyDraft=()=>{const p=readWeeklyPracticeProgress(item.id)||{};return {storage:p.storage||{},runtime:p.runtime||{},htmlResult:p.htmlResult||{}};};
   useEffect(()=>{
     if(!daily||!sessionToken||!identity||submitted||loading||error||!url)return;
     let disposed=false;
     const beat=async()=>{
-      if(heartbeatBusy.current||document.visibilityState!=='visible'||Date.now()-lastActivity.current>120000)return;
+      if(heartbeatBusy.current||document.visibilityState!=='visible')return;
+      const active=Date.now()-lastActivity.current<=120000;
+      const draft=getDailyDraft(), serialized=JSON.stringify(draft);
+      const changed=serialized!==lastUploadedDraft.current && new Blob([serialized]).size<=60000;
+      if(!active&&!changed)return;
       heartbeatBusy.current=true;
-      try{const result=await heartbeatDailyPractice(sessionToken);if(disposed)return;if(result?.submitted){setSubmitted(true);writeWeeklyPracticeProgress(item.id,{submitted:true,resultId:result.id});return;}const seconds=Number(result?.active_seconds||0);setActiveSeconds(seconds);writeWeeklyPracticeProgress(item.id,{activeSeconds:seconds});}catch(e){if(!disposed)setNotice(e?.message||'Mất kết nối xác nhận thời gian.');}finally{heartbeatBusy.current=false;}
+      try{const result=await heartbeatDailyPractice(sessionToken,active,changed?draft:null);if(changed)lastUploadedDraft.current=serialized;if(disposed)return;if(result?.submitted){setSubmitted(true);writeWeeklyPracticeProgress(item.id,{submitted:true,resultId:result.id});return;}const seconds=Number(result?.active_seconds||0);setActiveSeconds(seconds);writeWeeklyPracticeProgress(item.id,{activeSeconds:seconds});}catch(e){if(!disposed)setNotice(e?.message||'Mất kết nối xác nhận thời gian.');}finally{heartbeatBusy.current=false;}
     };
     const timer=window.setInterval(beat,30000);beat();
     return()=>{disposed=true;window.clearInterval(timer);};
@@ -421,6 +428,16 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
 
   const confirmIdentity = async (nextIdentity) => {
     const session=daily?await startDailyPractice(item.id,nextIdentity):null;
+    const previous=readWeeklyPracticeProgress(item.id)||{};
+    if(daily){
+      const same=previous.sessionToken===session.token;
+      const draft=same?{storage:previous.storage||{},runtime:previous.runtime||{},htmlResult:previous.htmlResult||{}}:(session.progress||{});
+      if(!same)clearWeeklyPracticeProgress(item.id);
+      writeWeeklyPracticeProgress(item.id,{storage:draft.storage||{},runtime:draft.runtime||{},htmlResult:draft.htmlResult||{}});
+      setHtmlResult(draft.htmlResult||{});setProofBlob(null);setProofUrl('');setProofPath('');setProofCode('');setProofGeneratedAt('');
+      setReceiptCode(session.proof_code||'');lastUploadedDraft.current=JSON.stringify(session.progress||{});
+      setNotice(session.submitted?'Bài đã được gửi cho TTCM.':'');
+    }
     const now=session?.started_at||new Date().toISOString();
     const seconds=Number(session?.active_seconds||0);
     setSessionToken(session?.token||'');lastActivity.current=Date.now();
@@ -429,7 +446,7 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
     setActiveSeconds(seconds);
     setSubmitted(Boolean(session?.submitted));
     writeWeeklyPracticeProgress(item.id, {
-      identity: nextIdentity,
+      identity:daily?{student_name:nextIdentity.student_name,class_code:nextIdentity.class_code}:nextIdentity,
       startedAt: now,
       activeSeconds: seconds,
       sessionToken:session?.token||'',
@@ -448,6 +465,7 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
     proofUrlRef.current = '';
     setIdentity(null);
     setSessionToken('');
+    setReceiptCode('');
     setUrl('');
     setActiveSeconds(0);
     setStartedAt('');
@@ -469,7 +487,7 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
     setError('');
     try {
       const confirmedAt = new Date().toISOString();
-      const nextProofCode = `BES-${item.id.slice(0, 8).toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
+      const nextProofCode = daily?receiptCode:`BES-${item.id.slice(0, 8).toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
       const blob = await createCompletionProof({
         item,
         identity,
@@ -545,6 +563,10 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
     }
   };
 
+  const closeRunner=()=>{
+    if(daily&&sessionToken&&!submitted){const draft=getDailyDraft();if(new Blob([JSON.stringify(draft)]).size<=60000)heartbeatDailyPractice(sessionToken,false,draft).catch(()=>{});}
+    onClose(sessionToken);
+  };
   const toggleFullscreen = async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
@@ -560,7 +582,7 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
   return createPortal(
     <div onPointerDown={()=>{lastActivity.current=Date.now();}} onKeyDown={()=>{lastActivity.current=Date.now();}} className="bes-weekly-runner" data-weekly-v2="true" data-guest-allow="public-weekly-practice" ref={shellRef} role="dialog" aria-modal="true" aria-label={item.title}>
       <header className="bes-weekly-runner__bar">
-        <button type="button" onClick={onClose}>← Trang chủ</button>
+        <button type="button" onClick={closeRunner}>← Trang chủ</button>
         <div><strong>{item.title}</strong><span>{identity ? `${identity.student_name} · Lớp ${identity.class_code}` : 'Chưa bắt đầu'}</span></div>
         <div className={`bes-weekly-timer ${remainingSeconds === 0 ? 'is-ready' : ''}`}><small>THỜI GIAN HOẠT ĐỘNG</small><strong>{formatDuration(activeSeconds)}</strong><span>{remainingSeconds ? `Còn ${formatDuration(remainingSeconds)} để được nộp` : 'Đã đủ điều kiện xác nhận'}</span></div>
         <nav aria-label="Điều khiển bài tập">
@@ -568,7 +590,7 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
           <button type="button" onClick={() => setFontScale((value) => Math.min(1.5, +(value + .1).toFixed(1)))} aria-label="Tăng cỡ chữ">A+</button>
           <button type="button" onClick={toggleFullscreen}>Toàn màn hình</button>
           <button type="button" onClick={reset}>Làm lại</button>
-          <button className="bes-weekly-runner__close" type="button" onClick={onClose} aria-label="Đóng">×</button>
+          <button className="bes-weekly-runner__close" type="button" onClick={closeRunner} aria-label="Đóng">×</button>
         </nav>
       </header>
       <main className="bes-weekly-runner__stage">
@@ -585,7 +607,7 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
           {submitted ? <button type="button" disabled>✓ Đã gửi thành công</button> : null}
         </div>
       </footer>
-      {!identity ? <StudentIdentityGate item={item} initialIdentity={initialProgress.identity} onConfirm={confirmIdentity} onClose={onClose} /> : null}
+      {!identity ? <StudentIdentityGate item={item} initialIdentity={daily?null:initialProgress.identity} onConfirm={confirmIdentity} onClose={closeRunner} /> : null}
     </div>, document.body,
   );
 }

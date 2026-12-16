@@ -311,7 +311,7 @@ export async function createWeeklyPractice({ form, file, currentUser }) {
   if (error) throw error;
   invalidateSupabaseReadCacheForTable(WEEKLY_PRACTICE_TABLE);
   const item = normalizeWeeklyPracticeItem(data);
-  driveAction('move', item, status).catch((moveError) => {
+  await driveAction('move', item, status).catch((moveError) => {
     console.warn('[Weekly Practice] Drive folder move deferred:', moveError);
   });
   return item;
@@ -335,7 +335,7 @@ export async function updateWeeklyPracticeStatus(item, status) {
   if (error) throw error;
   invalidateSupabaseReadCacheForTable(WEEKLY_PRACTICE_TABLE);
   const updated = normalizeWeeklyPracticeItem(data);
-  driveAction('move', updated, nextStatus).catch((moveError) => {
+  await driveAction('move', updated, nextStatus).catch((moveError) => {
     console.warn('[Weekly Practice] Drive folder move deferred:', moveError);
   });
   return updated;
@@ -510,10 +510,20 @@ export async function startDailyPractice(practiceId, identity) {
   if(!data?.token)throw new Error('Thông tin không khớp danh sách hoặc đã vượt giới hạn xác minh. Hãy kiểm tra họ tên, lớp và mã học sinh.');
   return data;
 }
-export async function heartbeatDailyPractice(token) {
-  const {data,error}=await requireClient().rpc('weekly_daily_heartbeat',{p_token:token});
+export async function heartbeatDailyPractice(token, active=true, progress=null) {
+  const {data,error}=await requireClient().rpc('weekly_daily_heartbeat',{p_token:token,p_active:active,p_progress:progress});
   if(error)throw error;
   return data;
+}
+export async function loadDailyWeekSummary(grade,schoolYear,weekKey) {
+  const {data,error}=await requireClient().rpc('weekly_daily_admin_summary',{p_grade:grade,p_year:schoolYear,p_week:weekKey});
+  if(error)throw error;
+  return data||[];
+}
+export async function loadOwnDailyWeekStatus(token) {
+  const {data,error}=await requireClient().rpc('weekly_daily_week_status',{p_token:token});
+  if(error)throw error;
+  return data||[];
 }
 export async function publishDailyPracticeGroup(items) {
   if(items.length!==5||new Set(items.map(x=>x.day_index)).size!==5)throw new Error('Cần đủ 5 ngày.');
@@ -524,7 +534,8 @@ export async function publishDailyPracticeGroup(items) {
   return {items:data,folderWarnings:moves.filter(x=>x.status==='rejected').length};
 }
 export async function submitWeeklyPracticeResult(practiceId, identity, result = {}) {
-  if (!supabase || !practiceId) return null;
+  requireClient();
+  if(!practiceId)throw new Error('Bài luyện tập không hợp lệ.');
   const studentName = cleanText(identity?.student_name).slice(0, 120);
   const classCode = cleanText(identity?.class_code).slice(0, 80);
   const durationSeconds = toInteger(result?.durationSeconds ?? result?.duration_seconds, 0);
