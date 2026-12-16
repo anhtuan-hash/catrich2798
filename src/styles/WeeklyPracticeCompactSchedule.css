@@ -358,3 +358,127 @@ html[data-theme='dark'] .bes-weekly-schedule-dialog__details > div {
     grid-template-columns: 1fr;
   }
 }
+
+/* Approved Augustophile Hue editorial publication notice — isolated from shared shell. */
+#bes-weekly-schedule-dialog {
+  box-sizing: border-box;
+  width: min(760px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  overflow: auto;
+  border-radius: 30px;
+  color: #173d32;
+  scrollbar-width: thin;
+}
+#bes-weekly-schedule-dialog::backdrop {
+  background: rgba(38, 37, 32, .40);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__card {
+  box-sizing: border-box;
+  gap: 15px;
+  padding: 38px 40px 30px;
+  border: 1px solid rgba(255,255,255,.95);
+  border-radius: 30px;
+  background: radial-gradient(ellipse at 0% 0%, #e3e9d9 0%, transparent 27%), radial-gradient(ellipse at 100% 100%, #e6eee8 0%, transparent 28%), #fcfaf6;
+  box-shadow: 0 24px 70px rgba(30,39,31,.26);
+  font-family: inherit;
+}
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__close {
+  top: 16px; right: 16px;
+  width: 44px; height: 44px;
+  border: 1px solid #e0dbd0; border-radius: 13px;
+  background: #faf7f1; color: #173d32;
+  font-size: 1.5rem; font-weight: 500;
+}
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__icon {
+  width: 86px; height: 86px;
+  border: 1px solid #c8ddf7; border-radius: 23px;
+  background: #e7f1ff; color: transparent; font-size: 0;
+}
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__icon::before {
+  content: ""; width: 48px; height: 48px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%230875d1%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%2215%22%20height%3D%2217%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M7%202v4m7-4v4M3%209h15M7%2013h3m-3%204h2%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2217%22%20r%3D%225%22%20fill%3D%22%23e7f1ff%22%20stroke%3D%22%230875d1%22%2F%3E%3Cpath%20d%3D%22M17%2014.5V17l1.8%201.2%22%20stroke%3D%22%230875d1%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+}
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__eyebrow {
+  display: flex; align-items: center; justify-content: center; gap: 15px;
+  color: #174d3c; font-size: .85rem; font-weight: 800; letter-spacing: .12em;
+}
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__eyebrow::before,
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__eyebrow::after {
+  content: ""; width: 48px; height: 1px; background: #a4b3a0;
+}
+#bes-weekly-schedule-dialog h2 {
+  color: #153e30; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.12;
+  letter-spacing: -.035em; font-weight: 800; margin: 0;
+}
+#bes-weekly-schedule-dialog h2::after {
+  content: ""; display: block; width: 46px; height: 3px; margin: 10px auto 0;
+  background: #a62c28; border-radius: 2px;
+}
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__practice {
+  max-width: 100%; color: #545d5a; font-size: clamp(.95rem, 2vw, 1.25rem);
+  font-weight: 600; overflow-wrap: anywhere;
+}
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__details {
+  grid-template-columns: minmax(0,1.45fr) minmax(0,1fr); gap: 14px; margin-top: 13px;
+}
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__details > div {
+  position: relative; min-width: 0; gap: 5px; padding: 16px 15px 16px 70px;
+  border: 1px solid #e1ddd3; border-radius: 17px; background: #f7f4ed;
+}
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__details > div::before {
+  content: ""; position: absolute; left: 20px; top: 50%; transform: translateY(-50%);
+  width: 28px; height: 28px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23174d3c%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M7%203v4M17%203v4M3%2010h18M7%2014h3m4%200h3m-10%204h3%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+}
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__details > div:nth-child(2)::before {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23174d3c%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M12%207v5l3%202%22%2F%3E%3C%2Fsvg%3E");
+}
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__details > div::after {
+  content: ""; position: absolute; left: 57px; top: 20%; bottom: 20%; width: 1px; background: #ded9cd;
+}
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__details span {
+  color: #59635c; font-size: .88rem; font-weight: 600;
+}
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__details strong {
+  color: #173d32; font-size: clamp(1rem, 2vw, 1.35rem); font-weight: 800;
+  line-height: 1.3; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__note {
+  box-sizing: border-box; width: 100%; position: relative;
+  padding: 14px 18px 14px 51px; margin: 5px 0 0; text-align: left;
+  border: 1px solid #ecd598; border-radius: 14px; background: #fff4d8;
+  color: #825300; font-size: .9rem; font-weight: 600; line-height: 1.55;
+}
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__note::before {
+  content: ""; position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+  width: 25px; height: 25px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23174d3c%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%20stroke%3D%22%23936000%22%2F%3E%3Cpath%20d%3D%22M12%2011v5m0-8h.01%22%20stroke%3D%22%23936000%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+}
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__confirm {
+  min-height: 52px; margin-top: 7px; border-radius: 16px; background: #194735;
+  font-size: 1.05rem; color: white; box-shadow: 0 4px 10px rgba(22,60,44,.15);
+}
+#bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__confirm:hover { background: #123b2c; }
+#bes-weekly-schedule-dialog button:focus-visible { outline: 3px solid #b88b3e; outline-offset: 3px; }
+html[data-theme='dark'] #bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__card { background: #1c302a; border-color: #42564a; }
+html[data-theme='dark'] #bes-weekly-schedule-dialog h2,
+html[data-theme='dark'] #bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__eyebrow,
+html[data-theme='dark'] #bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__details strong { color: #f1f5e9; }
+html[data-theme='dark'] #bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__practice,
+html[data-theme='dark'] #bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__details span { color: #c5d2c8; }
+html[data-theme='dark'] #bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__details > div { background: #293d34; border-color: #485b4d; }
+html[data-theme='dark'] #bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__details > div::before { filter: brightness(2.5) saturate(.65); }
+@media (max-width: 600px) {
+  #bes-weekly-schedule-dialog { width: calc(100vw - 24px); max-height: calc(100dvh - 24px); border-radius: 22px; }
+  #bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__card { padding: 25px 18px 20px; gap: 11px; border-radius: 22px; }
+  #bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__icon { width: 64px; height: 64px; border-radius: 18px; }
+  #bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__icon::before { width: 37px; height: 37px; }
+  #bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__eyebrow { font-size: .7rem; gap: 9px; }
+  #bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__eyebrow::before,
+  #bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__eyebrow::after { width: 20px; }
+  #bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__details { grid-template-columns: 1fr; gap: 8px; margin-top: 4px; }
+  #bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__details > div { padding-block: 12px; }
+  #bes-weekly-schedule-dialog .bes-weekly-schedule-dialog__note { font-size: .82rem; }
+}
