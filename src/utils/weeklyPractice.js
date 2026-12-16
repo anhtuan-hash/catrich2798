@@ -456,7 +456,7 @@ async function uploadWeeklyPracticeProofBlob(practiceId, blob, mimeType, extensi
   return { path, error };
 }
 
-export async function uploadWeeklyPracticeProof(practiceId, proofBlob, sessionToken=null) {
+export async function uploadWeeklyPracticeProof(practiceId, proofBlob, sessionToken=null, kind='score') {
   const inputType = cleanText(proofBlob?.type).toLowerCase();
   if (!proofBlob || !['image/webp', 'image/png'].includes(inputType)) {
     throw new Error('Ảnh xác nhận chưa hợp lệ.');
@@ -472,7 +472,7 @@ export async function uploadWeeklyPracticeProof(practiceId, proofBlob, sessionTo
     for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
     const response=await fetch('/api/gateway?handler=weekly-practice-proof',{
       method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({practiceId,sessionToken,mimeType,image:btoa(binary)}),
+      body:JSON.stringify({practiceId,sessionToken,mimeType,kind,image:btoa(binary)}),
     });
     const data=await response.json().catch(()=>({}));
     if(!response.ok||!data.proofPath)throw Error(data.error||'Chưa lưu được ảnh vào Google Drive TTCM.');
