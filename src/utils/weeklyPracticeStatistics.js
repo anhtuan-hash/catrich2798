@@ -4,7 +4,7 @@ import { WEEKLY_PRACTICE_PROOF_BUCKET } from './weeklyPractice.js';
 const PAGE_SIZE = 1000;
 const MAX_COMPACT_ROWS = 5000;
 const EVENT_COLUMNS = 'id,practice_id,event_type,device_id,created_at';
-const RESULT_COLUMNS = 'id,practice_id,device_id,student_name,class_code,student_code,score,max_score,correct_count,question_count,duration_seconds,proof_path,created_at';
+const RESULT_COLUMNS = 'id,practice_id,device_id,student_name,class_code,student_code,score,max_score,correct_count,question_count,duration_seconds,proof_path,created_at,metadata';
 
 function requireClient() {
   if (!isSupabaseConfigured || !supabase) throw new Error('Supabase chưa được cấu hình cho website Brian.');
