@@ -221,8 +221,8 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
     index.current=currentSrc?tracks.findIndex(t=>t===activeTrack.current):0;
     // Keep the current source and time, even if its playlist entry was removed.
     // When it ends or Next is pressed, select from the updated list.
-    if(!previouslyEligible){intent.current=config.autoplay&&!readPlaybackOff();if(intent.current)play();}
-    else if(failedAll.current&&!readPlaybackOff()&&config.autoplay){failedAll.current=false;failures.current=0;intent.current=true;assign(Math.max(0,index.current));play();}
+    // Start only after a deliberate playback control action, even with stale config.
+    if(!previouslyEligible){intent.current=false;setBlocked(false);}
     else if(intent.current&&!currentSrc)play();
     // The persistent provider deliberately does not depend on route or user identity.
   },[eligible,config,tracks]);
@@ -237,7 +237,7 @@ function NativeDriveMusicProvider({children,currentUser,route='home',sessionOnly
   },[eligible,blocked,off,tracks]);
   useEffect(()=>{
     if(sessionOnly)return;
-    function sync(e){if(e.key!==OFF_KEY)return;const next=readOff();setOff(next);if(next){intent.current=false;setPlaying(false);audio.current?.pause();}else if(eligible){intent.current=true;failures.current=0;play();}}
+    function sync(e){if(e.key!==OFF_KEY)return;const next=readOff();setOff(next);if(next){intent.current=false;setPlaying(false);audio.current?.pause();}}
     window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync);
   },[eligible,tracks,sessionOnly]);
   function toggle(){
