@@ -4,6 +4,7 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Ngày công bố": "Publication date",
   "Import CSV toàn lịch": "Calendar-wide CSV import",
   "Nhập một hoặc nhiều file CSV cho toàn bộ lịch công bố. Hệ thống tự ghép từng dòng với bài tương ứng, không phụ thuộc bộ lọc hiện tại.": "Import one or more CSV files across the publication calendar. Rows are automatically matched to lessons regardless of the current filters.",
   "Không thay thế bài nộp xác thực, không tạo lượt mở hoặc ảnh minh chứng.": "Does not replace verified submissions or create device opens or evidence.",
