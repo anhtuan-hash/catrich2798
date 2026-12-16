@@ -1,3 +1,4 @@
+import { createEditorialProof } from '../utils/weeklyProofEditorial.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Timer, BookOpen, ListChecks, Info, Maximize, RotateCcw, ArrowRight, X } from 'lucide-react';
@@ -184,78 +185,8 @@ function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 2) {
   });
 }
 
-async function createCompletionProof({ item, identity, durationSeconds, startedAt, confirmedAt, proofCode, early=false, partial=false, viewing=false }) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1200;
-  canvas.height = 675;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Trình duyệt không thể tạo ảnh xác nhận.');
-
-  const gradient = ctx.createLinearGradient(0, 0, 1200, 675);
-  gradient.addColorStop(0, '#f9fbe9');
-  gradient.addColorStop(0.58, '#ffffff');
-  gradient.addColorStop(1, '#e8efbd');
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 1200, 675);
-
-  ctx.fillStyle = '#b2c248';
-  ctx.fillRect(0, 0, 34, 675);
-  ctx.fillRect(34, 0, 1166, 18);
-
-  drawRoundedRect(ctx, 74, 58, 1052, 559, 36);
-  ctx.fillStyle = 'rgba(255,255,255,.88)';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(67,83,25,.15)';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  ctx.fillStyle = '#718220';
-  ctx.font = '800 24px system-ui, -apple-system, Segoe UI, sans-serif';
-  ctx.fillText('AUGUSTOPHILE / WEEKLY PRACTICE', 120, 112);
-
-  ctx.fillStyle = '#203016';
-  ctx.font = '900 50px system-ui, -apple-system, Segoe UI, sans-serif';
-  ctx.fillText(viewing?'XÁC NHẬN ĐÃ THEO DÕI':partial?'XÁC NHẬN NỘP BÀI SỚM':early?'XÁC NHẬN NỘP BÀI':'XÁC NHẬN ĐÃ HOÀN THÀNH', 120, 176);
-
-  ctx.font = '700 25px system-ui, -apple-system, Segoe UI, sans-serif';
-  ctx.fillStyle = '#506044';
-  drawWrappedText(ctx, item.title, 120, 225, 910, 34, 2);
-
-  const rows = [
-    ['Học sinh', identity.student_name],
-    ['Lớp', identity.class_code],
-    ['Bắt đầu', formatDate(startedAt)],
-    ['Xác nhận', formatDate(confirmedAt)],
-    ['Thời lượng hoạt động', formatDuration(durationSeconds)],
-    ['Mã minh chứng', proofCode],
-  ];
-  let y = 316;
-  rows.forEach(([label, value], index) => {
-    const column = index % 2;
-    const row = Math.floor(index / 2);
-    const x = column === 0 ? 120 : 625;
-    y = 316 + (row * 90);
-    ctx.fillStyle = '#7a856f';
-    ctx.font = '700 18px system-ui, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText(label.toUpperCase(), x, y);
-    ctx.fillStyle = '#25321e';
-    ctx.font = '800 27px system-ui, -apple-system, Segoe UI, sans-serif';
-    drawWrappedText(ctx, value, x, y + 34, 430, 31, 2);
-  });
-
-  drawRoundedRect(ctx, 120, 570, 960, 3, 2);
-  ctx.fillStyle = '#dfe6be';
-  ctx.fill();
-  ctx.fillStyle = '#68755c';
-  ctx.font = '600 17px system-ui, -apple-system, Segoe UI, sans-serif';
-  ctx.fillText(viewing?'Đã hiển thị đầy đủ 10 hoạt động; không ghi điểm.':partial?'Nộp sớm theo quyền giáo viên; bài chưa hoàn thành, chưa ghi điểm.':early?'Nộp bài theo quyền giáo viên cho phép.':'Ảnh được hệ thống tạo khi học sinh xác nhận sau tối thiểu 20 phút.', 120, 601);
-
-  return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (blob) resolve(blob);
-      else reject(new Error('Không thể xuất ảnh xác nhận.'));
-    }, 'image/png', 0.95);
-  });
+function createCompletionProof(options) {
+  return createEditorialProof({...options,durationLabel:formatDuration(options.durationSeconds)});
 }
 
 function StudentIdentityGate({ item, initialIdentity, onConfirm, onClose }) {
