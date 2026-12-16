@@ -105,6 +105,9 @@ function closeModal() {
 }
 
 function iconMarkup(name) {
+  if (name === 'calendar-clock') return '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="15" height="17" rx="2"/><path d="M7 2v4M14 2v4M3 9h15M7 13h3M7 17h2"/><circle cx="17.5" cy="17.5" r="5" fill="#e7f1ff"/><path d="M17.5 15v2.5l1.5 1"/></svg>';
+  if (name === 'calendar') return '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M7 14h3m4 0h3m-10 4h3"/></svg>';
+  if (name === 'info') return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>';
   if (name === 'clock') return '<svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>';
   if (name === 'play') return '<svg viewBox="0 0 24 24"><path d="m9 6 9 6-9 6V6Z"/></svg>';
   return '<svg viewBox="0 0 24 24"><path d="M6 9 12 3l6 6M6 15l6 6 6-6"/></svg>';
@@ -130,7 +133,8 @@ function openScheduleModal(item) {
   backdrop.setAttribute('role', 'presentation');
 
   const dialog = document.createElement('section');
-  dialog.className = `bha-schedule-dialog${upcoming ? ' is-upcoming' : ''}`;
+  dialog.className = `bha-schedule-dialog bha-publication-editorial${upcoming ? ' is-upcoming' : ''}`;
+  dialog.dataset.design = 'hue-editorial-v2';
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-label', upcoming ? text.upcomingTitle : text.publishedTitle);
@@ -142,7 +146,7 @@ function openScheduleModal(item) {
   close.innerHTML = '<svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>';
   close.addEventListener('click', closeModal);
 
-  const icon = createIcon('clock');
+  const icon = createIcon('calendar-clock');
   const kicker = document.createElement('p');
   kicker.className = 'bha-schedule-kicker';
   kicker.textContent = upcoming ? text.scheduled : text.information;
@@ -154,14 +158,18 @@ function openScheduleModal(item) {
   const facts = document.createElement('div');
   facts.className = 'bha-schedule-facts';
   const dateFact = document.createElement('article');
-  dateFact.innerHTML = `<span>${text.date}</span><strong>${schedule.dateText}</strong>`;
+  dateFact.innerHTML = `<div class="bha-publication-fact-copy"><span>${text.date}</span><strong>${schedule.dateText}</strong></div>`;
+  dateFact.prepend(createIcon('calendar'));
   const timeFact = document.createElement('article');
-  timeFact.innerHTML = `<span>${text.time}</span><strong>${schedule.timeText}</strong>`;
+  timeFact.innerHTML = `<div class="bha-publication-fact-copy"><span>${text.time}</span><strong>${schedule.timeText}</strong></div>`;
+  timeFact.prepend(createIcon('clock'));
   facts.append(dateFact, timeFact);
 
   const note = document.createElement('p');
   note.className = 'bha-schedule-note';
-  note.textContent = hasSchedule ? (upcoming ? text.upcomingNote : text.publishedNote) : text.noSchedule;
+  const noteCopy = document.createElement('span');
+  noteCopy.textContent = hasSchedule ? (upcoming ? text.upcomingNote : text.publishedNote) : text.noSchedule;
+  note.append(createIcon('info'), noteCopy);
 
   const acknowledge = document.createElement('button');
   acknowledge.type = 'button';
