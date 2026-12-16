@@ -15,7 +15,7 @@ import {
 import { supabase } from './utils/supabase.js';
 
 const HOME_ROOT = '#bes-weekly-practice-root .bes-weekly-section';
-const RUNNER_ROOT = '.bes-weekly-runner';
+const RUNNER_ROOT = '.bes-weekly-runner:not([data-weekly-v2])';
 const MANAGER_FORM = '.bes-weekly-manager--simple form.bes-weekly-form--simple';
 const GRADE_VALUES = ['10', '11', '12'];
 const runnerStates = new WeakMap();

@@ -19,6 +19,7 @@ const ITEM_COLUMNS = [
   'title',
   'description',
   'week_key',
+  'day_index',
   'school_year',
   'grade',
   'category',
@@ -226,7 +227,7 @@ export async function listPublicWeeklyPractices() {
     .eq('status', 'published')
     .order('is_featured', { ascending: false })
     .order('opens_at', { ascending: false })
-    .limit(80);
+    .limit(1000);
   if (error) throw error;
   return (data || []).map(normalizeWeeklyPracticeItem);
 }
@@ -237,7 +238,7 @@ export async function listManagedWeeklyPractices() {
     .from(WEEKLY_PRACTICE_TABLE)
     .select(ITEM_COLUMNS)
     .order('opens_at', { ascending: false })
-    .limit(120);
+    .limit(1000);
   if (error) throw error;
   const rows = (data || []).map(normalizeWeeklyPracticeItem);
   return migrateLegacyManagedItems(rows);
@@ -276,6 +277,7 @@ export async function createWeeklyPractice({ form, file, currentUser }) {
     title,
     description: cleanText(form?.description),
     week_key: weekKey,
+    day_index: form?.day_index == null ? null : Number(form.day_index),
     school_year: cleanText(form?.school_year),
     grade: cleanText(form?.grade, 'Tất cả'),
     category: cleanText(form?.category, 'Tổng hợp'),
@@ -527,13 +529,9 @@ export async function submitWeeklyPracticeResult(practiceId, identity, result = 
     answers: safeJsonObject(result?.answers, 60000),
     metadata: safeJsonObject(result?.metadata, 12000),
   };
-  const { data, error } = await supabase
-    .from('weekly_practice_results')
-    .insert(payload)
-    .select('id,created_at')
-    .single();
+  const { error } = await supabase.from('weekly_practice_results').insert(payload);
   if (error) throw error;
-  return data;
+  return { created_at: new Date().toISOString() };
 }
 
 function runtimeBridgeScript(practiceId, initialProgress) {

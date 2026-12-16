@@ -219,6 +219,7 @@ function clickWithHistoricalAccess(button, item) {
 }
 
 function openPractice(item, attempt = 0) {
+  if (item && window.__weeklyDailyReady) { window.dispatchEvent(new CustomEvent('bes-weekly-v2-open', { detail: item })); return; }
   if (!isAlreadyOpen(item)) {
     openScheduleModal(item);
     return;
@@ -275,7 +276,7 @@ function createLessonRow(item) {
   button.title = opened ? text.open : text.schedule;
   button.setAttribute('aria-label', `${opened ? text.open : text.schedule}: ${title.textContent}`);
   button.innerHTML = iconMarkup(opened ? 'play' : 'clock');
-  button.addEventListener('click', () => opened ? openPractice(item) : openScheduleModal(item));
+  button.addEventListener('click', () => item.day_index != null || opened ? openPractice(item) : openScheduleModal(item));
   row.append(title, button);
   return row;
 }
@@ -312,7 +313,15 @@ function renderGrade(card, grade, items) {
   scroll.tabIndex = 0;
   scroll.setAttribute('aria-label', `${text.lessons} ${grade}`);
   const ordered = orderedItems(items, sortModes.get(grade) || 'alpha');
-  if (ordered.length) scroll.replaceChildren(...ordered.map(createLessonRow));
+  if (ordered.length) {
+    const seen = new Set();
+    scroll.replaceChildren(...ordered.filter(item => {
+      if (item.day_index == null) return true;
+      const key = [item.school_year,item.week_key,item.grade].join(':');
+      if (seen.has(key)) return false;
+      seen.add(key); return true;
+    }).map(item => item.day_index == null ? createLessonRow(item) : createLessonRow({...item, title: item.week_key+' · 5 bài theo ngày'})));
+  }
   else {
     const empty = document.createElement('div');
     empty.className = 'bha-grade-schedule-empty';

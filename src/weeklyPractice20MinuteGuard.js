@@ -1,5 +1,5 @@
 const MINIMUM_SECONDS = 20 * 60;
-const RUNNER_SELECTOR = '.bes-weekly-runner';
+const RUNNER_SELECTOR = '.bes-weekly-runner:not([data-weekly-v2])';
 const RELEVANT_SELECTOR = `${RUNNER_SELECTOR}, .bes-weekly-timer, .bes-weekly-override-footer, .bes-weekly-completion-bar`;
 const GUARDED_BUTTON_PATTERN = /(nộp|gửi\s+cho\s+ttcm|xác\s+nhận\s+đã\s+hoàn\s+thành|tạo\s+ảnh)/i;
 

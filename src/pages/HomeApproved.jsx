@@ -161,6 +161,7 @@ function clickPracticeButton(button, item) {
 }
 
 function openLegacyPractice(item, language, attempt = 0) {
+  if (item && window.__weeklyDailyReady) { window.dispatchEvent(new CustomEvent('bes-weekly-v2-open', { detail: item })); return; }
   if (!item || !isAlreadyOpen(item)) {
     window.dispatchEvent(new CustomEvent('bes-weekly-show-schedule', { detail: { item } }));
     return;
@@ -180,6 +181,7 @@ function openLegacyPractice(item, language, attempt = 0) {
 }
 
 function openLegacyManager(language, attempt = 0) {
+  if (window.__weeklyDailyReady) { window.dispatchEvent(new CustomEvent('bes-weekly-v2-manager')); return; }
   const button = document.querySelector('#bes-weekly-practice-root .bes-weekly-manage-button');
   if (button) {
     button.click();
