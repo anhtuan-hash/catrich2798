@@ -70,3 +70,34 @@
 .bes-weekly-result-table>div{grid-template-columns:minmax(160px,1.4fr) 70px 100px 75px minmax(125px,1fr) 100px!important;min-width:660px}
 .wd-app-submissions .wd-embedded-stat .bes-weekly-stat-state{min-height:150px!important}
 @media(max-width:760px){.wd-app-page .wd-v4-tabs{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:14px}.wd-app-page .wd-v4-tabs button:last-child{grid-column:1/-1}.wd-app-submissions .bes-weekly-stat-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* Standalone studio: keep the navigation in flow below the shared hero.
+   Do not rely on the old dialog's negative-margin overlay. */
+#bes-main-content[data-route="weekly-practice"] .wd-app-page > .wd-v4-hero {
+  flex-shrink: 0;
+}
+#bes-main-content[data-route="weekly-practice"] .wd-app-page > .wd-v4-tabs {
+  position: relative;
+  flex-shrink: 0;
+  margin-top: 10px;
+  z-index: 2;
+}
+#bes-main-content[data-route="weekly-practice"] .wd-app-page > .wd-v4-tabs > button {
+  min-height: 66px;
+  overflow: visible;
+}
+#bes-main-content[data-route="weekly-practice"] .wd-app-page .wd-v4-exit {
+  right: 58px;
+  white-space: nowrap;
+}
+@media (max-width:760px) {
+  #bes-main-content[data-route="weekly-practice"] .wd-app-page > .wd-v4-tabs {
+    margin: 8px 10px 0;
+  }
+  #bes-main-content[data-route="weekly-practice"] .wd-app-page > .wd-v4-tabs > button {
+    min-height: 53px;
+  }
+  #bes-main-content[data-route="weekly-practice"] .wd-app-page .wd-v4-exit {
+    right: 50px;
+  }
+}
