@@ -180,6 +180,8 @@ export function groupWeeklyPracticeEventsByDay(data) {
 export async function createWeeklyPracticeProofUrl(path) {
   const cleanPath = text(path);
   if (!cleanPath) throw new Error('Bài nộp chưa có ảnh xác nhận.');
+  const driveMatch=cleanPath.match(/^[0-9a-f-]{36}\/drive\/([A-Za-z0-9_-]{10,150})$/i);
+  if(driveMatch)return 'https://drive.google.com/file/d/'+encodeURIComponent(driveMatch[1])+'/view';
   const client = requireClient();
   const { data, error } = await client.storage
     .from(WEEKLY_PRACTICE_PROOF_BUCKET)
@@ -196,7 +198,8 @@ export async function clearWeeklyPracticeStatistics(practiceId) {
     .select('proof_path')
     .eq('practice_id', practiceId);
   if (resultReadError) throw resultReadError;
-  const proofPaths = (resultRows || []).map((row) => text(row.proof_path)).filter(Boolean);
+  const proofPaths = (resultRows || []).map((row) => text(row.proof_path)).filter(path=>path&&!/^[0-9a-f-]{36}\/drive\//i.test(path));
+  // Drive proofs are retained as private audit evidence when statistics are reset.
   if (proofPaths.length) {
     const { error: removeError } = await client.storage.from(WEEKLY_PRACTICE_PROOF_BUCKET).remove(proofPaths);
     if (removeError) throw removeError;
