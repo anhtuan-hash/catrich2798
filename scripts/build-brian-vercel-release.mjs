@@ -7,6 +7,7 @@ const checks=[
   ['node',['scripts/test-weekly-published-cleanup.mjs']],
   ['node',['scripts/test-weekly-daily-import.mjs']],
   ['node',['scripts/test-weekly-progress-store.mjs']],
+  ['node',['scripts/test-weekly-student-presentation.mjs']],
   ['node',['scripts/test-workspace-foundation.mjs']],
   ['node',['scripts/test-restored-photo-slideshow.mjs']],
   ['node',['scripts/test-home-music.mjs']],

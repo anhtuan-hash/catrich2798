@@ -4,6 +4,18 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Bài tập tiếng Anh hằng tuần":"Weekly English practice",
+  "Hướng dẫn làm bài":"Practice instructions",
+  "Thời lượng khuyến nghị":"Recommended duration",
+  "Tiến độ bài tập":"Lesson progress",
+  "Hình thức":"Format",
+  "Bài tập thực hành":"Practice exercise",
+  "Số lượng":"Quantity",
+  "Theo nội dung bài":"Depends on lesson",
+  "Điều kiện nộp":"Submission requirement",
+  "Tối thiểu 20 phút":"At least 20 minutes",
+  "Xác nhận thông tin để bắt đầu làm bài":"Confirm details to start",
+  "Không cần đăng nhập tài khoản.":"No account login required.",
   'Đang khôi phục tiến độ…':'Restoring progress…',
   'Luyện tập':'Practice',
   'tiếng Anh':'English',

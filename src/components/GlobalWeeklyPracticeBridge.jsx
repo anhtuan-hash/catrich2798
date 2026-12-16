@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Timer, BookOpen, ListChecks, Info, Maximize, RotateCcw, ArrowRight, X } from 'lucide-react';
+import './WeeklyStudentEditorial.css';
 import { isDepartmentLeaderRole } from '../utils/roles.js';
 import {
   clearWeeklyPracticeProgress,
@@ -279,17 +281,26 @@ function StudentIdentityGate({ item, initialIdentity, onConfirm, onClose }) {
     finally{checkingRef.current=false;setChecking(false);}
   };
 
+  const duration=Number(item.duration_minutes)>0?Number(item.duration_minutes):45;
+  const questionCount=Number(item.question_count)||0;
+  const date=item.opens_at?new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(item.opens_at)):null;
   return <div className="bes-weekly-identity-gate">
-    <section className="bes-weekly-identity-card" role="dialog" aria-modal="true" aria-label="Khai báo thông tin học sinh">
-      <span className="bes-weekly-kicker">STUDENT CHECK-IN</span>
-      <h2>Thông tin làm bài</h2>
-      <p>Hệ thống bắt đầu tính thời gian hoạt động sau khi em xác nhận thông tin. Em có thể gửi bài sau khi đủ tối thiểu 20 phút hoạt động.</p>
-      <div className="bes-weekly-identity-practice"><strong>{item.title}</strong><span>Không cần đăng nhập tài khoản</span></div>
+    <div className="wse-brandbar"><span className="wse-mark">a.</span><strong>@augustophile</strong><span className="wse-brandline">WEEKLY ENGLISH PRACTICE</span><span className="wse-checkin-tag">STUDENT CHECK-IN</span></div>
+    <section className="bes-weekly-identity-card wse-checkin-card" role="dialog" aria-modal="true" aria-label="Khai báo thông tin học sinh">
+      <div className="wse-overview">
+        <div className="wse-eyebrow">{item.day_index!=null?'DAY '+String(item.day_index).padStart(2,'0'):'WEEKLY PRACTICE'}{date?' — '+date:''}</div>
+        <h2>{item.title}</h2><p className="wse-subtitle">Bài tập tiếng Anh hằng tuần</p>
+        <div className="wse-instructions"><h3>Hướng dẫn làm bài</h3><p>Hệ thống bắt đầu tính thời gian hoạt động sau khi em xác nhận thông tin. Em có thể gửi bài sau khi đủ tối thiểu 20 phút hoạt động.</p></div>
+        <div className="wse-timepanel"><div><Timer size={30}/><span><small>Thời lượng khuyến nghị</small><strong>{String(duration).padStart(2,'0')}:00</strong></span></div><div><small>Tiến độ bài tập</small><strong>0%</strong><progress max={100} value={0}/></div></div>
+        <div className="wse-facts"><div><BookOpen size={20}/><span><small>Hình thức</small><b>Bài tập thực hành</b></span></div><div><ListChecks size={20}/><span><small>Số lượng</small><b>{questionCount>0?questionCount+' câu hỏi':'Theo nội dung bài'}</b></span></div><div><Timer size={20}/><span><small>Điều kiện nộp</small><b>Tối thiểu 20 phút</b></span></div></div>
+      </div>
       <form onSubmit={submit}>
+        <h3>Xác nhận thông tin để bắt đầu làm bài</h3>
+        <div className="wse-no-login"><Info size={20}/>Không cần đăng nhập tài khoản.</div>
         <label>Họ và tên học sinh<input autoFocus required maxLength={120} value={studentName} onChange={(event) => setStudentName(event.target.value)} placeholder="Nhập đầy đủ họ và tên" /></label>
         <label>Lớp<select required value={classCode} onChange={(event) => setClassCode(event.target.value)}><option value="">Chọn lớp</option>{WEEKLY_PRACTICE_CLASSES.filter(value => !/^(10|11|12)$/.test(String(item.grade)) || value.startsWith(item.grade+'.')).map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
         {message ? <div className="bes-weekly-identity-error">{message}</div> : null}
-        <div className="bes-weekly-identity-actions"><button type="button" onClick={onClose}>Quay lại</button><button className="bes-weekly-primary" type="submit" disabled={checking}>{checking?'Đang xác nhận…':'Xác nhận và bắt đầu'}</button></div>
+        <div className="bes-weekly-identity-actions"><button type="button" onClick={onClose}>Quay lại</button><button className="bes-weekly-primary" type="submit" disabled={checking}>{checking?'Đang xác nhận…':'Xác nhận và bắt đầu'}<ArrowRight size={18}/></button></div>
       </form>
     </section>
   </div>;
@@ -592,25 +603,25 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
   const canConfirm = Boolean(identity) && !submitted && !loading && !error && Boolean(url) && remainingSeconds === 0 && (item.result_mode !== 'scored' || reportedComplete) && (!daily || Boolean(sessionToken));
 
   return createPortal(
-    <div onPointerDown={()=>{lastActivity.current=Date.now();}} onKeyDown={()=>{lastActivity.current=Date.now();}} className="bes-weekly-runner" data-weekly-v2="true" data-guest-allow="public-weekly-practice" ref={shellRef} role="dialog" aria-modal="true" aria-label={item.title}>
-      <header className="bes-weekly-runner__bar">
+    <div onPointerDown={()=>{lastActivity.current=Date.now();}} onKeyDown={()=>{lastActivity.current=Date.now();}} className="bes-weekly-runner wse-runner" data-weekly-v2="true" data-guest-allow="public-weekly-practice" ref={shellRef} role="dialog" aria-modal="true" aria-label={item.title}>
+      <header className="bes-weekly-runner__bar" inert={!identity?true:undefined}>
         <button type="button" onClick={closeRunner}>← Trang chủ</button>
         <div><strong>{item.title}</strong><span>{identity ? `${identity.student_name} · Lớp ${identity.class_code}` : 'Chưa bắt đầu'}</span></div>
         <div className={`bes-weekly-timer ${remainingSeconds === 0 ? 'is-ready' : ''}`}><small>THỜI GIAN HOẠT ĐỘNG</small><strong>{formatDuration(activeSeconds)}</strong><span>{remainingSeconds ? `Còn ${formatDuration(remainingSeconds)} để được nộp` : 'Đã đủ điều kiện xác nhận'}</span></div>
         <nav aria-label="Điều khiển bài tập">
           <button type="button" onClick={() => setFontScale((value) => Math.max(.8, +(value - .1).toFixed(1)))} aria-label="Giảm cỡ chữ">A−</button>
           <button type="button" onClick={() => setFontScale((value) => Math.min(1.5, +(value + .1).toFixed(1)))} aria-label="Tăng cỡ chữ">A+</button>
-          <button type="button" onClick={toggleFullscreen}>Toàn màn hình</button>
-          <button type="button" onClick={reset}>Làm lại</button>
-          <button className="bes-weekly-runner__close" type="button" onClick={closeRunner} aria-label="Đóng">×</button>
+          <button type="button" onClick={toggleFullscreen} aria-label="Toàn màn hình" title="Toàn màn hình"><Maximize size={18}/></button>
+          <button type="button" onClick={reset}><RotateCcw size={16}/>Làm lại</button>
+          <button className="bes-weekly-runner__close" type="button" onClick={closeRunner} aria-label="Đóng"><X size={20}/></button>
         </nav>
       </header>
-      <main className="bes-weekly-runner__stage">
+      <main className="bes-weekly-runner__stage" inert={!identity?true:undefined}>
         {loading ? <div className="bes-weekly-runner__state"><span className="bes-weekly-spinner" />Đang tải bài luyện tập…</div> : null}
         {error ? <div className="bes-weekly-runner__state is-error"><strong>Không thể hoàn thành thao tác</strong><p>{error}</p>{url ? <button type="button" onClick={() => setError('')}>Đóng thông báo</button> : <button type="button" onClick={load}>Thử lại</button>}</div> : null}
         {!loading && url ? <iframe ref={iframeRef} src={url} title={item.title} sandbox="allow-scripts allow-forms allow-downloads" referrerPolicy="no-referrer" /> : null}
       </main>
-      <footer className={`bes-weekly-completion-bar ${submitted ? 'is-completed' : ''} ${proofUrl ? 'has-proof' : ''}`}>
+      <footer inert={!identity?true:undefined} className={`bes-weekly-completion-bar ${submitted ? 'is-completed' : ''} ${proofUrl ? 'has-proof' : ''}`}>
         <div className="bes-weekly-completion-copy"><strong>{submitted ? '✓ Đã gửi cho TTCM' : proofUrl ? 'Ảnh xác nhận đã sẵn sàng' : remainingSeconds ? 'Chưa thể nộp bài' : 'Đã đủ 20 phút'}</strong><span>{storageWarning||notice || (remainingSeconds ? 'Tiếp tục làm bài. Đồng hồ chỉ tăng khi cửa sổ bài tập đang hiển thị.' : 'Bấm xác nhận để hệ thống tạo ảnh hoàn thành.')}</span></div>
         {proofUrl ? <button className="bes-weekly-proof-preview" type="button" onClick={() => window.open(proofUrl, '_blank', 'noopener,noreferrer')}><img src={proofUrl} alt="Ảnh xác nhận hoàn thành" /><span>Xem ảnh xác nhận</span></button> : null}
         <div className="bes-weekly-submit-actions">

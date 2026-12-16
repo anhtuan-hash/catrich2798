@@ -1,5 +1,6 @@
 import { getAccessToken } from './resourceLibrary.js';
 import { weeklyProgressStore } from './weeklyProgressStore.js';
+import { applyStudentEditorial } from './weeklyStudentPresentation.js';
 import { invalidateSupabaseReadCacheForTable, isSupabaseConfigured, supabase } from './supabase.js';
 
 export const WEEKLY_PRACTICE_BUCKET = 'weekly-practice';
@@ -641,7 +642,7 @@ async function loadWeeklyPracticeRawHtml(item) {
 
 export async function downloadWeeklyPracticeHtml(item) {
   if (!item?.id || !item?.storage_path) throw new Error('Bài luyện tập chưa có file HTML.');
-  const html = await loadWeeklyPracticeRawHtml(item);
+  const html = applyStudentEditorial(await loadWeeklyPracticeRawHtml(item));
   const bridge = runtimeBridgeScript(item.id, readWeeklyPracticeProgress(item.id));
   const safeBridge = bridge.split('</script').join('<\\/script');
   const bridgeTag = `<script>${safeBridge}</script>`;

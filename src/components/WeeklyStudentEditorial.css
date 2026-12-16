@@ -1,0 +1,47 @@
+/* Student screens only — no global shell changes. */
+.bes-weekly-runner.wse-runner{--wse-ivory:#f5f0e9;--wse-paper:#fcfaf6;--wse-ink:#172320;--wse-green:#164f39;--wse-line:#e0d9cf;--wse-red:#a3322b;background:var(--wse-ivory)!important;color:var(--wse-ink)!important;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+.wse-runner .bes-weekly-runner__bar{grid-template-columns:auto minmax(160px,1fr) auto auto!important;gap:12px!important;padding:9px 22px!important;min-height:64px!important;background:#faf7f2!important;box-shadow:none!important;border-bottom:1px solid var(--wse-line)!important}
+.wse-runner .bes-weekly-runner__bar>div:not(.bes-weekly-timer)>strong{font-family:inherit!important;font-size:clamp(1rem,1.6vw,1.35rem)!important;font-weight:750!important;line-height:1.2!important}
+.wse-runner .bes-weekly-runner__bar>button,.wse-runner .bes-weekly-runner__bar nav button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:40px!important;padding:0 12px!important;border-color:var(--wse-line)!important;background:#faf7f2!important;color:var(--wse-green)!important;font-family:inherit!important;white-space:nowrap!important}
+.wse-runner .bes-weekly-timer{background:#f0ece6!important;border-color:var(--wse-line)!important;padding:6px 10px!important;border-radius:9px!important;min-width:180px!important}
+.wse-runner .bes-weekly-timer strong{font-size:1.25rem!important;color:var(--wse-green)!important}
+.wse-runner .bes-weekly-runner__stage{margin:12px 20px!important;border:1px solid var(--wse-line)!important;border-radius:14px!important;box-shadow:none!important;background:var(--wse-paper)!important}
+.wse-runner .bes-weekly-completion-bar{min-height:58px!important;padding:8px 22px!important;gap:12px!important;box-shadow:none!important;background:#faf7f2!important;border-top:1px solid var(--wse-line)!important}
+.wse-runner .bes-weekly-completion-copy{display:flex!important;align-items:center!important;gap:12px!important;flex-wrap:wrap!important}
+.wse-runner .bes-weekly-completion-copy strong{font-size:.9rem!important;color:var(--wse-green)!important}
+.wse-runner .bes-weekly-completion-copy span{white-space:normal!important;font-size:.75rem!important;flex:1 1 210px}
+.wse-runner .bes-weekly-submit-actions button{min-height:38px!important;border-radius:8px!important}
+.wse-runner .bes-weekly-identity-gate{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;padding:0!important;overflow:auto!important;background:#f3eee7!important;backdrop-filter:none!important}
+.wse-brandbar{display:flex;align-items:center;gap:14px;flex:none;padding:13px clamp(16px,3.5vw,58px);min-height:64px;background:#faf7f2;border-bottom:1px solid var(--wse-line);color:#202322}
+.wse-mark{display:grid;place-items:center;width:38px;height:38px;background:var(--wse-red);color:white;font:700 29px/1 Georgia,serif}
+.wse-brandline{border-left:1px solid #d6cec2;padding-left:20px;font-size:11px;letter-spacing:.14em;color:#68635e}
+.wse-checkin-tag{margin-left:auto;background:#e7ebdf;border-radius:20px;padding:7px 13px;font-size:11px;letter-spacing:.12em;color:var(--wse-green);white-space:nowrap}
+.wse-runner .bes-weekly-identity-card.wse-checkin-card{display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr)!important;grid-template-rows:auto!important;grid-template-areas:none!important;align-items:center!important;align-content:center!important;gap:clamp(20px,3vw,48px)!important;width:calc(100% - clamp(32px,5vw,84px))!important;max-width:1700px!important;min-height:0!important;height:auto!important;flex:none;margin:auto!important;padding:clamp(24px,3.2vw,54px)!important;border-radius:24px!important;background:#faf7f2!important;border:1px solid var(--wse-line)!important;box-shadow:0 8px 28px #3d302409!important;overflow:visible!important}
+.wse-runner .wse-checkin-card::before,.wse-runner .wse-checkin-card::after,.wse-runner .wse-checkin-card>form::before{content:none!important;display:none!important}
+.wse-overview{min-width:0;color:#242622}
+.wse-eyebrow{font-size:12px;letter-spacing:.13em;font-weight:750;color:var(--wse-red)}
+.wse-overview h2{font:750 clamp(27px,3.2vw,52px)/1.12 Inter,system-ui,sans-serif!important;letter-spacing:-.045em!important;color:#1d211f!important;margin:16px 0 10px!important;max-width:none!important;overflow-wrap:anywhere}
+.wse-subtitle{font-size:clamp(15px,1.5vw,22px);color:#66615b;margin:0}
+.wse-instructions{margin:24px 0;padding:18px 0 0;border-top:1px solid var(--wse-line)}
+.wse-instructions h3{border-left:3px solid var(--wse-red);padding-left:13px;margin:0 0 6px;color:var(--wse-green);font-size:16px;font-weight:750;text-transform:uppercase}
+.wse-instructions p{margin:0 0 0 16px;font-size:clamp(13px,1.2vw,17px);line-height:1.6;color:#595b53}
+.wse-timepanel{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:19px;background:#edf0e7;border:1px solid #dce2d7;border-radius:14px;color:var(--wse-green)}
+.wse-timepanel>div:first-child{display:flex;align-items:center;gap:12px;border-right:1px solid #d1d7cb;padding-right:12px}
+.wse-timepanel small,.wse-facts small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#646a61;font-weight:650}
+.wse-timepanel strong{display:block;font-size:clamp(23px,3.2vw,46px);font-variant-numeric:tabular-nums;line-height:1.2}
+.wse-timepanel>div:last-child strong{font-size:22px}.wse-timepanel progress{width:100%;height:8px;accent-color:#286344}
+.wse-facts{display:flex;gap:12px;flex-wrap:wrap;margin-top:23px}
+.wse-facts>div{display:flex;align-items:center;gap:8px;flex:1 1 110px;min-width:0}
+.wse-facts svg{flex:none;box-sizing:content-box!important;padding:10px;border-radius:10px;background:#e8ecdf;color:var(--wse-green)}
+.wse-facts b{font-size:12px;line-height:1.35}
+.wse-runner .wse-checkin-card>form{grid-area:auto!important;align-self:center!important;width:100%!important;display:grid!important;gap:18px!important;margin:0!important;padding:clamp(20px,2.3vw,36px)!important;background:#fcfaf7!important;border:1px solid var(--wse-line)!important;border-radius:18px!important;box-shadow:none!important}
+.wse-checkin-card form h3{margin:0;color:var(--wse-green);font-size:14px;letter-spacing:.08em;text-transform:uppercase;line-height:1.5}
+.wse-no-login{display:flex;align-items:center;gap:9px;border-radius:9px;padding:13px;background:#edf0e7;color:#49584b;font-size:13px}
+.wse-no-login svg{flex:none;color:#397358}
+.wse-runner .wse-checkin-card form label{display:grid!important;gap:7px!important;color:#292d28!important;font-size:14px!important;font-weight:650!important}
+.wse-runner .wse-checkin-card form input,.wse-runner .wse-checkin-card form select{height:52px!important;min-width:0!important;width:100%!important;border:1px solid #c9c8bf!important;border-radius:9px!important;background:#fffdfa!important;font-size:16px!important;font-weight:450!important;color:#212922!important}
+.wse-runner .wse-checkin-card .bes-weekly-identity-actions{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;gap:10px!important;margin-top:8px!important}
+.wse-runner .wse-checkin-card .bes-weekly-identity-actions button{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:49px!important;font-size:14px!important;border-radius:9px!important;padding:8px 13px!important}
+.wse-runner .wse-checkin-card .bes-weekly-identity-actions .bes-weekly-primary{background:var(--wse-green)!important;color:white!important;box-shadow:none!important}
+@media(max-width:1050px){.wse-runner .bes-weekly-runner__bar{grid-template-columns:auto minmax(0,1fr) auto!important}.wse-runner .bes-weekly-timer{display:grid!important;grid-column:auto!important;min-width:0!important}.wse-runner .bes-weekly-runner__bar nav{grid-column:1/-1!important;justify-content:flex-end;overflow-x:auto}.wse-runner .bes-weekly-identity-card.wse-checkin-card{gap:20px!important;padding:24px!important}}
+@media(max-width:720px){.wse-brandbar{gap:8px;padding:10px 14px}.wse-brandline{display:none}.wse-checkin-tag{font-size:9px;padding:6px 9px}.wse-runner .bes-weekly-identity-card.wse-checkin-card{grid-template-columns:1fr!important;width:calc(100% - 24px)!important;margin:12px auto!important;padding:18px!important;border-radius:14px!important}.wse-runner .wse-checkin-card>form{padding:17px!important;gap:13px!important}.wse-instructions{margin:15px 0}.wse-timepanel{padding:12px}.wse-facts{margin-top:14px}.wse-runner .bes-weekly-runner__bar{padding:6px 9px!important;gap:6px!important}.wse-runner .bes-weekly-timer span{display:none!important}.wse-runner .bes-weekly-runner__bar nav button{min-height:34px!important}.wse-runner .bes-weekly-runner__stage{margin:5px!important;border-radius:9px!important}.wse-runner .bes-weekly-completion-bar{padding:8px 10px!important;grid-template-columns:1fr!important}.wse-runner .bes-weekly-completion-copy{gap:4px!important}.wse-runner .bes-weekly-submit-actions{flex-wrap:wrap}.wse-runner .bes-weekly-runner__bar>div:not(.bes-weekly-timer)>span{display:block!important}}
