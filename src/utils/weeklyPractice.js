@@ -20,6 +20,7 @@ const ITEM_COLUMNS = [
   'description',
   'week_key',
   'day_index',
+  'result_mode',
   'school_year',
   'grade',
   'category',
@@ -278,6 +279,7 @@ export async function createWeeklyPractice({ form, file, currentUser }) {
     description: cleanText(form?.description),
     week_key: weekKey,
     day_index: form?.day_index == null ? null : Number(form.day_index),
+    result_mode: form?.result_mode === 'scored' ? 'scored' : 'confirmation',
     school_year: cleanText(form?.school_year),
     grade: cleanText(form?.grade, 'Tất cả'),
     category: cleanText(form?.category, 'Tổng hợp'),
@@ -502,6 +504,25 @@ export async function uploadWeeklyPracticeProof(practiceId, proofBlob) {
   throw preferred.error;
 }
 
+export async function startDailyPractice(practiceId, identity) {
+  const {data,error}=await requireClient().rpc('weekly_daily_start',{p_practice:practiceId,p_name:identity.student_name,p_class:identity.class_code,p_code:identity.student_code,p_device:getWeeklyPracticeDeviceId()});
+  if(error)throw error;
+  if(!data?.token)throw new Error('Thông tin không khớp danh sách hoặc đã vượt giới hạn xác minh. Hãy kiểm tra họ tên, lớp và mã học sinh.');
+  return data;
+}
+export async function heartbeatDailyPractice(token) {
+  const {data,error}=await requireClient().rpc('weekly_daily_heartbeat',{p_token:token});
+  if(error)throw error;
+  return data;
+}
+export async function publishDailyPracticeGroup(items) {
+  if(items.length!==5||new Set(items.map(x=>x.day_index)).size!==5)throw new Error('Cần đủ 5 ngày.');
+  const {data,error}=await requireClient().from(WEEKLY_PRACTICE_TABLE).update({status:'published',published_at:new Date().toISOString()}).in('id',items.map(x=>x.id)).eq('status','draft').select(ITEM_COLUMNS);
+  if(error||data?.length!==5)throw new Error(error?.message||'Chưa công bố đủ năm bài.');
+  invalidateSupabaseReadCacheForTable(WEEKLY_PRACTICE_TABLE);
+  const moves=await Promise.allSettled(data.map(item=>driveAction('move',item,'published')));
+  return {items:data,folderWarnings:moves.filter(x=>x.status==='rejected').length};
+}
 export async function submitWeeklyPracticeResult(practiceId, identity, result = {}) {
   if (!supabase || !practiceId) return null;
   const studentName = cleanText(identity?.student_name).slice(0, 120);
@@ -529,6 +550,12 @@ export async function submitWeeklyPracticeResult(practiceId, identity, result = 
     answers: safeJsonObject(result?.answers, 60000),
     metadata: safeJsonObject(result?.metadata, 12000),
   };
+  if(result.sessionToken){
+    const {data,error}=await requireClient().rpc('weekly_daily_finish',{p_token:result.sessionToken,p_result:payload});
+    if(error)throw error;
+    if(!data?.id)throw new Error('Máy chủ chưa xác nhận bài nộp.');
+    return data;
+  }
   const { error } = await supabase.from('weekly_practice_results').insert(payload);
   if (error) throw error;
   return { created_at: new Date().toISOString() };
@@ -570,6 +597,8 @@ function runtimeBridgeScript(practiceId, initialProgress) {
         document.documentElement.style.fontSize = (16 * scale) + 'px';
       }
     });
+    let lastActivity=0;
+    for(const event of ['pointerdown','keydown','input','change','touchstart','scroll']) document.addEventListener(event,()=>{const now=Date.now();if(now-lastActivity>=1000){lastActivity=now;send('activity');}},{capture:true,passive:true});
     window.addEventListener('load', () => send('ready', { title: document.title || '' }), { once: true });
     window.addEventListener('beforeunload', () => send('progress', { pageUnloaded: true }));
   })();`;

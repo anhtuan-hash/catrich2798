@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { isDepartmentLeaderRole } from '../utils/roles.js';
 import {
   clearWeeklyPracticeProgress,
+  startDailyPractice,
+  heartbeatDailyPractice,
   createWeeklyPractice,
   deleteWeeklyPractice,
   downloadWeeklyPracticeHtml,
@@ -251,10 +253,14 @@ async function createCompletionProof({ item, identity, durationSeconds, startedA
 function StudentIdentityGate({ item, initialIdentity, onConfirm, onClose }) {
   const [studentName, setStudentName] = useState(initialIdentity?.student_name || '');
   const [classCode, setClassCode] = useState(initialIdentity?.class_code || '');
+  const [studentCode,setStudentCode]=useState(initialIdentity?.student_code||'');
+  const [checking,setChecking]=useState(false);
+  const checkingRef=useRef(false);
   const [message, setMessage] = useState('');
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
+    if(checkingRef.current)return;
     const name = studentName.replace(/\s+/g, ' ').trim();
     if (name.length < 2) {
       setMessage('Hãy nhập đầy đủ họ và tên.');
@@ -264,7 +270,10 @@ function StudentIdentityGate({ item, initialIdentity, onConfirm, onClose }) {
       setMessage('Hãy chọn lớp trong danh sách.');
       return;
     }
-    onConfirm({ student_name: name, class_code: classCode });
+    checkingRef.current=true;setChecking(true);setMessage('');
+    try { await onConfirm({ student_name:name,class_code:classCode,student_code:studentCode.trim() }); }
+    catch(e){setMessage(e?.message||'Không thể xác minh thông tin.');}
+    finally{checkingRef.current=false;setChecking(false);}
   };
 
   return <div className="bes-weekly-identity-gate">
@@ -276,8 +285,9 @@ function StudentIdentityGate({ item, initialIdentity, onConfirm, onClose }) {
       <form onSubmit={submit}>
         <label>Họ và tên học sinh<input autoFocus required maxLength={120} value={studentName} onChange={(event) => setStudentName(event.target.value)} placeholder="Nhập đầy đủ họ và tên" /></label>
         <label>Lớp<select required value={classCode} onChange={(event) => setClassCode(event.target.value)}><option value="">Chọn lớp</option>{WEEKLY_PRACTICE_CLASSES.filter(value => !/^(10|11|12)$/.test(String(item.grade)) || value.startsWith(item.grade+'.')).map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
+        {item.day_index!=null?<label>Mã học sinh<input required maxLength={80} autoComplete="off" value={studentCode} onChange={e=>setStudentCode(e.target.value)}/></label>:null}
         {message ? <div className="bes-weekly-identity-error">{message}</div> : null}
-        <div className="bes-weekly-identity-actions"><button type="button" onClick={onClose}>Quay lại</button><button className="bes-weekly-primary" type="submit">Xác nhận và bắt đầu</button></div>
+        <div className="bes-weekly-identity-actions"><button type="button" onClick={onClose}>Quay lại</button><button className="bes-weekly-primary" type="submit" disabled={checking}>{checking?'Đang xác minh…':'Xác nhận và bắt đầu'}</button></div>
       </form>
     </section>
   </div>;
@@ -289,7 +299,11 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
   const shellRef = useRef(null);
   const blobUrlRef = useRef('');
   const proofUrlRef = useRef('');
-  const [identity, setIdentity] = useState(initialProgress.identity || null);
+  const daily=item.day_index!=null;
+  const [sessionToken,setSessionToken]=useState(initialProgress.sessionToken||'');
+  const lastActivity=useRef(0);
+  const heartbeatBusy=useRef(false);
+  const [identity, setIdentity] = useState(daily&&!initialProgress.sessionToken?null:initialProgress.identity || null);
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -339,7 +353,7 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
   }, []);
 
   useEffect(() => {
-    if (!identity || submitted || loading || error || !url) return undefined;
+    if (daily || !identity || submitted || loading || error || !url) return undefined;
     const timer = window.setInterval(() => {
       if (document.visibilityState !== 'visible') return;
       setActiveSeconds((value) => {
@@ -349,7 +363,19 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [identity, item.id, submitted, loading, error, url]);
+  }, [daily, identity, item.id, submitted, loading, error, url]);
+
+  useEffect(()=>{
+    if(!daily||!sessionToken||!identity||submitted||loading||error||!url)return;
+    let disposed=false;
+    const beat=async()=>{
+      if(heartbeatBusy.current||document.visibilityState!=='visible'||Date.now()-lastActivity.current>120000)return;
+      heartbeatBusy.current=true;
+      try{const result=await heartbeatDailyPractice(sessionToken);if(disposed)return;if(result?.submitted){setSubmitted(true);writeWeeklyPracticeProgress(item.id,{submitted:true,resultId:result.id});return;}const seconds=Number(result?.active_seconds||0);setActiveSeconds(seconds);writeWeeklyPracticeProgress(item.id,{activeSeconds:seconds});}catch(e){if(!disposed)setNotice(e?.message||'Mất kết nối xác nhận thời gian.');}finally{heartbeatBusy.current=false;}
+    };
+    const timer=window.setInterval(beat,30000);beat();
+    return()=>{disposed=true;window.clearInterval(timer);};
+  },[daily,sessionToken,identity,submitted,loading,error,url,item.id]);
 
   useEffect(() => {
     const onMessage = (event) => {
@@ -357,6 +383,7 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
       const message = event.data || {};
       if (message.source !== 'brian-weekly-practice' || message.practiceId !== item.id) return;
       const current = readWeeklyPracticeProgress(item.id) || {};
+      if (message.type === 'activity' || message.type === 'ready' || message.type === 'progress' || message.type === 'complete' || message.type === 'storage') lastActivity.current=Date.now();
       if (message.type === 'storage') {
         const storage = { ...(current.storage || {}) };
         const payload = message.payload || {};
@@ -392,17 +419,22 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
     iframeRef.current?.contentWindow?.postMessage({ source: 'brian-weekly-host', practiceId: item.id, type: 'font-scale', value: fontScale }, '*');
   }, [fontScale, item.id, url]);
 
-  const confirmIdentity = (nextIdentity) => {
-    const now = new Date().toISOString();
+  const confirmIdentity = async (nextIdentity) => {
+    const session=daily?await startDailyPractice(item.id,nextIdentity):null;
+    const now=session?.started_at||new Date().toISOString();
+    const seconds=Number(session?.active_seconds||0);
+    setSessionToken(session?.token||'');lastActivity.current=Date.now();
     setIdentity(nextIdentity);
     setStartedAt(now);
-    setActiveSeconds(0);
+    setActiveSeconds(seconds);
+    setSubmitted(Boolean(session?.submitted));
     writeWeeklyPracticeProgress(item.id, {
       identity: nextIdentity,
       startedAt: now,
-      activeSeconds: 0,
-      completed: false,
-      submitted: false,
+      activeSeconds: seconds,
+      sessionToken:session?.token||'',
+      completed:Boolean(session?.submitted),
+      submitted:Boolean(session?.submitted),
     });
     onProgressChanged?.();
   };
@@ -415,6 +447,7 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
     blobUrlRef.current = '';
     proofUrlRef.current = '';
     setIdentity(null);
+    setSessionToken('');
     setUrl('');
     setActiveSeconds(0);
     setStartedAt('');
@@ -476,6 +509,7 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
       const result = await submitWeeklyPracticeResult(item.id, identity, {
         ...htmlResult,
         durationSeconds: activeSeconds,
+        sessionToken: daily?sessionToken:null,
         proofPath: uploadedPath,
         metadata: {
           ...(htmlResult?.metadata || {}),
@@ -521,10 +555,10 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
   const remainingSeconds = Math.max(0, WEEKLY_PRACTICE_MINIMUM_SECONDS - activeSeconds);
   const total = Number(htmlResult?.questionCount ?? htmlResult?.question_count);
   const reportedComplete = total > 0 && htmlResult?.answers && Object.keys(htmlResult.answers).length >= total && htmlResult.score != null && Number.isFinite(Number(htmlResult.score)) && Number(htmlResult.maxScore ?? htmlResult.max_score) > 0;
-  const canConfirm = Boolean(identity) && !submitted && !loading && !error && Boolean(url) && remainingSeconds === 0 && (item.day_index == null || reportedComplete);
+  const canConfirm = Boolean(identity) && !submitted && !loading && !error && Boolean(url) && remainingSeconds === 0 && (item.result_mode !== 'scored' || reportedComplete) && (!daily || Boolean(sessionToken));
 
   return createPortal(
-    <div className="bes-weekly-runner" data-weekly-v2="true" data-guest-allow="public-weekly-practice" ref={shellRef} role="dialog" aria-modal="true" aria-label={item.title}>
+    <div onPointerDown={()=>{lastActivity.current=Date.now();}} onKeyDown={()=>{lastActivity.current=Date.now();}} className="bes-weekly-runner" data-weekly-v2="true" data-guest-allow="public-weekly-practice" ref={shellRef} role="dialog" aria-modal="true" aria-label={item.title}>
       <header className="bes-weekly-runner__bar">
         <button type="button" onClick={onClose}>← Trang chủ</button>
         <div><strong>{item.title}</strong><span>{identity ? `${identity.student_name} · Lớp ${identity.class_code}` : 'Chưa bắt đầu'}</span></div>
@@ -546,7 +580,7 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
         <div className="bes-weekly-completion-copy"><strong>{submitted ? '✓ Đã gửi cho TTCM' : proofUrl ? 'Ảnh xác nhận đã sẵn sàng' : remainingSeconds ? 'Chưa thể nộp bài' : 'Đã đủ 20 phút'}</strong><span>{notice || (remainingSeconds ? 'Tiếp tục làm bài. Đồng hồ chỉ tăng khi cửa sổ bài tập đang hiển thị.' : 'Bấm xác nhận để hệ thống tạo ảnh hoàn thành.')}</span></div>
         {proofUrl ? <button className="bes-weekly-proof-preview" type="button" onClick={() => window.open(proofUrl, '_blank', 'noopener,noreferrer')}><img src={proofUrl} alt="Ảnh xác nhận hoàn thành" /><span>Xem ảnh xác nhận</span></button> : null}
         <div className="bes-weekly-submit-actions">
-          {!proofUrl && !submitted ? <button type="button" disabled={!canConfirm || generatingProof} onClick={confirmCompletion}>{generatingProof ? 'Đang tạo ảnh…' : remainingSeconds ? `Còn ${formatDuration(remainingSeconds)}` : item.day_index != null && !reportedComplete ? 'Hoàn thành tất cả câu hỏi trước' : 'Xác nhận đã hoàn thành'}</button> : null}
+          {!proofUrl && !submitted ? <button type="button" disabled={!canConfirm || generatingProof} onClick={confirmCompletion}>{generatingProof ? 'Đang tạo ảnh…' : remainingSeconds ? `Còn ${formatDuration(remainingSeconds)}` : item.result_mode === 'scored' && !reportedComplete ? 'Hoàn thành tất cả câu hỏi trước' : 'Xác nhận đã hoàn thành'}</button> : null}
           {proofUrl && !submitted ? <><button className="is-secondary" type="button" disabled={generatingProof || sending} onClick={confirmCompletion}>Tạo lại ảnh</button><button type="button" disabled={sending} onClick={sendToTtcm}>{sending ? 'Đang gửi…' : 'Gửi cho TTCM'}</button></> : null}
           {submitted ? <button type="button" disabled>✓ Đã gửi thành công</button> : null}
         </div>
