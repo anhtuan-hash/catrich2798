@@ -119,10 +119,10 @@ export default function HomeMusicSettings({currentUser,language='vi'}){
     {[
       ['enabled',vi?'Kích hoạt âm nhạc':'Enable music'],
       ['guest',vi?'Áp dụng cho khách chưa đăng nhập':'Allow guests'],
-      ['autoplay',vi?'Tự phát khi trình duyệt cho phép':'Autoplay when allowed'],
       ['shuffle',vi?'Phát ngẫu nhiên':'Shuffle'],
       ['loop',vi?'Lặp lại danh sách phát':'Repeat playlist']
     ].map(([key,label])=><label key={key} style={{display:'flex',gap:10,alignItems:'center'}}><input type="checkbox" checked={config[key]} onChange={e=>change(key,e.target.checked)}/>{label}</label>)}
+    <p style={{fontSize:12}}>{vi?'Nhạc chỉ phát khi người dùng chủ động nhấn Phát.':'Music starts only after an explicit Play action.'}</p>
     <div style={{display:'grid',gap:6}}><strong>{vi?'Âm lượng theo trang':'Volume by page'}</strong><span>{vi?'Trang chủ: 100% · Trang làm việc: 25%':'Home: 100% · Work pages: 25%'}</span><small>{vi?'Tự chuyển âm lượng mượt trong 1,5 giây, không gián đoạn bài hát.':'Smooth 1.5-second volume transitions without interrupting the track.'}</small></div>
     <p style={{fontSize:12}}>{vi?'Chỉ nhập file nhạc bạn có quyền phát công khai, bật quyền Bất kỳ ai có đường liên kết và cho phép tải xuống. Dữ liệu nhạc truyền trực tiếp từ Google Drive, không qua máy chủ Augustverse.':'Use only audio you are authorized to share publicly. Enable Anyone with the link and downloads. Audio is delivered directly from Google Drive, not Augustverse servers.'}</p>
     <div style={{position:'sticky',bottom:0,zIndex:2,display:'grid',gap:8,padding:'10px 0',background:'var(--settings-surface, #f8f5ee)'}}>
