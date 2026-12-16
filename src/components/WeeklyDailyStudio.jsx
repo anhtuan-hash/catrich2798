@@ -116,11 +116,12 @@ function Manager({close}){
     {!ordered.length&&<p className="wd-v3-empty">Chưa có bài trong tuần này.</p>}
     {ordered.map(i=><article key={i.id}><span className="wd-v3-file-icon"><StudioIcon name="file"/></span><div className="wd-v3-file-copy"><strong>{i.title}</strong><small>{i.day_index==null?'Bài tuần cũ':'Ngày '+i.day_index} · {i.file_name}</small><span className={'wd-v3-status is-'+i.status}>{({published:'Đã công bố',draft:'Nháp',maintenance:'Bảo trì',archived:'Lưu trữ'})[i.status]||i.status}</span></div>{actions&&<div className="wd-v3-item-actions"><button type="button" disabled={disabled} onClick={()=>status(i,i.status==='published'?'draft':'published')}>{i.status==='published'?'Ẩn':'Công bố'}</button><button type="button" disabled={disabled} onClick={()=>status(i,'maintenance')}>Bảo trì</button><button type="button" disabled={disabled} onClick={()=>status(i,'archived')}>Lưu trữ</button></div>}</article>)}
   </div>;
-  return createPortal(<div className="wd-v3-screen" data-guest-allow="public-weekly-practice" role="dialog" aria-modal="true" aria-label="Weekly Practice Studio">
-    <div className="wd-v3-top"><div className="wd-v3-brand"><span className="wd-v3-monogram">a.</span><strong>augustophile.</strong><span className="wd-v3-divider"/><small>WEEKLY PRACTICE STUDIO</small></div><button type="button" className="wd-v3-exit" disabled={disabled} onClick={close}>← Trở về trang chủ</button></div>
+  const host=document.querySelector('#bes-main-content[data-route="home"]');
+  return createPortal(<div className="wd-v3-screen" data-guest-allow="public-weekly-practice" role={host?"region":"dialog"} aria-modal={host?undefined:true} aria-label="Weekly Practice Studio">
+    <div className="wd-v3-top"><div className="wd-v3-brand"><small>TRANG CHỦ / WEEKLY PRACTICE STUDIO</small></div><button type="button" className="wd-v3-exit" disabled={disabled} onClick={close}>← Trở về trang chủ</button></div>
     <div className="wd-v3-workspace">
       <aside className="wd-v3-rail"><div className="wd-v3-rail-title"><small>KHÔNG GIAN LÀM VIỆC</small><h2>Practice<br/>Studio.</h2></div><nav aria-label="Chức năng Weekly Practice">{tabs.map(t=><button key={t.id} type="button" aria-pressed={tab===t.id} disabled={disabled} onClick={()=>setTab(t.id)}><StudioIcon name={t.icon}/><span>{t.label}<small>{t.detail}</small></span></button>)}</nav><div className="wd-v3-rail-foot"><span>2026 — 2027</span><strong>English<br/>Practice</strong><small>Google Drive · HTML</small></div></aside>
-      <main className="wd-v3-main">
+      <div className="wd-v3-main">
         <div className="wd-v3-hero"><div><small>WEEKLY PRACTICE STUDIO</small><h1>Giao bài<br className="wd-v3-mobile-break"/> theo tuần<span>.</span></h1><p>Quản lí bài luyện tập Tiếng Anh · Năm học {YEAR}</p></div><StudioLandscape/></div>
         <nav className="wd-v3-feature-tabs" aria-label="Chọn công cụ">{tabs.map(t=><button key={t.id} type="button" aria-pressed={tab===t.id} disabled={disabled} onClick={()=>setTab(t.id)}><StudioIcon name={t.icon}/><span><strong>{t.label}</strong><small>{t.detail}</small></span><span aria-hidden="true">↗</span></button>)}</nav>
         {message&&<div className="wd-v3-message" role="status">{message}</div>}
@@ -137,7 +138,7 @@ function Manager({close}){
         </section>
         <section className="wd-v3-paper" hidden={tab!=='manage'}><div className="wd-v3-section-title"><h2>Quản lí bài hiện có</h2><small>{library.length} bài</small></div>{filter}{libraryList(true)}</section>
         <div className="wd-cleanup wd-v3-cleanup"><div><h3><StudioIcon name="trash"/> Xóa tất cả bài đã công bố</h3><small>Toàn bộ khối, học kỳ và tuần. Không phụ thuộc bộ lọc. Bảo toàn kết quả học sinh.</small></div><button type="button" className="wd-danger" disabled={disabled||!cleanupTargets.length} onClick={clearPublished}>{busy&&cleanupProgress?cleanupProgress.done+'/'+cleanupProgress.total:'Xóa tất cả · '+cleanupTargets.length+' bài'}</button>{busy&&cleanupProgress&&<progress max={cleanupProgress.total} value={cleanupProgress.done}/>}</div>
-      </main>
+      </div>
       <aside className="wd-v3-insights"><section className="wd-v3-paper"><div className="wd-v3-section-title"><h2><StudioIcon name="chart"/> Thống kê tuần {week}</h2><button type="button" disabled={disabled||summaryState==='loading'||!selected.length} onClick={()=>setSummaryRefresh(v=>v+1)} aria-label="Làm mới thống kê">↻</button></div><small>Khối {grade} · Học kỳ {term===1?'I':'II'}</small>
       <div className="wd-v3-kpis"><div><small>Tỉ lệ nộp bài</small><strong>{counts?pct(rate):'—'}</strong></div><div><small>Lượt bắt đầu</small><strong>{counts?sums.started.toLocaleString('vi-VN'):'—'}</strong></div><div><small>Điểm trung bình</small><strong>{counts&&sums.scored?(sums.points/sums.scored).toLocaleString('vi-VN',{maximumFractionDigits:1})+'/10':'—'}</strong></div><div><small>Bài trong tuần</small><strong>{selected.length}/5</strong></div></div>
       <h3 className="wd-v3-chart-title">Tiến độ theo ngày</h3>
@@ -145,8 +146,8 @@ function Manager({close}){
       <div className="wd-v3-bars" aria-label="Tỉ lệ nộp bài mỗi ngày">{DAYS.map((d,i)=>{const row=summary?.find(x=>Number(x.day_index)===i+1);const p=row&&Number(row.roster_count)>0?Number(row.submitted_count||0)/Number(row.roster_count)*100:null;return <div key={d}><span>{pct(p)}</span><div className="wd-v3-bar-track"><div style={{height:Math.min(100,Math.max(0,p||0))+'%'}}/></div><small>Ngày {i+1}</small>{row&&<small>{row.submitted_count}/{row.roster_count}</small>}</div>;})}</div></section>
       <section className="wd-v3-paper"><div className="wd-v3-section-title"><h2>Thư viện tuần</h2><button type="button" disabled={disabled} onClick={()=>setTab('manage')}>Xem tất cả →</button></div>{libraryList()}</section></aside>
     </div>
-    <footer className="wd-v3-footer"><span>© augustophile.</span><span>Weekly Practice Studio · Imperial Editorial Edition</span><span>2026–2027</span></footer>
-  </div>,document.body);
+    {!host&&<footer className="wd-v3-footer"><span>© augustophile.</span><span>Weekly Practice Studio · Imperial Editorial Edition</span><span>2026–2027</span></footer>}
+  </div>,host||document.body);
 }
 export default function WeeklyDailyStudio({currentUser}){
   const [ownStatus,setOwnStatus]=useState(null);
@@ -154,8 +155,9 @@ export default function WeeklyDailyStudio({currentUser}){
   useEffect(()=>{
     const onOpen=async e=>{const item=e.detail;if(!item)return;setError('');setOwnStatus(null);if(item.day_index==null){if(getWeeklyPracticeAvailability(item).canOpen)setRunner(item);else setError('Bài chưa mở hoặc đã hết hạn.');return;}try{const all=await listPublicWeeklyPractices();setGroup({item,days:all.filter(x=>sameWeek(x,item)&&x.day_index!=null)});}catch(err){setError(err.message);}};
     const onManager=()=>{if(isDepartmentLeaderRole(currentUser?.role))setManager(true);};
-    window.addEventListener('bes-weekly-v2-open',onOpen);window.addEventListener('bes-weekly-v2-manager',onManager);window.__weeklyDailyReady=true;
-    return()=>{window.removeEventListener('bes-weekly-v2-open',onOpen);window.removeEventListener('bes-weekly-v2-manager',onManager);delete window.__weeklyDailyReady;};
+    const onRoute=()=>setManager(false);
+    window.addEventListener('hashchange',onRoute);window.addEventListener('bes-weekly-v2-open',onOpen);window.addEventListener('bes-weekly-v2-manager',onManager);window.__weeklyDailyReady=true;
+    return()=>{window.removeEventListener('hashchange',onRoute);window.removeEventListener('bes-weekly-v2-open',onOpen);window.removeEventListener('bes-weekly-v2-manager',onManager);delete window.__weeklyDailyReady;};
   },[currentUser?.role]);
   return <>{manager&&<Manager close={()=>setManager(false)}/>}
     {group&&!runner&&<Panel title={'Khối '+group.item.grade+' · '+group.item.week_key} close={()=>setGroup(null)}><p>{ownStatus?ownStatus.filter(x=>x.submitted).length:group.days.filter(d=>readWeeklyPracticeProgress(d.id)?.submitted).length}/5 {ownStatus?'bài đã nộp (máy chủ xác nhận)':'bài đã nộp trên thiết bị này'}</p><div className="wd-days">{DAYS.map((day,i)=>{const item=group.days.find(x=>x.day_index===i+1);const local=item?readWeeklyPracticeProgress(item.id):null;const verified=ownStatus?.find(x=>x.day_index===i+1);const progress=ownStatus?{submitted:verified?.submitted,identity:verified?.started}:local;const availability=item?getWeeklyPracticeAvailability(item):null;const parsed=item?parseDailyFilename(item.file_name):null;return <article className="wd-day" key={day}><b>{parsed&&!parsed.error?'Day '+(i+1)+' · '+parsed.date:day}</b><span>{progress?.submitted?'✓ Đã nộp':availability?.label||'Chưa công bố'}</span><button disabled={!availability?.canOpen} onClick={()=>setRunner(item)}>{progress?.submitted?'Xem lại':progress?.identity?'Tiếp tục':'Làm bài'}</button></article>;})}</div></Panel>}
