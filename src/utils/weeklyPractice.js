@@ -1,4 +1,5 @@
 import { getAccessToken } from './resourceLibrary.js';
+import { weeklyProgressStore } from './weeklyProgressStore.js';
 import { invalidateSupabaseReadCacheForTable, isSupabaseConfigured, supabase } from './supabase.js';
 
 export const WEEKLY_PRACTICE_BUCKET = 'weekly-practice';
@@ -363,56 +364,21 @@ export async function deleteWeeklyPractice(item) {
   invalidateSupabaseReadCacheForTable(WEEKLY_PRACTICE_TABLE);
 }
 
-function progressKey(practiceId) {
-  return `bes-weekly-practice-progress-v2:${practiceId}`;
-}
-
+export function initializeWeeklyPracticeProgress() { return weeklyProgressStore.initialize(); }
+export function flushWeeklyPracticeProgress() { return weeklyProgressStore.flush(); }
+export function subscribeWeeklyPracticeStorage(listener) { return weeklyProgressStore.subscribe(listener); }
+export function weeklyPracticeStorageWarning() { return weeklyProgressStore.warning(); }
 export function readWeeklyPracticeProgress(practiceId) {
-  if (typeof localStorage === 'undefined' || !practiceId) return null;
-  try {
-    const parsed = JSON.parse(localStorage.getItem(progressKey(practiceId)) || 'null');
-    return parsed && typeof parsed === 'object' ? parsed : null;
-  } catch {
-    return null;
-  }
+  return weeklyProgressStore.read(practiceId);
 }
-
 export function writeWeeklyPracticeProgress(practiceId, patch) {
-  if (typeof localStorage === 'undefined' || !practiceId) return null;
-  const current = readWeeklyPracticeProgress(practiceId) || {
-    practiceId,
-    storage: {},
-    activeSeconds: 0,
-    completed: false,
-    submitted: false,
-  };
-  const next = {
-    ...current,
-    ...patch,
-    storage: { ...(current.storage || {}), ...(patch?.storage || {}) },
-    updatedAt: new Date().toISOString(),
-  };
-  localStorage.setItem(progressKey(practiceId), JSON.stringify(next));
-  return next;
+  if(!practiceId)return null;
+  const current=readWeeklyPracticeProgress(practiceId)||{practiceId,storage:{},activeSeconds:0,completed:false,submitted:false};
+  const next={...current,...patch,storage:patch&&Object.prototype.hasOwnProperty.call(patch,'storage')?{...(patch.storage||{})}:{...(current.storage||{})},updatedAt:new Date().toISOString()};
+  return weeklyProgressStore.write(practiceId,next);
 }
-
-export function clearWeeklyPracticeProgress(practiceId) {
-  if (typeof localStorage !== 'undefined' && practiceId) localStorage.removeItem(progressKey(practiceId));
-}
-
-export function getWeeklyPracticeDeviceId() {
-  const key = 'bes-weekly-practice-device-v1';
-  try {
-    let value = localStorage.getItem(key);
-    if (!value) {
-      value = randomId();
-      localStorage.setItem(key, value);
-    }
-    return value;
-  } catch {
-    return randomId();
-  }
-}
+export function clearWeeklyPracticeProgress(practiceId) { weeklyProgressStore.clear(practiceId); }
+export function getWeeklyPracticeDeviceId() { return weeklyProgressStore.deviceId(randomId); }
 
 export async function logWeeklyPracticeEvent(practiceId, eventType, metadata = {}) {
   if (!supabase || !practiceId) return;

@@ -1,7 +1,7 @@
 import React,{useState,useEffect,useRef} from 'react';
 import {createPortal} from 'react-dom';
 import {PracticeRunner} from './GlobalWeeklyPracticeBridge.jsx';
-import {createWeeklyPractice,listPublicWeeklyPractices,listManagedWeeklyPractices,getWeeklyPracticeAvailability,readWeeklyPracticeProgress,updateWeeklyPracticeStatus,validateWeeklyPracticeFile,publishDailyPracticeGroup,loadDailyWeekSummary,loadOwnDailyWeekStatus,removePublishedWeeklyPractice} from '../utils/weeklyPractice.js';
+import {createWeeklyPractice,listPublicWeeklyPractices,listManagedWeeklyPractices,getWeeklyPracticeAvailability,readWeeklyPracticeProgress,initializeWeeklyPracticeProgress,updateWeeklyPracticeStatus,validateWeeklyPracticeFile,publishDailyPracticeGroup,loadDailyWeekSummary,loadOwnDailyWeekStatus,removePublishedWeeklyPractice} from '../utils/weeklyPractice.js';
 import {supabase,invalidateSupabaseReadCacheForTable} from '../utils/supabase.js';
 import {isDepartmentLeaderRole} from '../utils/roles.js';
 import './WeeklyDailyStudio.css';
@@ -178,6 +178,8 @@ export function Manager({close,embedded=false}){
 }
 export default function WeeklyDailyStudio({currentUser}){
   const [ownStatus,setOwnStatus]=useState(null);
+  const [progressReady,setProgressReady]=useState(false);
+  useEffect(()=>{let active=true;initializeWeeklyPracticeProgress().then(()=>{if(active)setProgressReady(true);});return()=>{active=false;};},[]);
   const [manager,setManager]=useState(false),[group,setGroup]=useState(null),[runner,setRunner]=useState(null),[error,setError]=useState(''),[,tick]=useState(0);
   useEffect(()=>{
     const onOpen=async e=>{const item=e.detail;if(!item)return;setError('');setOwnStatus(null);if(item.openDailyDirect){setGroup(null);if(getWeeklyPracticeAvailability(item).canOpen)setRunner(item);else setError('Bài chưa mở hoặc đã hết hạn.');return;}if(item.day_index==null){if(getWeeklyPracticeAvailability(item).canOpen)setRunner(item);else setError('Bài chưa mở hoặc đã hết hạn.');return;}try{const all=await listPublicWeeklyPractices();setGroup({item,days:all.filter(x=>sameWeek(x,item)&&x.day_index!=null)});}catch(err){setError(err.message);}};
@@ -187,7 +189,7 @@ export default function WeeklyDailyStudio({currentUser}){
     return()=>{window.removeEventListener('hashchange',onRoute);window.removeEventListener('bes-weekly-v2-open',onOpen);window.removeEventListener('bes-weekly-v2-manager',onManager);delete window.__weeklyDailyReady;};
   },[currentUser?.role]);
   return <>{manager&&<Manager close={()=>setManager(false)}/>}
-    {group&&!runner&&<Panel title={'Khối '+group.item.grade+' · '+group.item.week_key} close={()=>setGroup(null)}><p>{ownStatus?ownStatus.filter(x=>x.submitted).length:group.days.filter(d=>readWeeklyPracticeProgress(d.id)?.submitted).length}/5 {ownStatus?'bài đã nộp (máy chủ xác nhận)':'bài đã nộp trên thiết bị này'}</p><div className="wd-days">{DAYS.map((day,i)=>{const item=group.days.find(x=>x.day_index===i+1);const local=item?readWeeklyPracticeProgress(item.id):null;const verified=ownStatus?.find(x=>x.day_index===i+1);const progress=ownStatus?{submitted:verified?.submitted,identity:verified?.started}:local;const availability=item?getWeeklyPracticeAvailability(item):null;const parsed=item?parseDailyFilename(item.file_name):null;return <article className="wd-day" key={day}><b>{parsed&&!parsed.error?'Day '+(i+1)+' · '+parsed.date:day}</b><span>{progress?.submitted?'✓ Đã nộp':availability?.label||'Chưa công bố'}</span><button disabled={!availability?.canOpen} onClick={()=>setRunner(item)}>{progress?.submitted?'Xem lại':progress?.identity?'Tiếp tục':'Làm bài'}</button></article>;})}</div></Panel>}
+    {group&&!runner&&progressReady&&<Panel title={'Khối '+group.item.grade+' · '+group.item.week_key} close={()=>setGroup(null)}><p>{ownStatus?ownStatus.filter(x=>x.submitted).length:group.days.filter(d=>readWeeklyPracticeProgress(d.id)?.submitted).length}/5 {ownStatus?'bài đã nộp (máy chủ xác nhận)':'bài đã nộp trên thiết bị này'}</p><div className="wd-days">{DAYS.map((day,i)=>{const item=group.days.find(x=>x.day_index===i+1);const local=item?readWeeklyPracticeProgress(item.id):null;const verified=ownStatus?.find(x=>x.day_index===i+1);const progress=ownStatus?{submitted:verified?.submitted,identity:verified?.started}:local;const availability=item?getWeeklyPracticeAvailability(item):null;const parsed=item?parseDailyFilename(item.file_name):null;return <article className="wd-day" key={day}><b>{parsed&&!parsed.error?'Day '+(i+1)+' · '+parsed.date:day}</b><span>{progress?.submitted?'✓ Đã nộp':availability?.label||'Chưa công bố'}</span><button disabled={!availability?.canOpen} onClick={()=>setRunner(item)}>{progress?.submitted?'Xem lại':progress?.identity?'Tiếp tục':'Làm bài'}</button></article>;})}</div></Panel>}
     {runner&&<PracticeRunner key={runner.id} item={runner} onClose={async token=>{setRunner(null);tick(v=>v+1);if(token&&group){try{setOwnStatus(await loadOwnDailyWeekStatus(token));}catch{setOwnStatus(null);}}}} onProgressChanged={()=>tick(v=>v+1)}/>}
     {error&&<Panel title="Bài luyện tập" close={()=>setError('')}><p>{error}</p></Panel>}</>;
 }

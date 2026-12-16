@@ -1,6 +1,6 @@
 import React,{useMemo,useState,useRef,useEffect} from 'react';
 import {BookOpen,Layers,Play,CalendarDays,CheckCircle2,Lock,Search,ChevronDown,ChevronRight,ArrowRight,X,List,LayoutGrid} from 'lucide-react';
-import {getWeeklyPracticeAvailability,readWeeklyPracticeProgress} from '../utils/weeklyPractice.js';
+import {getWeeklyPracticeAvailability,readWeeklyPracticeProgress,initializeWeeklyPracticeProgress} from '../utils/weeklyPractice.js';
 import './WeeklyPracticeDrawer.css';
 const fmtDate=(date,vi)=>{const d=new Date(date||'');return Number.isFinite(d.getTime())?new Intl.DateTimeFormat(vi?'vi-VN':'en-GB',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Asia/Ho_Chi_Minh'}).format(d):'—';};
 function weekMeta(item){
@@ -13,7 +13,7 @@ export default function WeeklyPracticeDrawer({grade,items,language,loading,error
  const vi=language!=='en',tr=(a,b)=>vi?a:b;
  const [query,setQuery]=useState(''),[sort,setSort]=useState('alpha'),[filter,setFilter]=useState('all'),[grouped,setGrouped]=useState(true),[view,setView]=useState('list'),[collapsed,setCollapsed]=useState({}),[clock,setClock]=useState(Date.now());
  const search=useRef(null),body=useRef(null);
- useEffect(()=>{const timer=setInterval(()=>setClock(Date.now()),30000);return()=>clearInterval(timer);},[]);
+ useEffect(()=>{let live=true;initializeWeeklyPracticeProgress().then(()=>{if(live)setClock(Date.now());});const timer=setInterval(()=>setClock(Date.now()),30000);return()=>{live=false;clearInterval(timer);};},[]);
  const rows=useMemo(()=>items.map(item=>({item,availability:getWeeklyPracticeAvailability(item,new Date(clock)),done:Boolean(readWeeklyPracticeProgress(item.id)?.submitted),meta:weekMeta(item)})),[items,clock]);
  const totals={all:rows.length,open:rows.filter(x=>x.availability.canOpen).length,upcoming:rows.filter(x=>x.availability.state==='upcoming').length,done:rows.filter(x=>x.done).length};
  const sorted=rows.filter(x=>(filter==='all'||(filter==='done'?x.done:x.availability.state===filter))&&String([x.item.title,x.item.week_key,x.item.file_name,fmtDate(x.item.opens_at,vi)].join(' ')).toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>sort==='date'?(new Date(a.item.opens_at||0)-new Date(b.item.opens_at||0))||String(a.item.title).localeCompare(String(b.item.title),undefined,{numeric:true}):String(a.item.title).localeCompare(String(b.item.title),vi?'vi':'en',{numeric:true}));

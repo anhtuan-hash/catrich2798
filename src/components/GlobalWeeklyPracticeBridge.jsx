@@ -3,6 +3,10 @@ import { createPortal } from 'react-dom';
 import { isDepartmentLeaderRole } from '../utils/roles.js';
 import {
   clearWeeklyPracticeProgress,
+  initializeWeeklyPracticeProgress,
+  flushWeeklyPracticeProgress,
+  subscribeWeeklyPracticeStorage,
+  weeklyPracticeStorageWarning,
   startDailyPractice,
   heartbeatDailyPractice,
   createWeeklyPractice,
@@ -291,7 +295,14 @@ function StudentIdentityGate({ item, initialIdentity, onConfirm, onClose }) {
   </div>;
 }
 
-export function PracticeRunner({ item, onClose, onProgressChanged }) {
+export function PracticeRunner(props) {
+  const [ready,setReady]=useState(false);
+  useEffect(()=>{let active=true;initializeWeeklyPracticeProgress().then(()=>{if(active)setReady(true);});return()=>{active=false;};},[]);
+  if(!ready)return createPortal(<div className="bes-weekly-runner" data-guest-allow="public-weekly-practice" role="dialog" aria-modal="true"><div className="bes-weekly-runner__state" role="status"><span className="bes-weekly-spinner"/>Đang khôi phục tiến độ…<button type="button" onClick={()=>props.onClose()}>Quay lại</button></div></div>,document.body);
+  return <HydratedPracticeRunner key={props.item.id} {...props}/>;
+}
+
+function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
   const initialProgress = useMemo(() => readWeeklyPracticeProgress(item.id) || {}, [item.id]);
   const iframeRef = useRef(null);
   const shellRef = useRef(null);
@@ -311,6 +322,8 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
   const [activeSeconds, setActiveSeconds] = useState(daily?0:Math.max(0, Number(initialProgress.activeSeconds || 0)));
   const [startedAt, setStartedAt] = useState(initialProgress.startedAt || '');
   const [submitted, setSubmitted] = useState(!daily&&Boolean(initialProgress.submitted));
+  const [storageWarning,setStorageWarning]=useState(weeklyPracticeStorageWarning);
+  useEffect(()=>subscribeWeeklyPracticeStorage(setStorageWarning),[]);
   const [notice, setNotice] = useState(!daily&&initialProgress.submitted ? 'Bài đã được gửi cho TTCM.' : '');
   const [htmlResult, setHtmlResult] = useState(daily?{}:initialProgress.htmlResult || {});
   const [proofBlob, setProofBlob] = useState(null);
@@ -562,6 +575,7 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
   };
 
   const closeRunner=()=>{
+    void flushWeeklyPracticeProgress();
     if(daily&&sessionToken&&!submitted){const draft=getDailyDraft();if(new Blob([JSON.stringify(draft)]).size<=60000)heartbeatDailyPractice(sessionToken,false,draft).catch(()=>{});}
     onClose(sessionToken);
   };
@@ -597,7 +611,7 @@ export function PracticeRunner({ item, onClose, onProgressChanged }) {
         {!loading && url ? <iframe ref={iframeRef} src={url} title={item.title} sandbox="allow-scripts allow-forms allow-downloads" referrerPolicy="no-referrer" /> : null}
       </main>
       <footer className={`bes-weekly-completion-bar ${submitted ? 'is-completed' : ''} ${proofUrl ? 'has-proof' : ''}`}>
-        <div className="bes-weekly-completion-copy"><strong>{submitted ? '✓ Đã gửi cho TTCM' : proofUrl ? 'Ảnh xác nhận đã sẵn sàng' : remainingSeconds ? 'Chưa thể nộp bài' : 'Đã đủ 20 phút'}</strong><span>{notice || (remainingSeconds ? 'Tiếp tục làm bài. Đồng hồ chỉ tăng khi cửa sổ bài tập đang hiển thị.' : 'Bấm xác nhận để hệ thống tạo ảnh hoàn thành.')}</span></div>
+        <div className="bes-weekly-completion-copy"><strong>{submitted ? '✓ Đã gửi cho TTCM' : proofUrl ? 'Ảnh xác nhận đã sẵn sàng' : remainingSeconds ? 'Chưa thể nộp bài' : 'Đã đủ 20 phút'}</strong><span>{storageWarning||notice || (remainingSeconds ? 'Tiếp tục làm bài. Đồng hồ chỉ tăng khi cửa sổ bài tập đang hiển thị.' : 'Bấm xác nhận để hệ thống tạo ảnh hoàn thành.')}</span></div>
         {proofUrl ? <button className="bes-weekly-proof-preview" type="button" onClick={() => window.open(proofUrl, '_blank', 'noopener,noreferrer')}><img src={proofUrl} alt="Ảnh xác nhận hoàn thành" /><span>Xem ảnh xác nhận</span></button> : null}
         <div className="bes-weekly-submit-actions">
           {!proofUrl && !submitted ? <button type="button" disabled={!canConfirm || generatingProof} onClick={confirmCompletion}>{generatingProof ? 'Đang tạo ảnh…' : remainingSeconds ? `Còn ${formatDuration(remainingSeconds)}` : item.result_mode === 'scored' && !reportedComplete ? 'Hoàn thành tất cả câu hỏi trước' : 'Xác nhận đã hoàn thành'}</button> : null}
