@@ -4,6 +4,9 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  'Import nhanh · Không giới hạn':'Quick import · Unlimited files',
+  'Kéo thả toàn bộ file HTML vào đây':'Drag all HTML files here',
+  'Không giới hạn số file':'No file-count limit',
   "Thiết lập 5 ngày học":"Set up five study days",
   "Quản lí bài tập":"Manage lessons",
   "Công bố · Ẩn · Lưu trữ":"Publish · Hide · Archive",

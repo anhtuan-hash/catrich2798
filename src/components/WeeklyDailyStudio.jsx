@@ -101,7 +101,7 @@ function Manager({close}){
   const disabled=busy||importBusy;
   const library=items.filter(i=>String(i.grade)===String(grade)&&i.school_year===YEAR&&i.week_key===key);
   const ordered=[...library].sort((a,b)=>(a.day_index??0)-(b.day_index??0));
-  const tabs=[{id:'quick',icon:'upload',label:'Import nhanh',detail:'Tối đa 50 file HTML'},{id:'manual',icon:'calendar',label:'Giao bài theo tuần',detail:'Thiết lập 5 ngày học'},{id:'manage',icon:'file',label:'Quản lí bài tập',detail:'Công bố · Ẩn · Lưu trữ'},{id:'stats',icon:'chart',label:'Thống kê & báo cáo',detail:'Tiến độ · Kết quả · Xuất file'}];
+  const tabs=[{id:'quick',icon:'upload',label:'Import nhanh',detail:'Không giới hạn số file'},{id:'manual',icon:'calendar',label:'Giao bài theo tuần',detail:'Thiết lập 5 ngày học'},{id:'manage',icon:'file',label:'Quản lí bài tập',detail:'Công bố · Ẩn · Lưu trữ'},{id:'stats',icon:'chart',label:'Thống kê & báo cáo',detail:'Tiến độ · Kết quả · Xuất file'}];
   const sums=(summary||[]).reduce((a,x)=>({roster:a.roster+Number(x.roster_count||0),submitted:a.submitted+Number(x.submitted_count||0),started:a.started+Number(x.started_count||0),scored:a.scored+(x.average_score_10==null?0:Number(x.scored_count||0)),points:a.points+(x.average_score_10==null?0:Number(x.average_score_10)*Number(x.scored_count||0))}),{roster:0,submitted:0,started:0,scored:0,points:0});
   const rate=sums.roster?Math.round(sums.submitted/sums.roster*1000)/10:null;
   const pct=x=>x==null?'—':x.toLocaleString('vi-VN',{maximumFractionDigits:1})+'%';

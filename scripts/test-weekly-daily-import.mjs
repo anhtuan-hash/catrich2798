@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
-import {DAILY_IMPORT_MAX_FILES,parseDailyFilename,dailySlot,hasScoreBridge,classifyDailyBatch} from '../src/utils/weeklyDailyImport.js';
-assert.equal(DAILY_IMPORT_MAX_FILES,50);
+import {inspectDailyFiles,parseDailyFilename,dailySlot,hasScoreBridge,classifyDailyBatch} from '../src/utils/weeklyDailyImport.js';
+let active=0,peak=0,lastProgress=0;
+const bulk=Array.from({length:315},(_,index)=>({name:'fixture-'+index+'.html'}));
+const inspected=await inspectDailyFiles(bulk,async(file,index)=>{active++;peak=Math.max(peak,active);await Promise.resolve();active--;return {file,index};},(done,total)=>{assert.equal(total,315);lastProgress=done;});
+assert.equal(inspected.length,315);assert.equal(lastProgress,315);assert.ok(peak<=4);assert.equal(inspected[314].index,314);
 const a=parseDailyFilename('G10_W01_D01_2026-12-16.html');
 assert.deepEqual([a.grade,a.term,a.week,a.day,a.date,a.week_key,a.opens_at],['10',2,1,1,'2026-12-16','SY26-HK2-W01','2026-12-15T17:00:00.000Z']);
 assert.equal(a.warning,'');
@@ -15,4 +18,4 @@ assert.ok(classifyDailyBatch([{meta:a},{meta:a}]).every(x=>x.status==='duplicate
 assert.equal(classifyDailyBatch([{meta:a}],[{...a,day_index:1}])[0].status,'exists');
 assert.ok(classifyDailyBatch([{meta:a},{meta:parseDailyFilename('G11_W01_D01_2026-12-16.html')}]).every(x=>x.status==='ready'));
 assert.equal(classifyDailyBatch([{meta:a,status:'success'}],[a])[0].status,'success');
-console.log('PASS: fast import 50 — pilot files, dates, academic weeks, duplicate slots, score bridge and retries');
+console.log('PASS: unlimited fast import (315 files, bounded reads) — pilot files, dates, academic weeks, duplicate slots, score bridge and retries');

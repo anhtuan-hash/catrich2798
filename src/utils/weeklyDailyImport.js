@@ -1,4 +1,13 @@
-export const DAILY_IMPORT_MAX_FILES = 50;
+// No application-level file-count cap; bound concurrent file reads instead.
+export async function inspectDailyFiles(files,inspect,onProgress=()=>{}){
+ const input=Array.from(files||[]),results=[];
+ for(let offset=0;offset<input.length;offset+=4){
+  const chunk=input.slice(offset,offset+4);
+  results.push(...await Promise.all(chunk.map((file,i)=>inspect(file,offset+i))));
+  onProgress(results.length,input.length);
+ }
+ return results;
+}
 export function parseDailyFilename(name){
  const raw=String(name||'').trim();
  const match=/^G(10|11|12)[_-]W(\d{1,2})[_-]D(\d{1,2})[_-](\d{4}-\d{2}-\d{2})\.html?$/i.exec(raw);
