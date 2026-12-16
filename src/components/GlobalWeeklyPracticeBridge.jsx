@@ -555,6 +555,13 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
     }
   };
 
+  const downloadProof=()=>{
+    if(!proofBlob||!proofUrl)return;
+    const link=document.createElement('a');
+    link.href=proofUrl;
+    link.download='AUGUSTOPHILE_'+String(proofCode||item.id).replace(/[^A-Za-z0-9_-]/g,'_')+'.png';
+    document.body.appendChild(link);link.click();link.remove();
+  };
   const closeRunner=()=>{
     void flushWeeklyPracticeProgress();
     if(daily&&sessionToken&&!submitted){const draft=getDailyDraft();if(new Blob([JSON.stringify(draft)]).size<=60000)heartbeatDailyPractice(sessionToken,false,draft).catch(()=>{});}
@@ -616,6 +623,7 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
           {daily&&identity&&!submitted&&!timeAllowed&&sessionToken&&<button type="button" className="is-secondary wse-early-toggle" onClick={()=>{setEarlyOpen(v=>!v);setEarlyMessage('');setEarlyPassword('');}}>Nộp sớm</button>}
           {!proofUrl && !submitted ? <button type="button" disabled={!canConfirm || generatingProof || sending} onClick={()=>confirmCompletion('score')}>{generatingProof ? 'Đang tạo ảnh…' : !timeAllowed ? `Còn ${formatDuration(displayRemaining)}` : earlyAllowed ? 'Nộp bài ngay' : item.result_mode === 'scored' && !reportedComplete ? 'Hoàn thành tất cả câu hỏi trước' : 'Xác nhận đã hoàn thành'}</button> : null}
           {proofUrl && !submitted ? <><button className="is-secondary" type="button" disabled={generatingProof || sending} onClick={()=>confirmCompletion(proofMode.current)}>Tạo lại ảnh</button><button type="button" disabled={sending} onClick={()=>sendToTtcm()}>{sending ? 'Đang gửi…' : 'Gửi cho TTCM'}</button></> : null}
+          {submitted&&proofUrl&&proofBlob?<button type="button" className="is-secondary" onClick={downloadProof}>Tải ảnh HD</button>:null}
           {submitted ? <button type="button" disabled>✓ Đã gửi thành công</button> : null}
         </div>
       </footer>

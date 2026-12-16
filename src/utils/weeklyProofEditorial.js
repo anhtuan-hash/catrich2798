@@ -3,6 +3,7 @@ const PAPER='#f8f2e6', INK='#143040', RED='#a8212c', MUTED='#59655c', RULE='#cbb
 const LOGO='/assets/weekly-practice/06_Mono_Black.svg';
 const ART='/assets/home/hue-editorial/fine-ink/imperial-citadel.webp';
 const PARTNERS=['/assets/home/cinematic-v2/logo-so-gddt-tphcm.webp','/assets/home/cinematic-v2/logo-petrus-ky.webp','/assets/home/cinematic-v2/logo-cambridge-assessment.webp'];
+export const PROOF_LAYOUT_WIDTH=1536, PROOF_LAYOUT_HEIGHT=960, PROOF_EXPORT_SCALE=2;
 const FONT='system-ui, -apple-system, Segoe UI, sans-serif', SERIF='Georgia, Times New Roman, serif';
 export function proofMode({early=false,partial=false,viewing=false}={}){
  if(viewing)return {title:'Đã theo dõi bài tập',en:'VIEWING COMPLETION CONFIRMATION',note:'Đã hiển thị đầy đủ 10 hoạt động; không ghi điểm.'};
@@ -34,8 +35,12 @@ export async function createEditorialProof(options){
  const mode=proofMode(options);
  // Exact SVG is required; avoid silently substituting a different mark.
  const [logo,art,...partners]=await Promise.all([loadImage(LOGO),loadImage(ART).catch(()=>null),...PARTNERS.map(src=>loadImage(src).catch(()=>null))]);
- const canvas=document.createElement('canvas');canvas.width=1536;canvas.height=960;
- const ctx=canvas.getContext('2d');if(!ctx)throw Error('Trình duyệt không thể tạo ảnh xác nhận.');
+ // Render text, lines and SVG directly into the high-resolution backing store, not by upscaling a finished bitmap.
+ if(document.fonts?.ready)await document.fonts.ready;
+ const canvas=document.createElement('canvas');canvas.width=PROOF_LAYOUT_WIDTH*PROOF_EXPORT_SCALE;canvas.height=PROOF_LAYOUT_HEIGHT*PROOF_EXPORT_SCALE;
+ const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('Trình duyệt không thể tạo ảnh xác nhận.');
+ ctx.scale(PROOF_EXPORT_SCALE,PROOF_EXPORT_SCALE);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  ctx.fillStyle=PAPER;ctx.fillRect(0,0,1536,960);
  if(art){
    cover(ctx,art,965,100,571,686);

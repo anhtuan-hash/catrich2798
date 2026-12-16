@@ -443,6 +443,26 @@ async function optimizeWeeklyPracticeProof(proofBlob) {
   }
 }
 
+// The historical proof bucket accepts only PNG up to 3 MiB. Keep the local export
+// untouched; only reduce the uploaded copy if required by the storage limit.
+async function fitLegacyProofPng(blob) {
+  if(blob.size<=3*1024*1024)return blob;
+  const url=URL.createObjectURL(blob);
+  try{
+    const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=url;});
+    const canvas=document.createElement('canvas');
+    for(const scale of [0.85,0.7,0.55,0.4]){
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)break;
+      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const candidate=await canvasProofBlob(canvas,'image/png');
+      if(candidate&&candidate.size<=3*1024*1024)return candidate;
+    }
+    throw Error('Ảnh lưu trữ vượt giới hạn. Vui lòng tạo lại ảnh.');
+  }finally{URL.revokeObjectURL(url);}
+}
 async function uploadWeeklyPracticeProofBlob(practiceId, blob, mimeType, extension) {
   const client = requireClient();
   const path = `${practiceId}/${getWeeklyPracticeDeviceId()}/${Date.now()}-${randomId()}.${extension}`;
@@ -465,13 +485,14 @@ export async function uploadWeeklyPracticeProof(practiceId, proofBlob) {
   const optimizedBlob = await optimizeWeeklyPracticeProof(proofBlob);
   const mimeType = cleanText(optimizedBlob?.type, inputType).toLowerCase();
   const extension = mimeType === 'image/webp' ? 'webp' : 'png';
-  const preferred = await uploadWeeklyPracticeProofBlob(practiceId, optimizedBlob, mimeType, extension);
+  const storageBlob = mimeType==='image/png'?await fitLegacyProofPng(optimizedBlob):optimizedBlob;
+  const preferred = await uploadWeeklyPracticeProofBlob(practiceId, storageBlob, mimeType, extension);
   if (!preferred.error) return preferred.path;
 
   // During staged rollout an older bucket policy may still accept only PNG.
   // Retry the original proof so student submission is never blocked by migration timing.
   if (mimeType === 'image/webp' && inputType === 'image/png') {
-    const fallback = await uploadWeeklyPracticeProofBlob(practiceId, proofBlob, 'image/png', 'png');
+    const fallback = await uploadWeeklyPracticeProofBlob(practiceId, await fitLegacyProofPng(proofBlob), 'image/png', 'png');
     if (!fallback.error) return fallback.path;
     throw fallback.error;
   }
