@@ -4,6 +4,11 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Nhập lại dữ liệu đã xuất của đúng bài đang chọn. Bản ghi nhập không thay thế bài nộp xác thực hoặc ảnh minh chứng.": "Re-import exported data for the selected lesson. Imported records do not replace verified submissions or evidence.",
+  "Chọn file CSV": "Choose CSV file",
+  "Xác nhận import": "Confirm import",
+  "Kho dữ liệu Import CSV": "CSV import archive",
+  "bản ghi nhập lại": "imported records",
   "Phân tích &amp; tiến độ": "Analytics & progress",
   "Phân tích & tiến độ": "Analytics & progress",
   "Tiến độ nộp bài trong tuần": "Weekly submission progress",
