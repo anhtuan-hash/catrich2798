@@ -4,6 +4,7 @@ import checkEmbed from '../serverless-handlers/_check-embed.js';
 import googleDriveHomeroomBackup from '../serverless-handlers/_google-drive-homeroom-backup.js';
 import weeklyPracticeDriveAction from '../serverless-handlers/_weekly-practice-drive-action.js';
 import weeklyPracticeFile from '../serverless-handlers/_weekly-practice-file.js';
+import weeklyPracticeProof from '../serverless-handlers/_weekly-practice-proof.js';
 import workHubArchiveResource from '../serverless-handlers/_work-hub-archive-resource.js';
 import workHubFileAccess from '../serverless-handlers/_work-hub-file-access.js';
 import workHubFileAction from '../serverless-handlers/_work-hub-file-action.js';
@@ -23,6 +24,7 @@ const handlers = Object.freeze({
   'google-drive-homeroom-backup': googleDriveHomeroomBackup,
   'weekly-practice-drive-action': weeklyPracticeDriveAction,
   'weekly-practice-file': weeklyPracticeFile,
+  'weekly-practice-proof': weeklyPracticeProof,
   'work-hub-archive-resource': workHubArchiveResource,
   'work-hub-file-access': workHubFileAccess,
   'work-hub-file-action': workHubFileAction,

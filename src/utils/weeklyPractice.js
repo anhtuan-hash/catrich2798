@@ -456,7 +456,7 @@ async function uploadWeeklyPracticeProofBlob(practiceId, blob, mimeType, extensi
   return { path, error };
 }
 
-export async function uploadWeeklyPracticeProof(practiceId, proofBlob) {
+export async function uploadWeeklyPracticeProof(practiceId, proofBlob, sessionToken=null, kind='score') {
   const inputType = cleanText(proofBlob?.type).toLowerCase();
   if (!proofBlob || !['image/webp', 'image/png'].includes(inputType)) {
     throw new Error('Ảnh xác nhận chưa hợp lệ.');
@@ -465,6 +465,21 @@ export async function uploadWeeklyPracticeProof(practiceId, proofBlob) {
   const optimizedBlob = await optimizeWeeklyPracticeProof(proofBlob);
   const mimeType = cleanText(optimizedBlob?.type, inputType).toLowerCase();
   const extension = mimeType === 'image/webp' ? 'webp' : 'png';
+  if(sessionToken){
+    if(optimizedBlob.size>800*1024)throw new Error('Ảnh xác nhận quá lớn. Vui lòng tạo lại ảnh.');
+    const bytes=new Uint8Array(await optimizedBlob.arrayBuffer());
+    let binary='';
+    for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    const response=await fetch('/api/gateway?handler=weekly-practice-proof',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({practiceId,sessionToken,mimeType,kind,image:btoa(binary)}),
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.proofPath)throw Error(data.error||'Chưa lưu được ảnh vào Google Drive TTCM.');
+    if(!String(data.proofPath).startsWith(practiceId+'/drive/'))throw Error('Mã ảnh Drive không hợp lệ.');
+    return data.proofPath;
+  }
+  // Preserve non-daily historical exercises; daily submissions never fall back to Supabase.
   const preferred = await uploadWeeklyPracticeProofBlob(practiceId, optimizedBlob, mimeType, extension);
   if (!preferred.error) return preferred.path;
 
