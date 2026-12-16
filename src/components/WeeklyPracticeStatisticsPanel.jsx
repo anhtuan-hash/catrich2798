@@ -58,8 +58,37 @@ function formatDuration(totalSeconds) {
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`;
 }
 
-function MetricCard({ label, value, note, tone = '' }) {
-  return <article className={`bes-weekly-stat-metric ${tone ? `is-${tone}` : ''}`}><span>{label}</span><strong>{value}</strong>{note ? <small>{note}</small> : null}</article>;
+function SubmissionIcon({name}) {
+  const paths={
+    file:<><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6m-6 4h6m-6 4h4"/></>,
+    users:<><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m2-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 5"/></>,
+    send:<><path d="m3 10 18-7-7 18-3-8-8-3Zm8 3 10-10"/></>,
+    clock:<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
+    shield:<><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/></>,
+    calendar:<><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></>,
+    chart:<><path d="M3 21h18M6 17v-5m6 5V4m6 13V8"/></>,
+    filter:<><path d="M3 4h18l-7 8v7l-4 2v-9z"/></>,
+  };
+  return <svg className="wd-sub-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+}
+function SubmissionAnalytics({weekSummary, weekState, filteredData, summary}) {
+  const opens=new Set((filteredData.events||[]).filter(e=>e.event_type==='open').map(e=>text(e.device_id)).filter(Boolean));
+  const sent=new Set((filteredData.results||[]).map(r=>text(r.device_id)).filter(Boolean));
+  const matched=[...opens].filter(id=>sent.has(id)).length;
+  const rate=opens.size?100*matched/opens.size:null;
+  return <aside className="wd-sub-analytics" aria-label="Phân tích và tiến độ">
+    <h3><SubmissionIcon name="chart"/>Phân tích &amp; tiến độ</h3>
+    <h4>Tiến độ nộp bài trong tuần</h4><p className="wd-sub-chart-caption">Theo ngày học · số bài nộp / sĩ số được giao</p>
+    {weekState==='ready'?<div className="wd-sub-chart" role="group" aria-label="Tỷ lệ nộp từng ngày trong tuần"><div className="wd-sub-axis" aria-hidden="true">{[100,75,50,25,0].map(n=><span key={n}>{n}%</span>)}</div><div className="wd-sub-bars">{[1,2,3,4,5].map(day=>{const row=(weekSummary||[]).find(x=>Number(x.day_index)===day);const total=Number(row?.roster_count||0),done=Number(row?.submitted_count||0);const pct=total?100*done/total:null;return <div key={day} className="wd-sub-bar-col" title={pct==null?'Chưa có dữ liệu':done+'/'+total+' bài nộp'}><span>{pct==null?'—':formatPercent(pct)}</span><div className="wd-sub-bar-track"><i style={{height:Math.min(100,Math.max(0,pct??0))+'%'}}/></div><small>Ngày {day}</small></div>})}</div></div>:<p className="wd-sub-no-chart">{weekState==='loading'?'Đang tải thống kê tuần…':'Chưa có dữ liệu tuần.'}</p>}
+    <div className="wd-sub-analytics-rule"/>
+    <h4>Tỷ lệ nộp trên thiết bị đã mở</h4><p className="wd-sub-chart-caption">Bài và bộ lọc đang chọn</p>
+    <div className="wd-sub-ring-row"><div className="wd-sub-ring" style={{'--ring-rate':(rate??0)+'%'}} role="img" aria-label={rate==null?'Chưa có lượt mở':formatPercent(rate)+' thiết bị đã nộp'}><div><strong>{rate==null?'—':formatPercent(rate)}</strong><small>Đã nộp</small></div></div><div className="wd-sub-legend"><span><i/>Đã nộp: <b>{matched}</b></span><span><i/>Chưa nộp: <b>{opens.size-matched}</b></span></div></div>
+    {summary.truncated&&<p className="wd-sub-chart-caption">Dữ liệu bị giới hạn; số liệu phản ánh phần đã tải.</p>}
+  </aside>;
+}
+
+function MetricCard({ label, value, note, tone = '', icon }) {
+  return <article className={`bes-weekly-stat-metric ${tone ? `is-${tone}` : ''}`}><span>{icon&&<SubmissionIcon name={icon}/>} {label}</span><strong>{value}</strong>{note ? <small>{note}</small> : null}</article>;
 }
 
 function downloadCsv(item, rows) {
@@ -76,7 +105,7 @@ function downloadCsv(item, rows) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem = null, onClose, embedded = false, initialGradeOverride = '' }) {
+export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem = null, onClose, embedded = false, initialGradeOverride = '', scopeFilter = null, weekSummary = null, weekState = '', onWeekRefresh }) {
   const initialGrade = initialGradeOverride || inferGrade(initialItem) || inferGrade(items[0]) || '10';
   const initialGradeItems = items.filter((item) => inferGrade(item) === initialGrade);
   const initialId = initialItem?.id || initialGradeItems[0]?.id || '';
@@ -149,6 +178,7 @@ export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem 
     try {
       await clearWeeklyPracticeStatistics(selectedItem.id);
       await refresh();
+      onWeekRefresh?.();
       setMessage('Đã xóa toàn bộ dữ liệu thống kê và ảnh xác nhận của bài.');
     } catch (clearError) { setMessage(errorText(clearError)); }
   };
@@ -169,6 +199,8 @@ export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem 
 
   const content=<section className={'bes-weekly-stat-panel bes-weekly-stat-panel--simple'+(embedded?' wd-embedded-stat':'')} role={embedded?'region':'dialog'} aria-modal={embedded?undefined:true} aria-label="Thống kê bài luyện tập">
         {!embedded&&<header className="bes-weekly-stat-header"><div><span className="bes-weekly-kicker">LEARNING SUBMISSIONS</span><h2>Bài nộp gửi TTCM</h2><p>Chọn khối trước, sau đó chọn bài để xem họ tên, lớp, thời lượng và ảnh xác nhận của học sinh.</p></div><button className="bes-weekly-close" type="button" onClick={onClose}>×</button></header>}
+        {embedded&&<div className="wd-sub-filter-title"><SubmissionIcon name="filter"/><h2>Bộ lọc dữ liệu</h2></div>}
+        {embedded&&scopeFilter}
         <div className="bes-weekly-stat-toolbar bes-weekly-stat-toolbar--results">
           {!embedded&&<label className="bes-weekly-stat-filter is-grade"><span>Khối</span><select value={grade} onChange={(event) => changeGrade(event.target.value)}>{GRADE_VALUES.map((value) => <option key={value} value={value}>Khối {value} · {gradeCounts[value] || 0} bài</option>)}</select></label>}
           <label className="bes-weekly-stat-filter is-practice"><span>Bài luyện tập</span><select value={practiceId} onChange={(event) => setPracticeId(event.target.value)} disabled={!practicesForGrade.length}>{practicesForGrade.length ? practicesForGrade.map((item) => <option key={item.id} value={item.id}>{item.title}</option>) : <option value="">Chưa có bài cho khối {grade}</option>}</select></label>
@@ -176,7 +208,7 @@ export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem 
           <label>Từ ngày<input type="date" value={filters.start} onChange={(event) => setFilters({ ...filters, start: event.target.value })} /></label>
           <label>Đến ngày<input type="date" value={filters.end} onChange={(event) => setFilters({ ...filters, end: event.target.value })} /></label>
           <button type="button" onClick={() => setFilters({ start: '', end: '', classCode: '' })}>Xóa lọc</button>
-          <button type="button" onClick={refresh} disabled={!practiceId}>Làm mới</button>
+          <button type="button" onClick={()=>{refresh();onWeekRefresh?.();}} disabled={!practiceId}>Làm mới</button>
         </div>
         {message ? <div className="bes-weekly-stat-message">{message}</div> : null}
         {loading ? <div className="bes-weekly-stat-state"><span className="bes-weekly-spinner" />Đang tổng hợp dữ liệu…</div> : null}
@@ -184,20 +216,23 @@ export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem 
         {!loading && !error && !selectedItem ? <div className="bes-weekly-stat-state"><strong>Khối {grade} chưa có bài luyện tập</strong><p>Hãy chọn khối khác hoặc đăng bài mới cho khối này.</p></div> : null}
         {!loading && !error && selectedItem ? <main className="bes-weekly-stat-content">
           <div className="bes-weekly-stat-metrics bes-weekly-stat-metrics--simple">
-            <MetricCard label="Bài đã gửi TTCM" value={summary.submittedCount.toLocaleString('vi-VN')} note={`${summary.classCount} lớp có bài nộp`} tone="success" />
-            <MetricCard label="Học sinh đã mở bài" value={summary.openedStudentEstimate.toLocaleString('vi-VN')} note={`${summary.openEventCount.toLocaleString('vi-VN')} lượt mở`} tone="accent" />
-            <MetricCard label="Tỷ lệ gửi bài" value={formatPercent(summary.completionRate)} note="Thiết bị gửi bài / thiết bị đã mở" />
-            <MetricCard label="Thời lượng trung bình" value={formatDuration(summary.averageDurationSeconds)} note="Mỗi bài nộp khuyến nghị 45 phút" />
+            <MetricCard icon="file" label="Bài đã gửi TTCM" value={summary.submittedCount.toLocaleString('vi-VN')} note={`${summary.classCount} lớp có bài nộp`} tone="success" />
+            <MetricCard icon="users" label="Học sinh đã mở bài" value={summary.openedStudentEstimate.toLocaleString('vi-VN')} note={`${summary.openEventCount.toLocaleString('vi-VN')} lượt mở`} tone="accent" />
+            <MetricCard icon="send" label="Tỷ lệ gửi bài" value={formatPercent(summary.completionRate)} note="Thiết bị gửi bài / thiết bị đã mở" />
+            <MetricCard icon="clock" label="Thời lượng trung bình" value={formatDuration(summary.averageDurationSeconds)} note="Mỗi bài nộp khuyến nghị 45 phút" />
           </div>
 
+          <div className="wd-sub-data-layout"><div className="wd-sub-data-main"><section className="wd-sub-results-card">
           <section className="bes-weekly-stat-explain">
-            <div><h3>Dữ liệu xác nhận</h3><p>Mỗi bài nộp gồm họ tên, lớp, thời lượng hoạt động, thời điểm gửi và ảnh xác nhận được lưu riêng trong kho bảo mật.</p></div>
+            <div><h3><SubmissionIcon name="shield"/>Dữ liệu xác nhận</h3><p>Mỗi bài nộp gồm họ tên, lớp, thời lượng hoạt động, thời điểm gửi và ảnh xác nhận được lưu riêng trong kho bảo mật.</p></div>
             <div className="bes-weekly-stat-actions"><button type="button" onClick={() => downloadCsv(selectedItem, resultRows)} disabled={!resultRows.length}>Xuất CSV</button><button className="bes-weekly-stat-danger" type="button" onClick={clearAll} disabled={!rawData.events.length && !rawData.results.length}>Xóa dữ liệu</button></div>
           </section>
 
           {resultRows.length ? <section className="bes-weekly-result-section"><div className="bes-weekly-stat-section-head"><div><h3>Danh sách học sinh đã gửi</h3><p>{resultRows.length} bài nộp phù hợp bộ lọc hiện tại.</p></div></div><div className="bes-weekly-result-table"><div className="is-head"><span>Họ và tên</span><span>Lớp</span><span>Thời lượng</span><span>Điểm /10</span><span>Thời điểm gửi</span><span>Minh chứng</span></div>{resultRows.map((row) => <div key={row.id}><strong>{row.student_name}</strong><span>{row.class_code}</span><span>{formatDuration(row.duration_seconds)}</span><span>{row.score!=null&&Number(row.max_score)>0?(10*Number(row.score)/Number(row.max_score)).toLocaleString('vi-VN',{maximumFractionDigits:2}):(row.metadata?.recognition_mode==='viewing'?'Đã theo dõi':row.metadata?.partial_submission?'Chưa chấm':'—')}</span><span>{formatDateTime(row.created_at)}</span><button type="button" disabled={!row.proof_path || openingProofId === row.id} onClick={() => openProof(row)}>{openingProofId === row.id ? 'Đang mở…' : row.proof_path ? 'Xem ảnh' : 'Không có ảnh'}</button></div>)}</div></section> : <div className="bes-weekly-stat-empty"><strong>Chưa có bài nộp</strong><p>Học sinh cần tạo ảnh xác nhận và bấm “Gửi cho TTCM” thì mới xuất hiện tại đây.</p></div>}
 
-          {dailyRows.length ? <section className="bes-weekly-daily-section"><div className="bes-weekly-stat-section-head"><div><h3>Tổng hợp theo ngày</h3><p>So sánh lượt mở và số bài gửi trong từng ngày.</p></div></div><div className="bes-weekly-daily-table bes-weekly-daily-table--results"><div className="is-head"><span>Ngày</span><span>Thiết bị đã mở</span><span>Bài đã gửi</span><span>Số lớp</span><span>Tỷ lệ</span></div>{dailyRows.map((row) => <div key={row.date}><strong>{formatDay(row.date)}</strong><span>{row.openedStudentEstimate}</span><span>{row.submissions}</span><span>{row.classCount}</span><span>{formatPercent(row.completionRate)}</span></div>)}</div></section> : null}
+          </section>
+          {dailyRows.length ? <section className="bes-weekly-daily-section"><div className="bes-weekly-stat-section-head"><div><h3><SubmissionIcon name="calendar"/>Tổng hợp theo ngày</h3><p>So sánh lượt mở và số bài gửi trong từng ngày.</p></div></div><div className="bes-weekly-daily-table bes-weekly-daily-table--results"><div className="is-head"><span>Ngày</span><span>Thiết bị đã mở</span><span>Bài đã gửi</span><span>Số lớp</span><span>Tỷ lệ</span></div>{dailyRows.map((row) => <div key={row.date}><strong>{formatDay(row.date)}</strong><span>{row.openedStudentEstimate}</span><span>{row.submissions}</span><span>{row.classCount}</span><span>{formatPercent(row.completionRate)}</span></div>)}</div></section> : null}
+          </div>{embedded&&<SubmissionAnalytics weekSummary={weekSummary} weekState={weekState} filteredData={filteredData} summary={summary}/>}</div>
           {summary.errorCount ? <div className="bes-weekly-stat-warning">Có {summary.errorCount} sự kiện lỗi được ghi nhận trong khoảng thời gian này.</div> : null}
         </main> : null}
       </section>;
