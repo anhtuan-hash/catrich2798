@@ -219,7 +219,7 @@ function csvCell(value) {
 export function buildWeeklyPracticeResultsCsv(item, results) {
   const headings = [
     'Bài luyện tập', 'Họ và tên', 'Lớp', 'Thời gian nộp', 'Thời lượng (giây)',
-    'Điểm', 'Điểm tối đa', 'Số câu đúng', 'Tổng số câu', 'Mã minh chứng', 'Đường dẫn ảnh xác nhận',
+    'Hình thức ghi nhận', 'Số hoạt động đã theo dõi', 'Điểm', 'Điểm tối đa', 'Số câu đúng', 'Tổng số câu', 'Mã minh chứng', 'Đường dẫn ảnh xác nhận',
   ];
   const dataRows = (results || []).map((row) => [
     item?.title || '',
@@ -227,6 +227,8 @@ export function buildWeeklyPracticeResultsCsv(item, results) {
     row.class_code || '',
     row.created_at || '',
     row.duration_seconds ?? '',
+    row.metadata?.recognition_mode==='viewing'?'Đã theo dõi':row.metadata?.partial_submission?'Nộp sớm chưa chấm':row.score!=null?'Có điểm':'Xác nhận',
+    row.metadata?.viewed_activities?.length ?? '',
     row.score ?? '',
     row.max_score ?? '',
     row.correct_count ?? '',

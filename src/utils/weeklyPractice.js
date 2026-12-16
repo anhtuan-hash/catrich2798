@@ -1,6 +1,7 @@
 import { getAccessToken } from './resourceLibrary.js';
 import { weeklyProgressStore } from './weeklyProgressStore.js';
-import { applyStudentEditorial } from './weeklyStudentPresentation.js';
+import { applyStudentEditorial, isDailyEditorialTemplate } from './weeklyStudentPresentation.js';
+import { normalizeViewed, mergeVisibleRanges, installViewingTracker } from './weeklyViewing.js';
 import { invalidateSupabaseReadCacheForTable, isSupabaseConfigured, supabase } from './supabase.js';
 
 export const WEEKLY_PRACTICE_BUCKET = 'weekly-practice';
@@ -551,7 +552,7 @@ export async function submitWeeklyPracticeResult(practiceId, identity, result = 
   return { created_at: new Date().toISOString() };
 }
 
-function runtimeBridgeScript(practiceId, initialProgress) {
+function runtimeBridgeScript(practiceId, initialProgress, trackViewing=false) {
   const initialStorage = initialProgress?.storage && typeof initialProgress.storage === 'object'
     ? initialProgress.storage
     : {};
@@ -564,6 +565,7 @@ function runtimeBridgeScript(practiceId, initialProgress) {
     const send = (type, payload = {}) => {
       try { window.parent.postMessage({ source: SOURCE, practiceId, type, payload }, '*'); } catch (_) {}
     };
+    if (${trackViewing}) (${installViewingTracker.toString()})(send, ${escapeScriptJson(normalizeViewed(initialProgress?.viewed))}, (${mergeVisibleRanges.toString()}), (${normalizeViewed.toString()}));
     const storage = {
       get length() { return keys().length; },
       key(index) { return keys()[Number(index)] ?? null; },
@@ -648,7 +650,7 @@ async function loadWeeklyPracticeRawHtml(item) {
 export async function downloadWeeklyPracticeHtml(item) {
   if (!item?.id || !item?.storage_path) throw new Error('Bài luyện tập chưa có file HTML.');
   const html = applyStudentEditorial(await loadWeeklyPracticeRawHtml(item));
-  const bridge = runtimeBridgeScript(item.id, readWeeklyPracticeProgress(item.id));
+  const bridge = runtimeBridgeScript(item.id, readWeeklyPracticeProgress(item.id), isDailyEditorialTemplate(html));
   const safeBridge = bridge.split('</script').join('<\\/script');
   const bridgeTag = `<script>${safeBridge}</script>`;
   const hydrated = /<head[^>]*>/i.test(html)

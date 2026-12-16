@@ -4,6 +4,8 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  'Xác nhận đã theo dõi':'Confirm viewed',
+  'Đã theo dõi':'Viewed',
   'Nộp bài ngay':'Submit now',
   'Chưa chấm':'Not graded',
   "Nộp sớm":"Submit early",
