@@ -58,7 +58,7 @@ async function batch(rows,commit=false){
   if(!data||!Array.isArray(data.duplicates)||!Number.isInteger(data.inserted)||!Number.isInteger(data.eligible))throw Error('Không nhận được kết quả kiểm tra CSV.');
   return data;
 }
-export default function WeeklyCsvImport({items=[],onClose,onBusy}){
+export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
   const [catalog,setCatalog]=useState([]),[stored,setStored]=useState([]),[archiveCount,setArchiveCount]=useState(0),[preview,setPreview]=useState(null),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[message,setMessage]=useState(''),[progress,setProgress]=useState(null);
   const inputRef=useRef(null),lock=useRef(false);
   const names=new Map(catalog.map(i=>[i.id,i.title]));
@@ -103,7 +103,7 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy}){
       setPreview(null);
       setMessage('Đã lưu '+inserted+' bản ghi; bỏ qua '+(preview.total-inserted)+' dòng trùng.');
       await archive();
-    }catch(err){setMessage('Đã lưu '+inserted+' bản ghi trước khi gặp lỗi: '+err.message+'. Có thể xác nhận lại; hệ thống sẽ bỏ qua các dòng đã lưu.');}finally{end();}
+    }catch(err){setMessage('Đã lưu '+inserted+' bản ghi trước khi gặp lỗi: '+err.message+'. Có thể xác nhận lại; hệ thống sẽ bỏ qua các dòng đã lưu.');}finally{if(inserted>0)onImported?.();end();}
   }
   const groups=preview?Array.from(new Set(preview.valid.map(r=>r.practice_id))).map(id=>({id,count:preview.valid.filter(r=>r.practice_id===id).length})).sort((a,b)=>String(dates.get(a.id)||'').localeCompare(String(dates.get(b.id)||''))):[];
   return <section className="wd-csv-import wd-csv-calendar" aria-label="Import CSV toàn lịch">
@@ -111,7 +111,7 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy}){
     <p>{catalog.length} {'bài trong lịch'} · {'Tất cả khối, học kỳ và tuần'}</p>
     <input ref={inputRef} type="file" accept=".csv,text/csv" multiple hidden onChange={choose}/>
     <div className="wd-csv-actions"><button type="button" disabled={!loaded||busy||!catalog.length} onClick={()=>inputRef.current?.click()}>Chọn file CSV</button>{preview&&<button type="button" disabled={busy||!preview.valid.length} onClick={save}>Xác nhận import</button>}</div>
-    <p>Không thay thế bài nộp xác thực, không tạo lượt mở hoặc ảnh minh chứng.</p>
+    <p>Kết quả CSV được hiển thị trong danh sách học sinh với nguồn TTCM; nhật ký và ảnh gốc được giữ riêng.</p>
     {progress&&<div><progress max={progress.total||1} value={progress.done}/><small>{progress.done}/{progress.total}</small></div>}
     {message&&<p role="status">{message}</p>}
     {preview&&<div className="wd-csv-preview"><p>{'File: '+preview.files+' · Tổng: '+preview.total+' · Hợp lệ: '+preview.valid.length+' · Trùng: '+preview.duplicates+' · Bài: '+groups.length}</p><div className="wd-csv-table"><table><thead><tr><th>Bài luyện tập</th><th>Ngày công bố</th><th>Số bản ghi</th></tr></thead><tbody>{groups.map(g=><tr key={g.id}><td>{names.get(g.id)}</td><td>{formatTime(dates.get(g.id))}</td><td>{g.count}</td></tr>)}</tbody></table></div><div className="wd-csv-table"><table><thead><tr><th>Bài luyện tập</th><th>Họ và tên</th><th>Lớp</th><th>Thời điểm gửi</th><th>Điểm /10</th></tr></thead><tbody>{preview.valid.slice(0,20).map((r,j)=><tr key={j}><td>{names.get(r.practice_id)}</td><td>{r.student_name}</td><td>{r.class_code}</td><td>{formatTime(r.submitted_at)}</td><td>{r.score==null?'—':(10*r.score/r.max_score).toFixed(2)}</td></tr>)}</tbody></table></div></div>}

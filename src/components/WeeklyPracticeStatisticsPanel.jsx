@@ -8,6 +8,8 @@ import {
   filterWeeklyPracticeStatistics,
   groupWeeklyPracticeEventsByDay,
   loadWeeklyPracticeStatistics,
+  loadWeeklyCsvResults,
+  mergeWeeklyCsvResults,
   summarizeWeeklyPracticeStatistics,
 } from '../utils/weeklyPracticeStatistics.js';
 
@@ -78,7 +80,7 @@ function SubmissionAnalytics({weekSummary, weekState, filteredData, summary}) {
   const rate=opens.size?100*matched/opens.size:null;
   return <aside className="wd-sub-analytics" aria-label="Phân tích và tiến độ">
     <h3><SubmissionIcon name="chart"/>Phân tích &amp; tiến độ</h3>
-    <h4>Tiến độ nộp bài trong tuần</h4><p className="wd-sub-chart-caption">Theo ngày học · số bài nộp / sĩ số được giao</p>
+    <h4>Tiến độ nộp bài trong tuần</h4><p className="wd-sub-chart-caption">Theo ngày học · nộp trực tiếp / sĩ số</p>
     {weekState==='ready'?<div className="wd-sub-chart" role="group" aria-label="Tỷ lệ nộp từng ngày trong tuần"><div className="wd-sub-axis" aria-hidden="true">{[100,75,50,25,0].map(n=><span key={n}>{n}%</span>)}</div><div className="wd-sub-bars">{[1,2,3,4,5].map(day=>{const row=(weekSummary||[]).find(x=>Number(x.day_index)===day);const total=Number(row?.roster_count||0),done=Number(row?.submitted_count||0);const pct=total?100*done/total:null;return <div key={day} className="wd-sub-bar-col" title={pct==null?'Chưa có dữ liệu':done+'/'+total+' bài nộp'}><span>{pct==null?'—':formatPercent(pct)}</span><div className="wd-sub-bar-track"><i style={{height:Math.min(100,Math.max(0,pct??0))+'%'}}/></div><small>Ngày {day}</small></div>})}</div></div>:<p className="wd-sub-no-chart">{weekState==='loading'?'Đang tải thống kê tuần…':'Chưa có dữ liệu tuần.'}</p>}
     <div className="wd-sub-analytics-rule"/>
     <h4>Tỷ lệ nộp trên thiết bị đã mở</h4><p className="wd-sub-chart-caption">Bài và bộ lọc đang chọn</p>
@@ -91,6 +93,20 @@ function MetricCard({ label, value, note, tone = '', icon }) {
   return <article className={`bes-weekly-stat-metric ${tone ? `is-${tone}` : ''}`}><span>{icon&&<SubmissionIcon name={icon}/>} {label}</span><strong>{value}</strong>{note ? <small>{note}</small> : null}</article>;
 }
 
+function downloadImportReceipt(item,row){
+  const canvas=document.createElement('canvas');canvas.width=1800;canvas.height=1200;
+  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Không thể tạo phiếu CSV.');
+  ctx.fillStyle='#fbf7ed';ctx.fillRect(0,0,1800,1200);ctx.fillStyle='#174b3d';ctx.fillRect(0,0,1800,18);
+  ctx.fillStyle='#174b3d';ctx.font='bold 42px system-ui, sans-serif';ctx.fillText('@augustophile',85,105);
+  ctx.font='bold 66px system-ui, sans-serif';ctx.fillText('PHIẾU GHI NHẬN CSV',85,215);
+  ctx.font='32px system-ui, sans-serif';ctx.fillStyle='#605c51';ctx.fillText('Nguồn: dữ liệu do TTCM nhập',85,275);
+  let y=360;
+  const lines=[['Bài luyện tập',item.title],['Học sinh',row.student_name],['Lớp',row.class_code],['Thời gian nộp ghi trong CSV',formatDateTime(row.created_at)],['Thời lượng ghi trong CSV',formatDuration(row.duration_seconds)],['Điểm',row.score!=null&&Number(row.max_score)>0?(10*Number(row.score)/Number(row.max_score)).toFixed(2)+'/10':'—'],['Thời điểm nhập',formatDateTime(row.imported_at)]];
+  for(const [label,value] of lines){ctx.fillStyle='#6a695d';ctx.font='26px system-ui,sans-serif';ctx.fillText(label,85,y);ctx.fillStyle='#183d35';ctx.font='bold 32px system-ui,sans-serif';ctx.fillText(String(value||'—'),580,y,1120);ctx.fillStyle='#ded3bd';ctx.fillRect(85,y+25,1630,1);y+=90;}
+  ctx.fillStyle='#9b4b24';ctx.font='bold 27px system-ui,sans-serif';ctx.fillText(row.future_at_import?'Ngày nộp ghi trong CSV sau thời điểm nhập.':'Phiếu xác nhận bản ghi đã được nhập từ CSV.',85,1040,1630);
+  ctx.fillStyle='#605c51';ctx.font='25px system-ui,sans-serif';ctx.fillText('Không phải ảnh nộp bài gốc hoặc nhật ký truy cập của học sinh.',85,1090,1630);
+  canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='CSV-record-'+row.archive_id+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);},'image/png');
+}
 function downloadCsv(item, rows) {
   const csv = buildWeeklyPracticeResultsCsv(item, rows);
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
@@ -105,13 +121,15 @@ function downloadCsv(item, rows) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem = null, onClose, embedded = false, initialGradeOverride = '', scopeFilter = null, weekSummary = null, weekState = '', onWeekRefresh }) {
+export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem = null, onClose, embedded = false, initialGradeOverride = '', scopeFilter = null, weekSummary = null, weekState = '', onWeekRefresh, archiveRevision = 0 }) {
   const initialGrade = initialGradeOverride || inferGrade(initialItem) || inferGrade(items[0]) || '10';
   const initialGradeItems = items.filter((item) => inferGrade(item) === initialGrade);
   const initialId = initialItem?.id || initialGradeItems[0]?.id || '';
   const [grade, setGrade] = useState(initialGrade);
   const [practiceId, setPracticeId] = useState(initialId);
   const [rawData, setRawData] = useState({ events: [], results: [] });
+  const [csvData,setCsvData]=useState({rows:[],truncated:false});
+  const [csvError,setCsvError]=useState('');
   const [loading, setLoading] = useState(Boolean(initialId));
   const [error, setError] = useState('');
   const [filters, setFilters] = useState({ start: '', end: '', classCode: '' });
@@ -142,6 +160,7 @@ export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem 
   const refresh = useCallback(async () => {
     if (!practiceId) {
       setRawData({ events: [], results: [] });
+      setCsvData({rows:[],truncated:false});setCsvError('');
       setLoading(false);
       setError('');
       return;
@@ -149,19 +168,31 @@ export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem 
     setLoading(true);
     setError('');
     setMessage('');
-    try { setRawData(await loadWeeklyPracticeStatistics(practiceId)); }
+    setCsvData({rows:[],truncated:false});setCsvError('');
+    try {
+      const [direct,archive]=await Promise.allSettled([loadWeeklyPracticeStatistics(practiceId),loadWeeklyCsvResults(practiceId)]);
+      if(direct.status==='rejected')throw direct.reason;
+      setRawData(direct.value);
+      if(archive.status==='fulfilled')setCsvData(archive.value);
+      else setCsvError(errorText(archive.reason));
+    }
     catch (loadError) {
       setRawData({ events: [], results: [] });
       setError(errorText(loadError));
     } finally { setLoading(false); }
-  }, [practiceId]);
+  }, [practiceId,archiveRevision]);
 
   useEffect(() => { refresh(); }, [refresh]);
 
   const filteredData = useMemo(() => filterWeeklyPracticeStatistics(rawData, filters), [rawData, filters]);
   const summary = useMemo(() => summarizeWeeklyPracticeStatistics(filteredData), [filteredData]);
   const dailyRows = useMemo(() => groupWeeklyPracticeEventsByDay(filteredData), [filteredData]);
-  const resultRows = useMemo(() => [...filteredData.results].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)), [filteredData.results]);
+  const combinedRows=useMemo(()=>mergeWeeklyCsvResults(rawData.results||[],csvData.rows),[rawData.results,csvData.rows]);
+  const resultRows=useMemo(()=>filterWeeklyPracticeStatistics({events:[],results:combinedRows},filters).results.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)),[combinedRows,filters]);
+  const csvPast=resultRows.filter(r=>r.source==='teacher_csv'&&!r.future_at_import);
+  const csvFuture=resultRows.filter(r=>r.source==='teacher_csv'&&r.future_at_import);
+  const recordedCount=summary.submittedCount+csvPast.length;
+  const recordedDuration=recordedCount?Math.round((filteredData.results.reduce((t,r)=>t+Math.max(0,Number(r.duration_seconds||0)),0)+csvPast.reduce((t,r)=>t+Math.max(0,Number(r.duration_seconds||0)),0))/recordedCount):0;
 
   const changeGrade = (nextGrade) => {
     const nextItems = items.filter((item) => inferGrade(item) === nextGrade);
@@ -174,7 +205,7 @@ export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem 
 
   const clearAll = async () => {
     if (!selectedItem) return;
-    if (!window.confirm(`Xóa toàn bộ lượt mở, bài nộp và ảnh xác nhận của “${selectedItem.title}”? Thao tác này không thể hoàn tác.`)) return;
+    if (!window.confirm(`Xóa toàn bộ lượt mở, bài nộp trực tiếp và ảnh xác nhận của “${selectedItem.title}”? Dữ liệu CSV được giữ nguyên. Thao tác này không thể hoàn tác.`)) return;
     setMessage('');
     try {
       await clearWeeklyPracticeStatistics(selectedItem.id);
@@ -217,10 +248,10 @@ export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem 
         {!loading && !error && !selectedItem ? <div className="bes-weekly-stat-state"><strong>Khối {grade} chưa có bài luyện tập</strong><p>Hãy chọn khối khác hoặc đăng bài mới cho khối này.</p></div> : null}
         {!loading && !error && selectedItem ? <main className="bes-weekly-stat-content">
           <div className="bes-weekly-stat-metrics bes-weekly-stat-metrics--simple">
-            <MetricCard icon="file" label="Bài đã gửi TTCM" value={summary.submittedCount.toLocaleString('vi-VN')} note={`${summary.classCount} lớp có bài nộp`} tone="success" />
+            <MetricCard icon="file" label="Kết quả ghi nhận" value={recordedCount.toLocaleString('vi-VN')} note={summary.submittedCount+' nộp trực tiếp · '+csvPast.length+' CSV'} tone="success" />
             <MetricCard icon="users" label="Học sinh đã mở bài" value={summary.openedStudentEstimate.toLocaleString('vi-VN')} note={`${summary.openEventCount.toLocaleString('vi-VN')} lượt mở`} tone="accent" />
             <MetricCard icon="send" label="Tỷ lệ gửi bài" value={formatPercent(summary.completionRate)} note="Thiết bị gửi bài / thiết bị đã mở" />
-            <MetricCard icon="clock" label="Thời lượng trung bình" value={formatDuration(summary.averageDurationSeconds)} note="Mỗi bài nộp khuyến nghị 45 phút" />
+            <MetricCard icon="clock" label="Thời lượng trung bình" value={formatDuration(recordedDuration)} note="Kết quả ghi nhận đến thời điểm nhập" />
           </div>
 
           <div className="wd-sub-data-layout"><div className="wd-sub-data-main"><section className="wd-sub-results-card">
@@ -229,10 +260,13 @@ export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem 
             <div className="bes-weekly-stat-actions"><button type="button" onClick={() => downloadCsv(selectedItem, resultRows)} disabled={!resultRows.length}>Xuất CSV</button><button className="bes-weekly-stat-danger" type="button" onClick={clearAll} disabled={!rawData.events.length && !rawData.results.length}>Xóa dữ liệu</button></div>
           </section>
 
-          {resultRows.length ? <section className="bes-weekly-result-section"><div className="bes-weekly-stat-section-head"><div><h3>Danh sách học sinh đã gửi</h3><p>{resultRows.length} bài nộp phù hợp bộ lọc hiện tại.</p></div></div><div className="bes-weekly-result-table"><div className="is-head"><span>Họ và tên</span><span>Lớp</span><span>Thời lượng</span><span>Điểm /10</span><span>Thời điểm gửi</span><span>Minh chứng</span></div>{resultRows.map((row) => <div key={row.id}><strong>{row.student_name}</strong><span>{row.class_code}</span><span>{formatDuration(row.duration_seconds)}</span><span>{row.score!=null&&Number(row.max_score)>0?(10*Number(row.score)/Number(row.max_score)).toLocaleString('vi-VN',{maximumFractionDigits:2}):(row.metadata?.recognition_mode==='viewing'?'Đã theo dõi':row.metadata?.partial_submission?'Chưa chấm':'—')}</span><span>{formatDateTime(row.created_at)}</span><button type="button" disabled={!row.proof_path || openingProofId === row.id} onClick={() => openProof(row)}>{openingProofId === row.id ? 'Đang mở…' : row.proof_path ? 'Xem ảnh' : 'Không có ảnh'}</button></div>)}</div></section> : <div className="bes-weekly-stat-empty"><strong>Chưa có bài nộp</strong><p>Học sinh cần tạo ảnh xác nhận và bấm “Gửi cho TTCM” thì mới xuất hiện tại đây.</p></div>}
+          {csvError&&<p className="bes-weekly-stat-warning">{csvError}</p>}
+          {csvData.truncated&&<p className="bes-weekly-stat-warning">Dữ liệu CSV bị giới hạn ở 5.000 bản ghi mỗi bài.</p>}
+          {csvFuture.length>0&&<p className="bes-weekly-stat-warning">{csvFuture.length} {'bản ghi có ngày nộp sau ngày nhập, không tính vào kết quả đã hoàn thành.'}</p>}
+          {resultRows.length ? <section className="bes-weekly-result-section"><div className="bes-weekly-stat-section-head"><div><h3>Danh sách kết quả học sinh</h3><p>{summary.submittedCount} {'nộp trực tiếp'} · {csvPast.length} CSV · {csvFuture.length} {'ngày nộp sau ngày nhập'}</p></div></div><div className="bes-weekly-result-table"><div className="is-head"><span>Họ và tên</span><span>Lớp</span><span>Thời lượng</span><span>Điểm /10</span><span>Thời điểm gửi</span><span>Minh chứng</span></div>{resultRows.map((row) => <div key={row.id}><strong>{row.student_name}{row.source==='teacher_csv'&&<small className={'wd-csv-source'+(row.future_at_import?' is-future':'')}>{row.future_at_import?'CSV · Ngày nộp sau ngày nhập':'CSV · TTCM'}</small>}</strong><span>{row.class_code}</span><span>{formatDuration(row.duration_seconds)}</span><span>{row.score!=null&&Number(row.max_score)>0?(10*Number(row.score)/Number(row.max_score)).toLocaleString('vi-VN',{maximumFractionDigits:2}):(row.metadata?.recognition_mode==='viewing'?'Đã theo dõi':row.metadata?.partial_submission?'Chưa chấm':'—')}</span><span>{formatDateTime(row.created_at)}</span>{row.source==='teacher_csv'?<button type="button" onClick={()=>downloadImportReceipt(selectedItem,row)}>Phiếu CSV</button>:<button type="button" disabled={!row.proof_path || openingProofId === row.id} onClick={() => openProof(row)}>{openingProofId === row.id ? 'Đang mở…' : row.proof_path ? 'Xem ảnh' : 'Không có ảnh'}</button>}</div>)}</div></section> : <div className="bes-weekly-stat-empty"><strong>Chưa có bài nộp</strong><p>Học sinh cần tạo ảnh xác nhận và bấm “Gửi cho TTCM” thì mới xuất hiện tại đây.</p></div>}
 
           </section>
-          {dailyRows.length ? <section className="bes-weekly-daily-section"><div className="bes-weekly-stat-section-head"><div><h3><SubmissionIcon name="calendar"/>Tổng hợp theo ngày</h3><p>So sánh lượt mở và số bài gửi trong từng ngày.</p></div></div><div className="bes-weekly-daily-table bes-weekly-daily-table--results"><div className="is-head"><span>Ngày</span><span>Thiết bị đã mở</span><span>Bài đã gửi</span><span>Số lớp</span><span>Tỷ lệ</span></div>{dailyRows.map((row) => <div key={row.date}><strong>{formatDay(row.date)}</strong><span>{row.openedStudentEstimate}</span><span>{row.submissions}</span><span>{row.classCount}</span><span>{formatPercent(row.completionRate)}</span></div>)}</div></section> : null}
+          {dailyRows.length ? <section className="bes-weekly-daily-section"><div className="bes-weekly-stat-section-head"><div><h3><SubmissionIcon name="calendar"/>Tổng hợp theo ngày</h3><p>Nhật ký mở bài và nộp trực tiếp theo ngày.</p></div></div><div className="bes-weekly-daily-table bes-weekly-daily-table--results"><div className="is-head"><span>Ngày</span><span>Thiết bị đã mở</span><span>Bài đã gửi</span><span>Số lớp</span><span>Tỷ lệ</span></div>{dailyRows.map((row) => <div key={row.date}><strong>{formatDay(row.date)}</strong><span>{row.openedStudentEstimate}</span><span>{row.submissions}</span><span>{row.classCount}</span><span>{formatPercent(row.completionRate)}</span></div>)}</div></section> : null}
           </div>{embedded&&<SubmissionAnalytics weekSummary={weekSummary} weekState={weekState} filteredData={filteredData} summary={summary}/>}</div>
           {summary.errorCount ? <div className="bes-weekly-stat-warning">Có {summary.errorCount} sự kiện lỗi được ghi nhận trong khoảng thời gian này.</div> : null}
         </main> : null}

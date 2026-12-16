@@ -4,6 +4,21 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Kết quả ghi nhận": "Recorded results",
+  "Kết quả ghi nhận đến thời điểm nhập": "Recorded results up to import time",
+  "Danh sách kết quả học sinh": "Student results",
+  "nộp trực tiếp": "direct submissions",
+  "ngày nộp sau ngày nhập": "submission date after import",
+  "Phiếu CSV": "CSV record",
+  "Dữ liệu CSV bị giới hạn ở 5.000 bản ghi mỗi bài.": "CSV data is limited to 5,000 records per lesson.",
+  "bản ghi có ngày nộp sau ngày nhập, không tính vào kết quả đã hoàn thành.": "records have a submission date after import and are excluded from completed results.",
+  "Nhật ký mở bài và nộp trực tiếp theo ngày.": "Daily logs of actual opens and direct submissions.",
+  "Theo ngày học · nộp trực tiếp / sĩ số": "By study day · direct submissions / roster",
+  "Kết quả CSV được hiển thị trong danh sách học sinh với nguồn TTCM; nhật ký và ảnh gốc được giữ riêng.": "CSV results appear in the student list with department provenance; original logs and images remain separate.",
+  "CSV · Ngày nộp sau ngày nhập": "CSV · Submission date after import",
+  "CSV · TTCM": "CSV · Department head",
+  "Nộp trực tiếp": "Direct submission",
+  "Ngày nộp sau ngày nhập": "Submission date after import",
   "Ngày công bố": "Publication date",
   "Import CSV toàn lịch": "Calendar-wide CSV import",
   "Nhập một hoặc nhiều file CSV cho toàn bộ lịch công bố. Hệ thống tự ghép từng dòng với bài tương ứng, không phụ thuộc bộ lọc hiện tại.": "Import one or more CSV files across the publication calendar. Rows are automatically matched to lessons regardless of the current filters.",
