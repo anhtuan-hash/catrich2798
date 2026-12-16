@@ -238,13 +238,13 @@ function csvCell(value) {
   return `"${normalized.replace(/"/g, '""')}"`;
 }
 
-export function buildWeeklyPracticeResultsCsv(item, results) {
+export function buildWeeklyPracticeResultsCsv(item, results, itemMap = null) {
   const headings = [
     'Bài luyện tập', 'Họ và tên', 'Lớp', 'Thời gian nộp', 'Thời lượng (giây)',
     'Hình thức ghi nhận', 'Số hoạt động đã theo dõi', 'Điểm', 'Điểm tối đa', 'Số câu đúng', 'Tổng số câu', 'Mã minh chứng', 'Đường dẫn ảnh xác nhận', 'Mã bài tập', 'Năm học', 'Ngày công bố', 'Nguồn dữ liệu', 'Ngày nhập CSV', 'Trạng thái thời điểm nộp',
   ];
-  const dataRows = (results || []).map((row) => [
-    item?.title || '',
+  const dataRows = (results || []).map((row) => {const lesson=itemMap?.get(row.practice_id)||item;return [
+    lesson?.title || '',
     row.student_name || '',
     row.class_code || '',
     row.created_at || '',
@@ -257,7 +257,12 @@ export function buildWeeklyPracticeResultsCsv(item, results) {
     row.question_count ?? '',
     row.metadata?.proofCode || '',
     row.proof_path || '',
-    item?.id || row.practice_id || '', item?.school_year || '', item?.opens_at || '', row.source==='teacher_csv'?'CSV · TTCM':'Nộp trực tiếp', row.imported_at||'', row.future_at_import?'Ngày nộp sau ngày nhập':'',
-  ]);
+    lesson?.id || row.practice_id || '', lesson?.school_year || '', lesson?.opens_at || '', row.source==='teacher_csv'?'CSV · TTCM':'Nộp trực tiếp', row.imported_at||'', row.future_at_import?'Ngày nộp sau ngày nhập':'',
+  ];});
   return `\uFEFF${[headings, ...dataRows].map((row) => row.map(csvCell).join(',')).join('\r\n')}`;
+}
+
+export async function loadWeeklySubmissionScope(ids,filters={},offset=0,limit=50){
+ const {data,error}=await requireClient().rpc('bes_weekly_submission_scope',{p_ids:ids,p_class:filters.classCode||'',p_start:filters.start||null,p_end:filters.end||null,p_offset:offset,p_limit:limit});
+ if(error)throw error;if(!data?.summary||!Array.isArray(data.rows))throw Error('Không thể tải dữ liệu thống kê.');return data;
 }

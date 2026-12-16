@@ -9,6 +9,7 @@ import {
   filterWeeklyPracticeStatistics,
   groupWeeklyPracticeEventsByDay,
   loadWeeklyPracticeStatistics,
+  loadWeeklySubmissionScope,
   loadWeeklyCsvResults,
   mergeWeeklyCsvResults,
   summarizeWeeklyPracticeStatistics,
@@ -105,8 +106,8 @@ async function downloadImportReceipt(item,row){
   a.href=url;a.download='Phieu-xac-nhan-'+row.archive_id+'.png';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function downloadCsv(item, rows) {
-  const csv = buildWeeklyPracticeResultsCsv(item, rows);
+function downloadCsv(item, rows, itemMap) {
+  const csv = buildWeeklyPracticeResultsCsv(item, rows, itemMap);
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -289,4 +290,72 @@ export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem 
     {detailRow.source==='teacher_csv'?<><p>Phiếu xác nhận thông tin do TTCM cung cấp.</p><button type="button" disabled={receiptBusy} onClick={exportReceipt}>{receiptBusy?'Đang tạo phiếu…':'Tải phiếu xác nhận'}</button>{receiptError&&<p role="alert">{receiptError}</p>}</>:<button type="button" disabled={!detailRow.proof_path||openingProofId===detailRow.id} onClick={()=>openProof(detailRow)}>{detailRow.proof_path?'Xem ảnh gốc':'Không có ảnh'}</button>}
   </section></div>,document.body):null;
   return <>{embedded?content:createPortal(<div className="bes-weekly-stat-backdrop">{content}</div>,document.body)}{detail}</>;
+}
+
+const ALL_SCOPE={grade:'',term:'',week:'',practiceId:'',classCode:'',start:'',end:''};
+const SCOPE_PAGE=50;
+const numberLabel=v=>v==null?'—':Number(v).toLocaleString('vi-VN');
+export function WeeklySubmissionScopePanel({items=[],archiveRevision=0,disabled=false}){
+  const [scope,setScope]=useState(ALL_SCOPE),[page,setPage]=useState(0),[revision,setRevision]=useState(0);
+  const [data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[detail,setDetail]=useState(null),[busy,setBusy]=useState(false),[detailError,setDetailError]=useState('');
+  const catalog=useMemo(()=>items.filter(i=>i.id),[items]);
+  const itemMap=useMemo(()=>new Map(catalog.map(i=>[i.id,i])),[catalog]);
+  const choices=useMemo(()=>catalog.filter(i=>(!scope.grade||inferGrade(i)===scope.grade)&&(!scope.term||String(i.week_key||'').match(/HK([12])/i)?.[1]===scope.term)&&(!scope.week||Number(String(i.week_key||'').match(/W(\d+)$/i)?.[1])===Number(scope.week))).sort((a,b)=>String(a.opens_at||'').localeCompare(String(b.opens_at||''))||String(a.title).localeCompare(String(b.title))),[catalog,scope.grade,scope.term,scope.week]);
+  const ids=useMemo(()=>choices.filter(i=>!scope.practiceId||i.id===scope.practiceId).map(i=>i.id),[choices,scope.practiceId]);
+  const idKey=ids.join(',');
+  const classChoices=WEEKLY_PRACTICE_CLASSES.filter(x=>!scope.grade||x.startsWith(scope.grade+'.'));
+  function update(key,value){setScope(prev=>{const next={...prev,[key]:value};if(['grade','term','week'].includes(key))next.practiceId='';if(key==='grade')next.classCode='';return next;});setPage(0);setDetail(null);}
+  function reset(){setScope(ALL_SCOPE);setPage(0);setDetail(null);}
+  useEffect(()=>{let live=true;setLoading(true);setError('');setData(null);
+    if(scope.start&&scope.end&&scope.start>scope.end){setError('Khoảng ngày không hợp lệ.');setLoading(false);return;}
+    if(!idKey){setData({summary:{total:0,recorded:0,review:0,assigned:0,opened:0,open_events:0},rows:[],days:[],chart:[]});setLoading(false);return;}
+    loadWeeklySubmissionScope(idKey.split(','),scope,page*SCOPE_PAGE,SCOPE_PAGE).then(result=>{if(live)setData(result);}).catch(e=>{if(live)setError(errorText(e));}).finally(()=>{if(live)setLoading(false);});
+    return()=>{live=false;};
+  },[idKey,scope.classCode,scope.start,scope.end,page,revision,archiveRevision]);
+  const sum=data?.summary||{},total=Number(sum.total||0),pages=Math.max(1,Math.ceil(total/SCOPE_PAGE)),rate=!scope.start&&!scope.end&&Number(sum.assigned)>0?100*Number(sum.recorded)/Number(sum.assigned):null;
+  useEffect(()=>{if(data&&page>=pages)setPage(pages-1);},[data,page,pages]);
+  const chosen=detail?itemMap.get(detail.practice_id):null;
+  const openDetail=row=>{setDetailError('');setDetail(row);};
+  async function receipt(){if(!detail||!chosen||busy)return;setBusy(true);setDetailError('');try{if(detail.source==='teacher_csv')await downloadImportReceipt(chosen,detail);else if(detail.proof_path){const url=await createWeeklyPracticeProofUrl(detail.proof_path);window.open(url,'_blank','noopener,noreferrer');}}catch(e){setDetailError(errorText(e));}finally{setBusy(false);}}
+  async function exportAll(){if(busy||!total)return;setBusy(true);setError('');try{const records=[];for(let offset=0;offset<total;offset+=500){const result=await loadWeeklySubmissionScope(ids,scope,offset,500);records.push(...result.rows);if(result.rows.length<500)break;}downloadCsv(null,records,itemMap);}catch(e){setError(errorText(e));}finally{setBusy(false);}}
+  const fmtRate=(n,d)=>Number(d)>0?formatPercent(100*Number(n)/Number(d)):'—';
+  return <section className="bes-weekly-stat-panel bes-weekly-stat-panel--simple wd-embedded-stat" aria-label="Thống kê bài luyện tập">
+    <div className="wd-sub-filter-title"><SubmissionIcon name="filter"/><h2>Bộ lọc dữ liệu</h2></div>
+    <div className="wd-controls">
+      <label>Khối<select value={scope.grade} disabled={busy||disabled} onChange={e=>update('grade',e.target.value)}><option value="">Tất cả</option>{GRADE_VALUES.map(g=><option key={g}>{g}</option>)}</select></label>
+      <label>Học kỳ<select value={scope.term} disabled={busy||disabled} onChange={e=>update('term',e.target.value)}><option value="">Tất cả</option><option value="1">I</option><option value="2">II</option></select></label>
+      <label>Tuần<select value={scope.week} disabled={busy||disabled} onChange={e=>update('week',e.target.value)}><option value="">Tất cả</option>{Array.from({length:21},(_,j)=><option key={j+1}>{j+1}</option>)}</select></label>
+    </div>
+    <div className="bes-weekly-stat-toolbar bes-weekly-stat-toolbar--results">
+      <label className="bes-weekly-stat-filter is-practice"><span>Bài luyện tập</span><select value={scope.practiceId} disabled={busy||disabled} onChange={e=>update('practiceId',e.target.value)}><option value="">Tất cả</option>{choices.map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select></label>
+      <label>Lớp<select value={scope.classCode} disabled={busy||disabled} onChange={e=>update('classCode',e.target.value)}><option value="">Tất cả</option>{classChoices.map(x=><option key={x}>{x}</option>)}</select></label>
+      <label>Từ ngày<input type="date" value={scope.start} disabled={busy||disabled} onChange={e=>update('start',e.target.value)}/></label>
+      <label>Đến ngày<input type="date" value={scope.end} disabled={busy||disabled} onChange={e=>update('end',e.target.value)}/></label>
+      <button type="button" disabled={busy||disabled} onClick={reset}>Xóa lọc</button><button type="button" disabled={busy||disabled} onClick={()=>setRevision(x=>x+1)}>Làm mới</button>
+    </div>
+    {error&&<p className="bes-weekly-stat-warning" role="alert">{error}</p>}
+    {loading&&<div className="bes-weekly-stat-state"><span className="bes-weekly-spinner"/>Đang tổng hợp dữ liệu…</div>}
+    {!loading&&data&&<main className="bes-weekly-stat-content">
+      <div className="bes-weekly-stat-metrics bes-weekly-stat-metrics--simple">
+        <MetricCard icon="file" label="Kết quả ghi nhận" value={numberLabel(sum.recorded)} note={numberLabel(ids.length)+' bài trong phạm vi'}/>
+        <MetricCard icon="users" label="Thiết bị đã mở" value={numberLabel(sum.opened)} note={scope.classCode?'Không có nhật ký mở theo lớp':numberLabel(sum.open_events)+' lượt mở'}/>
+        <MetricCard icon="send" label="Tỷ lệ ghi nhận" value={rate==null?'—':formatPercent(rate)} note="Kết quả / tổng lượt được giao"/>
+        <MetricCard icon="clock" label="Thời lượng trung bình" value={sum.duration==null?'—':formatDuration(sum.duration)} note="Kết quả ghi nhận đến thời điểm nhập"/>
+      </div>
+      <div className="wd-sub-data-layout"><div className="wd-sub-data-main"><section className="wd-sub-results-card">
+        <section className="bes-weekly-stat-explain"><div><h3><SubmissionIcon name="shield"/>Dữ liệu xác nhận</h3><p>{numberLabel(total)} {'bản ghi phù hợp bộ lọc'}</p></div><div className="bes-weekly-stat-actions"><button type="button" disabled={busy||!total} onClick={exportAll}>{busy?'Đang xử lý…':'Xuất CSV'}</button></div></section>
+        {Number(sum.review)>0&&<p className="bes-weekly-stat-warning">{numberLabel(sum.review)} {'bản ghi có ngày nộp sau ngày nhập, không tính vào kết quả đã hoàn thành.'}</p>}
+        <section className="bes-weekly-result-section"><div className="bes-weekly-stat-section-head"><h3>Danh sách kết quả học sinh</h3></div><div className="bes-weekly-result-table"><div className="is-head"><span>Họ và tên</span><span>Lớp</span><span>Thời lượng</span><span>Điểm /10</span><span>Thời điểm gửi</span><span>Chi tiết</span></div>{data.rows.map(row=><div key={row.id}><strong>{row.student_name}<small className="wd-csv-source">{itemMap.get(row.practice_id)?.title}</small>{row.future_at_import&&<small className="wd-csv-source is-future">Cần đối chiếu thời gian</small>}</strong><span>{row.class_code}</span><span>{formatDuration(row.duration_seconds)}</span><span>{row.score!=null&&Number(row.max_score)>0?(10*Number(row.score)/Number(row.max_score)).toLocaleString('vi-VN',{maximumFractionDigits:2}):'—'}</span><span>{formatDateTime(row.created_at)}</span><button type="button" onClick={()=>openDetail(row)}>Chi tiết</button></div>)}</div>
+        {!total&&<p className="bes-weekly-stat-empty">Chưa có bài nộp</p>}
+        <div className="wd-scope-pagination"><button type="button" disabled={!page||busy} onClick={()=>setPage(x=>x-1)}>←</button><span>{page+1} / {pages} · {numberLabel(total)}</span><button type="button" disabled={page+1>=pages||busy} onClick={()=>setPage(x=>x+1)}>→</button></div>
+        </section></section>
+        <section className="bes-weekly-daily-section"><div className="bes-weekly-stat-section-head"><h3><SubmissionIcon name="calendar"/>Tổng hợp theo ngày</h3></div><div className="bes-weekly-daily-table bes-weekly-daily-table--results"><div className="is-head"><span>Ngày</span><span>Thiết bị đã mở</span><span>Kết quả</span><span>Số lớp</span><span>Có điểm</span></div>{(data.days||[]).map(r=><div key={r.date}><strong>{formatDay(r.date)}</strong><span>{numberLabel(r.opened)}</span><span>{numberLabel(r.recorded)}</span><span>{numberLabel(r.classes)}</span><span>{numberLabel(r.scored)}</span></div>)}</div></section>
+      </div><aside className="wd-sub-analytics"><h3><SubmissionIcon name="chart"/>Phân tích &amp; tiến độ</h3><h4>Tiến độ theo ngày học</h4><p className="wd-sub-chart-caption">Kết quả ghi nhận theo phạm vi bộ lọc.</p>
+      <div className="wd-sub-chart"><div className="wd-sub-axis" aria-hidden="true">{[100,75,50,25,0].map(n=><span key={n}>{n}%</span>)}</div><div className="wd-sub-bars">{[1,2,3,4,5].map(day=>{const row=data.chart?.find(r=>Number(r.day_index)===day);const pct=!scope.start&&!scope.end&&Number(row?.assigned)>0?100*Number(row.recorded)/Number(row.assigned):null;return <div className="wd-sub-bar-col" key={day}><span>{pct==null?'—':formatPercent(pct)}</span><div className="wd-sub-bar-track"><i style={{height:Math.min(100,pct??0)+'%'}}/></div><small>Ngày {day}</small></div>})}</div></div>
+      <div className="wd-sub-analytics-rule"/><h4>Tỷ lệ ghi nhận</h4><div className="wd-sub-ring-row"><div className="wd-sub-ring" style={{'--ring-rate':Math.min(100,rate??0)+'%'}}><div><strong>{rate==null?'—':formatPercent(rate)}</strong><small>Ghi nhận</small></div></div><div className="wd-sub-legend"><span><i/>Kết quả: <b>{numberLabel(sum.recorded)}</b></span><span><i/>Lượt được giao: <b>{numberLabel(sum.assigned)}</b></span></div></div>
+      <h4>Điểm trung bình</h4><strong>{sum.avg_score==null?'—':numberLabel(sum.avg_score)+'/10'}</strong>
+      </aside></div>
+    </main>}
+    {detail&&chosen&&createPortal(<div className="wd-result-detail-backdrop" onClick={()=>!busy&&setDetail(null)}><section className="wd-result-detail" role="dialog" aria-modal="true" aria-label="Chi tiết kết quả" onClick={e=>e.stopPropagation()}><header><h3>Chi tiết kết quả</h3><button type="button" disabled={busy} onClick={()=>setDetail(null)}>Đóng</button></header><strong>{detail.student_name} · {detail.class_code}</strong><p>{chosen.title}</p><p>{formatDateTime(detail.created_at)} · {formatDuration(detail.duration_seconds)}</p><p>{'Nguồn: '+(detail.source==='teacher_csv'?'CSV do TTCM cung cấp':'Học sinh nộp trực tiếp')}</p>{detail.future_at_import&&<p>Ngày nộp sau ngày nhập; chưa tính vào kết quả hoàn thành.</p>}{detail.source==='teacher_csv'&&<p>Phiếu xác nhận thông tin do TTCM cung cấp.</p>}<button type="button" disabled={busy||(!detail.proof_path&&detail.source!=='teacher_csv')} onClick={receipt}>{busy?'Đang xử lý…':detail.source==='teacher_csv'?'Tải phiếu xác nhận':detail.proof_path?'Xem ảnh gốc':'Không có ảnh'}</button>{detailError&&<p role="alert">{detailError}</p>}</section></div>,document.body)}
+  </section>;
 }

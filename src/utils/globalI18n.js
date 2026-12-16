@@ -4,6 +4,17 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Tất cả": "All",
+  "Khoảng ngày không hợp lệ.": "Invalid date range.",
+  "Không có nhật ký mở theo lớp": "No class-specific opening logs",
+  "Kết quả / tổng lượt được giao": "Results / total assigned opportunities",
+  "bản ghi phù hợp bộ lọc": "records matching filters",
+  "Đang xử lý…": "Processing…",
+  "Tiến độ theo ngày học": "Progress by study day",
+  "Kết quả ghi nhận theo phạm vi bộ lọc.": "Recorded results within the selected filters.",
+  "Lượt được giao:": "Assigned opportunities:",
+  "Thiết bị đã mở": "Devices opened",
+  "bài trong phạm vi": "lessons in scope",
   "Phiếu xác nhận thông tin do TTCM cung cấp.": "Confirmation of information provided by the department head.",
   "Đang tạo phiếu…": "Creating confirmation…",
   "Tải phiếu xác nhận": "Download confirmation",
