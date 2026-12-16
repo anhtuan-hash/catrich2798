@@ -24,3 +24,12 @@
 @media(max-width:960px){.wd-v3-workspace{grid-template-columns:minmax(0,1fr) minmax(220px,290px)}.wd-v3-rail{display:none}.wd-v3-hero h1{font-size:42px}.wd-v3-days{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.wd-v3-workspace{display:flex;flex-direction:column;overflow:auto;gap:12px;padding:10px}.wd-v3-main,.wd-v3-insights{width:100%}.wd-v3-top{padding:8px 12px;min-height:52px}.wd-v3-brand small,.wd-v3-divider{display:none}.wd-v3-brand strong{font-size:17px}.wd-v3-exit{font-size:11px!important}.wd-v3-hero{min-height:128px;padding:10px}.wd-v3-hero h1{font-size:36px}.wd-v3-hero>div{max-width:74%}.wd-v3-landscape{width:42%}.wd-v3-feature-tabs{gap:5px}.wd-v3-feature-tabs button{min-height:65px;display:grid;justify-items:start;padding:7px}.wd-v3-feature-tabs svg{width:19px;height:19px}.wd-v3-feature-tabs strong{font-size:11px}.wd-v3-feature-tabs small{display:none}.wd-v3-days{grid-template-columns:repeat(2,minmax(0,1fr))}.wd-v3-options{grid-template-columns:1fr}.wd-v3-footer{padding:8px 12px;font-size:9px}.wd-v3-footer>span:nth-child(2){display:none}.wd-v3-library article{flex-wrap:wrap}.wd-v3-item-actions{width:100%;justify-content:flex-start}.wd-v3-paper{padding:12px}.wd-v3-screen .wd-controls{gap:6px}.wd-v3-screen .wd-controls select{padding:8px 5px}.wd-v3-cleanup{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.wd-v3-bar-track>div{transition:none}}
+
+/* Integrate with the native shared shell; never replace GlobalFlatNavigation or Footer. */
+#bes-main-content:has(>.wd-v3-screen){width:100%!important;max-width:none!important;padding:0!important;min-width:0;overflow:visible!important;contain:none!important}
+#bes-main-content:has(>.wd-v3-screen)>.bqa-content-safe-frame{display:none!important}
+#bes-main-content>.wd-v3-screen{position:relative;inset:auto;z-index:auto;min-height:0;width:100%;height:auto;overflow:visible;isolation:isolate}
+#bes-main-content>.wd-v3-screen .wd-v3-top{min-height:42px;padding:6px 24px;background:transparent}
+#bes-main-content>.wd-v3-screen .wd-v3-workspace{overflow:visible;min-height:0;flex:initial}
+#bes-main-content>.wd-v3-screen .wd-v3-rail{position:relative;top:auto;min-height:100%;align-self:stretch}
+@media(max-width:700px){#bes-main-content>.wd-v3-screen .wd-v3-top{padding:6px 10px}#bes-main-content>.wd-v3-screen .wd-v3-brand small{display:block;font-size:9px;white-space:normal}#bes-main-content>.wd-v3-screen .wd-v3-workspace{overflow:visible}}
