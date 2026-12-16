@@ -73,3 +73,12 @@ html[data-av-music-playing="true"]:not([data-motion-enabled="false"]) .av-cinema
 @keyframes av-imperial-ink{0%{opacity:0;clip-path:ellipse(6% 8% at 50% 0%);}35%{opacity:.65;}100%{opacity:0;clip-path:ellipse(100% 120% at 50% 0%);}}
 @media(prefers-reduced-motion:reduce){.av-cinematic-home[data-imperial-phase]{transition:none;}.av-cinematic-home .av-scene-dialog[data-imperial-grade]::before{animation:none!important;}}
 @media(max-width:800px){.av-imperial-motif{opacity:.10;}.av-imperial-paper{opacity:.025;}}
+
+/* Dialog interaction motion must work with audio paused. Ambient ink stays music-bound. */
+.av-cinematic-home .av-scene-dialog[data-av-dialog-phase] .av-scene-dialog-inner{animation:none!important;}
+.av-cinematic-home .av-scene-dialog[data-av-dialog-phase="opening"]::backdrop{animation:av-dialog-backdrop-in 420ms cubic-bezier(.25,.8,.25,1) both;}
+.av-cinematic-home .av-scene-dialog[data-av-dialog-phase="closing"]::backdrop{animation:av-dialog-backdrop-out 320ms cubic-bezier(.25,.8,.25,1) both;}
+@keyframes av-dialog-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes av-dialog-backdrop-out{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.av-cinematic-home .av-scene-dialog[data-av-dialog-phase]::backdrop{animation:none!important;}}
+html[data-motion-enabled="false"] .av-cinematic-home .av-scene-dialog[data-av-dialog-phase]::backdrop{animation:none!important;}
