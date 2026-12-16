@@ -4,6 +4,8 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  'Nộp bài ngay':'Submit now',
+  'Chưa chấm':'Not graded',
   "Nộp sớm":"Submit early",
   "Nộp bài sớm":"Early submission",
   "Nhập mật khẩu do giáo viên cung cấp.":"Enter the password provided by your teacher.",

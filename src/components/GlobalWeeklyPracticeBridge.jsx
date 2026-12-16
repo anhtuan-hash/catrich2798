@@ -183,7 +183,7 @@ function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 2) {
   });
 }
 
-async function createCompletionProof({ item, identity, durationSeconds, startedAt, confirmedAt, proofCode }) {
+async function createCompletionProof({ item, identity, durationSeconds, startedAt, confirmedAt, proofCode, early=false, partial=false }) {
   const canvas = document.createElement('canvas');
   canvas.width = 1200;
   canvas.height = 675;
@@ -210,11 +210,11 @@ async function createCompletionProof({ item, identity, durationSeconds, startedA
 
   ctx.fillStyle = '#718220';
   ctx.font = '800 24px system-ui, -apple-system, Segoe UI, sans-serif';
-  ctx.fillText('BRIAN ENGLISH STUDIO', 120, 112);
+  ctx.fillText('AUGUSTOPHILE / WEEKLY PRACTICE', 120, 112);
 
   ctx.fillStyle = '#203016';
   ctx.font = '900 50px system-ui, -apple-system, Segoe UI, sans-serif';
-  ctx.fillText('XÁC NHẬN ĐÃ HOÀN THÀNH', 120, 176);
+  ctx.fillText(partial?'XÁC NHẬN NỘP BÀI SỚM':early?'XÁC NHẬN NỘP BÀI':'XÁC NHẬN ĐÃ HOÀN THÀNH', 120, 176);
 
   ctx.font = '700 25px system-ui, -apple-system, Segoe UI, sans-serif';
   ctx.fillStyle = '#506044';
@@ -247,7 +247,7 @@ async function createCompletionProof({ item, identity, durationSeconds, startedA
   ctx.fill();
   ctx.fillStyle = '#68755c';
   ctx.font = '600 17px system-ui, -apple-system, Segoe UI, sans-serif';
-  ctx.fillText('Ảnh được hệ thống tạo khi học sinh xác nhận sau tối thiểu 20 phút.', 120, 601);
+  ctx.fillText(partial?'Nộp sớm theo quyền giáo viên; bài chưa hoàn thành, chưa ghi điểm.':early?'Nộp bài theo quyền giáo viên cho phép.':'Ảnh được hệ thống tạo khi học sinh xác nhận sau tối thiểu 20 phút.', 120, 601);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -520,7 +520,7 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
 
   const confirmCompletion = async () => {
     if (!canConfirm) return;
-    if (!window.confirm('Em xác nhận đã làm xong bài và đồng ý tạo ảnh xác nhận hoàn thành?')) return;
+    if (!window.confirm(earlyAllowed?'Em xác nhận nộp bài ngay? Bài chưa hoàn thành sẽ được lưu nhưng không ghi điểm.':'Em xác nhận đã làm xong bài và đồng ý tạo ảnh xác nhận hoàn thành?')) return;
     setGeneratingProof(true);
     setError('');
     try {
@@ -533,6 +533,8 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
         startedAt,
         confirmedAt,
         proofCode: nextProofCode,
+        early:earlyAllowed,
+        partial:earlyAllowed&&item.result_mode==='scored'&&!reportedComplete,
       });
       if (proofUrlRef.current) URL.revokeObjectURL(proofUrlRef.current);
       const nextUrl = URL.createObjectURL(blob);
@@ -548,6 +550,7 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
         proofCode: nextProofCode,
         proofGeneratedAt: confirmedAt,
       });
+      if(earlyAllowed)await sendToTtcm({blob,path:'',code:nextProofCode,generatedAt:confirmedAt});
     } catch (proofError) {
       setError(errorText(proofError));
     } finally {
@@ -555,23 +558,30 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
     }
   };
 
-  const sendToTtcm = async () => {
-    if (!proofBlob || sending || !canConfirm) return;
+  const sendToTtcm = async (fresh=null) => {
+    const blob=fresh?.blob||proofBlob;
+    if (!blob || sending || !canConfirm) return;
     setSending(true);
     setError('');
     try {
-      const uploadedPath = proofPath || await uploadWeeklyPracticeProof(item.id, proofBlob);
-      if (!proofPath) setProofPath(uploadedPath);
+      const existingPath=fresh?fresh.path:proofPath;
+      const uploadedPath = existingPath || await uploadWeeklyPracticeProof(item.id, blob);
+      if (!existingPath) setProofPath(uploadedPath);
+      const partial=earlyAllowed&&item.result_mode==='scored'&&!reportedComplete;
+      const draft=partial?getDailyDraft():null;
+      const draftAnswers=partial?{draft:{storage:draft.storage,runtime:draft.runtime}}:null;
+      if(partial&&new Blob([JSON.stringify(draftAnswers)]).size>60000)throw new Error('Bản nháp quá lớn để nộp. Hãy giữ bài đang mở và báo giáo viên.');
       const result = await submitWeeklyPracticeResult(item.id, identity, {
-        ...htmlResult,
+        ...(partial?{answers:draftAnswers}:htmlResult),
         durationSeconds: activeSeconds,
         sessionToken: daily?sessionToken:null,
         proofPath: uploadedPath,
         metadata: {
           ...(htmlResult?.metadata || {}),
-          proofCode,
+          proofCode:fresh?.code||proofCode,
           startedAt,
-          proofGeneratedAt,
+          proofGeneratedAt:fresh?.generatedAt||proofGeneratedAt,
+          partial_submission:partial,
           submittedAt: new Date().toISOString(),
           source: 'weekly-practice-runner',
         },
@@ -581,7 +591,7 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
       setNotice('Đã gửi thành công cho TTCM. Em có thể lưu ảnh hoặc đóng bài.');
       writeWeeklyPracticeProgress(item.id, {
         activeSeconds,
-        completed: true,
+        completed: !partial,
         submitted: true,
         submittedAt,
         resultId: result?.id || null,
@@ -624,14 +634,14 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
     setEarlyBusy(true);setEarlyMessage('');
     try{
       const result=await allowEarlyDailyPractice(sessionToken,earlyPassword);
-      if(result?.allowed){setEarlyAllowed(true);setEarlyOpen(false);setNotice('Đã cho phép nộp sớm. Hoàn thành bài để gửi TTCM.');}
+      if(result?.allowed){setEarlyAllowed(true);setEarlyOpen(false);setNotice('Đã cho phép nộp sớm. Bấm Nộp bài ngay để gửi TTCM.');}
       else setEarlyMessage(result?.limited?'Quá nhiều lần thử. Hãy thử lại sau 10 phút.':'Mật khẩu không đúng hoặc chưa thể xác nhận.');
     }catch(e){setEarlyMessage(e?.message||'Không thể xác nhận mật khẩu.');}
     finally{setEarlyPassword('');setEarlyBusy(false);}
   }
   const total = Number(htmlResult?.questionCount ?? htmlResult?.question_count);
   const reportedComplete = total > 0 && htmlResult?.answers && Object.keys(htmlResult.answers).length >= total && htmlResult.score != null && Number.isFinite(Number(htmlResult.score)) && Number(htmlResult.maxScore ?? htmlResult.max_score) > 0;
-  const canConfirm = Boolean(identity) && !submitted && !loading && !error && Boolean(url) && timeAllowed && (item.result_mode !== 'scored' || reportedComplete) && (!daily || Boolean(sessionToken));
+  const canConfirm = Boolean(identity) && !submitted && !loading && !error && Boolean(url) && timeAllowed && (earlyAllowed || item.result_mode !== 'scored' || reportedComplete) && (!daily || Boolean(sessionToken));
 
   return createPortal(
     <div onPointerDown={()=>{lastActivity.current=Date.now();}} onKeyDown={()=>{lastActivity.current=Date.now();}} className="bes-weekly-runner wse-runner" data-weekly-v2="true" data-guest-allow="public-weekly-practice" ref={shellRef} role="dialog" aria-modal="true" aria-label={item.title}>
@@ -657,8 +667,8 @@ function HydratedPracticeRunner({ item, onClose, onProgressChanged }) {
         {proofUrl ? <button className="bes-weekly-proof-preview" type="button" onClick={() => window.open(proofUrl, '_blank', 'noopener,noreferrer')}><img src={proofUrl} alt="Ảnh xác nhận hoàn thành" /><span>Xem ảnh xác nhận</span></button> : null}
         <div className="bes-weekly-submit-actions">
           {daily&&identity&&!submitted&&!timeAllowed&&sessionToken&&<button type="button" className="is-secondary wse-early-toggle" onClick={()=>{setEarlyOpen(v=>!v);setEarlyMessage('');setEarlyPassword('');}}>Nộp sớm</button>}
-          {!proofUrl && !submitted ? <button type="button" disabled={!canConfirm || generatingProof} onClick={confirmCompletion}>{generatingProof ? 'Đang tạo ảnh…' : !timeAllowed ? `Còn ${formatDuration(displayRemaining)}` : item.result_mode === 'scored' && !reportedComplete ? 'Hoàn thành tất cả câu hỏi trước' : 'Xác nhận đã hoàn thành'}</button> : null}
-          {proofUrl && !submitted ? <><button className="is-secondary" type="button" disabled={generatingProof || sending} onClick={confirmCompletion}>Tạo lại ảnh</button><button type="button" disabled={sending} onClick={sendToTtcm}>{sending ? 'Đang gửi…' : 'Gửi cho TTCM'}</button></> : null}
+          {!proofUrl && !submitted ? <button type="button" disabled={!canConfirm || generatingProof || sending} onClick={confirmCompletion}>{generatingProof ? 'Đang tạo ảnh…' : !timeAllowed ? `Còn ${formatDuration(displayRemaining)}` : earlyAllowed ? 'Nộp bài ngay' : item.result_mode === 'scored' && !reportedComplete ? 'Hoàn thành tất cả câu hỏi trước' : 'Xác nhận đã hoàn thành'}</button> : null}
+          {proofUrl && !submitted ? <><button className="is-secondary" type="button" disabled={generatingProof || sending} onClick={confirmCompletion}>Tạo lại ảnh</button><button type="button" disabled={sending} onClick={()=>sendToTtcm()}>{sending ? 'Đang gửi…' : 'Gửi cho TTCM'}</button></> : null}
           {submitted ? <button type="button" disabled>✓ Đã gửi thành công</button> : null}
         </div>
       </footer>
