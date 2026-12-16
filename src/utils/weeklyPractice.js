@@ -341,6 +341,13 @@ export async function updateWeeklyPracticeStatus(item, status) {
   return updated;
 }
 
+export async function removePublishedWeeklyPractice(item) {
+  const response=await driveAction('clear-published',item);
+  if(!response?.ok||!response.outcome)throw new Error('Không thể xác nhận thao tác xóa. Hãy đăng nhập lại.');
+  invalidateSupabaseReadCacheForTable(WEEKLY_PRACTICE_TABLE);
+  return response;
+}
+
 export async function deleteWeeklyPractice(item) {
   const client = requireClient();
   if (isGoogleDriveWeeklyPractice(item)) {

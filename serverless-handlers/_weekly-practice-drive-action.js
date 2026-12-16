@@ -1,5 +1,6 @@
 import {
   ensureFolder,
+  driveFetch,
   getConnection,
   moveFile,
   resourceCategoryFolderName,
@@ -126,6 +127,28 @@ export default async function handler(req, res) {
     let item = await readPractice(client, practiceId);
     const status = action === 'archive' ? 'archived' : driveStatus(payload.status || item.status);
 
+    if (action === 'clear-published') {
+      // The database locks the item and checks dependants before deletion.
+      // Never delete an entire Drive folder; touch only the linked HTML.
+      if (item.status !== 'published') return sendJson(res,200,{ok:true,outcome:'skipped',requestId});
+      const {data:decision,error:decisionError}=await client.rpc('weekly_practice_clear_published_item',{p_item:item.id});
+      if(decisionError)throw decisionError;
+      if(!decision?.outcome)throw new Error('Không nhận được xác nhận cơ sở dữ liệu.');
+      let driveWarning='';
+      try{
+        if(decision.outcome==='deleted'){
+          if(String(item.storage_bucket||'').toLowerCase()===DRIVE_STORAGE&&isDriveFileId(item.storage_path)){
+            await driveFetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(item.storage_path)+'?fields=id,trashed',accessToken,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});
+          }else if(item.storage_path){
+            const {error}=await client.storage.from(item.storage_bucket||LEGACY_BUCKET).remove([item.storage_path]);if(error)throw error;
+          }
+        }else if(decision.outcome==='archived'&&String(item.storage_bucket||'').toLowerCase()===DRIVE_STORAGE&&isDriveFileId(item.storage_path)){
+          await moveDrivePractice({accessToken,connection,item,status:'archived'});
+        }
+      }catch(e){driveWarning=e?.message||'Không thể cập nhật kho file';}
+      await appendApiAudit(context,{endpoint:'/api/weekly-practice-drive-action',action:'weekly_practice_clear_published',status:driveWarning?'error':'ok',requestId,details:{practiceId,outcome:decision.outcome,driveWarning}});
+      return sendJson(res,200,{ok:true,outcome:decision.outcome,driveWarning,requestId});
+    }
     if (action === 'migrate') {
       item = await migrateLegacyPractice({ client, accessToken, connection, item, status });
     } else if (action === 'move' || action === 'archive') {

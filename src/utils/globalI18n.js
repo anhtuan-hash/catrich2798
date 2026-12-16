@@ -4,6 +4,12 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Xóa sạch bài đã công bố":"Clear published lessons",
+  "Bảo toàn kết quả và phiên làm bài đã ghi nhận.":"Preserve recorded results and attempts.",
+  "Phạm vi":"Scope",
+  "Khối, học kỳ và tuần đang chọn":"Selected grade, term and week",
+  "Toàn bộ khối đang chọn":"Entire selected grade",
+  "Tất cả khối và học kỳ":"All grades and terms",
   "Import nhanh · 50 file":"Quick import · 50 files",
   "Giao 5 bài theo tuần":"Assign five lessons",
   "Quản lí và thống kê":"Manage and statistics",
