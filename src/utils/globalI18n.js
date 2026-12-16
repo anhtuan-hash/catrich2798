@@ -3,6 +3,18 @@ import { LEGACY_SITE_EN } from './legacySiteTranslations.js';
 import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
+const WEEKLY_DAILY_EN = Object.freeze({
+  'Mở từng ngày từ thứ Hai đến thứ Sáu (giờ Việt Nam)':'Open each day from Monday to Friday (Vietnam time)',
+  'Mỗi ngày có tiến độ, điểm và bài nộp độc lập.':'Each day has independent progress, score and submission.',
+  'Quản lí bài hiện có':'Manage existing lessons',
+  'Giao bài theo tuần':'Assign weekly lessons',
+  'Tải lên và công bố 5 bài':'Upload and publish five lessons',
+  'Hoàn thành tất cả câu hỏi trước':'Complete all questions first',
+  'Chưa công bố':'Not published',
+  'Đã nộp':'Submitted',
+  'Thứ Hai':'Monday','Thứ Ba':'Tuesday','Thứ Tư':'Wednesday','Thứ Năm':'Thursday','Thứ Sáu':'Friday',
+});
+
 const COUNT_TERMS = Object.freeze({
   'học sinh':'students', 'giáo viên':'teachers', 'lớp':'classes',
   'hoạt động':'activities', 'yêu cầu':'requests', 'sự kiện':'events',
@@ -49,6 +61,7 @@ const DYNAMIC_UI = [
 // Returning null tells the caller to preserve the original content untouched.
 export function lookupLegacyUiEnglish(source) {
   if (!source || typeof source !== 'string') return null;
+  if (Object.hasOwn(WEEKLY_DAILY_EN, source)) return WEEKLY_DAILY_EN[source];
   if (Object.hasOwn(JUDGING_UI_EN, source)) return JUDGING_UI_EN[source];
   if (Object.hasOwn(LEGACY_SITE_EN, source)) return LEGACY_SITE_EN[source];
   if (Object.hasOwn(GALLERY_CREATOR_EN, source)) return GALLERY_CREATOR_EN[source];
