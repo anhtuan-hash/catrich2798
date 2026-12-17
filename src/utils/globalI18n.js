@@ -4,6 +4,8 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Kiểm tra lỗi CSV": "Check CSV errors",
+  "Tải báo cáo lỗi CSV": "Download CSV error report",
   "Nhập một file CSV cho toàn bộ lịch công bố. Hệ thống tự ghép từng dòng với bài tương ứng, không phụ thuộc bộ lọc hiện tại.": "Import one CSV file across the publication calendar. Rows are automatically matched to lessons regardless of the current filters.",
   "Tải CSV mẫu trống": "Download blank CSV template",
   "Tải CSV mẫu theo lịch học": "Download calendar CSV template",
