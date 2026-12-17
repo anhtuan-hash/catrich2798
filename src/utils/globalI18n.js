@@ -4,6 +4,16 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Biểu đồ điểm học sinh": "Student score chart",
+  "Sắp xếp biểu đồ": "Chart order",
+  "Theo danh sách": "Roster order",
+  "Điểm cao đến thấp": "Highest to lowest",
+  "Điểm thấp đến cao": "Lowest to highest",
+  "TB điểm học sinh": "Mean student score",
+  "Trung bình điểm của các học sinh có điểm": "Average across students with scores",
+  "Điểm trung bình từng học sinh": "Mean score per student",
+  "TB nhóm": "Group mean",
+  "Chỉ sử dụng điểm từ kết quả hợp lệ trong thống kê hiện tại. Không tính dữ liệu dự kiến hoặc mô phỏng.": "Uses only valid results in the current statistics. Planned or simulated data is excluded.",
   "Theo dõi lịch dự kiến": "Planned timeline",
   "Dự kiến hôm nay": "Scheduled today",
   "Đến giờ hôm nay": "Scheduled time reached today",
