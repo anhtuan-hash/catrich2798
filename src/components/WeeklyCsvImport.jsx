@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {supabase} from '../utils/supabase.js';
 import {WEEKLY_PRACTICE_CLASSES} from '../utils/weeklyPractice.js';
 import {buildRosterIndex,isUniqueRosterEntry,rosterIdentityKey,isSimulationEvidence} from '../utils/weeklyCsvRoster.mjs';
+import {decodeWeeklyCsv} from '../utils/weeklyCsvFormat.mjs';
 const TABLE='weekly_practice_csv_imports', BATCH=500, MAX_ROWS=200000;
 const clean=v=>String(v??'').trim().normalize('NFC');
 const MASTER_HEADERS=['Bài luyện tập','Họ và tên','Lớp','Thời điểm mở bài đầu tiên','Thời điểm mở bài gần nhất','Số lượt mở bài','Thời gian nộp','Thời lượng (giây)','Hình thức ghi nhận','Số hoạt động đã theo dõi','Điểm','Điểm tối đa','Số câu đúng','Tổng số câu','Số lần nộp bài','Mã minh chứng','Đường dẫn ảnh xác nhận','Mã bài tập','Năm học'];
@@ -52,27 +53,15 @@ async function loadRosters(){
 }
 const key=(name,cls,date)=>JSON.stringify([clean(name).toLowerCase(),clean(cls),new Date(date).toISOString()]);
 export function parseSubmissionCsv(source,catalog,seen=new Set(),rosters=null,diagnostic=false) {
-  const input=String(source).replace(/^\uFEFF/,'');
-  const rows=[];let row=[],cell='',quoted=false,closed=false;
-  for(let i=0;i<input.length;i++){
-    const ch=input[i];
-    if(quoted){if(ch==='"'){if(input[i+1]==='"'){cell+='"';i++;}else{quoted=false;closed=true;}}else cell+=ch;continue;}
-    if(ch===','){row.push(cell);cell='';closed=false;continue;}
-    if(ch==='\r'||ch==='\n'){if(ch==='\r'&&input[i+1]==='\n')i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell='';closed=false;continue;}
-    if(ch==='"'&&!cell&&!closed){quoted=true;continue;}
-    if(closed||ch==='"')throw Error('CSV có dấu ngoặc kép không hợp lệ.');
-    cell+=ch;
-  }
-  if(quoted)throw Error('CSV có trường chưa đóng dấu ngoặc kép.');
-  row.push(cell);if(row.some(x=>x.trim()))rows.push(row);
+  const required=["Bài luyện tập","Họ và tên","Lớp","Thời gian nộp","Thời lượng (giây)","Điểm","Điểm tối đa"];
+  const decoded=decodeWeeklyCsv(source,required),rows=decoded.rows;
   const headers=rows.shift()?.map(clean)||[];
-  const required=['Bài luyện tập','Họ và tên','Lớp','Thời gian nộp','Thời lượng (giây)','Điểm','Điểm tối đa'];
   const missing=required.filter(h=>!headers.includes(h)), repeated=[...new Set(headers.filter((h,j)=>headers.indexOf(h)!==j))];
   if(missing.length||repeated.length)throw Error('Dòng 1: '+(headers.length===1?'CSV chỉ đọc được 1 cột. Kiểm tra dấu phân cách hoặc CSV lồng trong một ô. ':'')+(missing.length?'Thiếu cột: '+missing.join(' | ')+'. ':'')+(repeated.length?'Cột trùng: '+repeated.join(' | '):''));
   if(!rows.length||rows.length>MAX_ROWS)throw Error('Mỗi file cần từ 1 đến 200.000 dòng dữ liệu.');
   const byTitle=new Map(), byId=new Map();
   for(const item of catalog){const title=clean(item.title);byTitle.set(title,[...(byTitle.get(title)||[]),item]);byId.set(String(item.id),item);}
-  let duplicates=0,blank=0;const valid=[],issues=[]; const warnings=[];
+  let duplicates=0,blank=0;const valid=[],issues=[]; const warnings=[...decoded.warnings];
   const extraHeaders=headers.filter(h=>!MASTER_HEADERS.includes(h)); if(extraHeaders.length)warnings.push('Cột ngoài mẫu: '+extraHeaders.join(' | '));
   const rosterNames=rosters===null?null:buildRosterIndex(rosters);
   const resultFields=MASTER_HEADERS.filter(h=>!['Bài luyện tập','Họ và tên','Lớp','Mã bài tập','Năm học'].includes(h));
@@ -80,7 +69,7 @@ export function parseSubmissionCsv(source,catalog,seen=new Set(),rosters=null,di
   const suggestions=new Map();
   for(const entry of (rosterNames||new Map()).values()){if(!isUniqueRosterEntry(entry))continue;const k=JSON.stringify([clean(entry.year),clean(entry.cls),foldName(entry.name)]);if(!suggestions.has(k))suggestions.set(k,new Set());suggestions.get(k).add(entry.name);}
   rows.forEach((cells,index)=>{try{
-    if(cells.length!==headers.length)throw Error('Dòng '+(index+2)+': số cột không đúng.');
+    if(cells.length!==headers.length)throw Error('Dòng '+(index+2)+': số cột không đúng (cần '+headers.length+', đọc được '+cells.length+').');
     const data=Object.fromEntries(headers.map((h,j)=>[h,clean(cells[j])]));
     const name=data['Họ và tên'],cls=data['Lớp'],date=data['Thời gian nộp'];
     if(resultFields.every(h=>!data[h])){blank++;return;}
@@ -95,7 +84,8 @@ export function parseSubmissionCsv(source,catalog,seen=new Set(),rosters=null,di
     if(name.length<2||name.length>120||!WEEKLY_PRACTICE_CLASSES.includes(cls)||!cls.startsWith(String(item.grade)+'.')||!validDate||!/^\d+$/.test(data['Thời lượng (giây)'])||!Number.isInteger(duration)||duration<0||duration>604800||!((sc===null&&max===null)||(Number.isFinite(sc)&&Number.isFinite(max)&&sc!==null&&max!==null&&sc>=0&&max>0&&sc<=max)))throw Error('Dòng '+(index+2)+': sai bài, lớp, thời gian, họ tên hoặc điểm.');
     const stamp=new Date(date).toISOString(), k=JSON.stringify([item.id,key(name,cls,stamp)]);
     const provenance=headers.filter(h=>/phạm vi sử dụng|nguồn|hình thức ghi nhận|mô phỏng|simulation/i.test(h)).map(h=>h+' '+data[h]).join(' ');
-    if(/mô phỏng|simulation|synthetic|sandbox|giả định|kiểm thử/i.test(provenance)||isSimulationEvidence(data['Mã minh chứng']))throw Error('Dòng '+(index+2)+': dữ liệu có nhãn mô phỏng/kiểm thử, không nhập vào hồ sơ thực tế.');
+    if(isSimulationEvidence(data['Mã minh chứng']))throw Error('Dòng '+(index+2)+': cột Mã minh chứng có tiền tố SIM; chỉ dùng kiểm thử Sandbox, không nhập hồ sơ thực tế.');
+    if(/mô phỏng|simulation|synthetic|sandbox|giả định|kiểm thử/i.test(provenance))throw Error('Dòng '+(index+2)+': thông tin nguồn hoặc phạm vi sử dụng có nhãn mô phỏng/kiểm thử; không nhập hồ sơ thực tế.');
     if(Date.parse(stamp)>Date.now())throw Error('Dòng '+(index+2)+': thời gian nộp trong tương lai.');
     const metadata=readExtras(data,stamp,index+2);
     if(seen.has(k)){duplicates++;return;}
