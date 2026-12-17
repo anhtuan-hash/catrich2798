@@ -4,6 +4,14 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Lưu chờ xác thực": "Save for verification",
+  "Kho chờ xác thực CSV": "CSV verification queue",
+  "Tệp CSV": "CSV file",
+  "Lý do chờ": "Review reason",
+  "Thời điểm lưu": "Saved at",
+  "bản ghi chờ xác thực": "records awaiting verification",
+  "Không tính vào thống kê": "Excluded from statistics",
+  "bản ghi chờ đối chiếu; không tự động tính vào thống kê.": "records awaiting review; not automatically included in statistics.",
   "Đưa vào thống kê": "Include in statistics",
   "Thời điểm đưa vào thống kê": "Statistics publication time",
   "Kết quả CSV được hiển thị với nguồn TTCM. Cột Thời điểm đưa vào thống kê (ISO 8601, có múi giờ) cho phép hẹn công bố kết quả đã hoàn thành; ngày nộp phải là ngày thực tế. Nhật ký và ảnh gốc được giữ riêng.": "CSV results retain department provenance. The statistics publication time (ISO 8601 with time zone) schedules publication of completed results; the submission date must be the actual date. Original logs and images remain separate.",
