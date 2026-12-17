@@ -4,6 +4,9 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Giáo viên": "Teacher",
+  "Tất cả giáo viên": "All teachers",
+  " (chưa phân công lớp)": " (no assigned classes)",
   "Import Excel toàn lịch": "Calendar-wide Excel import",
   "Chọn file Excel": "Choose Excel file",
   "Tải mẫu Excel": "Download Excel template",
