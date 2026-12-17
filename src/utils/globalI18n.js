@@ -4,6 +4,9 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Kết quả học tập": "Learning results",
+  "Dữ liệu mô phỏng": "Simulation data",
+  "MÔ PHỎNG — Không phải kết quả học tập thực tế. Bao gồm lịch kiểm thử tương lai.": "SIMULATION — Not actual learning outcomes. Includes future test schedules.",
   "Thống kê học tập": "Learning analytics",
   "Tất cả tuần": "All weeks",
   "Đang tổng hợp thống kê…": "Compiling statistics…",
