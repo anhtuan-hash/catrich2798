@@ -108,14 +108,14 @@ export async function loadWeeklyCsvResults(practiceId) {
   if(!practiceId)return {rows,truncated:false};
   for(let from=0;from<MAX_COMPACT_ROWS;from+=PAGE_SIZE){
     const {data,error}=await client.from('weekly_practice_csv_imports')
-      .select('id,practice_id,student_name,class_code,submitted_at,duration_seconds,score,max_score,recognition,imported_at')
+      .select('id,practice_id,student_name,class_code,submitted_at,duration_seconds,score,max_score,recognition,imported_at,import_metadata')
       .eq('practice_id',practiceId).order('submitted_at',{ascending:false}).order('id',{ascending:false})
       .range(from,Math.min(from+PAGE_SIZE,MAX_COMPACT_ROWS)-1);
     if(error)throw error;
     rows.push(...(data||[]));
     if(!data||data.length<PAGE_SIZE)break;
   }
-  return {rows:rows.map(r=>({...r,id:'csv-'+r.id,archive_id:r.id,created_at:r.submitted_at,proof_path:'',source:'teacher_csv',future_at_import:!Number.isFinite(Date.parse(r.imported_at))||Date.parse(r.submitted_at)>Date.parse(r.imported_at)||Date.parse(r.submitted_at)>Date.now()})),truncated:rows.length>=MAX_COMPACT_ROWS};
+  return {rows:rows.map(r=>({...r,id:'csv-'+r.id,archive_id:r.id,created_at:r.submitted_at,proof_path:'',metadata:r.import_metadata||{},correct_count:r.import_metadata?.correct_count??null,question_count:r.import_metadata?.question_count??null,source:'teacher_csv',future_at_import:!Number.isFinite(Date.parse(r.imported_at))||Date.parse(r.submitted_at)>Date.parse(r.imported_at)||Date.parse(r.submitted_at)>Date.now()})),truncated:rows.length>=MAX_COMPACT_ROWS};
 }
 export function mergeWeeklyCsvResults(direct, imported){
   const identity=r=>JSON.stringify([String(r.practice_id||''),String(r.student_name||'').trim().normalize('NFC').toLowerCase(),String(r.class_code||''),Date.parse(r.created_at)]);
@@ -240,23 +240,27 @@ function csvCell(value) {
 
 export function buildWeeklyPracticeResultsCsv(item, results, itemMap = null) {
   const headings = [
-    'Bài luyện tập', 'Họ và tên', 'Lớp', 'Thời gian nộp', 'Thời lượng (giây)',
-    'Hình thức ghi nhận', 'Số hoạt động đã theo dõi', 'Điểm', 'Điểm tối đa', 'Số câu đúng', 'Tổng số câu', 'Mã minh chứng', 'Đường dẫn ảnh xác nhận', 'Mã bài tập', 'Năm học', 'Ngày công bố', 'Nguồn dữ liệu', 'Ngày nhập CSV', 'Trạng thái thời điểm nộp',
+    'Bài luyện tập', 'Họ và tên', 'Lớp', 'Thời điểm mở bài đầu tiên', 'Thời điểm mở bài gần nhất', 'Số lượt mở bài', 'Thời gian nộp', 'Thời lượng (giây)',
+    'Hình thức ghi nhận', 'Số hoạt động đã theo dõi', 'Điểm', 'Điểm tối đa', 'Số câu đúng', 'Tổng số câu', 'Số lần nộp bài', 'Mã minh chứng', 'Đường dẫn ảnh xác nhận', 'Mã bài tập', 'Năm học', 'Ngày công bố', 'Nguồn dữ liệu', 'Ngày nhập CSV', 'Trạng thái thời điểm nộp',
   ];
   const dataRows = (results || []).map((row) => {const lesson=itemMap?.get(row.practice_id)||item;return [
     lesson?.title || '',
     row.student_name || '',
     row.class_code || '',
+    row.source==='teacher_csv'?row.metadata?.first_open_at??'':'',
+    row.source==='teacher_csv'?row.metadata?.last_open_at??'':'',
+    row.source==='teacher_csv'?row.metadata?.open_count??'':'',
     row.created_at || '',
     row.duration_seconds ?? '',
     row.source==='teacher_csv'?(row.recognition||'Ghi nhận CSV'):row.metadata?.recognition_mode==='viewing'?'Đã theo dõi':row.metadata?.partial_submission?'Nộp sớm chưa chấm':row.score!=null?'Có điểm':'Xác nhận',
-    row.metadata?.viewed_activities?.length ?? '',
+    row.source==='teacher_csv'?row.metadata?.viewed_count??'':row.metadata?.viewed_activities?.length??'',
     row.score ?? '',
     row.max_score ?? '',
     row.correct_count ?? '',
     row.question_count ?? '',
-    row.metadata?.proofCode || '',
-    row.proof_path || '',
+    row.source==='teacher_csv'?row.metadata?.submission_count??'':'',
+    row.source==='teacher_csv'?row.metadata?.evidence_code??'':row.metadata?.proofCode||'',
+    row.source==='teacher_csv'?row.metadata?.evidence_reference??'':row.proof_path||'',
     lesson?.id || row.practice_id || '', lesson?.school_year || '', lesson?.opens_at || '', row.source==='teacher_csv'?'CSV · TTCM':'Nộp trực tiếp', row.imported_at||'', row.future_at_import?'Ngày nộp sau ngày nhập':'',
   ];});
   return `\uFEFF${[headings, ...dataRows].map((row) => row.map(csvCell).join(',')).join('\r\n')}`;
