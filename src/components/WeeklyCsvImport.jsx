@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {supabase} from '../utils/supabase.js';
 import {WEEKLY_PRACTICE_CLASSES} from '../utils/weeklyPractice.js';
 import {isSimulationEvidence} from '../utils/weeklyCsvRoster.mjs';
+import {createXlsxBlob} from '../utils/simpleXlsx.js';
 const TABLE='weekly_practice_csv_imports', BATCH=500, MAX_ROWS=100000;
 const clean=v=>String(v??'').trim().normalize('NFC');
 const key=(name,cls,date)=>JSON.stringify([clean(name).toLowerCase(),clean(cls),new Date(date).toISOString()]);
@@ -42,7 +43,12 @@ function validateSubmissionRows(rows,catalog,seen=new Set()){
     const duration=Number(data['Thời lượng (giây)']);
     const sc=data['Điểm']===''?null:Number(data['Điểm']),max=data['Điểm tối đa']===''?null:Number(data['Điểm tối đa']);
     const validDate=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(date)&&Number.isFinite(Date.parse(date));
-    if(name.length<2||name.length>120||!WEEKLY_PRACTICE_CLASSES.includes(cls)||!cls.startsWith(String(item.grade)+'.')||!validDate||!/^\d+$/.test(data['Thời lượng (giây)'])||!Number.isInteger(duration)||duration<0||duration>604800||!((sc===null&&max===null)||(Number.isFinite(sc)&&Number.isFinite(max)&&sc!==null&&max!==null&&sc>=0&&max>0&&sc<=max)))throw Error('Dòng '+(index+2)+': sai bài, lớp, thời gian, họ tên hoặc điểm.');
+    const fail=msg=>{throw Error('Dòng '+(index+2)+': '+msg);};
+    if(name.length<2||name.length>120)fail('Họ và tên không hợp lệ.');
+    if(!WEEKLY_PRACTICE_CLASSES.includes(cls)||!cls.startsWith(String(item.grade)+'.'))fail('Lớp không khớp với khối của bài luyện tập.');
+    if(!validDate)fail('Thời gian nộp phải là Text, ví dụ 08/09/2026 17:25:40 hoặc 2026-09-08T17:25:40+07:00.');
+    if(!/^\d+$/.test(data['Thời lượng (giây)'])||!Number.isInteger(duration)||duration<0||duration>604800)fail('Thời lượng (giây) phải là số nguyên từ 0 đến 604800.');
+    if(!((sc===null&&max===null)||(Number.isFinite(sc)&&Number.isFinite(max)&&sc!==null&&max!==null&&sc>=0&&max>0&&sc<=max)))fail('Điểm phải từ 0 đến điểm tối đa; hoặc để trống cả hai cột điểm.');
     const stamp=new Date(date).toISOString();
     if(Date.parse(stamp)>Date.now())throw Error('Dòng '+(index+2)+': thời gian nộp không được ở tương lai.');
     const k=JSON.stringify([item.id,key(name,cls,stamp)]);
@@ -80,6 +86,34 @@ export function parseSubmissionExcelRows(matrix,catalog,seen=new Set()){
     rows.push(row);
   }
   return validateSubmissionRows(rows,catalog,seen);
+}
+function downloadSubmissionTemplate(){
+ const headers=EXCEL_HEADERS;
+ const examples=[
+ ['Term 1 | Grade 11 | Week 01 | Day 01','Học sinh ví dụ A','11.3','08/09/2026 17:25:40',840,8.5,10],
+ ['Term 1 | Grade 12 | Week 01 | Day 02','Học sinh ví dụ B','12.6','09/09/2026 18:10:00',720,7,10],
+ ['Term 1 | Grade 11 | Week 01 | Day 03','Học sinh ví dụ C','11.4','10/09/2026 17:40:15',650,'','']
+ ];
+ const rows=[
+ ['AUGUSTOPHILE / HƯỚNG DẪN NHẬP KẾT QUẢ'],
+ ['Chỉ điền sheet Ket_qua. Ví dụ dưới đây không phải kết quả học sinh.'],
+ ['Trường','Cách điền'],
+ ['Bài luyện tập','Sao chép đúng tên bài đã công bố trên web.'],
+ ['Họ và tên','Họ tên đúng với danh sách lớp chính thức.'],
+ ['Lớp','Định dạng Text, ví dụ 11.3.'],
+ ['Thời gian nộp','Định dạng Text: 08/09/2026 17:25:40 hoặc ISO 8601 có +07:00. Chỉ nhập thời điểm thực tế.'],
+ ['Thời lượng (giây)','Số nguyên không âm; 840 giây = 14 phút.'],
+ ['Điểm','Số từ 0 đến điểm tối đa; để trống cả hai cột điểm nếu chỉ ghi nhận hoàn thành.'],
+ ['Điểm tối đa','Ví dụ 10. Không nhập 8/10 vào cột Điểm.'],
+ [],
+ ['SAMPLE / DÒNG MINH HỌA — KHÔNG IMPORT'],
+ headers,...examples,[],
+ ['Chỉ điền Ket_qua từ dòng 2. Không đổi tên sheet hoặc thêm cột.']
+ ];
+ const widths=[43,27,12,34,21,13,15], cellStyles={};
+ for(let r=2;r<=201;r++)for(const c of ['A','B','C','D'])cellStyles[c+r]=9;
+ const blob=createXlsxBlob([{name:'Ket_qua',rows:[headers,...Array.from({length:200},()=>Array(7).fill(''))],freezeRows:1,columnWidths:widths,rowStyles:{1:4},cellStyles,rowHeights:{1:30}},{name:'Huong_dan',rows,columnWidths:widths,rowStyles:{1:2,2:7,3:4,12:7,13:4,14:5,15:5,16:5},rowHeights:{1:30,2:30,7:30,9:30,12:28,13:28},merges:['A1:G1','A2:G2','B4:G4','B5:G5','B6:G6','B7:G7','B8:G8','B9:G9','B10:G10','A12:G12','A18:G18']}]);
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='AUGUSTOPHILE_MAU_NHAP_KET_QUA_V2.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 async function readSubmissionExcel(file,catalog,seen){
   if(!/\.xlsx$/i.test(file.name))throw Error('Chỉ hỗ trợ file Excel .xlsx.');
@@ -160,7 +194,7 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
     <div className="wd-csv-head"><div><h3>Import Excel toàn lịch</h3><p>Nhập một hoặc nhiều file Excel theo mẫu 7 cột cho toàn bộ lịch công bố. Hệ thống tự ghép bài và kiểm tra dữ liệu.</p></div><button type="button" disabled={busy} onClick={onClose}>Đóng</button></div>
     <p>{catalog.length} {'bài trong lịch'} · {'Tất cả khối, học kỳ và tuần'}</p>
     <input ref={inputRef} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden onChange={choose}/>
-    <div className="wd-csv-actions"><button type="button" disabled={!loaded||busy||!catalog.length} onClick={()=>inputRef.current?.click()}>Chọn file Excel</button><a className="wd-excel-template" href="/templates/AUGUSTOPHILE_MAU_NHAP_KET_QUA.xlsx" download="AUGUSTOPHILE_MAU_NHAP_KET_QUA.xlsx">Tải mẫu Excel</a>{preview&&<button type="button" disabled={busy||!preview.valid.length} onClick={save}>Xác nhận import</button>}</div>
+    <div className="wd-csv-actions"><button type="button" disabled={!loaded||busy||!catalog.length} onClick={()=>inputRef.current?.click()}>Chọn file Excel</button><button type="button" className="wd-excel-template" onClick={downloadSubmissionTemplate}>Tải mẫu Excel</button>{preview&&<button type="button" disabled={busy||!preview.valid.length} onClick={save}>Xác nhận import</button>}</div>
     <p>Kết quả Excel hợp lệ được tổng hợp cùng bài nộp trực tiếp; thông tin nhập được lưu nội bộ.</p>
     {progress&&<div><progress max={progress.total||1} value={progress.done}/><small>{progress.done}/{progress.total}</small></div>}
     {message&&<p role="status">{message}</p>}
