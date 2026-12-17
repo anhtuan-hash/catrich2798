@@ -108,8 +108,8 @@ export async function loadWeeklyCsvResults(practiceId) {
   if(!practiceId)return {rows,truncated:false};
   for(let from=0;from<MAX_COMPACT_ROWS;from+=PAGE_SIZE){
     const {data,error}=await client.from('weekly_practice_csv_imports')
-      .select('id,practice_id,student_name,class_code,submitted_at,duration_seconds,score,max_score,recognition,imported_at,import_metadata')
-      .eq('practice_id',practiceId).order('submitted_at',{ascending:false}).order('id',{ascending:false})
+      .select('id,practice_id,student_name,class_code,submitted_at,duration_seconds,score,max_score,recognition,imported_at,import_metadata,statistics_publish_at')
+       .eq('practice_id',practiceId).or('statistics_publish_at.is.null,statistics_publish_at.lte.'+new Date().toISOString()).order('submitted_at',{ascending:false}).order('id',{ascending:false})
       .range(from,Math.min(from+PAGE_SIZE,MAX_COMPACT_ROWS)-1);
     if(error)throw error;
     rows.push(...(data||[]));
@@ -241,7 +241,7 @@ function csvCell(value) {
 export function buildWeeklyPracticeResultsCsv(item, results, itemMap = null) {
   const headings = [
     'Bài luyện tập', 'Họ và tên', 'Lớp', 'Thời điểm mở bài đầu tiên', 'Thời điểm mở bài gần nhất', 'Số lượt mở bài', 'Thời gian nộp', 'Thời lượng (giây)',
-    'Hình thức ghi nhận', 'Số hoạt động đã theo dõi', 'Điểm', 'Điểm tối đa', 'Số câu đúng', 'Tổng số câu', 'Số lần nộp bài', 'Mã minh chứng', 'Đường dẫn ảnh xác nhận', 'Mã bài tập', 'Năm học', 'Ngày công bố', 'Nguồn dữ liệu', 'Ngày nhập CSV', 'Trạng thái thời điểm nộp',
+    'Hình thức ghi nhận', 'Số hoạt động đã theo dõi', 'Điểm', 'Điểm tối đa', 'Số câu đúng', 'Tổng số câu', 'Số lần nộp bài', 'Mã minh chứng', 'Đường dẫn ảnh xác nhận', 'Mã bài tập', 'Năm học', 'Ngày công bố', 'Nguồn dữ liệu', 'Ngày nhập CSV', 'Trạng thái thời điểm nộp', 'Thời điểm đưa vào thống kê',
   ];
   const dataRows = (results || []).map((row) => {const lesson=itemMap?.get(row.practice_id)||item;return [
     lesson?.title || '',
@@ -261,7 +261,7 @@ export function buildWeeklyPracticeResultsCsv(item, results, itemMap = null) {
     row.source==='teacher_csv'?row.metadata?.submission_count??'':'',
     row.source==='teacher_csv'?row.metadata?.evidence_code??'':row.metadata?.proofCode||'',
     row.source==='teacher_csv'?row.metadata?.evidence_reference??'':row.proof_path||'',
-    lesson?.id || row.practice_id || '', lesson?.school_year || '', lesson?.opens_at || '', row.source==='teacher_csv'?'CSV · TTCM':'Nộp trực tiếp', row.imported_at||'', row.future_at_import?'Ngày nộp sau ngày nhập':'',
+    lesson?.id || row.practice_id || '', lesson?.school_year || '', lesson?.opens_at || '', row.source==='teacher_csv'?'CSV · TTCM':'Nộp trực tiếp', row.imported_at||'', row.future_at_import?'Ngày nộp sau ngày nhập':'', row.statistics_publish_at||'',
   ];});
   return `\uFEFF${[headings, ...dataRows].map((row) => row.map(csvCell).join(',')).join('\r\n')}`;
 }
