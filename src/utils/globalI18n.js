@@ -4,6 +4,22 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Nhập một file CSV cho toàn bộ lịch công bố. Hệ thống tự ghép từng dòng với bài tương ứng, không phụ thuộc bộ lọc hiện tại.": "Import one CSV file across the publication calendar. Rows are automatically matched to lessons regardless of the current filters.",
+  "Tải CSV mẫu trống": "Download blank CSV template",
+  "Tải CSV mẫu theo lịch học": "Download calendar CSV template",
+  "Tương tác theo dữ liệu CSV": "CSV-reported activity",
+  "Số lượt do nguồn nhập cung cấp, không phải nhật ký thiết bị.": "Counts provided by the import source, not device logs.",
+  "Lượt mở bài:": "Lesson opens:",
+  "Hoạt động đã theo dõi:": "Activities viewed:",
+  "Lượt nộp:": "Submissions:",
+  "Thời điểm mở bài đầu tiên": "First lesson open",
+  "Thời điểm mở bài gần nhất": "Latest lesson open",
+  "Số lượt mở bài": "Lesson open count",
+  "Số hoạt động đã theo dõi": "Activities viewed",
+  "Số câu đúng": "Correct answers",
+  "Số lần nộp bài": "Submission count",
+  "Mã minh chứng": "Evidence code",
+  "Đường dẫn ảnh xác nhận": "Evidence image reference",
   "Xóa dữ liệu CSV": "Delete CSV records",
   "Xóa tất cả kết quả": "Delete all results",
   "Xóa nhật ký từng bài": "Clear individual lesson logs",
