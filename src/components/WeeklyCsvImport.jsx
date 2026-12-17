@@ -94,7 +94,7 @@ export function parseSubmissionCsv(source,catalog,seen=new Set(),rosters=null,di
     if(seen.has(k)){duplicates++;return;}
     seen.add(k);valid.push({practice_id:item.id,student_name:name,class_code:cls,submitted_at:stamp,duration_seconds:duration,score:sc,max_score:max,recognition:clean(data['Hình thức ghi nhận']).slice(0,120),import_metadata:metadata,statistics_publish_at:statisticsPublishAt});
   }catch(err){if(!diagnostic)throw err;issues.push({line:index+2,message:err.message});}});
-  return {valid,duplicates,blank,total:rows.length,issues,warnings};
+  return {valid,duplicates,blank,total:rows.length,issues,warnings,rawHeaders:headers,rawRows:rows};
 }
 
 async function loadCatalog(items){
@@ -115,31 +115,35 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
   const [rosters,setRosters]=useState([]),[catalog,setCatalog]=useState([]),[stored,setStored]=useState([]),[archiveCount,setArchiveCount]=useState(0),[preview,setPreview]=useState(null),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[message,setMessage]=useState(''),[progress,setProgress]=useState(null);
   const inputRef=useRef(null),diagnosticRef=useRef(null),lock=useRef(false);
   const [report,setReport]=useState(null);
+  const [reviewPreview,setReviewPreview]=useState(null),[reviewCount,setReviewCount]=useState(0),[reviewRows,setReviewRows]=useState([]);
   const names=new Map(catalog.map(i=>[i.id,i.title]));
   const dates=new Map(catalog.map(i=>[i.id,i.opens_at]));
   const formatTime=v=>v?new Date(v).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):'—';
   async function archive(){
     const {data,error,count}=await supabase.from(TABLE).select('id,practice_id,student_name,class_code,submitted_at,duration_seconds,score,max_score,recognition,statistics_publish_at',{count:'exact'}).order('imported_at',{ascending:false}).limit(100);
     if(error)throw error;setStored(data||[]);setArchiveCount(count??data?.length??0);
+    const pending=await supabase.from('weekly_practice_csv_review_queue').select('id,source_file,row_number,reason,created_at',{count:'exact'}).order('id',{ascending:false}).limit(20);
+    if(pending.error)throw pending.error;setReviewCount(pending.count??0);setReviewRows(pending.data||[]);
   }
   useEffect(()=>{let live=true;Promise.all([loadCatalog(items),loadRosters()]).then(async ([rows,rosterRows])=>{if(!live)return;setCatalog(rows);setRosters(rosterRows);await archive();if(live)setLoaded(true);}).catch(e=>{if(live)setMessage(e.message);});return()=>{live=false;};},[items]);
   function begin(){lock.current=true;setBusy(true);onBusy?.(true);setMessage('');}
   function end(){lock.current=false;setBusy(false);setProgress(null);onBusy?.(false);}
   async function choose(e,inspectOnly=false){
     const files=Array.from(e.target.files||[]);e.target.value='';if(!files.length||lock.current)return;
-    setPreview(null);setReport(null);begin();
+    setPreview(null);setReviewPreview(null);setReport(null);begin();
     try{
       if(files.reduce((sum,f)=>sum+f.size,0)>100*1024*1024)throw Error('Tổng dung lượng CSV vượt quá 100 MB.');
-      const seen=new Set(),valid=[],issues=[],warnings=[];let duplicates=0,total=0,blank=0;
+      const seen=new Set(),valid=[],issues=[],warnings=[],reviewFiles=[];let duplicates=0,total=0,blank=0;
       for(const file of files){
         let parsed;
         try{parsed=parseSubmissionCsv(await file.text(),catalog,seen,rosters,true);}catch(err){setReport({file:file.name,total:0,valid:0,duplicates:0,blank:0,issues:[{line:1,message:err.message}],warnings:[]});throw Error(file.name+': '+err.message);}
         issues.push(...parsed.issues);warnings.push(...parsed.warnings);
+        reviewFiles.push({file:file.name,headers:parsed.rawHeaders,rows:parsed.rawRows,issues:parsed.issues});
         valid.push(...parsed.valid);duplicates+=parsed.duplicates;blank+=parsed.blank;total+=parsed.total;
         if(total>MAX_ROWS)throw Error('Tối đa 200.000 dòng trong một lần import.');
       }
       setReport({file:files[0].name,total,valid:valid.length,duplicates,blank,issues,warnings});
-      if(issues.length){setMessage('Có '+issues.length+' dòng lỗi. Chưa ghi dữ liệu. Tải báo cáo để đối chiếu.');return;}
+      if(issues.length){setMessage('Có '+issues.length+' dòng cần đối chiếu. Có thể lưu toàn bộ file vào kho chờ xác thực, không tính vào thống kê.');if(!inspectOnly)setReviewPreview({files:reviewFiles,total});return;}
       if(inspectOnly){setMessage('Đã kiểm tra cục bộ toàn bộ file. Chưa ghi dữ liệu; chưa kiểm tra trùng với kho trên máy chủ.');return;}
       const eligible=[];
       for(let offset=0;offset<valid.length;offset+=BATCH){
@@ -150,6 +154,24 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
       }
       setPreview({valid:eligible,duplicates,total,blank,files:files.length});
     }catch(err){setMessage(err.message);}finally{end();}
+  }
+  async function saveReview(){
+    if(lock.current||!reviewPreview)return;
+    begin();let inserted=0,processed=0;
+    try{
+      for(const file of reviewPreview.files){
+        const reasons=new Map(file.issues.map(x=>[x.line,x.message]));
+        for(let offset=0;offset<file.rows.length;offset+=BATCH){
+          const part=file.rows.slice(offset,offset+BATCH).map((cells,j)=>({source_file:file.file,row_number:offset+j+2,reason:reasons.get(offset+j+2)||'Cùng file có bản ghi cần đối chiếu nguồn hoặc thời gian.',payload:{headers:file.headers,cells}}));
+          const {data,error}=await supabase.rpc('bes_weekly_csv_queue_review_batch',{p_rows:part});
+          if(error)throw error;
+          if(!Number.isInteger(data?.inserted))throw Error('Không nhận được kết quả lưu chờ.');
+          inserted+=data.inserted;processed+=part.length;setProgress({done:processed,total:reviewPreview.total});
+        }
+      }
+      setReviewPreview(null);await archive();
+      setMessage('Đã lưu '+inserted+' bản ghi chờ xác thực; '+(processed-inserted)+' dòng đã có trong kho chờ. Không thay đổi thống kê.');
+    }catch(err){setMessage('Đã lưu '+inserted+' bản ghi chờ trước khi gặp lỗi: '+err.message+'. Có thể xác nhận lại; các dòng trùng sẽ được bỏ qua.');}finally{end();}
   }
   async function save(){
     if(lock.current||!preview?.valid.length)return;begin();let inserted=0,processed=0;
@@ -168,12 +190,15 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
     <div className="wd-csv-head"><div><h3>Import CSV toàn lịch</h3><p>Nhập một file CSV cho toàn bộ lịch công bố. Hệ thống tự ghép từng dòng với bài tương ứng, không phụ thuộc bộ lọc hiện tại.</p></div><button type="button" disabled={busy} onClick={onClose}>Đóng</button></div>
     <p>{catalog.length} {'bài trong lịch'} · {'Tất cả khối, học kỳ và tuần'}</p>
     <input ref={inputRef} type="file" accept=".csv,text/csv" hidden onChange={e=>choose(e,false)}/><input ref={diagnosticRef} type="file" accept=".csv,text/csv" hidden onChange={e=>choose(e,true)}/>
-    <div className="wd-csv-actions"><button type="button" disabled={!loaded||busy||!catalog.length} onClick={()=>inputRef.current?.click()}>Chọn file CSV</button><button type="button" disabled={!loaded||busy||!catalog.length} onClick={()=>diagnosticRef.current?.click()}>Kiểm tra lỗi CSV</button><button type="button" disabled={!loaded||busy} onClick={()=>downloadMaster(buildMasterTemplate([],[]),'AUGUSTOPHILE_MASTER_BLANK.csv')}>Tải CSV mẫu trống</button><button type="button" disabled={!loaded||busy||!catalog.length||!rosters.length} onClick={()=>{try{const csv=buildMasterTemplate(catalog,rosters);if(csv.split('\r\n').length===1)throw Error('Không có bài tập và học sinh phù hợp.');downloadMaster(csv,'AUGUSTOPHILE_MASTER_CALENDAR.csv');}catch(e){setMessage(e.message);}}}>Tải CSV mẫu theo lịch học</button>{preview&&<button type="button" disabled={busy||!preview.valid.length} onClick={save}>Xác nhận import</button>}</div>
+    <div className="wd-csv-actions"><button type="button" disabled={!loaded||busy||!catalog.length} onClick={()=>inputRef.current?.click()}>Chọn file CSV</button><button type="button" disabled={!loaded||busy||!catalog.length} onClick={()=>diagnosticRef.current?.click()}>Kiểm tra lỗi CSV</button><button type="button" disabled={!loaded||busy} onClick={()=>downloadMaster(buildMasterTemplate([],[]),'AUGUSTOPHILE_MASTER_BLANK.csv')}>Tải CSV mẫu trống</button><button type="button" disabled={!loaded||busy||!catalog.length||!rosters.length} onClick={()=>{try{const csv=buildMasterTemplate(catalog,rosters);if(csv.split('\r\n').length===1)throw Error('Không có bài tập và học sinh phù hợp.');downloadMaster(csv,'AUGUSTOPHILE_MASTER_CALENDAR.csv');}catch(e){setMessage(e.message);}}}>Tải CSV mẫu theo lịch học</button>{preview&&<button type="button" disabled={busy||!preview.valid.length} onClick={save}>Xác nhận import</button>}{reviewPreview&&<button type="button" disabled={busy} onClick={saveReview}>Lưu chờ xác thực</button>}</div>
     <p>Kết quả CSV được hiển thị với nguồn TTCM. Cột Thời điểm đưa vào thống kê (ISO 8601, có múi giờ) cho phép hẹn công bố kết quả đã hoàn thành; ngày nộp phải là ngày thực tế. Nhật ký và ảnh gốc được giữ riêng.</p>
     {progress&&<div><progress max={progress.total||1} value={progress.done}/><small>{progress.done}/{progress.total}</small></div>}
     {message&&<p role="status">{message}</p>}
     {report&&<div className="wd-csv-preview"><h4>Kết quả kiểm tra CSV · {report.file}</h4><p>Tổng: {report.total} · Hợp lệ cục bộ: {report.valid} · Dòng lỗi: {report.issues.length} · Trùng trong file: {report.duplicates} · Chưa có kết quả: {report.blank}</p>{report.warnings.map((w,i)=><p key={i} role="status">{w}</p>)}{report.issues.length>0&&<><button type="button" onClick={()=>downloadMaster('\uFEFF'+[['Dòng','Lỗi'],...report.issues.map(x=>[x.line,x.message])].map(r=>r.map(v=>csvCell(/^[=+\-@]/.test(String(v))?"'"+v:v)).join(',')).join('\r\n'),'BRIAN_CSV_ERROR_REPORT.csv')}>Tải báo cáo lỗi CSV</button><p>Hiển thị 50 lỗi đầu tiên; báo cáo CSV chứa toàn bộ dòng lỗi. Đối chiếu tên chỉ là gợi ý, không tự động thay đổi danh tính.</p><div className="wd-csv-table"><table><thead><tr><th>Dòng</th><th>Lỗi</th></tr></thead><tbody>{report.issues.slice(0,50).map((x,i)=><tr key={i}><td>{x.line}</td><td>{x.message}</td></tr>)}</tbody></table></div></>}</div>}
     {preview&&<div className="wd-csv-preview"><p>{'File: '+preview.files+' · Tổng: '+preview.total+' · Hợp lệ: '+preview.valid.length+' · Trùng: '+preview.duplicates+' · Chưa có kết quả: '+preview.blank+' · Bài: '+groups.length}</p><div className="wd-csv-table"><table><thead><tr><th>Bài luyện tập</th><th>Ngày công bố</th><th>Số bản ghi</th></tr></thead><tbody>{groups.map(g=><tr key={g.id}><td>{names.get(g.id)}</td><td>{formatTime(dates.get(g.id))}</td><td>{g.count}</td></tr>)}</tbody></table></div><div className="wd-csv-table"><table><thead><tr><th>Bài luyện tập</th><th>Họ và tên</th><th>Lớp</th><th>Thời điểm gửi</th><th>Đưa vào thống kê</th><th>Điểm /10</th></tr></thead><tbody>{preview.valid.slice(0,20).map((r,j)=><tr key={j}><td>{names.get(r.practice_id)}</td><td>{r.student_name}</td><td>{r.class_code}</td><td>{formatTime(r.submitted_at)}</td><td>{r.statistics_publish_at?(Date.parse(r.statistics_publish_at)>Date.now()?'Chờ · ':'')+formatTime(r.statistics_publish_at):'Ngay'}</td><td>{r.score==null?'—':(10*r.score/r.max_score).toFixed(2)}</td></tr>)}</tbody></table></div></div>}
+    {reviewPreview&&<p role="status">{reviewPreview.total} {'bản ghi chờ đối chiếu; không tự động tính vào thống kê.'}</p>}
+    <h4>Kho chờ xác thực CSV</h4><p>{reviewCount} {'bản ghi chờ xác thực'} · {'Không tính vào thống kê'}</p>
+    {reviewRows.length>0&&<div className="wd-csv-table"><table><thead><tr><th>Tệp CSV</th><th>Dòng</th><th>Lý do chờ</th><th>Thời điểm lưu</th></tr></thead><tbody>{reviewRows.map(r=><tr key={r.id}><td>{r.source_file}</td><td>{r.row_number}</td><td>{r.reason}</td><td>{formatTime(r.created_at)}</td></tr>)}</tbody></table></div>}
     <h4>Kho dữ liệu Import CSV</h4><p>{archiveCount} {'bản ghi nhập lại'} · {'Hiển thị tối đa 100 bản ghi gần nhất'}</p>
     <div className="wd-csv-table"><table><thead><tr><th>Bài luyện tập</th><th>Họ và tên</th><th>Lớp</th><th>Thời điểm gửi</th><th>Đưa vào thống kê</th><th>Điểm /10</th></tr></thead><tbody>{stored.map(r=><tr key={r.id}><td>{names.get(r.practice_id)||r.practice_id}</td><td>{r.student_name}</td><td>{r.class_code}</td><td>{formatTime(r.submitted_at)}</td><td>{r.statistics_publish_at?(Date.parse(r.statistics_publish_at)>Date.now()?'Chờ · ':'')+formatTime(r.statistics_publish_at):'Ngay'}</td><td>{r.score==null?'—':(10*r.score/r.max_score).toFixed(2)}</td></tr>)}</tbody></table></div>
   </section>;
