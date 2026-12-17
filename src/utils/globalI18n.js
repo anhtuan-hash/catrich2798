@@ -4,6 +4,12 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Import Excel toàn lịch": "Calendar-wide Excel import",
+  "Chọn file Excel": "Choose Excel file",
+  "Tải mẫu Excel": "Download Excel template",
+  "Kho dữ liệu Import Excel": "Excel import archive",
+  "Nhập một hoặc nhiều file Excel theo mẫu 7 cột cho toàn bộ lịch công bố. Hệ thống tự ghép bài và kiểm tra dữ liệu.": "Import one or more Excel files using the seven-column template across the publication calendar. Lessons are matched and data validated automatically.",
+  "Kết quả Excel hợp lệ được tổng hợp cùng bài nộp trực tiếp; thông tin nhập được lưu nội bộ.": "Valid Excel results are aggregated with direct submissions; import provenance is retained internally.",
   "Kết quả học tập": "Learning results",
   "Dữ liệu mô phỏng": "Simulation data",
   "MÔ PHỎNG — Không phải kết quả học tập thực tế. Bao gồm lịch kiểm thử tương lai.": "SIMULATION — Not actual learning outcomes. Includes future test schedules.",
