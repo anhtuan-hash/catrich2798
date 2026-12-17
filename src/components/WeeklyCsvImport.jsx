@@ -65,9 +65,6 @@ async function readImportSource(file){
     return clean(value);
   }));
 }
-function downloadMaster(csv,name){
-  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
 async function loadRosters(){
   const all=[];
   for(let from=0;;from+=1000){
@@ -76,7 +73,7 @@ async function loadRosters(){
   }
 }
 const key=(name,cls,date)=>JSON.stringify([clean(name).toLowerCase(),clean(cls),new Date(date).toISOString()]);
-export function parseSubmissionCsv(source,catalog,seen=new Set(),rosters=null,diagnostic=false) {
+export function parseSubmissionCsv(source,catalog,seen=new Set(),rosters=null) {
   const required=["Bài luyện tập","Họ và tên","Lớp","Thời gian nộp","Thời lượng (giây)","Điểm","Điểm tối đa"];
   const decoded=Array.isArray(source)?{rows:source.slice(),warnings:[]}:decodeWeeklyCsv(source,required),rows=decoded.rows;
   const headers=rows.shift()?.map(clean)||[];
@@ -85,14 +82,13 @@ export function parseSubmissionCsv(source,catalog,seen=new Set(),rosters=null,di
   if(!rows.length||rows.length>MAX_ROWS)throw Error('Mỗi file cần từ 1 đến 200.000 dòng dữ liệu.');
   const byTitle=new Map(), byId=new Map();
   for(const item of catalog){const title=clean(item.title);byTitle.set(title,[...(byTitle.get(title)||[]),item]);byId.set(String(item.id),item);}
-  let duplicates=0,blank=0;const valid=[],issues=[]; const warnings=[...decoded.warnings];
-  const extraHeaders=headers.filter(h=>!MASTER_HEADERS.includes(h)&&h!=='Đường dẫn ảnh xác nhận'); if(extraHeaders.length)warnings.push('Cột ngoài mẫu: '+extraHeaders.join(' | '));
+  let duplicates=0,blank=0;const valid=[];
   const rosterNames=rosters===null?null:buildRosterIndex(rosters);
   const resultFields=MASTER_HEADERS.filter(h=>!['Bài luyện tập','Họ và tên','Lớp','Mã bài tập','Năm học','Thời điểm đưa vào thống kê'].includes(h));
   const foldName=v=>clean(v).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d').replace(/\s+/g,' ');
   const suggestions=new Map();
   for(const entry of (rosterNames||new Map()).values()){if(!isUniqueRosterEntry(entry))continue;const k=JSON.stringify([clean(entry.year),clean(entry.cls),foldName(entry.name)]);if(!suggestions.has(k))suggestions.set(k,new Set());suggestions.get(k).add(entry.name);}
-  rows.forEach((cells,index)=>{try{
+  rows.forEach((cells,index)=>{
     if(cells.length!==headers.length)throw Error('Dòng '+(index+2)+': số cột không đúng (cần '+headers.length+', đọc được '+cells.length+').');
     const data=Object.fromEntries(headers.map((h,j)=>[h,clean(cells[j])]));
     const name=data['Họ và tên'],cls=data['Lớp'],date=data['Thời gian nộp'];
@@ -117,8 +113,8 @@ export function parseSubmissionCsv(source,catalog,seen=new Set(),rosters=null,di
     const metadata=readExtras(data,stamp,index+2);
     if(seen.has(k)){duplicates++;return;}
     seen.add(k);valid.push({practice_id:item.id,student_name:name,class_code:cls,submitted_at:stamp,duration_seconds:duration,score:sc,max_score:max,recognition:clean(data['Hình thức ghi nhận']).slice(0,120),import_metadata:metadata,statistics_publish_at:statisticsPublishAt});
-  }catch(err){if(!diagnostic)throw err;issues.push({line:index+2,message:err.message});}});
-  return {valid,duplicates,blank,total:rows.length,issues,warnings,rawHeaders:headers,rawRows:rows};
+  });
+  return {valid,duplicates,blank,total:rows.length};
 }
 
 async function loadCatalog(items){
@@ -136,7 +132,8 @@ async function batch(rows,commit=false){
   return data;
 }
 export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
-  const [rosters,setRosters]=useState([]),[catalog,setCatalog]=useState([]),[stored,setStored]=useState([]),[archiveCount,setArchiveCount]=useState(0),[preview,setPreview]=useState(null),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[message,setMessage]=useState(''),[progress,setProgress]=useState(null);
+  const [rosters,setRosters]=useState([]);
+  const [catalog,setCatalog]=useState([]),[stored,setStored]=useState([]),[archiveCount,setArchiveCount]=useState(0),[preview,setPreview]=useState(null),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[message,setMessage]=useState(''),[progress,setProgress]=useState(null);
   const inputRef=useRef(null),lock=useRef(false);
   const names=new Map(catalog.map(i=>[i.id,i.title]));
   const dates=new Map(catalog.map(i=>[i.id,i.opens_at]));
@@ -159,36 +156,33 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
         try{
           const source=await readImportSource(file);
           const testSource=/(sandbox|simulation|synthetic|kiem[ _-]*thu|mo[ _-]*phong)/i.test(file.name.normalize('NFD').replace(/\p{M}/gu,''));
-          if(testSource)throw Error('Đã nhận dạng tệp kiểm thử hoặc mô phỏng. Không ghi vào kết quả học tập thực tế.');
-          parsed=parseSubmissionCsv(source,catalog,seen,rosters,false);
+          if(testSource)throw Error('Tệp mô phỏng chỉ dùng kiểm thử, không ghi vào kết quả học tập thực tế.');
+          parsed=parseSubmissionCsv(source,catalog,seen,rosters);
         }catch(err){throw Error(file.name+': '+err.message);}
-        valid.push(...parsed.valid);duplicates+=parsed.duplicates;blank+=parsed.blank;total+=parsed.total;
+        valid.push(...parsed.valid);duplicates+=parsed.duplicates;total+=parsed.total;blank+=parsed.blank;
         if(total>MAX_ROWS)throw Error('Tối đa 200.000 dòng trong một lần import.');
       }
       const eligible=[];
       for(let offset=0;offset<valid.length;offset+=BATCH){
-        const part=valid.slice(offset,offset+BATCH),result=await batch(part);
+        const part=valid.slice(offset,offset+BATCH), result=await batch(part);
         const dup=new Set(result.duplicates);duplicates+=dup.size;
         part.forEach((row,j)=>{if(!dup.has(j+1))eligible.push(row);});
         setProgress({done:Math.min(offset+BATCH,valid.length),total:valid.length});
       }
       setPreview({valid:eligible,duplicates,total,blank,files:files.length});
-      if(!eligible.length)setMessage('Không có bản ghi mới đủ điều kiện lưu.');
     }catch(err){setMessage(err.message);}finally{end();}
   }
   async function save(){
-    if(lock.current||!preview?.valid.length)return;
-    begin();let inserted=0,processed=0;
-    const eligible=preview.valid;
+    if(lock.current||!preview?.valid.length)return;begin();let inserted=0,processed=0;
     try{
-      for(let offset=0;offset<eligible.length;offset+=BATCH){
-        const part=eligible.slice(offset,offset+BATCH),result=await batch(part,true);
-        inserted+=result.inserted;processed+=part.length;setProgress({done:processed,total:eligible.length});
+      for(let offset=0;offset<preview.valid.length;offset+=BATCH){
+        const part=preview.valid.slice(offset,offset+BATCH),result=await batch(part,true);
+        inserted+=result.inserted;processed+=part.length;setProgress({done:processed,total:preview.valid.length});
       }
       setPreview(null);
-      setMessage('Đã lưu '+inserted+' kết quả hợp lệ; '+(eligible.length-inserted+preview.duplicates)+' dòng trùng; '+preview.blank+' dòng chưa có kết quả.');
+      setMessage('Đã lưu '+inserted+' bản ghi; bỏ qua '+(preview.total-preview.blank-inserted)+' dòng trùng.'+(preview.blank?' '+preview.blank+' dòng chưa có kết quả.':''));
       await archive();
-    }catch(err){setMessage('Đã lưu '+inserted+' kết quả trước khi gặp lỗi: '+err.message+'. Có thể xác nhận lại; hệ thống bỏ qua dữ liệu đã lưu.');}finally{if(inserted>0)onImported?.();end();}
+    }catch(err){setMessage('Đã lưu '+inserted+' bản ghi trước khi gặp lỗi: '+err.message+'. Có thể xác nhận lại; hệ thống sẽ bỏ qua các dòng đã lưu.');}finally{if(inserted>0)onImported?.();end();}
   }
   const groups=preview?Array.from(preview.valid.reduce((m,r)=>m.set(r.practice_id,(m.get(r.practice_id)||0)+1),new Map()),([id,count])=>({id,count})).sort((a,b)=>String(dates.get(a.id)||'').localeCompare(String(dates.get(b.id)||''))):[];
   return <section className="wd-csv-import wd-csv-calendar" aria-label={'Import Excel / CSV toàn lịch'}>
