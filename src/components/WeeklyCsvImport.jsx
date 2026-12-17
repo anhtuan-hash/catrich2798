@@ -141,7 +141,8 @@ async function batch(rows,commit=false,planning=false){
 export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
   const [catalog,setCatalog]=useState([]),[stored,setStored]=useState([]),[archiveCount,setArchiveCount]=useState(0),[preview,setPreview]=useState(null),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[message,setMessage]=useState(''),[progress,setProgress]=useState(null);
   const [planCount,setPlanCount]=useState(0),[plans,setPlans]=useState([]),[planMode,setPlanMode]=useState(false);
-  const inputRef=useRef(null),lock=useRef(false);
+  const inputRef=useRef(null),lock=useRef(false),selectedFiles=useRef([]);
+  const [fileNames,setFileNames]=useState([]);
   const names=new Map(catalog.map(i=>[i.id,i.title]));
   const dates=new Map(catalog.map(i=>[i.id,i.opens_at]));
   const formatTime=v=>v?new Date(v).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):'—';
@@ -155,6 +156,11 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
   function end(){lock.current=false;setBusy(false);setProgress(null);onBusy?.(false);}
   async function choose(e){
     const files=Array.from(e.target.files||[]);e.target.value='';if(!files.length||lock.current)return;
+    selectedFiles.current=files;setFileNames(files.map(f=>f.name));
+    await prepare(files,planMode);
+  }
+  async function prepare(files,mode){
+    if(!files.length||lock.current)return;
     setPreview(null);begin();
     try{
       if(files.reduce((sum,f)=>sum+f.size,0)>50*1024*1024)throw Error('Tổng dung lượng Excel vượt quá 50 MB.');
@@ -165,7 +171,7 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
           if(/(sandbox|simulation|synthetic|kiem[ _-]*thu|mo[ _-]*phong)/i.test(file.name.normalize('NFD').replace(/\p{M}/gu,'')))throw Error('Tệp kiểm thử không ghi vào kết quả học tập thực tế.');
           parsed=await readSubmissionExcel(file,catalog,seen);
         }catch(err){throw Error(file.name+': '+err.message);}
-        const planned=planMode||parsed.valid.some(row=>Date.parse(row.submitted_at)>Date.now());
+        const planned=mode||parsed.valid.some(row=>Date.parse(row.submitted_at)>Date.now());
         valid.push(...parsed.valid.map(row=>({...row,planned})));duplicates+=parsed.duplicates;total+=parsed.total;
         if(total>MAX_ROWS)throw Error('Tối đa 100.000 dòng trong một lần import.');
       }
@@ -186,7 +192,7 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
         const part=list.slice(offset,offset+BATCH),result=await batch(part,true,planned);
         if(planned)plannedInserted+=result.inserted;else inserted+=result.inserted;processed+=part.length;setProgress({done:processed,total:preview.valid.length});
       }}
-      setPreview(null);
+      setPreview(null);selectedFiles.current=[];setFileNames([]);
       setMessage('Đã lưu '+inserted+' kết quả và '+plannedInserted+' dòng dự kiến; bỏ qua '+(preview.total-inserted-plannedInserted)+' dòng trùng.');
       await archive();
     }catch(err){setMessage('Đã lưu '+(inserted+plannedInserted)+' bản ghi trước khi gặp lỗi: '+err.message+'. Có thể xác nhận lại; hệ thống sẽ bỏ qua các dòng đã lưu.');}finally{if(inserted+plannedInserted>0)onImported?.();end();}
@@ -197,8 +203,12 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
     <div className="wd-csv-head"><div><h3>Import Excel toàn lịch</h3><p>Nhập một hoặc nhiều file Excel theo mẫu 7 cột cho toàn bộ lịch công bố. Hệ thống tự ghép bài và kiểm tra dữ liệu.</p></div><button type="button" disabled={busy} onClick={onClose}>Đóng</button></div>
     <p>{catalog.length} {'bài trong lịch'} · {'Tất cả khối, học kỳ và tuần'}</p>
     <input ref={inputRef} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden onChange={choose}/>
-    <div className="wd-csv-actions"><button type="button" disabled={!loaded||busy||!catalog.length} onClick={()=>inputRef.current?.click()}>Chọn file Excel</button><button type="button" className="wd-excel-template" onClick={downloadSubmissionTemplate}>Tải mẫu Excel</button>{preview&&<button type="button" disabled={busy||!preview.valid.length} onClick={save}>Xác nhận import</button>}</div>
-    <label style={{display:'flex',alignItems:'center',gap:8,margin:'8px 0'}}><input type="checkbox" checked={planMode} disabled={busy} onChange={e=>{setPlanMode(e.target.checked);setPreview(null)}}/>Nhập kế hoạch dự kiến</label><p>Kết quả Excel hợp lệ được tổng hợp cùng bài nộp trực tiếp; thông tin nhập được lưu nội bộ.</p><p>Tệp có ngày tương lai được lưu toàn bộ vào kho dự kiến, không tính là bài đã hoàn thành.</p>
+    <div className="wd-csv-actions"><button type="button" disabled={!loaded||busy||!catalog.length} onClick={()=>inputRef.current?.click()}>Chọn file Excel</button><button type="button" className="wd-excel-template" onClick={downloadSubmissionTemplate}>Tải mẫu Excel</button><button type="button" style={{background:!busy&&preview?.valid.length?'#205443':undefined,color:!busy&&preview?.valid.length?'#fff':undefined}} disabled={busy||!preview?.valid.length} onClick={save}>Xác nhận import</button></div>
+    <label style={{display:'flex',alignItems:'center',gap:8,margin:'8px 0'}}><input type="checkbox" checked={planMode} disabled={busy} onChange={e=>{if(lock.current)return;const next=e.target.checked;setPlanMode(next);if(selectedFiles.current.length)void prepare(selectedFiles.current,next)}}/>Nhập kế hoạch dự kiến</label><p>Kết quả Excel hợp lệ được tổng hợp cùng bài nộp trực tiếp; thông tin nhập được lưu nội bộ.</p><p>Tệp có ngày tương lai được lưu toàn bộ vào kho dự kiến, không tính là bài đã hoàn thành.</p>
+    {fileNames.length>0&&<p style={{overflowWrap:'anywhere'}}>{'Excel: '+fileNames.join(', ')}</p>}
+    {!preview&&!busy&&!fileNames.length&&<p>Chọn file Excel để bật nút xác nhận.</p>}
+    {busy&&!progress&&<p role="status">Đang đọc và kiểm tra file Excel…</p>}
+    {preview&&!preview.valid.length&&<p role="status">Không có dòng mới để nhập.</p>}
     {progress&&<div><progress max={progress.total||1} value={progress.done}/><small>{progress.done}/{progress.total}</small></div>}
     {message&&<p role="status">{message}</p>}
     {preview&&<div className="wd-csv-preview"><p>{'File: '+preview.files+' · Tổng: '+preview.total+' · Hợp lệ: '+preview.valid.length+' · Trùng: '+preview.duplicates+' · Bài: '+groups.length+' · Dự kiến: '+preview.valid.filter(r=>r.planned).length}</p><div className="wd-csv-table"><table><thead><tr><th>Bài luyện tập</th><th>Ngày công bố</th><th>Số bản ghi</th></tr></thead><tbody>{groups.map(g=><tr key={g.id}><td>{names.get(g.id)}</td><td>{formatTime(dates.get(g.id))}</td><td>{g.count}</td></tr>)}</tbody></table></div><div className="wd-csv-table"><table><thead><tr><th>Bài luyện tập</th><th>Họ và tên</th><th>Lớp</th><th>Thời điểm gửi</th><th>Điểm /10</th></tr></thead><tbody>{preview.valid.slice(0,20).map((r,j)=><tr key={j}><td>{names.get(r.practice_id)}</td><td>{r.student_name}</td><td>{r.class_code}</td><td>{formatTime(r.submitted_at)}{r.planned?' · Dự kiến':''}</td><td>{r.score==null?'—':(10*r.score/r.max_score).toFixed(2)}</td></tr>)}</tbody></table></div></div>}
