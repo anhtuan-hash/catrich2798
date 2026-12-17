@@ -4,6 +4,9 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Đưa vào thống kê": "Include in statistics",
+  "Thời điểm đưa vào thống kê": "Statistics publication time",
+  "Kết quả CSV được hiển thị với nguồn TTCM. Cột Thời điểm đưa vào thống kê (ISO 8601, có múi giờ) cho phép hẹn công bố kết quả đã hoàn thành; ngày nộp phải là ngày thực tế. Nhật ký và ảnh gốc được giữ riêng.": "CSV results retain department provenance. The statistics publication time (ISO 8601 with time zone) schedules publication of completed results; the submission date must be the actual date. Original logs and images remain separate.",
   "Kiểm tra lỗi CSV": "Check CSV errors",
   "Tải báo cáo lỗi CSV": "Download CSV error report",
   "Nhập một file CSV cho toàn bộ lịch công bố. Hệ thống tự ghép từng dòng với bài tương ứng, không phụ thuộc bộ lọc hiện tại.": "Import one CSV file across the publication calendar. Rows are automatically matched to lessons regardless of the current filters.",
