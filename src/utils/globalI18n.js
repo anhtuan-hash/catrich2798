@@ -4,6 +4,18 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Theo dõi lịch dự kiến": "Planned timeline",
+  "Dự kiến hôm nay": "Scheduled today",
+  "Đến giờ hôm nay": "Scheduled time reached today",
+  "Đến giờ lũy kế": "Scheduled time reached to date",
+  "Mốc dự kiến tiếp theo": "Next scheduled time",
+  "Tự cập nhật mỗi phút theo giờ Việt Nam. Lịch dự kiến không xác nhận việc học sinh đã nộp bài.": "Updates every minute in Vietnam time. A scheduled record does not verify a student submission.",
+  "Dự kiến – chưa xác nhận": "Planned – unverified",
+  "Kết quả đã nhập": "Imported result",
+  "Kiểm thử": "Test data",
+  "Thời gian": "Time",
+  "Trạng thái": "Status",
+  "kết quả": "results",
   "Chọn file Excel để bật nút xác nhận.": "Choose an Excel file to enable confirmation.",
   "Đang đọc và kiểm tra file Excel…": "Reading and validating the Excel file…",
   "Không có dòng mới để nhập.": "No new rows to import.",
