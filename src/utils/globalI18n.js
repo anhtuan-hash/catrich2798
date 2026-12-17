@@ -4,6 +4,9 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Xóa dữ liệu CSV": "Delete CSV records",
+  "Xóa tất cả kết quả": "Delete all results",
+  "Xóa nhật ký từng bài": "Clear individual lesson logs",
   "Tất cả": "All",
   "Khoảng ngày không hợp lệ.": "Invalid date range.",
   "Không có nhật ký mở theo lớp": "No class-specific opening logs",

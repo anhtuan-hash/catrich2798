@@ -10,6 +10,7 @@ import {
   groupWeeklyPracticeEventsByDay,
   loadWeeklyPracticeStatistics,
   loadWeeklySubmissionScope,
+  clearWeeklySubmissionScope,
   loadWeeklyCsvResults,
   mergeWeeklyCsvResults,
   summarizeWeeklyPracticeStatistics,
@@ -295,9 +296,10 @@ export default function WeeklyPracticeStatisticsPanel({ items = [], initialItem 
 const ALL_SCOPE={grade:'',term:'',week:'',practiceId:'',classCode:'',start:'',end:''};
 const SCOPE_PAGE=50;
 const numberLabel=v=>v==null?'—':Number(v).toLocaleString('vi-VN');
-export function WeeklySubmissionScopePanel({items=[],archiveRevision=0,disabled=false}){
+export function WeeklySubmissionScopePanel({items=[],archiveRevision=0,disabled=false,onDeleteBusy,onDeleted}){
   const [scope,setScope]=useState(ALL_SCOPE),[page,setPage]=useState(0),[revision,setRevision]=useState(0);
   const [data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[detail,setDetail]=useState(null),[busy,setBusy]=useState(false),[detailError,setDetailError]=useState('');
+  const [deleteNotice,setDeleteNotice]=useState('');
   const catalog=useMemo(()=>items.filter(i=>i.id),[items]);
   const itemMap=useMemo(()=>new Map(catalog.map(i=>[i.id,i])),[catalog]);
   const choices=useMemo(()=>catalog.filter(i=>(!scope.grade||inferGrade(i)===scope.grade)&&(!scope.term||String(i.week_key||'').match(/HK([12])/i)?.[1]===scope.term)&&(!scope.week||Number(String(i.week_key||'').match(/W(\d+)$/i)?.[1])===Number(scope.week))).sort((a,b)=>String(a.opens_at||'').localeCompare(String(b.opens_at||''))||String(a.title).localeCompare(String(b.title))),[catalog,scope.grade,scope.term,scope.week]);
@@ -318,6 +320,33 @@ export function WeeklySubmissionScopePanel({items=[],archiveRevision=0,disabled=
   const openDetail=row=>{setDetailError('');setDetail(row);};
   async function receipt(){if(!detail||!chosen||busy)return;setBusy(true);setDetailError('');try{if(detail.source==='teacher_csv')await downloadImportReceipt(chosen,detail);else if(detail.proof_path){const url=await createWeeklyPracticeProofUrl(detail.proof_path);window.open(url,'_blank','noopener,noreferrer');}}catch(e){setDetailError(errorText(e));}finally{setBusy(false);}}
   async function clearSelected(){if(busy||ids.length!==1||!scope.practiceId||!itemMap.has(scope.practiceId))return;const lesson=itemMap.get(scope.practiceId);if(!window.confirm('Xóa toàn bộ lượt mở, bài nộp trực tiếp và ảnh xác nhận của “'+lesson.title+'”? Dữ liệu CSV được giữ nguyên. Thao tác này không thể hoàn tác.'))return;setBusy(true);setError('');try{await clearWeeklyPracticeStatistics(lesson.id);setPage(0);setRevision(x=>x+1);}catch(e){setError(errorText(e));}finally{setBusy(false);}}
+  async function clearScope(source){
+    if(busy||disabled||!ids.length||loading)return;
+    setBusy(true);onDeleteBusy?.(true);setError('');setDeleteNotice('');
+    try{
+      const preview=await clearWeeklySubmissionScope(ids,scope,source);
+      if(!preview.total){setDeleteNotice('Không có dữ liệu phù hợp để xóa.');return;}
+      const scopeLabel=[
+        'Khối: '+(scope.grade||'Tất cả'),
+        'Học kỳ: '+(scope.term||'Tất cả'),
+        'Tuần: '+(scope.week||'Tất cả'),
+        'Bài: '+(itemMap.get(scope.practiceId)?.title||'Tất cả trong bộ lọc ('+ids.length+' bài)'),
+        'Lớp: '+(scope.classCode||'Tất cả'),
+        'Từ ngày: '+(scope.start||'Không giới hạn'),
+        'Đến ngày: '+(scope.end||'Không giới hạn')
+      ].join('\n');
+      const message='XÓA KẾT QUẢ THEO BỘ LỌC\n\n'+scopeLabel+
+        '\n\nCSV TTCM: '+numberLabel(preview.csv)+'\nNộp trực tiếp: '+numberLabel(preview.direct)+
+        '\nTổng bản ghi sẽ xóa: '+numberLabel(preview.total)+
+        '\n\nKhông xóa bài tập, lượt mở hay tệp ảnh gốc. Dữ liệu kết quả không thể khôi phục từ giao diện. Nên xuất CSV trước khi xóa.\n\nNhập XÓA để xác nhận:';
+      if(window.prompt(message)!=='XÓA')return;
+      const result=await clearWeeklySubmissionScope(ids,scope,source,preview.token);
+      setDetail(null);setPage(0);setRevision(x=>x+1);onDeleted?.();
+      setDeleteNotice('Đã xóa '+numberLabel(result.total)+' bản ghi ('+numberLabel(result.csv)+' CSV, '+numberLabel(result.direct)+' nộp trực tiếp).');
+      window.dispatchEvent(new CustomEvent('bes-weekly-practice-updated'));
+    }catch(e){setError('Không thể xóa kết quả: '+String(e?.message||e));}
+    finally{setBusy(false);onDeleteBusy?.(false);}
+  }
   async function exportAll(){if(busy||!total)return;setBusy(true);setError('');try{const records=[];for(let offset=0;offset<total;offset+=500){const result=await loadWeeklySubmissionScope(ids,scope,offset,500);records.push(...result.rows);if(result.rows.length<500)break;}downloadCsv(null,records,itemMap);}catch(e){setError(errorText(e));}finally{setBusy(false);}}
   const fmtRate=(n,d)=>Number(d)>0?formatPercent(100*Number(n)/Number(d)):'—';
   return <section className="bes-weekly-stat-panel bes-weekly-stat-panel--simple wd-embedded-stat" aria-label="Thống kê bài luyện tập">
@@ -335,6 +364,7 @@ export function WeeklySubmissionScopePanel({items=[],archiveRevision=0,disabled=
       <button type="button" disabled={busy||disabled} onClick={reset}>Xóa lọc</button><button type="button" disabled={busy||disabled} onClick={()=>setRevision(x=>x+1)}>Làm mới</button>
     </div>
     {error&&<p className="bes-weekly-stat-warning" role="alert">{error}</p>}
+    {deleteNotice&&<p role="status">{deleteNotice}</p>}
     {loading&&<div className="bes-weekly-stat-state"><span className="bes-weekly-spinner"/>Đang tổng hợp dữ liệu…</div>}
     {!loading&&data&&<main className="bes-weekly-stat-content">
       <div className="bes-weekly-stat-metrics bes-weekly-stat-metrics--simple">
@@ -344,7 +374,7 @@ export function WeeklySubmissionScopePanel({items=[],archiveRevision=0,disabled=
         <MetricCard icon="clock" label="Thời lượng trung bình" value={sum.duration==null?'—':formatDuration(sum.duration)} note="Kết quả ghi nhận đến thời điểm nhập"/>
       </div>
       <div className="wd-sub-data-layout"><div className="wd-sub-data-main"><section className="wd-sub-results-card">
-        <section className="bes-weekly-stat-explain"><div><h3><SubmissionIcon name="shield"/>Dữ liệu xác nhận</h3><p>{numberLabel(total)} {'bản ghi phù hợp bộ lọc'}</p></div><div className="bes-weekly-stat-actions"><button type="button" disabled={busy||!total} onClick={exportAll}>{busy?'Đang xử lý…':'Xuất CSV'}</button><button className="bes-weekly-stat-danger" type="button" disabled={busy||disabled||!scope.practiceId||ids.length!==1} onClick={clearSelected}>Xóa dữ liệu</button></div></section>
+        <section className="bes-weekly-stat-explain"><div><h3><SubmissionIcon name="shield"/>Dữ liệu xác nhận</h3><p>{numberLabel(total)} {'bản ghi phù hợp bộ lọc'}</p></div><div className="bes-weekly-stat-actions"><button type="button" disabled={busy||!total} onClick={exportAll}>{busy?'Đang xử lý…':'Xuất CSV'}</button><button className="bes-weekly-stat-danger" type="button" disabled={busy||disabled||loading||!ids.length} onClick={()=>clearScope('csv')}>Xóa dữ liệu CSV</button><button className="bes-weekly-stat-danger" type="button" disabled={busy||disabled||loading||!ids.length} onClick={()=>clearScope('all')}>Xóa tất cả kết quả</button><button className="bes-weekly-stat-danger" type="button" disabled={busy||disabled||!scope.practiceId||ids.length!==1||!!scope.classCode||!!scope.start||!!scope.end} onClick={clearSelected}>Xóa nhật ký từng bài</button></div></section>
         {Number(sum.review)>0&&<p className="bes-weekly-stat-warning">{numberLabel(sum.review)} {'bản ghi có ngày nộp sau ngày nhập, không tính vào kết quả đã hoàn thành.'}</p>}
         <section className="bes-weekly-result-section"><div className="bes-weekly-stat-section-head"><h3>Danh sách kết quả học sinh</h3></div><div className="bes-weekly-result-table"><div className="is-head"><span>Họ và tên</span><span>Lớp</span><span>Thời lượng</span><span>Điểm /10</span><span>Thời điểm gửi</span><span>Chi tiết</span></div>{data.rows.map(row=><div key={row.id}><strong>{row.student_name}<small className="wd-csv-source">{itemMap.get(row.practice_id)?.title}</small>{row.future_at_import&&<small className="wd-csv-source is-future">Cần đối chiếu thời gian</small>}</strong><span>{row.class_code}</span><span>{formatDuration(row.duration_seconds)}</span><span>{row.score!=null&&Number(row.max_score)>0?(10*Number(row.score)/Number(row.max_score)).toLocaleString('vi-VN',{maximumFractionDigits:2}):'—'}</span><span>{formatDateTime(row.created_at)}</span><button type="button" onClick={()=>openDetail(row)}>Chi tiết</button></div>)}</div>
         {!total&&<p className="bes-weekly-stat-empty">Chưa có bài nộp</p>}
