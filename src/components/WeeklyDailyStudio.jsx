@@ -8,6 +8,7 @@ import './WeeklyDailyStudio.css';
 import WeeklyDailyFastImport from './WeeklyDailyFastImport.jsx';
 import {WeeklySubmissionScopePanel} from './WeeklyPracticeStatisticsPanel.jsx';
 import WeeklyCsvImport from './WeeklyCsvImport.jsx';
+import WeeklyLearningAnalytics from './WeeklyLearningAnalytics.jsx';
 import './GlobalWeeklyPracticeStatistics.css';
 import {parseDailyFilename} from '../utils/weeklyDailyImport.js';
 import {publishedScope} from '../utils/weeklyPublishedCleanup.js';
@@ -106,7 +107,7 @@ export function Manager({close,embedded=false}){
   const disabled=busy||importBusy;
   const library=items.filter(i=>String(i.grade)===String(grade)&&i.school_year===YEAR&&i.week_key===key);
   const ordered=[...library].sort((a,b)=>(a.day_index??0)-(b.day_index??0));
-  const tabs=[{id:'quick',icon:'upload',label:'Import nhanh',detail:'Không giới hạn số file'},{id:'manual',icon:'calendar',label:'Giao bài theo tuần',detail:'Thiết lập 5 ngày học'},{id:'manage',icon:'file',label:'Quản lí bài tập',detail:'Công bố · Ẩn · Lưu trữ'},{id:'stats',icon:'chart',label:'Thống kê tuần',detail:'Tiến độ · Điểm trung bình'},{id:'submissions',icon:'file',label:'Bài nộp học sinh',detail:'Điểm · Minh chứng · CSV'}];
+  const tabs=[{id:'quick',icon:'upload',label:'Import nhanh',detail:'Không giới hạn số file'},{id:'manual',icon:'calendar',label:'Giao bài theo tuần',detail:'Thiết lập 5 ngày học'},{id:'manage',icon:'file',label:'Quản lí bài tập',detail:'Công bố · Ẩn · Lưu trữ'},{id:'stats',icon:'chart',label:'Thống kê',detail:'Học kỳ · Tuần · Khối · Lớp'},{id:'submissions',icon:'file',label:'Bài nộp học sinh',detail:'Điểm · Minh chứng · CSV'}];
   const sums=(summary||[]).reduce((a,x)=>({roster:a.roster+Number(x.roster_count||0),submitted:a.submitted+Number(x.submitted_count||0),started:a.started+Number(x.started_count||0),scored:a.scored+(x.average_score_10==null?0:Number(x.scored_count||0)),points:a.points+(x.average_score_10==null?0:Number(x.average_score_10)*Number(x.scored_count||0))}),{roster:0,submitted:0,started:0,scored:0,points:0});
   const rate=sums.roster?Math.round(sums.submitted/sums.roster*1000)/10:null;
   const pct=x=>x==null?'—':x.toLocaleString('vi-VN',{maximumFractionDigits:1})+'%';
@@ -136,7 +137,7 @@ export function Manager({close,embedded=false}){
   const content=<div className={'wd-v3-screen wd-v4-screen'+(embedded?' wd-app-page':'')} role={embedded||host?'region':'dialog'} aria-modal={embedded||host?undefined:true} aria-label="Weekly Practice Studio">
     <div className="wd-v4-hero">
       <div className="wd-v4-hero-art" aria-hidden="true"/>
-      <div className="wd-v4-heading"><span className="wd-v4-seal"><StudioIcon name="calendar"/></span><div><small>WEEKLY PRACTICE STUDIO</small><h1><span>Luyện tập</span> <em>tiếng Anh</em></h1><p>{'Quản lí bài luyện tập Tiếng Anh · Năm học '+YEAR}</p></div></div>
+      <div className="wd-v4-heading"><span className="wd-v4-seal"><StudioIcon name="calendar"/></span><div><small>WEEKLY PRACTICE STUDIO</small><h1>{tab==='stats'?<span>Thống kê học tập</span>:<><span>Luyện tập</span> <em>tiếng Anh</em></>}</h1><p>{tab==='stats'?'Theo dõi tiến độ theo học kỳ, tuần, khối, lớp và học sinh':'Quản lí bài luyện tập Tiếng Anh · Năm học '+YEAR}</p></div></div>
       <button type="button" className="wd-v4-exit" disabled={disabled} onClick={close}>← Trở về trang chủ</button>
     </div>
     <nav className="wd-v4-tabs" aria-label="Chọn công cụ">{tabs.map(t=><button key={t.id} type="button" aria-pressed={tab===t.id} disabled={disabled} onClick={()=>setTab(t.id)}><StudioIcon name={t.icon}/><span><strong>{t.label}</strong><small>{t.detail}</small></span></button>)}</nav>
@@ -164,15 +165,9 @@ export function Manager({close,embedded=false}){
         </section>
         
       <section className="wd-v3-paper" hidden={tab!=='manage'}><div className="wd-v3-section-title"><h2>Quản lí bài hiện có</h2><small>{library.length} bài</small></div>{filter}{libraryList(true)}</section>
-      <section className="wd-v3-paper wd-v4-stats" hidden={tab!=='stats'}>
-        <div className="wd-v3-section-title"><h2><StudioIcon name="chart"/> Thống kê tuần {week}</h2><div className="wd-v4-stat-actions"><button type="button" disabled={disabled||summaryState==='loading'||!selected.length} onClick={()=>setSummaryRefresh(v=>v+1)} aria-label="Làm mới thống kê">↻</button><button type="button" className="wd-primary" disabled={!counts||!summary?.length} onClick={exportSummary}>Xuất CSV</button></div></div>
-        {filter}
-        <div className="wd-v4-stat-grid"><div><h3 className="wd-v3-chart-title">Tiến độ theo ngày</h3>
-      {summaryState==='loading'?<p className="wd-v3-empty" role="status">Đang tải thống kê…</p>:summaryState==='error'?<p className="wd-v3-empty" role="alert">{summaryError}</p>:summaryState==='empty'?<p className="wd-v3-empty">Chưa có bài để thống kê.</p>:null}
-      <div className="wd-v3-bars" aria-label="Tỉ lệ nộp bài mỗi ngày">{DAYS.map((d,i)=>{const row=summary?.find(x=>Number(x.day_index)===i+1);const p=row&&Number(row.roster_count)>0?Number(row.submitted_count||0)/Number(row.roster_count)*100:null;return <div key={d}><span>{pct(p)}</span><div className="wd-v3-bar-track"><div style={{height:Math.min(100,Math.max(0,p||0))+'%'}}/></div><small>Ngày {i+1}</small>{row&&<small>{row.submitted_count}/{row.roster_count}</small>}</div>;})}</div></div><div className="wd-v4-detail"><h3>Tiến độ chi tiết</h3>{DAYS.map((d,i)=>{const row=summary?.find(x=>Number(x.day_index)===i+1);const p=row&&Number(row.roster_count)>0?100*Number(row.submitted_count||0)/Number(row.roster_count):null;return <div className="wd-v4-detail-row" key={d}><strong>{d}</strong><progress max={100} value={p??0}/><span>{pct(p)}</span><small>{row?row.submitted_count+'/'+row.roster_count:'—'}</small></div>;})}</div></div>
-      </section>
+      {tab==='stats'&&<WeeklyLearningAnalytics revision={csvRevision} />}
       {tab==='submissions'&&<section className="wd-v3-paper wd-app-submissions wd-sub-editorial" aria-label="Bài nộp học sinh"><div className="wd-csv-calendar-bar"><div><strong>Import CSV toàn lịch</strong><small>Toàn bộ khối, học kỳ và tuần</small></div><button type="button" className="wd-primary" disabled={disabled} onClick={()=>setCsvOpen(v=>!v)}><StudioIcon name="upload"/>{csvOpen?'Đóng':'Import CSV'}</button></div>{csvOpen&&<WeeklyCsvImport items={items} onBusy={setImportBusy} onImported={()=>setCsvRevision(v=>v+1)} onClose={()=>setCsvOpen(false)}/>}<WeeklySubmissionScopePanel items={items} archiveRevision={csvRevision} disabled={disabled} onDeleteBusy={v=>{if(v)setCsvOpen(false);setImportBusy(v);}} onDeleted={()=>setCsvRevision(v=>v+1)}/></section>}
-      <section hidden={tab==='submissions'} className="wd-v4-metrics" aria-label="Thống kê tuần">{metrics.map((m,i)=><div key={m.label}><StudioIcon name={m.icon}/><div><small>{m.label}</small><strong>{m.value}</strong><small className="wd-v4-metric-scope">{m.scope}</small></div></div>)}</section>
+      <section hidden={tab==='submissions'||tab==='stats'} className="wd-v4-metrics" aria-label="Thống kê tuần">{metrics.map((m,i)=><div key={m.label}><StudioIcon name={m.icon}/><div><small>{m.label}</small><strong>{m.value}</strong><small className="wd-v4-metric-scope">{m.scope}</small></div></div>)}</section>
       <div className="wd-cleanup wd-v3-cleanup" hidden={tab!=='manage'}><div><h3><StudioIcon name="trash"/> Xóa tất cả bài đã công bố</h3><small>Toàn bộ khối, học kỳ và tuần. Không phụ thuộc bộ lọc. Bảo toàn kết quả học sinh.</small></div><button type="button" className="wd-danger" disabled={disabled||!cleanupTargets.length} onClick={clearPublished}>{busy&&cleanupProgress?cleanupProgress.done+'/'+cleanupProgress.total:'Xóa tất cả · '+cleanupTargets.length+' bài'}</button>{busy&&cleanupProgress&&<progress max={cleanupProgress.total} value={cleanupProgress.done}/>}</div>
     </div>
     {!embedded&&!host&&<footer className="wd-v3-footer"><span>© augustophile.</span><span>Weekly Practice Studio</span><span>2026–2027</span></footer>}
