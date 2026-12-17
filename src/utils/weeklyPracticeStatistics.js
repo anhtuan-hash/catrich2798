@@ -266,3 +266,18 @@ export async function loadWeeklySubmissionScope(ids,filters={},offset=0,limit=50
  const {data,error}=await requireClient().rpc('bes_weekly_submission_scope',{p_ids:ids,p_class:filters.classCode||'',p_start:filters.start||null,p_end:filters.end||null,p_offset:offset,p_limit:limit});
  if(error)throw error;if(!data?.summary||!Array.isArray(data.rows))throw Error('Không thể tải dữ liệu thống kê.');return data;
 }
+
+
+export async function clearWeeklySubmissionScope(ids,filters={},source='csv',token=null){
+  if(!Array.isArray(ids)||!ids.length||ids.length>3000||!['csv','all'].includes(source))throw Error('Phạm vi xóa không hợp lệ.');
+  const {data,error}=await requireClient().rpc('bes_weekly_clear_submission_scope',{
+    p_ids:ids,p_class:filters.classCode||'',p_start:filters.start||null,p_end:filters.end||null,p_source:source,p_token:token
+  });
+  if(error)throw error;
+  if(!data||!Number.isInteger(data.total)||!Number.isInteger(data.csv)||!Number.isInteger(data.direct)||data.total!==data.csv+data.direct||typeof data.token!=='string')throw Error('Không nhận được xác nhận xóa hợp lệ.');
+  if(token!==null){
+    invalidateSupabaseReadCacheForTable('weekly_practice_csv_imports');
+    invalidateSupabaseReadCacheForTable('weekly_practice_results');
+  }
+  return data;
+}
