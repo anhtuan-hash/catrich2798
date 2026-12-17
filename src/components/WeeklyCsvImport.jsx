@@ -1,10 +1,23 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {supabase} from '../utils/supabase.js';
 import {WEEKLY_PRACTICE_CLASSES} from '../utils/weeklyPractice.js';
-const TABLE='weekly_practice_csv_imports', BATCH=500, MAX_ROWS=100000;
+const TABLE='weekly_practice_csv_imports', BATCH=500, MAX_ROWS=200000;
 const clean=v=>String(v??'').trim().normalize('NFC');
 const MASTER_HEADERS=['Bài luyện tập','Họ và tên','Lớp','Thời điểm mở bài đầu tiên','Thời điểm mở bài gần nhất','Số lượt mở bài','Thời gian nộp','Thời lượng (giây)','Hình thức ghi nhận','Số hoạt động đã theo dõi','Điểm','Điểm tối đa','Số câu đúng','Tổng số câu','Số lần nộp bài','Mã minh chứng','Đường dẫn ảnh xác nhận','Mã bài tập','Năm học'];
-const OPTIONAL_NOT_STORED=['Thời điểm mở bài đầu tiên','Thời điểm mở bài gần nhất','Số lượt mở bài','Số hoạt động đã theo dõi','Số câu đúng','Tổng số câu','Số lần nộp bài','Mã minh chứng','Đường dẫn ảnh xác nhận'];
+const EXTRA_FIELDS={'Thời điểm mở bài đầu tiên':'first_open_at','Thời điểm mở bài gần nhất':'last_open_at','Số lượt mở bài':'open_count','Số hoạt động đã theo dõi':'viewed_count','Số câu đúng':'correct_count','Tổng số câu':'question_count','Số lần nộp bài':'submission_count','Mã minh chứng':'evidence_code','Đường dẫn ảnh xác nhận':'evidence_reference'};
+const ISO_DATE=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+function readExtras(data,stamp,line){
+  const meta={};
+  for(const [label,field] of Object.entries(EXTRA_FIELDS)){
+    const value=data[label];if(!value)continue;
+    if(field.endsWith('_at')){if(!ISO_DATE.test(value)||!Number.isFinite(Date.parse(value))||Date.parse(value)>Date.parse(stamp))throw Error('Dòng '+line+': sai thời điểm mở bài.');meta[field]=new Date(value).toISOString();}
+    else if(field.endsWith('_count')){if(!/^\d+$/.test(value)||!Number.isSafeInteger(Number(value))||Number(value)>1000000)throw Error('Dòng '+line+': sai số đếm '+label);meta[field]=Number(value);}
+    else {if(value.length>2048||/[\u0000-\u001f]/.test(value))throw Error('Dòng '+line+': sai mã hoặc đường dẫn minh chứng.');meta[field]=value;}
+  }
+  if(meta.first_open_at&&meta.last_open_at&&Date.parse(meta.first_open_at)>Date.parse(meta.last_open_at))throw Error('Dòng '+line+': thứ tự thời điểm mở bài không hợp lệ.');
+  if(meta.correct_count!=null&&meta.question_count!=null&&meta.correct_count>meta.question_count)throw Error('Dòng '+line+': số câu đúng vượt tổng số câu.');
+  return meta;
+}
 const identityKey=(year,cls,name)=>JSON.stringify([clean(year),clean(cls),clean(name).toLowerCase()]);
 function csvCell(value){return '"'+String(value??'').replaceAll('"','""')+'"';}
 export function buildMasterTemplate(catalog,rosters=[]){
@@ -26,7 +39,7 @@ export function buildMasterTemplate(catalog,rosters=[]){
     for(const student of byGrade.get(JSON.stringify([item.school_year,String(item.grade)]))||[]){
       const row=MASTER_HEADERS.map(h=>({'Bài luyện tập':item.title,'Họ và tên':student.name,'Lớp':student.cls,'Mã bài tập':item.id,'Năm học':item.school_year})[h]??'');
       lines.push(row.map(csvCell).join(','));
-      if(lines.length>MAX_ROWS+1)throw Error('Mẫu vượt quá 100.000 dòng.');
+      if(lines.length>MAX_ROWS+1)throw Error('Mẫu vượt quá 200.000 dòng.');
     }
   }
   return '\uFEFF'+lines.join('\r\n');
@@ -59,10 +72,10 @@ export function parseSubmissionCsv(source,catalog,seen=new Set(),rosters=null) {
   const headers=rows.shift()?.map(clean)||[];
   const required=['Bài luyện tập','Họ và tên','Lớp','Thời gian nộp','Thời lượng (giây)','Điểm','Điểm tối đa'];
   if(new Set(headers).size!==headers.length||required.some(h=>!headers.includes(h)))throw Error('File không đúng mẫu CSV xuất từ hệ thống.');
-  if(!rows.length||rows.length>100000)throw Error('Mỗi file cần từ 1 đến 100.000 dòng dữ liệu.');
+  if(!rows.length||rows.length>MAX_ROWS)throw Error('Mỗi file cần từ 1 đến 200.000 dòng dữ liệu.');
   const byTitle=new Map(), byId=new Map();
   for(const item of catalog){const title=clean(item.title);byTitle.set(title,[...(byTitle.get(title)||[]),item]);byId.set(String(item.id),item);}
-  let duplicates=0,blank=0;const valid=[],unsupported=[];
+  let duplicates=0,blank=0;const valid=[];
   const rosterNames=rosters===null?null:new Set(rosters.flatMap(r=>(Array.isArray(r.students)?r.students:[]).filter(s=>s.active!==false&&s.active!=='false'&&!s.archivedAt&&clean(s.code)&&clean(s.fullName)).map(s=>identityKey(r.school_year,r.class_name,s.fullName))));
   const resultFields=MASTER_HEADERS.filter(h=>!['Bài luyện tập','Họ và tên','Lớp','Mã bài tập','Năm học'].includes(h));
   rows.forEach((cells,index)=>{
@@ -71,20 +84,20 @@ export function parseSubmissionCsv(source,catalog,seen=new Set(),rosters=null) {
     const name=data['Họ và tên'],cls=data['Lớp'],date=data['Thời gian nộp'];
     if(resultFields.every(h=>!data[h])){blank++;return;}
     const title=data['Bài luyện tập'], id=data['Mã bài tập'], year=data['Năm học'];
-    const matches=(byTitle.get(title)||[]).filter(x=>(!year||clean(x.school_year)===year)&&(!id||String(x.id)===id));
+    const matches=(byTitle.get(title)||[]).filter(x=>(!year||clean(x.school_year)===year)&&(!id||String(x.id)===id)&&(!x.status||x.status==='published')&&x.collect_results!==false);
     const item=matches.length===1?matches[0]:null;
     if(!item)throw Error('Dòng '+(index+2)+': không tìm được một bài duy nhất trong lịch: '+title);
     if(rosterNames&&!rosterNames.has(identityKey(item.school_year,cls,name)))throw Error('Dòng '+(index+2)+': học sinh không khớp danh sách lớp.');
-    const extra=OPTIONAL_NOT_STORED.filter(h=>data[h]);if(extra.length)unsupported.push({line:index+2,fields:extra});
     const duration=Number(data['Thời lượng (giây)']);
     const sc=data['Điểm']===''?null:Number(data['Điểm']),max=data['Điểm tối đa']===''?null:Number(data['Điểm tối đa']);
     const validDate=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(date)&&Number.isFinite(Date.parse(date));
     if(name.length<2||name.length>120||!WEEKLY_PRACTICE_CLASSES.includes(cls)||!cls.startsWith(String(item.grade)+'.')||!validDate||!/^\d+$/.test(data['Thời lượng (giây)'])||!Number.isInteger(duration)||duration<0||duration>604800||!((sc===null&&max===null)||(Number.isFinite(sc)&&Number.isFinite(max)&&sc!==null&&max!==null&&sc>=0&&max>0&&sc<=max)))throw Error('Dòng '+(index+2)+': sai bài, lớp, thời gian, họ tên hoặc điểm.');
     const stamp=new Date(date).toISOString(), k=JSON.stringify([item.id,key(name,cls,stamp)]);
+    const metadata=readExtras(data,stamp,index+2);
     if(seen.has(k)){duplicates++;return;}
-    seen.add(k);valid.push({practice_id:item.id,student_name:name,class_code:cls,submitted_at:stamp,duration_seconds:duration,score:sc,max_score:max,recognition:clean(data['Hình thức ghi nhận']).slice(0,120)});
+    seen.add(k);valid.push({practice_id:item.id,student_name:name,class_code:cls,submitted_at:stamp,duration_seconds:duration,score:sc,max_score:max,recognition:clean(data['Hình thức ghi nhận']).slice(0,120),import_metadata:metadata});
   });
-  return {valid,duplicates,blank,unsupported,total:rows.length};
+  return {valid,duplicates,blank,total:rows.length};
 }
 
 async function loadCatalog(items){
@@ -96,7 +109,7 @@ async function loadCatalog(items){
   }
 }
 async function batch(rows,commit=false){
-  const {data,error}=await supabase.rpc('bes_weekly_csv_archive_batch',{p_rows:rows,p_commit:commit});
+  const {data,error}=await supabase.rpc('bes_weekly_csv_archive_master_batch',{p_rows:rows,p_commit:commit});
   if(error)throw error;
   if(!data||!Array.isArray(data.duplicates)||!Number.isInteger(data.inserted)||!Number.isInteger(data.eligible))throw Error('Không nhận được kết quả kiểm tra CSV.');
   return data;
@@ -118,15 +131,14 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
     const files=Array.from(e.target.files||[]);e.target.value='';if(!files.length||lock.current)return;
     setPreview(null);begin();
     try{
-      if(files.reduce((sum,f)=>sum+f.size,0)>50*1024*1024)throw Error('Tổng dung lượng CSV vượt quá 50 MB.');
-      const seen=new Set(),valid=[],unsupported=[];let duplicates=0,total=0,blank=0;
+      if(files.reduce((sum,f)=>sum+f.size,0)>100*1024*1024)throw Error('Tổng dung lượng CSV vượt quá 100 MB.');
+      const seen=new Set(),valid=[];let duplicates=0,total=0,blank=0;
       for(const file of files){
         let parsed;
         try{parsed=parseSubmissionCsv(await file.text(),catalog,seen,rosters);}catch(err){throw Error(file.name+': '+err.message);}
-        valid.push(...parsed.valid);unsupported.push(...parsed.unsupported);duplicates+=parsed.duplicates;blank+=parsed.blank;total+=parsed.total;
-        if(total>MAX_ROWS)throw Error('Tối đa 100.000 dòng trong một lần import.');
+        valid.push(...parsed.valid);duplicates+=parsed.duplicates;blank+=parsed.blank;total+=parsed.total;
+        if(total>MAX_ROWS)throw Error('Tối đa 200.000 dòng trong một lần import.');
       }
-      if(unsupported.length)throw Error('Dòng '+unsupported[0].line+': chưa hỗ trợ lưu các trường '+unsupported[0].fields.join(', ')+'. Không nhập để tránh mất dữ liệu.');
       const eligible=[];
       for(let offset=0;offset<valid.length;offset+=BATCH){
         const part=valid.slice(offset,offset+BATCH), result=await batch(part);
@@ -149,7 +161,7 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
       await archive();
     }catch(err){setMessage('Đã lưu '+inserted+' bản ghi trước khi gặp lỗi: '+err.message+'. Có thể xác nhận lại; hệ thống sẽ bỏ qua các dòng đã lưu.');}finally{if(inserted>0)onImported?.();end();}
   }
-  const groups=preview?Array.from(new Set(preview.valid.map(r=>r.practice_id))).map(id=>({id,count:preview.valid.filter(r=>r.practice_id===id).length})).sort((a,b)=>String(dates.get(a.id)||'').localeCompare(String(dates.get(b.id)||''))):[];
+  const groups=preview?Array.from(preview.valid.reduce((m,r)=>m.set(r.practice_id,(m.get(r.practice_id)||0)+1),new Map()),([id,count])=>({id,count})).sort((a,b)=>String(dates.get(a.id)||'').localeCompare(String(dates.get(b.id)||''))):[];
   return <section className="wd-csv-import wd-csv-calendar" aria-label="Import CSV toàn lịch">
     <div className="wd-csv-head"><div><h3>Import CSV toàn lịch</h3><p>Nhập một file CSV cho toàn bộ lịch công bố. Hệ thống tự ghép từng dòng với bài tương ứng, không phụ thuộc bộ lọc hiện tại.</p></div><button type="button" disabled={busy} onClick={onClose}>Đóng</button></div>
     <p>{catalog.length} {'bài trong lịch'} · {'Tất cả khối, học kỳ và tuần'}</p>
