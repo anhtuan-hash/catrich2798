@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {buildRosterIndex,rosterIdentityKey,isUniqueRosterEntry,isSimulationEvidence} from '../src/utils/weeklyCsvRoster.mjs';
+const fixture={"school_year":"2026-2027","class_name":"12.3","grade":"12","students":[{"fullName":"Học Sinh Kiểm Thử","code":"","rosterStudentId":"fixture-1","active":true}]};
+const k=rosterIdentityKey('2026-2027','12.3','Học Sinh Kiểm Thử'.normalize('NFD'));
+assert.equal(isUniqueRosterEntry(buildRosterIndex([fixture,fixture]).get(k)),true);
+assert.equal(isUniqueRosterEntry(buildRosterIndex([fixture,{...fixture,students:[{...fixture.students[0],rosterStudentId:'fixture-2'}]}]).get(k)),false);
+assert.equal(isUniqueRosterEntry(buildRosterIndex([{...fixture,students:[{...fixture.students[0],rosterStudentId:''}]}]).get(k)),false);
+assert.equal(isUniqueRosterEntry(buildRosterIndex([{...fixture,students:[{...fixture.students[0],active:false}]}]).get(k)),false);
+assert.equal(isSimulationEvidence('SIM-test'),true);
+assert.equal(isSimulationEvidence('VALID-123'),false);
+console.log('6 roster/evidence regression tests passed');
