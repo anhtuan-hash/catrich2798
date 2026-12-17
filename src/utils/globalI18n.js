@@ -4,6 +4,12 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Nhập kế hoạch dự kiến": "Import planned records",
+  "Tệp có ngày tương lai được lưu toàn bộ vào kho dự kiến, không tính là bài đã hoàn thành.": "Files containing future dates are saved entirely as planned records, not counted as completed lessons.",
+  "Kho kế hoạch dự kiến": "Planned records archive",
+  "bản ghi dự kiến": "planned records",
+  "Thời gian dự kiến": "Planned time",
+  "Điểm dự kiến /10": "Projected score /10",
   "Giáo viên": "Teacher",
   "Tất cả giáo viên": "All teachers",
   " (chưa phân công lớp)": " (no assigned classes)",
