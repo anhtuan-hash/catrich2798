@@ -5,7 +5,7 @@ import {buildRosterIndex,isUniqueRosterEntry,rosterIdentityKey,isSimulationEvide
 import {decodeWeeklyCsv} from '../utils/weeklyCsvFormat.mjs';
 const TABLE='weekly_practice_csv_imports', BATCH=500, MAX_ROWS=200000;
 const clean=v=>String(v??'').trim().normalize('NFC');
-const MASTER_HEADERS=['Bài luyện tập','Họ và tên','Lớp','Thời điểm mở bài đầu tiên','Thời điểm mở bài gần nhất','Số lượt mở bài','Thời gian nộp','Thời lượng (giây)','Hình thức ghi nhận','Số hoạt động đã theo dõi','Điểm','Điểm tối đa','Số câu đúng','Tổng số câu','Số lần nộp bài','Mã minh chứng','Đường dẫn ảnh xác nhận','Mã bài tập','Năm học','Thời điểm đưa vào thống kê'];
+const MASTER_HEADERS=['Bài luyện tập','Họ và tên','Lớp','Thời điểm mở bài đầu tiên','Thời điểm mở bài gần nhất','Số lượt mở bài','Thời gian nộp','Thời lượng (giây)','Hình thức ghi nhận','Số hoạt động đã theo dõi','Điểm','Điểm tối đa','Số câu đúng','Tổng số câu','Số lần nộp bài','Mã minh chứng','Mã bài tập','Năm học','Thời điểm đưa vào thống kê'];
 const EXTRA_FIELDS={'Thời điểm mở bài đầu tiên':'first_open_at','Thời điểm mở bài gần nhất':'last_open_at','Số lượt mở bài':'open_count','Số hoạt động đã theo dõi':'viewed_count','Số câu đúng':'correct_count','Tổng số câu':'question_count','Số lần nộp bài':'submission_count','Mã minh chứng':'evidence_code','Đường dẫn ảnh xác nhận':'evidence_reference'};
 const ISO_DATE=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 function readExtras(data,stamp,line){
@@ -46,7 +46,7 @@ export async function downloadMasterXlsx(catalog=[],rosters=[]){
   const rows=buildMasterRows(catalog,rosters);
   if(catalog.length&&rows.length===1)throw Error('Không có bài tập và học sinh phù hợp.');
   const {createXlsxBlob}=await import('../utils/simpleXlsx.js');
-  const blob=createXlsxBlob([{name:'DATA',rows,freezeRows:1,rowStyles:{1:4},rowHeights:{1:38},columnWidths:[48,32,12,31,31,16,31,19,23,23,12,14,14,14,14,26,44,40,16,31],autoFilter:'A1:T'+rows.length},{name:'GUIDE',columnWidths:[90],rows:[['HƯỚNG DẪN NHẬP KẾT QUẢ'],['Chỉ nhập dữ liệu có thật; không sửa tên cột và mã bài tập.'],['Các ô ngày giờ nhập dạng văn bản ISO 8601 có múi giờ, ví dụ 2026-12-17T17:00:00+07:00.'],['Ngày nộp là ngày hoàn thành thực tế. Ngày công bố (nếu có) điền riêng ở cột T.'],['Giữ lớp dưới dạng văn bản (ví dụ 10.10), không chuyển thành số.'],['Chỉ nhập sheet DATA; bỏ trống các trường kết quả chưa có dữ liệu.']]}]);
+  const blob=createXlsxBlob([{name:'DATA',rows,freezeRows:1,rowStyles:{1:4},rowHeights:{1:38},columnWidths:[48,32,12,31,31,16,31,19,23,23,12,14,14,14,14,26,40,16,31],autoFilter:'A1:S'+rows.length},{name:'GUIDE',columnWidths:[90],rows:[['HƯỚNG DẪN NHẬP KẾT QUẢ'],['Chỉ nhập dữ liệu có thật; không sửa tên cột và mã bài tập.'],['Các ô ngày giờ nhập dạng văn bản ISO 8601 có múi giờ, ví dụ 2026-12-17T17:00:00+07:00.'],['Ngày nộp là ngày hoàn thành thực tế. Ngày công bố (nếu có) điền riêng ở cột S.'],['Giữ lớp dưới dạng văn bản (ví dụ 10.10), không chuyển thành số.'],['Chỉ nhập sheet DATA; bỏ trống các trường kết quả chưa có dữ liệu.']]}]);
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=catalog.length?'AUGUSTOPHILE_MASTER_CALENDAR.xlsx':'AUGUSTOPHILE_MASTER_BLANK.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 async function readImportSource(file){
@@ -60,7 +60,7 @@ async function readImportSource(file){
   const headers=sheet.data[0].map(clean);
   return sheet.data.map((row,i)=>Array.from({length:Math.max(width,row.length)},(_,j)=>{
     const value=row[j];
-    if(value instanceof Date){if(!Number.isFinite(value.getTime()))return '';return value.toISOString().replace(/Z$/,'+07:00');}
+    if(value instanceof Date){if(!Number.isFinite(value.getTime()))return '';return value.toISOString();}
     if(i>0&&headers[j]==='Lớp'&&typeof value==='number')return 'INVALID_NUMERIC_CLASS:'+value;
     return clean(value);
   }));
@@ -86,7 +86,7 @@ export function parseSubmissionCsv(source,catalog,seen=new Set(),rosters=null,di
   const byTitle=new Map(), byId=new Map();
   for(const item of catalog){const title=clean(item.title);byTitle.set(title,[...(byTitle.get(title)||[]),item]);byId.set(String(item.id),item);}
   let duplicates=0,blank=0;const valid=[],issues=[]; const warnings=[...decoded.warnings];
-  const extraHeaders=headers.filter(h=>!MASTER_HEADERS.includes(h)); if(extraHeaders.length)warnings.push('Cột ngoài mẫu: '+extraHeaders.join(' | '));
+  const extraHeaders=headers.filter(h=>!MASTER_HEADERS.includes(h)&&h!=='Đường dẫn ảnh xác nhận'); if(extraHeaders.length)warnings.push('Cột ngoài mẫu: '+extraHeaders.join(' | '));
   const rosterNames=rosters===null?null:buildRosterIndex(rosters);
   const resultFields=MASTER_HEADERS.filter(h=>!['Bài luyện tập','Họ và tên','Lớp','Mã bài tập','Năm học','Thời điểm đưa vào thống kê'].includes(h));
   const foldName=v=>clean(v).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d').replace(/\s+/g,' ');
