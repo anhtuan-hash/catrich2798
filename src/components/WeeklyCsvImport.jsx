@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {supabase} from '../utils/supabase.js';
 import {WEEKLY_PRACTICE_CLASSES} from '../utils/weeklyPractice.js';
+import {buildRosterIndex,isUniqueRosterEntry,rosterIdentityKey,isSimulationEvidence} from '../utils/weeklyCsvRoster.mjs';
 const TABLE='weekly_practice_csv_imports', BATCH=500, MAX_ROWS=200000;
 const clean=v=>String(v??'').trim().normalize('NFC');
 const MASTER_HEADERS=['Bài luyện tập','Họ và tên','Lớp','Thời điểm mở bài đầu tiên','Thời điểm mở bài gần nhất','Số lượt mở bài','Thời gian nộp','Thời lượng (giây)','Hình thức ghi nhận','Số hoạt động đã theo dõi','Điểm','Điểm tối đa','Số câu đúng','Tổng số câu','Số lần nộp bài','Mã minh chứng','Đường dẫn ảnh xác nhận','Mã bài tập','Năm học'];
@@ -18,20 +19,15 @@ function readExtras(data,stamp,line){
   if(meta.correct_count!=null&&meta.question_count!=null&&meta.correct_count>meta.question_count)throw Error('Dòng '+line+': số câu đúng vượt tổng số câu.');
   return meta;
 }
-const identityKey=(year,cls,name)=>JSON.stringify([clean(year),clean(cls),clean(name).toLowerCase()]);
+const identityKey=rosterIdentityKey;
 function csvCell(value){return '"'+String(value??'').replaceAll('"','""')+'"';}
 export function buildMasterTemplate(catalog,rosters=[]){
-  const byGrade=new Map(),seen=new Set();
-  for(const roster of rosters){
-    if(!WEEKLY_PRACTICE_CLASSES.includes(roster.class_name))continue;
-    const k=JSON.stringify([roster.school_year,String(roster.grade)]);
-    for(const student of Array.isArray(roster.students)?roster.students:[]){
-      if(student.active===false||student.active==='false'||student.archivedAt||!clean(student.fullName)||!clean(student.code))continue;
-      const id=identityKey(roster.school_year,roster.class_name,student.fullName);
-      if(seen.has(id))continue;seen.add(id);
-      if(!byGrade.has(k))byGrade.set(k,[]);
-      byGrade.get(k).push({name:clean(student.fullName),cls:roster.class_name});
-    }
+  const byGrade=new Map();
+  for(const entry of buildRosterIndex(rosters).values()){
+    if(!isUniqueRosterEntry(entry)||!WEEKLY_PRACTICE_CLASSES.includes(entry.cls))continue;
+    const k=JSON.stringify([entry.year,String(entry.grade)]);
+    if(!byGrade.has(k))byGrade.set(k,[]);
+    byGrade.get(k).push({name:entry.name,cls:entry.cls});
   }
   const lines=[MASTER_HEADERS.map(csvCell).join(',')];
   for(const item of catalog){
@@ -78,11 +74,11 @@ export function parseSubmissionCsv(source,catalog,seen=new Set(),rosters=null,di
   for(const item of catalog){const title=clean(item.title);byTitle.set(title,[...(byTitle.get(title)||[]),item]);byId.set(String(item.id),item);}
   let duplicates=0,blank=0;const valid=[],issues=[]; const warnings=[];
   const extraHeaders=headers.filter(h=>!MASTER_HEADERS.includes(h)); if(extraHeaders.length)warnings.push('Cột ngoài mẫu: '+extraHeaders.join(' | '));
-  const rosterNames=rosters===null?null:new Set(rosters.flatMap(r=>(Array.isArray(r.students)?r.students:[]).filter(s=>s.active!==false&&s.active!=='false'&&!s.archivedAt&&clean(s.code)&&clean(s.fullName)).map(s=>identityKey(r.school_year,r.class_name,s.fullName))));
+  const rosterNames=rosters===null?null:buildRosterIndex(rosters);
   const resultFields=MASTER_HEADERS.filter(h=>!['Bài luyện tập','Họ và tên','Lớp','Mã bài tập','Năm học'].includes(h));
   const foldName=v=>clean(v).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d').replace(/\s+/g,' ');
   const suggestions=new Map();
-  for(const r of rosters||[])for(const st of Array.isArray(r.students)?r.students:[]){if(st.active===false||st.active==='false'||st.archivedAt||!clean(st.code)||!clean(st.fullName))continue;const k=JSON.stringify([clean(r.school_year),clean(r.class_name),foldName(st.fullName)]);if(!suggestions.has(k))suggestions.set(k,new Set());suggestions.get(k).add(clean(st.fullName));}
+  for(const entry of (rosterNames||new Map()).values()){if(!isUniqueRosterEntry(entry))continue;const k=JSON.stringify([clean(entry.year),clean(entry.cls),foldName(entry.name)]);if(!suggestions.has(k))suggestions.set(k,new Set());suggestions.get(k).add(entry.name);}
   rows.forEach((cells,index)=>{try{
     if(cells.length!==headers.length)throw Error('Dòng '+(index+2)+': số cột không đúng.');
     const data=Object.fromEntries(headers.map((h,j)=>[h,clean(cells[j])]));
@@ -92,14 +88,14 @@ export function parseSubmissionCsv(source,catalog,seen=new Set(),rosters=null,di
     const matches=(byTitle.get(title)||[]).filter(x=>(!year||clean(x.school_year)===year)&&(!id||String(x.id)===id)&&(!x.status||x.status==='published')&&x.collect_results!==false);
     const item=matches.length===1?matches[0]:null;
     if(!item)throw Error('Dòng '+(index+2)+': không tìm được một bài duy nhất trong lịch: '+title);
-    if(rosterNames&&!rosterNames.has(identityKey(item.school_year,cls,name))){const options=suggestions.get(JSON.stringify([clean(item.school_year),cls,foldName(name)]));throw Error('Dòng '+(index+2)+': học sinh không khớp danh sách lớp '+cls+' / '+item.school_year+'. '+(options?.size===1?'Tên cần đối chiếu thủ công: '+[...options][0]+'.':'Không có tên gần đúng duy nhất trong lớp.'));}
+    if(rosterNames&&!isUniqueRosterEntry(rosterNames.get(identityKey(item.school_year,cls,name)))){const entry=rosterNames.get(identityKey(item.school_year,cls,name));const options=suggestions.get(JSON.stringify([clean(item.school_year),cls,foldName(name)]));throw Error('Dòng '+(index+2)+': học sinh '+name+' không khớp định danh duy nhất lớp '+cls+' / '+item.school_year+'. '+(entry?'Danh sách có định danh thiếu hoặc mâu thuẫn.':options?.size===1?'Tên cần đối chiếu thủ công: '+[...options][0]+'.':'Không có tên gần đúng duy nhất trong lớp.'));}
     const duration=Number(data['Thời lượng (giây)']);
     const sc=data['Điểm']===''?null:Number(data['Điểm']),max=data['Điểm tối đa']===''?null:Number(data['Điểm tối đa']);
     const validDate=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(date)&&Number.isFinite(Date.parse(date));
     if(name.length<2||name.length>120||!WEEKLY_PRACTICE_CLASSES.includes(cls)||!cls.startsWith(String(item.grade)+'.')||!validDate||!/^\d+$/.test(data['Thời lượng (giây)'])||!Number.isInteger(duration)||duration<0||duration>604800||!((sc===null&&max===null)||(Number.isFinite(sc)&&Number.isFinite(max)&&sc!==null&&max!==null&&sc>=0&&max>0&&sc<=max)))throw Error('Dòng '+(index+2)+': sai bài, lớp, thời gian, họ tên hoặc điểm.');
     const stamp=new Date(date).toISOString(), k=JSON.stringify([item.id,key(name,cls,stamp)]);
     const provenance=headers.filter(h=>/phạm vi sử dụng|nguồn|hình thức ghi nhận|mô phỏng|simulation/i.test(h)).map(h=>h+' '+data[h]).join(' ');
-    if(/mô phỏng|simulation|synthetic|sandbox|giả định|kiểm thử/i.test(provenance))throw Error('Dòng '+(index+2)+': dữ liệu có nhãn mô phỏng/kiểm thử, không nhập vào hồ sơ thực tế.');
+    if(/mô phỏng|simulation|synthetic|sandbox|giả định|kiểm thử/i.test(provenance)||isSimulationEvidence(data['Mã minh chứng']))throw Error('Dòng '+(index+2)+': dữ liệu có nhãn mô phỏng/kiểm thử, không nhập vào hồ sơ thực tế.');
     if(Date.parse(stamp)>Date.now())throw Error('Dòng '+(index+2)+': thời gian nộp trong tương lai.');
     const metadata=readExtras(data,stamp,index+2);
     if(seen.has(k)){duplicates++;return;}
