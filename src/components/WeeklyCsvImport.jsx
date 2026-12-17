@@ -114,7 +114,7 @@ async function batch(rows,commit=false){
 export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
   const [rosters,setRosters]=useState([]),[catalog,setCatalog]=useState([]),[stored,setStored]=useState([]),[archiveCount,setArchiveCount]=useState(0),[preview,setPreview]=useState(null),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[message,setMessage]=useState(''),[progress,setProgress]=useState(null);
   const inputRef=useRef(null),diagnosticRef=useRef(null),lock=useRef(false);
-  const [report,setReport]=useState(null);
+  const [report,setReport]=useState(null),[showDiagnostics,setShowDiagnostics]=useState(false);
   const [reviewPreview,setReviewPreview]=useState(null),[reviewCount,setReviewCount]=useState(0),[reviewRows,setReviewRows]=useState([]);
   const names=new Map(catalog.map(i=>[i.id,i.title]));
   const dates=new Map(catalog.map(i=>[i.id,i.opens_at]));
@@ -130,7 +130,7 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
   function end(){lock.current=false;setBusy(false);setProgress(null);onBusy?.(false);}
   async function choose(e,inspectOnly=false){
     const files=Array.from(e.target.files||[]);e.target.value='';if(!files.length||lock.current)return;
-    setPreview(null);setReviewPreview(null);setReport(null);begin();
+    setPreview(null);setReviewPreview(null);setReport(null);setShowDiagnostics(inspectOnly);begin();
     try{
       if(files.reduce((sum,f)=>sum+f.size,0)>100*1024*1024)throw Error('Tổng dung lượng CSV vượt quá 100 MB.');
       const seen=new Set(),valid=[],issues=[],warnings=[],reviewFiles=[];let duplicates=0,total=0,blank=0;
@@ -143,7 +143,7 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
         if(total>MAX_ROWS)throw Error('Tối đa 200.000 dòng trong một lần import.');
       }
       setReport({file:files[0].name,total,valid:valid.length,duplicates,blank,issues,warnings});
-      if(issues.length){setMessage('Có '+issues.length+' dòng cần đối chiếu. Có thể lưu toàn bộ file vào kho chờ xác thực, không tính vào thống kê.');if(!inspectOnly)setReviewPreview({files:reviewFiles,total});return;}
+      if(issues.length){setMessage(inspectOnly?'Có '+issues.length+' dòng cần đối chiếu. Chưa lưu dữ liệu.':'Đã đọc '+total+' bản ghi. Nhấn Xác nhận import để lưu nguyên file; '+issues.length+' dòng cần đối chiếu, file chưa tính vào thống kê.');if(!inspectOnly)setReviewPreview({files:reviewFiles,total});return;}
       if(inspectOnly){setMessage('Đã kiểm tra cục bộ toàn bộ file. Chưa ghi dữ liệu; chưa kiểm tra trùng với kho trên máy chủ.');return;}
       const eligible=[];
       for(let offset=0;offset<valid.length;offset+=BATCH){
@@ -169,7 +169,7 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
           inserted+=data.inserted;processed+=part.length;setProgress({done:processed,total:reviewPreview.total});
         }
       }
-      setReviewPreview(null);await archive();
+      setReviewPreview(null);setShowDiagnostics(false);await archive();
       setMessage('Đã lưu '+inserted+' bản ghi chờ xác thực; '+(processed-inserted)+' dòng đã có trong kho chờ. Không thay đổi thống kê.');
     }catch(err){setMessage('Đã lưu '+inserted+' bản ghi chờ trước khi gặp lỗi: '+err.message+'. Có thể xác nhận lại; các dòng trùng sẽ được bỏ qua.');}finally{end();}
   }
@@ -190,11 +190,11 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
     <div className="wd-csv-head"><div><h3>Import CSV toàn lịch</h3><p>Nhập một file CSV cho toàn bộ lịch công bố. Hệ thống tự ghép từng dòng với bài tương ứng, không phụ thuộc bộ lọc hiện tại.</p></div><button type="button" disabled={busy} onClick={onClose}>Đóng</button></div>
     <p>{catalog.length} {'bài trong lịch'} · {'Tất cả khối, học kỳ và tuần'}</p>
     <input ref={inputRef} type="file" accept=".csv,text/csv" hidden onChange={e=>choose(e,false)}/><input ref={diagnosticRef} type="file" accept=".csv,text/csv" hidden onChange={e=>choose(e,true)}/>
-    <div className="wd-csv-actions"><button type="button" disabled={!loaded||busy||!catalog.length} onClick={()=>inputRef.current?.click()}>Chọn file CSV</button><button type="button" disabled={!loaded||busy||!catalog.length} onClick={()=>diagnosticRef.current?.click()}>Kiểm tra lỗi CSV</button><button type="button" disabled={!loaded||busy} onClick={()=>downloadMaster(buildMasterTemplate([],[]),'AUGUSTOPHILE_MASTER_BLANK.csv')}>Tải CSV mẫu trống</button><button type="button" disabled={!loaded||busy||!catalog.length||!rosters.length} onClick={()=>{try{const csv=buildMasterTemplate(catalog,rosters);if(csv.split('\r\n').length===1)throw Error('Không có bài tập và học sinh phù hợp.');downloadMaster(csv,'AUGUSTOPHILE_MASTER_CALENDAR.csv');}catch(e){setMessage(e.message);}}}>Tải CSV mẫu theo lịch học</button>{preview&&<button type="button" disabled={busy||!preview.valid.length} onClick={save}>Xác nhận import</button>}{reviewPreview&&<button type="button" disabled={busy} onClick={saveReview}>Lưu chờ xác thực</button>}</div>
+    <div className="wd-csv-actions"><button type="button" disabled={!loaded||busy||!catalog.length} onClick={()=>inputRef.current?.click()}>Chọn file CSV</button><button type="button" disabled={!loaded||busy||!catalog.length} onClick={()=>diagnosticRef.current?.click()}>Kiểm tra lỗi CSV</button><button type="button" disabled={!loaded||busy} onClick={()=>downloadMaster(buildMasterTemplate([],[]),'AUGUSTOPHILE_MASTER_BLANK.csv')}>Tải CSV mẫu trống</button><button type="button" disabled={!loaded||busy||!catalog.length||!rosters.length} onClick={()=>{try{const csv=buildMasterTemplate(catalog,rosters);if(csv.split('\r\n').length===1)throw Error('Không có bài tập và học sinh phù hợp.');downloadMaster(csv,'AUGUSTOPHILE_MASTER_CALENDAR.csv');}catch(e){setMessage(e.message);}}}>Tải CSV mẫu theo lịch học</button>{(preview||reviewPreview)&&<button type="button" disabled={busy||(!reviewPreview&&!preview?.valid.length)} onClick={reviewPreview?saveReview:save}>Xác nhận import</button>}</div>
     <p>Kết quả CSV được hiển thị với nguồn TTCM. Cột Thời điểm đưa vào thống kê (ISO 8601, có múi giờ) cho phép hẹn công bố kết quả đã hoàn thành; ngày nộp phải là ngày thực tế. Nhật ký và ảnh gốc được giữ riêng.</p>
     {progress&&<div><progress max={progress.total||1} value={progress.done}/><small>{progress.done}/{progress.total}</small></div>}
     {message&&<p role="status">{message}</p>}
-    {report&&<div className="wd-csv-preview"><h4>Kết quả kiểm tra CSV · {report.file}</h4><p>Tổng: {report.total} · Hợp lệ cục bộ: {report.valid} · Dòng lỗi: {report.issues.length} · Trùng trong file: {report.duplicates} · Chưa có kết quả: {report.blank}</p>{report.warnings.map((w,i)=><p key={i} role="status">{w}</p>)}{report.issues.length>0&&<><button type="button" onClick={()=>downloadMaster('\uFEFF'+[['Dòng','Lỗi'],...report.issues.map(x=>[x.line,x.message])].map(r=>r.map(v=>csvCell(/^[=+\-@]/.test(String(v))?"'"+v:v)).join(',')).join('\r\n'),'BRIAN_CSV_ERROR_REPORT.csv')}>Tải báo cáo lỗi CSV</button><p>Hiển thị 50 lỗi đầu tiên; báo cáo CSV chứa toàn bộ dòng lỗi. Đối chiếu tên chỉ là gợi ý, không tự động thay đổi danh tính.</p><div className="wd-csv-table"><table><thead><tr><th>Dòng</th><th>Lỗi</th></tr></thead><tbody>{report.issues.slice(0,50).map((x,i)=><tr key={i}><td>{x.line}</td><td>{x.message}</td></tr>)}</tbody></table></div></>}</div>}
+    {report&&<div className="wd-csv-preview"><h4>Kết quả kiểm tra CSV · {report.file}</h4><p>Tổng: {report.total} · Hợp lệ cục bộ: {report.valid} · Dòng lỗi: {report.issues.length} · Trùng trong file: {report.duplicates} · Chưa có kết quả: {report.blank}</p>{report.warnings.map((w,i)=><p key={i} role="status">{w}</p>)}{report.issues.length>0&&<><button type="button" onClick={()=>setShowDiagnostics(v=>!v)}>{showDiagnostics?'Ẩn chi tiết':'Xem chi tiết'}</button><button type="button" onClick={()=>downloadMaster('\uFEFF'+[['Dòng','Lỗi'],...report.issues.map(x=>[x.line,x.message])].map(r=>r.map(v=>csvCell(/^[=+\-@]/.test(String(v))?"'"+v:v)).join(',')).join('\r\n'),'BRIAN_CSV_ERROR_REPORT.csv')}>Tải báo cáo lỗi CSV</button>{showDiagnostics&&<><p>Hiển thị 50 lỗi đầu tiên; báo cáo CSV chứa toàn bộ dòng lỗi. Đối chiếu tên chỉ là gợi ý, không tự động thay đổi danh tính.</p><div className="wd-csv-table"><table><thead><tr><th>Dòng</th><th>Lỗi</th></tr></thead><tbody>{report.issues.slice(0,50).map((x,i)=><tr key={i}><td>{x.line}</td><td>{x.message}</td></tr>)}</tbody></table></div></>}</>}</div>}
     {preview&&<div className="wd-csv-preview"><p>{'File: '+preview.files+' · Tổng: '+preview.total+' · Hợp lệ: '+preview.valid.length+' · Trùng: '+preview.duplicates+' · Chưa có kết quả: '+preview.blank+' · Bài: '+groups.length}</p><div className="wd-csv-table"><table><thead><tr><th>Bài luyện tập</th><th>Ngày công bố</th><th>Số bản ghi</th></tr></thead><tbody>{groups.map(g=><tr key={g.id}><td>{names.get(g.id)}</td><td>{formatTime(dates.get(g.id))}</td><td>{g.count}</td></tr>)}</tbody></table></div><div className="wd-csv-table"><table><thead><tr><th>Bài luyện tập</th><th>Họ và tên</th><th>Lớp</th><th>Thời điểm gửi</th><th>Đưa vào thống kê</th><th>Điểm /10</th></tr></thead><tbody>{preview.valid.slice(0,20).map((r,j)=><tr key={j}><td>{names.get(r.practice_id)}</td><td>{r.student_name}</td><td>{r.class_code}</td><td>{formatTime(r.submitted_at)}</td><td>{r.statistics_publish_at?(Date.parse(r.statistics_publish_at)>Date.now()?'Chờ · ':'')+formatTime(r.statistics_publish_at):'Ngay'}</td><td>{r.score==null?'—':(10*r.score/r.max_score).toFixed(2)}</td></tr>)}</tbody></table></div></div>}
     {reviewPreview&&<p role="status">{reviewPreview.total} {'bản ghi chờ đối chiếu; không tự động tính vào thống kê.'}</p>}
     <h4>Kho chờ xác thực CSV</h4><p>{reviewCount} {'bản ghi chờ xác thực'} · {'Không tính vào thống kê'}</p>
