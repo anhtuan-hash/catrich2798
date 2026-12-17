@@ -1443,9 +1443,10 @@ export default function GlobalWorkScheduleCenter({
         </section>
       </div> : null}
 
-      {importOpen ? <div className="work-schedule-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setImportOpen(false); }}>
-        <section className="work-schedule-modal import-modal">
-          <header><div><span>NHẬN DIỆN FILE LỊCH</span><h2>{importPreview?.fileName || 'Upload lịch làm việc'}</h2></div><button type="button" disabled={busy} onClick={() => setImportOpen(false)}>×</button></header>
+      {importOpen ? createPortal(<div className="work-schedule-integration work-schedule-modal-backdrop work-schedule-import-viewport" style={{ position: 'fixed', inset: 0, zIndex: 2147483647, margin: 0, padding: '12px', boxSizing: 'border-box', display: 'grid', gridTemplateRows: 'minmax(0, 1fr)', placeItems: 'center', overflow: 'hidden', overscrollBehavior: 'contain' }} onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setImportOpen(false); }}>
+        <section className="work-schedule-modal import-modal" role="dialog" aria-modal="true" aria-label="Nhận diện file lịch" style={{ display: 'flex', flexDirection: 'column', width: 'min(940px, 100%)', maxWidth: '100%', maxHeight: '100%', minHeight: 0, overflow: 'hidden', boxSizing: 'border-box', borderRadius: 24 }} onKeyDown={(event) => { if (event.key === 'Escape' && !busy) setImportOpen(false); }}>
+          <header style={{ flex: '0 0 auto', minWidth: 0 }}><div style={{ minWidth: 0, overflowWrap: 'anywhere' }}><span>NHẬN DIỆN FILE LỊCH</span><h2>{importPreview?.fileName || 'Upload lịch làm việc'}</h2></div><button type="button" aria-label="Đóng cửa sổ nhập lịch" autoFocus disabled={busy} onClick={() => setImportOpen(false)}>×</button></header>
+          <div className="work-schedule-import-scroll" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain' }}>
           {importPreview ? <>
             <div className="work-schedule-import-summary">
               <article><strong>{importableCount}</strong><span>Dòng sẽ nhập</span></article>
@@ -1473,12 +1474,13 @@ export default function GlobalWorkScheduleCenter({
                 </div>
               </> : null}
             </div>
-            <div className="work-schedule-preview-table"><table><thead><tr><th>Dòng</th><th>Ngày giờ</th><th>Nội dung</th><th>Địa điểm</th><th>Phụ trách</th><th>Trạng thái</th></tr></thead><tbody>{importPreview.rows.slice(0, 100).map((row) => <tr key={`${row.sourceRow}-${row.fingerprint}`} className={row.duplicate ? 'duplicate' : ''}><td>{row.sourceRow}</td><td>{formatScheduleDateTime(row.startAt)}</td><td><strong>{row.title}</strong></td><td>{row.location || '—'}</td><td>{row.ownerText || '—'}</td><td>{row.duplicate ? 'Trùng dữ liệu' : 'Sẵn sàng'}</td></tr>)}</tbody></table></div>
+            <div className="work-schedule-preview-table" style={{ maxHeight: 'none', overflowX: 'auto', overflowY: 'hidden' }}><table><thead><tr><th>Dòng</th><th>Ngày giờ</th><th>Nội dung</th><th>Địa điểm</th><th>Phụ trách</th><th>Trạng thái</th></tr></thead><tbody>{importPreview.rows.slice(0, 100).map((row) => <tr key={`${row.sourceRow}-${row.fingerprint}`} className={row.duplicate ? 'duplicate' : ''}><td>{row.sourceRow}</td><td>{formatScheduleDateTime(row.startAt)}</td><td><strong>{row.title}</strong></td><td>{row.location || '—'}</td><td>{row.ownerText || '—'}</td><td>{row.duplicate ? 'Trùng dữ liệu' : 'Sẵn sàng'}</td></tr>)}</tbody></table></div>
             {importPreview.invalidRows.length ? <details className="work-schedule-invalid"><summary>{importPreview.invalidRows.length} dòng không hợp lệ</summary>{importPreview.invalidRows.map((row) => <p key={row.sourceRow}><b>Dòng {row.sourceRow}:</b> {row.errors.join(', ')}</p>)}</details> : null}
           </> : <div className="work-schedule-empty"><strong>Chưa có dữ liệu xem trước</strong></div>}
-          <footer><button type="button" className="secondary" disabled={busy} onClick={() => setImportOpen(false)}>Huỷ</button><button type="button" className="primary" disabled={busy || !importableCount} onClick={importSchedule}>{busy ? (importStage || 'Đang lưu lịch…') : `Nhập ${importableCount} hoạt động`}</button></footer>
+          </div>
+          <footer style={{ flex: '0 0 auto', zIndex: 3, flexWrap: 'wrap' }}><button type="button" className="secondary" disabled={busy} onClick={() => setImportOpen(false)}>Huỷ</button><button type="button" className="primary" disabled={busy || !importableCount} onClick={importSchedule}>{busy ? (importStage || 'Đang lưu lịch…') : `Nhập ${importableCount} hoạt động`}</button></footer>
         </section>
-      </div> : null}
+      </div>, document.body) : null}
 
       {editor ? <div className="work-schedule-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setEditor(null); }}>
         <form className="work-schedule-modal editor-modal" onSubmit={saveEditor}>
