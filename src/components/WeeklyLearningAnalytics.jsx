@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {supabase} from '../utils/supabase.js';
-import {W,validScore,studentKey,requestedTerms,combineTerms,comparison,distribution,termMetrics} from './weeklyScoreAnalyticsModel.js';
+import {W,validScore,studentKey,requestedTerms,combineTerms,comparison,distribution,termMetrics,recentWeeks,weeklyChanges,studentWeeklyScore,studentProgress,weeklyBoxStats} from './weeklyScoreAnalyticsModel.js';
 import './WeeklyLearningAnalytics.css';
 const DAYS=['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu'];
 const num=(x,d=0)=>x==null?'—':Number(x).toLocaleString('vi-VN',{maximumFractionDigits:d});
@@ -16,21 +16,221 @@ const termName=t=>t==='1'?'HK I':'HK II';
 const scoreText=v=>validScore(v)==null?'—':num(v,2);
 const deltaText=(a,b)=>a==null||b==null?'—':(b-a>0?'+':'')+num(b-a,2);
 function Legend({terms=['1','2']}){return <div className="wla-v2-legend">{terms.map(t=><span key={t}><i style={{background:COLORS[t]}}/>{termName(t)}</span>)}</div>}
+
 function ScoreTimeline({rows,term,week}){
- const terms=term==='all'?['1','2']:[term], points=terms.flatMap(t=>W.map(w=>({term:t,week:w,score:validScore(rows.find(r=>r.term===t&&r.week===w)?.score)})));
- const values=points.map(p=>p.score).filter(v=>v!==null),lo=values.length?Math.max(0,Math.min(6,Math.floor(Math.min(...values))-1)):0;
- const X=i=>43+i*864/Math.max(1,points.length-1),Y=v=>168-(v-lo)*120/(10-lo);
- const ticks=Array.from({length:5},(_,i)=>lo+(10-lo)*i/4);
- const xTicks=points.map((p,i)=>({p,i})).filter(({i})=>points.length===21||i%2===0||i===21||i===41);
- return <div><Legend terms={terms}/><svg className="wla-v2-svg wla-v2-timeline" viewBox="0 0 935 198" role="img" aria-label="Diễn biến điểm trung bình theo tuần">
- {ticks.map(v=><g key={v}><line x1="43" x2="907" y1={Y(v)} y2={Y(v)} stroke="#ded8cb" strokeDasharray="3 3"/><text x="35" y={Y(v)+3.5} textAnchor="end">{num(v,1)}</text></g>)}
- {terms.length===2&&<line x1={(X(20)+X(21))/2} x2={(X(20)+X(21))/2} y1="28" y2="172" stroke="#bdb6a8" strokeDasharray="4 4"/>}
- {terms.map(t=>{const first=points.findIndex(p=>p.term===t),last=first+20;const d=points.map((p,i)=>p.term===t&&p.score!==null?((i>0&&points[i-1].term===t&&points[i-1].score!==null)?'L':'M')+X(i)+' '+Y(p.score):'').join(' ');return <g key={t}><text className="wla-v2-term-label" x={(X(first)+X(last))/2} y="19" textAnchor="middle" fill={COLORS[t]}>{termName(t)}</text><path d={d} fill="none" stroke={COLORS[t]} strokeWidth="2.2" vectorEffect="non-scaling-stroke"/></g>})}
- {points.map((p,i)=>{const absolute=term==='all'?(p.term==='2'?21+p.week:p.week):p.week;return <g key={p.term+'-'+p.week}>{week===absolute&&<rect x={X(i)-8} y="29" width="16" height="139" fill="#bcaa8627"/>}{p.score!==null&&<circle cx={X(i)} cy={Y(p.score)} r="3.2" fill="#fffdf7" stroke={COLORS[p.term]} strokeWidth="1.5"><title>{termName(p.term)+' · Tuần '+p.week+': '+scoreText(p.score)+' / 10'}</title></circle>}</g>})}
- {xTicks.map(({p,i})=><text key={i} x={X(i)} y="185" textAnchor="middle">{term==='all'&&p.term==='2'?21+p.week:p.week}</text>)}
- {!values.length&&<text x="475" y="101" textAnchor="middle">Chưa có điểm</text>}
- </svg></div>
+  const points = recentWeeks({weekly:rows},term,8);
+  const changes = weeklyChanges(points);
+  const X = i => 65+i*805/Math.max(1,points.length-1);
+  const Y = v => 170-v*13;
+
+  if(!points.length){
+    return <p className="wla-notice">
+      Chưa có dữ liệu điểm theo tuần.
+    </p>;
+  }
+
+  return <div>
+    <p className="wla-note">
+      {points.length} tuần gần nhất có dữ liệu điểm
+    </p>
+    <svg className="wla-v2-svg wla-v2-timeline"
+      viewBox="0 0 935 220"
+      role="img"
+      aria-label="Xu hướng điểm trung bình theo tuần">
+
+      {[0,2,4,6,8,10].map(v=>
+        <g key={v}>
+          <line x1="45" x2="900"
+            y1={Y(v)} y2={Y(v)}
+            stroke="#ded8cb"
+            strokeDasharray="3 3"/>
+          <text x="35" y={Y(v)+4}
+            textAnchor="end">{num(v,1)}</text>
+        </g>
+      )}
+
+      <polyline
+        points={points.map((p,i)=>
+          X(i)+','+Y(p.score)).join(' ')}
+        fill="none"
+        stroke="#397b5d"
+        strokeWidth="2.5"
+        strokeLinejoin="round"/>
+
+      {changes.map((p,i)=>
+        <g key={p.term+'-'+p.week}>
+          <circle cx={X(i)} cy={Y(p.score)}
+            r="4.5" fill="#fdfbf6"
+            stroke="#397b5d" strokeWidth="2">
+            <title>
+              {termName(p.term)+' · Tuần '+p.week+
+              ': '+scoreText(p.score)}
+            </title>
+          </circle>
+
+          <text x={X(i)} y={Y(p.score)-12}
+            textAnchor="middle"
+            className="wla-v2-value">
+            {scoreText(p.score)}
+          </text>
+
+          <text x={X(i)} y="190"
+            textAnchor="middle">
+            {'Tuần '+(term==='all'
+              ?p.absoluteWeek:p.week)}
+          </text>
+
+          {p.delta!==null&&
+            <text x={X(i)} y="207"
+              textAnchor="middle"
+              style={{
+                fill:p.delta>0?'#397b5d':
+                  p.delta<0?'#a82c2c':'#68746a',
+                fontWeight:700
+              }}>
+              {(p.delta>0?'↑ +':
+                p.delta<0?'↓ ':'→ ')+num(p.delta,2)}
+            </text>
+          }
+        </g>
+      )}
+    </svg>
+    <p className="wla-note">
+      Mức tăng giảm so với tuần có điểm liền trước.
+    </p>
+  </div>;
 }
+
+
+function WeeklyHeatmap({students,weekly,term}){
+  const weeks=recentWeeks({weekly},term,8);
+  const color=v=>{
+    if(v===null)return '#e5e7eb';
+    if(v<5)return '#a82c2c';
+    if(v<6.5)return '#d7a25b';
+    if(v<8)return '#c4d5a5';
+    if(v<9)return '#79a58a';
+    return '#397b5d';
+  };
+
+  const bands=[
+    ['#a82c2c','Dưới 5'],
+    ['#d7a25b','5 đến dưới 6,5'],
+    ['#c4d5a5','6,5 đến dưới 8'],
+    ['#79a58a','8 đến dưới 9'],
+    ['#397b5d','9 đến 10'],
+    ['#e5e7eb','Chưa có điểm']
+  ];
+
+  return (
+    <article className="wla-card">
+      <h3>
+        <Icon name="chart"/>
+        Bản đồ nhiệt điểm số theo tuần
+      </h3>
+
+      <p className="wla-note">
+        Điểm trung bình của từng học sinh
+        trong tối đa 8 tuần gần nhất có dữ liệu.
+      </p>
+
+      {!weeks.length||!students.length?(
+        <p className="wla-note">
+          Chưa có dữ liệu điểm.
+        </p>
+      ):(
+        <div style={{
+          overflow:'auto',
+          maxHeight:420
+        }}>
+          <table style={{
+            width:'100%',
+            borderSpacing:4,
+            minWidth:650,
+            fontSize:12
+          }}>
+            <thead>
+              <tr>
+                <th style={{textAlign:'left'}}>
+                  Họ và tên
+                </th>
+                <th>Lớp</th>
+                {weeks.map(w=>(
+                  <th key={w.term+'-'+w.week}>
+                    {'T'+(term==='all'&&w.term==='2'
+                      ?21+w.week:w.week)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+
+            <tbody>
+              {students.map(s=>(
+                <tr key={studentKey(s)}>
+                  <td style={{whiteSpace:'nowrap'}}>
+                    {s.name}
+                  </td>
+                  <td style={{textAlign:'center'}}>
+                    {s.class_name}
+                  </td>
+
+                  {weeks.map(w=>{
+const v=studentWeeklyScore(s,w);
+                    return (
+                      <td
+                        key={w.term+'-'+w.week}
+                        title={s.name+' · '+termName(w.term)
+                          +' · Tuần '+w.week+' · '
+                          +(v===null?'Chưa có điểm':num(v,2))}
+                        style={{
+                          background:color(v),
+                          color:v!==null&&(v<5||v>=9)
+                            ?'#ffffff':'#26352d',
+                          textAlign:'center',
+                          padding:'8px 6px',
+                          borderRadius:3,
+                          fontWeight:600
+                        }}
+                      >
+                        {v===null?'—':num(v,2)}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <div style={{
+        display:'flex',
+        flexWrap:'wrap',
+        gap:12,
+        marginTop:16,
+        fontSize:11
+      }}>
+        {bands.map(([c,label])=>(
+          <span key={label} style={{
+            display:'inline-flex',
+            alignItems:'center',
+            gap:5
+          }}>
+            <i style={{
+              width:12,
+              height:12,
+              background:c,
+              borderRadius:2
+            }}/>
+            {label}
+          </span>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+
 function ColumnChart({items,max=10,grouped=false,terms=['1','2'],integer=false,empty=false,label}){
  const width=460,left=35,right=450,bottom=138,top=22,span=right-left,slot=span/Math.max(1,items.length);
  const Y=v=>bottom-(bottom-top)*Math.max(0,v)/max,bw=Math.min(grouped?30:62,slot/(grouped?3:1.7));
@@ -91,7 +291,61 @@ const activeTeacher=teachers.find(t=>t.id===teacher),gradeOptions=teacher?[...ne
  {!loading&&data&&<>
  <div className="wla-card wla-v2-kpis"><div className="wla-v2-hero-score"><div><Icon name="chart"/><span>Điểm trung bình</span></div><strong>{scoreText(s.score)} <small>/ 10</small></strong><small>{scope}</small></div><div><span><Icon name="users"/>Học sinh có điểm</span><strong>{num(s.scored)} / {num(s.students)}</strong></div><div><span><Icon name="target"/>Tỷ lệ hoàn thành</span><strong>{pct(rate(s))}</strong></div><div><span><Icon name="check"/>Kết quả ghi nhận</span><strong>{num(s.completed)}</strong></div></div>
  <div className="wla-v2-primary-charts"><article className="wla-card"><h3><Icon name="chart"/>Diễn biến điểm trung bình theo tuần</h3><ScoreTimeline rows={data.weekly} term={term} week={week}/></article><article className="wla-card"><h3><Icon name="chart"/>Phân bố điểm học sinh</h3><ColumnChart items={hist} max={histMax} empty={!s.scored} integer label="Phân bố điểm học sinh"/><p className="wla-note">{num(s.scored)} / {num(s.students)} học sinh có điểm</p></article></div>
- <div className="wla-v2-secondary-charts"><article className="wla-card"><header><h3><Icon name="layers"/>{compare==='classes'?'So sánh điểm theo lớp':'So sánh điểm theo khối'}</h3><div className="wla-switch">{[['classes','Theo lớp'],['grades','Theo khối']].map(([id,label])=><button key={id} type="button" aria-pressed={compare===id} onClick={()=>setCompare(id)}>{label}</button>)}</div></header><Legend terms={visibleTerms}/><GroupBars rows={compared} terms={visibleTerms} onSelect={selectGroup} group={compare}/></article><article className="wla-card"><h3><Icon name="calendar"/>Điểm theo ngày trong tuần</h3><ColumnChart items={data.daily.map((r,i)=>({label:shortDays[i],value:validScore(r.score)}))} label="Điểm theo ngày trong tuần"/></article><article className="wla-card"><h3><Icon name="book"/>So sánh hai học kỳ</h3><Legend terms={terms}/><ColumnChart items={['Điểm trung bình','Trung vị','Điểm cao nhất'].map((label,i)=>({label,score1:tm1[i]??null,score2:tm2[i]??null}))} grouped terms={terms} label="So sánh hai học kỳ"/><p className="wla-note">Trung vị và cao nhất tính theo điểm trung bình học sinh.</p></article></div>
+
+<div className="wla-v2-secondary-charts">
+  <article className="wla-card">
+    <header>
+      <h3>
+        <Icon name="layers"/>
+        {compare==='classes'?'So sánh điểm theo lớp':'So sánh điểm theo khối'}
+      </h3>
+      <div className="wla-switch">
+        {[['classes','Theo lớp'],['grades','Theo khối']].map(([id,label])=>(
+          <button key={id} type="button" aria-pressed={compare===id} onClick={()=>setCompare(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+    </header>
+    <Legend terms={visibleTerms}/>
+    <GroupBars rows={compared} terms={visibleTerms} onSelect={selectGroup} group={compare}/>
+  </article>
+
+  <article className="wla-card">
+    <h3><Icon name="calendar"/>Điểm theo ngày trong tuần</h3>
+    <ColumnChart
+      items={data.daily.map((r,i)=>({
+        label:shortDays[i],
+        value:validScore(r.score)
+      }))}
+      label="Điểm theo ngày trong tuần"
+    />
+  </article>
+
+  <article className="wla-card">
+    <h3><Icon name="calendar"/>So sánh điểm giữa các tuần</h3>
+    <ColumnChart
+      items={data.weekly
+        .filter(w=>(term==='all'||w.term===term)&&validScore(w.score)!==null)
+        .sort((a,b)=>Number(a.term)-Number(b.term)||a.week-b.week)
+        .slice(-8)
+        .map(w=>({
+          label:'T'+(term==='all'&&w.term==='2'?21+w.week:w.week),
+          value:validScore(w.score),
+          color:'#397b5d'
+        }))}
+      label="So sánh điểm giữa các tuần"
+    />
+    <p className="wla-note">
+      Tối đa 8 tuần gần nhất có dữ liệu điểm trong phạm vi đã chọn.
+    </p>
+  </article>
+</div>
+  <WeeklyHeatmap
+  students={rows}
+  weekly={data.weekly}
+  term={term}
+/>
  <div className="wla-v2-lower"><article className="wla-card wla-students"><header><h3><Icon name="users"/>Kết quả theo học sinh</h3><div className="wla-search-visible"><Icon name="search"/><input type="search" aria-label="Tìm học sinh hoặc lớp…" placeholder="Tìm học sinh hoặc lớp…" value={search} onChange={e=>setSearch(e.target.value)}/></div><label><input type="checkbox" checked={onlyMissing} onChange={e=>setOnlyMissing(e.target.checked)}/> Còn bài</label></header><div className="wla-table-wrap"><table><thead><tr>{['STT','Họ và tên','Lớp',...(term==='all'?['HK I','HK II']:[]),tableTerm,...(term==='all'?['Chênh lệch']:[]),'Xu hướng điểm'].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{rows.slice(page*15,page*15+15).map((r,i)=><tr key={studentKey(r)}><td>{page*15+i+1}</td><td title={r.name}>{r.name}</td><td>{r.class_name}</td>{term==='all'&&<><td>{scoreText(r.score1)}</td><td>{scoreText(r.score2)}</td></>}<td className="wla-v2-score-cell">{scoreText(r.score)}</td>{term==='all'&&<td className={r.score1!=null&&r.score2!=null?(r.score2>=r.score1?'wla-v2-up':'wla-v2-down'):''}>{deltaText(r.score1,r.score2)}</td>}<td><Sparkline scores={r.weekScores} term={term}/></td></tr>)}</tbody></table>{!rows.length&&<p className="wla-notice">Không có học sinh phù hợp.</p>}</div><footer><span>{num(rows.length)} học sinh phù hợp</span><button type="button" disabled={!page} onClick={()=>setPage(v=>v-1)}>←</button><span>{page+1} / {Math.max(1,Math.ceil(rows.length/15))}</span><button type="button" disabled={(page+1)*15>=rows.length} onClick={()=>setPage(v=>v+1)}>→</button></footer></article><Rank rows={rows}/></div>
  <p className="wla-note">Chỉ sử dụng điểm từ kết quả hợp lệ trong thống kê hiện tại. Không tính dữ liệu dự kiến hoặc mô phỏng. Điểm cả năm tính theo toàn bộ lượt có điểm; không quy đổi sang điểm tổng kết môn.</p>
  </>}
