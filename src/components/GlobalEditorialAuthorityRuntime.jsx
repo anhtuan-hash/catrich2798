@@ -5,6 +5,7 @@ import stage5AppCss from '../styles/BrianStage5Migration.css?inline';
 import stage5WorkflowCss from '../styles/BrianStage5WorkflowMigration.css?inline';
 import stage6PolishCss from '../styles/BrianStage6Polish.css?inline';
 import homeSparkleCss from './GlobalHomeSparkleButton.css?inline';
+import sharedNavFitCss from './GlobalNavigationSharedFit.css?inline';
 import { installLegacyInternalLoadingCleanup } from '../utils/legacyInternalLoadingCleanup.js';
 
 const STYLE_ID = 'bes-global-editorial-authority-2026';
@@ -118,7 +119,7 @@ const NAV_MOTION_TARGETS = [
     activeBorder: '#7fc7da',
   },
 ];
-const finalEditorialCss = `${editorialCss}\n\n${navigationCss}\n\n${stage5AppCss}\n\n${stage5WorkflowCss}\n\n${stage6PolishCss}\n\n${homeSparkleCss}`;
+const finalEditorialCss = `${editorialCss}\n\n${navigationCss}\n\n${stage5AppCss}\n\n${stage5WorkflowCss}\n\n${stage6PolishCss}\n\n${homeSparkleCss}\n\n${sharedNavFitCss}`;
 
 function ensureFinalStyleNode() {
   let style = document.getElementById(STYLE_ID);

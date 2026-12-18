@@ -38,6 +38,7 @@ import GlobalAttendanceAdminPersistenceBridge from './GlobalAttendanceAdminPersi
 import GlobalEnglishHubBrand from './GlobalEnglishHubBrand.jsx';
 import GlobalWeeklyPracticeBridge from './GlobalWeeklyPracticeBridge.jsx';
 import GlobalEditorialAuthorityRuntime from './GlobalEditorialAuthorityRuntime.jsx';
+import GlobalNavigationSharedFit from './GlobalNavigationSharedFit.jsx';
 
 // Shared utilities. Motion Library v2 owns general motion. Metro Sweep remains
 // owned by GlobalPageLaunchEffect for compositor-only Windows 8 app launching.
@@ -221,6 +222,7 @@ export default function GlobalFlatNavigation(props) {
       {!mainSiteModulesDisabled && <GlobalAttendanceAdminPersistenceBridge {...props} />}
       {!mobile ? <GlobalEnglishHubBrand /> : null}
       <GlobalEditorialAuthorityRuntime />
+      <GlobalNavigationSharedFit route={props.route} mobile={mobile} />
     </>
   );
 }
