@@ -570,6 +570,14 @@ export default function GlobalCompactNavigation({
                   {adminUnreadCount > 99 ? '99+' : adminUnreadCount}
                 </span> : null}
               </button> : null}
+              {isAdmin ? <button
+                type="button"
+                data-nav-key="weekly-practice"
+                className={`brian-nav__weekly-practice-tab ${route === 'weekly-practice' ? 'is-active' : ''}`}
+                title={language === 'vi' ? 'Luyện tập' : 'Practice'}
+                aria-current={route === 'weekly-practice' ? 'page' : undefined}
+                onClick={(event) => openRoute('#/weekly-practice', 'Luyện tập', event)}
+              >{language === 'vi' ? 'Luyện tập' : 'Practice'}</button> : null}
             </>
           ) : null}
         </div>
