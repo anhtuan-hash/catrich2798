@@ -27,7 +27,14 @@ function naturalWidth(rail) {
   const gap = Number.parseFloat(style.columnGap || style.gap) || 0;
   const left = Number.parseFloat(style.paddingLeft) || 0;
   const right = Number.parseFloat(style.paddingRight) || 0;
-  return children.reduce((sum, element) => sum + element.offsetWidth, left + right)
+  // Portal wrappers may still have a historical fixed width smaller than
+  // their visible child label. Measure whichever actually needs more space.
+  const itemWidths = children.map((element) => {
+    const button = element.matches('.brian-nav__utility-slot')
+      ? element.querySelector(':scope > button') : null;
+    return Math.max(element.offsetWidth, button?.offsetWidth || 0);
+  });
+  return itemWidths.reduce((sum, width) => sum + width, left + right)
     + Math.max(0, children.length - 1) * gap;
 }
 
