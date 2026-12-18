@@ -3,7 +3,35 @@ import {supabase} from '../utils/supabase.js';
 import {WEEKLY_PRACTICE_CLASSES} from '../utils/weeklyPractice.js';
 import {isSimulationEvidence} from '../utils/weeklyCsvRoster.mjs';
 import {createXlsxBlob} from '../utils/simpleXlsx.js';
-const TABLE='weekly_practice_csv_imports', BATCH=500, MAX_ROWS=100000;
+const TABLE='weekly_practice_csv_imports', PLAN_TABLE='weekly_practice_excel_plans', BATCH=500, MAX_ROWS=100000;
+// Only these two imported-data stores may ever be affected by this action.
+// Bound deletion by the highest ID observed before confirmation, so a concurrent
+// import created after confirmation is not silently included in the deletion.
+export async function getExcelArchiveDeletionSnapshot(client){
+  return Promise.all([TABLE,PLAN_TABLE].map(async table=>{
+    const {data,error,count}=await client.from(table).select('id',{count:'exact'}).order('id',{ascending:false}).limit(1);
+    if(error)throw error;
+    if(!Number.isSafeInteger(count)||count<0)throw Error('Không xác định được số bản ghi trong kho.');
+    const maxId=data?.[0]?.id;
+    if(count>0&&(!Number.isSafeInteger(Number(maxId))||Number(maxId)<=0))throw Error('Không xác định được phạm vi dữ liệu.');
+    return {table,count,maxId:count?maxId:null};
+  }));
+}
+export async function deleteExcelArchiveSnapshot(client,snapshot){
+  if(snapshot?.length!==2||snapshot[0].table!==TABLE||snapshot[1].table!==PLAN_TABLE)throw Error('Phạm vi xóa không hợp lệ.');
+  let deleted=0;const errors=[];
+  for(const {table,count,maxId} of snapshot){
+    if(!count)continue;
+    try{
+      const result=await client.from(table).delete({count:'exact'}).gt('id',0).lte('id',maxId);
+      if(result.error)throw result.error;
+      if(!Number.isSafeInteger(result.count)||result.count<0)throw Error('Không xác minh được số bản ghi đã xóa.');
+      deleted+=result.count;
+      if(result.count!==count)errors.push('Số bản ghi trong kho đã thay đổi; vui lòng kiểm tra lại.');
+    }catch(err){errors.push(err?.message||String(err));}
+  }
+  return {deleted,errors};
+}
 const clean=v=>String(v??'').trim().normalize('NFC');
 const key=(name,cls,date)=>JSON.stringify([clean(name).toLowerCase(),clean(cls),new Date(date).toISOString()]);
 export function parseSubmissionCsv(source,catalog,seen=new Set()) {
@@ -142,7 +170,7 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
   const [catalog,setCatalog]=useState([]),[stored,setStored]=useState([]),[archiveCount,setArchiveCount]=useState(0),[preview,setPreview]=useState(null),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[message,setMessage]=useState(''),[progress,setProgress]=useState(null);
   const [planCount,setPlanCount]=useState(0),[plans,setPlans]=useState([]),[planMode,setPlanMode]=useState(false);
   const inputRef=useRef(null),lock=useRef(false),selectedFiles=useRef([]);
-  const [fileNames,setFileNames]=useState([]);
+  const [fileNames,setFileNames]=useState([]),[deleting,setDeleting]=useState(false);
   const names=new Map(catalog.map(i=>[i.id,i.title]));
   const dates=new Map(catalog.map(i=>[i.id,i.opens_at]));
   const formatTime=v=>v?new Date(v).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):'—';
@@ -150,11 +178,33 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
     const {data,error,count}=await supabase.from(TABLE).select('id,practice_id,student_name,class_code,submitted_at,duration_seconds,score,max_score,recognition',{count:'exact'}).order('submitted_at',{ascending:false}).limit(100);
     if(error)throw error;setStored(data||[]);setArchiveCount(count??data?.length??0);
     const plan=await supabase.from('weekly_practice_excel_plans').select('id,practice_id,student_name,class_code,submitted_at,duration_seconds,score,max_score',{count:'exact'}).lte('submitted_at',new Date().toISOString()).order('submitted_at',{ascending:false}).limit(100);if(plan.error)throw plan.error;setPlans(plan.data||[]);const totalPlan=await supabase.from('weekly_practice_excel_plans').select('id',{count:'exact',head:true});if(totalPlan.error)throw totalPlan.error;setPlanCount(totalPlan.count??plan.count??0);
+    return {results:count??data?.length??0,plans:totalPlan.count??plan.count??0};
   }
   useEffect(()=>{let live=true;loadCatalog(items).then(async rows=>{if(!live)return;setCatalog(rows);await archive();if(live)setLoaded(true);}).catch(e=>{if(live)setMessage(e.message);});return()=>{live=false;};},[items]);
   useEffect(()=>{if(!loaded||busy)return;let running=false;const refreshArchive=async()=>{if(running||lock.current||document.visibilityState==='hidden')return;running=true;try{await archive()}catch(e){setMessage(e.message)}finally{running=false}};const timer=setInterval(refreshArchive,60000);document.addEventListener('visibilitychange',refreshArchive);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',refreshArchive)}},[loaded,busy]);
   function begin(){lock.current=true;setBusy(true);onBusy?.(true);setMessage('');}
   function end(){lock.current=false;setBusy(false);setProgress(null);onBusy?.(false);}
+  async function clearImportArchive(){
+    if(lock.current||!loaded)return;
+    begin();setDeleting(true);
+    let attempted=false;
+    try{
+      const snapshot=await getExcelArchiveDeletionSnapshot(supabase);
+      const total=snapshot.reduce((sum,row)=>sum+row.count,0);
+      if(!total){await archive();setMessage('Kho dữ liệu Import Excel đang trống.');return;}
+      if(!window.confirm('Xóa tất cả '+total.toLocaleString('vi-VN')+' bản ghi trong Kho dữ liệu Import Excel ('+snapshot[0].count.toLocaleString('vi-VN')+' kết quả, '+snapshot[1].count.toLocaleString('vi-VN')+' dự kiến)? Lịch bài tập và bài nộp trực tiếp được giữ nguyên. Thao tác này không thể hoàn tác.'))return;
+      attempted=true;
+      // Import previews are invalid after deletion. The file can be selected again.
+      setPreview(null);selectedFiles.current=[];setFileNames([]);
+      const result=await deleteExcelArchiveSnapshot(supabase,snapshot);
+      const remaining=await archive();
+      const left=remaining.results+remaining.plans;
+      setMessage('Đã xóa '+result.deleted.toLocaleString('vi-VN')+' bản ghi import. '+(left?'Kho còn '+left.toLocaleString('vi-VN')+' bản ghi.':'Kho dữ liệu Import Excel đã trống.')+(result.errors.length?' '+result.errors.join(' '):''));
+    }catch(err){
+      setMessage('Không thể hoàn tất việc xóa: '+(err?.message||String(err)));
+      if(attempted){try{await archive();}catch{}}
+    }finally{if(attempted)onImported?.();setDeleting(false);end();}
+  }
   async function choose(e){
     const files=Array.from(e.target.files||[]);e.target.value='';if(!files.length||lock.current)return;
     selectedFiles.current=files;setFileNames(files.map(f=>f.name));
@@ -208,12 +258,12 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
     <label style={{display:'flex',alignItems:'center',gap:8,margin:'8px 0'}}><input type="checkbox" checked={planMode} disabled={busy} onChange={e=>{if(lock.current)return;const next=e.target.checked;setPlanMode(next);if(selectedFiles.current.length)void prepare(selectedFiles.current,next)}}/>Nhập kế hoạch dự kiến</label><p>Kết quả Excel hợp lệ được tổng hợp cùng bài nộp trực tiếp; thông tin nhập được lưu nội bộ.</p><p>Tệp có ngày tương lai được lưu toàn bộ vào kho dự kiến, không tính là bài đã hoàn thành.</p>
     {fileNames.length>0&&<p style={{overflowWrap:'anywhere'}}>{'Excel: '+fileNames.join(', ')}</p>}
     {!preview&&!busy&&!fileNames.length&&<p>Chọn file Excel để bật nút xác nhận.</p>}
-    {busy&&!progress&&<p role="status">Đang đọc và kiểm tra file Excel…</p>}
+    {busy&&!progress&&<p role="status">{deleting?'Đang kiểm tra và xóa kho Import Excel…':'Đang đọc và kiểm tra file Excel…'}</p>}
     {preview&&!preview.valid.length&&<p role="status">Không có dòng mới để nhập.</p>}
     {progress&&<div><progress max={progress.total||1} value={progress.done}/><small>{progress.done}/{progress.total}</small></div>}
     {message&&<p role="status">{message}</p>}
     {preview&&<div className="wd-csv-preview"><p>{'File: '+preview.files+' · Tổng: '+preview.total+' · Hợp lệ: '+preview.valid.length+' · Trùng: '+preview.duplicates+' · Bài: '+groups.length+' · Dự kiến: '+preview.valid.filter(r=>r.planned).length}</p><div className="wd-csv-table"><table><thead><tr><th>Bài luyện tập</th><th>Ngày công bố</th><th>Số bản ghi</th></tr></thead><tbody>{groups.map(g=><tr key={g.id}><td>{names.get(g.id)}</td><td>{formatTime(dates.get(g.id))}</td><td>{g.count}</td></tr>)}</tbody></table></div><div className="wd-csv-table"><table><thead><tr><th>Bài luyện tập</th><th>Họ và tên</th><th>Lớp</th><th>Thời điểm gửi</th><th>Điểm /10</th></tr></thead><tbody>{preview.valid.slice(0,20).map((r,j)=><tr key={j}><td>{names.get(r.practice_id)}</td><td>{r.student_name}</td><td>{r.class_code}</td><td>{formatTime(r.submitted_at)}{r.planned?' · Dự kiến':''}</td><td>{r.score==null?'—':(10*r.score/r.max_score).toFixed(2)}</td></tr>)}</tbody></table></div></div>}
-    <h4>Kho dữ liệu Import Excel</h4><p>{archiveCount+planCount} {'bản ghi nhập lại'} · {archiveCount} {'kết quả'} · {planCount} {'bản ghi dự kiến'} · {'Hiển thị tối đa 100 bản ghi gần nhất'}</p>
+    <div className="wd-csv-head" style={{alignItems:'center',flexWrap:'wrap'}}><h4>Kho dữ liệu Import Excel</h4><button type="button" className="wd-danger" style={{color:'#9b4037',borderColor:'#c88f87',background:'#fbede7'}} disabled={!loaded||busy||!(archiveCount+planCount)} onClick={clearImportArchive}>{deleting?'Đang xử lý…':'Xóa tất cả'}</button></div><p>{archiveCount+planCount} {'bản ghi nhập lại'} · {archiveCount} {'kết quả'} · {planCount} {'bản ghi dự kiến'} · {'Hiển thị tối đa 100 bản ghi gần nhất'}</p>
     <div className="wd-csv-table"><table><thead><tr><th>Bài luyện tập</th><th>Họ và tên</th><th>Lớp</th><th>Thời gian</th><th>Điểm /10</th><th>Trạng thái</th></tr></thead><tbody>{[...stored.map(r=>({...r,planned:false})),...plans.map(r=>({...r,planned:true}))].sort((a,b)=>Date.parse(b.submitted_at)-Date.parse(a.submitted_at)).slice(0,100).map(r=><tr key={(r.planned?'plan-':'result-')+r.id}><td>{names.get(r.practice_id)||r.practice_id}</td><td>{r.student_name}</td><td>{r.class_code}</td><td>{formatTime(r.submitted_at)}</td><td>{r.score==null?'—':(10*r.score/r.max_score).toFixed(2)}</td><td>{r.planned?'Dự kiến – chưa xác nhận':(/mô phỏng|simulation|synthetic|sandbox|giả định|kiểm thử/i.test(r.recognition||'')?'Kiểm thử':'Kết quả đã nhập')}</td></tr>)}</tbody></table></div>
   </section>;
 }
