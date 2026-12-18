@@ -4,6 +4,7 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Tỷ lệ hoàn thành": "Completion rate",
   "Chưa có điểm": "No scores yet",
   "Xếp hạng điểm học sinh": "Student score ranking",
   "10 điểm cao nhất": "Top 10 scores",
