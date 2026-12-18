@@ -43,3 +43,85 @@ export function termMetrics(analytics,term){
  const median=!scores.length?null:scores.length%2?scores[mid]:(scores[mid-1]+scores[mid])/2;
  return [validScore(part.summary?.score),median,scores.length?scores.at(-1):null];
 }
+
+// Phân tích điểm số theo tuần
+
+export function recentWeeks(analytics, term = 'all', limit = 8) {
+  return (analytics?.weekly || [])
+    .filter(r =>
+      (term === 'all' || r.term === term) &&
+      validScore(r.score) !== null
+    )
+    .map(r => ({
+      ...r,
+      score: validScore(r.score),
+      absoluteWeek: Number(r.week) +
+        (r.term === '2' ? 21 : 0),
+      label: 'T' + (
+        Number(r.week) + (r.term === '2' ? 21 : 0)
+      )
+    }))
+    .sort((a, b) => a.absoluteWeek - b.absoluteWeek)
+    .slice(-limit);
+}
+
+export function weeklyChanges(weeks) {
+  return weeks.map((w, i) => ({
+    ...w,
+    previous: i > 0 ? weeks[i - 1].score : null,
+    delta: i > 0
+      ? w.score - weeks[i - 1].score
+      : null
+  }));
+}
+
+export function studentWeeklyScore(student, week) {
+  return validScore(
+    student?.weekScores?.[week.term]?.[week.week]
+  );
+}
+
+export function studentProgress(student, weeks) {
+  if (weeks.length < 2) return null;
+
+  const first = studentWeeklyScore(student, weeks[0]);
+  const last = studentWeeklyScore(
+    student, weeks[weeks.length - 1]
+  );
+
+  if (first === null || last === null) return null;
+
+  return {
+    first,
+    last,
+    delta: last - first
+  };
+}
+
+export function weeklyBoxStats(students, week) {
+  const scores = students
+    .map(s => studentWeeklyScore(s, week))
+    .filter(v => v !== null)
+    .sort((a, b) => a - b);
+
+  if (!scores.length) return null;
+
+  const quantile = p => {
+    const index = (scores.length - 1) * p;
+    const lower = Math.floor(index);
+    const upper = Math.ceil(index);
+    return scores[lower] +
+      (scores[upper] - scores[lower]) *
+      (index - lower);
+  };
+
+  return {
+    ...week,
+    count: scores.length,
+    min: scores[0],
+    q1: quantile(0.25),
+    median: quantile(0.5),
+    q3: quantile(0.75),
+    max: scores[scores.length - 1]
+  };
+}
