@@ -20,7 +20,7 @@ const NAV_ORDER = {
   gradebook: 45,
   'lesson-check': 47,
   attendance: 48,
-  'weekly-practice': 49,
+  'weekly-practice': 46,
   reports: 50,
   ttcm: 60,
   games: 70,

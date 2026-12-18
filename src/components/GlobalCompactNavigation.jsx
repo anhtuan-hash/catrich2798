@@ -550,7 +550,7 @@ export default function GlobalCompactNavigation({
           <HeaderImpossibleOrbit navRef={rootRef} />
         </button>
 
-        <div className="brian-nav__primary" aria-label={language === 'vi' ? 'Khu vực chính' : 'Primary areas'}>
+        <div className="brian-nav__primary" data-admin-practice-nav={isAdmin ? "true" : undefined} aria-label={language === 'vi' ? 'Khu vực chính' : 'Primary areas'}>
           {canShowApps ? <button type="button" data-nav-key="apps" className={route === 'apps' ? 'is-active' : ''} onClick={(event) => openRoute('#/apps', t.apps, event)}>{t.apps}</button> : null}
           {currentUser ? (
             <>
