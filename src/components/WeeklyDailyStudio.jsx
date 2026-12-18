@@ -229,7 +229,7 @@ onEdit={() => setWeeklyHeroEditorOpen(true)}
         <div className="aug-hero-selectors">
           <label>
             <span>Giáo viên</span>
-            <strong>Nguyễn Anh Tuấn</strong>
+            <strong>{'Nguyễn Anh Tuấn'}</strong>
           </label>
           <label>
             <span>Năm học</span>
