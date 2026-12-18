@@ -20,6 +20,7 @@ const NAV_ORDER = {
   gradebook: 45,
   'lesson-check': 47,
   attendance: 48,
+  'weekly-practice': 49,
   reports: 50,
   ttcm: 60,
   games: 70,
@@ -46,6 +47,7 @@ function keyForButton(button) {
   if (button.classList.contains('brian-nav__homeroom-tab')) return 'homeroom';
   if (button.classList.contains('brian-nav__gradebook-tab')) return 'gradebook';
   if (button.classList.contains('brian-nav__lesson-check-tab')) return 'lesson-check';
+  if (button.classList.contains('brian-nav__weekly-practice-tab')) return 'weekly-practice';
   if (button.classList.contains('brian-nav__attendance-tab')) return 'attendance';
   if (button.classList.contains('brian-nav__utilities-trigger')) return 'utilities';
   if (button.classList.contains('brian-nav__reports-tab')) return 'reports';
