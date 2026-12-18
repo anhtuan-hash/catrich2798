@@ -182,3 +182,139 @@
 .wd-app-page .wd-v4-metrics[hidden]{display:none!important}.wd-scope-pagination{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:12px 0 0;color:#35523c;font-size:12px}.wd-scope-pagination button{min-width:38px;padding:8px;border:1px solid #c9d4c4;border-radius:8px;background:#f2f5e9;color:#214c38;cursor:pointer}.wd-scope-pagination button:disabled{opacity:.45;cursor:default}.wd-sub-editorial .bes-weekly-daily-table{max-height:360px;overflow:auto!important}
 
 .wd-excel-template{display:inline-flex;align-items:center;justify-content:center;border:1px solid #b3c3b6;background:#f4f6ec;color:#174c3c!important;border-radius:8px;padding:10px 14px;text-decoration:none;font-weight:650}.wd-excel-template:hover{background:#e6ebdf}.wd-csv-actions{flex-wrap:wrap}
+
+/* Shared Gradebook Hero — Weekly Practice Studio */
+
+.wd-v4-screen .weekly-gradebook-hero {
+  --gb-paper: #F7F4EC;
+  --gb-surface: #FFFDF8;
+  --gb-ink: #142F40;
+  --gb-accent: #A52323;
+  --gb-muted: #747B7E;
+  --gb-border: #DDD7CA;
+  --gb-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gb-hero-height: var(
+    --av-dashboard-hero-height,
+    clamp(210px, 19.6vw, 267.4px)
+  );
+
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.weekly-gradebook-hero > .aug-hero {
+  width: 100%;
+  height: var(--gb-hero-height);
+  min-height: var(--gb-hero-height);
+  background: #f8f1e6;
+  border-radius: 0;
+}
+
+.weekly-gradebook-hero .aug-hero-landscape {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    url('/assets/hue-editorial/gradebook-paper-landscape.svg')
+    center bottom / 100% 100% no-repeat;
+}
+
+.weekly-gradebook-hero .aug-hero-art {
+  inset: 0 0 0 auto;
+  width: 70%;
+  height: 100%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  mask-image: none;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.weekly-gradebook-hero .aug-hero-art img {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: right bottom;
+  mask-image: linear-gradient(
+    90deg, transparent 0%, #000 18%
+  );
+  mix-blend-mode: multiply;
+}
+
+.weekly-gradebook-hero .aug-hero-content {
+  width: min(42%, 580px);
+  margin: 0 0 0 clamp(24px, 4.5vw, 70px);
+  padding: 5px 0 5px clamp(16px, 2vw, 28px);
+  border-left: 2px solid var(--gb-accent);
+  gap: 14px;
+  z-index: 2;
+}
+
+.weekly-gradebook-hero .aug-hero h1 {
+  font: 700 clamp(28px, 3.2vw, 46px)/1.1 var(--gb-font);
+  letter-spacing: -.04em;
+  color: var(--gb-ink);
+  margin: 0;
+}
+
+.weekly-gradebook-hero .aug-meta {
+  display: none;
+}
+
+.weekly-gradebook-hero .aug-hero-selectors {
+  width: min(100%, 490px);
+  gap: 24px;
+}
+
+.weekly-gradebook-hero .aug-hero-selectors label {
+  color: var(--gb-ink);
+  font-size: 13px;
+  gap: 4px;
+}
+
+.weekly-gradebook-hero .aug-hero-content {
+  position: static;
+}
+
+.weekly-gradebook-hero .aug-hero-content > h1,
+.weekly-gradebook-hero .aug-hero-selectors {
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 800px) {
+  .wd-v4-screen .weekly-gradebook-hero {
+    --gb-hero-height: var(
+      --av-dashboard-hero-height,
+      clamp(500px, 90vw, 580px)
+    );
+  }
+
+  .weekly-gradebook-hero .aug-hero {
+    align-items: flex-start;
+  }
+
+  .weekly-gradebook-hero .aug-hero-content {
+    width: calc(100% - 64px);
+    margin: 45px 24px 24px;
+  }
+
+  .weekly-gradebook-hero .aug-hero-art {
+    inset: auto 0 0;
+    width: 100%;
+    height: 58%;
+    mask-image: linear-gradient(
+      180deg, transparent, #000 18%
+    );
+  }
+
+  .weekly-gradebook-hero .aug-hero-art img {
+    mask-image: none;
+    object-position: center bottom;
+  }
+}

@@ -5,6 +5,17 @@ import {createWeeklyPractice,listPublicWeeklyPractices,listManagedWeeklyPractice
 import {supabase,invalidateSupabaseReadCacheForTable} from '../utils/supabase.js';
 import {isDepartmentLeaderRole} from '../utils/roles.js';
 import './WeeklyDailyStudio.css';
+import { GradebookHero } from '../features/gradebook/shell/GradebookShell.jsx';
+import GradebookHeroEditor from './GradebookHeroEditor.jsx';
+import {
+  normalizeWeeklyHero as normalizeGradebookHero,
+  readWeeklyHero,
+  saveWeeklyHeroDraft,
+  publishWeeklyHero,
+  WEEKLY_HERO_CHANGED_EVENT
+} from '../utils/weeklyHeroCms.js';
+import '../features/gradebook/design-system/tokens.css';
+import '../features/gradebook/design-system/shell.css';
 import WeeklyDailyFastImport from './WeeklyDailyFastImport.jsx';
 import {WeeklySubmissionScopePanel} from './WeeklyPracticeStatisticsPanel.jsx';
 import WeeklyCsvImport from './WeeklyCsvImport.jsx';
@@ -24,8 +35,67 @@ function StudioIcon({name}){
   const paths={upload:<><path d="M7 17H5a4 4 0 0 1-.3-8 7 7 0 0 1 13.5-1.2A4.5 4.5 0 0 1 18.5 17H17"/><path d="M12 20V11m-4 4 4-4 4 4"/></>,calendar:<><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2m-8 3h2"/></>,chart:<><path d="M4 20h16M6 16v-5m6 5V4m6 12V8"/></>,file:<><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6m-6 4h6"/></>,trash:<><path d="M4 7h16m-10-3h4m-8 3 1 14h10l1-14m-8 4v6m4-6v6"/></>};
   return <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
-export function Manager({close,embedded=false}){
+export function Manager({close,embedded=false,currentUser}){
+  const canEditWeeklyHero = Boolean(
+  currentUser?.id &&
+  isDepartmentLeaderRole(currentUser?.role)
+);
   const [tab,setTab]=useState('quick');
+const [weeklyHeroEditorOpen, setWeeklyHeroEditorOpen] = useState(false);
+
+const [weeklyHeroPublished, setWeeklyHeroPublished] = useState(
+  () => normalizeGradebookHero()
+);
+
+const [weeklyHeroDraft, setWeeklyHeroDraft] = useState(null);
+
+const [weeklyHeroPreview, setWeeklyHeroPreview] = useState(null);
+
+const weeklyHero = normalizeGradebookHero(
+  weeklyHeroPreview || weeklyHeroPublished
+);
+
+const weeklyHeroHasMedia =
+  weeklyHero.backgroundType !== 'none' &&
+  Boolean(weeklyHero.backgroundUrl);
+
+useEffect(() => {
+  let active = true;
+
+  const loadHero = async () => {
+    try {
+      const result = await readWeeklyHero({
+        includeDraft: true
+      });
+
+      if (!active) return;
+
+      setWeeklyHeroPublished(
+        normalizeGradebookHero(result.published)
+      );
+      setWeeklyHeroDraft(result.draft || null);
+    } catch (error) {
+      console.error('Weekly Hero:', error);
+    }
+  };
+
+  loadHero();
+
+  const handleChanged = () => loadHero();
+
+  window.addEventListener(
+    WEEKLY_HERO_CHANGED_EVENT,
+    handleChanged
+  );
+
+  return () => {
+    active = false;
+    window.removeEventListener(
+      WEEKLY_HERO_CHANGED_EVENT,
+      handleChanged
+    );
+  };
+}, []);
   const [csvOpen,setCsvOpen]=useState(false);
   const [csvRevision,setCsvRevision]=useState(0);
   const [summaryState,setSummaryState]=useState('idle');
@@ -135,12 +205,85 @@ export function Manager({close,embedded=false}){
     const a=document.createElement('a');a.href=href;a.download='WeeklyPractice_G'+grade+'_'+key+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);
   }
   const content=<div className={'wd-v3-screen wd-v4-screen'+(embedded?' wd-app-page':'')} role={embedded||host?'region':'dialog'} aria-modal={embedded||host?undefined:true} aria-label="Weekly Practice Studio">
-    <div className="wd-v4-hero">
-      <div className="wd-v4-hero-art" aria-hidden="true"/>
-      <div className="wd-v4-heading"><span className="wd-v4-seal"><StudioIcon name="calendar"/></span><div><small>WEEKLY PRACTICE STUDIO</small><h1>{tab==='stats'?<span>Thống kê học tập</span>:<><span>Luyện tập</span> <em>tiếng Anh</em></>}</h1><p>{tab==='stats'?'Theo dõi tiến độ theo học kỳ, tuần, khối, lớp và học sinh':'Quản lí bài luyện tập Tiếng Anh · Năm học '+YEAR}</p></div></div>
-      <button type="button" className="wd-v4-exit" disabled={disabled} onClick={close}>← Trở về trang chủ</button>
+   
+    <div className="weekly-gradebook-hero">
+      <GradebookHero
+        screen="overview"
+        vi={true}
+        customTitle={
+          tab === 'stats'
+            ? 'Thống kê học tập'
+            : 'Luyện tập tiếng Anh'
+        }
+        studentCount={''}
+        subject="Tiếng Anh"
+        schoolYear={YEAR}
+
+config={weeklyHero}
+resolved={true}
+hasMedia={weeklyHeroHasMedia}
+canEdit={canEditWeeklyHero}
+loadState="ready"
+onEdit={() => setWeeklyHeroEditorOpen(true)}
+      >
+        <div className="aug-hero-selectors">
+          <label>
+            <span>Giáo viên</span>
+            <strong>Nguyễn Anh Tuấn</strong>
+          </label>
+          <label>
+            <span>Năm học</span>
+            <strong>{YEAR}</strong>
+          </label>
+        </div>
+        <button
+          type="button"
+          className="wd-v4-exit"
+          disabled={disabled}
+          onClick={close}
+        >
+          ← Trở về trang chủ
+        </button>
+      </GradebookHero>
     </div>
-    <nav className="wd-v4-tabs" aria-label="Chọn công cụ">{tabs.map(t=><button key={t.id} type="button" aria-pressed={tab===t.id} disabled={disabled} onClick={()=>setTab(t.id)}><StudioIcon name={t.icon}/><span><strong>{t.label}</strong><small>{t.detail}</small></span></button>)}</nav>
+{canEditWeeklyHero && (
+  <GradebookHeroEditor
+    open={weeklyHeroEditorOpen}
+    initialConfig={weeklyHeroDraft || weeklyHeroPublished}
+    currentUser={currentUser}
+    language="vi"
+    onClose={() => {
+      setWeeklyHeroEditorOpen(false);
+      setWeeklyHeroPreview(null);
+    }}
+    onPreview={setWeeklyHeroPreview}
+    onPublished={(config) => {
+      setWeeklyHeroPublished(config);
+      setWeeklyHeroDraft(null);
+      setWeeklyHeroPreview(null);
+      setWeeklyHeroEditorOpen(false);
+    }}
+    saveDraft={saveWeeklyHeroDraft}
+    publishConfig={publishWeeklyHero}
+  />
+)}
+<nav className="wd-v4-tabs" aria-label="Chọn công cụ">
+  {tabs.map(t => (
+    <button
+      key={t.id}
+      type="button"
+      aria-pressed={tab === t.id}
+      disabled={disabled}
+      onClick={() => setTab(t.id)}
+    >
+      <StudioIcon name={t.icon}/>
+      <span>
+        <strong>{t.label}</strong>
+        <small>{t.detail}</small>
+      </span>
+    </button>
+  ))}
+</nav>
     <div className="wd-v4-content">
       {message&&<div className="wd-v3-message" role="status">{message}</div>}
       <div className="wd-v4-quick" hidden={tab!=='quick'}>
@@ -186,7 +329,7 @@ export default function WeeklyDailyStudio({currentUser}){
     window.addEventListener('hashchange',onRoute);window.addEventListener('bes-weekly-v2-open',onOpen);window.addEventListener('bes-weekly-v2-manager',onManager);window.__weeklyDailyReady=true;
     return()=>{window.removeEventListener('hashchange',onRoute);window.removeEventListener('bes-weekly-v2-open',onOpen);window.removeEventListener('bes-weekly-v2-manager',onManager);delete window.__weeklyDailyReady;};
   },[currentUser?.role]);
-  return <>{manager&&<Manager close={()=>setManager(false)}/>}
+  return <>{manager&&<Manager currentUser={currentUser} close={()=>setManager(false)}/>}
     {group&&!runner&&progressReady&&<Panel title={'Khối '+group.item.grade+' · '+group.item.week_key} close={()=>setGroup(null)}><p>{ownStatus?ownStatus.filter(x=>x.submitted).length:group.days.filter(d=>readWeeklyPracticeProgress(d.id)?.submitted).length}/5 {ownStatus?'bài đã nộp (máy chủ xác nhận)':'bài đã nộp trên thiết bị này'}</p><div className="wd-days">{DAYS.map((day,i)=>{const item=group.days.find(x=>x.day_index===i+1);const local=item?readWeeklyPracticeProgress(item.id):null;const verified=ownStatus?.find(x=>x.day_index===i+1);const progress=ownStatus?{submitted:verified?.submitted,identity:verified?.started}:local;const availability=item?getWeeklyPracticeAvailability(item):null;const parsed=item?parseDailyFilename(item.file_name):null;return <article className="wd-day" key={day}><b>{parsed&&!parsed.error?'Day '+(i+1)+' · '+parsed.date:day}</b><span>{progress?.submitted?'✓ Đã nộp':availability?.label||'Chưa công bố'}</span><button disabled={!availability?.canOpen} onClick={()=>setRunner(item)}>{progress?.submitted?'Xem lại':progress?.identity?'Tiếp tục':'Làm bài'}</button></article>;})}</div></Panel>}
     {runner&&<PracticeRunner key={runner.id} item={runner} onClose={async token=>{setRunner(null);tick(v=>v+1);if(token&&group){try{setOwnStatus(await loadOwnDailyWeekStatus(token));}catch{setOwnStatus(null);}}}} onProgressChanged={()=>tick(v=>v+1)}/>}
     {error&&<Panel title="Bài luyện tập" close={()=>setError('')}><p>{error}</p></Panel>}</>;

@@ -25,7 +25,19 @@ function Input({ label, value, onChange, multiline = false, placeholder = '' }) 
   </label>;
 }
 
-export default function GradebookHeroEditor({ open, fromSettings = false, initialConfig, currentUser, language = 'vi', onClose, onPreview, onPublished }) {
+
+export default function GradebookHeroEditor({
+  open,
+  fromSettings = false,
+  initialConfig,
+  currentUser,
+  language = 'vi',
+  onClose,
+  onPreview,
+  onPublished,
+  saveDraft = saveGradebookHeroDraft,
+  publishConfig = publishGradebookHero
+}) {
   const vi = language !== 'en';
   const [tab, setTab] = useState('background');
   const [config, setConfig] = useState(() => normalizeGradebookHero(initialConfig));
@@ -122,8 +134,8 @@ export default function GradebookHeroEditor({ open, fromSettings = false, initia
     setNotice(null);
     try {
       const result = publish
-        ? await publishGradebookHero(config, currentUser)
-        : await saveGradebookHeroDraft(config, currentUser);
+        ? await publishConfig(config, currentUser)
+        : await saveDraft(config, currentUser);
       savedRef.current = result;
       setConfig(result);
       if (publish) onPublished?.(result);

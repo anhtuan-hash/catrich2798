@@ -26,8 +26,8 @@ export function GradebookSidebar({screen,vi,hasWorkspace,onNavigate}) {
  return compact?<><button className="aug-nav-trigger" type="button" aria-label={label} aria-expanded={open} onClick={()=>setOpen(true)}><Menu size={18}/><strong>{label}</strong></button>
    <dialog ref={dialog} className="aug-sidebar aug-sidebar-drawer" aria-label={label} onCancel={e=>{e.preventDefault();setOpen(false);}} onClick={e=>{if(e.target===e.currentTarget)setOpen(false);}}><div className="aug-sidebar-drawer-body">{navigation}</div></dialog></>:<aside className="aug-sidebar" aria-label={label}>{navigation}</aside>;
 }
-export function GradebookHero({screen,vi,studentCount,subject,schoolYear,config,resolved,loadState,hasMedia,canEdit,onEdit,children}) {
- const title=SCREENS.find(x=>x[0]===screen)?.[vi?2:3]||'Sổ điểm';
+export function GradebookHero({screen,vi,studentCount,subject,schoolYear,config,resolved,loadState,hasMedia,canEdit,onEdit,children,customTitle}) {
+const title=customTitle||SCREENS.find(x=>x[0]===screen)?.[vi?2:3]||'Sổ điểm';
  const useCustom=resolved&&hasMedia;
  const defaultArt='/assets/hue-editorial/fine-ink/ngo-mon-blossoms';
  const source=useCustom?config.backgroundUrl:defaultArt+'.webp';
