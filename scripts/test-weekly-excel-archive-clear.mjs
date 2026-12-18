@@ -1,0 +1,23 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const source=await fs.readFile(new URL('../src/components/WeeklyCsvImport.jsx',import.meta.url),'utf8');
+const helper=source.slice(source.indexOf("const TABLE="),source.indexOf("const clean="));
+const {getExcelArchiveDeletionSnapshot, deleteExcelArchiveSnapshot}=await import('data:text/javascript;base64,'+Buffer.from(helper).toString('base64'));
+const CSV='weekly_practice_csv_imports',PLAN='weekly_practice_excel_plans',DIRECT='weekly_practice_results',ITEMS='weekly_practice_items';
+const mock=(state,failTable=null)=>{
+  const queried=[];
+  const client={from(table){queried.push(table);return {select(){return {order(){return {limit:async()=>({data:state[table]?.length?[{id:Math.max(...state[table])}]:[],count:state[table]?.length,error:null})}}}},delete(opts){assert.deepEqual(opts,{count:'exact'});return {gt(col,n){assert.equal(col,'id');assert.equal(n,0);return {async lte(id,max){assert.equal(id,'id');if(table===failTable)return {error:Error('denied')};const previous=state[table];const keep=previous.filter(x=>x>max);state[table]=keep;return {count:previous.length-keep.length,error:null};}}}}}}}};
+  return {client,queried};
+};
+let state={[CSV]:[1,2],[PLAN]:[10,11,12],[DIRECT]:[1,2,3],[ITEMS]:[1,2,3,4]};
+let a=mock(state),snapshot=await getExcelArchiveDeletionSnapshot(a.client);
+assert.deepEqual(snapshot.map(x=>x.count),[2,3]);state[PLAN].push(13);
+let r=await deleteExcelArchiveSnapshot(a.client,snapshot);
+assert.equal(r.deleted,5);assert.equal(r.errors.length,0);
+assert.deepEqual(state[CSV],[]);assert.deepEqual(state[PLAN],[13]);
+assert.deepEqual(state[DIRECT],[1,2,3]);assert.deepEqual(state[ITEMS],[1,2,3,4]);assert(a.queried.every(x=>[CSV,PLAN].includes(x)));
+a=mock({[CSV]:[1],[PLAN]:[1]},PLAN);snapshot=await getExcelArchiveDeletionSnapshot(a.client);r=await deleteExcelArchiveSnapshot(a.client,snapshot);assert.equal(r.deleted,1);assert.equal(r.errors.length,1);
+a=mock({[CSV]:[],[PLAN]:[]});snapshot=await getExcelArchiveDeletionSnapshot(a.client);r=await deleteExcelArchiveSnapshot(a.client,snapshot);assert.equal(r.deleted,0);
+await assert.rejects(deleteExcelArchiveSnapshot(a.client,[{table:DIRECT,count:1,maxId:1},{table:PLAN,count:1,maxId:1}]),/Phạm vi xóa/);
+assert(source.includes('window.confirm(')&&source.includes('onClick={clearImportArchive}')&&source.includes('setPreview(null);selectedFiles.current=[];setFileNames([]);'));
+console.log('PASS: deletion only reaches the two import tables; exact count, concurrent newer rows preserved, failure reported, empty no-op, invalid scope blocked, UI confirmation wired.');
