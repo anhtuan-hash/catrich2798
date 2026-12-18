@@ -138,6 +138,18 @@ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__pr
   outline-offset: 2px !important;
 }
 
+/* Admin gets one extra destination. Compact ALL admin desktop routes consistently,
+   not just the active Weekly Practice page; do not change header height/width,
+   logo/account/weather sizing or any non-admin navigation. */
+@media (min-width: 1181px) {
+  html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary[data-admin-practice-nav='true'] {
+    gap: 4px !important;
+  }
+  html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary[data-admin-practice-nav='true'] > :is(button, a, [role='button']) {
+    padding-inline: 9px !important;
+  }
+}
+
 /* Small-screen users get the existing mobile navigation unchanged. */
 
 /* Stable visual order for independently mounted route links. */
@@ -146,6 +158,8 @@ html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__pr
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__dashboard-tab { order: 30 !important; }
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__homeroom-tab { order: 40 !important; }
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__gradebook-tab { order: 45 !important; }
+/* The real, imported ordering authority: keep admin Luyện tập between Sổ điểm and Kiểm tra. */
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__weekly-practice-tab { order: 46 !important; }
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__lesson-check-tab { order: 47 !important; }
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__reports-tab { order: 50 !important; }
 html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__ttcm-tab { order: 60 !important; }
