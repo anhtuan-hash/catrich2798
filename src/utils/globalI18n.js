@@ -4,6 +4,23 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
+  "Đối chiếu kế hoạch tự động": "Automatic plan reconciliation",
+  "Thời gian thực tế": "Actual submission time",
+  "Điểm thực tế /10": "Actual score /10",
+  "Hiển thị tối đa 100 mục tiêu gần nhất.": "Showing up to 100 most recent targets.",
+  "Kết quả Excel đã nhập": "Imported Excel results",
+  "Tệp có ngày tương lai được lưu toàn bộ vào kho dự kiến. Hệ thống tự đối chiếu với bài nộp thực tế và kết quả Excel đã xác thực; chỉ đến hạn không làm phát sinh điểm hoặc lượt hoàn thành.": "Files with future dates are saved as plans. The system reconciles against direct submissions and verified Excel results; reaching a scheduled time does not create scores or completed lessons.",
+  "Đã hoàn thành · Bài nộp trực tiếp": "Completed · Direct submission",
+  "Đã hoàn thành · Kết quả Excel đã nhập": "Completed · Imported Excel result",
+  "Đến hạn – chờ xác thực": "Due – awaiting verification",
+  "Dự kiến – chưa đến hạn": "Planned – not yet due",
+  "bản ghi kế hoạch": "planned records",
+  "mục tiêu học sinh – bài luyện tập (không trùng)": "unique student–lesson targets",
+  "chưa đến hạn": "not yet due",
+  "đến hạn, chờ xác thực": "due, awaiting verification",
+  "đã hoàn thành": "completed",
+  "Đối chiếu lúc": "Reconciled at",
+  "Tự cập nhật mỗi 60 giây khi mở trang. Điểm thực tế lấy từ kết quả đã ghi nhận; không tính lại bài trùng.": "Updates every 60 seconds while the page is open. Actual scores come from recorded results; duplicate lessons are not counted again.",
   "Tỷ lệ hoàn thành": "Completion rate",
   "Chưa có điểm": "No scores yet",
   "Xếp hạng điểm học sinh": "Student score ranking",
