@@ -32,6 +32,26 @@ export async function deleteExcelArchiveSnapshot(client,snapshot){
   }
   return {deleted,errors};
 }
+// Read-only reconciliation: actual evidence is already included in official analytics.
+export async function readPlanReconciliation(client){
+  const {data,error}=await client.rpc('bes_weekly_excel_plan_reconciliation');
+  if(error)throw error;
+  const countKeys=['total','targets','completed','due','upcoming'];
+  if(!data||!Array.isArray(data.rows)||!Number.isFinite(Date.parse(data.server_time))||
+    countKeys.some(k=>!Number.isSafeInteger(data[k])||data[k]<0)||
+    data.targets>data.total||data.completed+data.due+data.upcoming!==data.targets||
+    data.rows.length>100||data.rows.some(r=>!['completed','due','upcoming'].includes(r.state)||
+      (r.state==='completed'&&(!['direct','excel'].includes(r.source)||!Number.isFinite(Date.parse(r.actual_at))))))throw Error('Không nhận được kết quả đối chiếu kế hoạch.');
+  return data;
+}
+export const planStatusLabel=row=>row.state==='completed'
+  ?'Đã hoàn thành · '+(row.source==='direct'?'Bài nộp trực tiếp':'Kết quả Excel đã nhập')
+  :row.state==='due'?'Đến hạn – chờ xác thực':'Dự kiến – chưa đến hạn';
+export function verifiedPlanScore(row){
+  if(row.state!=='completed'||row.actual_score==null||row.actual_max_score==null)return '—';
+  const score=Number(row.actual_score),max=Number(row.actual_max_score);
+  return Number.isFinite(score)&&Number.isFinite(max)&&max>0&&score>=0&&score<=max?(10*score/max).toFixed(2):'—';
+}
 const clean=v=>String(v??'').trim().normalize('NFC');
 const key=(name,cls,date)=>JSON.stringify([clean(name).toLowerCase(),clean(cls),new Date(date).toISOString()]);
 export function parseSubmissionCsv(source,catalog,seen=new Set()) {
@@ -168,20 +188,25 @@ async function batch(rows,commit=false,planning=false){
 }
 export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
   const [catalog,setCatalog]=useState([]),[stored,setStored]=useState([]),[archiveCount,setArchiveCount]=useState(0),[preview,setPreview]=useState(null),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[message,setMessage]=useState(''),[progress,setProgress]=useState(null);
-  const [planCount,setPlanCount]=useState(0),[plans,setPlans]=useState([]),[planMode,setPlanMode]=useState(false);
-  const inputRef=useRef(null),lock=useRef(false),selectedFiles=useRef([]);
+  const [planCount,setPlanCount]=useState(0),[reconciliation,setReconciliation]=useState(null),[planMode,setPlanMode]=useState(false);
+  const inputRef=useRef(null),lock=useRef(false),selectedFiles=useRef([]),lastMatched=useRef(null);
   const [fileNames,setFileNames]=useState([]),[deleting,setDeleting]=useState(false);
   const names=new Map(catalog.map(i=>[i.id,i.title]));
   const dates=new Map(catalog.map(i=>[i.id,i.opens_at]));
   const formatTime=v=>v?new Date(v).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):'—';
   async function archive(){
-    const {data,error,count}=await supabase.from(TABLE).select('id,practice_id,student_name,class_code,submitted_at,duration_seconds,score,max_score,recognition',{count:'exact'}).order('submitted_at',{ascending:false}).limit(100);
-    if(error)throw error;setStored(data||[]);setArchiveCount(count??data?.length??0);
-    const plan=await supabase.from('weekly_practice_excel_plans').select('id,practice_id,student_name,class_code,submitted_at,duration_seconds,score,max_score',{count:'exact'}).lte('submitted_at',new Date().toISOString()).order('submitted_at',{ascending:false}).limit(100);if(plan.error)throw plan.error;setPlans(plan.data||[]);const totalPlan=await supabase.from('weekly_practice_excel_plans').select('id',{count:'exact',head:true});if(totalPlan.error)throw totalPlan.error;setPlanCount(totalPlan.count??plan.count??0);
-    return {results:count??data?.length??0,plans:totalPlan.count??plan.count??0};
+    const [{data,error,count},plan]=await Promise.all([
+      supabase.from(TABLE).select('id,practice_id,student_name,class_code,submitted_at,duration_seconds,score,max_score,recognition',{count:'exact'}).order('submitted_at',{ascending:false}).limit(100),
+      readPlanReconciliation(supabase)
+    ]);
+    if(error)throw error;
+    setStored(data||[]);setArchiveCount(count??data?.length??0);setReconciliation(plan);setPlanCount(plan.total);
+    const changed=lastMatched.current!==null&&lastMatched.current!==plan.completed;
+    lastMatched.current=plan.completed;
+    return {results:count??data?.length??0,plans:plan.total,changed};
   }
   useEffect(()=>{let live=true;loadCatalog(items).then(async rows=>{if(!live)return;setCatalog(rows);await archive();if(live)setLoaded(true);}).catch(e=>{if(live)setMessage(e.message);});return()=>{live=false;};},[items]);
-  useEffect(()=>{if(!loaded||busy)return;let running=false;const refreshArchive=async()=>{if(running||lock.current||document.visibilityState==='hidden')return;running=true;try{await archive()}catch(e){setMessage(e.message)}finally{running=false}};const timer=setInterval(refreshArchive,60000);document.addEventListener('visibilitychange',refreshArchive);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',refreshArchive)}},[loaded,busy]);
+  useEffect(()=>{if(!loaded||busy)return;let running=false;const refreshArchive=async()=>{if(running||lock.current||document.visibilityState==='hidden')return;running=true;try{const result=await archive();if(result.changed)onImported?.()}catch(e){setMessage(e.message)}finally{running=false}};const timer=setInterval(refreshArchive,60000);document.addEventListener('visibilitychange',refreshArchive);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',refreshArchive)}},[loaded,busy]);
   function begin(){lock.current=true;setBusy(true);onBusy?.(true);setMessage('');}
   function end(){lock.current=false;setBusy(false);setProgress(null);onBusy?.(false);}
   async function clearImportArchive(){
@@ -255,7 +280,7 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
     <p>{catalog.length} {'bài trong lịch'} · {'Tất cả khối, học kỳ và tuần'}</p>
     <input ref={inputRef} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden onChange={choose}/>
     <div className="wd-csv-actions"><button type="button" disabled={!loaded||busy||!catalog.length} onClick={()=>inputRef.current?.click()}>Chọn file Excel</button><button type="button" className="wd-excel-template" onClick={downloadSubmissionTemplate}>Tải mẫu Excel</button><button type="button" style={{background:!busy&&preview?.valid.length?'#205443':undefined,color:!busy&&preview?.valid.length?'#fff':undefined}} disabled={busy||!preview?.valid.length} onClick={save}>Xác nhận import</button></div>
-    <label style={{display:'flex',alignItems:'center',gap:8,margin:'8px 0'}}><input type="checkbox" checked={planMode} disabled={busy} onChange={e=>{if(lock.current)return;const next=e.target.checked;setPlanMode(next);if(selectedFiles.current.length)void prepare(selectedFiles.current,next)}}/>Nhập kế hoạch dự kiến</label><p>Kết quả Excel hợp lệ được tổng hợp cùng bài nộp trực tiếp; thông tin nhập được lưu nội bộ.</p><p>Tệp có ngày tương lai được lưu toàn bộ vào kho dự kiến, không tính là bài đã hoàn thành.</p>
+    <label style={{display:'flex',alignItems:'center',gap:8,margin:'8px 0'}}><input type="checkbox" checked={planMode} disabled={busy} onChange={e=>{if(lock.current)return;const next=e.target.checked;setPlanMode(next);if(selectedFiles.current.length)void prepare(selectedFiles.current,next)}}/>Nhập kế hoạch dự kiến</label><p>Kết quả Excel hợp lệ được tổng hợp cùng bài nộp trực tiếp; thông tin nhập được lưu nội bộ.</p><p>Tệp có ngày tương lai được lưu toàn bộ vào kho dự kiến. Hệ thống tự đối chiếu với bài nộp thực tế và kết quả Excel đã xác thực; chỉ đến hạn không làm phát sinh điểm hoặc lượt hoàn thành.</p>
     {fileNames.length>0&&<p style={{overflowWrap:'anywhere'}}>{'Excel: '+fileNames.join(', ')}</p>}
     {!preview&&!busy&&!fileNames.length&&<p>Chọn file Excel để bật nút xác nhận.</p>}
     {busy&&!progress&&<p role="status">{deleting?'Đang kiểm tra và xóa kho Import Excel…':'Đang đọc và kiểm tra file Excel…'}</p>}
@@ -263,7 +288,16 @@ export default function WeeklyCsvImport({items=[],onClose,onBusy,onImported}){
     {progress&&<div><progress max={progress.total||1} value={progress.done}/><small>{progress.done}/{progress.total}</small></div>}
     {message&&<p role="status">{message}</p>}
     {preview&&<div className="wd-csv-preview"><p>{'File: '+preview.files+' · Tổng: '+preview.total+' · Hợp lệ: '+preview.valid.length+' · Trùng: '+preview.duplicates+' · Bài: '+groups.length+' · Dự kiến: '+preview.valid.filter(r=>r.planned).length}</p><div className="wd-csv-table"><table><thead><tr><th>Bài luyện tập</th><th>Ngày công bố</th><th>Số bản ghi</th></tr></thead><tbody>{groups.map(g=><tr key={g.id}><td>{names.get(g.id)}</td><td>{formatTime(dates.get(g.id))}</td><td>{g.count}</td></tr>)}</tbody></table></div><div className="wd-csv-table"><table><thead><tr><th>Bài luyện tập</th><th>Họ và tên</th><th>Lớp</th><th>Thời điểm gửi</th><th>Điểm /10</th></tr></thead><tbody>{preview.valid.slice(0,20).map((r,j)=><tr key={j}><td>{names.get(r.practice_id)}</td><td>{r.student_name}</td><td>{r.class_code}</td><td>{formatTime(r.submitted_at)}{r.planned?' · Dự kiến':''}</td><td>{r.score==null?'—':(10*r.score/r.max_score).toFixed(2)}</td></tr>)}</tbody></table></div></div>}
-    <div className="wd-csv-head" style={{alignItems:'center',flexWrap:'wrap'}}><h4>Kho dữ liệu Import Excel</h4><button type="button" className="wd-danger" style={{color:'#9b4037',borderColor:'#c88f87',background:'#fbede7'}} disabled={!loaded||busy||!(archiveCount+planCount)} onClick={clearImportArchive}>{deleting?'Đang xử lý…':'Xóa tất cả'}</button></div><p>{archiveCount+planCount} {'bản ghi nhập lại'} · {archiveCount} {'kết quả'} · {planCount} {'bản ghi dự kiến'} · {'Hiển thị tối đa 100 bản ghi gần nhất'}</p>
-    <div className="wd-csv-table"><table><thead><tr><th>Bài luyện tập</th><th>Họ và tên</th><th>Lớp</th><th>Thời gian</th><th>Điểm /10</th><th>Trạng thái</th></tr></thead><tbody>{[...stored.map(r=>({...r,planned:false})),...plans.map(r=>({...r,planned:true}))].sort((a,b)=>Date.parse(b.submitted_at)-Date.parse(a.submitted_at)).slice(0,100).map(r=><tr key={(r.planned?'plan-':'result-')+r.id}><td>{names.get(r.practice_id)||r.practice_id}</td><td>{r.student_name}</td><td>{r.class_code}</td><td>{formatTime(r.submitted_at)}</td><td>{r.score==null?'—':(10*r.score/r.max_score).toFixed(2)}</td><td>{r.planned?'Dự kiến – chưa xác nhận':(/mô phỏng|simulation|synthetic|sandbox|giả định|kiểm thử/i.test(r.recognition||'')?'Kiểm thử':'Kết quả đã nhập')}</td></tr>)}</tbody></table></div>
+    <div className="wd-csv-head" style={{alignItems:'center',flexWrap:'wrap'}}><h4>Kho dữ liệu Import Excel</h4><button type="button" className="wd-danger" style={{color:'#9b4037',borderColor:'#c88f87',background:'#fbede7'}} disabled={!loaded||busy||!(archiveCount+planCount)} onClick={clearImportArchive}>{deleting?'Đang xử lý…':'Xóa tất cả'}</button></div>
+    <p>{archiveCount+planCount} bản ghi nhập lại · {archiveCount} kết quả · {planCount} bản ghi kế hoạch</p>
+    {reconciliation&&<div aria-live="polite">
+      <h4>Đối chiếu kế hoạch tự động</h4>
+      <p>{reconciliation.targets.toLocaleString('vi-VN')} mục tiêu học sinh – bài luyện tập (không trùng) · {reconciliation.upcoming.toLocaleString('vi-VN')} chưa đến hạn · {reconciliation.due.toLocaleString('vi-VN')} đến hạn, chờ xác thực · <strong>{reconciliation.completed.toLocaleString('vi-VN')} đã hoàn thành</strong></p>
+      <p>Đối chiếu lúc {formatTime(reconciliation.server_time)} · Tự cập nhật mỗi 60 giây khi mở trang. Điểm thực tế lấy từ kết quả đã ghi nhận; không tính lại bài trùng.</p>
+      {reconciliation.rows.length>0&&<div className="wd-csv-table"><table><thead><tr><th>Bài luyện tập</th><th>Họ và tên</th><th>Lớp</th><th>Thời gian dự kiến</th><th>Thời gian thực tế</th><th>Điểm thực tế /10</th><th>Trạng thái</th></tr></thead><tbody>{reconciliation.rows.map(r=><tr key={r.id}><td>{names.get(r.practice_id)||r.practice_id}</td><td>{r.student_name}</td><td>{r.class_code}</td><td>{formatTime(r.planned_at)}</td><td>{formatTime(r.actual_at)}</td><td>{verifiedPlanScore(r)}</td><td style={{color:r.state==='completed'?'#205443':r.state==='due'?'#9b5a29':undefined}}>{planStatusLabel(r)}</td></tr>)}</tbody></table></div>}
+      {reconciliation.targets>100&&<small>Hiển thị tối đa 100 mục tiêu gần nhất.</small>}
+    </div>}
+    <h4>Kết quả Excel đã nhập</h4>
+    <div className="wd-csv-table"><table><thead><tr><th>Bài luyện tập</th><th>Họ và tên</th><th>Lớp</th><th>Thời gian</th><th>Điểm /10</th><th>Trạng thái</th></tr></thead><tbody>{stored.map(r=><tr key={r.id}><td>{names.get(r.practice_id)||r.practice_id}</td><td>{r.student_name}</td><td>{r.class_code}</td><td>{formatTime(r.submitted_at)}</td><td>{r.score==null?'—':(10*r.score/r.max_score).toFixed(2)}</td><td>{/mô phỏng|simulation|synthetic|sandbox|giả định|kiểm thử/i.test(r.recognition||'')?'Kiểm thử':'Kết quả đã nhập'}</td></tr>)}</tbody></table></div>
   </section>;
 }
