@@ -1,0 +1,46 @@
+/* Shared desktop navigation fit contract. The layout of Apps/Dashboard is the
+   reference for EVERY route. Only spacing may adapt; typeface, colors, hover,
+   active states, logo, fish, weather/clock/music and account retain their owners.
+   Added last by GlobalEditorialAuthorityRuntime so lazy route CSS cannot
+   reintroduce per-route header clipping. */
+@media (min-width: 821px) {
+  html body #root#root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav {
+    column-gap: var(--av-nav-chrome-gap, 10px) !important;
+  }
+
+  html body #root#root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav > .brian-nav__brand {
+    padding-right: var(--av-nav-brand-pad, 12px) !important;
+  }
+
+  html body #root#root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav > .brian-nav__primary {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    gap: var(--av-nav-gap, 3px) !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-behavior: auto !important;
+    scroll-snap-type: none !important;
+    scrollbar-width: none !important;
+  }
+  html body #root#root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav > .brian-nav__primary::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* Include portal-owned Báo cáo and Tổ trưởng buttons and the admin Cài đặt.
+     Their labels must NEVER be truncated merely because the active route
+     changes. A truly narrow desktop retains usable horizontal scrolling. */
+  html body #root#root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > :is(button, a, [role='button']),
+  html body #root#root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__utility-slot > button {
+    flex: 0 0 auto !important;
+    min-width: max-content !important;
+    padding-left: var(--av-nav-item-pad, 8px) !important;
+    padding-right: var(--av-nav-item-pad, 8px) !important;
+    white-space: nowrap !important;
+    text-overflow: clip !important;
+  }
+}
+
+/* Narrow/mobile navigation remains under its existing responsive owner. */
