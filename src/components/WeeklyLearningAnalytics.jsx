@@ -63,7 +63,15 @@ export default function WeeklyLearningAnalytics({revision=0}){
  const [teacher,setTeacher]=useState(''),[teachers,setTeachers]=useState([]),[term,setTerm]=useState('all'),[week,setWeek]=useState(0),[grade,setGrade]=useState(''),[cls,setCls]=useState(''),[search,setSearch]=useState(''),[tab,setTab]=useState('overview'),[compare,setCompare]=useState('classes'),[data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[refresh,setRefresh]=useState(0),[page,setPage]=useState(0),[onlyMissing,setOnlyMissing]=useState(false);
  useEffect(()=>{let alive=true;setLoading(true);setError('');setData(null);if(!supabase){setError('Chưa kết nối cơ sở dữ liệu.');setLoading(false);return;}
   Promise.all(requestedTerms(term,week).map(async scope=>{const {data,error}=await supabase.rpc('bes_weekly_teacher_dashboard',{p_year:'2026-2027',p_term:scope.term,p_week:scope.week,p_grade:grade,p_class:cls,p_teacher:teacher||null});if(error)throw error;if(!data?.official)throw Error('Không tải được thống kê');if(!Object.hasOwn(data.official.summary||{},'score_n'))throw Error('Dữ liệu thống kê chưa sẵn sàng.');return {...data,term:scope.term}})).then(results=>{if(!alive)return;setTeachers(results[0]?.teachers||[]);setData(combineTerms(results))}).catch(e=>{if(alive)setError(e.message||'Không tải được thống kê')}).finally(()=>{if(alive)setLoading(false)});return()=>{alive=false}},[term,week,grade,cls,revision,refresh,teacher]);
- const activeTeacher=teachers.find(t=>t.id===teacher),gradeOptions=teacher?[...new Set((activeTeacher?.classes||[]).map(c=>c.split('.')[0]))].sort():['10','11','12'];
+  useEffect(() => {
+   const defaultTeacher = teachers.find(
+     t => t.name?.trim() === 'Nguyễn Anh Tuấn'
+   );
+   if (defaultTeacher) {
+     setTeacher(defaultTeacher.id);
+   }
+ }, [teachers.length]);
+const activeTeacher=teachers.find(t=>t.id===teacher),gradeOptions=teacher?[...new Set((activeTeacher?.classes||[]).map(c=>c.split('.')[0]))].sort():['10','11','12'];
  const s=data?.summary||{},all=data?.students||[],choices=data?.choices||[];
  const rows=useMemo(()=>all.filter(r=>!search||((r.name+' '+r.class_name).toLocaleLowerCase('vi-VN')).includes(search.trim().toLocaleLowerCase('vi-VN'))).filter(r=>!onlyMissing||Number(r.assigned)>Number(r.completed)),[all,search,onlyMissing]);
  useEffect(()=>setPage(0),[term,week,grade,cls,search,onlyMissing,refresh,teacher]);
