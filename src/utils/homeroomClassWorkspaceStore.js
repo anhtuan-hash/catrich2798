@@ -8,6 +8,8 @@ import {
   setCurrentHomeroomWorkspaceId,
 } from './homeroomStore.js';
 import { isSupabaseConfigured, supabase } from './supabase.js';
+import { fetchHomeroomAccess,currentHomeroomAccess,localWorkspaceAllowed,workspaceReadAllowed,workspaceWriteAllowed,
+  allowedCatalogMetadata,isInstitutionalHomeroom } from './homeroomAccess.js';
 import { scheduleHomeroomDriveBackup } from './homeroomDriveBackup.js';
 import { getAttendanceLockViolation, stripRetiredRestoreFields } from './homeroomProductionSafety.js';
 import {
@@ -227,8 +229,19 @@ function activeLocalWorkspace(user) {
   return local ? decorateWorkspace(local, user) : null;
 }
 
+const accessDenied = (message='HOMEROOM_ACCESS_DENIED') => ({ok:false,accessDenied:true,code:'homeroom-access-denied',message,workspace:null});
+export async function verifyHomeroomAccess(user,workspaceId) {
+  try {
+    const access=await fetchHomeroomAccess(supabase,user);
+    const local=loadBaseLocalWorkspace(user,workspaceId);
+    return workspaceReadAllowed(access,workspaceId,local) ? {ok:true,access} : {...accessDenied(),access};
+  } catch(error){return accessDenied(error.message);}
+}
 async function listWorkspaceMetadata(user) {
-  const localItems = listBaseLocalWorkspaces(user);
+  let access;
+  try { access=await fetchHomeroomAccess(supabase,user); }
+  catch(error){return {...accessDenied(error.message),items:[],offline:true};}
+  const localItems = allowedCatalogMetadata(access,listBaseLocalWorkspaces(user));
   const active = activeLocalWorkspace(user);
   const deviceOnlyWorkspaceId = active && privacyMode(active) === 'device-only' ? active.id : '';
   if (!isSupabaseConfigured || !supabase || !user?.id) return { ok: true, offline: true, items: localItems };
@@ -239,9 +252,10 @@ async function listWorkspaceMetadata(user) {
     .eq('owner_id', user.id)
     .order('updated_at', { ascending: false });
 
-  if (error) return { ok: false, offline: true, message: error.message, items: localItems };
+  if (error) return { ...accessDenied(error.message), offline: true, items: [] };
   const merged = new Map(localItems.map((item) => [item.id, item]));
   (data || []).forEach((row) => {
+    if (!access.workspaces.has(row.workspace_id)) return;
     if (deviceOnlyWorkspaceId && row.workspace_id === deviceOnlyWorkspaceId) return;
     const local = merged.get(row.workspace_id) || {};
     const className = text(row.class_name, local.className || 'Chưa đặt tên');
@@ -260,10 +274,11 @@ async function listWorkspaceMetadata(user) {
   });
   return {
     ok: true,
-    items: [...merged.values()].sort((a, b) => (
+    items: allowedCatalogMetadata(access,[...merged.values()]).sort((a, b) => (
       (a.status === 'archived') - (b.status === 'archived')
       || String(b.updatedAt).localeCompare(String(a.updatedAt))
     )),
+    reservedWorkspaceIds: [...access.reserved],
     source: deviceOnlyWorkspaceId ? 'mixed-device-and-cloud-meta' : 'cloud-meta',
   };
 }
@@ -277,9 +292,9 @@ export function makeDefaultHomeroomWorkspace(user = null) { return decorateWorks
 export function normalizeHomeroomWorkspace(raw, user = null) { return decorateWorkspace(raw, user, true); }
 
 export function listLocalHomeroomWorkspaces(user) {
-  const items = listBaseLocalWorkspaces(user);
+  const items = allowedCatalogMetadata(currentHomeroomAccess(user),listBaseLocalWorkspaces(user));
   const workspaces = new Map(items.map((item) => [item.id, loadBaseLocalWorkspace(user, item.id)]));
-  return resolveCatalog(items, user, workspaces);
+  return allowedCatalogMetadata(currentHomeroomAccess(user),resolveCatalog(items, user, workspaces));
 }
 
 export async function listHomeroomWorkspaces(user) {
@@ -304,14 +319,14 @@ export async function listHomeroomWorkspaces(user) {
   }
 
   setCurrentHomeroomWorkspaceId(user, originalCurrentId);
-  return { ...result, items: resolveCatalog(items, user, workspaces) };
+  return { ...result, items: allowedCatalogMetadata(currentHomeroomAccess(user),resolveCatalog(items, user, workspaces)) };
 }
 
 export function loadLocalHomeroomWorkspace(user, workspaceId = 'default') {
   const raw = loadBaseLocalWorkspace(user, workspaceId);
-  if (!raw) return null;
+  if (!raw || !localWorkspaceAllowed(currentHomeroomAccess(user),raw)) return null;
   const decorated = decorateWorkspace(raw, user);
-  if (hasSubjectStudentPii({ ...raw, classProfile: decorated.classProfile })) persistByPrivacyMode(decorated, user);
+  if (!isInstitutionalHomeroom(decorated) && hasSubjectStudentPii({ ...raw, classProfile: decorated.classProfile })) persistByPrivacyMode(decorated, user);
   rememberPersistenceBaseline(decorated, user);
   return decorated;
 }
@@ -346,6 +361,8 @@ async function migrateCloudSubjectPiiIfNeeded(rawPayload, decorated, user, works
 }
 
 export async function loadHomeroomWorkspace(user, workspaceId = 'default') {
+  const admission=await verifyHomeroomAccess(user,workspaceId);
+  if(!admission.ok)return admission;
   const local = loadLocalHomeroomWorkspace(user, workspaceId);
   if (local && privacyMode(local) === 'device-only') {
     return { ok: true, offline: true, workspace: local, source: 'device-only' };
@@ -366,9 +383,11 @@ export async function loadHomeroomWorkspace(user, workspaceId = 'default') {
       .maybeSingle();
 
     if (revisionError) {
+      if(isInstitutionalHomeroom(local))return accessDenied(revisionError.message);
       return { ok: false, offline: true, message: revisionError.message, workspace: local };
     }
     if (!revisionRow) {
+      if(admission.access.reserved.has(workspaceId)||isInstitutionalHomeroom(local))return accessDenied();
       rememberPersistenceBaseline(local, user);
       return { ok: true, empty: true, workspace: local, source: 'local-cloud-missing' };
     }
@@ -385,8 +404,9 @@ export async function loadHomeroomWorkspace(user, workspaceId = 'default') {
     .eq('workspace_id', workspaceId)
     .maybeSingle();
 
-  if (error) return { ok: false, offline: true, message: error.message, workspace: local || makeDefaultHomeroomWorkspace(user) };
+  if (error) return accessDenied(error.message);
   if (!data?.payload) {
+    if(admission.access.reserved.has(workspaceId)||isInstitutionalHomeroom(local))return accessDenied();
     const emptyWorkspace = local || makeDefaultHomeroomWorkspace(user);
     rememberPersistenceBaseline(emptyWorkspace, user);
     return { ok: true, empty: true, workspace: emptyWorkspace };
@@ -397,7 +417,8 @@ export async function loadHomeroomWorkspace(user, workspaceId = 'default') {
     syncMeta: { ...(data.payload.syncMeta || {}), cloudUpdatedAt: data.updated_at || '' },
   }, user, true);
   let cloudUpdatedAt = data.updated_at || '';
-  const migration = await migrateCloudSubjectPiiIfNeeded(data.payload, cloud, user, workspaceId, cloudUpdatedAt);
+  if (!localWorkspaceAllowed(admission.access,cloud)) return accessDenied();
+  const migration = isInstitutionalHomeroom(cloud) ? {workspace:cloud,updatedAt:cloudUpdatedAt} : await migrateCloudSubjectPiiIfNeeded(data.payload, cloud, user, workspaceId, cloudUpdatedAt);
   cloud = { ...migration.workspace, syncMeta: { ...(migration.workspace.syncMeta || {}), cloudUpdatedAt: migration.updatedAt || cloudUpdatedAt } };
   cloudUpdatedAt = migration.updatedAt || cloudUpdatedAt;
 
@@ -448,6 +469,7 @@ function persistenceViolation(previous, next, user) {
 export function saveLocalHomeroomWorkspace(workspace, user) {
   const prepared = decorateWorkspace({ ...workspace, updatedAt: nowIso() }, user, true);
   const previous = loadBaseLocalWorkspace(user, prepared.id);
+  if(!workspaceWriteAllowed(currentHomeroomAccess(user),prepared))return previous || prepared;
   const violation = persistenceViolation(previous, prepared, user);
   if (violation) {
     console.warn(`Blocked homeroom persistence: ${violation.code} (${violation.sessionKey})`);
@@ -481,6 +503,11 @@ function conflictResult(workspace, message = 'Dữ liệu cloud đã thay đổi
 
 export async function saveHomeroomWorkspace(workspace, user) {
   const prepared = decorateWorkspace({ ...workspace, updatedAt: nowIso() }, user, true);
+  let access;
+  try{access=await fetchHomeroomAccess(supabase,user);}
+  catch(error){return accessDenied(error.message);}
+  if(!workspaceWriteAllowed(access,prepared))return accessDenied();
+  const institution=isInstitutionalHomeroom(prepared);
   const previousLocal = loadBaseLocalWorkspace(user, prepared.id);
   const localViolation = persistenceViolation(previousLocal, prepared, user);
   if (localViolation) return { ok: false, ...localViolation, workspace: previousLocal ? decorateWorkspace(previousLocal, user, true) : prepared };
@@ -488,7 +515,7 @@ export async function saveHomeroomWorkspace(workspace, user) {
   const classTypes = readClassTypes(user);
   writeClassTypes(user, { ...classTypes, [prepared.id]: prepared.classProfile.classType });
   const mode = privacyMode(prepared);
-  const local = persistByPrivacyMode(prepared, user);
+  const local = institution ? prepared : persistByPrivacyMode(prepared, user);
 
   if (mode === 'device-only') {
     rememberPersistenceBaseline(local, user);
@@ -577,7 +604,8 @@ export async function saveHomeroomWorkspace(workspace, user) {
     if (error?.code === '23505') return conflictResult(local);
   }
 
-  if (error) return { ok: false, offline: mode !== 'cloud-only', message: error.message, workspace: local };
+  if (error) return institution ? accessDenied(error.message) : { ok: false, offline: mode !== 'cloud-only', message: error.message, workspace: local };
+  if (!data?.updated_at) return accessDenied();
 
   const canonicalRevision = data?.updated_at || timestamp;
   const saved = decorateWorkspace({

@@ -28,8 +28,11 @@ import {
   saveHomeroomWorkspace,
   setCurrentHomeroomWorkspaceId,
   setHomeroomWorkspaceStatus,
+  verifyHomeroomAccess,
 } from '../utils/homeroomClassWorkspaceStore.js';
 import { makeWorkspaceId, prepareWorkspaceCommit } from '../utils/homeroomPhase3.js';
+import { invalidateHomeroomAccess,HOMEROOM_ACCESS_EVENT,allowedCatalogMetadata,currentHomeroomAccess } from '../utils/homeroomAccess.js';
+import { AUTH_EVENT } from '../utils/auth.js';
 import { changesMasterMembership, isMasterHomeroomWorkspace, MASTER_MEMBERSHIP_MESSAGE } from '../utils/verifiedAssignedRoster.js';
 import { isHomeroomStudentListOnlyChange, mergeHomeroomStudentListAfterConflict } from '../utils/homeroomStudentConflictMerge.js';
 import {
@@ -161,13 +164,24 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
   // Only inspect small metadata keys on first paint. Never deserialize all
   // 28 workspaces simply to choose the teacher's one homeroom class.
   const [initialWorkspaceId] = useState(() => (
-    fastPreferredHomeroom(currentUser)?.id
-    || assignedHomeroomWorkspaceId()
+    assignedHomeroomWorkspaceId()
     || getCurrentHomeroomWorkspaceId(currentUser)
   ));
   const [workspaceId, setWorkspaceId] = useState(initialWorkspaceId);
+  const accessKey=snapshotKey(currentUser,workspaceId);
+  const [accessState,setAccessState]=useState({key:'',ok:false,checking:true,choices:[]});
+  const accessRef=useRef(accessKey);accessRef.current=accessKey;
+  const accessReady=accessState.key===accessKey&&accessState.ok;
+  const [accessRetry,setAccessRetry]=useState(0);
+  const languageText=language==='en'?{
+    checking:'Verifying class access…',blocked:'Class access is unavailable',help:'Check your current Brian Team assignment. Existing records are retained; editing is disabled until authorization is verified.',
+    retry:'Check again',choose:'Open an authorized class'
+  }:{
+    checking:'Đang xác minh quyền truy cập lớp…',blocked:'Chưa thể truy cập lớp',help:'Kiểm tra phân công hiện hành tại Brian Team. Hồ sơ cũ được bảo toàn; tạm khóa thao tác cho đến khi xác minh quyền.',
+    retry:'Kiểm tra lại',choose:'Mở lớp được phân công'
+  };
   const [workspace, setWorkspace] = useState(() => applyCatalogClassType(getInitialWorkspace(currentUser, initialWorkspaceId), listFastHomeroomCatalog(currentUser), assignedHomeroomWorkspaceId()));
-  const [catalog, setCatalog] = useState(() => listFastHomeroomCatalog(currentUser));
+  const [catalog, setCatalog] = useState(() => allowedCatalogMetadata(currentHomeroomAccess(currentUser),listFastHomeroomCatalog(currentUser)));
   const [classDraft, setClassDraft] = useState(() => workspace.classProfile);
   const [activeTab, setActiveTab] = useState(() => getDefaultClassTab(workspace));
   const [loading, setLoading] = useState(false);
@@ -190,7 +204,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
   // matched main > .hr-page; the actual DOM has a .bqa-content-safe-frame.
   const heroEntryPositionedRef = useRef(false);
   useLayoutEffect(() => {
-    if (typeof window === 'undefined' || workspace?.__besAwaitingCloudClass === true) return undefined;
+    if (!accessReady || typeof window === 'undefined' || workspace?.__besAwaitingCloudClass === true) return undefined;
     const page = document.querySelector('.app-shell[data-route="homeroom"] .hr-page[data-homeroom-hydrated="true"]');
     const hero = page?.querySelector(':scope > .hr-campus-hero');
     if (!hero) return undefined;
@@ -334,7 +348,8 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
   useEffect(() => {
     let alive = true;
     const sequence = ++hydrationSequenceRef.current;
-    const localItems = listFastHomeroomCatalog(currentUser);
+    const localItems = allowedCatalogMetadata(currentHomeroomAccess(currentUser),listFastHomeroomCatalog(currentUser));
+    setAccessState({key:accessKey,ok:false,checking:true,choices:[]});
     const localWorkspace = loadLocalHomeroomWorkspace(currentUser, workspaceId);
     const cachedWorkspace = homeroomSessionCache.get(snapshotKey(currentUser, workspaceId));
     const immediateWorkspace = cachedWorkspace || localWorkspace;
@@ -354,7 +369,11 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
         // Hydrate the selected class first. Downloading/normalizing every class
         // in the catalog must not delay visible 12.6 student data.
         const result = await loadHomeroomWorkspace(currentUser, workspaceId);
-        if (!alive || sequence !== hydrationSequenceRef.current) return;
+        if (!alive || sequence !== hydrationSequenceRef.current || accessRef.current!==accessKey) return;
+        if (!result.ok||!result.workspace||result.workspace.id!==workspaceId) {
+          setAccessState({key:accessKey,ok:false,checking:false,choices:[...(currentHomeroomAccess(currentUser)?.workspaces.values()||[])]});
+          return;
+        }
 
         // A slow request for a previously selected/random class must never commit
         // after the Admin assignment has become known. Move React state to the
@@ -371,6 +390,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
         if (authoritativeId && loaded.id !== authoritativeId) return;
         setSyncState(result.source === 'cloud' ? 'cloud' : 'local');
         setWorkspace(loaded);
+        setAccessState({key:accessKey,ok:true,checking:false,choices:[]});
         setClassDraft(loaded.classProfile);
         setActiveTab((current) => isClassTabAllowed(current, loaded, currentUser?.role === 'admin') ? current : getDefaultClassTab(loaded));
         homeroomSessionCache.set(snapshotKey(currentUser, loaded.id), loaded);
@@ -384,13 +404,54 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
             });
           }
         }, 0);
+      } catch(error) {
+        if(alive&&accessRef.current===accessKey)setAccessState({key:accessKey,ok:false,checking:false,choices:[]});
       } finally {
         if (alive && sequence === hydrationSequenceRef.current) setLoading(false);
       }
     })();
 
     return () => { alive = false; };
-  }, [currentUser?.id, currentUser?.authId, currentUser?.email, workspaceId]);
+  }, [currentUser?.id, currentUser?.authId, currentUser?.email, workspaceId,accessRetry]);
+
+  useEffect(()=>{
+    let alive=true,sequence=0;
+    const verify=async(invalidate=false)=>{
+      const turn=++sequence;
+      if(invalidate){
+        invalidateHomeroomAccess(currentUser);
+        ++hydrationSequenceRef.current;
+        setAccessState({key:accessKey,ok:false,checking:true,choices:[]});
+      }
+      const result=await verifyHomeroomAccess(currentUser,workspaceId);
+      if(!alive||turn!==sequence||accessRef.current!==accessKey)return;
+      if(!result.ok){
+        ++hydrationSequenceRef.current;
+        homeroomSessionCache.delete(accessKey);
+        if(window.__besHomeroomLiveWorkspace?.workspaceId===workspaceId)delete window.__besHomeroomLiveWorkspace;
+        if(assignedHomeroomWorkspaceId()===workspaceId)delete window.__besAssignedHomeroomWorkspaceId;
+        setAccessState({key:accessKey,ok:false,checking:false,choices:[...(result.access?.workspaces.values()||[])]});
+      }else if(invalidate){
+        // Rehydrate, never reveal cached records from before a revoked lease.
+        setAccessRetry(x=>x+1);
+      }
+    };
+    const revoked=()=>{void verify(true);};
+    const onSync=e=>{if(e?.detail?.changed||!e?.detail?.homeroomWorkspaceId&&assignedHomeroomWorkspaceId())revoked();};
+    const onFocus=()=>{void verify(true);};
+    const onVisible=()=>{if(document.visibilityState==='visible')onFocus();};
+    window.addEventListener(HOMEROOM_ACCESS_EVENT,revoked);
+    window.addEventListener(AUTH_EVENT,revoked);
+    window.addEventListener('bes-school-class-registry-updated',revoked);
+    window.addEventListener('bes-school-class-assignment-synced',onSync);
+    window.addEventListener('focus',onFocus);
+    document.addEventListener('visibilitychange',onVisible);
+    const interval=window.setInterval(()=>{if(document.visibilityState==='visible')void verify(false);},25000);
+    return()=>{alive=false;window.clearInterval(interval);window.removeEventListener(HOMEROOM_ACCESS_EVENT,revoked);
+      window.removeEventListener(AUTH_EVENT,revoked);window.removeEventListener('bes-school-class-registry-updated',revoked);
+      window.removeEventListener('bes-school-class-assignment-synced',onSync);window.removeEventListener('focus',onFocus);
+      document.removeEventListener('visibilitychange',onVisible);};
+  },[accessKey]);
 
   useEffect(() => {
     // Consume the assignment event directly inside React. This removes the last
@@ -512,7 +573,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
   }, [activeTab, workspace.id, workspace.classProfile?.classType, currentUser?.role]);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !workspace?.id) return undefined;
+    if (!accessReady || typeof window === 'undefined' || !workspace?.id || workspace.id!==workspaceId) return undefined;
     const snapshot = {
       workspaceId: workspace.id,
       workspace,
@@ -527,7 +588,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
         delete window.__besHomeroomLiveWorkspace;
       }
     };
-  }, [workspace]);
+  }, [workspace,accessReady,workspaceId]);
 
   const flash = (text) => {
     setMessage(text);
@@ -537,6 +598,9 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
 
   const commit = async (next, successMessage = 'Đã lưu dữ liệu.') => {
     const previousWorkspace = workspace;
+    if(!accessReady||!(await verifyHomeroomAccess(currentUser,workspaceId)).ok){
+      setAccessState({key:accessKey,ok:false,checking:false,choices:[]});return {ok:false,accessDenied:true};
+    }
     if (isMasterHomeroomWorkspace(previousWorkspace, assignedHomeroomWorkspaceId()) && changesMasterMembership(previousWorkspace, next)) {
       flash(membershipMessage);
       return {ok:false,blocked:true,message:membershipMessage};
@@ -590,6 +654,9 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
       homeroomSessionCache.set(snapshotKey(currentUser, saved.id), saved);
       setSyncState(result.offline ? 'local' : 'cloud');
       flash(successMessage);
+    } else if(result.accessDenied){
+      setWorkspace(previousWorkspace);setClassDraft(previousWorkspace.classProfile);homeroomSessionCache.delete(accessKey);
+      setAccessState({key:accessKey,ok:false,checking:false,choices:[]});
     } else {
       setSyncState('local');
       flash(`${successMessage} Dữ liệu đã lưu trên thiết bị; cloud chưa đồng bộ: ${result.message || 'lỗi chưa xác định'}`);
@@ -710,6 +777,21 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
 
   // Only the class label is cached in cloud-only mode. Never enable editing a
   // synthetic empty roster while the actual school records are still loading.
+  if(!accessReady){
+    const choices=accessState.key===accessKey?accessState.choices:[];
+    const checking=accessState.key!==accessKey||accessState.checking;
+    return <div className="page hr-page hr-v4" data-homeroom-hydrated="false">
+      <section className="hr-panel" role="status" aria-live="polite" style={{padding:24,marginTop:16}}>
+        <h1>{checking?languageText.checking:languageText.blocked}</h1>
+        {!checking&&<><p>{languageText.help}</p><button type="button" onClick={()=>setAccessRetry(x=>x+1)}>{languageText.retry}</button>
+        {choices.length>0&&<div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:16}} aria-label={languageText.choose}>
+          {choices.filter(w=>w.status==='active').map(w=><button key={w.id} type="button" onClick={()=>{
+            delete window.__besAssignedHomeroomWorkspaceId;setCurrentHomeroomWorkspaceId(currentUser,w.id);setWorkspaceId(w.id);setAccessRetry(x=>x+1);
+          }}>{w.className||w.id}</button>)}
+        </div>}</>}
+      </section>
+    </div>;
+  }
   if (workspace.__besAwaitingCloudClass === true) {
     return <div className="page hr-page hr-v4 is-homeroom-class">
       <section className="hr-panel" role="status" aria-live="polite" style={{ padding: '28px', marginTop: '16px' }}>

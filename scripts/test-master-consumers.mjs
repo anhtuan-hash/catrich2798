@@ -78,7 +78,8 @@ test('review SQL retains exact key and lifecycle predicates in ten roster-consum
 });
 test('student support read gate requires active master, approved assignment and a unique identity',()=>{
  const sql=file('supabase/review/master-data-v2-student-support-scope.sql');
- assert.equal((sql.match(/masterRosterVerified/g)||[]).length,2);
+ assert.equal((sql.match(/masterRosterVerified/g)||[]).length,4); // two viewer + two registry-manager checks
+ assert.equal((sql.match(/brian_homeroom_guard\.owner_active/g)||[]).length,2);
  assert.equal((sql.match(/HAVING count\(\*\)=1/g)||[]).length,2);
  assert.match(sql,/p.approved=true/);
  assert.doesNotMatch(sql,/department_teacher_sync/);

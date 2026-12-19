@@ -148,12 +148,15 @@ async function syncAssignedSchoolClassWorkspacesInternal(user, options = {}) {
   const selectionBeforeSync = getCurrentHomeroomWorkspaceId(user);
   const assignmentResult = await listAssignedSchoolClasses(user, { force: true });
   if (!assignmentResult.ok || !assignmentResult.items.length) {
+    if(typeof window!=='undefined'){delete window.__besAssignedHomeroomWorkspaceId;window.dispatchEvent(new CustomEvent('bes-homeroom-access-invalidated'));}
     return { ...assignmentResult, changed: 0, preferredWorkspaceId: '', homeroomWorkspaceId: '', selectionBeforeSync };
   }
 
   const catalogResult = await listHomeroomWorkspaces(user);
   if(!catalogResult.ok||catalogResult.offline)return {ok:false,changed:0,items:assignmentResult.items,message:'Chưa xác minh được danh mục lớp trên cloud; không tự ghi đè hồ sơ.'};
   const catalog = catalogResult.items || [];
+  const occupied = new Set(catalog.map(meta=>meta.id));
+  const reserved = (catalogResult.reservedWorkspaceIds || []).filter(id=>!occupied.has(id)).map(id=>({id,status:'archived',reserved:true}));
   const sorted = [...assignmentResult.items].sort((a, b) => {
     const rank = (item) => item.assignmentType === 'homeroom' ? 2 : item.assignmentType === 'subject' ? 1 : 0;
     return rank(a) - rank(b) || a.className.localeCompare(b.className, 'vi');
@@ -166,7 +169,7 @@ async function syncAssignedSchoolClassWorkspacesInternal(user, options = {}) {
 
   for (const item of sorted) {
     if (!item.masterRosterVerified) { blocked.push({className:item.className, reason:"UNVERIFIED_ROSTER"}); continue; }
-    const existing = await loadExistingWorkspace(user, catalog, item.className, item.schoolYear);
+    const existing = await loadExistingWorkspace(user, [...catalog,...reserved], item.className, item.schoolYear);
     if(existing.blocked){blocked.push({className:item.className,reason:existing.blocked});continue;}
     const workspaceId = existing.workspaceId;
     const classType = item.assignmentType === 'homeroom'

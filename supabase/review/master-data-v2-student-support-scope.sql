@@ -1,5 +1,5 @@
 -- REVIEW ONLY. Depends on the reviewed get_my_assigned_school_classes RPC
--- from wave 4. Current-year school workspaces require verified current class
+-- from wave 4. Apply this revised file AFTER homeroom revocation guard. Current-year school workspaces require verified current class
 -- assignment AND unique active master identity, even when owned by the actor.
 -- Retain workspace-local ID for historical records; canonical name/code read only.
 -- Owned historical and private workspaces stay accessible to approved owner/admin.
@@ -69,16 +69,17 @@ begin
       HAVING count(*)=1
     ) master ON (w.school_year=public.bes_current_school_year() AND w.class_name ~ '^(10\.([1-9]|1[0-2])|11\.[1-6]|12\.[1-9])$')
     where w.archived_at is null
+      and brian_homeroom_guard.owner_active(w.owner_id,w.workspace_id,w.class_name,w.school_year,w.status,w.payload)
       and coalesce(s.student ->> 'deletedAt', '') = ''
       and lower(coalesce(s.student ->> 'active', 'true')) <> 'false'
       and lower(coalesce(s.student ->> 'lifecycleStatus', 'active')) <> 'archived'
       and (
-      ((w.school_year=public.bes_current_school_year() AND w.class_name ~ '^(10\.([1-9]|1[0-2])|11\.[1-6]|12\.[1-9])$') AND master.student IS NOT NULL AND EXISTS (
+      ((w.school_year=public.bes_current_school_year() AND w.class_name ~ '^(10\.([1-9]|1[0-2])|11\.[1-6]|12\.[1-9])$') AND master.student IS NOT NULL AND (w.owner_id=auth.uid() OR public.is_admin() OR (public.can_manage_brian_team() AND EXISTS(SELECT 1 FROM public.get_my_assigned_school_classes() g WHERE g.registry_owner_id=auth.uid() AND g.class_name=w.class_name AND g.class_payload->>'masterRosterVerified'='true'))) AND EXISTS (
         SELECT 1 FROM public.get_my_assigned_school_classes() a
         WHERE a.class_name=w.class_name AND a.class_payload->>'schoolYear'=w.school_year
           AND a.class_payload->>'masterRosterVerified'='true'
       ))
-      OR (NOT coalesce((w.school_year=public.bes_current_school_year() AND w.class_name ~ '^(10\.([1-9]|1[0-2])|11\.[1-6]|12\.[1-9])$'),false) AND (public.is_admin() OR w.owner_id=auth.uid()))
+      OR (NOT brian_homeroom_guard.is_school(w.workspace_id,w.class_name,w.payload) AND (public.is_admin() OR w.owner_id=auth.uid()))
     )
   ), ranked as (
     select
@@ -184,17 +185,18 @@ begin
       HAVING count(*)=1
     ) master ON (w.school_year=public.bes_current_school_year() AND w.class_name ~ '^(10\.([1-9]|1[0-2])|11\.[1-6]|12\.[1-9])$')
   where w.archived_at is null
+      and brian_homeroom_guard.owner_active(w.owner_id,w.workspace_id,w.class_name,w.school_year,w.status,w.payload)
     and w.workspace_id = trim(p_workspace_id)
     and coalesce(s.student ->> 'deletedAt', '') = ''
     and lower(coalesce(s.student ->> 'active', 'true')) <> 'false'
     and lower(coalesce(s.student ->> 'lifecycleStatus', 'active')) <> 'archived'
     and (
-      ((w.school_year=public.bes_current_school_year() AND w.class_name ~ '^(10\.([1-9]|1[0-2])|11\.[1-6]|12\.[1-9])$') AND master.student IS NOT NULL AND EXISTS (
+      ((w.school_year=public.bes_current_school_year() AND w.class_name ~ '^(10\.([1-9]|1[0-2])|11\.[1-6]|12\.[1-9])$') AND master.student IS NOT NULL AND (w.owner_id=auth.uid() OR public.is_admin() OR (public.can_manage_brian_team() AND EXISTS(SELECT 1 FROM public.get_my_assigned_school_classes() g WHERE g.registry_owner_id=auth.uid() AND g.class_name=w.class_name AND g.class_payload->>'masterRosterVerified'='true'))) AND EXISTS (
         SELECT 1 FROM public.get_my_assigned_school_classes() a
         WHERE a.class_name=w.class_name AND a.class_payload->>'schoolYear'=w.school_year
           AND a.class_payload->>'masterRosterVerified'='true'
       ))
-      OR (NOT coalesce((w.school_year=public.bes_current_school_year() AND w.class_name ~ '^(10\.([1-9]|1[0-2])|11\.[1-6]|12\.[1-9])$'),false) AND (public.is_admin() OR w.owner_id=auth.uid()))
+      OR (NOT brian_homeroom_guard.is_school(w.workspace_id,w.class_name,w.payload) AND (public.is_admin() OR w.owner_id=auth.uid()))
     )
     and (
       trim(coalesce(s.student ->> 'id', '')) = trim(p_student_ref)
