@@ -1,5 +1,9 @@
 // Safe, exact-match translations for legacy UI chrome. Personal and authored content is never translated.
 export const LEGACY_SITE_EN = Object.freeze({
+  "Sổ điểm thi thử": "Mock exam gradebook",
+  "Sổ thi thử": "Mock exams",
+  "Chọn một lớp để quản lý kết quả thi thử.": "Select a class to manage mock exam results.",
+  "Chưa có sổ thi thử trong phạm vi phân công.": "No mock exam gradebooks in your assigned scope.",
   // Personal report studio — exact interface labels.
   "Nội dung báo cáo": "Report content",
   "Mục bắt buộc hoàn thành": "Required items completed",

@@ -23,7 +23,7 @@ import GradebookProductivityPanel from './GradebookProductivityPanel.jsx';
 import GradebookSemesterMission from './GradebookSemesterMission.jsx';
 import GradebookMockExams from './GradebookMockExams.jsx';
 import { summarizeGradebookProgress } from '../../utils/gradebookProgressDeck.js';
-import { isGrade12Class, normalizeMockExams, createMockExam, mockExamScoreNumber } from '../../utils/gradebookMockExams.js';
+import { normalizeMockExams, createMockExam, mockExamScoreNumber } from '../../utils/gradebookMockExams.js';
 import { semesterProgressSections, semesterProgressSummary, semesterPendingStudents } from '../../utils/gradebookSemesterMission.js';
 import { gradebookAuditChanges, gradebookQualityReport } from '../../utils/gradebookProductivity.js';
 import { isGradebookFinalized, setFinalizationState, gradebookFinalizationReadiness } from '../../utils/gradebookFinalization.js';
@@ -42,7 +42,7 @@ const VIEWS = [
   { id: 'midterm', label: 'Giữa kỳ', tone: 'purple' },
   { id: 'final', label: 'Cuối kỳ', tone: 'orange' },
   { id: 'summary', label: 'Tổng hợp', tone: 'cyan' },
-  { id: 'mock', label: 'Thi thử · Lớp 12', tone: 'purple' },
+  { id: 'mock', label: 'Thi thử', tone: 'purple' },
 ];
 
 function GradebookUiIcon({ type }) {
@@ -400,7 +400,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
     [workspace.students],
   );
   const studentIds = useMemo(() => students.map((student) => student.id), [students]);
-  const showMockExams = isGrade12Class(workspace.classProfile);
+  const showMockExams = Boolean(workspace.id);
   const [gradebook, setGradebook] = useState(() => normalizeGradebook(workspace.learningGradebook, workspace.learningRecords));
   const [activeSubjectKey, setActiveSubjectKey] = useState(() => normalizeGradebook(workspace.learningGradebook, workspace.learningRecords).activeSubject);
   const [semesterId, setSemesterId] = useState(semesterIdExternal || 'semester1');
@@ -798,7 +798,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
       }
       const commitResult = await onCommit(
         { ...workspace, learningGradebook: payload },
-        `Đã lưu ${view === 'mock' ? 'sổ thi thử' : 'sổ điểm'} ${activeSubject?.name || 'môn học'} · ${view === 'mock' ? 'Lớp 12' : SEMESTERS.find((item) => item.id === semesterId)?.label}.`,
+        `Đã lưu ${view === 'mock' ? 'sổ thi thử' : 'sổ điểm'} ${activeSubject?.name || 'môn học'} · ${view === 'mock' ? workspace.classProfile?.className || 'Lớp' : SEMESTERS.find((item) => item.id === semesterId)?.label}.`,
       );
       if (commitResult?.ok === false && !commitResult?.offline) {
         throw new Error('Đã lưu trên thiết bị nhưng chưa đồng bộ đám mây. Hãy kiểm tra kết nối rồi thử lưu lại.');
@@ -1208,7 +1208,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
                     <button type="button" onClick={()=>setFocusMode(x=>!x)}>
                       {focusMode?'Thoát tập trung':'Chế độ tập trung'}
                     </button>
-                    {!onStudioScreen&&showMockExams?<button type="button" onClick={()=>{onStudioScreen?.('mock');setView('mock');setInsightsOpen(false);}}>Thi thử lớp 12</button>:null}
+                    {!onStudioScreen&&showMockExams?<button type="button" onClick={()=>{onStudioScreen?.('mock');setView('mock');setInsightsOpen(false);}}>Sổ điểm thi thử</button>:null}
                   </div>
                 </section>
                 <section className="gbmac-utilities-settings-card">
@@ -1246,7 +1246,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
                 computeRoundScore={(round,studentId)=>roundScore(round,studentId,studentIds)}
                 dirty={dirty}
               /></section></div>:null}
-    {studioScreen==='mock'&&!showMockExams?<section className="ags-card"><h3>Sổ điểm thi thử dành cho lớp 12</h3><p>Chọn một lớp 12 để quản lý kết quả thi thử.</p></section>:null}
+    {studioScreen==='mock'&&!showMockExams?<section className="ags-card"><h3>Sổ điểm thi thử</h3><p>Chọn một lớp để quản lý kết quả thi thử.</p></section>:null}
     <div className="ags-grade-content" hidden={!scoreScreen||(studioScreen==='mock'&&!showMockExams)}>
 
     <nav className={onStudioScreen?'aug-tabs aug-tabs-scores':'gbmac-tabs'} aria-label="Thành phần điểm" role="group" hidden={studioScreen==='mock'}>
@@ -1438,7 +1438,7 @@ export default function GradebookMacEngine({ workspace, onCommit, currentUser, t
                     <button type="button" onClick={()=>setFocusMode(x=>!x)}>
                       {focusMode?'Thoát tập trung':'Chế độ tập trung'}
                     </button>
-                    {showMockExams?<button type="button" onClick={()=>{onStudioScreen?.('mock');setView('mock');setInsightsOpen(false);}}>Thi thử lớp 12</button>:null}
+                    {showMockExams?<button type="button" onClick={()=>{onStudioScreen?.('mock');setView('mock');setInsightsOpen(false);}}>Sổ điểm thi thử</button>:null}
                   </div>
                 </section>
                 <section className="gbmac-utilities-settings-card">
