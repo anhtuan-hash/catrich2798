@@ -30,7 +30,7 @@ import {
   setHomeroomWorkspaceStatus,
 } from '../utils/homeroomClassWorkspaceStore.js';
 import { makeWorkspaceId, prepareWorkspaceCommit } from '../utils/homeroomPhase3.js';
-import { flushPendingAssignedStudentRosters, syncAssignedStudentRosterDelta } from '../utils/assignedStudentRosterSync.js';
+import { changesMasterMembership, isMasterHomeroomWorkspace, MASTER_MEMBERSHIP_MESSAGE } from '../utils/verifiedAssignedRoster.js';
 import { isHomeroomStudentListOnlyChange, mergeHomeroomStudentListAfterConflict } from '../utils/homeroomStudentConflictMerge.js';
 import {
   HOMEROOM_CLASS_TYPE,
@@ -180,6 +180,8 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
   const [heroPreview, setHeroPreview] = useState(null);
   const [heroEditorOpen, setHeroEditorOpen] = useState(false);
   const hydrationSequenceRef = useRef(0);
+  const [masterSyncWarning,setMasterSyncWarning] = useState("");
+  const masterRefreshBusy = useRef(false);
 
   // Keep the initial Homeroom Hero exactly below the fixed Brian navbar.
   // Other routes own their own spacing. The former CSS selector incorrectly
@@ -292,20 +294,8 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
     setHeroEditorOpen(true);
   };
 
-  useEffect(() => {
-    if (!currentUser?.id || typeof window === 'undefined') return undefined;
-    const retryQueuedChanges = () => {
-      void flushPendingAssignedStudentRosters(currentUser);
-    };
-    // Recovery runs once when opening the app and whenever the network returns.
-    retryQueuedChanges();
-    window.addEventListener('online', retryQueuedChanges);
-    window.addEventListener('focus', retryQueuedChanges);
-    return () => {
-      window.removeEventListener('online', retryQueuedChanges);
-      window.removeEventListener('focus', retryQueuedChanges);
-    };
-  }, [currentUser?.id]);
+  // Legacy pending roster changes are intentionally not replayed into master data.
+
 
 
 
@@ -404,18 +394,29 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
     // Consume the assignment event directly inside React. This removes the last
     // dependency on an external navigation event arriving after our listener.
     const onAssignedHomeroom = (event) => {
+      const blocked = event?.detail?.blocked || [];
+      setMasterSyncWarning(blocked.length ? `Có ${blocked.length} lớp chưa đồng bộ an toàn từ Brian Team. Cần đối chiếu phân công hoặc danh sách chuẩn.` : '');
+      if (event?.detail?.changed && event.detail.classIds?.includes(workspaceId) && !masterRefreshBusy.current) {
+        // Read the latest committed workspace; preserve active tab, draft and current selection.
+        const sequence = hydrationSequenceRef.current;
+        void loadHomeroomWorkspace(currentUser, workspaceId).then(result => {
+          if (masterRefreshBusy.current || sequence !== hydrationSequenceRef.current || !result.ok || !result.workspace) return;
+          const next = normalizeHomeroomWorkspace(result.workspace,currentUser);
+          homeroomSessionCache.set(snapshotKey(currentUser,workspaceId),next);
+          setWorkspace(current => current.id === workspaceId ? next : current);
+        }).catch(() => {});
+      }
       const targetWorkspaceId = String(event?.detail?.homeroomWorkspaceId || '').trim();
       if (!targetWorkspaceId) return;
       window.__besAssignedHomeroomWorkspaceId = targetWorkspaceId;
-      setCurrentHomeroomWorkspaceId(currentUser, targetWorkspaceId);
+      if (event?.detail?.openDefaultHomeroom) setCurrentHomeroomWorkspaceId(currentUser, targetWorkspaceId);
       restoreAssignedHomeroomDisplay(targetWorkspaceId);
 
       // Background assignment syncs are frequent and may fire while the teacher
       // is working inside another Homeroom tab. If the authoritative workspace
       // is already open, do not manufacture an "overview" navigation command:
       // doing so used to kick users back to Tổng quan whenever they changed tabs.
-      if (targetWorkspaceId !== workspaceId) {
-
+      if (event?.detail?.openDefaultHomeroom && targetWorkspaceId !== workspaceId) {
         setWorkspaceId(targetWorkspaceId);
       }
     };
@@ -534,11 +535,15 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
 
   const commit = async (next, successMessage = 'Đã lưu dữ liệu.') => {
     const previousWorkspace = workspace;
+    if (isMasterHomeroomWorkspace(previousWorkspace, assignedHomeroomWorkspaceId()) && changesMasterMembership(previousWorkspace, next)) {
+      flash(MASTER_MEMBERSHIP_MESSAGE);
+      return {ok:false,blocked:true,message:MASTER_MEMBERSHIP_MESSAGE};
+    }
     let normalized = prepareWorkspaceCommit(previousWorkspace, next, currentUser, successMessage);
-    let schoolRosterBefore = previousWorkspace;
     setWorkspace(normalized);
     setClassDraft(normalized.classProfile);
     homeroomSessionCache.set(snapshotKey(currentUser, normalized.id), normalized);
+    masterRefreshBusy.current = true;
     setSaving(true);
     let result = await saveHomeroomWorkspace(normalized, currentUser);
 
@@ -565,8 +570,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
       const merged = mergeHomeroomStudentListAfterConflict(
         previousWorkspace, normalized, latestCloud,
       );
-      if (merged.ok) {
-        schoolRosterBefore = latestCloud;
+      if (merged.ok && (!isMasterHomeroomWorkspace(latestCloud, assignedHomeroomWorkspaceId()) || !changesMasterMembership(latestCloud, merged.workspace))) {
         normalized = prepareWorkspaceCommit(latestCloud, merged.workspace, currentUser, successMessage);
         homeroomSessionCache.set(snapshotKey(currentUser, normalized.id), normalized);
         result = await saveHomeroomWorkspace(normalized, currentUser);
@@ -575,31 +579,15 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
       }
     }
 
-    let schoolRosterSync = null;
-    if (result.ok && !result.offline) {
-      const savedCloud = result.workspace || normalized;
-      const verifiedAssignment = savedCloud.schoolAssignment?.source === 'school-class-registry'
-        || savedCloud.id === assignedHomeroomWorkspaceId();
-      if (verifiedAssignment) {
-        try {
-          schoolRosterSync = await syncAssignedStudentRosterDelta(
-            currentUser, schoolRosterBefore, savedCloud,
-          );
-        } catch (error) {
-          schoolRosterSync = { ok: false, message: error?.message || 'Không đồng bộ được danh sách chung.' };
-        }
-      }
-    }
+    masterRefreshBusy.current = false;
     setSaving(false);
     if (result.ok) {
       const saved = result.workspace || normalized;
       setWorkspace(saved);
       setClassDraft(saved.classProfile);
       homeroomSessionCache.set(snapshotKey(currentUser, saved.id), saved);
-      setSyncState(result.offline ? 'local' : schoolRosterSync?.ok === false ? 'local' : 'cloud');
-      flash(schoolRosterSync?.ok === false
-        ? `${successMessage} Hồ sơ đã lưu nhưng danh sách dùng chung chưa đồng bộ: ${schoolRosterSync.message}`
-        : successMessage);
+      setSyncState(result.offline ? 'local' : 'cloud');
+      flash(successMessage);
     } else {
       setSyncState('local');
       flash(`${successMessage} Dữ liệu đã lưu trên thiết bị; cloud chưa đồng bộ: ${result.message || 'lỗi chưa xác định'}`);
@@ -622,6 +610,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
       flash('Không thể mở lớp chủ nhiệm hiện tại để đổi loại.');
       return false;
     }
+    if (isMasterHomeroomWorkspace(loaded.workspace, assignedHomeroomWorkspaceId())) { flash(MASTER_MEMBERSHIP_MESSAGE); return false; }
     const demoted = normalizeHomeroomWorkspace({
       ...loaded.workspace,
       classProfile: { ...loaded.workspace.classProfile, classType: SUBJECT_CLASS_TYPE },
@@ -688,6 +677,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
   const changeWorkspaceStatus = async (id, status) => {
     const targetResult = id === workspace.id ? { workspace } : await loadHomeroomWorkspace(currentUser, id);
     if (!targetResult.workspace) return;
+    if (isMasterHomeroomWorkspace(targetResult.workspace, assignedHomeroomWorkspaceId())) { flash(MASTER_MEMBERSHIP_MESSAGE); return; }
     if (status === 'active' && !await reserveHomeroomSlot(targetResult.workspace.classProfile?.classType, id, targetResult.workspace.classProfile?.className)) return;
     const result = await setHomeroomWorkspaceStatus(targetResult.workspace, currentUser, status);
     const items = await refreshCatalog();
@@ -699,6 +689,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
   };
 
   const saveClassProfile = async () => {
+    if (isMasterHomeroomWorkspace(workspace, assignedHomeroomWorkspaceId()) && changesMasterMembership(workspace, {...workspace,classProfile:classDraft})) { flash(MASTER_MEMBERSHIP_MESSAGE); return; }
     if (workspace.id === assignedHomeroomWorkspaceId() && classDraft.classType === SUBJECT_CLASS_TYPE) {
       flash('Lớp này đang được phân công GVCN. Không thể đổi thành lớp bộ môn khi phân công còn hiệu lực.');
       return;
@@ -752,6 +743,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
 
     <HomeroomApplicationShell active={visibleTab} language={language} workspace={workspace} navigation={<HomeroomNavigationPalette key={currentUser?.id || currentUser?.authId || currentUser?.email || 'guest'} active={visibleTab} setActive={setActiveTab} language={language} currentUser={currentUser} workspace={workspace} studio />}>
     {message ? <div className="hr-toast"><span>✓</span>{message}</div> : null}
+    {masterSyncWarning ? <div role="status" className="hr-saving-strip">{masterSyncWarning}</div> : null}
     {saving ? <div className="hr-saving-strip"><i />Đang đồng bộ dữ liệu lớp…</div> : null}
 
     <Suspense fallback={<section className="hr-v4-tab-loading" role="status" aria-live="polite"><span className="hr-v4-loading-mark" aria-hidden="true" /><div><strong>Đang mở phân hệ…</strong><small>Dữ liệu lớp hiện tại được giữ nguyên.</small></div></section>}>
@@ -760,7 +752,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
       <main id="hr-workspace-body" className="hr-workspace-body">
       {visibleTab === 'overview' ? <HomeroomOverviewCompactTab workspace={workspace} goTab={setActiveTab} onCommit={commit} syncState={syncState} subjectMode={subjectMode} /> : null}
       {visibleTab === 'classes' ? <ClassLifecycleTab workspace={workspace} catalog={catalog} currentId={workspaceId} onSwitch={switchWorkspace} onCreate={createWorkspace} onDuplicate={duplicateWorkspace} onStatusChange={changeWorkspaceStatus} currentUser={currentUser} goTab={setActiveTab} profileEditor={<HomeroomClassProfileEditor value={classDraft} onChange={setClassDraft} onSave={saveClassProfile} saving={saving} language={language} />} /> : null}
-      {visibleTab === 'students' ? (subjectMode ? <SubjectStudentsTab workspace={workspace} onCommit={commit} /> : <HomeroomStudentHub key={`${currentUser?.id || currentUser?.email || 'guest'}:${workspace.id}`} workspace={workspace} onCommit={commit} currentUser={currentUser} language={language} />) : null}
+      {visibleTab === 'students' ? (subjectMode ? <SubjectStudentsTab workspace={workspace} onCommit={commit} masterReadOnly={isMasterHomeroomWorkspace(workspace, assignedHomeroomWorkspaceId())} /> : <HomeroomStudentHub key={`${currentUser?.id || currentUser?.email || 'guest'}:${workspace.id}`} workspace={workspace} onCommit={commit} currentUser={currentUser} language={language} masterReadOnly={isMasterHomeroomWorkspace(workspace, assignedHomeroomWorkspaceId())} />) : null}
       {visibleTab === 'studentRecords' ? <StudentRecordsTab workspace={workspace} onCommit={commit} currentUser={currentUser} /> : null}
       {visibleTab === 'attendance' ? <AttendanceTab workspace={workspace} onCommit={commit} currentUser={currentUser} insights={<HomeroomEngagement workspace={workspace} mode="attendance" />} /> : null}
       {visibleTab === 'conduct' ? <><HomeroomEngagement workspace={workspace} mode="conduct" /><HomeroomConductTab workspace={workspace} onCommit={commit} currentUser={currentUser} /></> : null}

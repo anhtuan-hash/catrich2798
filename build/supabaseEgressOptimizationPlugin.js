@@ -184,7 +184,7 @@ export async function saveHomeroomWorkspace(workspace, user) {
 }`;
 
 const ASSIGNMENT_CACHE_HELPERS = `const ASSIGNED_CLASS_CACHE_TTL_MS = 5 * 60 * 1000;
-const ASSIGNED_CLASS_CACHE_PREFIX = 'bes-assigned-class-cache-v1';
+const ASSIGNED_CLASS_CACHE_PREFIX = 'bes-assigned-class-cache-v2';
 const assignedClassCache = new Map();
 let retryShouldForce = false;
 
@@ -241,7 +241,8 @@ const LIST_ASSIGNED_SOURCE = `export async function listAssignedSchoolClasses(us
     };
   }
   const byClass = new Map();
-  (result?.data || []).forEach((row) => {
+  const verifiedRows = await verifyAssignedRosterRows(supabase, result?.data || []);
+  verifiedRows.forEach((row) => {
     const item = normalizeAssignedRow(row, user);
     if (!item) return;
     const current = byClass.get(item.className);
@@ -308,24 +309,6 @@ function optimizeAssignedClassSync(code) {
     /export async function listAssignedSchoolClasses\(user\) \{[\s\S]*?\n\}\n\nfunction signature/,
     LIST_ASSIGNED_SOURCE + '\n\nfunction signature',
     'listAssignedSchoolClasses',
-  );
-  next = replaceRequired(
-    next,
-    `async function loadExistingWorkspace(user, catalog, className) {
-  const meta = catalog.find((item) => normalizeSchoolClassName(item.className) === className);
-  if (!meta?.id) return { meta: null, workspace: null };
-  const loaded = await loadHomeroomWorkspace(user, meta.id);
-  return { meta, workspace: loaded.workspace || null };
-}`,
-    `async function loadExistingWorkspace(user, catalog, className) {
-  const meta = catalog.find((item) => normalizeSchoolClassName(item.className) === className);
-  if (!meta?.id) return { meta: null, workspace: null };
-  const local = loadLocalHomeroomWorkspace(user, meta.id);
-  if (local) return { meta, workspace: local };
-  const loaded = await loadHomeroomWorkspace(user, meta.id);
-  return { meta, workspace: loaded.workspace || null };
-}`,
-    'loadExistingWorkspace local first',
   );
   next = next.replace(
     '  const assignmentResult = await listAssignedSchoolClasses(user);',

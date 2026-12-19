@@ -1,6 +1,8 @@
+import { verifyAssignedRosterRows } from './verifiedAssignedRoster.js';
+import { masterStudentActive } from './schoolMasterRoster.js';
 import { isSupabaseConfigured, supabase } from './supabase.js';
 
-const ASSIGNED_CLASSES_RPC = 'lesson_check_list_assigned_class_rosters';
+const ASSIGNED_CLASSES_RPC = 'get_my_assigned_school_classes';
 
 function text(value, fallback = '') {
   const normalized = String(value ?? '').trim();
@@ -60,7 +62,7 @@ function normalizeAssignedClass(row) {
   const className = text(row?.class_name || payload.className);
   if (!className) return null;
   const students = (Array.isArray(payload.students) ? payload.students : [])
-    .filter(activeStudent)
+    .filter(masterStudentActive)
     .map((student) => ({
       ref: stableStudentRef(student),
       legacyRef: legacyStudentRef(student),
@@ -98,8 +100,10 @@ export async function listAssessmentAssignedClasses(user) {
   }
   const { data, error } = await supabase.rpc(ASSIGNED_CLASSES_RPC);
   if (error) return errorResult(error, 'Không tải được lớp đã phân công.');
+  const verified = await verifyAssignedRosterRows(supabase, data || []);
+  const unresolved = verified.filter(row => row.class_payload?.masterRosterVerified !== true).length;
   const byName = new Map();
-  (data || []).forEach((row) => {
+  verified.filter(row => row.class_payload?.masterRosterVerified === true).forEach((row) => {
     const item = normalizeAssignedClass(row);
     if (!item) return;
     const current = byName.get(item.className);
@@ -111,7 +115,7 @@ export async function listAssessmentAssignedClasses(user) {
     Number(a.grade || 0) - Number(b.grade || 0)
     || a.className.localeCompare(b.className, 'vi', { numeric: true })
   ));
-  return { ok: true, items };
+  return { ok: true, items, warning: unresolved ? "Một số lớp chưa xác minh được danh sách chuẩn Brian Team. Đã tạm ẩn các lớp này." : "" };
 }
 
 export async function saveAssessmentSession(payload) {
