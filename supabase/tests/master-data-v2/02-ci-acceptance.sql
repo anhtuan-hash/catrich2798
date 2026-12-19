@@ -25,11 +25,13 @@ SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000005'
 DO $$ BEGIN
  ASSERT (SELECT count(*) FROM public.bes_class_rosters)=0,'non-owner TTCM denied';
  BEGIN
-  PERFORM public.bes_master_import_rosters_v2(public.bes_current_school_year(),'{}',ci.rows(),1,1,1,ARRAY['10.1','10.2']);
+  PERFORM public.bes_master_import_rosters_v2(public.bes_current_school_year(),(SELECT jsonb_object_agg(class_name,'2020-01-01T00:00:00Z'::text) FROM ci.class_names),ci.rows(),1,1,1,ARRAY['10.1','10.2']);
   RAISE EXCEPTION 'Non-owner import unexpectedly accepted';
- EXCEPTION WHEN invalid_parameter_value OR insufficient_privilege THEN NULL; END;
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
  RAISE NOTICE 'PASS non-owner TTCM';
 END $$;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+DO $$ BEGIN ASSERT (SELECT count(*) FROM public.bes_class_rosters)=27,'admin full scope'; RAISE NOTICE 'PASS admin full scope'; END $$;
 RESET ROLE;
 SET LOCAL ROLE anon;
 DO $$ BEGIN

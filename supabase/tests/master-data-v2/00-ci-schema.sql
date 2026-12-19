@@ -74,6 +74,7 @@ INSERT INTO public.profiles VALUES
  ('00000000-0000-4000-8000-000000000006','ci-unassigned@invalid.example','teacher',true);
 CREATE VIEW ci.class_names AS SELECT grade::text||'.'||n::text AS class_name
  FROM (VALUES(10,12),(11,6),(12,9)) AS g(grade,maximum) CROSS JOIN LATERAL generate_series(1,g.maximum)n;
+GRANT SELECT ON ci.class_names TO authenticated;
 INSERT INTO public.school_class_registries(owner_id,payload)
  SELECT '00000000-0000-4000-8000-000000000002',jsonb_build_object('schoolYear',public.bes_current_school_year(),
  'classes',jsonb_agg(jsonb_build_object('className',class_name,'schoolYear',public.bes_current_school_year(),'assignment',
@@ -81,7 +82,7 @@ INSERT INTO public.school_class_registries(owner_id,payload)
  'subjectTeacherIds',CASE WHEN class_name IN ('10.1','10.2') THEN jsonb_build_array('00000000-0000-4000-8000-000000000003') ELSE '[]'::jsonb END))),
  'assignmentLocks',jsonb_object_agg(class_name,jsonb_build_object('locked',true,
  'homeroomTeacherId',CASE WHEN class_name='10.1' THEN '00000000-0000-4000-8000-000000000003' ELSE '' END,
- 'subjectTeacherIds',CASE WHEN class_name IN ('10.1','10.2') THEN jsonb_build_array('00000000-0000-4000-8000-000000000003') ELSE '[]'::jsonb END))))
+ 'subjectTeacherIds',CASE WHEN class_name IN ('10.1','10.2') THEN jsonb_build_array('00000000-0000-4000-8000-000000000003') ELSE '[]'::jsonb END)))
  FROM ci.class_names;
 INSERT INTO public.bes_class_rosters
  SELECT 'class:'||public.bes_current_school_year()||'||'||class_name,class_name,public.bes_current_school_year(),
