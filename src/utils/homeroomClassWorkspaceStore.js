@@ -25,8 +25,8 @@ const WORKSPACE_INDEX_PREFIX = 'bes-homeroom-workspace-index-v3';
 const PRIVACY_MODES = new Set(['balanced', 'cloud-only', 'device-only']);
 const PERSISTENCE_BASELINES = new Map();
 const SUBJECT_STUDENT_FIELDS = [
-  'id', 'code', 'fullName', 'birthDate', 'gender', 'notes',
-  'active', 'lifecycleStatus', 'inactiveReason', 'inactiveAt', 'transferClass',
+  'id', 'rosterStudentId', 'code', 'fullName', 'birthDate', 'gender', 'notes',
+  'active', 'lifecycleStatus', 'inactiveReason', 'inactiveAt', 'transferClass', 'archivedAt',
   'createdAt', 'updatedAt',
 ];
 
@@ -167,7 +167,7 @@ function decorateWorkspace(workspace, user, preferExplicit = false) {
   const stored = readClassTypes(user)[normalized.id];
   const explicit = explicitClassType(normalized);
   const classType = normalizeHomeroomClassType(
-    preferExplicit ? (explicit || stored) : (stored || explicit),
+    explicit === HOMEROOM_CLASS_TYPE ? explicit : (preferExplicit ? (explicit || stored) : (stored || explicit)),
     fallbackClassType(normalized.id),
   );
   return sanitizeSubjectWorkspace({

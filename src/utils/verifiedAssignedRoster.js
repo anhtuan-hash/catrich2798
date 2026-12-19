@@ -95,3 +95,18 @@ export function changesMasterMembership(before,after) {
   const signature = workspace => JSON.stringify(list(workspace?.students).map(s => fields.map(f => f === 'active' ? s[f] !== false : text(s[f]))).sort((a,b) => JSON.stringify(a).localeCompare(JSON.stringify(b))));
   return signature(before) !== signature(after);
 }
+
+// Never let a returning GVCN revive a prior archive or guess which of two
+// active workspaces holds the authentic class history.
+export function planAssignedWorkspaceTarget(catalog,className,schoolYear,baseId){
+  const rows=list(catalog);
+  const active=rows.filter(item=>text(item.className)===className&&text(item.schoolYear)===schoolYear&&item.status!=='archived');
+  if(active.length>1)return {ok:false,reason:'AMBIGUOUS_ACTIVE_WORKSPACE'};
+  if(active.length===1)return {ok:true,workspaceId:active[0].id,existing:true};
+  const occupied=new Set(rows.map(item=>item.id));
+  for(let index=0;index<=100;index++){
+    const id=index===0?baseId:baseId+'-reassigned-'+index;
+    if(!occupied.has(id))return {ok:true,workspaceId:id,existing:false};
+  }
+  return {ok:false,reason:'WORKSPACE_ID_EXHAUSTED'};
+}

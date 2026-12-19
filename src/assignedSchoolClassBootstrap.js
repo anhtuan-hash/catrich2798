@@ -13,7 +13,7 @@ import {
   normalizeSchoolClassName,
 } from './utils/schoolClassRegistry.js';
 import { isSupabaseConfigured, supabase } from './utils/supabase.js';
-import { verifyAssignedRosterRows, reconcileVerifiedHomeroomRoster } from './utils/verifiedAssignedRoster.js';
+import { verifyAssignedRosterRows, reconcileVerifiedHomeroomRoster, planAssignedWorkspaceTarget } from './utils/verifiedAssignedRoster.js';
 import { masterStudentActive } from './utils/schoolMasterRoster.js';
 
 const ASSIGNED_CLASSES_RPC = 'get_my_assigned_school_classes';
@@ -129,10 +129,14 @@ function signature(item) {
 }
 
 async function loadExistingWorkspace(user, catalog, className, schoolYear) {
-  const meta = catalog.find((item) => normalizeSchoolClassName(item.className) === className && item.schoolYear === schoolYear);
-  if (!meta?.id) return { meta: null, workspace: null };
-  const loaded = await loadHomeroomWorkspace(user, meta.id);
-  return { meta, workspace: loaded.workspace || null };
+  const target=planAssignedWorkspaceTarget(catalog.map(item=>({...item,className:normalizeSchoolClassName(item.className)})),className,schoolYear,deterministicWorkspaceId(className,schoolYear));
+  if(!target.ok)return {blocked:target.reason};
+  if(!target.existing)return {workspaceId:target.workspaceId,workspace:null};
+  const loaded = await loadHomeroomWorkspace(user, target.workspaceId);
+  if(!loaded.ok||loaded.offline||loaded.empty||loaded.conflict||loaded.workspace?.id!==target.workspaceId||
+    loaded.workspace?.status==='archived'||normalizeSchoolClassName(loaded.workspace?.classProfile?.className)!==className||
+    loaded.workspace?.classProfile?.schoolYear!==schoolYear)return {blocked:'UNVERIFIED_EXISTING_WORKSPACE'};
+  return {workspaceId:target.workspaceId,workspace:loaded.workspace};
 }
 
 async function syncAssignedSchoolClassWorkspacesInternal(user, options = {}) {
@@ -148,6 +152,7 @@ async function syncAssignedSchoolClassWorkspacesInternal(user, options = {}) {
   }
 
   const catalogResult = await listHomeroomWorkspaces(user);
+  if(!catalogResult.ok||catalogResult.offline)return {ok:false,changed:0,items:assignmentResult.items,message:'Chưa xác minh được danh mục lớp trên cloud; không tự ghi đè hồ sơ.'};
   const catalog = catalogResult.items || [];
   const sorted = [...assignmentResult.items].sort((a, b) => {
     const rank = (item) => item.assignmentType === 'homeroom' ? 2 : item.assignmentType === 'subject' ? 1 : 0;
@@ -162,7 +167,8 @@ async function syncAssignedSchoolClassWorkspacesInternal(user, options = {}) {
   for (const item of sorted) {
     if (!item.masterRosterVerified) { blocked.push({className:item.className, reason:"UNVERIFIED_ROSTER"}); continue; }
     const existing = await loadExistingWorkspace(user, catalog, item.className, item.schoolYear);
-    const workspaceId = existing.workspace?.id || deterministicWorkspaceId(item.className, item.schoolYear);
+    if(existing.blocked){blocked.push({className:item.className,reason:existing.blocked});continue;}
+    const workspaceId = existing.workspaceId;
     const classType = item.assignmentType === 'homeroom'
       ? HOMEROOM_CLASS_TYPE
       : (item.assignmentType === 'managed' && existing.workspace?.classProfile?.classType

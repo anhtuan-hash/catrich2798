@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {verifyAssignedRosterRows,reconcileVerifiedHomeroomRoster,isMasterHomeroomWorkspace,changesMasterMembership} from '../src/utils/verifiedAssignedRoster.js';
+import {planAssignedWorkspaceTarget,verifyAssignedRosterRows,reconcileVerifiedHomeroomRoster,isMasterHomeroomWorkspace,changesMasterMembership} from '../src/utils/verifiedAssignedRoster.js';
 import plugin from '../build/supabaseEgressOptimizationPlugin.js';
 const year='2026-2027',className='12.6',key='class:2026-2027||12.6',revision='2026-12-19';
 const row={class_name:className,class_payload:{schoolYear:year,students:[{id:'legacy'}]}};
@@ -44,9 +44,44 @@ test('production optimizer preserves exact year lookup and verified cloud reconc
  const code=readFileSync(new URL('../src/assignedSchoolClassBootstrap.js',import.meta.url),'utf8');
  const out=plugin().transform(code,'/repo/src/assignedSchoolClassBootstrap.js');
  assert.match(out,/verifyAssignedRosterRows\(supabase, result\?\.data/);
- assert.match(out,/item\.schoolYear === schoolYear/);
+ assert.match(out,/planAssignedWorkspaceTarget/);
  assert.match(out,/listAssignedSchoolClasses\(user, \{ force: true \}\)/);
  assert.match(out,/if \(!item\.masterRosterVerified\)/);
  assert.doesNotMatch(out,/flushPendingAssignedStudentRosters|filterPermanentlyDeletedStudents|demoteOtherHomeroomWorkspace/);
  assert.match(out,/HOMEROOM_HANDOVER_REQUIRED/);
+});
+
+test('duplicate active same-year workspaces are blocked, never guessed by newest revision',()=>{
+ const catalog=[{id:'a',className,schoolYear:year,status:'active'},{id:'b',className,schoolYear:year,status:'active'}];
+ assert.deepEqual(planAssignedWorkspaceTarget(catalog,className,year,'school-12-6-2026-2027'),{ok:false,reason:'AMBIGUOUS_ACTIVE_WORKSPACE'});
+});
+test('archived homeroom remains archived; a return assignment chooses a distinct unused ID',()=>{
+ const base='school-12-6-2026-2027';
+ const catalog=[{id:base,className,schoolYear:year,status:'archived'},{id:base+'-reassigned-1',className,schoolYear:year,status:'archived'}];
+ assert.deepEqual(planAssignedWorkspaceTarget(catalog,className,year,base),{ok:true,workspaceId:base+'-reassigned-2',existing:false});
+ assert.equal(catalog[0].status,'archived');
+});
+test('only exact-year active workspace is selected; older archives and different classes do not match',()=>{
+ const catalog=[{id:'prior-year',className,schoolYear:'2025-2026',status:'active'},{id:'new',className,schoolYear:year,status:'active'},{id:'other',className:'12.3',schoolYear:year,status:'active'}];
+ assert.deepEqual(planAssignedWorkspaceTarget(catalog,className,year,'base'),{ok:true,workspaceId:'new',existing:true});
+});
+test('subject minimization retains durable identity and explicit homeroom payload is not demoted by stale metadata',()=>{
+ const store=readFileSync(new URL('../src/utils/homeroomClassWorkspaceStore.js',import.meta.url),'utf8');
+ assert.match(store,/'id', 'rosterStudentId', 'code'/);
+ assert.match(store,/explicit === HOMEROOM_CLASS_TYPE \? explicit/);
+ const bootstrap=readFileSync(new URL('../src/assignedSchoolClassBootstrap.js',import.meta.url),'utf8');
+ assert.match(bootstrap,/catalogResult\.offline/);
+ assert.match(bootstrap,/UNVERIFIED_EXISTING_WORKSPACE/);
+});
+
+test('review fast homeroom SQL follows locked verified assignment and blocks duplicate current workspace',()=>{
+ const sql=readFileSync(new URL('../supabase/review/master-data-v2-homeroom-entry.sql',import.meta.url),'utf8');
+ assert.match(sql,/get_my_assigned_school_classes\(\)/);
+ assert.match(sql,/masterRosterVerified/);
+ assert.match(sql,/HAVING count\(\*\)=1/);
+ assert.match(sql,/w.school_year=public.bes_current_school_year\(\)/);
+ assert.match(sql,/w.status<>'archived'/);
+ assert.match(sql,/count\(\*\) FROM existing\)=1/);
+ assert.match(sql,/-reassigned-/);
+ assert.match(sql,/REVOKE ALL ON FUNCTION/);
 });

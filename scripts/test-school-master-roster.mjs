@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SCHOOL_CLASS_BLUEPRINTS } from '../src/utils/schoolClassRegistry.js';
-import { indexMasterRosters, masterRosterKey, masterActiveCount, masterStudentId, planMasterMutation, planMasterImport, commitMasterMutation, commitMasterImport } from '../src/utils/schoolMasterRoster.js';
+import { indexMasterRosters, masterRosterKey, masterActiveCount, masterStudentId, planMasterMutation, planMasterImport, commitMasterMutation, commitMasterImport, planMasterTransfer, commitMasterTransfer, masterStudentActive } from '../src/utils/schoolMasterRoster.js';
 const year='2026-2027', now='2026-12-19T00:00:00Z', cls='11.3';
 const make = () => indexMasterRosters(SCHOOL_CLASS_BLUEPRINTS.map(({className})=> ({
   roster_key: masterRosterKey(year,className), class_name:className,school_year:year,updated_at:'v1',
@@ -75,4 +75,110 @@ test('batch import clearly returns failed class, no false success',async()=>{
   const plan=planMasterImport(s,{rosters:{[cls]:[{code:'T001',fullName:'Renamed'}]}});
   const result=await commitMasterImport(c,{id:'actor',role:'admin'},year,s,plan);
   assert.equal(result.failed,cls);assert.deepEqual(result.completed,[]);
+});
+
+const destination='10.1';
+function applyTransferFixture(s,plan){
+ const next=new Map(s);
+ next.set(plan.source.class_name,{...plan.source,students:plan.sourceStudents,updated_at:'v2'});
+ next.set(plan.target.class_name,{...plan.target,students:plan.targetStudents,updated_at:'v2'});
+ return next;
+}
+test('transfer preserves stable identity and old class history, without mutating input',()=>{
+ const s=make(), plan=planMasterTransfer(s,year,cls,destination,'fixture-001','Class change',now);
+ assert.equal(plan.sourceStudents.length,2);
+ assert.equal(masterActiveCount(plan.sourceStudents),0);
+ assert.equal(masterActiveCount(plan.targetStudents),1);
+ assert.equal(plan.sourceStudents[0].lifecycleStatus,'transferred');
+ assert.equal(plan.sourceStudents[0].transferClass,destination);
+ assert.equal(plan.targetStudents[0].rosterStudentId,'fixture-001');
+ assert.equal(plan.targetStudents[0].notes,'preserve');
+ assert.equal(s.get(cls).students[0].active,true);
+ assert.equal(s.get(destination).students.length,0);
+});
+test('transfer back reactivates existing transferred membership rather than duplicating it',()=>{
+ const s=make(), moved=applyTransferFixture(s,planMasterTransfer(s,year,cls,destination,'fixture-001','Moved',now));
+ const back=planMasterTransfer(moved,year,destination,cls,'fixture-001','Returned',now);
+ assert.equal(back.targetStudents.length,2);
+ assert.equal(masterActiveCount(back.targetStudents),1);
+ assert.equal(back.targetStudents[0].rosterStudentId,'fixture-001');
+ assert.equal(back.sourceStudents[0].lifecycleStatus,'transferred');
+ assert.equal(back.targetStudents[0].transferClass,'');
+});
+test('restore of transferred tombstone and stale source transfer both fail closed',()=>{
+ const s=make(), moved=applyTransferFixture(s,planMasterTransfer(s,year,cls,destination,'fixture-001','Moved',now));
+ assert.throws(()=>planMasterMutation(moved,cls,{type:'restore',ids:['fixture-001']}),/đã chuyển lớp/);
+ assert.throws(()=>planMasterTransfer(moved,year,cls,'10.2','fixture-001','Moved',now),/không còn hoạt động/);
+});
+test('transfer rejects duplicate active identity, conflicting code, incomplete scope, or missing reason',()=>{
+ let s=make();
+ s.get(destination).students.push({rosterStudentId:'other',code:'T001',fullName:'Other',active:false});
+ assert.throws(()=>planMasterTransfer(s,year,cls,destination,'fixture-001','Move',now),/xung đột/);
+ s=make();
+ s.get(destination).students.push({rosterStudentId:'fixture-001',code:'other-code',fullName:'Other',active:true});
+ assert.throws(()=>planMasterTransfer(s,year,cls,destination,'fixture-001','Move',now),/xung đột/);
+ s=make();assert.throws(()=>planMasterTransfer(s,year,cls,destination,'fixture-001','',now),/lý do/);
+ s.delete('10.2');assert.throws(()=>planMasterTransfer(s,year,cls,destination,'fixture-001','Move',now),/đủ 27/);
+});
+test('post-transfer Excel import targets only the current class and keeps prior tombstone',()=>{
+ const s=make(), moved=applyTransferFixture(s,planMasterTransfer(s,year,cls,destination,'fixture-001','Moved',now));
+ const imported=planMasterImport(moved,{rosters:{[destination]:[{code:'T001',fullName:'Updated name'}]}});
+ assert.equal(imported.updated,1);
+ assert.equal(imported.plans[0].students[0].rosterStudentId,'fixture-001');
+ assert.throws(()=>planMasterImport(moved,{rosters:{[cls]:[{code:'T001',fullName:'Old name'}]}}),/lớp khác/);
+ assert.throws(()=>planMasterMutation(moved,'10.2',{type:'add',student:{code:'T001',fullName:'Duplicate'}}),/đã tồn tại/);
+});
+test('transfer RPC is a single request with both expected revisions, no direct update',async()=>{
+ const s=make(),plan=planMasterTransfer(s,year,cls,destination,'fixture-001','Moved',now);
+ const moved=applyTransferFixture(s,plan);const client=mockClient(moved);let calls=0;
+ client.rpc=async (name,args)=>{
+   calls++;
+   assert.equal(name,'bes_master_transfer_student_v2');
+   assert.deepEqual(args,{p_year:year,p_from:cls,p_to:destination,p_student_id:'fixture-001',p_source_revision:'v1',p_target_revision:'v1',p_reason:'Moved'});
+   return {data:{committed:true,student_id:'fixture-001',from:cls,to:destination},error:null};
+ };
+ const r=await commitMasterTransfer(client,{id:'actor',role:'admin'},year,s,cls,destination,'fixture-001','Moved');
+ assert.equal(r.committed,true);
+ assert.equal(masterActiveCount(r.snapshot.get(destination).students),1);
+ assert.equal(calls,1);assert.deepEqual(client.updates,[]);
+ await assert.rejects(()=>commitMasterTransfer(client,{id:'actor',role:'teacher'},year,s,cls,destination,'fixture-001','Moved'),/Không có quyền/);
+ assert.equal(calls,1);
+});
+test('missing or rejected transfer RPC has no direct-write fallback',async()=>{
+ const s=make();const client=mockClient(s);
+ client.rpc=async()=>({data:null,error:{code:'PGRST202'}});
+ await assert.rejects(()=>commitMasterTransfer(client,{id:'actor',role:'admin'},year,s,cls,destination,'fixture-001','Moved'),/chưa được kích hoạt/);
+ assert.deepEqual(client.updates,[]);
+ client.rpc=async()=>({data:null,error:{code:'40001',message:'Roster revision changed'}});
+ await assert.rejects(()=>commitMasterTransfer(client,{id:'actor',role:'admin'},year,s,cls,destination,'fixture-001','Moved'),/revision changed/);
+ assert.deepEqual(client.updates,[]);
+});
+test('confirmed transfer followed by refresh error never suggests retrying the write',async()=>{
+ const s=make();
+ const client={rpc:async()=>({data:{committed:true,student_id:'fixture-001',from:cls,to:destination},error:null}),from:()=>{throw Error('offline');}};
+ const r=await commitMasterTransfer(client,{id:'actor',role:'admin'},year,s,cls,destination,'fixture-001','Moved');
+ assert.equal(r.committed,true);assert.equal(r.snapshot,null);assert.match(r.refreshWarning,/đã xác nhận/);
+});
+test('blank-code student may transfer by unambiguous durable ID; same ID may not be restored elsewhere',()=>{
+ const s=make();s.get(cls).students[0].code='';
+ const moved=applyTransferFixture(s,planMasterTransfer(s,year,cls,destination,'fixture-001','Moved',now));
+ assert.equal(moved.get(destination).students[0].code,'');
+ const other=moved.get('10.2');other.students.push({rosterStudentId:'fixture-001',code:'',fullName:'Fixture A',active:false});
+ assert.throws(()=>planMasterMutation(moved,'10.2',{type:'restore',ids:['fixture-001']}),/đã hoạt động/);
+});
+
+test('review SQL enforces global active identity and code, server-side locks and no hard removals',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const sql=readFileSync(new URL('../supabase/review/master-data-v2-atomic-transfer.sql',import.meta.url),'utf8');
+ assert.match(sql,/CREATE UNIQUE INDEX bes_master_one_active_identity_v2 ON private\.bes_master_enrollment_v2\(school_year,student_id\) WHERE active/);
+ assert.match(sql,/CREATE UNIQUE INDEX bes_master_one_active_code_v2/);
+ assert.match(sql,/Master membership must be archived, not removed/);
+ assert.match(sql,/SECURITY INVOKER SET search_path TO ''/);
+ assert.match(sql,/ORDER BY r\.roster_key FOR UPDATE/);
+ assert.match(sql,/src\.updated_at IS DISTINCT FROM p_source_revision OR dst\.updated_at IS DISTINCT FROM p_target_revision/);
+ assert.match(sql,/REVOKE TRUNCATE,TRIGGER,REFERENCES/);
+ assert.match(sql,/WHERE roster_key=from_key AND updated_at=p_source_revision/);
+ assert.match(sql,/WHERE roster_key=to_key AND updated_at=p_target_revision/);
+ assert.ok(sql.indexOf('SET students=source_students')<sql.indexOf('SET students=target_students'));
+ assert.match(sql,/^COMMIT;/m);
 });
