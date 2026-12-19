@@ -1,4 +1,4 @@
-// Grade 12 mock-exam ledgers are independent of regular/semester scoring.
+// Mock-exam ledgers are independent of regular/semester scoring.
 // Never feed mock exam scores into any bonus, weighted grade, or average.
 export const MAX_MOCK_EXAMS = 40;
 
@@ -64,7 +64,7 @@ function csvCell(value) {
 
 export function buildMockExamCsv({ students = [], exams = [], className = '', subjectName = '' } = {}) {
   const lines = [
-    ['SỔ ĐIỂM THI THỬ - LỚP 12', className, subjectName],
+    ['SỔ ĐIỂM THI THỬ', className, subjectName],
     ['STT', 'Mã học sinh', 'Họ và tên', ...exams.map((exam) =>
       `${exam.label || 'Thi thử'}${exam.date ? ` (${exam.date})` : ''}`)],
     ...students.map((student, index) => [

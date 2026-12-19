@@ -27,7 +27,7 @@ export default function GradebookProgressDeck({
         <button type="button" className="gb3-primary-action" onClick={() => progress.nextView && onShowMissing(progress.nextView)}
           disabled={!progress.nextView || !progress.students}><ScanSearch size={16} /> {progress.nextView ? 'Đi đến ô còn thiếu' : 'Đã nhập đủ'} <ArrowRight size={15}/></button>
         <button type="button" className="gb3-outline-action" onClick={onShowAll} aria-pressed={!missingOnly}><Eye size={16} /> Toàn bộ học sinh</button>
-        {showMockExams ? <button type="button" className="gb3-outline-action" onClick={onOpenMock}><GraduationCap size={16} /> Sổ thi thử 12</button> : null}
+        {showMockExams ? <button type="button" className="gb3-outline-action" onClick={onOpenMock}><GraduationCap size={16} /> Sổ thi thử</button> : null}
       </div>
       <div className="gb3-deck-footnote"><ClipboardList size={13} /> Tiến độ đếm ô điểm đã nhập; không phải điểm trung bình hay xếp loại.</div>
     </div>

@@ -14,7 +14,7 @@ export default function GradebookFocusBar({
       <div className="gb5-focusbar-icon"><ClipboardPenLine size={25} aria-hidden="true" /></div>
       <div className="gb5-focusbar-copy">
         <span className="gb5-eyebrow"><Sparkles size={12} aria-hidden="true" /> FOCUS WORKSPACE · GRADEBOOK V5</span>
-        <h2>{isMock ? 'Sổ thi thử lớp 12' : 'Không gian nhập điểm'}</h2>
+        <h2>{isMock ? 'Sổ thi thử' : 'Không gian nhập điểm'}</h2>
         <p>{subjectName || 'Môn học'} <span aria-hidden="true">·</span> {isMock ? 'Các lần thi thử độc lập' : semesterLabel} <span aria-hidden="true">·</span> {students.length} học sinh</p>
       </div>
       <span className={`gb5-sync-status ${dirty ? 'is-pending' : 'is-synced'}`} role="status" aria-live="polite">

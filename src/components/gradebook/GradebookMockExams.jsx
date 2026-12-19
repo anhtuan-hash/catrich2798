@@ -92,7 +92,7 @@ export default function GradebookMockExams({
     const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const safeName = String(className || 'lop-12').replace(/[^a-zA-Z0-9._-]/g, '-');
+    const safeName = String(className || 'lop').replace(/[^a-zA-Z0-9._-]/g, '-');
     a.href = url;
     a.download = `BRIAN-Thi-thu-${safeName}${suffix}.csv`;
     document.body.appendChild(a);
@@ -143,7 +143,7 @@ export default function GradebookMockExams({
     <SecondaryButton className="aug-icon-action" type="button" title="Các lần thi thử" aria-label="Các lần thi thử" onClick={()=>setManageOpen(true)}><Settings2 size={17}/></SecondaryButton>
   </>;
   const studioToolbar=toolbar?React.cloneElement(toolbar,{className:'aug-regular-toolbar aug-mock-toolbar'},React.Children.map(toolbar.props.children,child=>React.isValidElement(child)&&String(child.props.className||'').includes('aug-regular-actions')?React.cloneElement(child,{},React.Children.toArray(child.props.children).concat(React.Children.toArray(toolbarActions.props.children))):child)):null;
-  if(compactStudio) return <section className="aug-mock-ledger" ref={ledgerRef} aria-label="Sổ điểm thi thử lớp 12">
+  if(compactStudio) return <section className="aug-mock-ledger" ref={ledgerRef} aria-label="Sổ điểm thi thử">
     {exams.length>0?<nav className="aug-tabs aug-mock-ledger-tabs" aria-label="Các lần thi thử">
       {exams.map((exam,index)=><button type="button" key={exam.id} aria-pressed={currentExam?.id===exam.id} title={exam.label} onClick={()=>{setFocusedExamId(exam.id);const field=ledgerRef.current?.querySelectorAll('tbody tr:first-child input.gb-mock-score')[index];field?.scrollIntoView({block:'nearest',inline:'nearest'});}}>{exam.label||'Thi thử lần '+(index+1)}</button>)}
     </nav>:null}
@@ -207,7 +207,7 @@ export default function GradebookMockExams({
     </Drawer>
   </section>;
 
-  return <section className={'gb-mock-book hr-panel'+(compactStudio?' ags-mock-compact':'')} aria-label="Sổ điểm thi thử lớp 12">
+  return <section className={'gb-mock-book hr-panel'+(compactStudio?' ags-mock-compact':'')} aria-label="Sổ điểm thi thử">
     {compactStudio && exams.length ? <nav className="aug-tabs aug-tabs-scores gb-mock-attempt-tabs" aria-label="Các lần thi thử">
       {exams.map((exam,index)=>{const progress=mockExamProgress(students,exam);return <button key={exam.id} type="button" className={activeFocusId===exam.id?'is-selected':''} aria-pressed={activeFocusId===exam.id} title={`${progress.entered}/${progress.total} học sinh${exam.locked?' · Đã khóa':''}`} onClick={()=>setFocusedExamId(current=>current===exam.id?'':exam.id)}><span>{exam.label||`Thi thử lần ${index+1}`}</span><small>{progress.entered}/{progress.total}{exam.locked?' · Khóa':''}</small></button>})}
       <button type="button" className={!activeFocusId?'is-selected':''} aria-pressed={!activeFocusId} onClick={()=>setFocusedExamId('')}>Tổng hợp</button>
