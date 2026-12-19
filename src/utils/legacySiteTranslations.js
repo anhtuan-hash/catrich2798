@@ -1,5 +1,21 @@
 // Safe, exact-match translations for legacy UI chrome. Personal and authored content is never translated.
 export const LEGACY_SITE_EN = Object.freeze({
+  // Master school roster UI
+  "Học sinh đang học · danh sách chuẩn": "Active students · master roster",
+  "Thêm, xóa mềm và khôi phục từ danh sách chuẩn dùng chung; không xóa điểm hay lịch sử học tập.": "Add, archive and restore students in the shared master roster; grades and learning history are preserved.",
+  "Mã học sinh *": "Student code *",
+  "Lưu học sinh": "Save student",
+  "Ngừng học": "Inactive",
+  "DANH SÁCH CHUẨN": "MASTER ROSTER",
+  "Ngừng học / đã xóa": "Inactive / archived",
+  "Chưa xác minh sĩ số": "Roster count unverified",
+  "Chưa đọc được danh sách chuẩn.": "Master roster not available.",
+  "Chỉ cập nhật danh sách chuẩn; không xóa điểm số, rèn luyện hay điểm danh.": "Only the master roster is updated; grades, conduct and attendance are preserved.",
+  "Đang kiểm tra danh sách học sinh…": "Checking the student roster…",
+  "Không có thay đổi cần lưu. Hồ sơ ngừng học không được tự kích hoạt.": "No changes to save. Inactive records are not automatically restored.",
+  "Đã hủy, chưa ghi dữ liệu.": "Canceled; no data was written.",
+  "Chưa đọc đủ 27 danh sách chuẩn.": "Not all 27 master rosters could be loaded.",
+  "Chưa đọc đủ 27 lớp chuẩn. Kiểm tra quyền và danh sách trước khi thêm học sinh.": "Not all 27 master classes could be loaded. Check access and rosters before adding students.",
   // Personal report studio — exact interface labels.
   "Nội dung báo cáo": "Report content",
   "Mục bắt buộc hoàn thành": "Required items completed",

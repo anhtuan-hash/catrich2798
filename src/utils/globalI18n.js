@@ -373,6 +373,12 @@ const COUNT_TERMS = Object.freeze({
 // Strictly anchored status strings. Captured names, file paths, class names and
 // counts are reused unchanged; unknown user-authored text is never translated.
 const DYNAMIC_UI = [
+  [/^(\d+\.\d+) · (\d+) đang học · (\d+) ngừng học$/, m => m[1]+' · '+m[2]+' active · '+m[3]+' inactive'],
+  [/^Đang học \((\d+)\)$/, m => 'Active ('+m[1]+')'],
+  [/^Ngừng học \/ đã xóa \((\d+)\)$/, m => 'Inactive / archived ('+m[1]+')'],
+  [/^Dự kiến (\d+)$/, m => 'Expected '+m[1]],
+  [/^Đã lưu danh sách chuẩn của (\d+)\/(\d+) lớp\.$/, m => 'Saved master rosters for '+m[1]+'/'+m[2]+' classes.'],
+
   [/^Đã nhận diện (\d+) câu hỏi( và 1 chùm ngữ liệu)?\. Hãy kiểm tra bản xem trước rồi lưu\.$/, m => 'Detected '+m[1]+' questions'+(m[2]?' and 1 shared passage':'')+'. Review before saving.'],
   [/^Đã lưu: (\d+) câu mới · (\d+) câu đã có( · 1 đề thi)?( · 1 chùm bài)?\.$/, m => 'Saved: '+m[1]+' new questions · '+m[2]+' existing questions'+(m[3]?' · 1 test':'')+(m[4]?' · 1 question set':'')+'.'],
   [/^Bản ráp hiện còn (\d+) lỗi bắt buộc\. Chưa thể lưu đề\.$/, m => 'The assembled test has '+m[1]+' critical errors and cannot be saved.'],
