@@ -182,6 +182,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
   const hydrationSequenceRef = useRef(0);
   const [masterSyncWarning,setMasterSyncWarning] = useState("");
   const masterRefreshBusy = useRef(false);
+  const membershipMessage = language === "en" ? "Manage class rosters and assignments in Brian Team. Teachers can edit operational records only." : MASTER_MEMBERSHIP_MESSAGE;
 
   // Keep the initial Homeroom Hero exactly below the fixed Brian navbar.
   // Other routes own their own spacing. The former CSS selector incorrectly
@@ -395,7 +396,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
     // dependency on an external navigation event arriving after our listener.
     const onAssignedHomeroom = (event) => {
       const blocked = event?.detail?.blocked || [];
-      setMasterSyncWarning(blocked.length ? `Có ${blocked.length} lớp chưa đồng bộ an toàn từ Brian Team. Cần đối chiếu phân công hoặc danh sách chuẩn.` : '');
+      setMasterSyncWarning(blocked.length ? (language === "en" ? `${blocked.length} classes could not safely synchronize from Brian Team. Check the assignments or master roster.` : `Có ${blocked.length} lớp chưa đồng bộ an toàn từ Brian Team. Cần đối chiếu phân công hoặc danh sách chuẩn.`) : '');
       if (event?.detail?.changed && event.detail.classIds?.includes(workspaceId) && !masterRefreshBusy.current) {
         // Read the latest committed workspace; preserve active tab, draft and current selection.
         const sequence = hydrationSequenceRef.current;
@@ -536,8 +537,8 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
   const commit = async (next, successMessage = 'Đã lưu dữ liệu.') => {
     const previousWorkspace = workspace;
     if (isMasterHomeroomWorkspace(previousWorkspace, assignedHomeroomWorkspaceId()) && changesMasterMembership(previousWorkspace, next)) {
-      flash(MASTER_MEMBERSHIP_MESSAGE);
-      return {ok:false,blocked:true,message:MASTER_MEMBERSHIP_MESSAGE};
+      flash(membershipMessage);
+      return {ok:false,blocked:true,message:membershipMessage};
     }
     let normalized = prepareWorkspaceCommit(previousWorkspace, next, currentUser, successMessage);
     setWorkspace(normalized);
@@ -610,7 +611,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
       flash('Không thể mở lớp chủ nhiệm hiện tại để đổi loại.');
       return false;
     }
-    if (isMasterHomeroomWorkspace(loaded.workspace, assignedHomeroomWorkspaceId())) { flash(MASTER_MEMBERSHIP_MESSAGE); return false; }
+    if (isMasterHomeroomWorkspace(loaded.workspace, assignedHomeroomWorkspaceId())) { flash(membershipMessage); return false; }
     const demoted = normalizeHomeroomWorkspace({
       ...loaded.workspace,
       classProfile: { ...loaded.workspace.classProfile, classType: SUBJECT_CLASS_TYPE },
@@ -677,7 +678,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
   const changeWorkspaceStatus = async (id, status) => {
     const targetResult = id === workspace.id ? { workspace } : await loadHomeroomWorkspace(currentUser, id);
     if (!targetResult.workspace) return;
-    if (isMasterHomeroomWorkspace(targetResult.workspace, assignedHomeroomWorkspaceId())) { flash(MASTER_MEMBERSHIP_MESSAGE); return; }
+    if (isMasterHomeroomWorkspace(targetResult.workspace, assignedHomeroomWorkspaceId())) { flash(membershipMessage); return; }
     if (status === 'active' && !await reserveHomeroomSlot(targetResult.workspace.classProfile?.classType, id, targetResult.workspace.classProfile?.className)) return;
     const result = await setHomeroomWorkspaceStatus(targetResult.workspace, currentUser, status);
     const items = await refreshCatalog();
@@ -689,7 +690,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
   };
 
   const saveClassProfile = async () => {
-    if (isMasterHomeroomWorkspace(workspace, assignedHomeroomWorkspaceId()) && changesMasterMembership(workspace, {...workspace,classProfile:classDraft})) { flash(MASTER_MEMBERSHIP_MESSAGE); return; }
+    if (isMasterHomeroomWorkspace(workspace, assignedHomeroomWorkspaceId()) && changesMasterMembership(workspace, {...workspace,classProfile:classDraft})) { flash(membershipMessage); return; }
     if (workspace.id === assignedHomeroomWorkspaceId() && classDraft.classType === SUBJECT_CLASS_TYPE) {
       flash('Lớp này đang được phân công GVCN. Không thể đổi thành lớp bộ môn khi phân công còn hiệu lực.');
       return;

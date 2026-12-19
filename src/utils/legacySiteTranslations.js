@@ -1,5 +1,9 @@
 // Safe, exact-match translations for legacy UI chrome. Personal and authored content is never translated.
 export const LEGACY_SITE_EN = Object.freeze({
+  "Danh sách lớp được đồng bộ từ Brian Team. Có thể sửa hồ sơ, nhưng không thay đổi danh sách gốc tại đây.": "Class rosters are synchronized from Brian Team. You can edit student records, but not the master roster here.",
+  "Danh sách và phân công lớp được quản lý tại Brian Team. Giáo viên chỉ cập nhật hồ sơ nghiệp vụ.": "Manage class rosters and assignments in Brian Team. Teachers can edit operational records only.",
+  "Một số lớp chưa xác minh được danh sách chuẩn Brian Team. Đã tạm ẩn các lớp này.": "Some class rosters could not be verified in Brian Team; those classes are hidden temporarily.",
+  "Danh sách gốc được quản lý tại Brian Team.": "The master roster is managed in Brian Team.",
   "Danh sách chuẩn chỉ chỉnh sửa tại Brian Team.": "The master roster can only be edited in Brian Team.",
   "Chưa có danh sách chuẩn": "Master roster unavailable",
   "Chưa xác minh phân công": "Assignment unverified",

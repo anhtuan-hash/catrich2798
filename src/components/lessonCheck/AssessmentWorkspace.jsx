@@ -321,7 +321,7 @@ export default function AssessmentWorkspace({
       }
       const nextClasses = result.items || [];
       setClasses(nextClasses);
-      setClassError(result.warning || '');
+      setClassError(result.warning ? (language === 'en' ? 'Some class rosters could not be verified in Brian Team; those classes are hidden temporarily.' : result.warning) : '');
       setClassName((current) => (
         nextClasses.some((item) => item.className === current)
           ? current
@@ -336,7 +336,7 @@ export default function AssessmentWorkspace({
     } finally {
       if (sequence === rosterRequestSequence.current) setClassLoading(false);
     }
-  }, [currentUser?.id]);
+  }, [currentUser?.id,language]);
 
   useEffect(() => {
     if (!visible) return undefined;
