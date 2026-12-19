@@ -4,6 +4,15 @@ import {resolve} from 'node:path';
 // Vercel builds the app with a short, auditable command; the legacy full
 // regression suite remains in GitHub Actions instead of blocking static bundling.
 const checks=[
+  ['node',['--test','scripts/test-school-master-roster.mjs']],
+  ['node',['--test','scripts/test-school-master-assignments.mjs']],
+  ['node',['--test','scripts/test-master-gradebook-roster.mjs']],
+  ['node',['--test','scripts/test-master-assigned-roster.mjs']],
+  ['node',['--test','scripts/test-master-consumers.mjs']],
+  ['node',['scripts/test-attendance-canonical-school-roster.mjs']],
+  ['node',['scripts/test-assigned-school-class-bootstrap.mjs']],
+  ['node',['scripts/test-gradebook-verified-roster.mjs']],
+  ['node',['scripts/test-gradebook-mock-exams.mjs']],
   ['node',['scripts/test-weekly-published-cleanup.mjs']],
   ['node',['scripts/test-weekly-daily-import.mjs']],
   ['node',['scripts/test-weekly-progress-store.mjs']],

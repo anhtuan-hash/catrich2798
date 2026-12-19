@@ -1,5 +1,6 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {supabase} from '../utils/supabase.js';
+import {schoolYearInVietnam} from '../utils/verifiedSchoolDirectory.js';
 import {W,validScore,studentKey,requestedTerms,combineTerms,comparison,distribution,termMetrics,recentWeeks,weeklyChanges,studentWeeklyScore,studentProgress,weeklyBoxStats} from './weeklyScoreAnalyticsModel.js';
 import './WeeklyLearningAnalytics.css';
 const DAYS=['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu'];
@@ -262,7 +263,15 @@ function download(rows,term,week){
 export default function WeeklyLearningAnalytics({revision=0}){
  const [teacher,setTeacher]=useState(''),[teachers,setTeachers]=useState([]),[term,setTerm]=useState('all'),[week,setWeek]=useState(0),[grade,setGrade]=useState(''),[cls,setCls]=useState(''),[search,setSearch]=useState(''),[tab,setTab]=useState('overview'),[compare,setCompare]=useState('classes'),[data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[refresh,setRefresh]=useState(0),[page,setPage]=useState(0),[onlyMissing,setOnlyMissing]=useState(false);
  useEffect(()=>{let alive=true;setLoading(true);setError('');setData(null);if(!supabase){setError('Chưa kết nối cơ sở dữ liệu.');setLoading(false);return;}
-  Promise.all(requestedTerms(term,week).map(async scope=>{const {data,error}=await supabase.rpc('bes_weekly_teacher_dashboard',{p_year:'2026-2027',p_term:scope.term,p_week:scope.week,p_grade:grade,p_class:cls,p_teacher:teacher||null});if(error)throw error;if(!data?.official)throw Error('Không tải được thống kê');if(!Object.hasOwn(data.official.summary||{},'score_n'))throw Error('Dữ liệu thống kê chưa sẵn sàng.');return {...data,term:scope.term}})).then(results=>{if(!alive)return;setTeachers(results[0]?.teachers||[]);setData(combineTerms(results))}).catch(e=>{if(alive)setError(e.message||'Không tải được thống kê')}).finally(()=>{if(alive)setLoading(false)});return()=>{alive=false}},[term,week,grade,cls,revision,refresh,teacher]);
+  Promise.all(requestedTerms(term,week).map(async scope=>{const {data,error}=await supabase.rpc('bes_weekly_teacher_dashboard',{p_year:schoolYearInVietnam(),p_term:scope.term,p_week:scope.week,p_grade:grade,p_class:cls,p_teacher:teacher||null});if(error)throw error;if(data?.assignment_source!=='brian-team-master-v2')throw Error('Chưa xác minh được nguồn thống kê chuẩn Brian Team.');if(!data?.official)throw Error('Không tải được thống kê');if(!Object.hasOwn(data.official.summary||{},'score_n'))throw Error('Dữ liệu thống kê chưa sẵn sàng.');return {...data,term:scope.term}})).then(results=>{if(!alive)return;setTeachers(results[0]?.teachers||[]);setData(combineTerms(results))}).catch(e=>{if(alive)setError(e.message||'Không tải được thống kê')}).finally(()=>{if(alive)setLoading(false)});return()=>{alive=false}},[term,week,grade,cls,revision,refresh,teacher]);
+ useEffect(()=>{
+   let timer;
+   const refreshMaster=()=>{clearTimeout(timer);timer=setTimeout(()=>setRefresh(value=>value+1),250)};
+   window.addEventListener('bes-class-roster-updated',refreshMaster);
+   window.addEventListener('bes-school-class-registry-updated',refreshMaster);
+   window.addEventListener('focus',refreshMaster);
+   return ()=>{clearTimeout(timer);window.removeEventListener('bes-class-roster-updated',refreshMaster);window.removeEventListener('bes-school-class-registry-updated',refreshMaster);window.removeEventListener('focus',refreshMaster)};
+ },[]);
   useEffect(() => {
    const defaultTeacher = teachers.find(
      t => t.name?.trim() === 'Nguyễn Anh Tuấn'

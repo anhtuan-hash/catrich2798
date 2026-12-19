@@ -1,13 +1,11 @@
-import { getCurrentUser } from './utils/auth.js';
+import { getCurrentUser, AUTH_EVENT } from './utils/auth.js';
 import { isDepartmentLeaderRole } from './utils/roles.js';
 import { listTeamTeacherAccounts } from './utils/personnelHub.js';
 import {
-  SCHOOL_CLASS_REGISTRY_TABLE,
   normalizeSchoolClassName,
-  normalizeSchoolClassRegistry,
-  schoolClassRegistryStorageKey,
 } from './utils/schoolClassRegistry.js';
 import { isSupabaseConfigured, supabase } from './utils/supabase.js';
+import { loadMasterAssignments } from './utils/schoolMasterAssignments.js';
 import './styles/TeacherClassFilter.css';
 
 const FILTER_CLASS = 'bes-teacher-class-filter';
@@ -41,24 +39,10 @@ function writeSelectedTeacher(user, value) {
   catch { /* local preference is optional */ }
 }
 
-function readLocalRegistry(user) {
-  try {
-    const raw = localStorage.getItem(schoolClassRegistryStorageKey(user));
-    return normalizeSchoolClassRegistry(raw ? JSON.parse(raw) : null);
-  } catch {
-    return normalizeSchoolClassRegistry(null);
-  }
-}
-
 async function readCloudRegistry(user) {
   if (!isSupabaseConfigured || !supabase || !user?.id) return null;
-  const { data, error } = await supabase
-    .from(SCHOOL_CLASS_REGISTRY_TABLE)
-    .select('payload,updated_at')
-    .eq('owner_id', user.id)
-    .maybeSingle();
-  if (error || !data?.payload) return null;
-  return normalizeSchoolClassRegistry(data.payload);
+  const result = await loadMasterAssignments(supabase,user);
+  return result.registry;
 }
 
 function accountAliases(account) {
@@ -99,14 +83,11 @@ async function loadData(force = false) {
       return cache;
     }
 
-    const local = readLocalRegistry(user);
     const [cloud, accounts] = await Promise.all([
       readCloudRegistry(user).catch(() => null),
       listTeamTeacherAccounts(user).catch(() => []),
     ]);
-    const localTime = Date.parse(local?.updatedAt || 0) || 0;
-    const cloudTime = Date.parse(cloud?.updatedAt || 0) || 0;
-    const registry = cloud && cloudTime >= localTime ? cloud : local;
+    const registry = cloud;
     cache = { user, allowed: true, registry, accounts };
     return cache;
   })().finally(() => { loadPromise = null; });
@@ -270,7 +251,13 @@ async function enhance() {
   const found = findCatalogPanel();
   if (!found) return;
   const data = await loadData();
-  if (!data.allowed || !data.registry) return;
+  if (!data.allowed || !data.registry) {
+    document.querySelectorAll('.bes-class-teacher-assignment').forEach(node => node.remove());
+    document.querySelectorAll('.' + FILTER_CLASS).forEach(node => node.remove());
+    document.querySelectorAll('.is-teacher-filtered-out').forEach(node => { node.hidden=false;node.classList.remove('is-teacher-filtered-out'); });
+    document.querySelectorAll('.' + EMPTY_CLASS).forEach(node=>node.remove());
+    return;
+  }
 
   const host = createFilter(found.panel, data);
   const select = host.querySelector('[data-teacher-filter]');
@@ -300,6 +287,8 @@ observer.observe(document.documentElement, { childList: true, subtree: true });
 window.addEventListener('hashchange', scheduleEnhance);
 window.addEventListener('bes-homeroom-store-updated', scheduleEnhance);
 window.addEventListener('bes-school-class-registry-updated', invalidateAndRefresh);
+window.addEventListener(AUTH_EVENT, invalidateAndRefresh);
+window.addEventListener('focus', invalidateAndRefresh);
 document.addEventListener('click', () => window.setTimeout(scheduleEnhance, 0), true);
 
 if (document.readyState === 'loading') {

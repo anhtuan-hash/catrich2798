@@ -113,52 +113,74 @@ export function projectSharedRosterStudents(students = []) {
       fullName: text(student.fullName),
       birthDate: text(student.birthDate),
       gender: text(student.gender),
-      active: student.active !== false,
+      active: student.active !== false && !student.deletedAt && !['deleted','archived','transferred'].includes(student.lifecycleStatus),
       archivedAt: student.archivedAt || '',
       archivedReason: text(student.archivedReason),
     };
   }).filter((student) => student.fullName || student.code);
 }
 
-function findLocalStudent(shared, localStudents, usedIds) {
+function findLocalStudent(shared, localStudents, usedIds, authoritative) {
+  const available=localStudents.filter(item=>!usedIds.has(item.id));
+  if(!authoritative){
+    const sharedCode=lower(shared.code);
+    if(sharedCode){const matched=available.find(item=>lower(item.code)===sharedCode);if(matched)return matched;}
+    return available.find(item=>personKey(item)===personKey(shared))||null;
+  }
+  const rosterId=text(shared.rosterStudentId || shared.id);
+  if(rosterId){
+    const byId=available.filter(item=>text(item.rosterStudentId || item.id)===rosterId);
+    if(byId.length===1)return byId[0];
+    if(byId.length>1)return null;
+  }
   const sharedCode = lower(shared.code);
   if (sharedCode) {
-    const byCode = localStudents.find((item) => !usedIds.has(item.id) && lower(item.code) === sharedCode);
-    if (byCode) return byCode;
+    const byCode = available.filter(item=>lower(item.code)===sharedCode);
+    if(byCode.length===1)return byCode[0];
+    if(byCode.length>1)return null;
   }
   const sharedPerson = personKey(shared);
-  return localStudents.find((item) => !usedIds.has(item.id) && personKey(item) === sharedPerson) || null;
+  // A legacy record without code may be matched only with adequate demographics,
+  // not an ambiguous name. Never move grades between two possible people.
+  if(!text(shared.birthDate)||!text(shared.gender))return null;
+  const byPerson=available.filter(item=>personKey(item)===sharedPerson);
+  return byPerson.length===1?byPerson[0]:null;
 }
 
-export function mergeSharedRosterIntoWorkspace(workspace, rosterStudents = []) {
-  if (!workspace || !Array.isArray(rosterStudents) || !rosterStudents.length) return workspace;
+export function mergeSharedRosterIntoWorkspace(workspace, rosterStudents = [], {authoritative=false}={}) {
+  if (!workspace || !Array.isArray(rosterStudents) || (!rosterStudents.length && !authoritative)) return workspace;
   const localStudents = Array.isArray(workspace.students) ? workspace.students : [];
   const usedIds = new Set();
   const merged = rosterStudents.map((shared) => {
-    const local = findLocalStudent(shared, localStudents, usedIds);
+    const local = findLocalStudent(shared, localStudents, usedIds, authoritative);
     if (local?.id) usedIds.add(local.id);
     return {
       ...(local || {}),
-      id: local?.id || text(shared.rosterStudentId, shared.rosterPersonKey),
-      rosterStudentId: text(shared.rosterStudentId),
+      id: local?.id || text(shared.rosterStudentId || shared.id, shared.rosterPersonKey),
+      rosterStudentId: text(shared.rosterStudentId || shared.id),
       rosterPersonKey: text(shared.rosterPersonKey, personKey(shared)),
       code: text(shared.code),
       fullName: text(shared.fullName),
       birthDate: text(shared.birthDate),
       gender: text(shared.gender),
-      active: shared.active !== false,
-      archivedAt: shared.archivedAt || '',
+      active: shared.active !== false && !shared.deletedAt &&
+        !['deleted','archived','transferred'].includes(shared.lifecycleStatus),
+      archivedAt: shared.archivedAt || shared.deletedAt || '',
       archivedReason: text(shared.archivedReason),
-      // Subject-specific notes intentionally remain local to each teacher's gradebook.
       notes: text(local?.notes),
     };
   });
 
-  // Never discard an unmatched legacy student: their local id may still own grade data.
-  // They are retained and will join the shared roster on the next roster save.
+  // In assigned classes, unmatched old records stay in the teacher's archive,
+  // with the same ID, marks and notes. They are not counted in the active roster
+  // or auto-promoted back into the master list. Private classes retain the old
+  // additive behavior. Only verified canonical data can set authoritative=true.
   localStudents.forEach((local) => {
     if (!local?.id || usedIds.has(local.id)) return;
-    merged.push(local);
+    merged.push(authoritative && local.active!==false ? {
+      ...local,active:false,
+      archivedReason:local.archivedReason || 'Không có trong danh sách chuẩn; giữ lịch sử sổ điểm',
+    }:local);
   });
 
   return { ...workspace, students: merged };
@@ -238,17 +260,8 @@ export async function loadSharedGradebookRoster(user, workspace) {
   }
 
   if (!data && identity.scope === 'assigned-class') {
-    const legacyIdentity = makeLegacyGradebookRosterIdentity(user, workspace);
-    if (legacyIdentity.rosterKey !== identity.rosterKey) {
-      const legacyResult = await selectCloudRoster(legacyIdentity);
-      if (!legacyResult.error && legacyResult.data) {
-        const legacyRoster = cloudRowToLocal(identity, legacyResult.data, 'roster-legacy-cloud');
-        const promotedWorkspace = mergeSharedRosterIntoWorkspace(workspace, legacyRoster.students);
-        const promoted = await saveSharedGradebookRoster(user, promotedWorkspace);
-        if (promoted.ok) return { ...promoted, source: 'roster-cloud-promoted', promotedLegacy: true };
-        return { ok: true, roster: legacyRoster, source: 'roster-legacy-cloud', promotedLegacy: false };
-      }
-    }
+    return {ok:false,roster:local,source:'roster-master-missing',
+      message:'Danh sách chuẩn chưa sẵn sàng. Cần kiểm tra tại Brian Team.'};
   }
 
   if (!data) return { ok: true, roster: local, source: local ? 'roster-local' : 'roster-cloud-empty' };
@@ -259,6 +272,8 @@ export async function loadSharedGradebookRoster(user, workspace) {
 export async function saveSharedGradebookRoster(user, workspace) {
   if (!workspace) return { ok: false, message: 'Không có lớp để lưu danh sách.' };
   const identity = makeGradebookRosterIdentity(user, workspace);
+  if(identity.scope==='assigned-class')return {ok:false,blocked:true,source:'roster-master-readonly',
+    message:'Danh sách chuẩn chỉ chỉnh sửa tại Brian Team.'};
   const local = saveLocalRoster(user, workspace, workspace.students || []);
   if (!isSupabaseConfigured || !supabase || !user?.id) {
     return { ok: true, offline: true, roster: local, source: 'roster-local' };
@@ -331,10 +346,15 @@ export async function saveSharedGradebookRoster(user, workspace) {
 export async function hydrateGradebookWithSharedRoster(user, workspace) {
   if (!workspace) return { workspace, source: 'no-workspace', roster: null };
   const result = await loadSharedGradebookRoster(user, workspace);
+  if (makeGradebookRosterIdentity(user,workspace).scope==='assigned-class') {
+    if(result.ok && result.source==='roster-cloud' && Array.isArray(result.roster?.students)){
+      return {...result,workspace:mergeSharedRosterIntoWorkspace(workspace,result.roster.students,{authoritative:true})};
+    }
+    return {...result,workspace};
+  }
   if (result.roster?.students?.length) {
     const hydrated = mergeSharedRosterIntoWorkspace(workspace, result.roster.students);
-    // Assigned-class rosters converge on open: legacy/local students missing from the
-    // canonical roster are promoted through the conflict-safe save path on the next edit.
+    // Owner-scoped private classes still support their original roster behavior.
     return {
       ...result,
       workspace: hydrated,

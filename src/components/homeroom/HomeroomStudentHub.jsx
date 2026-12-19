@@ -73,7 +73,7 @@ function ParentZaloBox({ student, className }) {
   </section>;
 }
 
-function StudentDetail({ workspace, student, summary, close, edit, requestAction, openSupport, requestPermanentDelete, decisionForm, detailRef, onCommit, currentUser, language }) {
+function StudentDetail({ workspace, student, summary, close, edit, requestAction, openSupport, requestPermanentDelete, decisionForm, detailRef, onCommit, currentUser, language, masterReadOnly }) {
   const [section,setSection]=useState('info');
   useEffect(()=>{setSection('info');},[student.id]);
   useEffect(()=>{if(decisionForm)setSection('info');},[Boolean(decisionForm)]);
@@ -121,7 +121,7 @@ function StudentDetail({ workspace, student, summary, close, edit, requestAction
     <div className="hr4-student-detail-actions">
       <button type="button" className="primary" onClick={() => edit(student)}><Pencil size={16}/> Sửa hồ sơ</button>
       <button type="button" className="secondary" disabled={!normalizeStudentRef(student)} onClick={() => openSupport(student)}><ContactRound size={16}/> Hồ sơ hỗ trợ</button>
-      {student.active === false
+      {masterReadOnly ? null : student.active === false
         ? <>
           <button type="button" className="secondary" onClick={() => requestAction(student,'restore')}><RotateCcw size={16}/> Khôi phục</button>
           <button type="button" className="hr4-permanent-detail-delete" onClick={() => requestPermanentDelete([student])}><Trash2 size={16}/> Xóa vĩnh viễn</button>
@@ -134,7 +134,7 @@ function StudentDetail({ workspace, student, summary, close, edit, requestAction
     {decisionForm}</>:null}
   </aside>;
 }
-export default function HomeroomStudentHub({ workspace, onCommit, currentUser, language }) {
+export default function HomeroomStudentHub({ workspace, onCommit, currentUser, language, masterReadOnly = false }) {
   const applicationRef = useRef(null);
   const detailRef = useRef(null);
   useEffect(() => {
@@ -203,14 +203,14 @@ export default function HomeroomStudentHub({ workspace, onCommit, currentUser, l
     setSelectedRows((old) => old.filter((id) => (workspace.students || []).some((student) => String(student.id) === id)));
   }, [workspace.students, selectedId]);
 
-  const openNew = () => { setEditingId(''); setDraft(EMPTY_STUDENT); setEditorOpen(true); setError(''); setDecision(null); };
+  const openNew = () => { if (masterReadOnly) return; setEditingId(''); setDraft(EMPTY_STUDENT); setEditorOpen(true); setError(''); setDecision(null); };
   const edit = (student) => {
     setEditingId(student.id); setDraft({ ...EMPTY_STUDENT, ...student });
     setEditorOpen(true); setError(''); setDecision(null);
   };
   const closeEditor = () => { if(busy) return; setEditorOpen(false); setDraft(EMPTY_STUDENT); setEditingId(''); setError(''); };
   const persist = async () => {
-    if (busy) return;
+    if (busy || (masterReadOnly && !editingId)) return;
     if (!String(draft.fullName || '').trim()) { setError('Vui lòng nhập họ và tên học sinh.'); return; }
     const duplicate = findStudentHubDuplicate(workspace, draft, editingId);
     if (duplicate) { setError(`${duplicate.type === 'code' ? 'Mã học sinh' : 'Họ tên'} đã tồn tại ở hồ sơ ${duplicate.student.fullName}. Vui lòng kiểm tra để tránh ghi đè dữ liệu.`); return; }
@@ -229,10 +229,10 @@ export default function HomeroomStudentHub({ workspace, onCommit, currentUser, l
     } catch(err) { setError(err?.message || 'Không thể lưu học sinh.'); }
     finally { setBusy(false); }
   };
-  const requestAction = (student, type) => { setDecision({ studentId: student.id, type }); setReason(''); setError(''); };
+  const requestAction = (student, type) => { if (masterReadOnly) return; setDecision({ studentId: student.id, type }); setReason(''); setError(''); };
   const cancelAction = () => { if (!busy) { setDecision(null); setReason(''); } };
   const confirmAction = async () => {
-    if (busy || !decision) return;
+    if (masterReadOnly || busy || !decision) return;
     const student = (workspace.students || []).find((item) => item.id === decision.studentId);
     if (!student) { setDecision(null); return; }
     if (decision.type !== 'restore' && !String(reason).trim()) { setError(decision.type === 'transfer' ? 'Nhập tên lớp chuyển đến.' : 'Nhập lý do lưu trữ.'); return; }
@@ -260,6 +260,7 @@ export default function HomeroomStudentHub({ workspace, onCommit, currentUser, l
   };
   const exportRoster = (items, label='danh-sach') => downloadCsv(`${label}-${workspace.classProfile?.className || 'lop'}.csv`, exportRows(items));
   const importRows = async (rows) => {
+    if (masterReadOnly) throw new Error("Danh sách gốc được quản lý tại Brian Team.");
     const result = await onCommit(upsertStudents(workspace, rows), `Đã nhập/cập nhật ${rows.length} học sinh từ file mẫu.`);
     if (result?.ok === false) throw new Error(result.message || 'Đã lưu trên thiết bị nhưng chưa đồng bộ lên cloud.');
   };
@@ -268,7 +269,7 @@ export default function HomeroomStudentHub({ workspace, onCommit, currentUser, l
     ? [...new Set([...previous, ...visible.map((item) => String(item.id))])]
     : previous.filter((id) => !visible.some((item) => String(item.id) === id)));
   const requestPermanentDelete = (students) => {
-    if (busy) return;
+    if (masterReadOnly || busy) return;
     const archived = (students || []).filter((item) => item.active === false);
     if (!archived.length) return;
     setDecision(null);
@@ -279,7 +280,7 @@ export default function HomeroomStudentHub({ workspace, onCommit, currentUser, l
     setDeleteRequest({ ids: [...new Set(archived.map((item) => String(item.id)))] });
   };
   const confirmPermanentDelete = async () => {
-    if (busy || !deleteConfirmed) return;
+    if (masterReadOnly || busy || !deleteConfirmed) return;
     setBusy(true);
     setError('');
     try {
@@ -406,9 +407,9 @@ export default function HomeroomStudentHub({ workspace, onCommit, currentUser, l
     <header className="hr4-student-title">
       
       <div className="hr4-student-toolbar">
-        <button type="button" className="secondary" onClick={() => setShowImporter((v) => !v)} aria-expanded={showImporter}><FileUp size={17}/> Nhập Excel/CSV</button>
+        {!masterReadOnly ? <button type="button" className="secondary" onClick={() => setShowImporter((v) => !v)} aria-expanded={showImporter}><FileUp size={17}/> Nhập Excel/CSV</button> : null}
         <button type="button" className="secondary" onClick={() => exportRoster(workspace.students || [])}><Download size={17}/> Xuất danh sách</button>
-        <button type="button" className="primary" onClick={openNew}><UserRoundPlus size={17}/> Thêm học sinh</button>
+        {!masterReadOnly ? <button type="button" className="primary" onClick={openNew}><UserRoundPlus size={17}/> Thêm học sinh</button> : null}
       </div>
     </header>
     <div className="hr4-student-summary">
@@ -417,8 +418,9 @@ export default function HomeroomStudentHub({ workspace, onCommit, currentUser, l
       <SummaryChip icon={UserRoundCheck} tone="coral" label="Ưu tiên hỗ trợ" value={counts.priority}/>
       <SummaryChip icon={UserRoundX} tone="violet" label="Đã lưu trữ" value={counts.archived}/>
     </div>
+    {masterReadOnly ? <p role="status">Danh sách lớp được đồng bộ từ Brian Team. Có thể sửa hồ sơ, nhưng không thay đổi danh sách gốc tại đây.</p> : null}
     {deleteNotice ? <p className="hr4-permanent-notice" role="status">{deleteNotice}</p> : null}
-    {showImporter ? <StudentRosterImportPanel
+    {showImporter && !masterReadOnly ? <StudentRosterImportPanel
       existingStudents={workspace.students || []} onImport={importRows} onClose={() => setShowImporter(false)}
     /> : null}
 
@@ -428,7 +430,7 @@ export default function HomeroomStudentHub({ workspace, onCommit, currentUser, l
         <button type="button" className="hr4-student-icon-btn" aria-label="Đóng biểu mẫu" onClick={closeEditor}><X size={19}/></button>
       </div>
       <div className="hr4-student-form-grid">
-        {FIELDS.map(([key,label,type='text']) => <label key={key}><span>{label}</span><input type={type} value={draft[key] || ''} onChange={(event) => setDraft((old) => ({
+        {FIELDS.map(([key,label,type='text']) => <label key={key}><span>{label}</span><input type={type} readOnly={masterReadOnly && ["code","fullName","birthDate","gender"].includes(key)} value={draft[key] || ''} onChange={(event) => setDraft((old) => ({
           ...old, [key]: key.toLowerCase().includes('phone') ? normalizePhone(event.target.value) : event.target.value,
         }))}/></label>)}
         <label><span>Mức theo dõi</span><select value={draft.supportLevel || 'normal'} onChange={(event) => setDraft((old)=>({...old,supportLevel:event.target.value}))}>
@@ -464,7 +466,7 @@ export default function HomeroomStudentHub({ workspace, onCommit, currentUser, l
           <label><input type="checkbox" checked={allVisibleSelected} onChange={(event)=>togglePage(event.target.checked)} disabled={!visible.length}/> Chọn trang hiện tại</label>
           <span>{selectedRows.length} học sinh được chọn</span>
           {selectedRows.length ? <button type="button" onClick={() => exportRoster(selectedExport,'danh-sach-da-chon')}><Download size={15}/> Xuất mục đã chọn</button> : null}
-          {status === 'inactive' && archivedSelected.length > 0 ? <button type="button" className="hr4-student-delete-bulk" disabled={busy} onClick={() => requestPermanentDelete(archivedSelected)}><Trash2 size={15}/> Xóa vĩnh viễn ({archivedSelected.length})</button> : null}
+          {!masterReadOnly && status === 'inactive' && archivedSelected.length > 0 ? <button type="button" className="hr4-student-delete-bulk" disabled={busy} onClick={() => requestPermanentDelete(archivedSelected)}><Trash2 size={15}/> Xóa vĩnh viễn ({archivedSelected.length})</button> : null}
         </div>
         {visible.length ? <div className="hr4-student-directory" role="list" tabIndex={0} aria-label="Danh sách học sinh">
           {visible.map((student) => <div key={student.id} className="hr4-student-row" data-selected={String(student.id) === String(selectedId)}>
@@ -475,13 +477,13 @@ export default function HomeroomStudentHub({ workspace, onCommit, currentUser, l
               <span className="hr4-student-pill" data-state={student.active === false ? 'inactive' : (student.supportLevel || 'normal')}>{statusLabel(student)}</span>
               <ChevronRight size={18} aria-hidden="true"/>
             </button>
-            {student.active === false ? <button type="button" className="hr4-student-delete-row" aria-label={'Xóa vĩnh viễn ' + student.fullName} title="Xóa vĩnh viễn" disabled={busy} onClick={() => requestPermanentDelete([student])}><Trash2 size={17}/></button> : null}
+            {!masterReadOnly && student.active === false ? <button type="button" className="hr4-student-delete-row" aria-label={'Xóa vĩnh viễn ' + student.fullName} title="Xóa vĩnh viễn" disabled={busy} onClick={() => requestPermanentDelete([student])}><Trash2 size={17}/></button> : null}
           </div>)}
         </div> : <div className="hr4-student-empty"><UserRound size={28}/><strong>Không tìm thấy học sinh phù hợp</strong><small>Thử thay đổi từ khóa hoặc bộ lọc để tiếp tục.</small></div>}
       </section>
 
       {selectedStudent && summary ? <StudentDetail
-        workspace={workspace} student={selectedStudent} summary={summary} detailRef={detailRef} onCommit={onCommit} currentUser={currentUser} language={language}
+        workspace={workspace} student={selectedStudent} summary={summary} detailRef={detailRef} onCommit={onCommit} currentUser={currentUser} language={language} masterReadOnly={masterReadOnly}
         close={() => {setSelectedId('');setDecision(null);setError('');}}
         edit={edit} requestAction={requestAction} openSupport={openSupport} requestPermanentDelete={requestPermanentDelete}
         decisionForm={decision && String(decision.studentId) === String(selectedStudent.id) ? <section className="hr4-student-decision" aria-label="Xác nhận thay đổi trạng thái" role="group">

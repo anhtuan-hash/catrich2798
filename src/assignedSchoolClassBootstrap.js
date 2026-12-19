@@ -11,15 +11,14 @@ import {
 import { HOMEROOM_CLASS_TYPE, SUBJECT_CLASS_TYPE } from './utils/homeroomClassTypes.js';
 import {
   normalizeSchoolClassName,
-  reconcileWorkspaceRoster,
 } from './utils/schoolClassRegistry.js';
 import { isSupabaseConfigured, supabase } from './utils/supabase.js';
-import { filterPermanentlyDeletedStudents } from './utils/permanentStudentDeletion.js';
+import { verifyAssignedRosterRows, reconcileVerifiedHomeroomRoster } from './utils/verifiedAssignedRoster.js';
+import { masterStudentActive } from './utils/schoolMasterRoster.js';
 
 const ASSIGNED_CLASSES_RPC = 'get_my_assigned_school_classes';
 const RPC_TIMEOUT_MS = 3500;
 const RETRY_DELAY_MS = 1600;
-const PERMANENT_DELETION_PREFIX = 'bes-permanent-student-deletions-v1';
 const syncPromises = new Map();
 let installed = false;
 let retryTimer = 0;
@@ -31,47 +30,8 @@ function text(value, fallback = '') {
   return normalized || fallback;
 }
 
-function fold(value) {
-  return text(value)
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
-
-function normalizeStudentCode(value) {
-  return fold(value).replace(/\s+/g, '').replace(/^cp0*(\d+)$/, 'cp$1');
-}
-
 function userKey(user) {
   return text(user?.id || user?.authId || user?.email, 'guest').toLowerCase();
-}
-
-function permanentDeletionKey(user, className) {
-  return `${PERMANENT_DELETION_PREFIX}:${userKey(user)}:${normalizeSchoolClassName(className) || text(className).toLowerCase()}`;
-}
-
-function permanentDeletionRows(user, className) {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(permanentDeletionKey(user, className)) || '[]');
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function studentWasPermanentlyDeleted(student, tombstones) {
-  const id = text(student?.id);
-  const code = normalizeStudentCode(student?.code);
-  const identity = `${fold(student?.fullName)}|${text(student?.birthDate)}`;
-  return tombstones.some((item) => (
-    (id && text(item?.id) === id)
-    || (code && normalizeStudentCode(item?.code) === code)
-    || (identity !== '|' && text(item?.identity) === identity)
-  ));
 }
 
 function isHomeroomRoute() {
@@ -104,10 +64,6 @@ function withTimeout(promise, timeoutMs = RPC_TIMEOUT_MS) {
   ]);
 }
 
-function isDeletedAssignedStudent(student) {
-  return student?.lifecycleStatus === 'deleted' || Boolean(student?.deletedAt);
-}
-
 function normalizeAssignedRow(row, user) {
   const payload = row?.class_payload && typeof row.class_payload === 'object' ? row.class_payload : {};
   const className = normalizeSchoolClassName(row?.class_name || payload.className);
@@ -115,13 +71,8 @@ function normalizeAssignedRow(row, user) {
   const assignmentType = ['homeroom', 'subject', 'managed'].includes(row?.assignment_type)
     ? row.assignment_type
     : 'subject';
-  const tombstones = permanentDeletionRows(user, className);
-  const students = (Array.isArray(payload.students) ? payload.students : []).filter((student) => (
-    !studentWasPermanentlyDeleted(student, tombstones)
-  ));
-  const activeStudentCount = students.filter((student) => (
-    student?.active !== false && !isDeletedAssignedStudent(student)
-  )).length;
+  const students = Array.isArray(payload.students) ? payload.students : [];
+  const activeStudentCount = students.filter(masterStudentActive).length;
   return {
     registryOwnerId: text(row?.registry_owner_id),
     registryUpdatedAt: text(row?.registry_updated_at || payload.updatedAt),
@@ -132,6 +83,8 @@ function normalizeAssignedRow(row, user) {
     room: text(payload.room),
     assignmentType,
     students,
+    masterRosterVerified: payload.masterRosterVerified === true,
+    masterRosterRevision: text(payload.masterRosterRevision),
     activeStudentCount,
     expectedCount: Number(payload.expectedCount || 0) || 0,
   };
@@ -151,7 +104,8 @@ export async function listAssignedSchoolClasses(user) {
     };
   }
   const byClass = new Map();
-  (result?.data || []).forEach((row) => {
+  const verifiedRows = await verifyAssignedRosterRows(supabase, result?.data || []);
+  verifiedRows.forEach((row) => {
     const item = normalizeAssignedRow(row, user);
     if (!item) return;
     const current = byClass.get(item.className);
@@ -167,36 +121,18 @@ function signature(item) {
     item.registryOwnerId,
     item.className,
     item.registryUpdatedAt,
+    item.masterRosterRevision,
     item.assignmentType,
     item.students.length,
     item.activeStudentCount,
   ].join('|');
 }
 
-async function loadExistingWorkspace(user, catalog, className) {
-  const meta = catalog.find((item) => normalizeSchoolClassName(item.className) === className);
+async function loadExistingWorkspace(user, catalog, className, schoolYear) {
+  const meta = catalog.find((item) => normalizeSchoolClassName(item.className) === className && item.schoolYear === schoolYear);
   if (!meta?.id) return { meta: null, workspace: null };
   const loaded = await loadHomeroomWorkspace(user, meta.id);
   return { meta, workspace: loaded.workspace || null };
-}
-
-async function demoteOtherHomeroomWorkspace(user, catalog, selectedId) {
-  const conflicts = catalog.filter((item) => (
-    item.id !== selectedId
-    && item.status !== 'archived'
-    && item.classType === HOMEROOM_CLASS_TYPE
-  ));
-  for (const conflict of conflicts) {
-    const loaded = await loadHomeroomWorkspace(user, conflict.id);
-    if (!loaded.workspace) continue;
-    await saveHomeroomWorkspace({
-      ...loaded.workspace,
-      classProfile: {
-        ...(loaded.workspace.classProfile || {}),
-        classType: SUBJECT_CLASS_TYPE,
-      },
-    }, user);
-  }
 }
 
 async function syncAssignedSchoolClassWorkspacesInternal(user, options = {}) {
@@ -206,7 +142,7 @@ async function syncAssignedSchoolClassWorkspacesInternal(user, options = {}) {
   // selection before any background reconciliation so the loop itself can never
   // decide which class opens.
   const selectionBeforeSync = getCurrentHomeroomWorkspaceId(user);
-  const assignmentResult = await listAssignedSchoolClasses(user);
+  const assignmentResult = await listAssignedSchoolClasses(user, { force: true });
   if (!assignmentResult.ok || !assignmentResult.items.length) {
     return { ...assignmentResult, changed: 0, preferredWorkspaceId: '', homeroomWorkspaceId: '', selectionBeforeSync };
   }
@@ -218,30 +154,32 @@ async function syncAssignedSchoolClassWorkspacesInternal(user, options = {}) {
     return rank(a) - rank(b) || a.className.localeCompare(b.className, 'vi');
   });
   let changed = 0;
+  const blocked = [];
   const synced = [];
   let preferredWorkspaceId = '';
   let homeroomWorkspaceId = '';
 
   for (const item of sorted) {
-    const existing = await loadExistingWorkspace(user, catalog, item.className);
-    const durableTombstones = Array.isArray(existing.workspace?.studentPermanentDeletionTombstones)
-      ? existing.workspace.studentPermanentDeletionTombstones
-      : [];
-    const filteredStudents = filterPermanentlyDeletedStudents(item.students, durableTombstones);
-    const effectiveActiveStudentCount = filteredStudents.filter((student) => (
-      student?.active !== false && !isDeletedAssignedStudent(student)
-    )).length;
+    if (!item.masterRosterVerified) { blocked.push({className:item.className, reason:"UNVERIFIED_ROSTER"}); continue; }
+    const existing = await loadExistingWorkspace(user, catalog, item.className, item.schoolYear);
     const workspaceId = existing.workspace?.id || deterministicWorkspaceId(item.className, item.schoolYear);
     const classType = item.assignmentType === 'homeroom'
       ? HOMEROOM_CLASS_TYPE
       : (item.assignmentType === 'managed' && existing.workspace?.classProfile?.classType
         ? existing.workspace.classProfile.classType
         : SUBJECT_CLASS_TYPE);
-    const itemSignature = signature({
-      ...item,
-      students: filteredStudents,
-      activeStudentCount: effectiveActiveStudentCount,
-    });
+    // Demoting an existing homeroom workspace sanitizes parent/contact fields.
+    // Do not silently erase them; a GVCN handover requires reviewed archival.
+    if (existing.workspace?.classProfile?.classType === HOMEROOM_CLASS_TYPE && classType === SUBJECT_CLASS_TYPE) {
+      blocked.push({className:item.className,reason:'HOMEROOM_HANDOVER_REQUIRED'});
+      continue;
+    }
+    if (item.assignmentType === 'homeroom' && catalog.some(meta => meta.id !== workspaceId &&
+      meta.status !== 'archived' && meta.classType === HOMEROOM_CLASS_TYPE)) {
+      blocked.push({className:item.className,reason:'HOMEROOM_HANDOVER_REQUIRED'});
+      continue;
+    }
+    const itemSignature = signature(item);
 
     if (
       existing.workspace?.schoolAssignment?.signature === itemSignature
@@ -267,18 +205,9 @@ async function syncAssignedSchoolClassWorkspacesInternal(user, options = {}) {
       },
     }, user);
     const importedAt = item.registryUpdatedAt || new Date().toISOString();
-    const reconciledBase = item.students.length
-      ? reconcileWorkspaceRoster(base, item.className, filteredStudents, importedAt)
-      : base;
-    const reconciled = durableTombstones.length
-      ? {
-          ...reconciledBase,
-          students: filterPermanentlyDeletedStudents(reconciledBase.students, durableTombstones),
-        }
-      : reconciledBase;
-    const reconciledActiveStudentCount = (reconciled.students || []).filter((student) => (
-      student?.active !== false && !isDeletedAssignedStudent(student)
-    )).length;
+    let reconciled;
+    try { reconciled = reconcileVerifiedHomeroomRoster(base, item); }
+    catch { blocked.push({className:item.className,reason:"AMBIGUOUS_IDENTITY"}); continue; }
     const next = normalizeHomeroomWorkspace({
       ...reconciled,
       id: workspaceId,
@@ -294,28 +223,27 @@ async function syncAssignedSchoolClassWorkspacesInternal(user, options = {}) {
         room: item.room || reconciled.classProfile?.room || '',
         adviserName: text(user?.name || user?.email),
         adviserEmail: text(user?.email),
-        studentCountTarget: durableTombstones.length
-          ? reconciledActiveStudentCount
-          : (item.activeStudentCount || item.expectedCount),
+        studentCountTarget: item.activeStudentCount,
       },
       schoolAssignment: {
         source: 'school-class-registry',
         registryOwnerId: item.registryOwnerId,
         assignmentType: item.assignmentType,
         signature: itemSignature,
+        masterRosterRevision: item.masterRosterRevision,
         syncedAt: new Date().toISOString(),
       },
       updatedAt: importedAt,
     }, user);
 
-    if (item.assignmentType === 'homeroom') {
-      await demoteOtherHomeroomWorkspace(user, catalog, workspaceId);
-      homeroomWorkspaceId = workspaceId;
-      preferredWorkspaceId = workspaceId;
-    }
     const saved = await saveHomeroomWorkspace(next, user);
-    if (saved.ok) changed += 1;
-    synced.push(workspaceId);
+    if (saved.ok && !saved.offline) {
+      changed += 1; synced.push(workspaceId);
+      if (item.assignmentType === 'homeroom') {
+        homeroomWorkspaceId = workspaceId; preferredWorkspaceId = workspaceId;
+      }
+    }
+    else { blocked.push({className:item.className,reason:"WORKSPACE_SAVE_FAILED"}); }
   }
 
   if (!preferredWorkspaceId) preferredWorkspaceId = synced[0] || '';
@@ -343,6 +271,7 @@ async function syncAssignedSchoolClassWorkspacesInternal(user, options = {}) {
     window.dispatchEvent(new CustomEvent('bes-school-class-assignment-synced', {
       detail: {
         changed,
+        blocked,
         preferredWorkspaceId,
         homeroomWorkspaceId,
         selectedWorkspaceId,
@@ -379,6 +308,7 @@ async function syncAssignedSchoolClassWorkspacesInternal(user, options = {}) {
   return {
     ok: true,
     changed,
+    blocked,
     preferredWorkspaceId,
     homeroomWorkspaceId,
     selectedWorkspaceId,
@@ -427,4 +357,7 @@ export function installAssignedSchoolClassSync() {
     if (currentHomeroomRoute) scheduleRetry(120, enteringHomeroomApp);
   });
   window.addEventListener('bes-school-class-registry-updated', () => scheduleRetry(120, false));
+  window.addEventListener('bes-class-roster-updated', () => { if (isHomeroomRoute()) scheduleRetry(180, false); });
+  window.addEventListener('online', () => { if (isHomeroomRoute()) scheduleRetry(300, false); });
+  window.addEventListener('focus', () => { if (isHomeroomRoute()) scheduleRetry(400, false); });
 }

@@ -6,6 +6,8 @@ import {
   Search, Settings2, ShieldCheck, Sparkles, Trash2, UserPlus, UsersRound, X,
 } from 'lucide-react';
 import { isDepartmentLeaderRole } from '../utils/roles.js';
+import { isSupabaseConfigured,supabase } from '../utils/supabase.js';
+import { loadMasterAssignments,projectMemberAssignment } from '../utils/schoolMasterAssignments.js';
 import {
   createDepartment, createTeamId, createTeamMember, listTeamTeacherAccounts,
   loadTeamWorkspace, saveTeamWorkspace,
@@ -87,6 +89,7 @@ export default function PersonnelHub({ currentUser }) {
   const canManage = isDepartmentLeaderRole(currentUser?.role);
   const [workspace, setWorkspace] = useState(null);
   const [accounts, setAccounts] = useState([]);
+  const [masterAssignments,setMasterAssignments] = useState(null);
   const [tab, setTab] = useState('overview');
   const [query, setQuery] = useState('');
   const [memberView, setMemberView] = useState('cards');
@@ -98,6 +101,7 @@ export default function PersonnelHub({ currentUser }) {
   const [saveText, setSaveText] = useState('');
   const [warning, setWarning] = useState('');
   const saveTimer = useRef(null);
+  const dirtyRef = useRef(false);
 
   useEffect(() => {
     let alive = true;
@@ -108,6 +112,7 @@ export default function PersonnelHub({ currentUser }) {
     Promise.all([loadTeamWorkspace(currentUser), listTeamTeacherAccounts(currentUser)])
       .then(([result, users]) => {
         if (!alive) return;
+        dirtyRef.current=false;
         setWorkspace(result.workspace);
         setAccounts(users);
         setMemberView(result.workspace.preferences?.memberView || 'cards');
@@ -121,10 +126,11 @@ export default function PersonnelHub({ currentUser }) {
   }, [canManage, currentUser?.id]);
 
   useEffect(() => {
-    if (!workspace || !canManage) return undefined;
+    if (!workspace || !canManage || !dirtyRef.current) return undefined;
     clearTimeout(saveTimer.current);
     setSaveText('Đang chờ lưu');
     saveTimer.current = setTimeout(async () => {
+      dirtyRef.current=false;
       setSaving(true);
       const result = await saveTeamWorkspace(currentUser, workspace);
       setSaving(false);
@@ -134,6 +140,23 @@ export default function PersonnelHub({ currentUser }) {
     return () => clearTimeout(saveTimer.current);
   }, [workspace, canManage, currentUser?.id]);
 
+  useEffect(() => {
+    if (!canManage || !currentUser?.id) return undefined;
+    let alive=true,revision=0;
+    const reload=async()=>{
+      const ticket=++revision;
+      try {
+        const result=await loadMasterAssignments(isSupabaseConfigured?supabase:null,currentUser);
+        if(alive && ticket===revision)setMasterAssignments(result.registry);
+      } catch {
+        if(alive && ticket===revision)setMasterAssignments(null);
+      }
+    };
+    reload();
+    window.addEventListener('bes-school-class-registry-updated',reload);
+    return ()=>{alive=false;window.removeEventListener('bes-school-class-registry-updated',reload);};
+  },[canManage,currentUser?.id]);
+
   const accountMap = useMemo(() => new Map(accounts.map((item) => [item.id, item])), [accounts]);
   const department = useMemo(() => (
     workspace?.departments.find((item) => item.id === workspace.activeDepartmentId)
@@ -141,12 +164,14 @@ export default function PersonnelHub({ currentUser }) {
   ), [workspace]);
   const members = useMemo(() => (department?.members || []).map((item) => ({
     ...item,
+    ...projectMemberAssignment(masterAssignments,accountMap.get(item.teacherAccountId),
+      (workspace?.departments || []).filter(dept=>dept.members.some(member=>member.teacherAccountId===item.teacherAccountId)).length),
     account: accountMap.get(item.teacherAccountId) || {
       id: item.teacherAccountId,
       name: 'Tài khoản giáo viên',
       email: 'Không còn trong danh bạ',
     },
-  })), [department?.members, accountMap]);
+  })), [department?.members, accountMap, masterAssignments,workspace?.departments]);
   const editingMember = useMemo(() => members.find((item) => item.id === editingMemberId) || null, [members, editingMemberId]);
   const visibleMembers = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -172,11 +197,14 @@ export default function PersonnelHub({ currentUser }) {
   const activeMembers = members.filter((item) => item.status === 'active').length;
   const fontScale = workspace?.preferences?.fontScale || 100;
 
-  const patchWorkspace = (updater) => setWorkspace((current) => {
+  const patchWorkspace = (updater) => {
+    dirtyRef.current=true;
+    setWorkspace((current) => {
     if (!current) return current;
     const next = typeof updater === 'function' ? updater(current) : { ...current, ...updater };
     return { ...next, updatedAt: new Date().toISOString() };
-  });
+    });
+  };
   const patchDepartment = (updater) => patchWorkspace((current) => ({
     ...current,
     departments: current.departments.map((item) => (
@@ -189,6 +217,21 @@ export default function PersonnelHub({ currentUser }) {
     ...item,
     members: item.members.map((member) => member.id === id ? { ...member, ...patch } : member),
   }));
+  const removeMember = async (id) => {
+    const member=department?.members.find(item=>item.id===id);
+    if(!member)return;
+    try {
+      const {registry}=await loadMasterAssignments(isSupabaseConfigured?supabase:null,currentUser);
+      const account=accountMap.get(member.teacherAccountId);
+      const projected=projectMemberAssignment(registry,account);
+      if(!projected.assignmentVerified || projected.teachingClasses.length || projected.homeroomClass) {
+        setWarning('Hãy bỏ phân công lớp của giáo viên trước khi xóa khỏi tổ.');return;
+      }
+      if(!window.confirm('Xóa khỏi tổ?'))return;
+      patchDepartment(item=>({...item,members:item.members.filter(m=>m.id!==id),
+        assignments:item.assignments.map(task=>({...task,assigneeIds:(task.assigneeIds || []).filter(mid=>mid!==id)}))}));
+    } catch(error){setWarning(error.message);}
+  };
   const accountForMember = (memberId) => accountMap.get(
     department?.members.find((item) => item.id === memberId)?.teacherAccountId,
   ) || null;
@@ -218,10 +261,10 @@ export default function PersonnelHub({ currentUser }) {
       roleLabel(item.role),
       item.qualification,
       item.degreeMajor,
-      item.teachingGrades.join(', '),
-      item.teachingClasses.join(', '),
+      item.assignmentVerified ? item.teachingGrades.join(', ') : 'Chưa xác minh',
+      item.assignmentVerified ? item.teachingClasses.join(', ') : 'Chưa xác minh',
       item.weeklyPeriods,
-      item.homeroomClass,
+      item.assignmentVerified ? item.homeroomClass : 'Chưa xác minh',
       contractLabel(item.contractType),
       item.joinedAt,
       statusLabel(item.status),
@@ -294,7 +337,7 @@ export default function PersonnelHub({ currentUser }) {
 
       <section className="bt-content">
         {tab === 'overview' && <Overview members={members} tasks={tasks} documents={documents} absences={department.absences} lateTasks={lateTasks} pendingDocuments={pendingDocuments} activeMembers={activeMembers} accountForMember={accountForMember} setTab={setTab} />}
-        {tab === 'members' && <Members members={visibleMembers} query={query} setQuery={setQuery} view={memberView} setView={(value) => { setMemberView(value); patchWorkspace((current) => ({ ...current, preferences: { ...current.preferences, memberView: value } })); }} onAdd={() => setModal('member')} onEdit={openMemberProfile} onRemove={(id) => patchDepartment((item) => ({ ...item, members: item.members.filter((member) => member.id !== id), assignments: item.assignments.map((task) => ({ ...task, assigneeIds: (task.assigneeIds || []).filter((memberId) => memberId !== id) })) }))} />}
+        {tab === 'members' && <Members members={visibleMembers} query={query} setQuery={setQuery} view={memberView} setView={(value) => { setMemberView(value); patchWorkspace((current) => ({ ...current, preferences: { ...current.preferences, memberView: value } })); }} onAdd={() => setModal('member')} onEdit={openMemberProfile} onRemove={removeMember} />}
         {tab === 'assignments' && <Assignments items={tasks} accountForMember={accountForMember} onAdd={() => setModal('assignment')} onPatch={(id, patch) => patchDepartment((item) => ({ ...item, assignments: item.assignments.map((task) => task.id === id ? { ...task, ...patch } : task) }))} onDelete={(id) => patchDepartment((item) => ({ ...item, assignments: item.assignments.filter((task) => task.id !== id) }))} />}
         {tab === 'documents' && <Documents items={documents} accountForMember={accountForMember} onAdd={() => setModal('document')} onPatch={(id, patch) => patchDepartment((item) => ({ ...item, documentRequirements: item.documentRequirements.map((doc) => doc.id === id ? { ...doc, ...patch } : doc) }))} onDelete={(id) => patchDepartment((item) => ({ ...item, documentRequirements: item.documentRequirements.filter((doc) => doc.id !== id) }))} />}
         {tab === 'absences' && <Absences items={department.absences} accountForMember={accountForMember} onAdd={() => setModal('absence')} onDelete={(id) => patchDepartment((item) => ({ ...item, absences: item.absences.filter((entry) => entry.id !== id) }))} />}
@@ -364,7 +407,7 @@ function Members({ members, query, setQuery, view, setView, onAdd, onEdit, onRem
                 <InfoValue icon={Phone} label="Điện thoại" value={item.phone} />
                 <InfoValue icon={GraduationCap} label="Trình độ" value={item.qualification || item.degreeMajor} />
                 <InfoValue icon={BriefcaseBusiness} label="Vai trò trong tổ" value={roleLabel(item.role)} />
-                <InfoValue icon={UsersRound} label="Khối / lớp dạy" value={[item.teachingGrades.join(', '), item.teachingClasses.join(', ')].filter(Boolean).join(' · ')} />
+                <InfoValue icon={UsersRound} label="Khối / lớp dạy" value={item.assignmentVerified ? [item.teachingGrades.join(', '), item.teachingClasses.join(', ')].filter(Boolean).join(' · ') : 'Chưa xác minh'} />
                 <InfoValue icon={CalendarDays} label="Phân công" value={`${item.weeklyPeriods || 0} tiết${item.homeroomClass ? ` · CN ${item.homeroomClass}` : ''}`} />
               </div>
               <footer className="bt-member-card-actions">
@@ -388,7 +431,7 @@ function Members({ members, query, setQuery, view, setView, onAdd, onEdit, onRem
                   <td>{item.staffCode || '—'}</td>
                   <td>{roleLabel(item.role)}</td>
                   <td>{item.qualification || item.degreeMajor || '—'}</td>
-                  <td>{[item.teachingGrades.join(', '), item.teachingClasses.join(', ')].filter(Boolean).join(' · ') || '—'}</td>
+                  <td>{item.assignmentVerified ? [item.teachingGrades.join(', '), item.teachingClasses.join(', ')].filter(Boolean).join(' · ') || '—' : 'Chưa xác minh'}</td>
                   <td>{item.weeklyPeriods}</td>
                   <td>{statusLabel(item.status)}</td>
                   <td><div className="bt-table-actions"><button className="is-edit" onClick={() => onEdit(item.id)}><PencilLine /></button><button className="is-delete" onClick={() => onRemove(item.id)}><Trash2 /></button></div></td>
@@ -474,10 +517,7 @@ function MemberModal({ accounts, existing, close, create }) {
           phone: form.phone,
           qualification: form.qualification,
           joinedAt: form.joinedAt,
-          teachingGrades: form.teachingGrades,
-          teachingClasses: form.teachingClasses,
           weeklyPeriods: Number(form.weeklyPeriods || 0),
-          homeroomClass: form.homeroomClass,
           teachingSubject: 'Tiếng Anh',
           employmentType: 'core',
           contractType: 'permanent',
@@ -491,9 +531,6 @@ function MemberModal({ accounts, existing, close, create }) {
           <label>Trình độ<input value={form.qualification} onChange={(event) => setForm({ ...form, qualification: event.target.value })} placeholder="Cử nhân, Thạc sĩ…" /></label>
           <label>Ngày vào tổ<input type="date" value={form.joinedAt} onChange={(event) => setForm({ ...form, joinedAt: event.target.value })} /></label>
           <label>Số tiết/tuần<input type="number" min="0" value={form.weeklyPeriods} onChange={(event) => setForm({ ...form, weeklyPeriods: event.target.value })} /></label>
-          <label>Khối dạy<input value={form.teachingGrades} onChange={(event) => setForm({ ...form, teachingGrades: event.target.value })} placeholder="10, 11, 12" /></label>
-          <label>Lớp dạy<input value={form.teachingClasses} onChange={(event) => setForm({ ...form, teachingClasses: event.target.value })} placeholder="10.1, 11.2, 12.6" /></label>
-          <label className="span-2">Lớp chủ nhiệm<input value={form.homeroomClass} onChange={(event) => setForm({ ...form, homeroomClass: event.target.value })} /></label>
         </div>
         <FormActions close={close} label="Thêm vào tổ" />
       </form>
@@ -539,12 +576,11 @@ function MemberProfileModal({ member, close, save }) {
     <Modal title={`Hồ sơ giáo viên · ${member.account.name}`} onClose={close} extraWide>
       <form className="bt-profile-form" onSubmit={(event) => {
         event.preventDefault();
+        const {teachingGrades,teachingClasses,homeroomClass,...profile}=form;
         save({
-          ...form,
+          ...profile,
           weeklyPeriods: Number(form.weeklyPeriods || 0),
           yearsOfExperience: Number(form.yearsOfExperience || 0),
-          teachingGrades: form.teachingGrades.split(',').map((value) => value.trim()).filter(Boolean),
-          teachingClasses: form.teachingClasses.split(',').map((value) => value.trim()).filter(Boolean),
         });
       }}>
         <section className="bt-profile-account">
@@ -583,9 +619,10 @@ function MemberProfileModal({ member, close, save }) {
           <label>Năm tốt nghiệp<input inputMode="numeric" value={form.graduationYear} onChange={(event) => patch('graduationYear', event.target.value)} /></label>
           <label>Môn giảng dạy<input value={form.teachingSubject} onChange={(event) => patch('teachingSubject', event.target.value)} /></label>
           <label>Số tiết/tuần<input type="number" min="0" value={form.weeklyPeriods} onChange={(event) => patch('weeklyPeriods', event.target.value)} /></label>
-          <label>Khối dạy<input value={form.teachingGrades} onChange={(event) => patch('teachingGrades', event.target.value)} placeholder="10, 11, 12" /></label>
-          <label>Lớp dạy<input value={form.teachingClasses} onChange={(event) => patch('teachingClasses', event.target.value)} placeholder="10.1, 11.2, 12.6" /></label>
-          <label>Lớp chủ nhiệm<input value={form.homeroomClass} onChange={(event) => patch('homeroomClass', event.target.value)} /></label>
+          <p className="span-2">Phân công lớp chỉ thay đổi tại danh mục 27 lớp.</p>
+          <label>Khối dạy<input readOnly value={member.teachingGrades.join(', ')} /></label>
+          <label>Lớp dạy<input readOnly value={member.teachingClasses.join(', ')} /></label>
+          <label>Lớp chủ nhiệm<input readOnly value={member.homeroomClass || ''} /></label>
           <label>Chứng chỉ chuyên môn<input value={form.certifications} onChange={(event) => patch('certifications', event.target.value)} placeholder="IELTS, Cambridge, CNTT, ngoại ngữ…" /></label>
           <label className="span-2">Thế mạnh chuyên môn<textarea rows="3" value={form.strengths} onChange={(event) => patch('strengths', event.target.value)} placeholder="Bồi dưỡng HSG, luyện thi THPT, công nghệ giáo dục…" /></label>
           <label className="span-2">Thành tích / khen thưởng<textarea rows="3" value={form.achievements} onChange={(event) => patch('achievements', event.target.value)} /></label>
@@ -628,3 +665,4 @@ function EvaluationModal({ members, close, create }) {
   const [form, setForm] = useState({ memberId: members[0]?.id || '', period: 'Tháng 7/2026', score: 85, level: 'Hoàn thành tốt', comment: '' });
   return <Modal title="Thêm đánh giá nội bộ" onClose={close}><form onSubmit={(event) => { event.preventDefault(); if (form.memberId) create({ id: createTeamId('evaluation'), ...form, score: Number(form.score || 0), createdAt: new Date().toISOString() }); }}><div className="bt-form-grid"><label>Giáo viên<select value={form.memberId} onChange={(event) => setForm({ ...form, memberId: event.target.value })}>{members.map((member) => <option key={member.id} value={member.id}>{member.account.name}</option>)}</select></label><label>Kì đánh giá<input value={form.period} onChange={(event) => setForm({ ...form, period: event.target.value })} /></label><label>Điểm<input type="number" min="0" max="100" value={form.score} onChange={(event) => setForm({ ...form, score: event.target.value })} /></label><label>Mức đánh giá<select value={form.level} onChange={(event) => setForm({ ...form, level: event.target.value })}><option value="Hoàn thành xuất sắc">Hoàn thành xuất sắc</option><option value="Hoàn thành tốt">Hoàn thành tốt</option><option value="Hoàn thành">Hoàn thành</option><option value="Cần cải thiện">Cần cải thiện</option></select></label><label className="span-2">Nhận xét<textarea rows="4" value={form.comment} onChange={(event) => setForm({ ...form, comment: event.target.value })} /></label></div><FormActions close={close} label="Lưu đánh giá" /></form></Modal>;
 }
+

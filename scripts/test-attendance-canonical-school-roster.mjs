@@ -4,9 +4,9 @@ const source=readFileSync(new URL('../src/components/attendance/AttendanceClassM
 const css=readFileSync(new URL('../src/components/attendance/AttendanceClassManagementRosterScroll.css',import.meta.url),'utf8');
 // Extra classes must not automatically enroll the entire homeroom class.
 // Staff deliberately select from the approved/assigned canonical school roster.
-assert.match(source,/client\.rpc\('get_my_assigned_school_classes'\)/);
-assert.match(source,/student\?\.active !== false/);
-assert.match(source,/student\?\.lifecycleStatus !== 'deleted'/);
+assert.match(source,/loadVerifiedAssignedSchoolDirectory\(mainSchoolClient\)/);
+assert.match(source,/submitVerifiedEnrollment/);
+assert.match(source,/master_student_id: student.identity/);
 assert.match(source,/schoolStudentQuery/);
 assert.match(source,/setAddForm\?\.\(\(current\) => \(\{/);
 assert.match(source,/student_code: student.code/);

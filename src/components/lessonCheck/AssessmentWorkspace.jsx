@@ -314,12 +314,14 @@ export default function AssessmentWorkspace({
       const result = await listAssessmentAssignedClasses(currentUser);
       if (sequence !== rosterRequestSequence.current) return;
       if (!result.ok) {
+        setClasses([]);
+        setClassName('');
         setClassError(result.message || t("Không tải được danh sách học sinh dùng chung."));
         return;
       }
       const nextClasses = result.items || [];
       setClasses(nextClasses);
-      setClassError('');
+      setClassError(result.warning ? (language === 'en' ? 'Some class rosters could not be verified in Brian Team; those classes are hidden temporarily.' : result.warning) : '');
       setClassName((current) => (
         nextClasses.some((item) => item.className === current)
           ? current
@@ -327,12 +329,14 @@ export default function AssessmentWorkspace({
       ));
     } catch (error) {
       if (sequence === rosterRequestSequence.current) {
+        setClasses([]);
+        setClassName('');
         setClassError(error?.message || t("Không thể cập nhật danh sách học sinh."));
       }
     } finally {
       if (sequence === rosterRequestSequence.current) setClassLoading(false);
     }
-  }, [currentUser?.id]);
+  }, [currentUser?.id,language]);
 
   useEffect(() => {
     if (!visible) return undefined;

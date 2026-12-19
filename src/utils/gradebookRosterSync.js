@@ -233,6 +233,9 @@ function cloudError(error, fallback = 'Không thể đồng bộ danh sách lớ
 
 export async function saveSharedGradebookRosterSafely(user, workspace) {
   if (!workspace) return { ok: false, source: 'no-workspace', message: 'Không có lớp để lưu danh sách.' };
+  if (makeGradebookRosterIdentity(user,workspace).scope==='assigned-class') {
+    return {ok:false,blocked:true,source:'roster-master-readonly',message:'Danh sách chuẩn chỉ chỉnh sửa tại Brian Team.'};
+  }
   if (!isSupabaseConfigured || !supabase || !user?.id) {
     return saveSharedGradebookRoster(user, workspace);
   }

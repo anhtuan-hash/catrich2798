@@ -8,8 +8,8 @@ const preferredSource = fs.readFileSync(new URL('../src/preferredHomeroomEntry.j
 const sqlSource = fs.readFileSync(new URL('../supabase/school-class-registry.sql', import.meta.url), 'utf8');
 
 assert.match(syncSource, /get_my_assigned_school_classes/);
-assert.match(syncSource, /reconcileWorkspaceRoster/);
-assert.match(syncSource, /item\.students\.length\s*\?\s*reconcileWorkspaceRoster/);
+assert.match(syncSource, /reconcileVerifiedHomeroomRoster/);
+assert.match(syncSource, /if \(!item\.masterRosterVerified\)/);
 assert.match(syncSource, /assignmentType === 'homeroom'/);
 assert.match(syncSource, /HOMEROOM_CLASS_TYPE/);
 assert.match(syncSource, /SUBJECT_CLASS_TYPE/);
@@ -22,7 +22,7 @@ assert.match(syncSource, /bes-school-class-assignment-synced/);
 assert.match(syncSource, /preserveTab:\s*true/);
 assert.match(preferredSource, /preserveTab:\s*true/);
 assert.match(bootstrapSource, /preserveTab:\s*true,\s*source: 'assigned-homeroom-entry-guard'/);
-assert.match(workspaceSource, /if \(targetWorkspaceId !== workspaceId\) \{\s*setWorkspaceId\(targetWorkspaceId\)/);
+assert.match(workspaceSource, /if \(event\?\.detail\?\.openDefaultHomeroom && targetWorkspaceId !== workspaceId\) \{\s*setWorkspaceId\(targetWorkspaceId\)/);
 assert.match(workspaceSource, /if \(isHomeroomAssignmentCommand\(action\)\) \{[\s\S]*?return;\s*\}/);
 assert.match(workspaceSource, /canPreserveCurrentTab/);
 assert.doesNotMatch(

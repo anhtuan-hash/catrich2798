@@ -41,6 +41,7 @@ export default function StudentSupportCenter({ language = 'vi', currentUser = nu
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [databasePending, setDatabasePending] = useState(false);
+  const [rosterRevision,setRosterRevision]=useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [searching, setSearching] = useState(false);
@@ -58,6 +59,15 @@ export default function StudentSupportCenter({ language = 'vi', currentUser = nu
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
+
+  useEffect(()=>{
+    let timer;
+    const reload=()=>{clearTimeout(timer);timer=setTimeout(()=>setRosterRevision(value=>value+1),200)};
+    window.addEventListener('bes-class-roster-updated',reload);
+    window.addEventListener('bes-school-class-registry-updated',reload);
+    window.addEventListener('focus',reload);
+    return ()=>{clearTimeout(timer);window.removeEventListener('bes-class-roster-updated',reload);window.removeEventListener('bes-school-class-registry-updated',reload);window.removeEventListener('focus',reload)};
+  },[]);
 
   useEffect(() => {
     let alive = true;
@@ -101,7 +111,7 @@ export default function StudentSupportCenter({ language = 'vi', currentUser = nu
       })
       .finally(() => { if (alive) setStarterStudentsLoading(false); });
     return () => { alive = false; };
-  }, [databasePending, loading, vi]);
+  }, [databasePending, loading, vi, rosterRevision]);
 
   useEffect(() => {
     if (loading || databasePending) return;
@@ -152,7 +162,7 @@ export default function StudentSupportCenter({ language = 'vi', currentUser = nu
         .finally(() => { if (alive) setSearching(false); });
     }, 280);
     return () => { alive = false; window.clearTimeout(timer); };
-  }, [searchQuery, vi]);
+  }, [searchQuery, vi, rosterRevision]);
 
   function openTab(tab) {
     const next = buildStudentSupportHash({
