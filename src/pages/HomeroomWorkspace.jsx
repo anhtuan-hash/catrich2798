@@ -73,6 +73,7 @@ const HomeroomStudentHub = lazy(() => import('../components/homeroom/HomeroomStu
 const HomeroomEngagement = lazy(() => import('../components/homeroom/HomeroomEngagement.jsx'));
 const StudentRecordsTab = lazy(() => import('../components/homeroom/StudentRecordsTab.jsx'));
 const ClassLifecycleTab = lazy(() => import('../components/HomeroomPhase3Tabs.jsx').then((mod) => ({ default: mod.ClassLifecycleTab })));
+const HomeroomReconciliationPanel = lazy(() => import('../components/homeroom/HomeroomReconciliationPanel.jsx'));
 const DataSafetyTab = lazy(() => import('../components/HomeroomPhase3Tabs.jsx').then((mod) => ({ default: mod.DataSafetyTab })));
 
 // Homeroom owns homeroom duties only. Gradebook is a separate teacher app.
@@ -752,6 +753,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
 
       <main id="hr-workspace-body" className="hr-workspace-body">
       {visibleTab === 'overview' ? <HomeroomOverviewCompactTab workspace={workspace} goTab={setActiveTab} onCommit={commit} syncState={syncState} subjectMode={subjectMode} /> : null}
+      {(visibleTab === 'classes' || visibleTab === 'safety') && !subjectMode ? <HomeroomReconciliationPanel key={`${currentUser?.id||''}:${workspace.classProfile?.className||''}:${workspace.classProfile?.schoolYear||''}`} workspace={workspace} currentUser={currentUser} language={language} /> : null}
       {visibleTab === 'classes' ? <ClassLifecycleTab workspace={workspace} catalog={catalog} currentId={workspaceId} onSwitch={switchWorkspace} onCreate={createWorkspace} onDuplicate={duplicateWorkspace} onStatusChange={changeWorkspaceStatus} currentUser={currentUser} goTab={setActiveTab} profileEditor={<HomeroomClassProfileEditor value={classDraft} onChange={setClassDraft} onSave={saveClassProfile} saving={saving} language={language} />} /> : null}
       {visibleTab === 'students' ? (subjectMode ? <SubjectStudentsTab workspace={workspace} onCommit={commit} masterReadOnly={isMasterHomeroomWorkspace(workspace, assignedHomeroomWorkspaceId())} /> : <HomeroomStudentHub key={`${currentUser?.id || currentUser?.email || 'guest'}:${workspace.id}`} workspace={workspace} onCommit={commit} currentUser={currentUser} language={language} masterReadOnly={isMasterHomeroomWorkspace(workspace, assignedHomeroomWorkspaceId())} />) : null}
       {visibleTab === 'studentRecords' ? <StudentRecordsTab workspace={workspace} onCommit={commit} currentUser={currentUser} /> : null}

@@ -45,3 +45,8 @@ The one ambiguous class is 12.6, the user's GVCN class. No student names, studen
 
 ## Build correction
 First Wave 7 preview (8e95033d0e64f4b03043f108d451a225bebeaef4) was ERROR: full-site i18n audit detected six new static labels without English mappings. Added real mappings and anchored transfer status messages/confirmation, without disabling audit. Final Preview rebuild status to be checked.
+
+## Additional 12.6 preflight (after bilingual commit; local checkpoint for next wave)
+- Status conflicts by date: 2026-07-31 (2), 2026-08-13 (1), 2026-08-17 (1), 2026-08-21 (1).
+- Default workspace has no attendance lock keys or student-record keys; school workspace has 4 lock-session keys and 28 student-record keys. Both have 28 portal credential fields, and all 28 differ between matching canonical students. Only aggregate counts queried; no credential value was returned. Never choose or rotate credentials silently; reconcile which portal was actually issued before any migration. Existing credential/record/attendance history is unchanged.
+- Preserve school workspace records and locks, both original snapshots, and establish explicit protected credential policy. Transfer source code does not solve this merge; next phase is a read-only reconciliation plan with explicit conflict review.
