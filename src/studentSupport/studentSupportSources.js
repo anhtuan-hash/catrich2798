@@ -1,5 +1,6 @@
 import { supabase } from '../utils/supabase.js';
 import { normalizeStudentRef } from './studentSupportIdentity.js';
+import { loadVerifiedAssignedSchoolDirectory,normalizeVerifiedSupportSearch,matchDirectoryStudent,SCHOOL_ROSTER_CLASS } from '../utils/verifiedSchoolDirectory.js';
 
 function clean(value) {
   return String(value || '').trim();
@@ -18,19 +19,21 @@ export async function searchScopedStudents(query, limit = 30) {
   if (!supabase) throw new Error('Supabase chưa được cấu hình.');
   const p_query = clean(query);
   const p_limit = Math.max(1, Math.min(50, Number(limit) || 30));
-  const { data, error } = await supabase.rpc('bes_search_student_support_students', { p_query, p_limit });
-  if (error) throw error;
-  return Array.isArray(data) ? data : [];
+  const [response,directory]=await Promise.all([
+    supabase.rpc('bes_search_student_support_students',{p_query,p_limit}),
+    loadVerifiedAssignedSchoolDirectory(supabase),
+  ]);
+  if(response.error)throw response.error;
+  return normalizeVerifiedSupportSearch(directory,response.data);
 }
 
 export async function loadStudentSupportScope() {
-  if (!supabase) return { isHomeroomOwner: false, subjectClasses: [] };
-  const { data, error } = await supabase.rpc('get_my_assigned_school_classes');
-  if (error) throw error;
-  const classes = Array.isArray(data) ? data : [];
+  if (!supabase) return {isHomeroomOwner:false,subjectClasses:[]};
+  const directory=await loadVerifiedAssignedSchoolDirectory(supabase);
   return {
-    isHomeroomOwner: false,
-    subjectClasses: classes.map((item) => clean(item.class_name || item.className)).filter(Boolean),
+    isHomeroomOwner:directory.assignments.some(row=>row.type==='homeroom'),
+    subjectClasses:directory.assignments.filter(row=>row.type==='subject'||row.type==='managed').map(row=>row.className),
+    unavailableClasses:directory.unavailableClasses,
   };
 }
 
@@ -41,7 +44,7 @@ export async function loadStudent360Facts({ student = {}, workspaceId = '' } = {
   const code = clean(student.code || student.student_code || student.studentCode);
   const resolvedWorkspace = clean(workspaceId || student.workspaceId || student.workspace_id);
 
-  const [liveResult, observationsResult, scope] = await Promise.all([
+  const [liveResult, observationsResult, directory] = await Promise.all([
     resolvedWorkspace
       ? supabase.rpc('bes_get_student_support_student_360', {
           p_student_ref: studentRef,
@@ -49,7 +52,7 @@ export async function loadStudent360Facts({ student = {}, workspaceId = '' } = {
         })
       : Promise.resolve({ data: null, error: null }),
     supabase.from('student_support_teacher_observations').select('*').eq('student_ref', studentRef).order('observation_date', { ascending: false }).limit(120),
-    loadStudentSupportScope(),
+    loadVerifiedAssignedSchoolDirectory(supabase),
   ]);
 
   if (liveResult?.error) throw liveResult.error;
@@ -59,6 +62,14 @@ export async function loadStudent360Facts({ student = {}, workspaceId = '' } = {
 
   const live = liveResult?.data && typeof liveResult.data === 'object' ? liveResult.data : {};
   const liveStudent = live.student && typeof live.student === 'object' ? live.student : {};
+  if (resolvedWorkspace && !live.student) throw Error('Không xác minh được hồ sơ học sinh trong phạm vi được phép.');
+  if (SCHOOL_ROSTER_CLASS.test(clean(liveStudent.class_name)) && clean(liveStudent.school_year)===directory.year
+    && !matchDirectoryStudent(directory,liveStudent)) throw Error('Học sinh không thuộc danh sách chuẩn đang được cấp quyền.');
+  const scope={
+    isHomeroomOwner:directory.assignments.some(row=>row.type==='homeroom'),
+    subjectClasses:directory.assignments.filter(row=>row.type==='subject'||row.type==='managed').map(row=>row.className),
+    unavailableClasses:directory.unavailableClasses,
+  };
   const attendance = Array.isArray(live.attendance) ? live.attendance : [];
   const grades = Array.isArray(live.grades) ? live.grades : [];
   const conductRecords = Array.isArray(live.conduct_records) ? live.conduct_records : [];

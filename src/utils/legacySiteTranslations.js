@@ -1,5 +1,14 @@
 // Safe, exact-match translations for legacy UI chrome. Personal and authored content is never translated.
 export const LEGACY_SITE_EN = Object.freeze({
+  "Chưa xác minh được nguồn thống kê chuẩn Brian Team.": "The Brian Team master analytics source has not been verified.",
+  "Một số lớp chưa xác minh được danh sách chuẩn.": "Some master class rosters could not be verified.",
+  "Không có danh sách học sinh được cấp quyền.": "No authorized student roster is available.",
+  "Không tải được danh sách chuẩn Brian Team.": "Unable to load the Brian Team master roster.",
+  "Hãy chọn lớp chính khóa đúng tên trong danh sách chuẩn.": "Choose the official class name from the master roster.",
+  "Thông tin học sinh chưa khớp danh sách chuẩn. Hãy chọn lại học sinh.": "Student details do not match the master roster. Select the student again.",
+  "Không xác minh được danh sách chuẩn. Chưa thêm học sinh.": "The master roster could not be verified. The student has not been added.",
+  "Không xác minh được hồ sơ học sinh trong phạm vi được phép.": "The student profile could not be verified within your authorized scope.",
+  "Học sinh không thuộc danh sách chuẩn đang được cấp quyền.": "The student is not in your authorized master roster.",
   "Danh sách lớp được đồng bộ từ Brian Team. Có thể sửa hồ sơ, nhưng không thay đổi danh sách gốc tại đây.": "Class rosters are synchronized from Brian Team. You can edit student records, but not the master roster here.",
   "Danh sách và phân công lớp được quản lý tại Brian Team. Giáo viên chỉ cập nhật hồ sơ nghiệp vụ.": "Manage class rosters and assignments in Brian Team. Teachers can edit operational records only.",
   "Một số lớp chưa xác minh được danh sách chuẩn Brian Team. Đã tạm ẩn các lớp này.": "Some class rosters could not be verified in Brian Team; those classes are hidden temporarily.",

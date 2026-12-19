@@ -1,4 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { supabase as mainSchoolClient } from '../../utils/supabase.js';
+import { loadVerifiedAssignedSchoolDirectory, matchDirectoryStudent } from '../../utils/verifiedSchoolDirectory.js';
+import { normalizeSchoolClassName } from '../../utils/schoolClassRegistry.js';
 import { AttendancePanelHeading, AttendanceEmpty } from './AttendanceWorkspaceUI.jsx';
 import { attendanceSubjectKey, extraClassTypeLabel } from '../../utils/extraClassAttendance.js';
 import { roomForExtraClass, weekdaysForExtraClass } from '../../utils/extraClassSchedule2026.js';
@@ -203,6 +206,11 @@ export default function AttendanceClassManagementWorkspace({
   const [schoolStudents, setSchoolStudents] = useState([]);
   const [schoolRosterStatus, setSchoolRosterStatus] = useState('');
   const [schoolRosterRefresh, setSchoolRosterRefresh] = useState(0);
+  const [checkingEnrollment,setCheckingEnrollment]=useState(false);
+  const enrollmentRef=useRef({running:false});
+  enrollmentRef.current.form=addForm;
+  enrollmentRef.current.classId=selectedClass?.id;
+  enrollmentRef.current.visible=showAddStudent;
 
   // Preserve filters and the currently opened class without requiring another
   // data fetch. This survives a component remount caused by auth revalidation.
@@ -239,42 +247,57 @@ export default function AttendanceClassManagementWorkspace({
   }, [visibleDetailClassId, stateScope]);
 
   useEffect(() => {
-    if (!showAddStudent || !client || !manageDetailOpen || !selectedClass) return undefined;
-    let alive = true;
+    if (!showAddStudent) return undefined;
+    const reload=()=>setSchoolRosterRefresh(value=>value+1);
+    window.addEventListener('bes-class-roster-updated',reload);
+    window.addEventListener('bes-school-class-registry-updated',reload);
+    window.addEventListener('focus',reload);
+    return ()=>{window.removeEventListener('bes-class-roster-updated',reload);window.removeEventListener('bes-school-class-registry-updated',reload);window.removeEventListener('focus',reload);};
+  },[showAddStudent]);
+
+  useEffect(() => {
+    if (!showAddStudent || !manageDetailOpen || !selectedClass) return undefined;
+    let alive=true;
+    setSchoolStudents([]);
     setSchoolRosterStatus('Đang tải danh sách học sinh dùng chung…');
-    client.rpc('get_my_assigned_school_classes').then(({ data, error }) => {
-      if (!alive) return;
-      if (error) {
-        setSchoolStudents([]);
-        setSchoolRosterStatus('Không tải được danh sách chung. Vẫn có thể thêm thủ công.');
-        return;
-      }
-      const candidates = (Array.isArray(data) ? data : []).flatMap((row) => {
-        const className = String(row.class_name || row.class_payload?.className || '').trim();
-        const students = Array.isArray(row.class_payload?.students) ? row.class_payload.students : [];
-        return students.filter((student) => (
-          student?.active !== false
-          && student?.lifecycleStatus !== 'deleted'
-          && !student?.deletedAt
-        )).map((student) => ({
-          fullName: String(student.fullName || '').trim(),
-          code: String(student.code || '').trim(),
-          className,
-          birthDate: String(student.birthDate || '').trim(),
-          identity: String(student.rosterStudentId || student.code || student.id || '').trim(),
-        })).filter((student) => student.fullName && student.className);
-      });
-      setSchoolStudents(candidates);
-      setSchoolRosterStatus(candidates.length
-        ? `${candidates.length} học sinh từ các lớp được phân công`
-        : 'Không có danh sách học sinh được cấp quyền. Có thể thêm thủ công.');
-    }).catch(() => {
-      if (!alive) return;
+    loadVerifiedAssignedSchoolDirectory(mainSchoolClient).then(directory=>{
+      if(!alive)return;
+      setSchoolStudents(directory.students);
+      setSchoolRosterStatus(directory.unavailableClasses.length
+        ? 'Một số lớp chưa xác minh được danh sách chuẩn.'
+        : directory.students.length ? `${directory.students.length} học sinh từ các lớp được phân công` : 'Không có danh sách học sinh được cấp quyền.');
+    }).catch(()=>{
+      if(!alive)return;
       setSchoolStudents([]);
-      setSchoolRosterStatus('Mất kết nối danh sách chung. Có thể thêm thủ công.');
+      setSchoolRosterStatus('Không tải được danh sách chuẩn Brian Team.');
     });
-    return () => { alive = false; };
-  }, [showAddStudent, manageDetailOpen, selectedClass?.id, client, schoolRosterRefresh]);
+    return ()=>{alive=false;};
+  },[showAddStudent,manageDetailOpen,selectedClass?.id,schoolRosterRefresh]);
+
+  // An extra-class enrollment is distinct from a master-roster edit. For the
+  // 27 official school classes, recheck active master identity before saving.
+  // External classes keep their existing manual enrollment workflow.
+  async function submitVerifiedEnrollment(event){
+    event.preventDefault();
+    if(busy||enrollmentRef.current.running)return;
+    const rawClass=String(addForm.school_class_name||'').trim();
+    const schoolClass=normalizeSchoolClassName(rawClass);
+    if(!schoolClass)return addStudent(event);
+    if(schoolClass!==rawClass){setSchoolRosterStatus('Hãy chọn lớp chính khóa đúng tên trong danh sách chuẩn.');return;}
+    const selectedId=selectedClass?.id;
+    enrollmentRef.current.running=true;setCheckingEnrollment(true);
+    try{
+      const directory=await loadVerifiedAssignedSchoolDirectory(mainSchoolClient);
+      if(!enrollmentRef.current.visible||enrollmentRef.current.classId!==selectedId||enrollmentRef.current.form!==addForm)return;
+      const match=matchDirectoryStudent(directory,{...addForm,schoolYear:directory.year,identity:addForm.master_student_id});
+      if(!match || match.code!==String(addForm.student_code||'').trim() || match.fullName!==String(addForm.student_full_name||'').trim()){
+        setSchoolRosterStatus('Thông tin học sinh chưa khớp danh sách chuẩn. Hãy chọn lại học sinh.');return;
+      }
+      await addStudent(event);
+    }catch{
+      setSchoolRosterStatus('Không xác minh được danh sách chuẩn. Chưa thêm học sinh.');
+    }finally{enrollmentRef.current.running=false;setCheckingEnrollment(false);}
+  }
 
   const filteredSchoolStudents = useMemo(() => {
     const query = fold(schoolStudentQuery);
@@ -510,10 +533,10 @@ export default function AttendanceClassManagementWorkspace({
       ) : null}
 
       {showAddStudent ? (
-        <form className="attendance-manage-detail-add attendance-add-student" onSubmit={addStudent}>
-          <label><span>Mã HS</span><input value={addForm.student_code} onChange={(event) => setAddForm?.((current) => ({ ...current, student_code: event.target.value }))} placeholder="Có thể để trống" /></label>
-          <label><span>Họ và tên *</span><input value={addForm.student_full_name} onChange={(event) => setAddForm?.((current) => ({ ...current, student_full_name: event.target.value }))} required /></label>
-          <label><span>Lớp chính khóa *</span><input value={addForm.school_class_name} onChange={(event) => setAddForm?.((current) => ({ ...current, school_class_name: event.target.value }))} placeholder="Ví dụ 12.6" required /></label>
+        <form className="attendance-manage-detail-add attendance-add-student" onSubmit={submitVerifiedEnrollment}>
+          <label><span>Mã HS</span><input value={addForm.student_code} onChange={(event) => setAddForm?.((current) => ({ ...current, student_code: event.target.value, master_student_id: '' }))} placeholder="Có thể để trống" /></label>
+          <label><span>Họ và tên *</span><input value={addForm.student_full_name} onChange={(event) => setAddForm?.((current) => ({ ...current, student_full_name: event.target.value, master_student_id: '' }))} required /></label>
+          <label><span>Lớp chính khóa *</span><input value={addForm.school_class_name} onChange={(event) => setAddForm?.((current) => ({ ...current, school_class_name: event.target.value, master_student_id: '' }))} placeholder="Ví dụ 12.6" required /></label>
           <section className="attendance-school-student-lookup" aria-label="Tra cứu học sinh từ danh sách dùng chung">
             <div className="attendance-school-student-lookup__head">
               <strong>Chọn học sinh từ danh sách trường</strong>
@@ -532,6 +555,7 @@ export default function AttendanceClassManagementWorkspace({
                       student_code: student.code,
                       student_full_name: student.fullName,
                       school_class_name: student.className,
+                      master_student_id: student.identity,
                     }));
                     setSchoolStudentQuery('');
                   }}>
@@ -540,7 +564,7 @@ export default function AttendanceClassManagementWorkspace({
               ))}
             </div> : null}
           </section>
-          <div><button type="button" onClick={() => setShowAddStudent?.(false)}>Hủy</button><button type="submit" disabled={busy}><WorkspaceIcon name="plus" size={16} />Thêm vào lớp</button></div>
+          <div><button type="button" onClick={() => setShowAddStudent?.(false)}>Hủy</button><button type="submit" disabled={busy||checkingEnrollment}><WorkspaceIcon name="plus" size={16} />Thêm vào lớp</button></div>
         </form>
       ) : null}
 

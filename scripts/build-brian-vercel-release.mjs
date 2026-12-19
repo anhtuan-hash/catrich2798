@@ -8,6 +8,8 @@ const checks=[
   ['node',['--test','scripts/test-school-master-assignments.mjs']],
   ['node',['--test','scripts/test-master-gradebook-roster.mjs']],
   ['node',['--test','scripts/test-master-assigned-roster.mjs']],
+  ['node',['--test','scripts/test-master-consumers.mjs']],
+  ['node',['scripts/test-attendance-canonical-school-roster.mjs']],
   ['node',['scripts/test-assigned-school-class-bootstrap.mjs']],
   ['node',['scripts/test-gradebook-verified-roster.mjs']],
   ['node',['scripts/test-weekly-published-cleanup.mjs']],
