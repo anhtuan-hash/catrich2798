@@ -1,0 +1,56 @@
+name: Brian Master Data V2 - isolated PostgreSQL
+on:
+  push:
+    branches:
+      - feature/master-data-v2-integration-20261219
+    paths:
+      - '.github/workflows/master-data-v2-postgres-ci.yml'
+      - 'supabase/review/master-data-v2-*.sql'
+      - 'supabase/tests/master-data-v2/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: master-data-v2-postgres-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  postgres-contract:
+    if: github.ref == 'refs/heads/feature/master-data-v2-integration-20261219'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_USER: brian_ci
+          POSTGRES_PASSWORD: ci-only-disposable-not-a-secret
+          POSTGRES_DB: brian_master_ci
+        options: >-
+          --health-cmd "pg_isready -U brian_ci -d brian_master_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    steps:
+      # v4.2.2; pinned immutable revision; do not persist GitHub credentials.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compile and execute actual candidate SQL against disposable service
+        env:
+          CI_PG_CONTAINER: ${{ job.services.postgres.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CI_PG_CONTAINER"
+          run_sql() {
+            printf '\n== %s ==\n' "$1"
+            docker exec -i "$CI_PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U brian_ci -d brian_master_ci < "$1"
+          }
+          run_sql supabase/tests/master-data-v2/00-ci-schema.sql
+          run_sql supabase/review/master-data-v2-assigned-roster-read.sql
+          run_sql supabase/tests/master-data-v2/01-ci-policy-glue.sql
+          run_sql supabase/review/master-data-v2-roster-permission-gate.sql
+          run_sql supabase/review/master-data-v2-roster-rls-read-gate.sql
+          run_sql supabase/review/master-data-v2-atomic-transfer.sql
+          run_sql supabase/review/master-data-v2-atomic-import.sql
+          run_sql supabase/tests/master-data-v2/02-ci-acceptance.sql
