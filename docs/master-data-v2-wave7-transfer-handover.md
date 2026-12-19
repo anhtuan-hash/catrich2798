@@ -34,3 +34,14 @@
 4. Obtain separate production release authorization. No production change on this checkpoint.
 
 Weighted estimate: 85% implementation and review progress, not production acceptance. Remaining items include all authenticated database/browser tests and explicit publication.
+
+## 12.6 reconciliation evidence (additional read-only queries)
+The one ambiguous class is 12.6, the user's GVCN class. No student names, student IDs or individual status disclosures were retrieved.
+- `default`: 28 student rows, 161 attendance session keys, 0 conduct records; updated 2026-12-19 00:03 Vietnam time.
+- `school-12-6-2026-2027`: 28 student rows, 152 attendance keys, 73 conduct records.
+- Both sets of 28 students uniquely map to the 28 current active canonical students (0 ambiguous/unmatched). All 8,764 attendance mark rows map through local student ID to the canonical durable identity.
+- 150 session keys overlap, 11 only default, 2 only school workspace: 163 distinct sessions in the union. Raw JSON differs in all 150 shared sessions; comparing **status by master student and session** aligns 4,195/4,200 shared marks, with 5 differing statuses across 4 sessions. No missing-mark asymmetry in shared sessions.
+- Do not choose the newest payload or simply copy over the other. Preserve both source snapshots and existing IDs; reconcile locked sessions, attendance marks, notes, correction requests, conduct, parent/portal records and related IDs, then present the 5 disagreements for authorized review. No archive/write/deletion or selection has been performed.
+
+## Build correction
+First Wave 7 preview (8e95033d0e64f4b03043f108d451a225bebeaef4) was ERROR: full-site i18n audit detected six new static labels without English mappings. Added real mappings and anchored transfer status messages/confirmation, without disabling audit. Final Preview rebuild status to be checked.

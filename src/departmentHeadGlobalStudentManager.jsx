@@ -4,6 +4,7 @@ import { RotateCcw, Search, ShieldCheck, Trash2, UsersRound, X, Plus, RefreshCw,
 import { getCurrentUser } from './utils/auth.js';
 import { isDepartmentLeaderRole } from './utils/roles.js';
 import { isSupabaseConfigured, supabase } from './utils/supabase.js';
+import { translateLegacyUi } from './utils/globalI18n.js';
 import { currentSchoolYear } from './utils/gradebookAssignmentLifecycle.js';
 import {
   loadMasterRosters, commitMasterMutation, commitMasterTransfer, masterStudentActive, masterActiveCount, masterStudentId,
@@ -85,7 +86,7 @@ function StudentManagerPanel() {
   async function submitTransfer(event) {
     event.preventDefault();
     if (!loaded || busy || mode!=='active' || selected.length!==1 || !transferTarget || !transferReason.trim()) return;
-    if (!window.confirm('Chuyển học sinh từ lớp '+className+' sang lớp '+transferTarget+'? Hồ sơ lớp cũ, điểm và điểm danh được giữ nguyên.')) return;
+    if (!window.confirm(translateLegacyUi('Chuyển học sinh từ lớp '+className+' sang lớp '+transferTarget+'? Hồ sơ lớp cũ, điểm và điểm danh được giữ nguyên.',document.documentElement.lang==='en'?'en':'vi'))) return;
     setBusy(true);setWarning('');setMessage('');
     try {
       const result=await commitMasterTransfer(supabase,user,year,snapshot,className,transferTarget,selected[0],transferReason);

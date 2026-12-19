@@ -372,10 +372,39 @@ const COUNT_TERMS = Object.freeze({
 
 // Strictly anchored status strings. Captured names, file paths, class names and
 // counts are reused unchanged; unknown user-authored text is never translated.
+const MASTER_TRANSFER_EN = Object.freeze({
+  'Thêm, xóa mềm, khôi phục và chuyển lớp từ danh sách chuẩn dùng chung; không xóa điểm hay lịch sử học tập.':'Add, archive, restore and transfer students in the shared master roster; grades and learning history are preserved.',
+  'Lớp hiện tại':'Current class',
+  'Lớp đích *':'Destination class *',
+  'Chọn lớp đích':'Select destination class',
+  'Lý do chuyển lớp *':'Transfer reason *',
+  'Xác nhận chuyển lớp':'Confirm transfer',
+  'Đã chuyển lớp':'Transferred',
+  'Chưa tải đủ 27 lớp để xác minh chuyển lớp.':'Load all 27 classes to verify the transfer.',
+  'Chọn một lớp đích khác lớp hiện tại.':'Choose a destination other than the current class.',
+  'Thiếu danh sách chuẩn hoặc phiên bản lớp.':'Master roster or class revision unavailable.',
+  'Nhập lý do chuyển lớp (tối đa 500 ký tự).':'Enter a transfer reason (up to 500 characters).',
+  'Học sinh không còn hoạt động tại lớp nguồn.':'The student is no longer active in the source class.',
+  'Định danh hoặc mã học sinh xung đột giữa các lớp; cần đối chiếu.':'Student identity or code conflicts between classes; reconciliation is required.',
+  'Lớp đích có hồ sơ cũ cần đối chiếu trước khi chuyển.':'The destination has an existing record that must be reconciled before transfer.',
+  'Không có quyền chuyển lớp học sinh.':'You are not authorized to transfer students.',
+  'Máy chủ chưa hỗ trợ chuyển lớp an toàn.':'Secure class transfers are not yet supported by the server.',
+  'Chuyển lớp an toàn chưa được kích hoạt trên máy chủ. Không có thao tác chuyển lớp nào được thực hiện.':'Secure class transfers are not enabled on the server. No transfer was performed.',
+  'Chưa xác nhận được kết quả chuyển lớp. Tải lại trước khi thử lại.':'Transfer result not confirmed. Reload before trying again.',
+  'Máy chủ chưa xác nhận kết quả chuyển lớp. Tải lại danh sách trước khi thử lại.':'The server has not confirmed the transfer. Reload the roster before trying again.',
+  'Máy chủ đã xác nhận chuyển lớp. Chưa tải lại đủ danh sách; hãy tải lại trước khi thao tác tiếp.':'The server confirmed the transfer. The full roster could not be refreshed; reload before making further changes.',
+  'Hồ sơ đã chuyển lớp; hãy chuyển lại từ lớp hiện hành, không khôi phục trực tiếp.':'This membership was transferred; transfer back from the current class instead of restoring directly.',
+  'Hồ sơ đã chuyển lớp; cần đối chiếu danh sách hiện hành trước khi nhập.':'This membership was transferred; reconcile the current roster before importing.',
+});
+
 const DYNAMIC_UI = [
   [/^(\d+\.\d+) · (\d+) đang học · (\d+) ngừng học$/, m => m[1]+' · '+m[2]+' active · '+m[3]+' inactive'],
   [/^Đang học \((\d+)\)$/, m => 'Active ('+m[1]+')'],
   [/^Ngừng học \/ đã xóa \((\d+)\)$/, m => 'Inactive / archived ('+m[1]+')'],
+  [/^Ngừng học \/ đã chuyển \((\d+)\)$/, m => 'Inactive / transferred ('+m[1]+')'],
+  [/^Đã chuyển lớp · (\d+\.\d+)$/, m => 'Transferred · '+m[1]],
+  [/^Máy chủ đã xác nhận chuyển học sinh từ lớp (\d+\.\d+) sang lớp (\d+\.\d+)\.$/, m => 'The server confirmed the student transfer from class '+m[1]+' to '+m[2]+'.'],
+  [/^Chuyển học sinh từ lớp (\d+\.\d+) sang lớp (\d+\.\d+)\? Hồ sơ lớp cũ, điểm và điểm danh được giữ nguyên\.$/, m => 'Transfer the student from class '+m[1]+' to class '+m[2]+'? Previous class records, grades and attendance will be preserved.'],
   [/^Dự kiến (\d+)$/, m => 'Expected '+m[1]],
   [/^Đã lưu danh sách chuẩn của (\d+)\/(\d+) lớp\.$/, m => 'Saved master rosters for '+m[1]+'/'+m[2]+' classes.'],
 
@@ -416,6 +445,7 @@ const DYNAMIC_UI = [
 // Returning null tells the caller to preserve the original content untouched.
 export function lookupLegacyUiEnglish(source) {
   if (!source || typeof source !== 'string') return null;
+  if (Object.hasOwn(MASTER_TRANSFER_EN, source)) return MASTER_TRANSFER_EN[source];
   if (Object.hasOwn(WEEKLY_DAILY_EN, source)) return WEEKLY_DAILY_EN[source];
   if (Object.hasOwn(JUDGING_UI_EN, source)) return JUDGING_UI_EN[source];
   if (Object.hasOwn(LEGACY_SITE_EN, source)) return LEGACY_SITE_EN[source];
