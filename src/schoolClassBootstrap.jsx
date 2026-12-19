@@ -121,6 +121,7 @@ function SchoolClassRegistryPanel() {
   const [registry, setRegistryState] = useState(() => normalizeRegistryPayload(createDefaultSchoolClassRegistry()));
   const [accounts, setAccounts] = useState([]);
   const [canonical, setCanonical] = useState(new Map());
+  const [canonicalReload, setCanonicalReload] = useState(0);
   const [canonicalError, setCanonicalError] = useState('');
   const [importing, setImporting] = useState(false);
   const [grade, setGrade] = useState('all');
@@ -163,7 +164,7 @@ function SchoolClassRegistryPanel() {
 
   useEffect(() => {
     if (!user?.id) return undefined;
-    let alive = true, version = 0;
+    let alive = true, version = 0, refreshTimer;
     const reload = async () => {
       const ticket = ++version;
       try {
@@ -174,13 +175,15 @@ function SchoolClassRegistryPanel() {
       }
     };
     reload();
-    window.addEventListener('bes-class-roster-updated',reload);
-    window.addEventListener('bes-school-class-registry-updated',reload);
-    return () => {alive = false;window.removeEventListener('bes-class-roster-updated',reload);window.removeEventListener('bes-school-class-registry-updated',reload);};
-  }, [user?.id]);
+    const scheduleReload = () => { ++version; clearTimeout(refreshTimer); refreshTimer = setTimeout(reload, 100); };
+    window.addEventListener('bes-class-roster-updated',scheduleReload);
+    window.addEventListener('bes-school-class-registry-updated',scheduleReload);
+    return () => {alive = false;clearTimeout(refreshTimer);window.removeEventListener('bes-class-roster-updated',scheduleReload);window.removeEventListener('bes-school-class-registry-updated',scheduleReload);};
+  }, [user?.id,canonicalReload]);
 
   const reloadAssignments = async () => {
-    if(!user || busyRef.current) return;
+    if(!user || busyRef.current || importing) return;
+    setCanonicalReload(v=>v+1);
     busyRef.current=true;setSaving(true);setAssignmentReady(false);
     try {
       const cloud=await loadMasterAssignments(isSupabaseConfigured ? supabase:null,user);
@@ -290,12 +293,14 @@ function SchoolClassRegistryPanel() {
       const confirmed = window.confirm(`Nhập danh sách chuẩn: thêm ${plan.added}, sửa ${plan.updated}, bỏ qua ${plan.skippedInactive} hồ sơ ngừng học; ${plan.plans.length} lớp có thay đổi. Không xóa học sinh vắng trong Excel, không sửa phân công hoặc điểm. Tiếp tục?`);
       if (!confirmed) {setMessage('Đã hủy, chưa ghi dữ liệu.');return;}
       const result = await commitMasterImport(supabase,user,year,snapshot,plan);
-      setCanonical(result.snapshot);
+      setCanonical(result.snapshot||new Map());
+      setCanonicalError(result.refreshWarning||'');
       for (const className of result.completed) window.dispatchEvent(new CustomEvent('bes-class-roster-updated',{detail:{className,schoolYear:year}}));
-      setMessage(`Đã lưu danh sách chuẩn của ${result.completed.length}/${plan.plans.length} lớp.`);
-      setWarning([...parsed.warnings,...(result.failed?[`Dừng tại lớp ${result.failed}: ${result.message}. Các lớp chưa xử lý không bị thay đổi. Tải lại và nhập lại nếu cần.`]:[])].join(' '));
+      setMessage(`Đã xác nhận nhập toàn bộ ${result.completed.length}/${plan.plans.length} lớp trong một giao dịch.`);
+      setWarning([...parsed.warnings,...(result.refreshWarning?[result.refreshWarning]:[])].join(' '));
     } catch(error) {
       setWarning(error?.message || 'Không thể nhập tệp Excel.');setMessage('');
+      if(/Chưa xác nhận|Máy chủ chưa xác nhận/.test(error?.message||'')){setCanonical(new Map());setCanonicalError('Tải lại danh sách để xác minh kết quả nhập.');}
     } finally {
       setImporting(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -316,7 +321,7 @@ function SchoolClassRegistryPanel() {
           <input ref={fileRef} hidden type="file" accept=".xlsx,.xls" onChange={(event) => importWorkbook(event.target.files?.[0])} />
           <button type="button" disabled={!assignmentReady || saving} onClick={lockAllCurrentAssignments}><Lock /> Khóa các phân công đã có</button>
           <button type="button" disabled={importing} onClick={() => fileRef.current?.click()}><Upload /> Nhập danh sách chuẩn</button>
-          <button type="button" disabled={saving} onClick={reloadAssignments}><RefreshCw /> Tải lại</button>
+          <button type="button" disabled={saving || importing} onClick={reloadAssignments}><RefreshCw /> Tải lại</button>
           <span>{saving ? <RefreshCw className="scr-spin" /> : <CheckCircle2 />}{saving ? 'Đang lưu' : assignmentReady ? 'Đã sẵn sàng' : 'Chưa đồng bộ'}</span>
         </div>
       </header>

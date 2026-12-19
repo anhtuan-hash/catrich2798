@@ -126,6 +126,7 @@ export function planMasterImport(snapshot, parsed, makeId = () => crypto.randomU
   const existing = new Map();
   for (const [className, record] of snapshot) {
     uniqueRows(record.students);
+    if(record.students.some(student=>!text(student.rosterStudentId)))throw Error('Cần định danh chuẩn cho toàn bộ hồ sơ trước khi nhập.');
     for (const student of record.students) {
       const code = codeKey(student.code);
       if (!code) continue;
@@ -142,7 +143,7 @@ export function planMasterImport(snapshot, parsed, makeId = () => crypto.randomU
     }
   }
   const allIds=new Set([...snapshot.values()].flatMap(record=>record.students.map(identityKey)));
-  const seen = new Set(), plans = [];
+  const seen = new Set(), plans = [], entries = [];
   let added = 0, updated = 0, skippedInactive = 0;
   for (const [className,incoming] of Object.entries(parsed?.rosters || {})) {
     const record = snapshot.get(className);
@@ -151,6 +152,10 @@ export function planMasterImport(snapshot, parsed, makeId = () => crypto.randomU
     for (const row of incoming) {
       const code = text(row.code), key = codeKey(code), fullName = text(row.fullName);
       if (!key || !fullName) throw new Error('Lớp '+className+': mỗi học sinh trong tệp cần mã và họ tên.');
+      const birthDate=text(row.birthDate),gender=text(row.gender);
+      if(code.length>100||fullName.length>300||birthDate.length>100||gender.length>100)throw Error('Thông tin học sinh vượt giới hạn nhập.');
+      entries.push({class_name:className,code,full_name:fullName,birth_date:birthDate,gender});
+      if(entries.length>2000)throw Error('Tệp vượt giới hạn 2.000 học sinh mỗi lần nhập.');
       if (seen.has(key)) throw new Error('Tệp có mã học sinh trùng giữa các lớp hoặc dòng.');
       seen.add(key);
       const previous = existing.get(key);
@@ -180,24 +185,63 @@ export function planMasterImport(snapshot, parsed, makeId = () => crypto.randomU
     uniqueRows(students);
     if (changed) plans.push({record,students,changed});
   }
-  return {plans,added,updated,skippedInactive};
+  if(new TextEncoder().encode(JSON.stringify(entries)).length>900000)throw Error('Dữ liệu nhập vượt giới hạn dung lượng.');
+  return {plans,added,updated,skippedInactive,entries};
 }
 
+// Submit the confirmed minimal spreadsheet rows and all 27 revisions as ONE
+// server-side transaction. No per-class direct updates or automatic retry.
 export async function commitMasterImport(client,user,year,snapshot,planned) {
-  if (!user?.id || !['admin','department_head'].includes(user.role)) throw new Error('Không có quyền nhập danh sách chuẩn.');
-  const latest = await loadMasterRosters(client,year);
-  if(latest.size!==snapshot.size || [...snapshot].some(([name,row])=>latest.get(name)?.updated_at!==row.updated_at))
-    throw new Error('Danh sách vừa thay đổi. Hãy đọc lại tệp và xác nhận.');
-  const completed = [];
-  for (const plan of planned.plans) {
-    const {data,error} = await client.from('bes_class_rosters')
-      .update({students:plan.students,updated_by:user.id,updated_at:new Date().toISOString()})
-      .eq('roster_key',plan.record.roster_key).eq('updated_at',plan.record.updated_at)
-      .select('roster_key,class_name,school_year,students,updated_at').maybeSingle();
-    if (error || !data) return {completed,failed:plan.record.class_name,message:error?.message||'Phiên bản đã thay đổi.',snapshot:latest};
-    latest.set(data.class_name,data); completed.push(data.class_name);
+  if (!client || !user?.id || user.approved===false || !['admin','department_head'].includes(user.role))
+    throw new Error('Không có quyền nhập danh sách chuẩn.');
+  if(typeof client.rpc!=='function')throw Error('Máy chủ chưa hỗ trợ nhập danh sách nguyên tử.');
+  if(!(snapshot instanceof Map)||snapshot.size!==classes.size||!Array.isArray(planned?.entries))
+    throw Error('Chưa xác minh đủ 27 danh sách hoặc nội dung nhập.');
+  const rosters={},revisions={};
+  for(const [name,row] of snapshot){
+    if(!row?.updated_at||row.roster_key!==masterRosterKey(year,name)||row.school_year!==year)
+      throw Error('Danh sách chưa có phiên bản chuẩn.');
+    revisions[name]=row.updated_at;
   }
-  return {completed,failed:null,snapshot:latest};
+  // Rebuild the preview from its permitted fields; do not trust replacement
+  // roster arrays or client-generated IDs. Server recomputes the same changes.
+  for(const entry of planned.entries){
+    if(!classes.has(entry.class_name))throw Error('Lớp nhập không hợp lệ.');
+    (rosters[entry.class_name]??=[]).push({code:entry.code,fullName:entry.full_name,birthDate:entry.birth_date,gender:entry.gender});
+  }
+  const plan=planMasterImport(snapshot,{rosters});
+  const expectedClasses=plan.plans.map(p=>p.record.class_name).sort();
+  const priorClasses=(planned.plans||[]).map(p=>p.record.class_name).sort();
+  if(plan.added!==planned.added||plan.updated!==planned.updated||plan.skippedInactive!==planned.skippedInactive
+    || JSON.stringify(expectedClasses)!==JSON.stringify(priorClasses))
+    throw Error('Nội dung xác nhận không còn khớp; hãy đọc lại tệp.');
+  if(!expectedClasses.length)return {committed:true,completed:[],snapshot,added:0,updated:0,skippedInactive:plan.skippedInactive};
+  let response;
+  try{response=await client.rpc('bes_master_import_rosters_v2',{
+    p_year:year,p_revisions:revisions,p_rows:plan.entries,
+    p_expected_added:plan.added,p_expected_updated:plan.updated,p_expected_skipped:plan.skippedInactive,p_expected_classes:expectedClasses
+  });}catch{throw Error('Chưa xác nhận được kết quả nhập. Tải lại danh sách trước khi thử lại.');}
+  const {data,error}=response||{};
+  if(error){
+    if(['PGRST202','42883'].includes(error.code))throw Error('Nhập danh sách nguyên tử chưa được kích hoạt trên máy chủ. Không có lớp nào được ghi.');
+    if(error.code==='40001')throw Error('Phiên bản danh sách đã thay đổi; thao tác nhập bị hủy. Hãy đọc lại tệp.');
+    if(error.code==='42501')throw Error('Không đủ quyền nhập toàn bộ danh sách chuẩn; thao tác bị hủy.');
+    if(['22023','23505','23514'].includes(error.code))throw Error('Dữ liệu hoặc định danh không hợp lệ; thao tác nhập bị hủy. Hãy đối chiếu tệp.');
+    throw Error('Chưa xác nhận được kết quả nhập. Tải lại danh sách trước khi thử lại.');
+  }
+  if(data?.version!==1||data.committed!==true||!Array.isArray(data.changed_classes)
+    || JSON.stringify([...data.changed_classes].sort())!==JSON.stringify(expectedClasses)
+    || data.added!==plan.added||data.updated!==plan.updated||data.skipped_inactive!==plan.skippedInactive)
+    throw Error('Máy chủ chưa xác nhận đầy đủ kết quả nhập. Tải lại trước khi thử lại.');
+  const confirmed={committed:true,completed:expectedClasses,added:plan.added,updated:plan.updated,skippedInactive:plan.skippedInactive};
+  try{
+    const fresh=await loadMasterRosters(client,year);
+    if(fresh.size!==classes.size||expectedClasses.some(name=>fresh.get(name)?.updated_at===snapshot.get(name)?.updated_at))
+      throw Error('Chưa có phiên bản mới của toàn bộ lớp đã nhập.');
+    return {...confirmed,snapshot:fresh};
+  }catch{
+    return {...confirmed,snapshot:null,refreshWarning:'Máy chủ đã xác nhận lưu toàn bộ các lớp. Chưa tải lại đủ danh sách; hãy tải lại trước khi thao tác tiếp.'};
+  }
 }
 
 // A move keeps the historical membership in the old class and activates the

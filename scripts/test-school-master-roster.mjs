@@ -70,11 +70,90 @@ test('stale versions prevent writes',async()=>{
   const c=mockClient(other);await assert.rejects(()=>commitMasterMutation(c,{id:'actor',role:'admin'},year,s,cls,{type:'delete',ids:['fixture-001']}),/vừa thay đổi/);
   assert.equal(c.updates.length,0);
 });
-test('batch import clearly returns failed class, no false success',async()=>{
-  const s=make(), c=mockClient(s,{fail:true});
-  const plan=planMasterImport(s,{rosters:{[cls]:[{code:'T001',fullName:'Renamed'}]}});
-  const result=await commitMasterImport(c,{id:'actor',role:'admin'},year,s,plan);
-  assert.equal(result.failed,cls);assert.deepEqual(result.completed,[]);
+test('atomic import uses one RPC with minimal rows and all 27 revisions, no direct updates',async()=>{
+ const s=make(),plan=planMasterImport(s,{rosters:{'10.1':[{code:'T003',fullName:'New',notes:'not sent',rosterStudentId:'not sent'}],[cls]:[{code:'T001',fullName:'Renamed'},{code:'T002',fullName:'Inactive'}]}},()=> 'preview-only-id');
+ const next=make();
+ for(const item of plan.plans)next.set(item.record.class_name,{...item.record,updated_at:'v2',students:item.students.map(r=>r.rosterStudentId==='preview-only-id'?{...r,rosterStudentId:'server-id'}:r)});
+ const c=mockClient(next);let calls=0;
+ c.rpc=async(name,args)=>{
+  calls++;assert.equal(name,'bes_master_import_rosters_v2');assert.equal(Object.keys(args.p_revisions).length,27);
+  assert.ok(Object.values(args.p_revisions).every(v=>v==='v1'));
+  assert.deepEqual(args.p_expected_classes,['10.1','11.3']);
+  assert.deepEqual(args.p_rows[0],{class_name:'10.1',code:'T003',full_name:'New',birth_date:'',gender:''});
+  assert.equal(args.p_expected_added,1);assert.equal(args.p_expected_updated,1);assert.equal(args.p_expected_skipped,1);
+  return {data:{version:1,committed:true,changed_classes:['11.3','10.1'],added:1,updated:1,skipped_inactive:1},error:null};
+ };
+ const result=await commitMasterImport(c,{id:'actor',role:'admin'},year,s,plan);
+ assert.equal(calls,1);assert.deepEqual(c.updates,[]);assert.equal(result.committed,true);assert.deepEqual(result.completed,['10.1','11.3']);
+ assert.equal(result.snapshot.get('10.1').students[0].rosterStudentId,'server-id');
+ assert.equal(result.snapshot.get(cls).students[0].notes,'preserve');assert.equal(result.snapshot.get(cls).students[1].active,false);
+});
+const importPlan=s=>planMasterImport(s,{rosters:{[cls]:[{code:'T001',fullName:'Renamed'}]}});
+const actor={id:'actor',role:'admin',approved:true};
+const ack={version:1,committed:true,changed_classes:[cls],added:0,updated:1,skipped_inactive:0};
+test('stale batch import is rejected with no direct writes or retry',async()=>{
+ const s=make(),c=mockClient(s);let calls=0;c.rpc=async()=>{calls++;return {data:null,error:{code:'40001'}}};
+ await assert.rejects(()=>commitMasterImport(c,actor,year,s,importPlan(s)),/đã thay đổi/);
+ assert.equal(calls,1);assert.deepEqual(c.updates,[]);
+});
+test('missing RPC fails closed without fallback',async()=>{
+ const s=make(),c=mockClient(s);await assert.rejects(()=>commitMasterImport(c,actor,year,s,importPlan(s)),/chưa hỗ trợ/);
+ c.rpc=async()=>({data:null,error:{code:'PGRST202'}});
+ await assert.rejects(()=>commitMasterImport(c,actor,year,s,importPlan(s)),/chưa được kích hoạt/);
+ assert.deepEqual(c.updates,[]);
+});
+test('partial or ambiguous import receipt is never success and never retried',async()=>{
+ const s=make();let calls=0;
+ const c={rpc:async()=>{calls++;return {data:{...ack,changed_classes:[]},error:null}},from:()=>{throw Error('unexpected refresh')}};
+ await assert.rejects(()=>commitMasterImport(c,actor,year,s,importPlan(s)),/chưa xác nhận đầy đủ/);
+ c.rpc=async()=>{calls++;throw Error('network')};
+ await assert.rejects(()=>commitMasterImport(c,actor,year,s,importPlan(s)),/Chưa xác nhận/);
+ assert.equal(calls,2);
+});
+test('confirmed import with stale or unavailable refresh preserves acknowledgement but disables snapshot',async()=>{
+ const s=make(),c=mockClient(s);c.rpc=async()=>({data:ack,error:null});
+ const result=await commitMasterImport(c,actor,year,s,importPlan(s));
+ assert.equal(result.committed,true);assert.equal(result.snapshot,null);assert.match(result.refreshWarning,/đã xác nhận/);
+ c.from=()=>{throw Error('offline')};const offline=await commitMasterImport(c,actor,year,s,importPlan(s));
+ assert.equal(offline.committed,true);assert.equal(offline.snapshot,null);
+});
+test('unapproved or teacher, incomplete directory, and altered preview fail before RPC',async()=>{
+ const s=make(),c=mockClient(s);let calls=0;c.rpc=async()=>{calls++;throw Error('unexpected')};
+ const p=importPlan(s);await assert.rejects(()=>commitMasterImport(c,{...actor,approved:false},year,s,p),/Không có quyền/);
+ await assert.rejects(()=>commitMasterImport(c,{...actor,role:'teacher'},year,s,p),/Không có quyền/);
+ const incomplete=make();incomplete.delete('10.1');await assert.rejects(()=>commitMasterImport(c,actor,year,incomplete,p),/đủ 27/);
+ const unversioned=make();unversioned.get(cls).updated_at='';await assert.rejects(()=>commitMasterImport(c,actor,year,unversioned,p),/phiên bản/);
+ await assert.rejects(()=>commitMasterImport(c,actor,year,s,{...p,added:3}),/không còn khớp/);
+ assert.equal(calls,0);
+});
+test('import rejects missing durable identity, unbounded payload, duplicate code',()=>{
+ const s=make();delete s.get(cls).students[0].rosterStudentId;
+ assert.throws(()=>importPlan(s),/định danh/);
+ assert.throws(()=>planMasterImport(make(),{rosters:{[cls]:[{code:'T001',fullName:'a'.repeat(301)}]}}),/giới hạn/);
+ assert.throws(()=>planMasterImport(make(),{rosters:{[cls]:[{code:'T001',fullName:'A'},{code:'t001',fullName:'Again'}]}}),/trùng/);
+ let i=0;assert.throws(()=>planMasterImport(make(),{rosters:{[cls]:Array.from({length:2001},(_,n)=>({code:'U'+n,fullName:'Fixture'}))}},()=> 'new-'+(++i)),/2.000/);
+});
+test('unchanged import reports no writes',async()=>{
+ const s=make(),c=mockClient(s);let calls=0;c.rpc=async()=>{calls++;throw Error('unexpected')};
+ const plan=planMasterImport(s,{rosters:{[cls]:[{code:'T001',fullName:'Fixture A'}]}});
+ const result=await commitMasterImport(c,actor,year,s,plan);assert.equal(result.committed,true);assert.deepEqual(result.completed,[]);assert.equal(calls,0);
+});
+test('review import SQL has deterministic whole-school lock, recomputed preview and one transactional write loop',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const sql=readFileSync(new URL('../supabase/review/master-data-v2-atomic-import.sql',import.meta.url),'utf8');
+ assert.match(sql,/SECURITY INVOKER SET search_path TO ''/);assert.doesNotMatch(sql,/SECURITY DEFINER/);
+ assert.match(sql,/p.approved=true AND p.role IN \('admin','department_head'\)/);
+ assert.match(sql,/ORDER BY r.roster_key FOR UPDATE/);assert.match(sql,/v_lock_count<>27/);
+ assert.match(sql,/p_revisions->>r.class_name/);assert.match(sql,/gen_random_uuid\(\)/);
+ assert.ok(sql.indexOf('ORDER BY r.roster_key FOR UPDATE')<sql.indexOf('UPDATE public.bes_class_rosters'));
+ assert.ok(sql.indexOf('Server import plan differs')<sql.indexOf('UPDATE public.bes_class_rosters'));
+ assert.doesNotMatch(sql,/DELETE FROM|TRUNCATE/);assert.match(sql,/FROM PUBLIC,anon/);
+});
+test('class management UI reloads roster as well as assignments and does not report partial success',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const ui=readFileSync(new URL('../src/schoolClassBootstrap.jsx',import.meta.url),'utf8');
+ assert.match(ui,/setCanonicalReload\(v=>v\+1\)/);assert.match(ui,/\[user\?\.id,canonicalReload\]/);
+ assert.match(ui,/setCanonical\(result.snapshot\|\|new Map\(\)\)/);assert.doesNotMatch(ui,/result.failed/);
 });
 
 const destination='10.1';
