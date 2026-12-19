@@ -76,3 +76,13 @@ jobs:
           test "$transfer_status" = 0
           test "$import_status" = 0
           run_sql supabase/tests/master-data-v2/05-ci-concurrent-verify.sql
+          run_sql supabase/tests/master-data-v2/06-ci-full-schema-shape.sql
+          run_sql supabase/review/master-data-v2-assignment-projection.sql
+          run_sql supabase/review/master-data-v2-block-legacy-permanent-delete.sql
+          run_sql supabase/review/master-data-v2-homeroom-entry.sql
+          run_sql supabase/review/master-data-v2-homeroom-revocation.sql
+          run_sql supabase/review/master-data-v2-homeroom-reconciliation.sql
+          run_sql supabase/review/master-data-v2-student-support-scope.sql
+          run_sql supabase/review/master-data-v2-weekly-canonical-read.sql
+          run_sql supabase/review/master-data-v2-weekly-assignment-scope.sql
+          run_sql supabase/tests/master-data-v2/07-ci-full-acceptance.sql

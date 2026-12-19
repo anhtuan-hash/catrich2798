@@ -787,7 +787,7 @@ export default function HomeroomWorkspace({ language = 'vi', currentUser }) {
         {choices.length>0&&<div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:16}} aria-label={languageText.choose}>
           {choices.filter(w=>w.status==='active').map(w=><button key={w.id} type="button" onClick={()=>{
             delete window.__besAssignedHomeroomWorkspaceId;setCurrentHomeroomWorkspaceId(currentUser,w.id);setWorkspaceId(w.id);setAccessRetry(x=>x+1);
-          }}>{w.className||w.id}</button>)}
+          }}>{w.className||w.id}{choices.filter(other=>other.status==='active'&&other.className===w.className).length>1?' · '+w.id:''}</button>)}
         </div>}</>}
       </section>
     </div>;

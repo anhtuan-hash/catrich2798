@@ -48,6 +48,7 @@ BEGIN
    SELECT w.workspace_id,w.updated_at,w.status,w.payload
    FROM public.bes_homeroom_workspaces w CROSS JOIN input i
    WHERE w.owner_id=i.actor AND w.school_year=i.school_year AND w.class_name=i.class_name AND w.status<>'archived'
+      AND w.payload#>>'{classProfile,classType}'='homeroom'
  ), pair AS (
    SELECT row_number() OVER(ORDER BY workspace_id)::int AS side,workspace_id,updated_at,payload
    FROM candidates

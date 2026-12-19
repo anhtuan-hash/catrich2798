@@ -606,6 +606,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $$
  single_assignment AS (SELECT min(name) AS name FROM eligible HAVING count(*)=1),
  existing AS (SELECT w.workspace_id,w.class_name FROM public.bes_homeroom_workspaces w JOIN single_assignment s ON s.name=w.class_name
  WHERE w.owner_id=auth.uid() AND w.school_year=public.bes_current_school_year() AND w.status='active'
+ AND w.payload#>>'{classProfile,classType}'='homeroom'
  AND brian_homeroom_guard.owner_active(w.owner_id,w.workspace_id,w.class_name,w.school_year,w.status,w.payload)),
  base AS (SELECT s.name,'school-'||regexp_replace(lower(s.name||'-'||public.bes_current_school_year()),'[^a-z0-9]+','-','g') AS base_id FROM single_assignment s),
  choices AS (SELECT b.name,CASE WHEN n=0 THEN b.base_id ELSE b.base_id||'-reassigned-'||n::text END AS id,n FROM base b CROSS JOIN generate_series(0,100)n),
