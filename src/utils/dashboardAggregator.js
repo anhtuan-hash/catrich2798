@@ -16,6 +16,7 @@ import {
 } from './workHubDelivery.js';
 import { loadVerifiedAssignedSchoolDirectory, schoolYearInVietnam } from './verifiedSchoolDirectory.js';
 import { isOfficialDashboardClass, summarizeDashboardMasterHomeroom } from './dashboardMasterHomeroom.js';
+import { fetchHomeroomAccess,localWorkspaceAllowed,HOMEROOM_ACCESS_EVENT } from './homeroomAccess.js';
 import { isAdminRole, isDepartmentLeaderRole } from './roles.js';
 import { dashboardDayOffset, dashboardLocalDayKey, isDashboardActionableTask, isDashboardSchedule, isDashboardTeachingPeriod } from './dashboardClassification.js';
 
@@ -57,6 +58,7 @@ const WORK_DASHBOARD_COLUMNS = [
 export const DASHBOARD_REFRESH_EVENT = 'bes-work-dashboard-refresh';
 export const DASHBOARD_SOURCE_EVENTS = [
   HOMEROOM_STORE_EVENT,
+  HOMEROOM_ACCESS_EVENT,
   'bes-class-roster-updated',
   'bes-school-class-registry-updated',
   APP_USAGE_EVENT,
@@ -365,6 +367,8 @@ async function loadHomeroom(user, now) {
   const id = getCurrentHomeroomWorkspaceId(user);
   const workspace = loadLocalHomeroomWorkspace(user, id);
   if (!workspace) return { workspace: null, source: 'empty' };
+  const access=await fetchHomeroomAccess(getRuntimeClient(),user);
+  if(!localWorkspaceAllowed(access,workspace))return {workspace:null,source:'homeroom-access-revoked'};
   if (!isOfficialDashboardClass(workspace)) return { workspace, source: 'local-private-summary' };
   if (workspace.classProfile?.schoolYear !== schoolYearInVietnam(now)) return { workspace: null, source: 'historical' };
   // Failed verification must not expose a cached official roster or class timeline

@@ -114,7 +114,7 @@ FOR EACH STATEMENT EXECUTE FUNCTION brian_homeroom_guard.record_revocations();
 -- can bypass the old-row gate. Subject -> GVCN allowed only via new-row RLS
 -- with actual homeroom assignment; no GVCN -> subject private-data conversion.
 CREATE FUNCTION brian_homeroom_guard.protect_identity()
-RETURNS trigger LANGUAGE plpgsql SET search_path TO '' AS $$
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $$
 BEGIN
  IF brian_homeroom_guard.is_school(OLD.workspace_id,OLD.class_name,OLD.payload) THEN
    IF NEW.owner_id IS DISTINCT FROM OLD.owner_id OR NEW.workspace_id IS DISTINCT FROM OLD.workspace_id

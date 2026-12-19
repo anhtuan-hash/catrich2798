@@ -101,3 +101,11 @@ test('Student Support source must remain actively assigned; former GVCN cannot r
  assert.equal((source.match(/brian_homeroom_guard\.owner_active/g)||[]).length,2);
  assert.equal((source.match(/NOT brian_homeroom_guard\.is_school/g)||[]).length,2);
 });
+
+test('Dashboard checks revoked workspace ID as well as current class assignment before using local history',()=>{
+ const src=read('src/utils/dashboardAggregator.js');
+ assert.match(src,/fetchHomeroomAccess\(getRuntimeClient\(\),user\)/);
+ assert.match(src,/localWorkspaceAllowed\(access,workspace\)/);
+ assert.match(src,/HOMEROOM_ACCESS_EVENT/);
+ assert.ok(src.indexOf('localWorkspaceAllowed(access,workspace)')<src.indexOf("source: 'local-private-summary'"));
+});
