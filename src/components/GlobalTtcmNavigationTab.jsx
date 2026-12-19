@@ -26,6 +26,7 @@ import './GlobalTtcmTeacherHistory.css';
 import './GlobalTtcmTeacherReaderV2.css';
 import './GlobalTtcmColorfulScheduleV2.css';
 import './TtcmStandaloneApp.css';
+import './TtcmLilacTheme.css';
 
 const WORK_ITEM_COLUMNS = 'id,title,description,item_type,status,priority,visibility,owner_id,created_by,assignee_ids,watcher_ids,due_at,attachments,metadata,source_module,created_at,updated_at,submitted_at,reviewed_at,completed_at';
 const LOCAL_FEED_PREFIX = 'bes-ttcm-feed-v1';
@@ -778,7 +779,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
   const panel = open && pageHost ? createPortal(
     <div className="ttcm-app-page" data-global-motion-isolate="true">
       <header className="ttcm-app-hero" data-av-dashboard-size="true">
-        <img className="ttcm-app-art" src="/assets/hue-editorial/collection-2026/10-phu-van-lau.webp" srcSet="/assets/hue-editorial/collection-2026/10-phu-van-lau.webp 1x, /assets/hue-editorial/collection-2026/10-phu-van-lau@2x.webp 2x" alt="" decoding="async" />
+        <img className="ttcm-app-art" src="/assets/hue-editorial/collection-2026/21-ngo-mon-hoa-tim.webp" srcSet="/assets/hue-editorial/collection-2026/21-ngo-mon-hoa-tim.webp 1x, /assets/hue-editorial/collection-2026/21-ngo-mon-hoa-tim@2x.webp 2x" alt="" decoding="async" />
         <div className="ttcm-app-copy">
           <span>{language === 'en' ? 'DEPARTMENT CHANNEL · AUGUSTVERSE' : 'KÊNH CHUYÊN MÔN · AUGUSTVERSE'}</span>
           <h1>{language === 'en' ? 'Department Channel' : 'Kênh TTCM'}</h1>

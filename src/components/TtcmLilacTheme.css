@@ -1,0 +1,126 @@
+/* Kênh TTCM — lilac editorial theme (scoped to .ttcm-app-page, loaded after TtcmStandaloneApp.css) */
+html body #root#root#root#root .ttcm-app-page{
+  --te-paper:#ffffff;--te-bg:#f6f2fb;--te-ink:#2b2149;--te-muted:#6c6584;--te-rule:#e7def3;
+  --te-accent:#7a3e9d;--te-tint:#f1e8f9;--te-alert:#d23c4b;
+  --te-shadow:0 10px 30px -18px rgba(74,40,120,.35),0 2px 6px -3px rgba(74,40,120,.12);
+  --te-radius:18px;
+  color:var(--te-ink);gap:16px;
+}
+
+/* Hero */
+html body #root#root#root#root .ttcm-app-page .ttcm-app-hero{
+  border:0;border-radius:var(--te-radius);background:linear-gradient(180deg,#fbf8fe 0%,#f3ecfa 100%);
+  flex-direction:column;align-items:flex-start;gap:22px;min-height:clamp(220px,26vw,300px);
+  padding:clamp(22px,3vw,40px);box-shadow:var(--te-shadow)
+}
+html body #root#root#root#root .ttcm-app-page .ttcm-app-art{
+  inset:0 0 0 auto;width:66%;height:100%;object-fit:cover;object-position:right center;
+  mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.55) 22%,#000 45%);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.55) 22%,#000 45%)
+}
+html body #root#root#root#root .ttcm-app-page .ttcm-app-hero::after{
+  background:linear-gradient(90deg,#fbf8fe 0%,rgba(251,248,254,.92) 30%,rgba(251,248,254,.35) 52%,transparent 70%)
+}
+html body #root#root#root#root .ttcm-app-page .ttcm-app-copy{border-left:4px solid var(--te-accent);padding-left:18px}
+html body #root#root#root#root .ttcm-app-page .ttcm-app-copy>span{color:var(--te-accent)!important;letter-spacing:.22em;font-size:11px;font-weight:700}
+html body #root#root#root#root .ttcm-app-page .ttcm-app-copy h1{color:var(--te-ink)!important;font-weight:700;letter-spacing:-.01em}
+html body #root#root#root#root .ttcm-app-page .ttcm-app-copy p{color:var(--te-ink)!important;opacity:.82;font-size:clamp(15px,1.25vw,19px)}
+
+/* Metric cards */
+html body #root#root#root#root .ttcm-app-page .ttcm-app-metrics{
+  display:flex;flex-wrap:wrap;gap:12px;max-width:min(100%,780px)
+}
+html body #root#root#root#root .ttcm-app-page .ttcm-app-metrics button{
+  display:grid;grid-template-columns:44px auto;grid-template-rows:auto auto;column-gap:12px;row-gap:2px;align-items:center;
+  flex:1 1 130px;min-width:130px;padding:12px 16px;border:1px solid rgba(255,255,255,.8);border-radius:14px;
+  background:rgba(255,255,255,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:var(--te-shadow);
+  transition:transform .18s ease,box-shadow .18s ease
+}
+html body #root#root#root#root .ttcm-app-page .ttcm-app-metrics button:hover{background:#fff;transform:translateY(-2px)}
+html body #root#root#root#root .ttcm-app-page .ttcm-app-metrics svg{
+  grid-row:1 / span 2;width:44px;height:44px;padding:11px;border-radius:12px;box-sizing:border-box;
+  color:#fff;background:linear-gradient(145deg,#a374c8,var(--te-accent))
+}
+html body #root#root#root#root .ttcm-app-page .ttcm-app-metrics small{font-size:13px;font-weight:600;color:var(--te-ink)}
+html body #root#root#root#root .ttcm-app-page .ttcm-app-metrics b{font-family:inherit!important;font-size:26px;font-weight:700;color:var(--te-ink)}
+
+/* Toolbar + tabs */
+html body #root#root#root#root .ttcm-app-page .ttcm-m3-toolbar{background:transparent!important;border:0!important;box-shadow:none!important;gap:12px!important}
+html body #root#root#root#root .ttcm-app-page .ttcm-m3-workspace-tabs{gap:4px!important}
+html body #root#root#root#root .ttcm-app-page .ttcm-m3-workspace-tabs button{
+  border-radius:999px!important;padding:8px 18px!important;font-weight:500!important;color:var(--te-ink)!important;min-height:42px!important
+}
+html body #root#root#root#root .ttcm-app-page .ttcm-m3-workspace-tabs button:hover{background:var(--te-tint)!important}
+html body #root#root#root#root .ttcm-app-page .ttcm-m3-workspace-tabs button.is-selected{
+  background:linear-gradient(135deg,#8f52b5,#6a3288)!important;border-color:transparent!important;color:#fff!important;
+  box-shadow:0 8px 18px -10px rgba(106,50,136,.9)!important
+}
+html body #root#root#root#root .ttcm-app-page .ttcm-m3-workspace-tabs button.is-selected svg{fill:currentColor;color:#fff}
+html body #root#root#root#root .ttcm-app-page .ttcm-m3-icon-button{
+  width:44px!important;height:44px!important;border-radius:14px!important;background:#fff!important;border:1px solid var(--te-rule)!important;color:var(--te-ink)!important;box-shadow:var(--te-shadow)!important
+}
+html body #root#root#root#root .ttcm-app-page :is(.ttcm-m3-filled-button,.ttcm-reader-primary){
+  background:linear-gradient(135deg,#8f52b5,#6a3288)!important;border-color:transparent!important;color:#fff!important;
+  border-radius:999px!important;padding-inline:22px!important;box-shadow:0 10px 20px -12px rgba(106,50,136,.9)!important
+}
+
+/* Cards */
+html body #root#root#root#root .ttcm-app-page :is(.ttcm-reader-list,.ttcm-reader-detail,.ttcm-rail-section){
+  background:var(--te-paper)!important;border:1px solid var(--te-rule)!important;border-radius:var(--te-radius)!important;box-shadow:var(--te-shadow)!important
+}
+html body #root#root#root#root .ttcm-app-page .ttcm-editorial-grid{gap:16px!important;padding-top:4px!important}
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-list-copy>span,
+html body #root#root#root#root .ttcm-app-page .ttcm-rail-section header h3{
+  font-family:inherit!important;font-weight:700!important;color:var(--te-ink)!important
+}
+html body #root#root#root#root .ttcm-app-page .ttcm-rail-section header h3 svg{color:var(--te-accent);fill:currentColor}
+html body #root#root#root#root .ttcm-app-page .ttcm-rail-section header button,
+html body #root#root#root#root .ttcm-app-page .ttcm-feed-expand button{color:var(--te-accent)!important;font-weight:600!important}
+
+/* List */
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-list-tools .ttcm-reader-search,
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-list-tools select{
+  border:1px solid var(--te-rule)!important;border-radius:12px!important;background:#fff!important;min-height:40px
+}
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-card{
+  border-radius:12px!important;border-bottom:1px solid var(--te-rule)!important;border-left:0!important;padding:12px!important
+}
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-card:is(:hover,.is-selected){background:var(--te-tint)!important}
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-card.is-selected h3{color:var(--te-accent)!important}
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-card-icon{color:var(--te-accent)!important}
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-card-status{border-radius:999px!important;padding:3px 10px!important;font-weight:600!important}
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-card-status.is-done{background:#e5f5ea!important;color:#1f7a43!important}
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-card-status.is-overdue{background:#fde8ea!important;color:var(--te-alert)!important}
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-card-status.is-unread,
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-card-status.is-action{background:var(--te-tint)!important;color:var(--te-accent)!important}
+
+/* Detail */
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-detail-card h2{font-family:inherit!important;font-weight:700!important;color:var(--te-accent)!important;text-transform:uppercase;letter-spacing:.01em}
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-detail-meta em{color:var(--te-alert)!important;font-weight:600}
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-files{border-radius:14px!important;border:1px solid var(--te-rule)!important;background:#fcfaff!important}
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-files header button{
+  border:1px solid #cdb6e4!important;color:var(--te-accent)!important;background:#fff!important;border-radius:10px!important
+}
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-file-type{background:var(--te-tint)!important;color:var(--te-accent)!important;border-radius:8px!important;font-weight:700!important}
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-file-actions button{
+  border:1px solid var(--te-rule)!important;border-radius:10px!important;background:#fff!important;color:var(--te-ink)!important
+}
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-file-actions button:hover{background:var(--te-tint)!important;color:var(--te-accent)!important}
+html body #root#root#root#root .ttcm-app-page :is(.ttcm-reader-secondary,.ttcm-reader-danger){border-radius:999px!important;padding-inline:20px!important}
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-secondary{border:1px solid #cdb6e4!important;color:var(--te-accent)!important;background:#fff!important}
+html body #root#root#root#root .ttcm-app-page .ttcm-reader-danger{border:1px solid #f4c7cc!important;color:var(--te-alert)!important;background:#fff6f7!important}
+
+/* Rail */
+html body #root#root#root#root .ttcm-app-page .ttcm-rail-empty{background:var(--te-tint)!important;border-radius:12px!important;padding:18px!important;text-align:center;color:var(--te-ink)!important}
+html body #root#root#root#root .ttcm-app-page .ttcm-rail-stat b{font-family:inherit!important;font-size:44px!important;font-weight:700!important;color:var(--te-accent)!important}
+html body #root#root#root#root .ttcm-app-page .ttcm-rail-date{background:var(--te-tint)!important;color:var(--te-accent)!important;border-radius:10px!important}
+
+html body #root#root#root#root .ttcm-app-page :is(button,[role=button]):focus-visible{outline:2px solid var(--te-accent)!important;outline-offset:2px}
+
+@media (max-width:760px){
+  html body #root#root#root#root .ttcm-app-page .ttcm-app-art{width:100%;opacity:.35}
+  html body #root#root#root#root .ttcm-app-page .ttcm-app-metrics button{flex-basis:calc(50% - 6px);min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html body #root#root#root#root .ttcm-app-page .ttcm-app-metrics button{transition:none}
+}
