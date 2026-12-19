@@ -14,6 +14,8 @@ import {
   listWorkHubNotifications,
   rememberWorkHubItem,
 } from './workHubDelivery.js';
+import { loadVerifiedAssignedSchoolDirectory, schoolYearInVietnam } from './verifiedSchoolDirectory.js';
+import { isOfficialDashboardClass, summarizeDashboardMasterHomeroom } from './dashboardMasterHomeroom.js';
 import { isAdminRole, isDepartmentLeaderRole } from './roles.js';
 import { dashboardDayOffset, dashboardLocalDayKey, isDashboardActionableTask, isDashboardSchedule, isDashboardTeachingPeriod } from './dashboardClassification.js';
 
@@ -55,6 +57,8 @@ const WORK_DASHBOARD_COLUMNS = [
 export const DASHBOARD_REFRESH_EVENT = 'bes-work-dashboard-refresh';
 export const DASHBOARD_SOURCE_EVENTS = [
   HOMEROOM_STORE_EVENT,
+  'bes-class-roster-updated',
+  'bes-school-class-registry-updated',
   APP_USAGE_EVENT,
   AUTOSAVE_EVENT,
   RESOURCE_EVENT,
@@ -270,7 +274,7 @@ function attendanceRows(workspace, isoDate) {
     .flatMap(([, value]) => array(value?.rows || value));
 }
 
-function buildHomeroom(workspace, now = new Date()) {
+function buildHomeroom(workspace, now = new Date(), masterSummary = null) {
   if (!workspace) return null;
   // Attendance is keyed by the local school day, not UTC (which can lag in Viet Nam).
   const iso = dashboardLocalDayKey(now);
@@ -293,6 +297,7 @@ function buildHomeroom(workspace, now = new Date()) {
     alerts: alerts.length,
     upcoming,
     route: 'homeroom',
+    ...(masterSummary || {}),
   };
 }
 
@@ -355,14 +360,19 @@ async function loadResources() {
   return { items: array(local?.items).map(normalizeResource), source: array(local?.items).length ? 'local' : 'empty' };
 }
 
-async function loadHomeroom(user) {
-  try {
-    const id = getCurrentHomeroomWorkspaceId(user);
-    const workspace = loadLocalHomeroomWorkspace(user, id);
-    return { workspace, source: workspace ? 'local-summary' : 'empty' };
-  } catch {
-    return { workspace: null, source: 'empty' };
-  }
+async function loadHomeroom(user, now) {
+  if (!user?.id) return { workspace: null, source: 'empty' };
+  const id = getCurrentHomeroomWorkspaceId(user);
+  const workspace = loadLocalHomeroomWorkspace(user, id);
+  if (!workspace) return { workspace: null, source: 'empty' };
+  if (!isOfficialDashboardClass(workspace)) return { workspace, source: 'local-private-summary' };
+  if (workspace.classProfile?.schoolYear !== schoolYearInVietnam(now)) return { workspace: null, source: 'historical' };
+  // Failed verification must not expose a cached official roster or class timeline
+  // after a homeroom reassignment; sourceErrors reports any network/RPC failure.
+  const directory = await loadVerifiedAssignedSchoolDirectory(getRuntimeClient(), { year: schoolYearInVietnam(now) });
+  const masterSummary = summarizeDashboardMasterHomeroom(workspace, directory, dashboardLocalDayKey(now), now);
+  return masterSummary ? { workspace, masterSummary, source: 'brian-team-master-v2+local-records' }
+    : { workspace: null, source: 'master-homeroom-unverified' };
 }
 
 function workflowHealth(items, now = new Date()) {
@@ -408,7 +418,7 @@ export async function loadDashboardSnapshot(currentUser, now = new Date()) {
   const settled = await Promise.allSettled([
     loadWork(currentUser, now),
     loadResources(),
-    loadHomeroom(currentUser),
+    loadHomeroom(currentUser, now),
     listWorkHubNotifications(currentUser?.id, 30),
   ]);
   const value = (index, fallback, source) => {
@@ -424,7 +434,7 @@ export async function loadDashboardSnapshot(currentUser, now = new Date()) {
   const workItems = array(workResult.items).filter((item) => !isHiddenSystemWorkItem(item)).map((item) => normalizeWork(item, currentUser));
   const relevantWork = leader ? workItems : workItems.filter((item) => item.mine);
   const resources = array(resourceResult.items);
-  const homeroom = buildHomeroom(homeroomResult.workspace, now);
+  const homeroom = buildHomeroom(homeroomResult.workspace, now, homeroomResult.masterSummary);
   const homeroomTimeline = array(homeroom?.upcoming).map((item, index) => ({
     id: `homeroom:schedule:${item?.id || index}`,
     source: 'homeroom', sourceLabel: homeroom.className, tone: 'homeroom',
@@ -509,3 +519,4 @@ export function openDashboardTarget(item) {
   if (window.location.hash === target) window.dispatchEvent(new CustomEvent(DASHBOARD_REFRESH_EVENT));
   else window.location.hash = target;
 }
+

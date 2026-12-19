@@ -249,7 +249,7 @@ export default function DashboardCommandCenter({ snapshot, todayEventCount, lang
             <div className="dcc-class-title"><span><Users size={22}/></span><div><small>{t.classroom}</small><strong>{homeroom.className}</strong></div></div>
             <div className="dcc-class-stats">
               <span><b>{count(homeroom.studentCount)}</b><small>{t.students}</small></span>
-              <span><b>{count(homeroom.absentToday)}</b><small>{t.absent}</small></span>
+              <span><b>{homeroom.absentToday == null ? '—' : count(homeroom.absentToday)}</b><small>{t.absent}</small></span>
               <span><b>{count(homeroom.alerts)}</b><small>{t.alerts}</small></span>
             </div>
             <button type="button" onClick={() => goTo('#/homeroom')}>{t.viewClass}<ArrowRight size={16}/></button>
@@ -267,3 +267,4 @@ export default function DashboardCommandCenter({ snapshot, todayEventCount, lang
     </section>
   );
 }
+

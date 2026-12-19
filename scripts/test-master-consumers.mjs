@@ -112,3 +112,49 @@ test('review permission gates fail closed on revoked creator access and ambiguou
  assert.match(read,/FROM expanded e JOIN unambiguous u ON u.name=e.name CROSS JOIN me/);
  assert.match(read,/public.can_manage_brian_team\(\) AND v.owner_id=v.id/);
 });
+
+import { summarizeDashboardMasterHomeroom } from '../src/utils/dashboardMasterHomeroom.js';
+const today=new Date('2026-12-19T02:00:00Z');
+const homeDir={
+ year,verifiedClasses:['11.3'],assignments:[{className:'11.3',type:'homeroom'}],
+ students:[
+  {className:'11.3',schoolYear:year,identity:'m1',code:'A',fullName:'First Student'},
+  {className:'11.3',schoolYear:year,identity:'m2',code:'',fullName:'Second Student'},
+  {className:'11.3',schoolYear:year,identity:'m3',code:'C',fullName:'New Student'},
+ ]
+};
+const home={
+ classProfile:{className:'11.3',schoolYear:year},
+ students:[{id:'local-1',code:'A',fullName:'First Student'},{id:'local-2',rosterStudentId:'m2',fullName:'Second Student'},
+ {id:'local-removed',rosterStudentId:'out',code:'Z',fullName:'Removed Student'}],
+ attendance:{
+  '2026-12-19|morning':{'local-1':{status:'excused'},'local-2':{status:'late'},'local-removed':{status:'unexcused'}},
+  '2026-12-19|afternoon':{'local-1':{status:'unexcused'},'local-2':{status:'present'}},
+ },
+ alerts:[{studentId:'local-removed'},{studentId:'local-1'},{title:'class event'}],
+ reminders:[{studentId:'local-removed'},{studentId:'local-2'}]
+};
+test('Dashboard counts authoritative enrollment, unique current absences, and excludes withdrawn learners',()=>{
+ const r=summarizeDashboardMasterHomeroom(home,homeDir,'2026-12-19',today);
+ assert.deepEqual(r,{studentCount:3,absentToday:1,alerts:2,reminders:1});
+ assert.equal(home.students.length,3);
+ assert.equal(home.attendance['2026-12-19|morning']['local-removed'].status,'unexcused');
+});
+test('Dashboard does not expose cached homeroom after handover or loss of verification',()=>{
+ assert.equal(summarizeDashboardMasterHomeroom(home,{...homeDir,assignments:[{className:'11.3',type:'subject'}]},'2026-12-19',today),null);
+ assert.equal(summarizeDashboardMasterHomeroom(home,{...homeDir,verifiedClasses:[]},'2026-12-19',today),null);
+ assert.equal(summarizeDashboardMasterHomeroom({...home,classProfile:{className:'11.3',schoolYear:'2025-2026'}},homeDir,'2026-12-19',today),null);
+});
+test('Dashboard shows unknown attendance when no verified current mark exists, not false zero',()=>{
+ assert.equal(summarizeDashboardMasterHomeroom({...home,attendance:{}},homeDir,'2026-12-19',today).absentToday,null);
+ assert.equal(summarizeDashboardMasterHomeroom({...home,attendance:{'2026-12-19':{'local-2':{status:'present'}}}},homeDir,'2026-12-19',today).absentToday,0);
+ assert.equal(summarizeDashboardMasterHomeroom({...home,attendance:{'2026-12-19':{'local-2':{status:'absent_two_periods'}}}},homeDir,'2026-12-19',today).absentToday,1);
+});
+test('Dashboard refreshes on canonical registry and roster changes and rejects cached fallback',()=>{
+ const s=file('src/utils/dashboardAggregator.js');
+ assert.match(s,/loadVerifiedAssignedSchoolDirectory\(getRuntimeClient\(\)/);
+ assert.match(s,/bes-class-roster-updated/);
+ assert.match(s,/bes-school-class-registry-updated/);
+ assert.match(s,/workspace: null, source: 'master-homeroom-unverified'/);
+ assert.match(file('src/components/DashboardCommandCenter.jsx'),/homeroom.absentToday == null/);
+});
