@@ -1,5 +1,8 @@
 // Safe, exact-match translations for legacy UI chrome. Personal and authored content is never translated.
 export const LEGACY_SITE_EN = Object.freeze({
+  "Chưa đồng bộ": "Not synchronized",
+  "Phân công lớp chỉ thay đổi tại danh mục 27 lớp.": "Class assignments are changed only in the 27-class registry.",
+  "Phân công chỉ được xác nhận sau khi lưu thành công trên cloud. Khi một lớp đã khóa, snapshot GVCN/GVBM của lớp đó được dùng làm nguồn chuẩn cho tới khi Admin/TTCM chủ động mở khóa.": "Assignments are confirmed only after cloud save succeeds. A locked class keeps its homeroom and subject-teacher snapshot until an admin or department head explicitly unlocks it.",
   // Master school roster UI
   "Học sinh đang học · danh sách chuẩn": "Active students · master roster",
   "Thêm, xóa mềm và khôi phục từ danh sách chuẩn dùng chung; không xóa điểm hay lịch sử học tập.": "Add, archive and restore students in the shared master roster; grades and learning history are preserved.",

@@ -17,10 +17,10 @@ import { isDepartmentLeaderRole } from './utils/roles.js';
 import { listTeamTeacherAccounts } from './utils/personnelHub.js';
 import { isSupabaseConfigured, supabase } from './utils/supabase.js';
 import { currentSchoolYear } from './utils/gradebookAssignmentLifecycle.js';
+import { loadMasterAssignments, saveMasterAssignments } from './utils/schoolMasterAssignments.js';
 import { loadMasterRosters, masterActiveCount, planMasterImport, commitMasterImport } from './utils/schoolMasterRoster.js';
 import {
   SCHOOL_CLASS_BLUEPRINTS,
-  SCHOOL_CLASS_REGISTRY_TABLE,
   assignHomeroomTeacher,
   createDefaultSchoolClassRegistry,
   normalizeSchoolClassRegistry,
@@ -42,21 +42,8 @@ import './styles/SchoolClassRegistry.css';
 
 const HOST_ID = 'bes-school-class-registry-host';
 
-function safeJson(value, fallback = null) {
-  try { return JSON.parse(value); } catch { return fallback; }
-}
-
 function normalizeRegistryPayload(raw) {
-  const normalized = normalizeSchoolClassRegistry(raw);
-  return applyAssignmentLocks(normalized, raw?.assignmentLocks);
-}
-
-function loadLocalRegistry(user) {
-  try {
-    return normalizeRegistryPayload(safeJson(localStorage.getItem(schoolClassRegistryStorageKey(user)), null));
-  } catch {
-    return normalizeRegistryPayload(createDefaultSchoolClassRegistry());
-  }
+  return applyAssignmentLocks(normalizeSchoolClassRegistry(raw),raw?.assignmentLocks);
 }
 
 function saveLocalRegistry(user, registry) {
@@ -68,41 +55,11 @@ function saveLocalRegistry(user, registry) {
   return normalized;
 }
 
-async function loadCloudRegistry(user) {
-  if (!isSupabaseConfigured || !user?.id) return { registry: null, cloudReady: false };
-  const { data, error } = await supabase
-    .from(SCHOOL_CLASS_REGISTRY_TABLE)
-    .select('payload,updated_at')
-    .eq('owner_id', user.id)
-    .maybeSingle();
-  if (error) return { registry: null, cloudReady: false, warning: error.message };
-  return {
-    registry: data?.payload ? normalizeRegistryPayload(data.payload) : null,
-    cloudReady: true,
-  };
-}
-
-async function saveCloudRegistry(user, registry) {
-  if (!isSupabaseConfigured || !user?.id) return { ok: true, source: 'local' };
-  const payload = applyAssignmentLocks(
-    normalizeSchoolClassRegistry(registry),
-    registry?.assignmentLocks,
-  );
-  const { error } = await supabase.from(SCHOOL_CLASS_REGISTRY_TABLE).upsert({
-    owner_id: user.id,
-    owner_email: user.email || '',
-    payload,
-    updated_at: new Date().toISOString(),
-  }, { onConflict: 'owner_id' });
-  if (error) return { ok: false, source: 'local', warning: error.message };
-  return { ok: true, source: 'cloud' };
-}
-
 function teacherLabel(account) {
   return account?.name || account?.email || 'Giáo viên';
 }
 
-function ClassCard({ item, canonical, accounts, lock, onHomeroom, onSubject, onLock, onUnlock }) {
+function ClassCard({ item, canonical, accounts, lock, disabled, onHomeroom, onSubject, onLock, onUnlock }) {
   const actual = canonical ? masterActiveCount(canonical.students) : null;
   const selectedSubjects = new Set(item.assignment.subjectTeacherIds || []);
   const locked = lock?.locked === true;
@@ -120,7 +77,7 @@ function ClassCard({ item, canonical, accounts, lock, onHomeroom, onSubject, onL
         <span>Giáo viên chủ nhiệm</span>
         <select
           value={item.assignment.homeroomTeacherId || ''}
-          disabled={locked}
+          disabled={disabled || locked}
           onChange={(event) => onHomeroom(event.target.value)}
         >
           <option value="">Chưa phân công</option>
@@ -134,7 +91,7 @@ function ClassCard({ item, canonical, accounts, lock, onHomeroom, onSubject, onL
             <label key={account.id}>
               <input
                 type="checkbox"
-                disabled={locked}
+                disabled={disabled || locked}
                 checked={selectedSubjects.has(account.id)}
                 onChange={(event) => onSubject(account.id, event.target.checked)}
               />
@@ -147,10 +104,10 @@ function ClassCard({ item, canonical, accounts, lock, onHomeroom, onSubject, onL
         {locked ? (
           <>
             <span className="scr-lock-status"><Lock /> Đã khóa phân công</span>
-            <button type="button" className="scr-unlock-button" onClick={onUnlock}><Unlock /> Mở khóa</button>
+            <button type="button" className="scr-unlock-button" disabled={disabled} onClick={onUnlock}><Unlock /> Mở khóa</button>
           </>
         ) : (
-          <button type="button" className="scr-lock-button" disabled={!hasAssignment} onClick={onLock}>
+          <button type="button" className="scr-lock-button" disabled={disabled || !hasAssignment} onClick={onLock}>
             <Lock /> {hasAssignment ? 'Khóa phân công' : 'Phân công trước khi khóa'}
           </button>
         )}
@@ -173,8 +130,9 @@ function SchoolClassRegistryPanel() {
   const [saving, setSaving] = useState(false);
   const fileRef = useRef(null);
   const registryRef = useRef(registry);
-  const saveQueueRef = useRef(Promise.resolve());
-  const pendingSaveCountRef = useRef(0);
+  const snapshotRef = useRef(null);
+  const busyRef = useRef(false);
+  const [assignmentReady,setAssignmentReady] = useState(false);
   const mountedRef = useRef(true);
 
   useEffect(() => {
@@ -184,24 +142,18 @@ function SchoolClassRegistryPanel() {
       const currentUser = await getCurrentUser();
       if (!alive || !currentUser || !isDepartmentLeaderRole(currentUser.role)) return;
       setUser(currentUser);
-      const local = loadLocalRegistry(currentUser);
-      registryRef.current = local;
-      setRegistryState(local);
-      const [cloud, directory] = await Promise.all([
-        loadCloudRegistry(currentUser),
+      const [directory,cloud] = await Promise.all([
         listTeamTeacherAccounts(currentUser).catch(() => []),
+        loadMasterAssignments(isSupabaseConfigured ? supabase : null,currentUser)
+          .catch(error=>({error})),
       ]);
       if (!alive) return;
       setAccounts(directory);
-      if (cloud.registry) {
-        const localTime = Date.parse(local.updatedAt || 0) || 0;
-        const cloudTime = Date.parse(cloud.registry.updatedAt || 0) || 0;
-        const selected = cloudTime >= localTime ? cloud.registry : local;
-        const cached = saveLocalRegistry(currentUser, selected);
-        registryRef.current = cached;
-        setRegistryState(cached);
-      }
-      if (cloud.warning) setWarning('Chưa bật bảng đồng bộ danh mục lớp trên Supabase; dữ liệu vẫn được lưu an toàn trên thiết bị.');
+      if(cloud.error) {setWarning(cloud.error.message);return;}
+      snapshotRef.current=cloud;
+      registryRef.current=saveLocalRegistry(currentUser,cloud.registry);
+      setRegistryState(registryRef.current);
+      setAssignmentReady(true);
     })();
     return () => {
       alive = false;
@@ -227,39 +179,35 @@ function SchoolClassRegistryPanel() {
     return () => {alive = false;window.removeEventListener('bes-class-roster-updated',reload);window.removeEventListener('bes-school-class-registry-updated',reload);};
   }, [user?.id]);
 
-  const queueCloudSave = (snapshot) => {
-    if (!user) return;
-    pendingSaveCountRef.current += 1;
-    if (mountedRef.current) setSaving(true);
-    saveQueueRef.current = saveQueueRef.current
-      .catch(() => null)
-      .then(() => saveCloudRegistry(user, snapshot))
-      .then((result) => {
-        if (result?.warning && mountedRef.current) {
-          setWarning('Chưa đồng bộ được danh mục lớp lên Supabase; bản trên thiết bị vẫn còn nguyên.');
-        }
-        return result;
-      })
-      .finally(() => {
-        pendingSaveCountRef.current = Math.max(0, pendingSaveCountRef.current - 1);
-        if (mountedRef.current && pendingSaveCountRef.current === 0) setSaving(false);
-      });
+  const reloadAssignments = async () => {
+    if(!user || busyRef.current) return;
+    busyRef.current=true;setSaving(true);setAssignmentReady(false);
+    try {
+      const cloud=await loadMasterAssignments(isSupabaseConfigured ? supabase:null,user);
+      if (!mountedRef.current) return;
+      snapshotRef.current=cloud;
+      registryRef.current=saveLocalRegistry(user,cloud.registry);
+      setRegistryState(registryRef.current);setAssignmentReady(true);setWarning('');
+    } catch(error) {snapshotRef.current=null;if(mountedRef.current)setWarning(error.message);}
+    finally {busyRef.current=false;if(mountedRef.current)setSaving(false);}
   };
 
-  const replaceRegistry = (next, { persist = true, successMessage = '' } = {}) => {
-    if (!user) return registryRef.current;
-    const saved = saveLocalRegistry(user, next);
-    registryRef.current = saved;
-    setRegistryState(saved);
-    if (persist) queueCloudSave(saved);
-    if (successMessage) setMessage(successMessage);
-    return saved;
-  };
-
-  const commitRegistry = (producer, successMessage = '') => {
-    const current = registryRef.current;
-    const next = typeof producer === 'function' ? producer(current) : producer;
-    return replaceRegistry(next, { persist: true, successMessage });
+  const commitRegistry = async (producer,successMessage='') => {
+    if (!user || !assignmentReady || !snapshotRef.current || busyRef.current) return;
+    busyRef.current=true;setSaving(true);setWarning('');setMessage('');
+    try {
+      const saved=await saveMasterAssignments(supabase,user,snapshotRef.current,producer);
+      snapshotRef.current=saved;
+      registryRef.current=saveLocalRegistry(user,saved.registry);
+      if(mountedRef.current) {
+        setRegistryState(registryRef.current);
+        if(successMessage)setMessage(successMessage);
+      }
+      window.dispatchEvent(new CustomEvent('bes-school-class-registry-updated',{detail:{revision:saved.revision}}));
+    } catch(error) {
+      snapshotRef.current=null;
+      if(mountedRef.current){setAssignmentReady(false);setWarning(error.message);}
+    } finally {busyRef.current=false;if(mountedRef.current)setSaving(false);}
   };
 
   const visible = useMemo(() => registry.classes.filter((item) => {
@@ -271,6 +219,7 @@ function SchoolClassRegistryPanel() {
   const lockedAssignments = registry.classes.filter((item) => isClassAssignmentLocked(registry, item.className)).length;
 
   const changeHomeroomTeacher = (className, teacherId) => {
+    if (teacherId && !accounts.some(account=>account.id===teacherId)) return;
     if (isClassAssignmentLocked(registryRef.current, className)) {
       setMessage(`Lớp ${className} đang khóa phân công. Hãy mở khóa trước khi thay đổi.`);
       return;
@@ -287,6 +236,7 @@ function SchoolClassRegistryPanel() {
   };
 
   const changeSubjectTeacher = (className, teacherId, enabled) => {
+    if (!accounts.some(account=>account.id===teacherId)) return;
     if (isClassAssignmentLocked(registryRef.current, className)) {
       setMessage(`Lớp ${className} đang khóa phân công. Hãy mở khóa trước khi thay đổi.`);
       return;
@@ -322,10 +272,8 @@ function SchoolClassRegistryPanel() {
       setMessage('Không có phân công mới cần khóa.');
       return;
     }
-    replaceRegistry(next, {
-      persist: true,
-      successMessage: `Đã khóa ${afterCount - beforeCount} lớp vừa phân công. Tổng cộng ${afterCount}/27 lớp đang được bảo vệ.`,
-    });
+    commitRegistry(current=>lockAllAssignedClasses(current,user),
+      `Đã khóa ${afterCount - beforeCount} lớp vừa phân công. Tổng cộng ${afterCount}/27 lớp đang được bảo vệ.`);
   };
 
   const importWorkbook = async (file) => {
@@ -366,17 +314,18 @@ function SchoolClassRegistryPanel() {
         </div>
         <div className="scr-actions">
           <input ref={fileRef} hidden type="file" accept=".xlsx,.xls" onChange={(event) => importWorkbook(event.target.files?.[0])} />
-          <button type="button" onClick={lockAllCurrentAssignments}><Lock /> Khóa các phân công đã có</button>
+          <button type="button" disabled={!assignmentReady || saving} onClick={lockAllCurrentAssignments}><Lock /> Khóa các phân công đã có</button>
           <button type="button" disabled={importing} onClick={() => fileRef.current?.click()}><Upload /> Nhập danh sách chuẩn</button>
-          <span>{saving ? <RefreshCw className="scr-spin" /> : <CheckCircle2 />}{saving ? 'Đang lưu' : 'Đã sẵn sàng'}</span>
+          <button type="button" disabled={saving} onClick={reloadAssignments}><RefreshCw /> Tải lại</button>
+          <span>{saving ? <RefreshCw className="scr-spin" /> : <CheckCircle2 />}{saving ? 'Đang lưu' : assignmentReady ? 'Đã sẵn sàng' : 'Chưa đồng bộ'}</span>
         </div>
       </header>
 
       <div className="scr-stats">
         <article><FileSpreadsheet /><span><small>Số lớp</small><b>{registry.classes.length}</b></span></article>
         <article><UsersRound /><span><small>Học sinh đang học · danh sách chuẩn</small><b>{totalStudents}</b></span></article>
-        <article><ShieldCheck /><span><small>Đã có GVCN</small><b>{assignedHomerooms}/27</b></span></article>
-        <article><Lock /><span><small>Đã khóa phân công</small><b>{lockedAssignments}/27</b></span></article>
+        <article><ShieldCheck /><span><small>Đã có GVCN</small><b>{assignmentReady ? assignedHomerooms+'/27' : '—'}</b></span></article>
+        <article><Lock /><span><small>Đã khóa phân công</small><b>{assignmentReady ? lockedAssignments+'/27' : '—'}</b></span></article>
       </div>
 
       {message ? <div className="scr-message">{message}</div> : null}
@@ -394,8 +343,9 @@ function SchoolClassRegistryPanel() {
             key={item.className}
             item={item}
             canonical={canonical.get(item.className)}
-            accounts={accounts}
+            accounts={assignmentReady ? accounts : []}
             lock={getClassAssignmentLock(registry, item.className)}
+            disabled={!assignmentReady || saving}
             onHomeroom={(teacherId) => changeHomeroomTeacher(item.className, teacherId)}
             onSubject={(teacherId, enabled) => changeSubjectTeacher(item.className, teacherId, enabled)}
             onLock={() => lockOneClass(item.className)}
@@ -404,7 +354,7 @@ function SchoolClassRegistryPanel() {
         ))}
       </div>
       <footer className="scr-footnote">
-        Phân công được lưu ngay trên thiết bị và đồng bộ tuần tự lên cloud. Khi một lớp đã khóa, snapshot GVCN/GVBM của lớp đó được dùng làm nguồn chuẩn cho tới khi Admin/TTCM chủ động mở khóa.
+        Phân công chỉ được xác nhận sau khi lưu thành công trên cloud. Khi một lớp đã khóa, snapshot GVCN/GVBM của lớp đó được dùng làm nguồn chuẩn cho tới khi Admin/TTCM chủ động mở khóa.
       </footer>
     </section>
   );
