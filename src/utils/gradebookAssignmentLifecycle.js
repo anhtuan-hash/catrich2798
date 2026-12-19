@@ -100,13 +100,13 @@ export function evaluateGradebookAssignmentLifecycle(
 
   const authoritative = assignmentSource === 'brian-team-sync';
   const assignment = findWorkspaceAssignment(workspace, assignments);
-  if (assignment) {
+  if (assignment && authoritative) {
     return {
       status: 'active',
       label: 'Phân công đang hiệu lực',
       authoritative: true,
       sharingAllowed: true,
-      rosterEditable: true,
+      rosterEditable: false,
       assignment,
     };
   }
@@ -126,9 +126,10 @@ export function evaluateGradebookAssignmentLifecycle(
     status: 'unverified',
     label: 'Đang xác minh phân công',
     authoritative: false,
-    // Keep existing behavior during sync outage. Server RLS remains the final authority.
-    sharingAllowed: true,
-    rosterEditable: true,
+    // A cached/failed assignment cannot grant fresh access or roster edits.
+    sharingAllowed: false,
+    rosterEditable: false,
     assignment: null,
   };
 }
+

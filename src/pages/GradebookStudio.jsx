@@ -41,7 +41,6 @@ import {
 import { attachVerifiedGradebookAssignment, evaluateGradebookAssignmentLifecycle, isAssignedGradebookWorkspace, currentSchoolYear, normalizeSchoolYear } from '../utils/gradebookAssignmentLifecycle.js';
 import { makeWorkspaceId } from '../utils/homeroomPhase3.js';
 import { getClassTypeLabel } from '../utils/homeroomClassTypes.js';
-import { flushPendingAssignedStudentRosters, syncAssignedStudentRosterDelta } from '../utils/assignedStudentRosterSync.js';
 import '../styles/homeroom-complete.css';
 import '../styles/GradebookMacShell.css';
 import '../styles/GradebookMacRoster.css';
@@ -104,7 +103,9 @@ function rosterStatusLabel(source, vi = true) {
   if (source === 'roster-realtime') return vi ? '● Danh sách dùng chung · realtime' : '● Shared roster · realtime';
   if (source === 'roster-conflict-resolved') return vi ? '✓ Danh sách dùng chung · đã hòa giải' : '✓ Shared roster · conflict resolved';
   if (source === 'roster-concurrent-retry') return vi ? 'Danh sách dùng chung · cần kiểm tra lại' : 'Shared roster · review needed';
+  if (source === 'roster-master-missing') return vi ? 'Chưa có danh sách chuẩn' : 'Master roster unavailable';
   if (source === 'roster-cloud-empty') return vi ? 'Danh sách dùng chung sẵn sàng' : 'Shared roster ready';
+  if (source === 'assignment-unverified') return vi ? 'Chưa xác minh phân công' : 'Assignment unverified';
   if (source === 'assignment-ended') return vi ? 'Roster chỉ đọc · hết phân công' : 'Read-only roster · assignment ended';
   if (source === 'historical-roster') return vi ? 'Roster lịch sử · chỉ đọc' : 'Historical roster · read only';
   if (source === 'roster-table-pending') return vi ? 'Danh sách cục bộ · chờ kích hoạt cloud' : 'Local roster · cloud pending';
@@ -120,8 +121,9 @@ function lifecycleExplanation(lifecycle) {
   if (lifecycle.status === 'historical') {
     return 'Đây là sổ điểm của năm học cũ. Brian giữ dữ liệu lịch sử nhưng không tiếp tục đồng bộ/chỉnh roster dùng chung của năm hiện hành.';
   }
+  if (lifecycle.status === 'active') return 'Danh sách chuẩn chỉ chỉnh sửa tại Brian Team.';
   if (lifecycle.status === 'unverified') {
-    return 'Brian chưa xác minh được phân công từ Brian Team. Chức năng hiện tại vẫn hoạt động và RLS trên Supabase tiếp tục là lớp bảo vệ cuối.';
+    return 'Brian chưa xác minh được phân công từ Brian Team.';
   }
   return '';
 }
@@ -253,8 +255,11 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
     return items;
   };
 
+  const assignmentFetchRevision=useRef(0);
   const refreshAssignments = async () => {
+    const request=++assignmentFetchRevision.current;
     const result = await listMyGradebookTeachingAssignments(currentUser);
+    if(request!==assignmentFetchRevision.current)return result;
     setTeachingAssignments(result.assignments || []);
     setAssignmentSource(result.source || (result.ok ? 'brian-team-sync' : 'assignment-sync-error'));
     return result;
@@ -304,7 +309,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
           ? await hydrateGradebookWithSharedRoster(currentUser, verifiedWorkspace)
           : {
             workspace: verifiedWorkspace,
-            source: access.status === 'historical' ? 'historical-roster' : 'assignment-ended',
+            source: access.status === 'historical' ? 'historical-roster' : access.status==='unverified' ? 'assignment-unverified' : 'assignment-ended',
           };
         if (!alive) return;
         const hydrated = rosterResult.workspace || verifiedWorkspace;
@@ -345,7 +350,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
     return subscribeSharedGradebookRoster(currentUser, current, ({ roster, updatedBy }) => {
       const latest = workspaceRef.current;
       if (!latest || latest.id !== workspaceId || !roster?.students) return;
-      const merged = mergeSharedRosterIntoWorkspace(latest, roster.students);
+      const merged = mergeSharedRosterIntoWorkspace(latest, roster.students,{authoritative:isAssignedGradebookWorkspace(latest)});
       const saved = saveLocalGradebookClass(merged, currentUser);
       workspaceRef.current = saved;
       setWorkspace(saved);
@@ -370,30 +375,34 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
 
   useEffect(() => {
     if (!currentUser?.id || typeof window === 'undefined') return undefined;
-    const retryQueuedChanges = () => {
-      void flushPendingAssignedStudentRosters(currentUser);
+    let lastRefresh=Date.now();
+    const refresh=()=>{lastRefresh=Date.now();void refreshAssignments();};
+    const onFocus=()=>{if(Date.now()-lastRefresh>60000)refresh();};
+    window.addEventListener('bes-school-class-registry-updated',refresh);
+    window.addEventListener('bes-class-roster-updated',refresh);
+    window.addEventListener('focus',onFocus);
+    return ()=>{
+      window.removeEventListener('bes-school-class-registry-updated',refresh);
+      window.removeEventListener('bes-class-roster-updated',refresh);
+      window.removeEventListener('focus',onFocus);
     };
-    // Recovery runs once when opening the app and whenever the network returns.
-    retryQueuedChanges();
-    window.addEventListener('online', retryQueuedChanges);
-    window.addEventListener('focus', retryQueuedChanges);
-    return () => {
-      window.removeEventListener('online', retryQueuedChanges);
-      window.removeEventListener('focus', retryQueuedChanges);
-    };
-  }, [currentUser?.id]);
+  },[currentUser?.id]);
 
   const commit = async (next, successMessage = 'Đã lưu dữ liệu sổ điểm.') => {
     const previous = workspaceRef.current;
     const rosterChanged = rosterFingerprint(next?.students) !== rosterFingerprint(previous?.students);
     if (rosterChanged && !lifecycle.rosterEditable) {
-      flash('Roster đang ở chế độ chỉ đọc vì phân công không còn hiệu lực hoặc đây là dữ liệu năm học cũ.');
+      flash(lifecycleExplanation(lifecycle) || 'Danh sách chuẩn chỉ chỉnh sửa tại Brian Team.');
       return { ok: false, blocked: true, workspace: workspaceRef.current };
     }
 
     const verifiedNext = attachVerifiedGradebookAssignment(
       next, teachingAssignments, assignmentSource,
     );
+    if(rosterChanged && isAssignedGradebookWorkspace(verifiedNext)){
+      flash('Danh sách chuẩn chỉ chỉnh sửa tại Brian Team.');
+      return {ok:false,blocked:true,workspace:workspaceRef.current};
+    }
     const local = saveLocalGradebookClass(verifiedNext, currentUser);
     workspaceRef.current = local;
     setWorkspace(local);
@@ -404,9 +413,8 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
     // while the initiating gradebook has no durable record of that addition.
     const result = await saveGradebookClass(local, currentUser);
     const rosterResult = result.ok && !result.offline && rosterChanged && lifecycle.sharingAllowed
-      ? (isAssignedGradebookWorkspace(local)
-        ? await syncAssignedStudentRosterDelta(currentUser, previous, local)
-        : await saveSharedGradebookRosterSafely(currentUser, local))
+      && !isAssignedGradebookWorkspace(local)
+      ? await saveSharedGradebookRosterSafely(currentUser, local)
       : null;
 
     setSaving(false);
@@ -701,8 +709,8 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
               onClick={() => setRosterOpen(false)}>Đóng <span aria-hidden="true">×</span></button>
           </header>
           <div className="gbmac-roster-body">
-            {lifecycle.rosterEditable
-              ? <SubjectStudentsTab workspace={workspace} onCommit={commit} />
+            {(lifecycle.rosterEditable || lifecycle.status==='active')
+              ? <SubjectStudentsTab workspace={workspace} onCommit={commit} masterReadOnly={!lifecycle.rosterEditable} />
               : <section className="hr-panel gradebook-roster-readonly">
                   <h3>Danh sách học sinh đang ở chế độ chỉ đọc</h3>
                   <p>{lifecycleExplanation(lifecycle) || 'Bạn không có quyền chỉnh roster dùng chung của lớp này.'}</p>
@@ -720,7 +728,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
 
     {workspace && studioScreen === 'students' ? <section className="ags-roster hr-panel">
        
-      {lifecycle.rosterEditable ? <SubjectStudentsTab workspace={workspace} onCommit={commit} gradebookLayout /> : <section className="hr-panel gradebook-roster-readonly">
+      {(lifecycle.rosterEditable || lifecycle.status==='active') ? <SubjectStudentsTab workspace={workspace} onCommit={commit} gradebookLayout masterReadOnly={!lifecycle.rosterEditable} /> : <section className="hr-panel gradebook-roster-readonly">
         <h3>Danh sách học sinh đang ở chế độ chỉ đọc</h3><p>{lifecycleExplanation(lifecycle) || 'Bạn không có quyền chỉnh roster dùng chung của lớp này.'}</p>
         <div className="ags-table-scroll"><table><thead><tr><th>STT</th><th>Mã học sinh</th><th>Họ và tên</th></tr></thead><tbody>{(workspace.students || []).filter(s=>s.active!==false).map((s,i)=><tr key={s.id}><td>{i+1}</td><td>{s.code}</td><td>{s.fullName}</td></tr>)}</tbody></table></div>
       </section>}

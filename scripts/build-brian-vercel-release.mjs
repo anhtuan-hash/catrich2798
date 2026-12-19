@@ -6,6 +6,8 @@ import {resolve} from 'node:path';
 const checks=[
   ['node',['--test','scripts/test-school-master-roster.mjs']],
   ['node',['--test','scripts/test-school-master-assignments.mjs']],
+  ['node',['--test','scripts/test-master-gradebook-roster.mjs']],
+  ['node',['scripts/test-gradebook-verified-roster.mjs']],
   ['node',['scripts/test-weekly-published-cleanup.mjs']],
   ['node',['scripts/test-weekly-daily-import.mjs']],
   ['node',['scripts/test-weekly-progress-store.mjs']],

@@ -15,7 +15,7 @@ function hasText(value) {
   return Boolean(String(value ?? '').trim());
 }
 
-export default function SubjectStudentsTab({ workspace, onCommit, gradebookLayout=false }) {
+export default function SubjectStudentsTab({ workspace, onCommit, gradebookLayout=false, masterReadOnly=false }) {
   const [draft, setDraft] = useState(EMPTY_STUDENT);
   const [editingId, setEditingId] = useState('');
   const [query, setQuery] = useState('');
@@ -56,6 +56,32 @@ export default function SubjectStudentsTab({ workspace, onCommit, gradebookLayou
     ['Mã HS', 'Họ và tên', 'Ngày sinh', 'Giới tính', 'Ghi chú'],
     ...(workspace.students || []).map((item) => [item.code, item.fullName, item.birthDate, item.gender, item.notes]),
   ]);
+
+  // Canonical membership is read-only here; subject-specific learning notes
+  // and CSV exports remain available. Existing private class workflows below
+  // are unchanged.
+  if(masterReadOnly) return <div className="hr-tab-stack">
+    <section className="hr-panel">
+      <header className="hr-panel-head">
+        <p>Danh sách chuẩn chỉ chỉnh sửa tại Brian Team.</p>
+        <button type="button" className="secondary" onClick={exportRoster}>Xuất danh sách</button>
+      </header>
+      <div className="hr-filter-row"><input placeholder="Tìm theo tên hoặc mã học sinh…" value={query} onChange={event=>setQuery(event.target.value)}/><select value={filter} onChange={event=>setFilter(event.target.value)}><option value="active">Đang học</option><option value="inactive">Đã lưu trữ</option></select></div>
+      {students.length ? <div className="hr-table-wrap"><table className="hr-table">
+        <thead><tr><th>Mã học sinh</th><th>Họ và tên</th><th>Ghi chú học tập</th><th/></tr></thead>
+        <tbody>{students.map(student=><tr key={student.id}><td>{student.code}</td><td>{student.fullName}</td>
+          <td>{editingId===student.id?<textarea aria-label="Ghi chú học tập" value={draft.notes} onChange={event=>setDraft({...draft,notes:event.target.value})}/>:student.notes||'—'}</td>
+          <td>{editingId===student.id?<div className="hr-row-actions">
+            <button type="button" onClick={async()=>{
+              const result=await onCommit({...workspace,students:workspace.students.map(item=>item.id===editingId?{...item,notes:draft.notes}:item)},'Đã lưu ghi chú.');
+              if(result?.ok!==false){setEditingId('');setDraft(EMPTY_STUDENT);}
+            }}>Lưu</button>
+            <button type="button" onClick={()=>{setEditingId('');setDraft(EMPTY_STUDENT);}}>Hủy</button>
+          </div>:<button type="button" onClick={()=>{setEditingId(student.id);setDraft({...EMPTY_STUDENT,notes:student.notes||''});}}>Sửa</button>}</td>
+        </tr>)}</tbody>
+      </table></div>:<p>Chưa có học sinh</p>}
+    </section>
+  </div>;
 
   return <div className="hr-tab-stack">
     {showImporter ? <StudentRosterImportPanel existingStudents={workspace.students} onImport={importRows} onClose={() => setShowImporter(false)} /> : null}

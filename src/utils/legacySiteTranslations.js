@@ -1,5 +1,9 @@
 // Safe, exact-match translations for legacy UI chrome. Personal and authored content is never translated.
 export const LEGACY_SITE_EN = Object.freeze({
+  "Danh sách chuẩn chỉ chỉnh sửa tại Brian Team.": "The master roster can only be edited in Brian Team.",
+  "Chưa có danh sách chuẩn": "Master roster unavailable",
+  "Chưa xác minh phân công": "Assignment unverified",
+  "Đã lưu ghi chú.": "Note saved.",
   "Chưa đồng bộ": "Not synchronized",
   "Phân công lớp chỉ thay đổi tại danh mục 27 lớp.": "Class assignments are changed only in the 27-class registry.",
   "Phân công chỉ được xác nhận sau khi lưu thành công trên cloud. Khi một lớp đã khóa, snapshot GVCN/GVBM của lớp đó được dùng làm nguồn chuẩn cho tới khi Admin/TTCM chủ động mở khóa.": "Assignments are confirmed only after cloud save succeeds. A locked class keeps its homeroom and subject-teacher snapshot until an admin or department head explicitly unlocks it.",
