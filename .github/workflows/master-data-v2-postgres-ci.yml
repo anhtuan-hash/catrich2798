@@ -54,3 +54,25 @@ jobs:
           run_sql supabase/review/master-data-v2-atomic-transfer.sql
           run_sql supabase/review/master-data-v2-atomic-import.sql
           run_sql supabase/tests/master-data-v2/02-ci-acceptance.sql
+          # Two independent database sessions. No connection outside this service.
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          run_sql supabase/tests/master-data-v2/03-ci-concurrent-transfer.sql > "$tmp/transfer.log" 2>&1 &
+          transfer_pid=$!
+          ready=0
+          for i in {1..100}; do
+            if grep -q 'CI_TRANSFER_LOCKS_HELD' "$tmp/transfer.log"; then ready=1; break; fi
+            if ! kill -0 "$transfer_pid" 2>/dev/null; then break; fi
+            sleep 0.1
+          done
+          if [ "$ready" != 1 ]; then cat "$tmp/transfer.log"; wait "$transfer_pid" || true; exit 1; fi
+          set +e
+          run_sql supabase/tests/master-data-v2/04-ci-concurrent-import.sql > "$tmp/import.log" 2>&1
+          import_status=$?
+          wait "$transfer_pid"
+          transfer_status=$?
+          set -e
+          cat "$tmp/transfer.log" "$tmp/import.log"
+          test "$transfer_status" = 0
+          test "$import_status" = 0
+          run_sql supabase/tests/master-data-v2/05-ci-concurrent-verify.sql
