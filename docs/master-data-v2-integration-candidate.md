@@ -7,3 +7,5 @@ This is a separate **feature testing branch** based on the live production commi
 - Verified 3,383 translation keys preserve every original feature and production mapping.
 - Executed the all-class mock-examination regression on the candidate: PASS for all-grade access, zero score, score separation, normalization and CSV behavior. Added this regression to the Vercel release checks; Master Data roster-reconciliation regressions remain enabled.
 - Source-only compatibility is not authenticated integration or database migration approval. No production rollout. Review SQL, isolated authorized UAT, attendance backend linking and GVCN handover remain blockers.
+
+Wave 6 authorization checkpoint adds review-only roster policy, unambiguous assignment RPC and weekly dashboard permission revisions; see master-data-v2-wave6-rls-review.md. Local focused tests pass 42/42.

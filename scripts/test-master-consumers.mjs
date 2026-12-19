@@ -71,6 +71,9 @@ test('review SQL retains exact key and lifecycle predicates in ten roster-consum
  const assignment=file('supabase/review/master-data-v2-weekly-assignment-scope.sql');
  assert.match(assignment,/assignmentLocks/);assert.doesNotMatch(assignment,/department_teacher_sync/);
  assert.match(assignment,/brian-team-master-v2/);
+ assert.match(assignment,/FROM public.get_my_assigned_school_classes\(\)/);
+ assert.match(assignment,/bes_department_list_teacher_accounts/);
+ assert.doesNotMatch(assignment,/FROM public.school_class_registries/);
  assert.match(assignment,/cardinality\(coalesce\(all_classes,ARRAY\[\]::text\[\]\)\)<>27/);
 });
 test('student support read gate requires active master, approved assignment and a unique identity',()=>{
@@ -91,4 +94,21 @@ test('consumers refresh and attendance uses main-school client, never the separa
  assert.match(weekly,/assignment_source!=='brian-team-master-v2'/);
  assert.match(weekly,/bes-class-roster-updated/);
  assert.match(file('src/studentSupport/studentSupportSources.js'),/normalizeVerifiedSupportSearch/);
+});
+
+test('review permission gates fail closed on revoked creator access and ambiguous registry, keep historical owner-only',()=>{
+ const gate=file('supabase/review/master-data-v2-roster-rls-read-gate.sql');
+ assert.match(gate,/p.approved=true/);
+ assert.match(gate,/WHEN p_roster_key='class:'\|\|p_school_year\|\|'\|\|'\|\|p_class_name/);
+ assert.match(gate,/THEN public.bes_has_any_class_assignment\(p_class_name\)/);
+ assert.match(gate,/ELSE p_created_by=auth.uid\(\) END/);
+ assert.match(gate,/REVOKE ALL ON FUNCTION/);
+ assert.match(gate,/FOR UPDATE TO authenticated\s+USING/);
+ assert.equal((gate.match(/WITH CHECK/g)||[]).length,2);
+ assert.equal((gate.match(/c->>'className'=bes_class_rosters.class_name/g)||[]).length,3);
+ assert.doesNotMatch(gate,/CREATE POLICY[^;]+FOR DELETE/);
+ const read=file('supabase/review/master-data-v2-assigned-roster-read.sql');
+ assert.match(read,/FROM expanded GROUP BY name HAVING count\(\*\)=1/);
+ assert.match(read,/FROM expanded e JOIN unambiguous u ON u.name=e.name CROSS JOIN me/);
+ assert.match(read,/public.can_manage_brian_team\(\) AND v.owner_id=v.id/);
 });
