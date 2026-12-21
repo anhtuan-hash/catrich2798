@@ -381,3 +381,150 @@
 .aws-detail-attachment{flex-wrap:wrap}.aws-detail-attachment>button{flex-shrink:0}
 
 .aws-assign fieldset.aws-assign-wide{min-width:0;border:1px solid #d5cbbc;border-radius:5px;padding:10px;margin:0}.aws-recipient-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:6px;max-height:230px;overflow:auto;margin-top:8px}.aws-assign .aws-recipient-list label{display:flex;flex-direction:row;align-items:center;gap:7px;padding:6px 4px;min-width:0}.aws-assign .aws-recipient-list input[type=checkbox]{width:15px;height:15px;flex:none}.aws-recipient-list span{overflow-wrap:anywhere}.aws-progress-toolbar{flex-wrap:wrap}
+
+/* Design Edition: one open editorial surface. Only Workspace management
+   content is restyled; banner, global chrome and editor sizing are unchanged. */
+.aws-root[data-workspace-mode=open] {--ws-line:#d9d3c8;--ws-quiet:#6a706b;--ws-paper:#fbf8f1;--ws-hover:rgba(122,100,65,.055);font-size:14px;line-height:1.6}
+.aws-root[data-workspace-mode=open]>.aws-shell{grid-template-columns:184px minmax(0,1fr);column-gap:0;align-items:stretch}
+.aws-root[data-workspace-mode=open]>.aws-shell>.aws-friendly-nav{padding:22px 12px 20px 0;gap:3px;border-right:1px solid var(--ws-line);background:transparent}
+.aws-root[data-workspace-mode=open] .aws-friendly-nav .aws-main-nav{font-size:13px;min-height:43px;border-radius:0;padding:9px 11px;position:relative;font-weight:500}
+.aws-root[data-workspace-mode=open] .aws-friendly-nav .aws-main-nav.selected{color:var(--ws-red);background:#a2242d09;font-weight:650;border-left:2px solid var(--ws-red)}
+.aws-root[data-workspace-mode=open] .aws-friendly-nav .aws-subnav{margin:2px 0 9px 18px;border-left:1px solid var(--ws-line);padding-left:6px}
+.aws-root[data-workspace-mode=open] .aws-friendly-nav .aws-subnav button{min-height:35px;border-radius:0;font-size:12px;color:var(--ws-quiet)}
+.aws-root[data-workspace-mode=open] .aws-friendly-nav .aws-subnav button.is-active{background:transparent;color:var(--ws-red);font-weight:650}
+.aws-root[data-workspace-mode=open]>.aws-shell>.aws-content{padding:0 clamp(16px,2.35vw,38px) 30px;min-width:0;background:transparent}
+.aws-root[data-workspace-mode=open] .aws-toolbar{min-height:70px;padding:18px 0 14px;gap:16px}
+.aws-root[data-workspace-mode=open] .aws-toolbar h2{font-family:var(--bes-font-pageTitle,Georgia,serif);font-size:clamp(24px,2.1vw,34px);font-weight:500;letter-spacing:-.035em}
+.aws-root[data-workspace-mode=open] .aws-content button{border-radius:4px;min-height:34px}
+.aws-root[data-workspace-mode=open] .aws-content button:not(.aws-primary-action):not(:disabled):hover{background:var(--ws-hover)}
+.aws-root[data-workspace-mode=open] .aws-content :is(input:not([type=checkbox]),select,textarea){border-radius:4px;padding:8px 10px}
+.aws-root[data-workspace-mode=open] .aws-content :is(button,input,select,textarea):focus-visible{outline:2px solid var(--ws-red);outline-offset:2px}
+.aws-root[data-workspace-mode=open] .aws-content button.aws-primary-action:not(:disabled):hover{background:#8d1d25}
+.aws-root[data-workspace-mode=open] .aws-content small{line-height:1.5}
+.aws-root[data-workspace-mode=open] .aws-today{padding:19px 0 0}
+.aws-root[data-workspace-mode=open] .aws-edu-heading{margin-bottom:18px}
+.aws-root[data-workspace-mode=open] .aws-edu-kpis{gap:0;border-top:1px solid var(--ws-line);border-bottom:1px solid var(--ws-line);margin-bottom:22px}
+.aws-root[data-workspace-mode=open] button.aws-edu-kpi{min-height:102px;background:transparent;border:0;border-right:1px solid var(--ws-line);border-radius:0;padding:14px 16px;gap:10px}
+.aws-root[data-workspace-mode=open] button.aws-edu-kpi:last-child{border-right:0}
+.aws-root[data-workspace-mode=open] .aws-edu-kpi-icon{background:transparent;border-radius:0;flex-basis:28px}
+.aws-root[data-workspace-mode=open] .aws-edu-kpi strong{font-size:35px;font-weight:500;font-variant-numeric:tabular-nums}
+.aws-root[data-workspace-mode=open] .aws-edu-kpi small{font-size:12px}
+.aws-root[data-workspace-mode=open] .aws-edu-charts{gap:22px;margin:0 0 26px}
+.aws-root[data-workspace-mode=open] .aws-edu-chart{background:transparent;border:0;border-radius:0;padding:0 0 13px;border-bottom:1px solid var(--ws-line)}
+.aws-root[data-workspace-mode=open] .aws-edu-chart h3{font-size:17px;font-weight:500;margin-bottom:15px}
+.aws-root[data-workspace-mode=open] .aws-edu-ring>span{background:var(--ws-paper)}
+.aws-root[data-workspace-mode=open] .aws-edu-ring-layout{min-height:144px}
+.aws-root[data-workspace-mode=open] .aws-edu-bars,.aws-root[data-workspace-mode=open] .aws-edu-line{height:144px}
+.aws-root[data-workspace-mode=open] .aws-edu-bar-track>div{background:#8c3339;width:48%;border-radius:1px 1px 0 0}
+.aws-root[data-workspace-mode=open] .aws-edu-legend{font-size:12px}
+.aws-root[data-workspace-mode=open] .aws-today-actions{gap:8px;margin:0 0 16px}
+.aws-root[data-workspace-mode=open] .aws-today-actions>button{background:transparent;border:0;border-bottom:1px solid var(--ws-line);border-radius:0;min-height:48px;padding:8px 4px!important}
+.aws-root[data-workspace-mode=open] .aws-today-actions>button>span{font-size:13px}
+.aws-root[data-workspace-mode=open] .aws-overview-links>button>span{font-weight:500}
+.aws-root[data-workspace-mode=open] .aws-today-grid{gap:30px;margin-top:25px}
+.aws-root[data-workspace-mode=open] .aws-today-grid>section{background:transparent;border:0;border-top:1px solid var(--ws-line);border-radius:0;padding:15px 0 0}
+.aws-root[data-workspace-mode=open] .aws-today-grid h3,.aws-root[data-workspace-mode=open] .aws-overview-attention h3{font-size:19px;font-weight:500;font-family:var(--bes-font-pageTitle,Georgia,serif)}
+.aws-root[data-workspace-mode=open] .aws-today-doc,.aws-root[data-workspace-mode=open] .aws-today-task{min-height:54px}
+.aws-root[data-workspace-mode=open] .aws-overview-attention{margin-top:24px;border-top:1px solid var(--ws-line);padding-top:15px}
+.aws-root[data-workspace-mode=open] .aws-overview-attention>header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.aws-root[data-workspace-mode=open] .aws-overview-attention .aws-metrics{margin:4px 0 12px}
+.aws-root[data-workspace-mode=open] .aws-metrics{gap:0}
+.aws-root[data-workspace-mode=open] .aws-metrics>div{border:0;border-bottom:1px solid var(--ws-line);padding:12px 10px;min-width:0}
+.aws-root[data-workspace-mode=open] .aws-metrics>div>button{width:100%;text-align:left;background:transparent;border:0;padding:0}
+.aws-root[data-workspace-mode=open] .aws-metrics>div>button[aria-pressed=true]{color:var(--ws-red);box-shadow:inset 0 -2px var(--ws-red)}
+.aws-root[data-workspace-mode=open] .aws-metrics b{font:500 29px/1.25 Georgia,serif;font-variant-numeric:tabular-nums}
+.aws-root[data-workspace-mode=open] .aws-today-storage{background:transparent;border-radius:0;border-top:1px solid var(--ws-line);padding:14px 0;margin-top:18px}
+.aws-root[data-workspace-mode=open] .aws-library-main-tools{padding:18px 0 12px}
+.aws-root[data-workspace-mode=open] .aws-library-filter{gap:9px;flex-wrap:wrap}
+.aws-root[data-workspace-mode=open] .aws-library-filter>input{max-width:none}
+.aws-root[data-workspace-mode=open] .aws-library-primary>button:not(.aws-primary-action){background:transparent;border-color:transparent}
+.aws-root[data-workspace-mode=open] .aws-library-primary>button[aria-pressed=true],.aws-root[data-workspace-mode=open] .aws-library-primary>button[aria-expanded=true]{color:var(--ws-red);border-bottom-color:var(--ws-red)}
+.aws-root[data-workspace-mode=open] .aws-library-advanced{background:transparent;border:0;border-bottom:1px solid var(--ws-line);border-radius:0;padding:8px 0 12px}
+.aws-root[data-workspace-mode=open] .aws-drop-target{background:transparent;border-radius:3px;color:var(--ws-quiet);padding:12px;margin:8px 0 18px}
+.aws-root[data-workspace-mode=open] .aws-document-row{padding:13px 5px;align-items:center;gap:12px}
+.aws-root[data-workspace-mode=open] .aws-file-glyph{background:transparent;border:0;width:37px;min-height:42px;border-radius:0}
+.aws-root[data-workspace-mode=open] .aws-document-row .aws-doc-name{font-size:14px;line-height:1.5}
+.aws-root[data-workspace-mode=open] .aws-file-state{font-size:11px}
+.aws-root[data-workspace-mode=open] .aws-more summary{border:0;background:transparent}
+.aws-root[data-workspace-mode=open] .aws-document-grid{gap:17px}
+.aws-root[data-workspace-mode=open] .aws-document-grid .aws-document-row{background:transparent;border:0;border-top:1px solid var(--ws-line);border-bottom:1px solid var(--ws-line);border-radius:0;padding:16px 6px}
+.aws-root[data-workspace-mode=open] .aws-document-row[data-selected=true]{background:#a2242d0a}
+.aws-root[data-workspace-mode=open] .aws-compose{background:var(--ws-paper);border:0;border-left:2px solid var(--ws-red);border-radius:0;padding:16px;margin:14px 0 20px}
+.aws-root[data-workspace-mode=open] .aws-compose>header strong{font-size:16px}
+.aws-root[data-workspace-mode=open] .aws-simple-section-head{padding:18px 0 10px}
+.aws-root[data-workspace-mode=open] .aws-task-filters{margin:16px 0;gap:8px}
+.aws-root[data-workspace-mode=open] .aws-task-list{gap:0}
+.aws-root[data-workspace-mode=open] .aws-task-list .aws-task-card{background:transparent;border:0;border-bottom:1px solid var(--ws-line);border-left:0;border-radius:0;margin:0;padding:15px 2px}
+.aws-root[data-workspace-mode=open] .aws-task-card .aws-task-heading>button{font-size:14px;font-weight:600}
+.aws-root[data-workspace-mode=open] .aws-kanban{gap:20px}
+.aws-root[data-workspace-mode=open] .aws-kanban>section{background:transparent;padding:12px 0;border-top-width:2px}
+.aws-root[data-workspace-mode=open] .aws-kanban .aws-task-card{background:transparent;border:0;border-bottom:1px solid var(--ws-line);padding:12px 2px}
+.aws-root[data-workspace-mode=open] .aws-project-grid,.aws-root[data-workspace-mode=open] .aws-notebook-grid{gap:24px;padding:18px 0}
+.aws-root[data-workspace-mode=open] .aws-project-card,.aws-root[data-workspace-mode=open] .aws-note-card{background:transparent;border:0;border-top:1px solid var(--ws-line);border-radius:0;padding:15px 0}
+.aws-root[data-workspace-mode=open] .aws-project-card.is-selected{border-top:2px solid var(--ws-red)}
+.aws-root[data-workspace-mode=open] .aws-note-heading .aws-note-title,.aws-root[data-workspace-mode=open] .aws-project-title strong{font-size:16px;font-weight:550}
+.aws-root[data-workspace-mode=open] :is(.aws-note-card,.aws-project-card)>p{font-size:13px;line-height:1.65;margin:12px 0;max-height:160px}
+.aws-root[data-workspace-mode=open] .aws-note-card .aws-actions>button{border-color:transparent;background:transparent}
+.aws-root[data-workspace-mode=open] :is(.aws-professional,.aws-educator-services,.aws-activity-studio){padding:18px 0;gap:18px}
+.aws-root[data-workspace-mode=open] :is(.aws-prof-chart,.aws-prof-table,.aws-progress,.aws-service-panel){background:transparent;border:0;border-top:1px solid var(--ws-line);border-radius:0;padding:18px 0}
+.aws-root[data-workspace-mode=open] .aws-prof-metrics{gap:0;border-bottom:1px solid var(--ws-line)}
+.aws-root[data-workspace-mode=open] .aws-prof-metrics button{background:transparent;border:0;border-radius:0;min-height:74px}
+.aws-root[data-workspace-mode=open] .aws-prof-metrics button[aria-pressed=true]{box-shadow:inset 0 -2px var(--ws-red)}
+.aws-root[data-workspace-mode=open] .aws-prof-links button,.aws-root[data-workspace-mode=open] .aws-prof-links a{background:transparent;border:0;border-bottom:1px solid var(--ws-line);border-radius:0;padding:12px 0}
+.aws-root[data-workspace-mode=open] .aws-prof-notice{background:transparent;border:0;border-left:2px solid var(--ws-line);border-radius:0;padding:10px 14px}
+.aws-root[data-workspace-mode=open] .aws-prof-detail,.aws-root[data-workspace-mode=open] .aws-assign{border:0;border-left:2px solid var(--ws-red);border-radius:0;background:var(--ws-paper);padding:20px}
+.aws-root[data-workspace-mode=open] .aws-progress th{background:transparent}
+.aws-root[data-workspace-mode=open] .aws-progress th,.aws-root[data-workspace-mode=open] .aws-progress td{padding:12px 8px}
+.aws-root[data-workspace-mode=open] .aws-service-report>div{border:0;border-bottom:1px solid var(--ws-line);border-radius:0}
+.aws-root[data-workspace-mode=open] .aws-activity-studio .aws-row{display:grid;grid-template-columns:minmax(100px,1fr) minmax(120px,2.2fr) minmax(70px,1fr) auto;gap:10px;min-height:58px;padding:12px 0;overflow-wrap:anywhere}
+.aws-root[data-workspace-mode=open] .aws-activity-studio>.aws-actions{margin:8px 0 12px}
+.aws-root[data-workspace-mode=open] .aws-activity-studio>.aws-create{margin:12px 0}
+.aws-root[data-workspace-mode=open] .aws-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 32px;padding-top:16px}
+.aws-root[data-workspace-mode=open] .aws-settings>.aws-metrics{grid-column:1/-1;margin:0}
+.aws-root[data-workspace-mode=open] .aws-settings-group{border-top:1px solid var(--ws-line);padding:10px 0 16px}
+.aws-root[data-workspace-mode=open] .aws-settings-group:nth-child(2),.aws-root[data-workspace-mode=open] .aws-settings-group:last-child{grid-column:1/-1}
+.aws-root[data-workspace-mode=open] .aws-settings-group h3{font-size:17px;font-weight:550;margin:5px 0 16px}
+.aws-root[data-workspace-mode=open] .aws-profile-item{background:transparent;border:0;border-bottom:1px solid var(--ws-line);border-radius:0;padding:12px 0}
+.aws-root[data-workspace-mode=open] .aws-settings-group .aws-row{font-size:13px;min-height:44px}
+.aws-root[data-workspace-mode=open] .aws-dash-panel{border-top:1px solid var(--ws-line);padding-top:15px}
+@media(max-width:1150px) and (min-width:761px){
+ .aws-root[data-workspace-mode=open]>.aws-shell{grid-template-columns:164px minmax(0,1fr)}
+ .aws-root[data-workspace-mode=open] .aws-edu-kpi:nth-child(2){border-right:0}
+ .aws-root[data-workspace-mode=open] .aws-edu-kpi:nth-child(-n+2){border-bottom:1px solid var(--ws-line)}
+ .aws-root[data-workspace-mode=open] .aws-today-grid{gap:20px}
+}
+@media(max-width:760px){
+ .aws-root[data-workspace-mode=open]>.aws-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
+ .aws-root[data-workspace-mode=open]>.aws-shell>.aws-friendly-nav{border-right:0;border-bottom:1px solid var(--ws-line);padding:8px 0;gap:6px;max-height:142px}
+ .aws-root[data-workspace-mode=open] .aws-friendly-nav .aws-main-nav{font-size:12px;min-height:40px;padding:7px}
+ .aws-root[data-workspace-mode=open] .aws-friendly-nav .aws-main-nav.selected{border-left:0;border-bottom:2px solid var(--ws-red)}
+ .aws-root[data-workspace-mode=open] .aws-friendly-nav .aws-subnav{margin-left:3px;padding-left:4px}
+ .aws-root[data-workspace-mode=open] .aws-friendly-nav .aws-subnav button{min-height:30px;font-size:11px;white-space:nowrap}
+ .aws-root[data-workspace-mode=open]>.aws-shell>.aws-content{padding:0 10px 24px}
+ .aws-root[data-workspace-mode=open] .aws-toolbar{min-height:56px;padding:12px 0}
+ .aws-root[data-workspace-mode=open] button.aws-edu-kpi{min-height:80px;padding:10px 7px;gap:6px}
+ .aws-root[data-workspace-mode=open] .aws-edu-kpi:nth-child(2){border-right:0}
+ .aws-root[data-workspace-mode=open] .aws-edu-kpi:nth-child(-n+2){border-bottom:1px solid var(--ws-line)}
+ .aws-root[data-workspace-mode=open] .aws-edu-kpi strong{font-size:28px}
+ .aws-root[data-workspace-mode=open] .aws-edu-kpi small{font-size:11px}
+ .aws-root[data-workspace-mode=open] .aws-edu-charts,.aws-root[data-workspace-mode=open] .aws-today-grid{gap:18px}
+ .aws-root[data-workspace-mode=open] .aws-today-actions>button>span{font-size:12px}
+ .aws-root[data-workspace-mode=open] .aws-settings{grid-template-columns:minmax(0,1fr);gap:14px}
+ .aws-root[data-workspace-mode=open] .aws-activity-studio .aws-row{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+ .aws-root[data-workspace-mode=open] .aws-progress,.aws-root[data-workspace-mode=open] .aws-assign{min-width:0}
+ .aws-root[data-workspace-mode=open] .aws-prof-detail,.aws-root[data-workspace-mode=open] .aws-assign{padding:12px}
+ .aws-root[data-workspace-mode=open] .aws-content button{min-height:36px}
+}
+@media(prefers-reduced-motion:no-preference){.aws-root[data-workspace-mode=open] .aws-content button{transition:background-color .15s ease,color .15s ease,border-color .15s ease}}
+
+.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=open] .aws-today-grid{margin:18px 0 32px}
+.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=open] .aws-today-actions.aws-overview-links{margin-top:6px}
+.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=open] .aws-edu-kpi:focus-visible{outline-offset:-3px}
+/* Quiet editor chrome; keep bounded document panes and independent scroll. */
+.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=editor] .aws-friendly-nav{background:transparent;border-right:1px solid var(--ws-line)}
+.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=editor] .aws-friendly-nav .aws-main-nav.selected{background:#a2242d0c;color:var(--ws-red);border-left:2px solid var(--ws-red);border-radius:0}
+.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=editor] .aws-workbench-controls{background:transparent}
+.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=editor] .aws-viewer>header{background:#f7f3eb}
+.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=editor] .aws-tabs>div{border-radius:4px 4px 0 0;background:transparent}
+.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=editor] .aws-tabs>div.active>button:first-child{background:#a2242d0c;color:var(--ws-red)}
+@media(max-width:760px){.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=editor] .aws-friendly-nav{border-right:0}.aws-root[data-workspace-design="editorial-2"][data-workspace-mode=editor] .aws-friendly-nav .aws-main-nav.selected{border-left:0;border-bottom:2px solid var(--ws-red)}}
