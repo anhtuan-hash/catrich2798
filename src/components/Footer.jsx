@@ -199,8 +199,8 @@ export default function Footer({ language, home = false, interactive = false }) 
           <img className="hue-partner-transparent hue-cambridge-crest av-cambridge-assessment" src="/assets/home/cinematic-v2/logo-cambridge-assessment.webp" width="185" height="260" alt="Cambridge Assessment English" />
         </div>
         <section className="hue-profile">
-          <h2>{home && <UserRound aria-hidden="true" size={16}/>}Mr {teacherName}</h2>
-          <ul>{(home ? [profile[0],profile[2],profile[1]] : profile).map(([Icon, text, href]) => <li key={text}>
+          <h2>{home && <UserRound aria-hidden="true" size={16}/>}{home ? teacherName : `Mr ${teacherName}`}</h2>
+          <ul>{(home ? [profile[0],profile[1],profile[2]] : profile).map(([Icon, text, href]) => <li key={text}>
             <Icon aria-hidden="true" strokeWidth={1.8} />
             {href ? <a href={href}>{text}</a> : <span>{text}</span>}
           </li>)}</ul>
