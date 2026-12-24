@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {createClient} from '@supabase/supabase-js';
+import ObserveCollaboration from './ObserveCollaboration.jsx';
 
 // Dedicated FREE Preview project, never the Brian/PEK Supabase instance.
 // Publishable key only; row-level security is authoritative.
@@ -67,12 +68,13 @@ export default function ObserveCloud({frame,language='vi'}){
   }catch(e){setMessage(e.message||tr("Đồng bộ thất bại; dữ liệu cục bộ không bị xóa.","Sync failed; local data was not deleted."));}finally{setBusy(false);}
  }
  return <details className="panel" style={{marginBottom:16,padding:16}}><summary style={{fontWeight:650,cursor:'pointer'}} >{tr("Đồng bộ thử nghiệm · Supabase riêng","Cloud sync preview · isolated Supabase")}</summary>
-  <p >{tr("Chỉ tài khoản Observe riêng mới truy cập hồ sơ cloud của mình. Không dùng mật khẩu Brian/PEK, chỉ nhập dữ liệu giả lập. Tệp đính kèm không đồng bộ trong phiên bản này.","Only your separate Observe account can access its own cloud record. Do not reuse Brian/PEK passwords; use demo data only. Attachments are not synchronized in this version.")}</p>
+  <p >{tr("Chỉ tài khoản Observe riêng mới truy cập hồ sơ cloud của mình. Không dùng mật khẩu Brian/PEK, chỉ nhập dữ liệu giả lập. Tệp đính kèm được sao lưu riêng theo phiên ở phần bên dưới.","Only your separate Observe account can access its own cloud record. Do not reuse Brian/PEK passwords; use demo data only. Attachments are backed up separately by session below.")}</p>
   {!session?<form onSubmit={e=>{e.preventDefault();setUp('signin');}} style={{display:'grid',gap:8,maxWidth:400}}>
    <label >{tr("Email thử nghiệm","Test email")}<input type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required /></label>
    <label >{tr("Mật khẩu riêng","Separate password")}<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} required /></label>
    <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="primary" disabled={busy} >{tr("Đăng nhập Observe","Sign in to Observe")}</button><button type="button" disabled={busy} onClick={()=>setUp('signup')} >{tr("Tạo tài khoản thử nghiệm","Create a test account")}</button></div>
   </form>:<><p>{tr('Tài khoản cloud:','Cloud account:')} {session.user.email} · {remote?tr('Phiên bản ','Revision ')+remote.revision:tr('Chưa kiểm tra bản lưu','Cloud backup not checked')}</p><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button disabled={busy} onClick={()=>sync('status')} >{tr("Kiểm tra cloud","Check cloud")}</button><button className="primary" disabled={busy} onClick={()=>sync('push')} >{tr("Lưu lên cloud","Save to cloud")}</button><button disabled={busy} onClick={()=>sync('pull')} >{tr("Khôi phục từ cloud","Restore from cloud")}</button><button disabled={busy} onClick={async()=>{setBusy(true);try{await client.auth.signOut();setSession(null);setRemote(null);setMessage(tr("Đã đăng xuất cloud.","Signed out of the cloud."));}finally{setBusy(false);}}} >{tr("Đăng xuất cloud","Sign out of cloud")}</button></div></>}
   <p role="status" aria-live="polite">{message}</p>
+  {session&&<ObserveCollaboration key={session.user.id} client={client} session={session} frame={frame} requestFrame={requestFrame} language={language}/>}
  </details>;
 }
