@@ -1,4 +1,9 @@
 export const APP_DESIGN_PROFILES = {
+  'meeting-studio': {
+    accent: '#A12626', soft: '#F7F4EE', ink: '#102C3C',
+    icon: 'web_asset', style: 'Editorial meeting presentation',
+    styleVi: 'Phòng trình chiếu đa phương tiện',
+  },
 
   'work-dashboard': {
     accent: '#315FC4',

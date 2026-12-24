@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { detectFile, localHTML, moveItem } from './runtime.js';
+assert.equal(detectFile({name:'Test.HTML',size:120}), 'html');
+assert.equal(detectFile({name:'report.webp',size:100}), 'image');
+assert.throws(()=>detectFile({name:'a.exe',size:100}));
+assert.throws(()=>detectFile({name:'a.html',size:11*1024*1024}));
+assert.deepEqual(moveItem(['a','b','c'],0,2),['b','c','a']);
+assert.deepEqual(moveItem(['a','b'],-1,1),['a','b']);
+const html=localHTML('<!doctype html><h1>Hello</h1><script>42</script>');
+assert(html.includes("connect-src 'none'"));
+assert(html.includes('<script>42</script>'));
+console.log('PASS: 8 core assertions');

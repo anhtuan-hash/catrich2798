@@ -290,6 +290,7 @@ export const PERMISSION_ITEMS = [
 ];
 export const ALL_PERMISSION_IDS = PERMISSION_ITEMS.map((item) => item.id);
 export const EXPLICIT_PERMISSION_IDS = [
+  'tool:meeting-studio',
   ...ASSESSMENT_PERMISSION_GROUP.ids,
   ...ATTENDANCE_PERMISSION_GROUP.ids,
 ];
