@@ -1,6 +1,14 @@
 import { mainSiteModulesDisabled } from './mainSiteModulePolicy.js';
 export const APPS = [
   {
+    slug: 'meeting-studio', icon: 'MS', tone: 'red', group: 'Management', groupVi: 'Quản lý',
+    title: 'Meeting Studio', titleVi: 'Meeting Studio · Phòng trình chiếu',
+    desc: 'Organize images, self-contained HTML, media and presentation notes into a device-local meeting deck.',
+    descVi: 'Tổ chức ảnh, HTML tự chứa, âm thanh, video và ghi chú trong bộ trình chiếu lưu trên thiết bị.',
+    status: 'Device-local · Multimedia', statusVi: 'Lưu trên thiết bị · Đa phương tiện',
+    api: false, featured: true,
+  },
+  {
     slug: 'immersive-gallery', icon: 'IG', tone: 'mint', group: 'Creative Learning', groupVi: 'Sáng tạo & trưng bày',
     title: 'Pétrus Ký School System', titleVi: 'Pétrus Ký School System · Bảo tàng số',
     desc: 'Run English STEAM lessons, create accountless group museums, review and showcase student exhibitions.',

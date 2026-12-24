@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { isRetiredApp } from '../data/retiredApps.js';
 
+const MeetingStudio = lazy(() => import('../features/meeting-studio/MeetingStudio.jsx'));
 const NewsReader = lazy(() => import('./NewsReader.jsx'));
 const VietnamTaxStudio = lazy(() => import('./VietnamTaxStudio.jsx'));
 const TextCareStudio = lazy(() => import('./TextCareStudio.jsx'));
@@ -55,6 +56,7 @@ export default function ToolPage(props) {
     return <div className="page narrow"><section className="panel empty-state"><h1>{language === 'vi' ? 'Ứng dụng đã được gỡ' : 'App retired'}</h1><p>{language === 'vi' ? 'Ứng dụng này không còn thuộc Brian.' : 'This app is no longer part of Brian.'}</p><button className="primary" onClick={() => (window.location.hash = '#/apps')}>{language === 'vi' ? 'Về Ứng dụng' : 'Back to Apps'}</button></section></div>;
   }
 
+  if (tool?.slug === 'meeting-studio') return renderLazy(MeetingStudio, props);
   if (tool?.slug === 'gradebook-studio') return renderLazy(GradebookStudio, props);
   if (tool?.slug === 'sync-doctor') return renderLazy(SyncDoctor, props);
   if (tool?.slug === 'lesson-check-studio') return renderLazy(LessonCheckStudio, props);
