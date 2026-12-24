@@ -171,12 +171,13 @@ function typeForItem(item) {
 function isActionItem(item) { return Boolean(item?.metadata?.ttcm_action_required || typeForItem(item).action); }
 function isDoneItem(item) { return ['completed', 'approved', 'archived'].includes(String(item?.status || '').toLowerCase()); }
 function isOverdueItem(item) { const due = item?.due_at ? new Date(item.due_at).getTime() : 0; return Boolean(due && due <= Date.now() && !isDoneItem(item)); }
-function galleryItemStatus(item, unread) {
-  if (isDoneItem(item)) return { label: 'Hoàn tất', className: 'is-done' };
-  if (isOverdueItem(item)) return { label: 'Hết hạn', className: 'is-overdue' };
-  if (unread) return { label: 'Chưa đọc', className: 'is-unread' };
-  if (isActionItem(item)) return { label: 'Cần xử lý', className: 'is-action' };
-  return { label: 'Đã đọc', className: 'is-read' };
+function galleryItemStatus(item, unread, language) {
+  const en = language === 'en';
+  if (isDoneItem(item)) return { label: en ? 'Completed' : 'Hoàn tất', className: 'is-done' };
+  if (isOverdueItem(item)) return { label: en ? 'Overdue' : 'Hết hạn', className: 'is-overdue' };
+  if (unread) return { label: en ? 'Unread' : 'Chưa đọc', className: 'is-unread' };
+  if (isActionItem(item)) return { label: en ? 'Action required' : 'Cần xử lý', className: 'is-action' };
+  return { label: en ? 'Read' : 'Đã đọc', className: 'is-read' };
 }
 function formatFileSize(value) {
   const bytes = Number(value || 0); if (!bytes) return '';
@@ -787,7 +788,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
   const selectedFeedIndex = filteredItems.findIndex(item => String(item.id) === String(selectedItem?.id));
   const visibleFeedItems = feedExpanded || selectedFeedIndex >= 5 ? filteredItems : filteredItems.slice(0, 5);
   const selectedUnread = Boolean(selectedItem && userIsAssignee(selectedItem, currentUser?.id) && !readIds.has(String(selectedItem.id)));
-  const selectedGalleryStatus = selectedItem ? galleryItemStatus(selectedItem, selectedUnread) : null;
+  const selectedGalleryStatus = selectedItem ? galleryItemStatus(selectedItem, selectedUnread, language) : null;
   const canManageSelected = Boolean(selectedItem && manager && (selectedItem.created_by === currentUser?.id || selectedItem.owner_id === currentUser?.id));
   const canActOnSelected = Boolean(selectedItem && userIsAssignee(selectedItem, currentUser?.id) && isActionItem(selectedItem));
 
@@ -828,39 +829,39 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
         {error ? <div className="ttcm-m3-banner is-error">{error}</div> : null}
 
         {workspaceView === 'feed' ? (
-          <div className="ttcm-gallery" aria-label="Trao đổi TTCM">
-            <section className="ttcm-gallery-inbox" aria-label="Danh sách thông báo">
+          <div className="ttcm-gallery" aria-label={language === 'en' ? 'Department messages' : 'Trao đổi TTCM'}>
+            <section className="ttcm-gallery-inbox" aria-label={language === 'en' ? 'Message list' : 'Danh sách thông báo'}>
               <header className="ttcm-gallery-inbox-head">
-                <label className="ttcm-gallery-search"><span aria-hidden="true">⌕</span><input type="search" value={feedQuery} onChange={event => setFeedQuery(event.target.value)} placeholder="Tìm thông báo…" aria-label="Tìm kiếm thông báo TTCM" /></label>
+                <label className="ttcm-gallery-search"><span aria-hidden="true">⌕</span><input type="search" value={feedQuery} onChange={event => setFeedQuery(event.target.value)} placeholder={language === 'en' ? 'Search messages…' : 'Tìm thông báo…'} aria-label={language === 'en' ? 'Search department messages' : 'Tìm kiếm thông báo TTCM'} /></label>
                 <div className="ttcm-gallery-filters">
                   <select value={filter} onChange={event => { setFilter(event.target.value); setSelectedItemId(''); }} aria-label={language === 'en' ? 'Filter messages' : 'Lọc thông báo'}>
                     {[
                       ['all', language === 'en' ? 'All' : 'Tất cả'], ['unread', language === 'en' ? 'Unread' : 'Chưa đọc'], ['action', language === 'en' ? 'Action items' : 'Cần xử lý'], ['due', language === 'en' ? 'Upcoming' : 'Sắp đến hạn'], ['done', language === 'en' ? 'Completed' : 'Hoàn tất'],
                     ].map(([id,label]) => <option key={id} value={id}>{label} ({counts[id]})</option>)}
                   </select>
-                  <button type="button" className="ttcm-gallery-quick-filter" aria-pressed={filter === 'unread'} onClick={() => { setFilter(filter === 'unread' ? 'all' : 'unread'); setSelectedItemId(''); }}>Mới{counts.unread > 0 ? <i aria-label={`${counts.unread} chưa đọc`} /> : null}</button>
-                  <select className="ttcm-gallery-sort" value={feedSort} onChange={event => setFeedSort(event.target.value)} aria-label="Sắp xếp thông báo"><option value="newest">Mới nhất</option><option value="oldest">Cũ nhất</option></select>
-                  {unseenCount > 0 ? <button type="button" className="ttcm-gallery-icon" onClick={markAllRead} title="Đánh dấu tất cả đã đọc" aria-label="Đánh dấu tất cả đã đọc"><Icon name="check" size={17} /></button> : null}
+                  <button type="button" className="ttcm-gallery-quick-filter" aria-pressed={filter === 'unread'} onClick={() => { setFilter(filter === 'unread' ? 'all' : 'unread'); setSelectedItemId(''); }}>{language === 'en' ? 'New' : 'Mới'}{counts.unread > 0 ? <i aria-label={`${counts.unread} ${language === 'en' ? 'unread' : 'chưa đọc'}`} /> : null}</button>
+                  <select className="ttcm-gallery-sort" value={feedSort} onChange={event => setFeedSort(event.target.value)} aria-label={language === 'en' ? 'Sort messages' : 'Sắp xếp thông báo'}><option value="newest">{language === 'en' ? 'Newest' : 'Mới nhất'}</option><option value="oldest">{language === 'en' ? 'Oldest' : 'Cũ nhất'}</option></select>
+                  {unseenCount > 0 ? <button type="button" className="ttcm-gallery-icon" onClick={markAllRead} title={language === 'en' ? 'Mark all as read' : 'Đánh dấu tất cả đã đọc'} aria-label={language === 'en' ? 'Mark all as read' : 'Đánh dấu tất cả đã đọc'}><Icon name="check" size={17} /></button> : null}
                 </div>
               </header>
-              <div className="ttcm-gallery-timeline" role="region" aria-label="Danh sách thông báo">
-                {loading ? <p className="ttcm-gallery-empty">Đang đồng bộ…</p> : null}
+              <div className="ttcm-gallery-timeline" role="region" aria-label={language === 'en' ? 'Message list' : 'Danh sách thông báo'}>
+                {loading ? <p className="ttcm-gallery-empty">{language === 'en' ? 'Syncing…' : 'Đang đồng bộ…'}</p> : null}
                 {!loading && visibleFeedItems.map(item => {
                   const unread = userIsAssignee(item, currentUser?.id) && !readIds.has(String(item.id));
                   const active = String(selectedItem?.id || '') === String(item.id);
-                  const status = galleryItemStatus(item, unread);
+                  const status = galleryItemStatus(item, unread, language);
                   return <button key={item.id} type="button" className={`ttcm-gallery-message ${active ? 'is-selected' : ''}`} aria-pressed={active} onClick={() => { setGalleryExpandedId(''); openItem(item); if (window.matchMedia('(max-width: 760px)').matches) window.requestAnimationFrame(() => galleryDetailRef.current?.scrollIntoView({ block: 'start', behavior: 'auto' })); }}>
                     <span className={`ttcm-gallery-dot ${status.className}`} role="img" aria-label={status.label} title={status.label} />
                     <span className="ttcm-gallery-message-copy"><strong>{item.title}</strong><time>{formatReaderTimestamp(item.created_at || item.updated_at)}</time></span>
                   </button>;
                 })}
-                {!loading && !filteredItems.length ? <p className="ttcm-gallery-empty">Không có nội dung phù hợp</p> : null}
+                {!loading && !filteredItems.length ? <p className="ttcm-gallery-empty">{language === 'en' ? 'No matching messages' : 'Không có nội dung phù hợp'}</p> : null}
               </div>
-              {!loading && filteredItems.length > 5 ? <button type="button" className="ttcm-gallery-more" aria-expanded={visibleFeedItems.length === filteredItems.length} onClick={() => { if (selectedFeedIndex >= 5 && visibleFeedItems.length === filteredItems.length) { setSelectedItemId(String(filteredItems[0]?.id || '')); setFeedExpanded(false); } else setFeedExpanded(value => !value); }}>{visibleFeedItems.length === filteredItems.length ? 'Thu gọn' : `Xem tất cả (${filteredItems.length})`} <Icon name="arrow" size={16}/></button> : null}
+              {!loading && filteredItems.length > 5 ? <button type="button" className="ttcm-gallery-more" aria-expanded={visibleFeedItems.length === filteredItems.length} onClick={() => { if (selectedFeedIndex >= 5 && visibleFeedItems.length === filteredItems.length) { setSelectedItemId(String(filteredItems[0]?.id || '')); setFeedExpanded(false); } else setFeedExpanded(value => !value); }}>{visibleFeedItems.length === filteredItems.length ? (language === 'en' ? 'Show fewer' : 'Thu gọn') : `${language === 'en' ? 'View all' : 'Xem tất cả'} (${filteredItems.length})`} <Icon name="arrow" size={16}/></button> : null}
               <div className="ttcm-gallery-inbox-art" aria-hidden="true" />
             </section>
 
-            <section ref={galleryDetailRef} className="ttcm-gallery-reader" aria-label="Nội dung thông báo">
+            <section ref={galleryDetailRef} className="ttcm-gallery-reader" aria-label={language === 'en' ? 'Message content' : 'Nội dung thông báo'}>
               {selectedItem ? <>
                 <article className="ttcm-gallery-feature">
                   <div className="ttcm-gallery-feature-art" aria-hidden="true" />
@@ -868,56 +869,56 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
                     <h2>{selectedItem.title}</h2>
                     <div className="ttcm-gallery-feature-meta">
                       <span className={`ttcm-gallery-dot ${selectedGalleryStatus.className}`} aria-hidden="true" /><span>{selectedGalleryStatus.label}</span><time>{formatReaderTimestamp(selectedItem.created_at || selectedItem.updated_at)}</time>
-                      {selectedItem.due_at && !isDoneItem(selectedItem) ? <span>{isOverdueItem(selectedItem) ? 'Hết hạn' : dueLabel(selectedItem.due_at)}</span> : null}
+                      {selectedItem.due_at && !isDoneItem(selectedItem) ? <span>{isOverdueItem(selectedItem) ? (language === 'en' ? 'Overdue' : 'Hết hạn') : dueLabel(selectedItem.due_at)}</span> : null}
                     </div>
-                    <button type="button" className="ttcm-gallery-open" aria-expanded={galleryExpandedId === String(selectedItem.id)} aria-controls={galleryContentId} onClick={() => { markRead(selectedItem.id); setGalleryExpandedId(galleryExpandedId === String(selectedItem.id) ? '' : String(selectedItem.id)); }}>{galleryExpandedId === String(selectedItem.id) ? 'Thu gọn' : 'Mở nội dung'} <Icon name="arrow" size={18}/></button>
+                    <button type="button" className="ttcm-gallery-open" aria-expanded={galleryExpandedId === String(selectedItem.id)} aria-controls={galleryContentId} onClick={() => { markRead(selectedItem.id); setGalleryExpandedId(galleryExpandedId === String(selectedItem.id) ? '' : String(selectedItem.id)); }}>{galleryExpandedId === String(selectedItem.id) ? (language === 'en' ? 'Collapse' : 'Thu gọn') : (language === 'en' ? 'Open message' : 'Mở nội dung')} <Icon name="arrow" size={18}/></button>
                   </div>
                 </article>
-                <section id={galleryContentId} className="ttcm-gallery-fulltext" hidden={galleryExpandedId !== String(selectedItem.id)} aria-label="Nội dung đầy đủ">
-                  <header><strong>{selectedType?.label || 'Thông báo'}</strong><time>{formatFullDate(selectedItem.created_at || selectedItem.updated_at)}</time>{selectedItem.due_at ? <span>{dueLabel(selectedItem.due_at)}</span> : null}</header>
-                  <div>{selectedItem.description || 'Chưa có nội dung mô tả bổ sung.'}</div>
+                <section id={galleryContentId} className="ttcm-gallery-fulltext" hidden={galleryExpandedId !== String(selectedItem.id)} aria-label={language === 'en' ? 'Full message' : 'Nội dung đầy đủ'}>
+                  <header><strong>{selectedType?.label || (language === 'en' ? 'Announcement' : 'Thông báo')}</strong><time>{formatFullDate(selectedItem.created_at || selectedItem.updated_at)}</time>{selectedItem.due_at ? <span>{dueLabel(selectedItem.due_at)}</span> : null}</header>
+                  <div>{selectedItem.description || (language === 'en' ? 'No additional description.' : 'Chưa có nội dung mô tả bổ sung.')}</div>
                 </section>
-                {selectedAttachments.length ? <section className="ttcm-gallery-files" aria-label="Tệp đính kèm">
-                  <header><h3>Tệp đính kèm <span>· {selectedAttachments.length}</span></h3><button type="button" className="ttcm-gallery-zip" disabled={Boolean(downloadAllBusyId)} onClick={() => downloadAllAttachments(selectedItem)}><Icon name="download" size={17}/>{downloadAllBusyId === String(selectedItem.id) ? 'Đang tạo ZIP…' : 'Tải ZIP'}</button></header>
-                  <div className="ttcm-gallery-shelf" tabIndex={0} role="region" aria-label="Danh sách tệp đính kèm có thể cuộn ngang">
+                {selectedAttachments.length ? <section className="ttcm-gallery-files" aria-label={language === 'en' ? 'Attachments' : 'Tệp đính kèm'}>
+                  <header><h3>{language === 'en' ? 'Attachments' : 'Tệp đính kèm'} <span>· {selectedAttachments.length}</span></h3><button type="button" className="ttcm-gallery-zip" disabled={Boolean(downloadAllBusyId)} onClick={() => downloadAllAttachments(selectedItem)}><Icon name="download" size={17}/>{downloadAllBusyId === String(selectedItem.id) ? (language === 'en' ? 'Creating ZIP…' : 'Đang tạo ZIP…') : (language === 'en' ? 'Download ZIP' : 'Tải ZIP')}</button></header>
+                  <div className="ttcm-gallery-shelf" tabIndex={0} role="region" aria-label={language === 'en' ? 'Scrollable attachment shelf' : 'Danh sách tệp đính kèm có thể cuộn ngang'}>
                     {selectedAttachments.map((attachment,index) => {
                       const ext = getWorkHubAttachmentExtension(attachment);
-                      const name = attachment.name || `Tệp ${index + 1}`;
+                      const name = attachment.name || `${language === 'en' ? 'File' : 'Tệp'} ${index + 1}`;
                       return <article key={`${attachment.path || name}-${index}`} className={`ttcm-gallery-book tone-${index % 4}`}>
-                        <button type="button" className="ttcm-gallery-cover" onClick={() => previewAttachment(selectedItem, attachment)} aria-label={`Mở ${name}`} title={name}><span className="ttcm-gallery-cover-pattern" aria-hidden="true"/><span className="ttcm-gallery-cover-mark" aria-hidden="true"><Icon name="task" size={27}/></span><span className="ttcm-gallery-cover-type">{ext ? ext.toUpperCase() : 'FILE'}</span></button>
+                        <button type="button" className="ttcm-gallery-cover" onClick={() => previewAttachment(selectedItem, attachment)} aria-label={`${language === 'en' ? 'Open' : 'Mở'} ${name}`} title={name}><span className="ttcm-gallery-cover-pattern" aria-hidden="true"/><span className="ttcm-gallery-cover-mark" aria-hidden="true"><Icon name="task" size={27}/></span><span className="ttcm-gallery-cover-type">{ext ? ext.toUpperCase() : 'FILE'}</span></button>
                         <div className="ttcm-gallery-book-name" title={name}><span className="ttcm-gallery-extension">{ext ? ext.toUpperCase() : 'FILE'}</span><strong>{name.replace(/\.[^.]+$/, '') || name}</strong></div>
                         <small className="ttcm-gallery-size">{formatFileSize(attachment.size)}</small>
                         <div className="ttcm-gallery-file-actions">
-                          <button type="button" onClick={() => previewAttachment(selectedItem, attachment)} title="Xem trước" aria-label={`Xem trước ${name}`}><Icon name="eye" size={17}/></button>
-                          {canManageSelected ? <button type="button" onClick={() => editAttachment(selectedItem, attachment)} title="Sửa trực tiếp" aria-label={`Sửa ${name}`}><Icon name="edit" size={17}/></button> : null}
-                          <button type="button" onClick={() => downloadAttachment(selectedItem, attachment)} title="Tải về" aria-label={`Tải ${name}`}><Icon name="download" size={17}/></button>
+                          <button type="button" onClick={() => previewAttachment(selectedItem, attachment)} title={language === 'en' ? 'Preview' : 'Xem trước'} aria-label={`${language === 'en' ? 'Preview' : 'Xem trước'} ${name}`}><Icon name="eye" size={17}/></button>
+                          {canManageSelected ? <button type="button" onClick={() => editAttachment(selectedItem, attachment)} title={language === 'en' ? 'Edit file' : 'Sửa trực tiếp'} aria-label={`${language === 'en' ? 'Edit' : 'Sửa'} ${name}`}><Icon name="edit" size={17}/></button> : null}
+                          <button type="button" onClick={() => downloadAttachment(selectedItem, attachment)} title={language === 'en' ? 'Download' : 'Tải về'} aria-label={`${language === 'en' ? 'Download' : 'Tải'} ${name}`}><Icon name="download" size={17}/></button>
                         </div>
                       </article>;
                     })}
                   </div>
                 </section> : null}
-                <footer className="ttcm-gallery-actions" aria-label="Thao tác thông báo">
+                <footer className="ttcm-gallery-actions" aria-label={language === 'en' ? 'Message actions' : 'Thao tác thông báo'}>
                   {canManageSelected ? <>
-                    <button type="button" onClick={() => beginEdit(selectedItem)}><Icon name="edit" size={18}/>Chỉnh sửa</button>
-                    <button type="button" onClick={() => { setResponseViewerItem(selectedItem); loadResponses(); }}><Icon name="people" size={18}/>Phản hồi{responsesForItem(selectedItem.id).length ? ` (${responsesForItem(selectedItem.id).length})` : ''}</button>
-                    <button type="button" className="ttcm-gallery-danger" disabled={busy} onClick={() => deleteCommunication(selectedItem)} title={isActionItem(selectedItem) ? 'Xóa việc đã giao' : 'Xóa nội dung'} aria-label={isActionItem(selectedItem) ? 'Xóa việc đã giao' : 'Xóa nội dung'}><Icon name="delete" size={18}/></button>
-                  </> : manager && responsesForItem(selectedItem.id).length ? <button type="button" onClick={() => { setResponseViewerItem(selectedItem); loadResponses(); }}><Icon name="people" size={18}/>Phản hồi ({responsesForItem(selectedItem.id).length})</button> : null}
-                  {canActOnSelected ? selectedType?.id === 'acknowledgement' ? <button type="button" className="ttcm-gallery-primary" disabled={busy} onClick={() => acknowledge(selectedItem)}><Icon name="check" size={18}/>Xác nhận đã nhận</button> : <button type="button" className="ttcm-gallery-primary" onClick={() => beginResponse(selectedItem)}><Icon name="arrow" size={18}/>{selectedType?.id === 'feedback' ? 'Gửi góp ý' : 'Phản hồi / hoàn thành'}</button> : !canManageSelected ? <button type="button" onClick={() => markRead(selectedItem.id)} disabled={!selectedUnread}><Icon name="check" size={18}/>{selectedUnread ? 'Đánh dấu đã đọc' : 'Đã đọc'}</button> : null}
+                    <button type="button" onClick={() => beginEdit(selectedItem)}><Icon name="edit" size={18}/>{language === 'en' ? 'Edit' : 'Chỉnh sửa'}</button>
+                    <button type="button" onClick={() => { setResponseViewerItem(selectedItem); loadResponses(); }}><Icon name="people" size={18}/>{language === 'en' ? 'Responses' : 'Phản hồi'}{responsesForItem(selectedItem.id).length ? ` (${responsesForItem(selectedItem.id).length})` : ''}</button>
+                    <button type="button" className="ttcm-gallery-danger" disabled={busy} onClick={() => deleteCommunication(selectedItem)} title={isActionItem(selectedItem) ? (language === 'en' ? 'Delete assigned task' : 'Xóa việc đã giao') : (language === 'en' ? 'Delete message' : 'Xóa nội dung')} aria-label={isActionItem(selectedItem) ? (language === 'en' ? 'Delete assigned task' : 'Xóa việc đã giao') : (language === 'en' ? 'Delete message' : 'Xóa nội dung')}><Icon name="delete" size={18}/></button>
+                  </> : manager && responsesForItem(selectedItem.id).length ? <button type="button" onClick={() => { setResponseViewerItem(selectedItem); loadResponses(); }}><Icon name="people" size={18}/>{language === 'en' ? 'Responses' : 'Phản hồi'} ({responsesForItem(selectedItem.id).length})</button> : null}
+                  {canActOnSelected ? selectedType?.id === 'acknowledgement' ? <button type="button" className="ttcm-gallery-primary" disabled={busy} onClick={() => acknowledge(selectedItem)}><Icon name="check" size={18}/>{language === 'en' ? 'Acknowledge' : 'Xác nhận đã nhận'}</button> : <button type="button" className="ttcm-gallery-primary" onClick={() => beginResponse(selectedItem)}><Icon name="arrow" size={18}/>{selectedType?.id === 'feedback' ? (language === 'en' ? 'Send feedback' : 'Gửi góp ý') : (language === 'en' ? 'Respond / complete' : 'Phản hồi / hoàn thành')}</button> : !canManageSelected ? <button type="button" onClick={() => markRead(selectedItem.id)} disabled={!selectedUnread}><Icon name="check" size={18}/>{selectedUnread ? (language === 'en' ? 'Mark as read' : 'Đánh dấu đã đọc') : (language === 'en' ? 'Read' : 'Đã đọc')}</button> : null}
                 </footer>
-              </> : <div className="ttcm-gallery-reader-empty"><Icon name="campaign" size={34}/><strong>Chọn một thông báo để đọc</strong></div>}
+              </> : <div className="ttcm-gallery-reader-empty"><Icon name="campaign" size={34}/><strong>{language === 'en' ? 'Select a message' : 'Chọn một thông báo để đọc'}</strong></div>}
             </section>
 
             <aside className="ttcm-gallery-dock" aria-label={language === 'en' ? 'Workspace overview' : 'Tổng quan công việc'}>
-              <div className="ttcm-gallery-dock-section"><button type="button" className="ttcm-gallery-dock-link" onClick={() => setWorkspaceView('schedule')}><Icon name="calendar" size={25}/><span><small>Hạn sắp tới</small><b>{counts.due}</b></span><Icon name="arrow" size={17}/></button>
+              <div className="ttcm-gallery-dock-section"><button type="button" className="ttcm-gallery-dock-link" onClick={() => setWorkspaceView('schedule')}><Icon name="calendar" size={25}/><span><small>{language === 'en' ? 'Upcoming' : 'Hạn sắp tới'}</small><b>{counts.due}</b></span><Icon name="arrow" size={17}/></button>
                 {upcomingItems.length ? <button type="button" className="ttcm-gallery-dock-file" title={upcomingItems[0].title} onClick={() => openGalleryDeadline(upcomingItems[0])}><span>{upcomingItems[0].title}</span></button> : null}
-                {upcomingItems.length > 1 ? <details className="ttcm-gallery-dock-more"><summary>{upcomingItems.length - 1} hạn khác</summary>{upcomingItems.slice(1).map(item => <button type="button" key={item.id} className="ttcm-gallery-dock-file" title={item.title} onClick={() => openGalleryDeadline(item)}><span>{item.title}</span></button>)}</details> : null}
+                {upcomingItems.length > 1 ? <details className="ttcm-gallery-dock-more"><summary>{upcomingItems.length - 1} {language === 'en' ? 'more deadlines' : 'hạn khác'}</summary>{upcomingItems.slice(1).map(item => <button type="button" key={item.id} className="ttcm-gallery-dock-file" title={item.title} onClick={() => openGalleryDeadline(item)}><span>{item.title}</span></button>)}</details> : null}
               </div>
-              <div className="ttcm-gallery-dock-section"><button type="button" className="ttcm-gallery-dock-link" onClick={() => setWorkspaceView('personnel')}><Icon name="people" size={25}/><span><small>Nhân sự</small>{manager ? <b>{departmentTeachers.length} <em>tổ viên</em></b> : <b className="ttcm-gallery-dock-label">Danh sách GV</b>}</span><Icon name="arrow" size={17}/></button>
+              <div className="ttcm-gallery-dock-section"><button type="button" className="ttcm-gallery-dock-link" onClick={() => setWorkspaceView('personnel')}><Icon name="people" size={25}/><span><small>{language === 'en' ? 'Staff' : 'Nhân sự'}</small>{manager ? <b>{departmentTeachers.length} <em>{language === 'en' ? 'members' : 'tổ viên'}</em></b> : <b className="ttcm-gallery-dock-label">{language === 'en' ? 'Staff directory' : 'Danh sách GV'}</b>}</span><Icon name="arrow" size={17}/></button>
                 {manager && departmentTeachers.length ? <div className="ttcm-gallery-avatars" aria-hidden="true">{departmentTeachers.slice(0, 4).map(person => <span key={person.id} title={person.name}>{String(person.name || 'GV').trim().split(/\s+/).slice(-2).map(part => part[0] || '').join('').toUpperCase()}</span>)}{departmentTeachers.length > 4 ? <span>+{departmentTeachers.length - 4}</span> : null}</div> : null}
               </div>
-              {manager ? <div className="ttcm-gallery-dock-section"><button type="button" className="ttcm-gallery-dock-link" onClick={() => { setWorkspaceView('history'); loadPeople(); loadResponses(); }}><Icon name="folder" size={25}/><span><small>Tệp GV</small><b>{totalTeacherFiles}</b></span><Icon name="arrow" size={17}/></button>
-                {recentTeacherFiles.length ? <button type="button" className="ttcm-gallery-dock-file" onClick={() => downloadAttachment(recentTeacherFiles[0].item, recentTeacherFiles[0].file)} title={`Tải ${recentTeacherFiles[0].file.name || 'tệp'}`}><Icon name="download" size={15}/><span>{recentTeacherFiles[0].file.name || 'Tệp đính kèm'}</span></button> : null}
-                {recentTeacherFiles.length > 1 ? <details className="ttcm-gallery-dock-more"><summary>{recentTeacherFiles.length - 1} tệp gần đây khác</summary>{recentTeacherFiles.slice(1).map(({file,item,key}) => <button type="button" key={key} className="ttcm-gallery-dock-file" title={`Tải ${file.name || 'tệp'}`} onClick={() => downloadAttachment(item,file)}><Icon name="download" size={15}/><span>{file.name || 'Tệp đính kèm'}</span></button>)}</details> : null}
+              {manager ? <div className="ttcm-gallery-dock-section"><button type="button" className="ttcm-gallery-dock-link" onClick={() => { setWorkspaceView('history'); loadPeople(); loadResponses(); }}><Icon name="folder" size={25}/><span><small>{language === 'en' ? 'Teacher files' : 'Tệp GV'}</small><b>{totalTeacherFiles}</b></span><Icon name="arrow" size={17}/></button>
+                {recentTeacherFiles.length ? <button type="button" className="ttcm-gallery-dock-file" onClick={() => downloadAttachment(recentTeacherFiles[0].item, recentTeacherFiles[0].file)} title={`${language === 'en' ? 'Download' : 'Tải'} ${recentTeacherFiles[0].file.name || (language === 'en' ? 'file' : 'tệp')}`}><Icon name="download" size={15}/><span>{recentTeacherFiles[0].file.name || (language === 'en' ? 'Attachment' : 'Tệp đính kèm')}</span></button> : null}
+                {recentTeacherFiles.length > 1 ? <details className="ttcm-gallery-dock-more"><summary>{recentTeacherFiles.length - 1} {language === 'en' ? 'more recent files' : 'tệp gần đây khác'}</summary>{recentTeacherFiles.slice(1).map(({file,item,key}) => <button type="button" key={key} className="ttcm-gallery-dock-file" title={`${language === 'en' ? 'Download' : 'Tải'} ${file.name || (language === 'en' ? 'file' : 'tệp')}`} onClick={() => downloadAttachment(item,file)}><Icon name="download" size={15}/><span>{file.name || (language === 'en' ? 'Attachment' : 'Tệp đính kèm')}</span></button>)}</details> : null}
               </div> : null}
             </aside>
           </div>
