@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useState,useRef} from 'react';
 import {createClient} from '@supabase/supabase-js';
 import ObserveCollaboration from './ObserveCollaboration.jsx';
 
@@ -28,6 +28,8 @@ export default function ObserveCloud({frame,language='vi'}){
  const tr=(vi,en)=>language==='en'?en:vi;
  const [client]=useState(()=>window.location.hostname===HOST?createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'brian-observe-preview-auth'}}):null);
  const [session,setSession]=useState(null),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[remote,setRemote]=useState(null);
+ const baseline=useRef(null);
+ useEffect(()=>{baseline.current=null;},[session?.user?.id]);
  useEffect(()=>{if(!client)return;const {data}=client.auth.onAuthStateChange((event,s)=>{setSession(s);if(event==='SIGNED_OUT')setRemote(null);});return()=>{data.subscription.unsubscribe();client.auth.stopAutoRefresh();};},[client]);
  if(!client)return null;
  async function setUp(kind){
@@ -54,8 +56,10 @@ export default function ObserveCloud({frame,language='vi'}){
     if(!row){setMessage(tr("Chưa có hồ sơ trên cloud.","No cloud record yet."));return;}
     if(!window.confirm(tr("Khôi phục hồ sơ cloud sẽ thay thế hồ sơ văn bản đang mở; tệp đính kèm chỉ giữ tại thiết bị. Tiếp tục?","Restoring replaces the current text record; attachments remain local. Continue?")))return;
     await requestFrame(frame,'observe-cloud-restore',row.payload);
+    baseline.current=row.revision;
     setMessage(tr("Đã khôi phục từ cloud · phiên bản ","Restored from cloud · revision ")+row.revision+'.');
    }else if(kind==='push'){
+    if(row&&baseline.current!==row.revision){setMessage(tr('Cloud có phiên bản chưa được đồng bộ trên thiết bị này. Hãy xuất JSON cục bộ để bảo toàn thay đổi, rồi khôi phục bản cloud trước khi lưu.','The cloud has an unsynced revision. Export local JSON to preserve edits, then restore the cloud record before saving.'));return;}
     if(row&&!window.confirm(tr("Cloud đã có phiên bản ","Cloud already has revision ")+row.revision+tr(". Ghi bản hồ sơ hiện tại lên cloud?",". Upload the current record?")))return;
     const payload=await requestFrame(frame,'observe-cloud-read');
     let result;
@@ -63,7 +67,7 @@ export default function ObserveCloud({frame,language='vi'}){
     else result=await client.from(TABLE).insert({owner_id:session.user.id,payload}).select('revision,updated_at').single();
     if(result.error)throw result.error;
     if(!result.data)throw Error(tr("Xung đột phiên bản. Kiểm tra lại hồ sơ cloud trước khi ghi.","Revision conflict. Check the cloud record before saving."));
-    setRemote(result.data);setMessage(tr("Đã đồng bộ hồ sơ văn bản · phiên bản ","Text record synced · revision ")+result.data.revision+'.');
+    baseline.current=result.data.revision;setRemote(result.data);setMessage(tr("Đã đồng bộ hồ sơ văn bản · phiên bản ","Text record synced · revision ")+result.data.revision+'.');
    }else setMessage(row?tr("Có bản lưu cloud phiên bản ","Cloud backup revision ")+row.revision+'.':tr("Chưa có bản lưu cloud.","No cloud backup yet."));
   }catch(e){setMessage(e.message||tr("Đồng bộ thất bại; dữ liệu cục bộ không bị xóa.","Sync failed; local data was not deleted."));}finally{setBusy(false);}
  }
