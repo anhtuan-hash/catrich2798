@@ -4,6 +4,7 @@ import {supabase} from '../../utils/supabase.js';
 import {isDepartmentLeaderRole} from '../../utils/roles.js';
 import {PEK_PERIODS,classColor,schoolWeek,calendarStats,groupSlots} from './calendar-model.mjs';
 import TeachingInsights from './TeachingInsights.jsx';
+import TeachingStudio from './TeachingStudio.jsx';
 import './pek-timetable.css';
 
 async function api(action,method='GET'){
@@ -78,7 +79,8 @@ export default function PekTimetablePanel({currentUser,language='vi',homeroom=nu
           <div>{mode==='class'?<Users size={20} aria-hidden="true"/>:<Layers3 size={20} aria-hidden="true"/>}<span><strong>{mode==='class'?stats.teachers:stats.classes}</strong> {mode==='class'?t('giáo viên','teachers'):t('lớp','classes')}</span></div>
         </div>}
       </div>
-      {selected&&<div className="pek-intel-tabs" aria-label={t('Chế độ xem','View mode')}><button type="button" aria-pressed={view==='calendar'} onClick={()=>setView('calendar')}>{t('Lịch tuần','Weekly calendar')}</button><button type="button" aria-pressed={view==='insights'} onClick={()=>setView('insights')}>{t('Điều hành giảng dạy','Teaching intelligence')}</button></div>}
+      {snapshot&&<div className="pek-intel-tabs" aria-label={t('Chế độ xem','View mode')}><button type="button" aria-pressed={view==='calendar'} onClick={()=>setView('calendar')}>{t('Lịch tuần','Weekly calendar')}</button><button type="button" aria-pressed={view==='insights'} onClick={()=>setView('insights')}>{t('Điều hành giảng dạy','Teaching intelligence')}</button><button type="button" aria-pressed={view==='studio'} onClick={()=>setView('studio')}>{t('Trung tâm giảng dạy 2.0','Teaching Studio 2.0')}</button></div>}
+      {view==='studio'&&<TeachingStudio key={currentUser.id+'-'+data.active.effective_date+'-'+mode+'-'+selected} currentUser={currentUser} slots={slots} teachers={teachers} mode={mode} selected={selected} effective={data.active.effective_date} sourceName={data.active.source_name}/> }
       {selected&&view==='insights'&&<TeachingInsights key={mode+'-'+selected} mode={mode} selected={selected} filtered={filtered} slots={slots} names={names} week={week} weekday={weekday} source={data.active.source_name+' · '+dates(data.active.effective_date)} homeroom={homeroom} language={language} onSelect={(m,s)=>{setMode(m);setSelection(s);}}/>}
       {selected&&view==='calendar'&&<div className="brian-pek-scroll" tabIndex={0} aria-label={t('Bảng thời khóa biểu cuộn ngang','Scrollable timetable')}>
         <table>
@@ -91,7 +93,7 @@ export default function PekTimetablePanel({currentUser,language='vi',homeroom=nu
           </tr>)}</tbody>)}
         </table>
       </div>}
-      {!selected&&<p className="brian-pek-message">{t('Chọn giáo viên, lớp hoặc bộ môn để xem thời khóa biểu.','Choose a teacher, class or subject to view the timetable.')}</p>}
+      {!selected&&view!=='studio'&&<p className="brian-pek-message">{t('Chọn giáo viên, lớp hoặc bộ môn để xem thời khóa biểu.','Choose a teacher, class or subject to view the timetable.')}</p>}
     </>}
   </section>;
 }

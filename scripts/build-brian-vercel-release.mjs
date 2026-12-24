@@ -6,6 +6,7 @@ import {resolve} from 'node:path';
 const checks=[
   ['node',['scripts/test-pek-timetable-sync.mjs']],
   ['node',['scripts/test-pek-teaching-insights.mjs']],
+  ['node',['scripts/test-pek-teaching-studio.mjs']],
   ['node',['scripts/test-weekly-published-cleanup.mjs']],
   ['node',['scripts/test-weekly-daily-import.mjs']],
   ['node',['scripts/test-weekly-progress-store.mjs']],
