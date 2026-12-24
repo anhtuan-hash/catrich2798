@@ -75,25 +75,26 @@ html body #root .app-shell > footer[data-app-shell-footer="true"] .bes-portfolio
 
 .bes-portfolio-footer-trigger-icon { font-size: 16px; line-height: 1; font-weight: 850; }
 
-/* Browser-style overlay, intentionally PORTALED to document.body, never
-   nested inside the app's footer which has overflow:hidden. */
+/* Immersive portfolio: use Framer's native responsive viewport on every
+   device. No JS scaling: the global interactive transform reset must never
+   change iframe geometry when it receives pointer or keyboard focus. */
 .bes-portfolio-backdrop {
   position: fixed !important;
-  z-index: 2147483646 !important;
+  z-index: 2147483647 !important;
   inset: 0 !important;
   display: flex !important;
   justify-content: center;
   align-items: center;
-  width: 100vw !important;
+  width: 100% !important;
   height: 100vh !important;
   height: 100dvh !important;
   box-sizing: border-box !important;
   overflow: hidden;
   margin: 0 !important;
-  padding: 18px max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)) !important;
-  background: rgba(12, 26, 46, .64);
-  -webkit-backdrop-filter: blur(12px) saturate(110%);
-  backdrop-filter: blur(12px) saturate(110%);
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)) !important;
+  background: rgba(16, 42, 54, .74);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
 }
 
 .bes-portfolio-dialog,
@@ -107,81 +108,53 @@ html body #root .app-shell > footer[data-app-shell-footer="true"] .bes-portfolio
   position: relative !important;
   display: flex !important;
   flex-direction: column !important;
-  flex: 0 1 auto;
-  width: min(1540px, 100%) !important;
+  width: 100% !important;
   height: 100% !important;
+  min-width: 0 !important;
   min-height: 0 !important;
-  max-width: 1540px !important;
+  max-width: 100% !important;
   max-height: 100% !important;
   margin: 0 !important;
   overflow: hidden !important;
-  border: 1px solid rgba(222, 234, 252, .88);
-  border-radius: 21px;
+  border: 1px solid #c8b48d;
+  border-radius: 13px;
   background: #fff !important;
-  color: #1e2e45;
-  box-shadow: 0 25px 100px rgba(6, 23, 52, .32), 0 4px 26px rgba(0, 0, 0, .11);
+  color: #153746;
+  box-shadow: 0 18px 56px rgba(7, 24, 30, .24);
 }
 
 .bes-portfolio-dialog-header {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 12px;
   flex: 0 0 auto !important;
-  min-height: 76px;
-  padding: 12px 20px;
-  border-bottom: 1px solid #e7edf6;
-  background: linear-gradient(105deg, #fcfdff 0%, #fff 54%, #f7fbff 100%);
+  min-height: 52px;
+  padding: 6px 14px 6px 18px;
+  border-bottom: 1px solid #d6c6a5;
+  background: #faf4e9;
 }
 
-.bes-portfolio-dialog-monogram {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  background: linear-gradient(138deg, #e2efff, #ddf5ec);
-  color: #135fac;
-  font: 850 15px/1 system-ui, sans-serif;
-}
-
-.bes-portfolio-dialog-heading { flex: 1 1 auto; min-width: 0; }
-
-.bes-portfolio-dialog-eyebrow {
-  display: block;
-  margin-bottom: 3px;
-  color: #597da9;
-  font: 850 9px/1.3 system-ui, -apple-system, sans-serif;
-  letter-spacing: .11em;
+.bes-portfolio-dialog-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid #9b2131;
 }
 
 .bes-portfolio-dialog-heading h2 {
   margin: 0;
-  color: #172f4d;
-  font: 820 clamp(15px, 1.45vw, 19px)/1.3 system-ui, -apple-system, sans-serif;
-  letter-spacing: -.025em;
+  color: #153746;
+  font: 700 clamp(14px, 1.25vw, 17px)/1.3 system-ui, -apple-system, sans-serif;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
 }
 
-.bes-portfolio-dialog-heading p {
-  margin: 3px 0 0;
-  color: #73849a;
-  font: 500 11px/1.35 system-ui, -apple-system, sans-serif;
+.bes-portfolio-dialog-heading h2 > span {
+  color: #967644;
+  padding-inline: 2px;
 }
 
-.bes-portfolio-dialog-desktop-chip {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 10px;
-  border: 1px solid #e0eaf8;
-  border-radius: 999px;
-  background: #f5f9ff;
-  color: #456995;
-  font: 750 11px/1 system-ui, -apple-system, sans-serif;
-}
-
+.bes-portfolio-dialog-original,
 .bes-portfolio-dialog-close {
   appearance: none;
   display: inline-flex;
@@ -189,68 +162,72 @@ html body #root .app-shell > footer[data-app-shell-footer="true"] .bes-portfolio
   align-items: center;
   gap: 7px;
   flex: 0 0 auto;
-  min-width: 88px;
   min-height: 40px;
-  padding: 10px 13px;
-  border: 1px solid #dce6f6;
-  border-radius: 12px;
-  background: #f7faff;
-  color: #244e84;
-  font: 750 12px/1 system-ui, -apple-system, sans-serif;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font: 650 12px/1.2 system-ui, -apple-system, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.bes-portfolio-dialog-close:hover { background: #eaf3ff; border-color: #b8d1f2; }
-.bes-portfolio-dialog-close span:first-child { font-size: 14px; }
+.bes-portfolio-dialog-original {
+  background: transparent;
+  color: #153746;
+}
+.bes-portfolio-dialog-original:hover {
+  background: #f1e6d4;
+  color: #153746;
+}
+.bes-portfolio-dialog-close {
+  background: #9b2131;
+  color: #fff;
+  border-color: #8c192a;
+}
+.bes-portfolio-dialog-close:hover { background: #801827; color: #fff; }
+.bes-portfolio-dialog-close span:first-child,
+.bes-portfolio-dialog-original span:last-child { font-size: 16px; }
+
+.bes-portfolio-dialog button:focus-visible,
+.bes-portfolio-dialog a:focus-visible {
+  outline: 2px solid #153746;
+  outline-offset: 2px;
+}
 
 .bes-portfolio-frame-wrap {
   position: relative !important;
   display: block !important;
-  flex: 1 1 auto !important;
+  flex: 1 1 0 !important;
   width: 100% !important;
   min-width: 0 !important;
   min-height: 0 !important;
   overflow: hidden !important;
+  overscroll-behavior: contain;
   background: #fff !important;
 }
 
 .bes-portfolio-frame {
   position: absolute !important;
-  inset: 0 auto auto 0 !important;
+  inset: 0 !important;
   display: block !important;
-  min-width: 1440px !important;
-  max-width: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
   min-height: 0 !important;
-  max-height: none !important;
+  max-height: 100% !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
   background: #fff !important;
-  transform-origin: top left !important;
-  touch-action: pan-x pan-y;
+  transform: none !important;
+  -webkit-transform: none !important;
 }
-
-.bes-portfolio-dialog-footnote {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  flex: 0 0 auto;
-  min-height: 36px;
-  padding: 9px 20px;
-  border-top: 1px solid #e8eef7;
-  background: #fbfcff;
-  color: #78889d;
-  font: 500 11px/1.3 system-ui, -apple-system, sans-serif;
+.bes-portfolio-frame:focus-visible {
+  outline: 2px solid #967644;
+  outline-offset: -2px;
 }
-
-.bes-portfolio-dialog-footnote a {
-  color: #1769cc;
-  font-weight: 750;
-  text-decoration: none;
-}
-.bes-portfolio-dialog-footnote a:hover { text-decoration: underline; }
 
 /* Preserve the original vertically stacked three-card footer at mobile widths. */
 @media (max-width: 720px) {
@@ -265,76 +242,28 @@ html body #root .app-shell > footer[data-app-shell-footer="true"] .bes-portfolio
     margin: 0 auto;
   }
   .bes-portfolio-backdrop {
-    padding: 0 !important;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
   .bes-portfolio-dialog {
-    width: 100% !important;
-    height: 100% !important;
-    max-width: none !important;
-    max-height: none !important;
     border: 0 !important;
     border-radius: 0 !important;
   }
   .bes-portfolio-dialog-header {
-    gap: 10px;
-    min-height: 66px;
-    padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+    gap: 6px;
+    padding: 5px 8px 5px 12px;
   }
-  .bes-portfolio-dialog-monogram { flex-basis: 37px; width: 37px; height: 37px; border-radius: 11px; }
+  .bes-portfolio-dialog-heading { padding-inline-start: 9px; }
   .bes-portfolio-dialog-heading h2 { font-size: 14px; }
-  .bes-portfolio-dialog-heading p,
-  .bes-portfolio-dialog-desktop-chip { display: none; }
+  .bes-portfolio-dialog-original,
   .bes-portfolio-dialog-close {
-    min-width: 40px;
-    min-height: 40px;
+    min-width: 44px;
+    min-height: 44px;
     padding: 8px;
   }
+  .bes-portfolio-dialog-original > span:first-child,
   .bes-portfolio-dialog-close > span:last-child { display: none; }
-  .bes-portfolio-dialog-footnote {
-    padding: 9px max(12px, env(safe-area-inset-right)) max(9px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-    font-size: 10px;
-  }
-
-  /* Safari iOS/WebKit cannot reliably display a 1440px cross-origin iframe
-     when it is transformed down to a narrow phone-sized window.
-     Give the original Framer site a real mobile viewport and native scrolling.
-     The desktop-wide layout is retained unchanged on desktop. */
-  .bes-portfolio-dialog[data-framer-mode="mobile"] .bes-portfolio-frame-wrap {
-    position: relative !important;
-    display: block !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
-    flex: 1 1 auto !important;
-    overflow: auto !important;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-  }
-
-  .bes-portfolio-dialog[data-framer-mode="mobile"] iframe.bes-portfolio-frame {
-    position: relative !important;
-    inset: auto !important;
-    display: block !important;
-    box-sizing: border-box !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    height: 100% !important;
-    min-height: 100% !important;
-    max-height: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    transform: none !important;
-    -webkit-transform: none !important;
-    touch-action: pan-x pan-y;
-  }
-}
-
-@media (max-width: 400px) {
-  .bes-portfolio-dialog-footnote > span { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
