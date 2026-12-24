@@ -1,3 +1,4 @@
+import {sanitizeSnapshot} from './cloud-snapshot.js';
 import {roles,allows,canTransition,checkFile,fileSize} from './workflow.js';
 import {wordReport,excelReport} from './office.js';
 import {openBackup,readBackup,writeBackup,deleteBackup} from './storage.js';
@@ -58,10 +59,10 @@ function rubrics(){return `<h2>Rubric Lab — BTOF 1.0</h2><div class="stats">${
 function attachments(s){return (s.attachments||[]).map(v=>`<div class="event row between"><div><b>${e(v.name)}</b><br><small>${e(v.code||'Ghi chú chung')} · ${fileSize(v.size)} · ${e(v.at.slice(0,10))}</small></div><div class="row">${button('Tải xuống','downloadFile',v.id)}${button('Xóa','removeFile',v.id,'',readonly(s)||!permit('files'))}</div></div>`).join('')||'<p class="muted">Chưa có tệp minh chứng.</p>';}
 function evidence(){const s=current();return `<h2>Kho minh chứng</h2><div class="grid">${panel('Tệp minh chứng · '+s.title,`<p>PNG, JPG, WEBP, PDF, DOCX · tối đa 8 MB/tệp, 40 MB trên thiết bị. Chỉ dùng tệp giả lập.</p><form data-form="attachment" class="form"><label>Liên kết tiêu chí<select name="code"><option value="">Ghi chú chung</option>${indicators.map(r=>`<option value="${r.code}">${e(r.code+' '+r.title)}</option>`).join('')}</select></label><label>Tệp<input type="file" name="file" accept=".png,.jpg,.jpeg,.webp,.pdf,.docx" required ${readonly(s)||!permit('files')||!db?'disabled':''}></label><button class="primary" ${readonly(s)||!permit('files')||!db?'disabled':''}>Đính kèm minh chứng</button></form><p id="fileStatus" role="status"></p>${!db?'<p class="notice">Trình duyệt không hỗ trợ kho tệp cục bộ.</p>':''}${attachments(s)}`)}${panel('Ghi chép theo phiên',state.sessions.flatMap(x=>x.events.map(v=>`<div class="event"><b>${e(x.title)} · ${fmt(v.at)} · ${e(v.code||v.stage)}</b><p>${e(v.note)}</p><small>${e(v.interpretation||'')}</small></div>`)).join('')||'<div class="empty">Chưa có minh chứng. Thêm trong màn Quan sát.</div>')}</div>`;}
 
-function settings(){return `<h2>Cấu hình Preview</h2>${panel('Môi trường thử nghiệm',`<p>Không nhập dữ liệu cá nhân thật. Dữ liệu và tệp chỉ lưu trên thiết bị, không đồng bộ đám mây.</p><label>Vai trò ${embedded?'từ khung Brian (thử nghiệm)':'mô phỏng'}<select id="role" ${embedded?'disabled':''}>${Object.entries(roles).map(([k,v])=>`<option value="${k}" ${state.role===k?'selected':''}>${e(v)}</option>`).join('')}</select></label><p class="notice">Phân quyền thao tác phía trình duyệt, chưa phải bảo mật máy chủ. Hồ sơ JSON chỉ chứa thông tin tệp, không chứa nội dung tệp.</p><div class="row">${button('Sao lưu JSON','json')}${button('Xóa dữ liệu thử nghiệm','reset','','',!permit('reset'))}</div>`)}${panel('Nhật ký hoạt động cục bộ',state.audit.slice(-30).reverse().map(a=>`<div class="event"><b>${e(a.action)}</b> · ${e(roles[a.role]||a.role)}<br><small>${e(a.at)} · ${e(a.detail)}</small></div>`).join('')||'<p>Chưa có thao tác.</p>')}`;}
+function settings(){return `<h2>Cấu hình Preview</h2>${panel('Môi trường thử nghiệm',`<p>Không nhập dữ liệu cá nhân thật. Dữ liệu lưu trên thiết bị. Khi mở trong khung Brian Preview, bạn có thể đồng bộ hồ sơ văn bản bằng tài khoản Observe riêng. Tệp đính kèm vẫn chỉ lưu trên thiết bị.</p><label>Vai trò ${embedded?'từ khung Brian (thử nghiệm)':'mô phỏng'}<select id="role" ${embedded?'disabled':''}>${Object.entries(roles).map(([k,v])=>`<option value="${k}" ${state.role===k?'selected':''}>${e(v)}</option>`).join('')}</select></label><p class="notice">Phân quyền thao tác phía trình duyệt, chưa phải bảo mật máy chủ. Hồ sơ JSON chỉ chứa thông tin tệp, không chứa nội dung tệp.</p><div class="row">${button('Sao lưu JSON','json')}${button('Xóa dữ liệu thử nghiệm','reset','','',!permit('reset'))}</div>`)}${panel('Nhật ký hoạt động cục bộ',state.audit.slice(-30).reverse().map(a=>`<div class="event"><b>${e(a.action)}</b> · ${e(roles[a.role]||a.role)}<br><small>${e(a.at)} · ${e(a.detail)}</small></div>`).join('')||'<p>Chưa có thao tác.</p>')}`;}
 
 const views={overview,planner,observation,study,growth,analytics,rubrics,evidence,settings};
-function render(){root.innerHTML=`<div class="preview"><b>PREVIEW BETA 3 · TESOL v1.0 · Dữ liệu giả lập</b><span><b>${e(roles[state.role])}</b> · <span id="saveStatus">${storageError?'Không thể lưu cục bộ':'Lưu trên thiết bị · Không đồng bộ'}</span></span></div><header class="hero"><div class="seal">順化</div><div><small>@augustverse · BRIAN ENGLISH STUDIO</small><h1>Observe Studio</h1><p>Dự giờ &amp; nghiên cứu bài học</p></div></header><nav aria-label="Observe Studio">${tabs.map(([k,n])=>button(n,'tab',k,k===tab?'active':'')).join('')}</nav><main><div class="session-context"><label for="sessionSelect">Phiên đang chọn</label><select id="sessionSelect">${state.sessions.map(s=>`<option value="${e(s.id)}" ${current().id===s.id?'selected':''}>${e(s.title+' · '+s.className+' · '+s.date)}</option>`).join('')}</select></div>${views[tab]()}</main>`;}
+function render(){root.innerHTML=`<div class="preview"><b>PREVIEW BETA 4 · TESOL v1.0 · Dữ liệu giả lập</b><span><b>${e(roles[state.role])}</b> · <span id="saveStatus">${storageError?'Không thể lưu cục bộ':'Lưu trên thiết bị · Không đồng bộ'}</span></span></div><header class="hero"><div class="seal">順化</div><div><small>@augustverse · BRIAN ENGLISH STUDIO</small><h1>Observe Studio</h1><p>Dự giờ &amp; nghiên cứu bài học</p></div></header><nav aria-label="Observe Studio">${tabs.map(([k,n])=>button(n,'tab',k,k===tab?'active':'')).join('')}</nav><main><div class="session-context"><label for="sessionSelect">Phiên đang chọn</label><select id="sessionSelect">${state.sessions.map(s=>`<option value="${e(s.id)}" ${current().id===s.id?'selected':''}>${e(s.title+' · '+s.className+' · '+s.date)}</option>`).join('')}</select></div>${views[tab]()}</main>`;}
 function stopTalk(s){if(s.activeTalk&&s.talkStarted)s.talk[s.activeTalk]+=Math.floor((Date.now()-s.talkStarted)/1000);s.activeTalk=null;s.talkStarted=null;}
 function stopClock(s){s.elapsed=elapsed(s);s.startedAt=null;stopTalk(s);}
 root.addEventListener('click',async ev=>{const b=ev.target.closest('button[data-act]');if(!b||b.disabled)return;let a=b.dataset.act,v=b.dataset.val,s=current(),ro=readonly(s);const ctrl={edit:'plan',rate:'observe',skillrate:'observe',timer:'observe',stage:'observe',talk:'observe',count:'observe',studyStage:'study',growthDone:'growth',reset:'reset',removeFile:'files'};if(ctrl[a]&&!permit(ctrl[a]))return;switch(a){
@@ -96,3 +97,24 @@ setInterval(()=>{const timer=document.querySelector('#timer');if(timer)timer.tex
 render();
 
 if(window.parent!==window&&typeof ResizeObserver!=='undefined'){const resize=()=>window.parent.postMessage({type:'brian-observe-height',height:root.getBoundingClientRect().height},location.origin);new ResizeObserver(resize).observe(root);resize();}
+
+// Trusted same-origin parent only; use a response ID per explicitly requested sync.
+if(embedded)window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||event.source!==window.parent||!event.data||typeof event.data.id!=='string')return;
+ const {type,id,payload}=event.data;
+ if(!['observe-cloud-read','observe-cloud-restore'].includes(type))return;
+ try{
+  if(type==='observe-cloud-read'){
+   if(state.sessions.some(s=>s.startedAt))throw Error('Tạm dừng đồng hồ trước khi đồng bộ.');
+   window.parent.postMessage({type:'observe-cloud-result',id,payload:sanitizeSnapshot(state)},location.origin);
+  }else{
+   if(state.sessions.some(s=>s.startedAt))throw Error('Tạm dừng đồng hồ trước khi khôi phục.');
+   const restored=sanitizeSnapshot(payload);
+   const previous=JSON.stringify(state);localStorage.setItem(KEY+':before-cloud-restore',previous);
+   const localFiles=new Map(state.sessions.map(s=>[s.id,s.attachments||[]]));
+   restored.sessions.forEach(s=>{s.attachments=localFiles.get(s.id)||[];});
+   state={...state,...restored};audit('Khôi phục hồ sơ cloud');save();render();
+   window.parent.postMessage({type:'observe-cloud-result',id,payload:{ok:true}},location.origin);
+  }
+ }catch(err){window.parent.postMessage({type:'observe-cloud-result',id,error:String(err.message||err)},location.origin);}
+});

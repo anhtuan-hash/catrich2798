@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import ObserveCloud from './ObserveCloud.jsx';
 import { isDepartmentLeaderRole, normalizeSystemRole, SYSTEM_ROLES } from '../utils/roles.js';
 
 export default function ObserveStudio({ currentUser }) {
@@ -17,6 +18,7 @@ export default function ObserveStudio({ currentUser }) {
   const previewRole=isDepartmentLeaderRole(currentUser?.role)?'ttcm':normalizeSystemRole(currentUser?.role,SYSTEM_ROLES.GUEST)===SYSTEM_ROLES.TEACHER?'teacher':'viewer';
   const scope=encodeURIComponent(String(currentUser?.id || 'demo'));
   return <div className="page" style={{maxWidth:1440,margin:'0 auto',padding:'16px'}}>
+    <ObserveCloud frame={frame} />
     <iframe key={scope+':'+previewRole} ref={frame} title="Brian Observe Studio Preview" src={'/observe-preview/index.html#scope='+scope+'&role='+previewRole} style={{display:'block',border:0,width:'100%',height}} scrolling="auto" />
   </div>;
 }
