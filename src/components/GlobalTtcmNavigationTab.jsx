@@ -791,7 +791,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
             ['task',language === 'en' ? 'Action items' : 'Cần xử lý',counts.action,'action'],
             ['calendar',language === 'en' ? 'Upcoming' : 'Hạn sắp tới',counts.due,'due'],
             ...(manager ? [['folder',language === 'en' ? 'Teacher files' : 'Tệp GV',totalTeacherFiles,'history']] : []),
-          ].map(([icon,label,value,target]) => <button key={target} type="button" onClick={() => { if(target === 'history'){setWorkspaceView('history');loadPeople();loadResponses();}else{setWorkspaceView('feed');setFilter(target);setSelectedItemId('');} rootRef.current?.scrollIntoView({block:'start'}); }}><Icon name={icon} size={18}/><small>{label}</small><b>{value}</b></button>)}
+          ].map(([icon,label,value,target]) => <button key={target} type="button" aria-pressed={target === 'history' ? workspaceView === 'history' : workspaceView === 'feed' && filter === target} onClick={() => { if(target === 'history'){setWorkspaceView('history');loadPeople();loadResponses();}else{setWorkspaceView('feed');setFilter(target);setSelectedItemId('');} rootRef.current?.scrollIntoView({block:'start'}); }}><Icon name={icon} size={18}/><small>{label}</small><b>{value}</b></button>)}
         </div>
       </header>
       <section ref={rootRef} className="ttcm-m3-shell ttcm-reader-shell ttcm-app-workspace" data-ttcm-view={workspaceView} aria-label="Kênh TTCM">
@@ -840,7 +840,7 @@ export default function GlobalTtcmNavigationTab({ currentUser, language = 'vi', 
                   const statusLabel = done ? 'Hoàn tất' : overdue ? 'Hết hạn' : unread ? 'Chưa đọc' : isActionItem(item) ? 'Cần xử lý' : 'Đã đọc';
                   const statusClass = done ? 'is-done' : overdue ? 'is-overdue' : unread ? 'is-unread' : isActionItem(item) ? 'is-action' : 'is-read';
                   return (
-                    <article key={item.id} role="button" tabIndex={0} className={`ttcm-reader-card is-${type.id} ${unread ? 'is-unread' : ''} ${active ? 'is-selected' : ''}`}
+                    <article key={item.id} role="button" tabIndex={0} aria-pressed={active} className={`ttcm-reader-card is-${type.id} ${unread ? 'is-unread' : ''} ${active ? 'is-selected' : ''}`}
                       onClick={() => openItem(item)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openItem(item); } }}>
                       <span className="ttcm-reader-card-icon"><Icon name={type.glyph} size={20} /></span>
                       <div className="ttcm-reader-card-body">
