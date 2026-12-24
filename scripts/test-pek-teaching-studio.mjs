@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {weekDates,schoolYear,gradebookMatches,attendanceSummary,curriculumProgress,coverageForWeek,auditAssignments,csvText,initialStudioClass} from '../src/features/pek-timetable/studio-model.mjs';
+import {weekDates,schoolYear,gradebookMatches,attendanceSummary,curriculumProgress,coverageForWeek,auditAssignments,csvText,initialStudioClass,matchTimetableTeacher} from '../src/features/pek-timetable/studio-model.mjs';
 const effective='2026-12-21';
 assert.equal(weekDates(effective)[0].date,effective);
 assert.equal(weekDates(effective)[5].date,'2026-12-26');
@@ -23,4 +23,11 @@ assert.equal(initialStudioClass('teacher','2','9',slots2),'11.4');
 assert.equal(initialStudioClass('subject','Toán','9',slots2),'11.4');
 assert.equal(initialStudioClass('class','lớp 11.4','9',slots2),'11.4');
 assert.equal(curriculumProgress([...records,{...records[1],status:'cancelled'}])[0].completed,1);
+const names=[{id:'9',name:'Nguyễn Anh Tuấn'},{id:'8',name:'Nguyễn Đặng Minh Hoa'}];
+assert.equal(matchTimetableTeacher('Tuấn Nguyễn Anh',names)?.id,'9');
+assert.equal(matchTimetableTeacher('Nguyễn Anh Tuấn',names)?.id,'9');
+assert.equal(matchTimetableTeacher('Tuan Nguyen Anh',names),null);
+assert.equal(matchTimetableTeacher('Tuấn Nguyễn Anh',[...names,{id:'7',name:'Anh Tuấn Nguyễn'}]),null);
+assert.equal(matchTimetableTeacher('Nguyễn Anh Tuấn',[...names,{id:'7',name:'Nguyễn Anh Tuấn'}]),null);
+assert.equal(auditAssignments([{display_name:'Tuấn Nguyễn Anh',class_name:'12.6',subject:'Tiếng Anh'}],slots,names).rows[0].periods,1);
 console.log('PASS: effective-week dates, year/subject match, missing attendance, curriculum/lesson coverage, identity ambiguity, CSV safety.');

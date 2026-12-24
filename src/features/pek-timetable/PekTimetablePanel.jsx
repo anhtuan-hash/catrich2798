@@ -5,6 +5,7 @@ import {isDepartmentLeaderRole} from '../../utils/roles.js';
 import {PEK_PERIODS,classColor,schoolWeek,calendarStats,groupSlots} from './calendar-model.mjs';
 import TeachingInsights from './TeachingInsights.jsx';
 import TeachingStudio from './TeachingStudio.jsx';
+import {matchTimetableTeacher} from './studio-model.mjs';
 import './pek-timetable.css';
 
 async function api(action,method='GET'){
@@ -16,7 +17,6 @@ async function api(action,method='GET'){
   if(!res.ok)throw new Error(result.error||'Timetable unavailable.');
   return result;
 }
-const normalize=s=>String(s||'').normalize('NFC').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ');
 const dates=s=>s?s.split('-').reverse().join('/'):'–';
 
 export default function PekTimetablePanel({currentUser,language='vi',homeroom=null}){
@@ -36,9 +36,9 @@ export default function PekTimetablePanel({currentUser,language='vi',homeroom=nu
   const snapshot=data?.active?.payload;
   const teachers=snapshot?.teachers||[], classes=snapshot?.classes||[], slots=snapshot?.slots||[];
   const subjects=useMemo(()=>[...new Set(slots.map(x=>x.subject))].sort((a,b)=>a.localeCompare(b,'vi')),[slots]);
-  const matches=teachers.filter(x=>normalize(x.name)===normalize(currentUser?.name));
+  const matchedTeacher=matchTimetableTeacher(currentUser?.name||currentUser?.full_name,teachers);
   const options=mode==='teacher'?teachers.map(x=>({id:x.id,name:x.name})):mode==='class'?classes.map(x=>({id:x.name,name:x.name})):subjects.map(x=>({id:x,name:x}));
-  const selected=options.some(x=>x.id===selection)?selection:(mode==='teacher'&&matches.length===1?matches[0].id:'');
+  const selected=options.some(x=>x.id===selection)?selection:(mode==='teacher'&&matchedTeacher?matchedTeacher.id:'');
   const filtered=slots.filter(x=>mode==='teacher'?x.teacherId===selected:mode==='class'?x.className===selected:x.subject===selected);
   const names=new Map(teachers.map(x=>[x.id,x.name]));
   const {weekday,dates:week}=schoolWeek();

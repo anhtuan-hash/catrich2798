@@ -3,7 +3,7 @@ import {BookOpen,ClipboardCheck,BarChart3,Users,Network,ScanSearch,FileSpreadshe
 import {readTeachingQueue,writeTeachingQueue} from '../../utils/lessonCheckTeaching.js';
 import {semesterProgressSections} from '../../utils/gradebookSemesterMission.js';
 import {analyzeGradebook} from '../../utils/gradebookProductivity.js';
-import {sameClass,sameSubject,norm,localDate,weekDates,shiftDate,schoolYear,attendanceSummary,curriculumProgress,coverageForWeek,auditAssignments,csvText,initialStudioClass} from './studio-model.mjs';
+import {sameClass,sameSubject,norm,localDate,weekDates,shiftDate,schoolYear,attendanceSummary,curriculumProgress,coverageForWeek,auditAssignments,csvText,initialStudioClass,matchTimetableTeacher} from './studio-model.mjs';
 import {studioAssignments,loadStudioContext,saveStudioRecord,sendStudioHandover,acknowledgeStudioHandover,updateStudioRecord} from './studio-data.js';
 import './teaching-studio.css';
 const EN={
@@ -132,8 +132,8 @@ function csvDownload(name,rows){const url=URL.createObjectURL(new Blob(['\uFEFF'
 export default function TeachingStudio({currentUser,slots,teachers,mode,selected,effective,sourceName,language="vi"}){
  const t=key=>language==="en"?(EN[key]||key):key;
  const [tab,setTab]=useState('classroom'),[assignment,setAssignment]=useState(null);
- const personalTeacher=teachers.filter(t=>norm(t.name)===norm(currentUser?.name||currentUser?.full_name));
- const ownTeacherId=personalTeacher.length===1?personalTeacher[0].id:null;
+ const personalTeacher=matchTimetableTeacher(currentUser?.name||currentUser?.full_name,teachers);
+ const ownTeacherId=personalTeacher?.id||null;
  const initial=initialStudioClass(mode,selected,ownTeacherId,slots);
  const [className,setClass]=useState(initial),[subjectChoice,setSubject]=useState(mode==='subject'?selected:''),[term,setTerm]=useState(/HK2|HKII|HỌC KỲ II/i.test(sourceName||'')?'semester2':'semester1');
  const classes=[...new Set(slots.map(x=>x.className))].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}));

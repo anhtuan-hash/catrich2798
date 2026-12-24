@@ -3,6 +3,18 @@ export const classKey = value => norm(value).replace(/^lớp\s+/,'');
 export const sameClass = (a,b)=>Boolean(classKey(a)&&classKey(a)===classKey(b));
 export const sameSubject = (a,b)=>Boolean(norm(a)&&norm(a)===norm(b));
 export const asArray = v => Array.isArray(v)?v:[];
+// Account display names may be stored surname-first or given-name-first.
+// Only exact or uniquely equivalent cyclic rotations; retain every syllable
+// and diacritic. This is a display match, never an authorization grant.
+export function matchTimetableTeacher(name,teachers){
+ const key=norm(name);if(!key)return null;
+ const candidates=asArray(teachers).filter(t=>norm(t.name)===key);
+ if(candidates.length)return candidates.length===1?candidates[0]:null;
+ const words=key.split(' ');if(words.length<2)return null;
+ const rotations=new Set(words.map((_,i)=>[...words.slice(i),...words.slice(0,i)].join(' ')));
+ const rotated=asArray(teachers).filter(t=>rotations.has(norm(t.name)));
+ return rotated.length===1?rotated[0]:null;
+}
 export function localDate(value=new Date()){
  const d=new Date(value);if(!Number.isFinite(d.getTime()))return '';
  return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
@@ -57,9 +69,9 @@ export function coverageForWeek(slots,records,effective){
 }
 export function auditAssignments(assignments,slots,teachers){
  const rows=asArray(assignments).map(a=>{
-  const identities=asArray(teachers).filter(t=>norm(t.name)===norm(a.display_name));
-  const matches=identities.length===1?asArray(slots).filter(s=>s.teacherId===identities[0].id&&sameClass(s.className,a.class_name)&&sameSubject(s.subject,a.subject)):[];
-  return {...a,periods:identities.length===1?matches.length:null,teacherId:identities.length===1?identities[0].id:null,state:identities.length!==1?'unmapped':matches.length?'matched':'missing'};
+  const identity=matchTimetableTeacher(a.display_name,teachers);
+  const matches=identity?asArray(slots).filter(s=>s.teacherId===identity.id&&sameClass(s.className,a.class_name)&&sameSubject(s.subject,a.subject)):[];
+  return {...a,periods:identity?matches.length:null,teacherId:identity?.id||null,state:!identity?'unmapped':matches.length?'matched':'missing'};
  });
  const extras=[];
  for(const a of rows.filter(x=>x.teacherId)){
