@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {sanitizeSnapshot} from '../../public/observe-preview/cloud-snapshot.js';
+import {indicators} from '../../public/observe-preview/rubrics.js';
+const s={id:'demo',title:'Demo',grade:'12',className:'12.6',date:'2026-12-25',teacher:'Sample',observer:'Sample',skill:'Speaking',mode:'Developmental Observation',status:'Draft',feedback:'',reflection:'',stage:'Lead-in',ratings:Object.fromEntries(indicators.map(i=>[i.code,3])),skills:{},counts:{},talk:{teacher:0,student:0,other:0},events:[],elapsed:0,attachments:[{name:'private.pdf'}]};
+const raw={sessions:[s],active:'demo',studies:[{id:'sample',title:'Example',question:'Q',owner:'T',note:'N',stage:5}],growth:[],custom:[],audit:[]};
+const result=sanitizeSnapshot(raw);
+assert.equal(indicators.length,60);assert.equal(Object.keys(result.sessions[0].ratings).length,60);
+assert.equal(result.sessions[0].ratings.LPED01,3);assert.equal(result.studies[0].stage,5);assert.deepEqual(result.sessions[0].attachments,[]);
+const lesson=sanitizeSnapshot({...raw,sessions:[{...s,mode:'Lesson Study',ratings:{LPED01:4,LPED02:'KQ',LPED03:'KAD',FAKE:3}}]});assert.deepEqual(lesson.sessions[0].ratings,{LPED02:'KQ',LPED03:'KAD'});
+console.log('PASS all 60 ratings, LPED codes, final lesson-study stage, privacy, no numeric Lesson Study rating');
