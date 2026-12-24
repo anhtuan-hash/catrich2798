@@ -654,7 +654,7 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
         onOpenItem={openDashboardTarget}
         practiceHub={thptPracticeAllowed ? <React.Suspense fallback={<aside className="av-thpt-compact av-thpt-loading" aria-busy="true">{language === 'vi' ? 'Đang tải Luyện thi THPT…' : 'Loading THPT practice…'}</aside>}><DashboardTHPTPracticeHub key={currentUser?.id || currentUser?.email} currentUser={currentUser} language={language} dashboardCompact /></React.Suspense> : null}
       />
-      {currentUser?.approved === true && <React.Suspense fallback={null}><PekTimetablePanel key={currentUser.id} currentUser={currentUser} language={language} /></React.Suspense>}
+      {currentUser?.approved === true && <React.Suspense fallback={null}><PekTimetablePanel key={currentUser.id} currentUser={currentUser} language={language} homeroom={snapshot.homeroom} /></React.Suspense>}
       <DashboardBaBaDum key={currentUser?.id || 'dashboard'} language={language} />
       <DashboardNewsHub language={language} />
     </div>

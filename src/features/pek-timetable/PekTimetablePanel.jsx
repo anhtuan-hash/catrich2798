@@ -3,6 +3,7 @@ import {CalendarDays,CalendarCheck,RefreshCw,ExternalLink,Layers3,Users,AlertCir
 import {supabase} from '../../utils/supabase.js';
 import {isDepartmentLeaderRole} from '../../utils/roles.js';
 import {PEK_PERIODS,classColor,schoolWeek,calendarStats,groupSlots} from './calendar-model.mjs';
+import TeachingInsights from './TeachingInsights.jsx';
 import './pek-timetable.css';
 
 async function api(action,method='GET'){
@@ -17,11 +18,11 @@ async function api(action,method='GET'){
 const normalize=s=>String(s||'').normalize('NFC').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ');
 const dates=s=>s?s.split('-').reverse().join('/'):'–';
 
-export default function PekTimetablePanel({currentUser,language='vi'}){
+export default function PekTimetablePanel({currentUser,language='vi',homeroom=null}){
   const vi=language!=='en';
   const t=(a,b)=>vi?a:b;
   const [data,setData]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[mode,setMode]=useState('teacher'),[selection,setSelection]=useState('');
-  const [loading,setLoading]=useState(true);
+  const [loading,setLoading]=useState(true),[view,setView]=useState('calendar');
   const leader=isDepartmentLeaderRole(currentUser?.role);
   async function refresh(){
     setLoading(true);setError('');
@@ -77,7 +78,9 @@ export default function PekTimetablePanel({currentUser,language='vi'}){
           <div>{mode==='class'?<Users size={20} aria-hidden="true"/>:<Layers3 size={20} aria-hidden="true"/>}<span><strong>{mode==='class'?stats.teachers:stats.classes}</strong> {mode==='class'?t('giáo viên','teachers'):t('lớp','classes')}</span></div>
         </div>}
       </div>
-      {selected&&<div className="brian-pek-scroll" tabIndex={0} aria-label={t('Bảng thời khóa biểu cuộn ngang','Scrollable timetable')}>
+      {selected&&<div className="pek-intel-tabs" aria-label={t('Chế độ xem','View mode')}><button type="button" aria-pressed={view==='calendar'} onClick={()=>setView('calendar')}>{t('Lịch tuần','Weekly calendar')}</button><button type="button" aria-pressed={view==='insights'} onClick={()=>setView('insights')}>{t('Điều hành giảng dạy','Teaching intelligence')}</button></div>}
+      {selected&&view==='insights'&&<TeachingInsights key={mode+'-'+selected} mode={mode} selected={selected} filtered={filtered} slots={slots} names={names} week={week} weekday={weekday} source={data.active.source_name+' · '+dates(data.active.effective_date)} homeroom={homeroom} language={language} onSelect={(m,s)=>{setMode(m);setSelection(s);}}/>}
+      {selected&&view==='calendar'&&<div className="brian-pek-scroll" tabIndex={0} aria-label={t('Bảng thời khóa biểu cuộn ngang','Scrollable timetable')}>
         <table>
           <colgroup><col className="brian-pek-session-col"/><col className="brian-pek-period-col"/>{week.map(w=><col key={w.day}/>)}</colgroup>
           <thead><tr><th colSpan={2} className="brian-pek-corner" scope="colgroup">{t('Buổi / Tiết','Session / Period')}</th>{week.map(w=><th key={w.day} scope="col" className={w.day===weekday?'brian-pek-today':''}><span>{vi?'Thứ '+w.day:['Mon','Tue','Wed','Thu','Fri','Sat'][w.day-2]}</span><span className="brian-pek-date">{w.date}/{w.month}</span></th>)}</tr></thead>
