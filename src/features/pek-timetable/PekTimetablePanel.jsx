@@ -3,6 +3,9 @@ import {CalendarDays,CalendarCheck,RefreshCw,ExternalLink,Layers3,Users,AlertCir
 import {supabase} from '../../utils/supabase.js';
 import {isDepartmentLeaderRole} from '../../utils/roles.js';
 import {PEK_PERIODS,classColor,schoolWeek,calendarStats,groupSlots} from './calendar-model.mjs';
+import TeachingInsights from './TeachingInsights.jsx';
+import TeachingStudio from './TeachingStudio.jsx';
+import {matchTimetableTeacher} from './studio-model.mjs';
 import './pek-timetable.css';
 
 async function api(action,method='GET'){
@@ -14,14 +17,13 @@ async function api(action,method='GET'){
   if(!res.ok)throw new Error(result.error||'Timetable unavailable.');
   return result;
 }
-const normalize=s=>String(s||'').normalize('NFC').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ');
 const dates=s=>s?s.split('-').reverse().join('/'):'–';
 
-export default function PekTimetablePanel({currentUser,language='vi'}){
+export default function PekTimetablePanel({currentUser,language='vi',homeroom=null}){
   const vi=language!=='en';
   const t=(a,b)=>vi?a:b;
   const [data,setData]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[mode,setMode]=useState('teacher'),[selection,setSelection]=useState('');
-  const [loading,setLoading]=useState(true);
+  const [loading,setLoading]=useState(true),[view,setView]=useState('calendar');
   const leader=isDepartmentLeaderRole(currentUser?.role);
   async function refresh(){
     setLoading(true);setError('');
@@ -34,9 +36,9 @@ export default function PekTimetablePanel({currentUser,language='vi'}){
   const snapshot=data?.active?.payload;
   const teachers=snapshot?.teachers||[], classes=snapshot?.classes||[], slots=snapshot?.slots||[];
   const subjects=useMemo(()=>[...new Set(slots.map(x=>x.subject))].sort((a,b)=>a.localeCompare(b,'vi')),[slots]);
-  const matches=teachers.filter(x=>normalize(x.name)===normalize(currentUser?.name));
+  const matchedTeacher=matchTimetableTeacher(currentUser?.name||currentUser?.full_name,teachers);
   const options=mode==='teacher'?teachers.map(x=>({id:x.id,name:x.name})):mode==='class'?classes.map(x=>({id:x.name,name:x.name})):subjects.map(x=>({id:x,name:x}));
-  const selected=options.some(x=>x.id===selection)?selection:(mode==='teacher'&&matches.length===1?matches[0].id:'');
+  const selected=options.some(x=>x.id===selection)?selection:(mode==='teacher'&&matchedTeacher?matchedTeacher.id:'');
   const filtered=slots.filter(x=>mode==='teacher'?x.teacherId===selected:mode==='class'?x.className===selected:x.subject===selected);
   const names=new Map(teachers.map(x=>[x.id,x.name]));
   const {weekday,dates:week}=schoolWeek();
@@ -77,7 +79,10 @@ export default function PekTimetablePanel({currentUser,language='vi'}){
           <div>{mode==='class'?<Users size={20} aria-hidden="true"/>:<Layers3 size={20} aria-hidden="true"/>}<span><strong>{mode==='class'?stats.teachers:stats.classes}</strong> {mode==='class'?t('giáo viên','teachers'):t('lớp','classes')}</span></div>
         </div>}
       </div>
-      {selected&&<div className="brian-pek-scroll" tabIndex={0} aria-label={t('Bảng thời khóa biểu cuộn ngang','Scrollable timetable')}>
+      {snapshot&&<div className="pek-intel-tabs" aria-label={t('Chế độ xem','View mode')}><button type="button" aria-pressed={view==='calendar'} onClick={()=>setView('calendar')}>{t('Lịch tuần','Weekly calendar')}</button><button type="button" aria-pressed={view==='insights'} onClick={()=>setView('insights')}>{t('Điều hành giảng dạy','Teaching intelligence')}</button><button type="button" aria-pressed={view==='studio'} onClick={()=>setView('studio')}>{t('Trung tâm giảng dạy 2.0','Teaching Studio 2.0')}</button></div>}
+      {view==='studio'&&<TeachingStudio key={currentUser.id+'-'+data.active.effective_date+'-'+mode+'-'+selected} currentUser={currentUser} slots={slots} teachers={teachers} mode={mode} selected={selected} effective={data.active.effective_date} sourceName={data.active.source_name} language={language}/> }
+      {selected&&view==='insights'&&<TeachingInsights key={mode+'-'+selected} mode={mode} selected={selected} filtered={filtered} slots={slots} names={names} week={week} weekday={weekday} source={data.active.source_name+' · '+dates(data.active.effective_date)} homeroom={homeroom} language={language} onSelect={(m,s)=>{setMode(m);setSelection(s);}}/>}
+      {selected&&view==='calendar'&&<div className="brian-pek-scroll" tabIndex={0} aria-label={t('Bảng thời khóa biểu cuộn ngang','Scrollable timetable')}>
         <table>
           <colgroup><col className="brian-pek-session-col"/><col className="brian-pek-period-col"/>{week.map(w=><col key={w.day}/>)}</colgroup>
           <thead><tr><th colSpan={2} className="brian-pek-corner" scope="colgroup">{t('Buổi / Tiết','Session / Period')}</th>{week.map(w=><th key={w.day} scope="col" className={w.day===weekday?'brian-pek-today':''}><span>{vi?'Thứ '+w.day:['Mon','Tue','Wed','Thu','Fri','Sat'][w.day-2]}</span><span className="brian-pek-date">{w.date}/{w.month}</span></th>)}</tr></thead>
@@ -88,7 +93,7 @@ export default function PekTimetablePanel({currentUser,language='vi'}){
           </tr>)}</tbody>)}
         </table>
       </div>}
-      {!selected&&<p className="brian-pek-message">{t('Chọn giáo viên, lớp hoặc bộ môn để xem thời khóa biểu.','Choose a teacher, class or subject to view the timetable.')}</p>}
+      {!selected&&view!=='studio'&&<p className="brian-pek-message">{t('Chọn giáo viên, lớp hoặc bộ môn để xem thời khóa biểu.','Choose a teacher, class or subject to view the timetable.')}</p>}
     </>}
   </section>;
 }

@@ -1,0 +1,48 @@
+.ti-studio{display:grid;gap:16px;min-width:0;color:var(--pek-ink,#102d4c)}
+.ti-studio *{box-sizing:border-box}
+.ti-studio .ti-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:24px;background:linear-gradient(120deg,#16395e,#285f92);color:white;border-radius:18px}
+.ti-hero span{font-size:11px;font-weight:700;letter-spacing:.1em;color:#c6ddf8}
+.ti-hero h3{font-size:clamp(22px,3vw,32px);line-height:1.2;color:white;margin:7px 0}
+.ti-hero p{font-size:13px;color:#dfedff;margin:0}
+.ti-studio .ti-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.ti-studio label{display:grid;gap:5px;font-size:12px;color:#3e5874;font-weight:650;min-width:0;flex:1 1 145px}
+.ti-studio select,.ti-studio input,.ti-studio textarea{width:100%;min-width:0;border:1px solid #b9cbe0;border-radius:9px;background:#fff;color:#102d4c;padding:9px 11px;min-height:40px;font:inherit;font-size:14px}
+.ti-studio textarea{resize:vertical;min-height:85px}
+.ti-studio button,.ti-actions a,.ti-studio .ti-link{font:inherit;cursor:pointer;text-decoration:none;font-size:13px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #1e5c9e;background:#1e5c9e;color:white;border-radius:10px;min-height:40px;padding:9px 12px;line-height:1.25}
+.ti-studio button:disabled{opacity:.55;cursor:not-allowed}
+.ti-studio .ti-secondary,.ti-actions a,.ti-studio .ti-link{border:1px solid #bfd1e6;background:white;color:#174c90}
+.ti-studio .ti-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.ti-nav button{background:white;color:#25466c;border-color:#d6e1ef;justify-content:flex-start;min-height:60px;text-align:left;flex-wrap:wrap}
+.ti-nav button[aria-pressed=true]{background:#dcecff;color:#104d8a;border-color:#5c91cc}
+.ti-studio .ti-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));gap:9px}
+.ti-metric{background:#fff;border:1px solid #d8e5f3;border-radius:12px;display:grid;gap:4px;padding:14px;min-width:0}
+.ti-metric small{font-size:12px;color:#4d647f;font-weight:600}
+.ti-metric strong{color:#153f6c;font-weight:800;font-size:clamp(18px,2.4vw,29px);overflow-wrap:anywhere}
+.ti-metric span{font-size:11px;color:#536981}
+.ti-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.ti-card{background:white;min-width:0;border:1px solid #d6e2f0;border-radius:16px;padding:16px;display:grid;gap:12px}
+.ti-card h4,.ti-card h5{color:#153f6c;line-height:1.3;margin:0;font-weight:750}
+.ti-card h4{font-size:17px}.ti-card h5{font-size:14px}
+.ti-studio .ti-days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.ti-days button{background:white;color:#25466c;border-color:#d6e1ef;display:grid;padding:7px 2px;text-align:center}
+.ti-days button small{font-size:10px;overflow-wrap:anywhere}
+.ti-days button[aria-pressed=true],.ti-list button[aria-pressed=true]{background:#dcecff;color:#104d8a;border-color:#5c91cc}
+.ti-list{display:grid;gap:6px;max-height:280px;overflow:auto}
+.ti-list button{background:#f7faff;color:#153f6c;border-color:#d6e2f0;justify-content:flex-start;text-align:left}
+.ti-actions{display:flex;gap:7px;flex-wrap:wrap}
+.ti-evidence,.ti-plan{border:1px solid #d6e2f0;border-radius:11px;background:#f7faff;padding:12px;display:grid;gap:7px;overflow-wrap:anywhere}
+.ti-plan small,.ti-line small{font-size:11px;color:#546b84;display:block}
+.ti-plan progress{width:100%;accent-color:#2477b9;height:12px}
+.ti-plan span,.ti-card p{font-size:13px;line-height:1.5;margin:0}
+.ti-form{display:grid;gap:10px;border-top:1px solid #dce6f3;padding-top:10px}
+.ti-form label{flex:unset}
+.ti-line{display:flex;align-items:start;justify-content:space-between;gap:8px;border-bottom:1px solid #e5edf5;padding:8px 0;font-size:13px;overflow-wrap:anywhere}
+.ti-line strong{color:#214e80;text-align:right;flex:0 0 auto;max-width:45%}
+.ti-empty,.ti-note{font-size:13px;color:#536981;line-height:1.5;margin:0}
+.ti-warning{background:#fff0da;color:#734800;border:1px solid #efcf97;border-radius:9px;padding:9px 12px;font-size:13px;overflow-wrap:anywhere}
+.ti-table{overflow:auto;max-width:100%}.ti-table table{border-collapse:collapse;width:100%;min-width:540px;font-size:13px}
+.ti-table th,.ti-table td{border:1px solid #dbe6f2;padding:9px;text-align:left}
+.ti-table th{background:#e9f1fb;color:#20446c}
+.ti-studio button:focus-visible,.ti-studio a:focus-visible,.ti-studio input:focus-visible,.ti-studio select:focus-visible,.ti-studio textarea:focus-visible{outline:3px solid #327abe;outline-offset:2px}
+@media(max-width:900px){.ti-studio .ti-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.ti-grid{grid-template-columns:minmax(0,1fr)}.ti-studio .ti-hero{padding:16px}.ti-card{padding:12px}.ti-studio .ti-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.ti-studio .ti-days{grid-template-columns:repeat(3,minmax(0,1fr))}}
