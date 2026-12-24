@@ -16,6 +16,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/pek-timetable-cron",
+      "destination": "/api/gateway?handler=pek-timetable&action=cron"
+    },
+    {
       "source": "/api/client-error-report",
       "destination": "/api/gateway?handler=client-error-report"
     },

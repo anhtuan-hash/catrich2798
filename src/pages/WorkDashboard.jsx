@@ -16,6 +16,7 @@ import '../styles/teacher-dashboard-timeline-v2.css';
 import DashboardNewsHub from '../components/DashboardNewsHub.jsx';
 import AccountAvatar from '../components/AccountAvatar.jsx';
 import DashboardWorkPlanner, { category as plannerCategory } from '../components/DashboardWorkPlanner.jsx';
+const PekTimetablePanel = React.lazy(() => import('../features/pek-timetable/PekTimetablePanel.jsx'));
 // Newsroom owns its compact presentation after the six original October 10 design layers.
 import '../styles/dashboard-newsroom-editorial-20261023.css';
 import '../styles/dashboard-hero-cms.css';
@@ -653,6 +654,7 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
         onOpenItem={openDashboardTarget}
         practiceHub={thptPracticeAllowed ? <React.Suspense fallback={<aside className="av-thpt-compact av-thpt-loading" aria-busy="true">{language === 'vi' ? 'Đang tải Luyện thi THPT…' : 'Loading THPT practice…'}</aside>}><DashboardTHPTPracticeHub key={currentUser?.id || currentUser?.email} currentUser={currentUser} language={language} dashboardCompact /></React.Suspense> : null}
       />
+      {currentUser?.approved === true && <React.Suspense fallback={null}><PekTimetablePanel key={currentUser.id} currentUser={currentUser} language={language} /></React.Suspense>}
       <DashboardBaBaDum key={currentUser?.id || 'dashboard'} language={language} />
       <DashboardNewsHub language={language} />
     </div>

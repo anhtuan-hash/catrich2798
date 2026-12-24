@@ -17,7 +17,10 @@ import galleryStaff from '../serverless-handlers/gallery-staff.js';
 import museumLive from '../serverless-handlers/museum-live.js';
 import museumArtwork from '../serverless-handlers/museum-artwork.js';
 
+import pekTimetable from '../serverless-handlers/pek-timetable-sync.js';
+
 const handlers = Object.freeze({
+  'pek-timetable': pekTimetable,
   'briefing-weather': briefingWeather,
   'check-embed': checkEmbed,
   'google-drive-homeroom-backup': googleDriveHomeroomBackup,
