@@ -1,5 +1,13 @@
 import { mainSiteModulesDisabled } from './mainSiteModulePolicy.js';
+const observePreviewEnabled = typeof window !== 'undefined' && window.location.hostname === 'catrich2798-git-preview-observe-studi-94f3cf-totienganhpek-1590.vercel.app';
 export const APPS = [
+  ...(observePreviewEnabled ? [{
+    slug: 'observe-studio', icon: 'OB', tone: 'blue', group: 'Teaching Management', groupVi: 'Quản lý giảng dạy',
+    title: 'Observe Studio', titleVi: 'Observe Studio · Dự giờ',
+    desc: 'TESOL classroom observation, lesson study and professional growth.',
+    descVi: 'Quan sát lớp học TESOL, nghiên cứu bài học và phát triển chuyên môn.',
+    status: 'Preview · 60 indicators · Word / Excel', statusVi: 'Thử nghiệm · 60 tiêu chí · Word / Excel', api: false, featured: false, hideable: false,
+  }] : []),
   {
     slug: 'immersive-gallery', icon: 'IG', tone: 'mint', group: 'Creative Learning', groupVi: 'Sáng tạo & trưng bày',
     title: 'Pétrus Ký School System', titleVi: 'Pétrus Ký School System · Bảo tàng số',
