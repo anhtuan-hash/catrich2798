@@ -23,20 +23,21 @@ function requestFrame(frame,type,payload){
   target.postMessage({type,id,payload},window.location.origin);
  });
 }
-export default function ObserveCloud({frame}){
+export default function ObserveCloud({frame,language='vi'}){
+ const tr=(vi,en)=>language==='en'?en:vi;
  const [client]=useState(()=>window.location.hostname===HOST?createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'brian-observe-preview-auth'}}):null);
  const [session,setSession]=useState(null),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[remote,setRemote]=useState(null);
  useEffect(()=>{if(!client)return;const {data}=client.auth.onAuthStateChange((event,s)=>{setSession(s);if(event==='SIGNED_OUT')setRemote(null);});return()=>{data.subscription.unsubscribe();client.auth.stopAutoRefresh();};},[client]);
  if(!client)return null;
  async function setUp(kind){
-  if(!email||password.length<8){setMessage('Nhập email thử nghiệm và mật khẩu ít nhất 8 ký tự.');return;}
+  if(!email||password.length<8){setMessage(tr("Nhập email thử nghiệm và mật khẩu ít nhất 8 ký tự.","Enter a test email and a password of at least 8 characters."));return;}
   setBusy(true);setMessage('');
   try{
    const result=kind==='signup'?await client.auth.signUp({email,password}):await client.auth.signInWithPassword({email,password});
    if(result.error)throw result.error;
    setSession(result.data.session);setPassword('');
-   setMessage(result.data.session?'Đăng nhập project Observe riêng thành công.':'Hãy kiểm tra email xác nhận, sau đó quay lại Preview và đăng nhập.');
-  }catch(e){setMessage(e.message||'Không thể đăng nhập.');}finally{setBusy(false);}
+   setMessage(result.data.session?tr("Đăng nhập project Observe riêng thành công.","Signed in to the isolated Observe project."):tr("Hãy kiểm tra email xác nhận, sau đó quay lại Preview và đăng nhập.","Check the confirmation email, then return to Preview and sign in."));
+  }catch(e){setMessage(e.message||tr("Không thể đăng nhập.","Unable to sign in."));}finally{setBusy(false);}
  }
  async function fetchRow(){
   const {data,error}=await client.from(TABLE).select('payload,revision,updated_at').eq('owner_id',session.user.id).maybeSingle();
@@ -49,29 +50,29 @@ export default function ObserveCloud({frame}){
   try{
    const row=await fetchRow();
    if(kind==='pull'){
-    if(!row){setMessage('Chưa có hồ sơ trên cloud.');return;}
-    if(!window.confirm('Khôi phục hồ sơ cloud sẽ thay thế hồ sơ văn bản đang mở; tệp đính kèm chỉ giữ tại thiết bị. Tiếp tục?'))return;
+    if(!row){setMessage(tr("Chưa có hồ sơ trên cloud.","No cloud record yet."));return;}
+    if(!window.confirm(tr("Khôi phục hồ sơ cloud sẽ thay thế hồ sơ văn bản đang mở; tệp đính kèm chỉ giữ tại thiết bị. Tiếp tục?","Restoring replaces the current text record; attachments remain local. Continue?")))return;
     await requestFrame(frame,'observe-cloud-restore',row.payload);
-    setMessage('Đã khôi phục từ cloud · phiên bản '+row.revision+'.');
+    setMessage(tr("Đã khôi phục từ cloud · phiên bản ","Restored from cloud · revision ")+row.revision+'.');
    }else if(kind==='push'){
-    if(row&&!window.confirm('Cloud đã có phiên bản '+row.revision+'. Ghi bản hồ sơ hiện tại lên cloud?'))return;
+    if(row&&!window.confirm(tr("Cloud đã có phiên bản ","Cloud already has revision ")+row.revision+tr(". Ghi bản hồ sơ hiện tại lên cloud?",". Upload the current record?")))return;
     const payload=await requestFrame(frame,'observe-cloud-read');
     let result;
     if(row)result=await client.from(TABLE).update({payload,revision:row.revision+1}).eq('owner_id',session.user.id).eq('revision',row.revision).select('revision,updated_at').maybeSingle();
     else result=await client.from(TABLE).insert({owner_id:session.user.id,payload}).select('revision,updated_at').single();
     if(result.error)throw result.error;
-    if(!result.data)throw Error('Xung đột phiên bản. Kiểm tra lại hồ sơ cloud trước khi ghi.');
-    setRemote(result.data);setMessage('Đã đồng bộ hồ sơ văn bản · phiên bản '+result.data.revision+'.');
-   }else setMessage(row?'Có bản lưu cloud phiên bản '+row.revision+'.':'Chưa có bản lưu cloud.');
-  }catch(e){setMessage(e.message||'Đồng bộ thất bại; dữ liệu cục bộ không bị xóa.');}finally{setBusy(false);}
+    if(!result.data)throw Error(tr("Xung đột phiên bản. Kiểm tra lại hồ sơ cloud trước khi ghi.","Revision conflict. Check the cloud record before saving."));
+    setRemote(result.data);setMessage(tr("Đã đồng bộ hồ sơ văn bản · phiên bản ","Text record synced · revision ")+result.data.revision+'.');
+   }else setMessage(row?tr("Có bản lưu cloud phiên bản ","Cloud backup revision ")+row.revision+'.':tr("Chưa có bản lưu cloud.","No cloud backup yet."));
+  }catch(e){setMessage(e.message||tr("Đồng bộ thất bại; dữ liệu cục bộ không bị xóa.","Sync failed; local data was not deleted."));}finally{setBusy(false);}
  }
- return <details className="panel" style={{marginBottom:16,padding:16}}><summary style={{fontWeight:650,cursor:'pointer'}}>Đồng bộ thử nghiệm · Supabase riêng</summary>
-  <p>Chỉ tài khoản Observe riêng mới truy cập hồ sơ cloud của mình. Không dùng mật khẩu Brian/PEK, chỉ nhập dữ liệu giả lập. Tệp đính kèm không đồng bộ trong phiên bản này.</p>
+ return <details className="panel" style={{marginBottom:16,padding:16}}><summary style={{fontWeight:650,cursor:'pointer'}} >{tr("Đồng bộ thử nghiệm · Supabase riêng","Cloud sync preview · isolated Supabase")}</summary>
+  <p >{tr("Chỉ tài khoản Observe riêng mới truy cập hồ sơ cloud của mình. Không dùng mật khẩu Brian/PEK, chỉ nhập dữ liệu giả lập. Tệp đính kèm không đồng bộ trong phiên bản này.","Only your separate Observe account can access its own cloud record. Do not reuse Brian/PEK passwords; use demo data only. Attachments are not synchronized in this version.")}</p>
   {!session?<form onSubmit={e=>{e.preventDefault();setUp('signin');}} style={{display:'grid',gap:8,maxWidth:400}}>
-   <label>Email thử nghiệm<input type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required /></label>
-   <label>Mật khẩu riêng<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} required /></label>
-   <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="primary" disabled={busy}>Đăng nhập Observe</button><button type="button" disabled={busy} onClick={()=>setUp('signup')}>Tạo tài khoản thử nghiệm</button></div>
-  </form>:<><p>Tài khoản cloud: {session.user.email} · {remote?'Phiên bản '+remote.revision:'Chưa kiểm tra bản lưu'}</p><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button disabled={busy} onClick={()=>sync('status')}>Kiểm tra cloud</button><button className="primary" disabled={busy} onClick={()=>sync('push')}>Lưu lên cloud</button><button disabled={busy} onClick={()=>sync('pull')}>Khôi phục từ cloud</button><button disabled={busy} onClick={async()=>{setBusy(true);try{await client.auth.signOut();setSession(null);setRemote(null);setMessage('Đã đăng xuất cloud.');}finally{setBusy(false);}}}>Đăng xuất cloud</button></div></>}
+   <label >{tr("Email thử nghiệm","Test email")}<input type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required /></label>
+   <label >{tr("Mật khẩu riêng","Separate password")}<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} required /></label>
+   <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="primary" disabled={busy} >{tr("Đăng nhập Observe","Sign in to Observe")}</button><button type="button" disabled={busy} onClick={()=>setUp('signup')} >{tr("Tạo tài khoản thử nghiệm","Create a test account")}</button></div>
+  </form>:<><p>{tr('Tài khoản cloud:','Cloud account:')} {session.user.email} · {remote?tr('Phiên bản ','Revision ')+remote.revision:tr('Chưa kiểm tra bản lưu','Cloud backup not checked')}</p><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button disabled={busy} onClick={()=>sync('status')} >{tr("Kiểm tra cloud","Check cloud")}</button><button className="primary" disabled={busy} onClick={()=>sync('push')} >{tr("Lưu lên cloud","Save to cloud")}</button><button disabled={busy} onClick={()=>sync('pull')} >{tr("Khôi phục từ cloud","Restore from cloud")}</button><button disabled={busy} onClick={async()=>{setBusy(true);try{await client.auth.signOut();setSession(null);setRemote(null);setMessage(tr("Đã đăng xuất cloud.","Signed out of the cloud."));}finally{setBusy(false);}}} >{tr("Đăng xuất cloud","Sign out of cloud")}</button></div></>}
   <p role="status" aria-live="polite">{message}</p>
  </details>;
 }
