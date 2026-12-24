@@ -4,6 +4,7 @@ import {resolve} from 'node:path';
 // Vercel builds the app with a short, auditable command; the legacy full
 // regression suite remains in GitHub Actions instead of blocking static bundling.
 const checks=[
+  ['node',['scripts/test-pek-timetable-sync.mjs']],
   ['node',['scripts/test-weekly-published-cleanup.mjs']],
   ['node',['scripts/test-weekly-daily-import.mjs']],
   ['node',['scripts/test-weekly-progress-store.mjs']],
