@@ -67,3 +67,4 @@ main,.panel,.section-title>div,.featured>div,.quick-item>div,.event>div,.session
 button.danger-outline{background:transparent;color:var(--red);border-color:#c59d91}
 button.danger-outline:hover:not(:disabled){background:#f3e1d9}
 @media(max-width:430px){main{padding-inline:10px}.panel{padding:12px}.hero{padding-inline:16px}.hero h1{font-size:clamp(32px,10vw,40px)}.hero small{letter-spacing:.07em}.hero p{font-size:17px}.observation-toolbar .row.between{align-items:flex-start}.stage button{min-width:80px}.session-context{padding:9px}.section-title .row{width:100%}.section-title .row button{flex:1}.criterion{padding:9px}.rating button{min-width:36px}.quick-item{align-items:stretch}.quick-item button{min-height:44px}.form button{min-height:44px}.feature,.featured{max-width:100%}}
+@media(max-width:430px){.hero{background-image:linear-gradient(90deg,#f6f3ebf5 0%,#f6f3ebd9 42%,#f6f3eb48 100%),url('/assets/hue-editorial/fine-ink/settings-ngo-mon.webp')}}
