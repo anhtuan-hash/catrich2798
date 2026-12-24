@@ -1,0 +1,4 @@
+// Preview-only backup. It deliberately never calls a remote service.
+export function openBackup(){return new Promise(resolve=>{if(!globalThis.indexedDB){resolve(null);return;}try{const r=indexedDB.open('brian-observe-preview',1);r.onupgradeneeded=()=>r.result.createObjectStore('snapshots');r.onsuccess=()=>resolve(r.result);r.onerror=r.onblocked=()=>resolve(null);}catch{resolve(null);}});}
+export function readBackup(db,key){return new Promise(resolve=>{if(!db){resolve(null);return;}try{const r=db.transaction('snapshots','readonly').objectStore('snapshots').get(key);r.onsuccess=()=>resolve(r.result??null);r.onerror=()=>resolve(null);}catch{resolve(null);}});}
+export function writeBackup(db,key,snapshot){return new Promise(resolve=>{if(!db){resolve(false);return;}try{const tx=db.transaction('snapshots','readwrite');tx.objectStore('snapshots').put(snapshot,key);tx.oncomplete=()=>resolve(true);tx.onerror=tx.onabort=()=>resolve(false);}catch{resolve(false);}});}
