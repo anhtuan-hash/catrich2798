@@ -8,6 +8,7 @@ const AITool = lazy(() => import('./AITool.jsx'));
 const TextLabActivities = lazy(() => import('./TextLabActivities.jsx'));
 const THPTPracticeHub = lazy(() => import('./THPTPracticeHub.jsx'));
 const BrianTeamPortal = lazy(() => import('./BrianTeamPortal.jsx'));
+const ObserveStudio = lazy(() => import('./ObserveStudio.jsx'));
 const GradebookStudio = lazy(() => import('./GradebookStudio.jsx'));
 const SyncDoctor = lazy(() => import('./SyncDoctor.jsx'));
 const LessonCheckStudio = lazy(() => import('./LessonCheckStudio.jsx'));
@@ -55,6 +56,7 @@ export default function ToolPage(props) {
     return <div className="page narrow"><section className="panel empty-state"><h1>{language === 'vi' ? 'Ứng dụng đã được gỡ' : 'App retired'}</h1><p>{language === 'vi' ? 'Ứng dụng này không còn thuộc Brian.' : 'This app is no longer part of Brian.'}</p><button className="primary" onClick={() => (window.location.hash = '#/apps')}>{language === 'vi' ? 'Về Ứng dụng' : 'Back to Apps'}</button></section></div>;
   }
 
+  if (tool?.slug === 'observe-studio') return renderLazy(ObserveStudio, props);
   if (tool?.slug === 'gradebook-studio') return renderLazy(GradebookStudio, props);
   if (tool?.slug === 'sync-doctor') return renderLazy(SyncDoctor, props);
   if (tool?.slug === 'lesson-check-studio') return renderLazy(LessonCheckStudio, props);
