@@ -21,6 +21,14 @@ export function weekDates(effective){
  const monday=shiftDate(effective,-((d.getUTCDay()+6)%7));
  return Array.from({length:6},(_,i)=>({day:i+2,date:shiftDate(monday,i)}));
 }
+// Start on an actual class even when an optional calendar filter is blank.
+export function initialStudioClass(mode,selected,teacherId,slots){
+ const rows=asArray(slots),first=rows[0]?.className||'';
+ if(mode==='class'&&rows.some(s=>sameClass(s.className,selected)))return rows.find(s=>sameClass(s.className,selected)).className;
+ if(mode==='subject'&&selected)return rows.find(s=>s.teacherId===teacherId&&sameSubject(s.subject,selected))?.className||rows.find(s=>sameSubject(s.subject,selected))?.className||first;
+ if(mode==='teacher'&&selected)return rows.find(s=>s.teacherId===selected)?.className||rows.find(s=>s.teacherId===teacherId)?.className||first;
+ return rows.find(s=>s.teacherId===teacherId)?.className||first;
+}
 export function gradebookMatches(workspaces,className,subject,year,term){
  return asArray(workspaces).flatMap(w=>{
   if(!sameClass(w.classProfile?.className,className)||normalizedYear(w.classProfile?.schoolYear)!==year||w.status==='archived')return [];

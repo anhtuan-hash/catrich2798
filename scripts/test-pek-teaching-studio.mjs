@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {weekDates,schoolYear,gradebookMatches,attendanceSummary,curriculumProgress,coverageForWeek,auditAssignments,csvText} from '../src/features/pek-timetable/studio-model.mjs';
+import {weekDates,schoolYear,gradebookMatches,attendanceSummary,curriculumProgress,coverageForWeek,auditAssignments,csvText,initialStudioClass} from '../src/features/pek-timetable/studio-model.mjs';
 const effective='2026-12-21';
 assert.equal(weekDates(effective)[0].date,effective);
 assert.equal(weekDates(effective)[5].date,'2026-12-26');
@@ -17,4 +17,10 @@ assert.equal(coverageForWeek(slots,[],effective).confirmed,0);
 assert.equal(auditAssignments([{display_name:'Teacher',class_name:'12.6',subject:'Tiếng Anh'}],slots,[{name:'Teacher',id:'9'}]).rows[0].periods,1);
 assert.equal(auditAssignments([{display_name:'Teacher',class_name:'12.6',subject:'Tiếng Anh'}],slots,[]).rows[0].periods,null);
 assert.equal(csvText([['=HYPERLINK("x")']]),'"\'=HYPERLINK(""x"")"');
+assert.equal(initialStudioClass('class','',null,slots),'12.6');
+const slots2=[...slots,{teacherId:'2',className:'11.4',subject:'Toán'}];
+assert.equal(initialStudioClass('teacher','2','9',slots2),'11.4');
+assert.equal(initialStudioClass('subject','Toán','9',slots2),'11.4');
+assert.equal(initialStudioClass('class','lớp 11.4','9',slots2),'11.4');
+assert.equal(curriculumProgress([...records,{...records[1],status:'cancelled'}])[0].completed,1);
 console.log('PASS: effective-week dates, year/subject match, missing attendance, curriculum/lesson coverage, identity ambiguity, CSV safety.');
