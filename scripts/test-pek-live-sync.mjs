@@ -103,7 +103,8 @@ assert.ok(handler.includes('verify(context.user.id,body.token)'));
 assert.ok(readFileSync(new URL('../api/gateway.js',import.meta.url),'utf8').includes("'pek-timetable-sync': pekTimetableSync"));
 const dash=readFileSync(new URL('../src/pages/WorkDashboard.jsx',import.meta.url),'utf8');
 assert.ok(dash.indexOf('<DashboardWorkPlanner')<dash.indexOf('<DashboardTimetable'));
-assert.ok(dash.indexOf('<DashboardTimetable')<dash.indexOf('<DashboardBaBaDum key'));
+assert.ok(dash.indexOf('<DashboardTimetable') >= 0 && dash.indexOf('<DashboardTimetable') < dash.indexOf('<DashboardNewsHub'));
+assert.ok(!dash.includes('<DashboardBaBaDum '), 'BaBaDum is no longer mounted on the Dashboard');
 console.log('PASS: source parser, newest publication, batch integrity, cancel/reject, duplicate fingerprint, Vietnam dates, API and Dashboard integration.');
 
 
