@@ -1,0 +1,38 @@
+/* The weekly schedule is real DOM backed by synchronized Dashboard entries. */
+html body #root#root .app-shell[data-route="dashboard"] .nh-week{min-width:0;padding:20px 18px 18px;border-radius:22px;background:linear-gradient(155deg,#0d1839f7,#172455f3 55%,#111c45f5);border:1px solid #7daafaab;border-top:2px solid #fc857c;box-shadow:0 0 24px #547deb51,inset 0 1px #d6f2ff36;color:#f4f8ff}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-title{display:flex;gap:13px;align-items:center;min-width:0}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-icon,.nh-quick-symbol{flex:none;display:grid;place-items:center;width:45px;height:45px;background:linear-gradient(130deg,#fa534d,#a51b4b);border:1px solid #ffd2b9;border-radius:50%;box-shadow:0 0 18px #fd6c5d9b;color:white}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week h2{font:700 clamp(20px,2vw,29px)/1.2 Georgia,serif!important;letter-spacing:-.015em!important;color:#ffe0ab!important;margin:0!important;text-shadow:0 0 12px #ed746a8f}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-title p{font-size:12px!important;color:#b8ccec!important;margin:5px 0 0!important}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week :is(.nh-week-open,.nh-week-toolbar button){background:linear-gradient(135deg,#263c70,#151d4a)!important;border:1px solid #8abaf8aa!important;border-radius:24px!important;color:#f5faff!important;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;font:650 12px/1.3 inherit!important;box-shadow:inset 0 1px #fff3,0 0 10px #4e9bff36}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week .nh-week-open{background:linear-gradient(110deg,#a71837,#ed403b)!important;border-color:#ffb1a4!important;box-shadow:0 0 13px #fa56688a}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-toolbar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-toolbar strong{font-size:14px;color:#fff0d3!important;text-align:center}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-scroll{width:100%;overflow-x:auto;scrollbar-color:#6fa3d7 #131d45;border-radius:14px}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-grid{display:grid;grid-template-columns:86px repeat(6,minmax(145px,1fr));gap:5px;min-width:990px;align-items:stretch}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-corner,.nh-week-day{min-height:43px;padding:10px 5px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(120deg,#263e6e,#15264f);border:1px solid #81baf795;color:#f6faff;font-size:13px;font-weight:750;text-align:center}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-day.is-today{background:linear-gradient(120deg,#a71935,#ed4a38);border-color:#ffbbaa;box-shadow:0 0 14px #fb4d61aa}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-period{min-height:59px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:10px;background:linear-gradient(140deg,#263356,#1a2955);border:1px solid #7690d98c;color:#f5faff}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-period b{font-size:15px!important}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-period small{font-size:10px;color:#c7d6f3!important}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-period span{font-size:10px;color:#ffce92!important}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-cell{min-height:59px;padding:4px;background:linear-gradient(140deg,#172b53da,#21315de0);border:1px solid #5c85c59c;border-radius:10px;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-empty{color:#8da9d5!important;text-align:center;font-size:16px}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-event{font:600 11px/1.3 inherit!important;padding:7px 5px;min-height:39px;border-radius:9px!important;display:flex;align-items:center;justify-content:flex-start;gap:5px;border:1px solid #93dbff!important;color:white!important;background:linear-gradient(110deg,#1769b7,#18a7e5)!important;box-shadow:0 0 10px #31b9fcb3!important;cursor:pointer;text-align:left;overflow-wrap:anywhere}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-event.tone-1{border-color:#bb9cff!important;background:linear-gradient(120deg,#6145a0,#ad6cf3)!important;box-shadow:0 0 10px #a170f3af!important}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-event.tone-2{border-color:#95f7b5!important;background:linear-gradient(120deg,#17664f,#33b879)!important;box-shadow:0 0 10px #60e3a1a1!important}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-event.tone-3{border-color:#ffb0cc!important;background:linear-gradient(120deg,#9f2559,#ed5998)!important;box-shadow:0 0 10px #fa60a9ab!important}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-event svg{flex:none}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-other{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-top:12px;color:#bcd1f3;font-size:12px}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-other button{color:#f2f6ff;background:#263d6a;border:1px solid #6899d3;border-radius:20px;padding:7px 11px;font:inherit;cursor:pointer}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-stats>div{display:flex;flex-direction:column;gap:4px;padding:13px 17px;background:linear-gradient(130deg,#203966dd,#16254ce9);border:1px solid #8aaff9b5;border-radius:18px;box-shadow:0 0 13px #4999f657}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-stats span{font-size:12px;color:#d7e6ff}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-stats strong{font-size:clamp(22px,2.3vw,32px);font-weight:800;color:#fff0d6!important}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-stats strong small{font-size:14px!important}
+html body #root#root .app-shell[data-route="dashboard"] .nh-week-stats>div>small{font-size:10px;color:#aabce1!important}
+html body #root#root .app-shell[data-route="dashboard"] .nh-quick-heading{display:flex;gap:10px;align-items:center}
+html body #root#root .app-shell[data-route="dashboard"] .nh-quick-symbol{width:36px;height:36px}
+@media(max-width:680px){html body #root#root .app-shell[data-route="dashboard"] .nh-week{padding:14px 10px}html body #root#root .app-shell[data-route="dashboard"] .nh-week-stats{grid-template-columns:repeat(2,minmax(0,1fr))}html body #root#root .app-shell[data-route="dashboard"] .nh-week-title p{font-size:11px!important}}
+@media(prefers-reduced-motion:reduce){html body #root#root .app-shell[data-route="dashboard"] .nh-week *,html body #root#root .app-shell[data-route="dashboard"] .nh-week *::before{transition:none!important;animation:none!important}}
