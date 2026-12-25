@@ -29,9 +29,9 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
   const input=useRef(null),operation=useRef(null),alive=useRef(false),view=useRef({});
   view.current={data,history,selectedId,kind,day};
   const today=todayKey();
-  const entities=useMemo(()=>data?.entities.filter(e=>e.kind===kind)||[],[data,kind]);
+  const entities=useMemo(()=>kind==='team'?(data?.teams||[]):(data?.entities.filter(e=>e.kind===kind)||[]),[data,kind]);
   const current=entities.find(e=>e.id===entity)||entities.find(e=>e.id===preferredEntity(entities,currentUser))||entities[0];
-  const slots=useMemo(()=>data&&current?slotsFor(data,kind,current.id):[],[data,kind,current?.id]);
+  const slots=useMemo(()=>data&&current&&kind!=='team'?slotsFor(data,kind,current.id):[],[data,kind,current?.id]);
   const lookup=useMemo(()=>new Map(slots.map(r=>[r.day+':'+r.session+':'+r.period,r])),[slots]);
   const todayDay=data?DAYS.find(d=>dateKey(dateAt(data.week.name,d))===today):null;
   const weeks=useMemo(()=>{
@@ -65,7 +65,7 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
     const value=validateSnapshot(snapshot);
     setData(value);setSelectedId(id);setLastCheck('');
     if(!keepSelection){setKind(value.scope.includes('teacher')?'teacher':'class');setEntity('');}
-    else if(!value.scope.includes(view.current.kind)){setKind(value.scope[0]);setEntity('');}
+    else if(!value.scope.includes(view.current.kind)&&!(view.current.kind==='team'&&value.teamsComplete===true)){setKind(value.scope[0]);setEntity('');}
     if(!preserveDay){const d=DAYS.find(x=>dateKey(dateAt(value.week.name,x))===todayKey());setDay(d||2);}
   }
   useEffect(()=>{
@@ -103,7 +103,7 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
     const {data:auth,error}=await supabase.auth.getUser();if(error||!auth?.user||auth.user.id!==owner)throw new Error(t('Phiên đăng nhập thay đổi. Vui lòng tải lại trang.','Your session changed. Reload the page.'));
     return auth.user;
   }
-  async function saveSnapshot(snapshot,signal){
+  async function saveSnapshot(snapshot,signal,{quiet=false}={}){
     await verifyUser();if(signal?.aborted)throw signal.reason;
     const list=await rows(signal),latest=list.find(r=>r.week_id===snapshot.week.id);
     let chosen=null,unchanged=false;
@@ -117,11 +117,11 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
       chosen={id:row.id,payload:snapshot};
     }
     if(signal?.aborted||!alive.current)return;
-    show(chosen.payload,chosen.id,true);setLastCheck(snapshot.exportedAt);
+    if(!quiet){show(chosen.payload,chosen.id,true);setLastCheck(snapshot.exportedAt);}
     // The saved record is already confirmed; a history refresh failure must
     // not falsely say the sync itself failed.
-    setHistory(prev=>[{id:chosen.id,week_id:chosen.payload.week.id,week_label:chosen.payload.week.name,exported_at:chosen.payload.exportedAt},...prev.filter(h=>h.id!==chosen.id)]);
-    setRefreshFailed(false);setMessage(unchanged?t('Lịch chung đã mới nhất.','Shared timetable is current.'):t('Đã đồng bộ lịch chung cho tất cả giáo viên.','Shared timetable published to all teachers.'));
+    setHistory(prev=>[{id:chosen.id,week_id:chosen.payload.week.id,week_label:chosen.payload.week.name,exported_at:chosen.payload.exportedAt,teams_complete:chosen.payload.teamsComplete===true},...prev.filter(h=>h.id!==chosen.id)]);
+    setRefreshFailed(false);if(!quiet)setMessage(unchanged?t('Lịch chung đã mới nhất.','Shared timetable is current.'):t('Đã đồng bộ lịch chung cho tất cả giáo viên.','Shared timetable published to all teachers.'));
     try{const updated=await rows(signal);if(alive.current&&!signal?.aborted)setHistory(updated);}catch{/* keep confirmed row */}
   }
   async function sync(){
@@ -129,9 +129,40 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
     const ctl=new AbortController();operation.current=ctl;setBusy('sync');setProgress(null);setMessage('');setCollapsed(false);
     try{
       await verifyUser();
-      const snapshot=await syncFromPek({request,signal:ctl.signal,onProgress:(done,total)=>{if(alive.current)setProgress({done,total});}});
+      const snapshot=await syncFromPek({request,signal:ctl.signal,includeTeams:true,onProgress:(done,total)=>{if(alive.current)setProgress({done,total});}});
       if(!ctl.signal.aborted){setBusy('saving');await saveSnapshot(snapshot,ctl.signal);}
     }catch(error){if(alive.current)setMessage(ctl.signal.aborted?t('Đã dừng. Không thay đổi bản lịch cũ.','Cancelled. Prior timetable kept.'):error.message||t('Đồng bộ thất bại, giữ bản cũ.','Sync failed; prior timetable kept.'),!ctl.signal.aborted);}
+    finally{if(alive.current){operation.current=null;setBusy('');setProgress(null);}}
+  }
+  async function archive(){
+    if(!canPublish||busy||operation.current||!owner)return;
+    const ctl=new AbortController();operation.current=ctl;setBusy('archive');setProgress(null);setMessage('');setCollapsed(false);
+    let completed=0,pending=[];
+    const initialView=view.current;
+    try{
+      await verifyUser();
+      const {weeks:published}=await request({action:'published-weeks'},ctl.signal);
+      if(!Array.isArray(published)||!published.length)throw new Error('Danh sách tuần PEK chưa hợp lệ.');
+      const list=await rows(ctl.signal);
+      pending=published.filter(w=>list.find(r=>r.week_id===w.id)?.teams_complete!==true);
+      const errors=[];
+      for(const w of pending){
+        if(ctl.signal.aborted)throw ctl.signal.reason;
+        try{
+          setProgress({done:0,total:1,week:completed+errors.length+1,weekCount:pending.length,label:w.name});
+          const snapshot=await syncFromPek({request,signal:ctl.signal,weekId:w.id,includeTeams:true,onProgress:(done,total)=>{if(alive.current)setProgress({done,total,week:completed+errors.length+1,weekCount:pending.length,label:w.name});}});
+          await saveSnapshot(snapshot,ctl.signal,{quiet:true});
+          completed++;
+        }catch(error){
+          if(ctl.signal.aborted||/403|401|429|hết hạn|session expired/i.test(error.message))throw error;
+          errors.push(w.name);
+        }
+      }
+      const updated=await rows(ctl.signal);setHistory(updated);
+      const next=nextSharedVersion(updated,initialView.history,initialView.selectedId);
+      if(next&&next.id!==view.current.selectedId){const row=await readSnapshot(next.id,ctl.signal);show(row.payload,row.id,true);}
+      setMessage(errors.length?t('Đã nhập '+completed+' tuần; chưa nhập được: '+errors.join('; '),'Imported '+completed+' weeks; failed: '+errors.join('; ')):t('Đã nhập '+completed+' tuần còn thiếu.','Imported '+completed+' missing weeks.'),errors.length>0);
+    }catch(error){setMessage(t('Đã lưu '+completed+' tuần. ','Saved '+completed+' weeks. ')+(ctl.signal.aborted?t('Đã dừng.','Cancelled.'):error.message),!ctl.signal.aborted);}
     finally{if(alive.current){operation.current=null;setBusy('');setProgress(null);}}
   }
   async function load(id){
@@ -148,9 +179,6 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
     catch(error){setMessage(error.message,true);}
     finally{if(alive.current){setBusy('');operation.current=null;}}
   }
-  const weekText=data?.week.name.split(/\s*-\s*Ngày áp dụng:/i)[0]||'';
-  const first=data&&dateAt(data.week.name,2),last=data&&dateAt(data.week.name,7);
-  const dateRange=first&&last?shortDate(first)+' – '+shortDate(last):'';
   const visibleDays=mode==='week'?DAYS:[day];
   return <section className={'pek-timetable'+(embedded?' is-dashboard':' is-full-page')} aria-label={t('Thời khóa biểu PEK','PEK timetable')}>
     {!embedded&&<a className="pek-back" href="#/dashboard">{t('← Bảng điều khiển','← Dashboard')}</a>}
@@ -161,25 +189,26 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
       </div></div>
       <div className="pek-timetable-actions">
         {statusTime&&<span className="pek-updated" title={dateTime(statusTime,language)}><CheckCircle2 size={14} aria-hidden="true"/>{lastCheck?t('Đã kiểm tra','Checked'):t('Lịch chung','Shared')} {dateTime(statusTime,language)}</span>}
+        {canPublish&&<button className="pek-control" onClick={archive} disabled={!!busy}>{t('Nhập tuần còn thiếu','Import missing weeks')}</button>}
         {canPublish&&<button className="pek-sync" onClick={sync} disabled={!!busy||!owner||!supabase}><RefreshCw size={15} className={busy==='sync'?'pek-spinner':''} aria-hidden="true"/>{busy==='sync'?t('Đang đồng bộ','Syncing'):busy==='saving'?t('Đang lưu','Saving'):t('Đồng bộ','Sync')}</button>}
         <a className="pek-control" href={SOURCE} target="_blank" rel="noopener noreferrer" title={t('Mở nguồn PEK','Open PEK source')}>{t('Nguồn','Source')} <ExternalLink size={13} aria-hidden="true"/></a>
         <button className="pek-collapse" aria-expanded={!collapsed} aria-label={collapsed?t('Mở thời khóa biểu','Expand timetable'):t('Thu gọn thời khóa biểu','Collapse timetable')} onClick={()=>setCollapsed(v=>!v)}><ChevronDown size={16} style={{transform:collapsed?'rotate(-90deg)':undefined}} aria-hidden="true"/></button>
       </div>
     </header>
-    {busy==='sync'&&<div className="pek-sync-progress" role="status"><span>{progress?t('Đang tải','Loading')+' '+progress.done+'/'+progress.total+' '+t('bảng','tables'):t('Đang kết nối PEK…','Connecting to PEK…')}</span>{progress&&<progress value={progress.done} max={progress.total}/>}<button onClick={()=>operation.current?.abort()}>{t('Dừng','Cancel')}</button></div>}
+    {(busy==='sync'||busy==='archive')&&<div className="pek-sync-progress" role="status"><span>{progress?.week&&(`[${progress.week}/${progress.weekCount}] ${progress.label} · `)}{progress?t('Đang tải','Loading')+' '+progress.done+'/'+progress.total+' '+t('bảng','tables'):t('Đang kết nối PEK…','Connecting to PEK…')}</span>{progress&&<progress value={progress.done} max={progress.total}/>}<button onClick={()=>operation.current?.abort()}>{t('Dừng','Cancel')}</button></div>}
     {refreshFailed&&<p className="pek-timetable-notice is-error" role="status"><AlertCircle size={15} aria-hidden="true"/>{t('Chưa tải được lịch chung. Brian sẽ tự thử lại, giữ nguyên lịch đang xem.','Shared timetable unavailable. Brian will retry automatically and keep the displayed schedule.')}</p>}
     {notice&&<p className={'pek-timetable-notice'+(failed?' is-error':'')} role="status">{failed?<AlertCircle size={15} aria-hidden="true"/>:<CheckCircle2 size={15} aria-hidden="true"/>}{notice}</p>}
     {!collapsed&&<>
       {data?<><div className="pek-timetable-toolbar">
-        <div className="pek-filters"><select aria-label={t('Xem theo','View by')} value={kind} onChange={e=>{setKind(e.target.value);setEntity('');}}>{data.scope.map(k=><option key={k} value={k}>{k==='teacher'?t('Theo giáo viên','By teacher'):t('Theo lớp','By class')}</option>)}</select>
-        <select aria-label={kind==='teacher'?t('Giáo viên','Teacher'):t('Lớp học','Class')} value={current?.id||''} onChange={e=>setEntity(e.target.value)}>{entities.map(e=><option value={e.id} key={e.id}>{e.name}</option>)}</select></div>
+        <div className="pek-filters"><select aria-label={t('Xem theo','View by')} value={kind} onChange={e=>{setKind(e.target.value);setEntity('');}}>{[...data.scope,...(data.teamsComplete===true?['team']:[])].map(k=><option key={k} value={k}>{k==='teacher'?t('Theo giáo viên','By teacher'):k==='team'?t('Theo tổ','By department'):t('Theo lớp','By class')}</option>)}</select>
+        <select aria-label={kind==='teacher'?t('Giáo viên','Teacher'):kind==='team'?t('Tổ chuyên môn','Department'):t('Lớp học','Class')} value={current?.id||''} onChange={e=>setEntity(e.target.value)}>{entities.map(e=><option value={e.id} key={e.id}>{e.name}</option>)}</select></div>
         <div className="pek-segments" aria-label={t('Chế độ hiển thị','View mode')}><button aria-pressed={mode==='day'} onClick={()=>setMode('day')}>{t('Ngày','Day')}</button><button aria-pressed={mode==='week'} onClick={()=>setMode('week')}>{t('Cả tuần','Week')}</button></div>
-        <div className="pek-week-nav"><button aria-label={t('Tuần trước đã lưu','Previous saved week')} disabled={!!busy||weekIndex<0||weekIndex>=weeks.length-1} onClick={()=>load(weeks[weekIndex+1]?.id)}><ChevronLeft size={15}/></button><span title={data.week.name}>{weekText}{dateRange?' ('+dateRange+')':''}</span><button aria-label={t('Tuần sau đã lưu','Next saved week')} disabled={!!busy||weekIndex<=0} onClick={()=>load(weeks[weekIndex-1]?.id)}><ChevronRight size={15}/></button></div>
+        <div className="pek-week-nav"><button aria-label={t('Tuần trước đã lưu','Previous saved week')} disabled={!!busy||weekIndex<0||weekIndex>=weeks.length-1} onClick={()=>load(weeks[weekIndex+1]?.id)}><ChevronLeft size={15}/></button><select aria-label={t('Chọn tuần','Select week')} value={weeks[weekIndex]?.id||''} title={data.week.name} disabled={!!busy} onChange={e=>load(e.target.value)}>{weeks.map(w=><option key={w.id} value={w.id}>{w.week_label}</option>)}</select><button aria-label={t('Tuần sau đã lưu','Next saved week')} disabled={!!busy||weekIndex<=0} onClick={()=>load(weeks[weekIndex-1]?.id)}><ChevronRight size={15}/></button></div>
       </div>
       <nav className="pek-day-tabs" aria-label={t('Ngày trong tuần','Days of the week')}>{DAYS.map(d=><button key={d} className={(mode==='day'?day===d:todayDay===d)?'is-active':''} aria-current={todayDay===d?'date':undefined} aria-pressed={mode==='day'?day===d:undefined} onClick={()=>{setDay(d);setMode('day');}}>{vi?'T'+d:['Mon','Tue','Wed','Thu','Fri','Sat'][d-2]} {dateAt(data.week.name,d)?.getUTCDate()||''}</button>)}</nav>
-      <div className={'pek-timetable-grid'+(mode==='day'?' is-day':'')}>{visibleDays.map(d=><article key={d} className={'pek-day'+(todayDay===d?' is-today':'')}>
+      <div className={'pek-timetable-grid'+(mode==='day'||kind==='team'?' is-day':'')}>{visibleDays.map(d=><article key={d} className={'pek-day'+(todayDay===d?' is-today':'')}>
         <h3><CalendarDays size={16} strokeWidth={1.9} aria-hidden="true"/>{vi?'T'+d:['Mon','Tue','Wed','Thu','Fri','Sat'][d-2]}{dateAt(data.week.name,d)?' · '+shortDate(dateAt(data.week.name,d)):''}</h3>
-        {['S','C'].map(session=><section key={session} className="pek-session"><h4>{session==='S'?t('Sáng','Morning'):t('Chiều','Afternoon')}</h4>
+        {kind==='team'&&current?<div className="pek-team-scroll" tabIndex={0}><table className="pek-team-table"><thead><tr><th scope="col">{t('Buổi / Tiết','Session / Period')}</th>{current.columns.map((name,i)=><th key={i} scope="col">{name}</th>)}</tr></thead><tbody>{current.rows.filter(r=>r.day===d).map(r=><tr key={r.session+r.period}><th scope="row">{r.session==='S'?t('Sáng','AM'):t('Chiều','PM')} {r.period}</th>{r.cells.map((cell,i)=><td key={i}><div className={'pek-cell '+(cell&&cell!=='-'?'tone-'+recordColor({kind:'teacher',raw:cell}):'is-empty')}>{cell&&cell!=='-'?cell:'—'}</div></td>)}</tr>)}</tbody></table></div>:['S','C'].map(session=><section key={session} className="pek-session"><h4>{session==='S'?t('Sáng','Morning'):t('Chiều','Afternoon')}</h4>
           {displayPeriods(slots,session).map(period=>{const slot=lookup.get(d+':'+session+':'+period),names=slot?teachersFor(data,slot):[];return <div className="pek-period" key={period}><span>{period}</span><div className={'pek-cell '+(slot&&!slot.empty?'tone-'+recordColor(slot):'is-empty')}>{slot&&!slot.empty?<><strong>{slot.raw}</strong>{names.length>0&&<small>{names.join(' · ')}</small>}</>:<span>—</span>}</div></div>;})}
         </section>)}
       </article>)}</div>

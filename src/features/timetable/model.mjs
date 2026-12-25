@@ -23,6 +23,20 @@ export function validateSnapshot(d) {
     const k=JSON.stringify([r.kind,r.entityId,r.day,r.session,r.period]);
     if(seen.has(k))fail('Trùng ô TKB.');seen.add(k);
   }
+  if(d.teamsComplete===true){
+    if(!Array.isArray(d.teams)||!d.teams.length||d.teams.length>500||!Array.isArray(d.expectedTeams)||d.expectedTeams.length!==d.teams.length)fail('Danh sách tổ chưa đầy đủ.');
+    const expectedTeams=new Map();
+    for(const t of d.expectedTeams){if(!t||!str(t.id,64)||!str(t.name,250)||expectedTeams.has(t.id))fail('Danh mục tổ không hợp lệ.');expectedTeams.set(t.id,t.name);}
+    const ids=new Set();
+    for(const t of d.teams){
+      if(!t||ids.has(t.id)||expectedTeams.get(t.id)!==t.name||!Array.isArray(t.columns)||!t.columns.length||t.columns.length>500||t.columns.some(c=>!str(c,250))||!Array.isArray(t.rows)||t.rows.length!==60)fail('Bảng tổ không hợp lệ.');
+      ids.add(t.id);
+      for(let i=0;i<60;i++){
+        const r=t.rows[i];
+        if(!r||r.day!==Math.floor(i/10)+2||r.session!==(i%10<5?'S':'C')||r.period!==i%5+1||!Array.isArray(r.cells)||r.cells.length!==t.columns.length||r.cells.some(c=>typeof c!=='string'||c.length>1000))fail('Thiếu ô thời khóa biểu tổ.');
+      }
+    }
+  }else if(d.teams!==undefined||d.expectedTeams!==undefined||d.teamsComplete!==undefined)fail('Dữ liệu tổ chưa được xác minh đầy đủ.');
   return d;
 }
 export function slotsFor(d,kind,id,days=[2,3,4,5,6,7]) {
@@ -46,3 +60,4 @@ export function displayPeriods(slots,session) {
   const extras=slots.filter(r=>r.session===session&&!r.empty).map(r=>r.period);
   return Array.from({length:Math.max(standard,...extras)},(_,i)=>i+1);
 }
+

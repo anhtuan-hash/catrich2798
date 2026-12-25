@@ -1,12 +1,12 @@
 import crypto from 'node:crypto';
 import {requireApprovedUser,sendJson,normalizeRole} from '../server/api/_security.js';
-import {getCatalog,getBatch,PekSourceError,pekErrorCode} from '../server/api/_pekSource.mjs';
+import {getCatalog,getBatch,getTeamBatch,listPublishedWeeks,PekSourceError,pekErrorCode} from '../server/api/_pekSource.mjs';
 
 import {authorizedPublishers,isPublisher,sharedList,sharedRead,publishShared} from '../server/api/_pekShared.mjs';
 
 const limits=new Map(),TTL=15*60*1000;
 function limit(user,action,cost=1){
-  const now=Date.now(),key=user+':'+action,cap=action==='catalog'?4:120;
+  const now=Date.now(),key=user+':'+action,cap=action.startsWith('catalog')?4:action==='published-weeks'?6:120;
   for(const [k,v] of limits)if(v.until<=now)limits.delete(k);
   const entry=limits.get(key)||{count:0,until:now+600000};
   if((entry.count+=cost)>cap)throw Object.assign(new Error('Đã đạt giới hạn đồng bộ. Vui lòng thử lại sau.'),{status:429});
@@ -41,7 +41,7 @@ export default async function handler(req,res){
     // Authenticate and scope before any source request. No data or token is
     // forwarded to the upstream source; the adapter only uses school IDs.
     const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
-    if(!body||!['catalog','batch','shared-list','shared-read','shared-publish'].includes(body.action))return sendJson(res,400,{error:'Thao tác không hợp lệ.'});
+    if(!body||!['catalog','batch','team-batch','published-weeks','shared-list','shared-read','shared-publish'].includes(body.action))return sendJson(res,400,{error:'Thao tác không hợp lệ.'});
     if(body.action==='shared-list'||body.action==='shared-read'){
       stage='shared-read';
       secret(); // require the configured service role; do not silently read a private subset
@@ -57,19 +57,28 @@ export default async function handler(req,res){
       stage='shared-publish';
       return sendJson(res,200,await publishShared(context,body.snapshot));
     }
+    if(body.action==='published-weeks'){
+      limit(context.user.id,body.action);stage='weeks';return sendJson(res,200,{weeks:await listPublishedWeeks()});
+    }
     if(body.action==='catalog'){
-      limit(context.user.id,body.action);
+      if(body.weekId!=null&&(typeof body.weekId!=='string'||!/^\d{1,9}$/.test(body.weekId)))return sendJson(res,400,{error:'Mã tuần không hợp lệ.'});
+      limit(context.user.id,body.action+':'+(body.weekId||'latest'));
       stage='configuration';secret(); // fail before accessing PEK if signing is not configured
-      stage='catalog';const catalog=await getCatalog();
+      stage='catalog';const catalog=await getCatalog(fetch,body.weekId??null,body.includeTeams===true);
       // Existing open tabs keep their two-table protocol. New clients opt in.
       const batchSize=body.maxBatchSize===4?4:2;
       catalog.batchSize=batchSize;
-      return sendJson(res,200,{week:catalog.week,entities:catalog.entities,token:sign(context.user.id,catalog),batchSize});
+      return sendJson(res,200,{week:catalog.week,entities:catalog.entities,...(catalog.teams?{teams:catalog.teams}:{}),token:sign(context.user.id,catalog),batchSize});
     }
     const catalog=verify(context.user.id,body.token);
+    if(body.action==='team-batch'){
+      limit(context.user.id,'team-batch:'+catalog.week.id);
+      if(!Array.isArray(catalog.teams)||!Number.isInteger(body.offset)||body.offset<0||body.offset%2!==0||body.offset>=catalog.teams.length)return sendJson(res,400,{error:'Vị trí tổ không hợp lệ.'});
+      stage='team-batch';return sendJson(res,200,{offset:body.offset,teams:await getTeamBatch(catalog,body.offset)});
+    }
     if(!Number.isInteger(body.offset)||body.offset<0||body.offset%(catalog.batchSize??2)!==0||body.offset>=catalog.entities.length)return sendJson(res,400,{error:'Vị trí đồng bộ không hợp lệ.'});
     // Count four-table batches as two old batches; keep the prior quota.
-    limit(context.user.id,body.action,Math.ceil(Math.min(catalog.batchSize??2,catalog.entities.length-body.offset)/2));
+    limit(context.user.id,body.action+':'+catalog.week.id,Math.ceil(Math.min(catalog.batchSize??2,catalog.entities.length-body.offset)/2));
     stage='batch';const records=await getBatch(catalog,body.offset);
     return sendJson(res,200,{records,offset:body.offset});
   }catch(error){

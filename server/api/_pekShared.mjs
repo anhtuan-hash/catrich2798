@@ -3,7 +3,7 @@ import {SCHEMA,SOURCE,validateSnapshot} from '../../src/features/timetable/model
 export const isPublisher=role=>role==='admin'||role==='department_head';
 const fail=(message,status=502)=>Object.assign(new Error(message),{status});
 const TABLE='pek_timetable_snapshots';
-const META='id,week_id,week_label,exported_at';
+const META='id,week_id,week_label,exported_at,teams_complete:payload->teamsComplete';
 
 // Same precedence as requireApprovedUser: latest active database role,
 // otherwise the approved profile's role. Never trust client/JWT metadata.

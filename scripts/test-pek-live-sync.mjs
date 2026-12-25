@@ -95,7 +95,7 @@ assert.equal(todayKey(new Date('2026-12-24T18:00:00Z')),'2026-12-25');
 assert.equal(preferredEntity([{id:'x',name:'Nguyễn Anh Tuấn'}],{name:'Tuấn Nguyễn Anh'}),'x');
 // Integration guards: no unauthenticated source reads and no new Vercel function.
 const handler=readFileSync(new URL('../serverless-handlers/_pek-timetable-sync.js',import.meta.url),'utf8');
-assert.ok(handler.indexOf('await requireApprovedUser')<handler.indexOf('await getCatalog()'));
+assert.ok(handler.indexOf('await requireApprovedUser')<handler.indexOf('await getCatalog(fetch,'));
 assert.ok(handler.includes('verify(context.user.id,body.token)'));
 assert.ok(readFileSync(new URL('../api/gateway.js',import.meta.url),'utf8').includes("'pek-timetable-sync': pekTimetableSync"));
 const dash=readFileSync(new URL('../src/pages/WorkDashboard.jsx',import.meta.url),'utf8');
@@ -135,7 +135,7 @@ const stored=[{id:sharedId,owner_id:'admin',payload:snapshot,week_id:snapshot.we
 function mockDb(){
   return {from(table){
     assert.equal(table,'pek_timetable_snapshots');let rows=stored,inserted=null,projection='';
-    const q={select(p){projection=p;return q;},in(k,ids){rows=rows.filter(r=>ids.includes(r[k]));return q;},contains(k,v){assert.equal(k,'payload');assert.deepEqual(v.scope,['teacher','class']);return q;},eq(k,v){rows=rows.filter(r=>r[k]===v);return q;},order(){return q;},limit(){return q;},maybeSingle(){return Promise.resolve({data:rows[0]||null});},insert(value){inserted=value;return q;},single(){assert.equal(inserted.owner_id,'head');return Promise.resolve({data:{id:sharedId}});},then(resolve){resolve({data:rows.map(r=>projection==='id,week_id,week_label,exported_at'?{id:r.id,week_id:r.week_id}:r)});}};
+    const q={select(p){projection=p;return q;},in(k,ids){rows=rows.filter(r=>ids.includes(r[k]));return q;},contains(k,v){assert.equal(k,'payload');assert.deepEqual(v.scope,['teacher','class']);return q;},eq(k,v){rows=rows.filter(r=>r[k]===v);return q;},order(){return q;},limit(){return q;},maybeSingle(){return Promise.resolve({data:rows[0]||null});},insert(value){inserted=value;return q;},single(){assert.equal(inserted.owner_id,'head');return Promise.resolve({data:{id:sharedId}});},then(resolve){resolve({data:rows.map(r=>projection==='id,week_id,week_label,exported_at,teams_complete:payload->teamsComplete'?{id:r.id,week_id:r.week_id}:r)});}};
     return q;
   }};
 }
@@ -151,5 +151,21 @@ assert.ok(page.includes('setInterval(()=>refresh(),30000)'));
 assert.ok(page.includes("action:'shared-list'")&&page.includes("action:'shared-read'")&&page.includes("action:'shared-publish'"));
 assert.ok(!page.includes(".eq('owner_id',owner)")&&!page.includes(".from('pek_timetable_snapshots')"));
 assert.ok(page.includes('{canPublish&&<button className="pek-sync"'));
-assert.ok(handler.indexOf('if(!isPublisher(context.role))')<handler.indexOf('await getCatalog()'));
+assert.ok(handler.indexOf('if(!isPublisher(context.role))')<handler.indexOf('await getCatalog(fetch,'));
 console.log('PASS: shared publisher authorization, private row exclusion, complete snapshot validation, historical view retention, shared publish/read, automatic 30s refresh contract.');
+const {parseTeamGrid,listPublishedWeeks,getTeamBatch}=await import('../server/api/_pekSource.mjs');
+const teamMarkup='<table id="printTableTo"><tr><th>Thứ</th><th>Buổi</th><th>Tiết</th><th>(Teacher A)</th><th>(Teacher B)</th></tr>'+Array.from({length:60},(_,i)=>'<tr>'+(i%10===0?'<td rowspan="10">'+(Math.floor(i/10)+2)+'</td>':'')+(i%5===0?'<td rowspan="5">'+(i%10<5?'S':'C')+'</td>':'')+'<td>'+(i%5+1)+'</td><td>11A - English</td><td>-</td></tr>').join('')+'</table>';
+const parsedTeam=parseTeamGrid(teamMarkup);
+assert.equal(parsedTeam.rows.length,60);assert.equal(parsedTeam.columns.length,2);
+assert.deepEqual(parsedTeam.rows.at(-1),{day:7,session:'C',period:5,cells:['11A - English','-']});
+assert.throws(()=>parseTeamGrid(teamMarkup.replace('rowspan="10"','rowspan="9"')));
+const teamList=[{id:'1',name:'English'}],teamData=[{...teamList[0],...parsedTeam}];
+assert.deepEqual((await listPublishedWeeks(fetcher)).map(x=>x.id),['2','18']);
+await assert.rejects(()=>getCatalog(fetcher,'20',true),e=>pekErrorCode(e)==='PEK-WEEKS-UNPUBLISHED');
+const teamFetcher=async(url,options)=>{const method=options.body.get('functionName');if(method==='LoadTo')return new Response(table(['MonHocID','TenMonHoc'],[[1,'English']]));if(method==='loadTKBTo')return new Response(JSON.stringify({Type:'ServiceResult',Error:'',Data:{Type:'String',Data:teamMarkup}}));return fetcher(url,options);};
+const historical=await getCatalog(teamFetcher,'18',true);assert.equal(historical.week.id,'18');assert.deepEqual(historical.teams,teamList);assert.deepEqual(await getTeamBatch(historical,0,teamFetcher),teamData);
+const combined=await syncFromPek({weekId:'2',includeTeams:true,request:async body=>{if(body.action==='catalog'){assert.equal(body.weekId,'2');assert.equal(body.includeTeams,true);return {...catalog,teams:teamList,batchSize:2,token:'test'};}if(body.action==='team-batch')return {offset:0,teams:teamData};return {offset:0,records};}});
+assert.equal(validateSnapshot(combined),combined);assert.notEqual(fingerprint(combined),fingerprint(snapshot));
+assert.throws(()=>validateSnapshot({...combined,teams:[]}));assert.throws(()=>validateSnapshot({...combined,teams:[{...teamData[0],rows:teamData[0].rows.slice(1)}]}));
+assert.ok(page.includes("action:'published-weeks'")&&page.includes("kind==='team'")&&page.includes("quiet:true"));
+console.log('PASS: published-only archive selection, exact department grid parsing, full team roster validation and teacher/class compatibility.');

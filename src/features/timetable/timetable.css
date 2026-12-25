@@ -16,3 +16,12 @@
 @media(max-width:680px){.pek-timetable-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pek-timetable-heading{align-items:flex-start}.pek-timetable-actions{justify-content:flex-start}.pek-timetable-toolbar{grid-template-columns:minmax(0,1fr)}.pek-filters{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.pek-day-tabs{gap:4px}.pek-updated{width:100%}.pek-timetable-grid.is-day .pek-day{grid-template-columns:minmax(0,1fr)}.pek-timetable-grid.is-day .pek-session+.pek-session{margin-top:8px}}
 @media(max-width:370px){.pek-timetable-grid{grid-template-columns:1fr}.pek-timetable .pek-day-tabs button{font-size:11px}.pek-timetable-actions{gap:4px}}
 @media(prefers-reduced-motion:reduce){.pek-spinner{animation:none}}
+
+
+.pek-timetable .pek-week-nav select{width:100%;min-width:0;border:0;padding:7px 4px;background:transparent;font-size:12px;font-weight:700;text-overflow:ellipsis;color:inherit}
+.pek-timetable .pek-team-scroll{overflow-x:auto;max-width:100%;padding:6px 0}
+.pek-timetable .pek-team-table{border-collapse:separate;border-spacing:4px;width:100%;font-size:13px}
+.pek-timetable .pek-team-table th{padding:7px 8px;white-space:nowrap;background:#f1eee6;border-radius:6px;text-align:left}
+.pek-timetable .pek-team-table th:first-child{position:sticky;left:0;z-index:1}
+.pek-timetable .pek-team-table td{min-width:110px;vertical-align:top}
+.pek-timetable .pek-team-table td .pek-cell{min-height:30px;padding:6px 8px;height:100%;line-height:1.3;font-weight:600}

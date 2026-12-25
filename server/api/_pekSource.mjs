@@ -5,7 +5,7 @@ export const FRAME='https://cm.pek.edu.vn/vi/thoikhoabieu/main/frame/3/';
 const SCHOOL='001063d2-0000-0000-0000-000000000000';
 export const DIRECT_ENDPOINT='https://vietschool.vn/Home/Invoke';
 const CONTROLLER='VietSchool.vn.Controllers.ThoiKhoaBieuController';
-const METHODS=new Set(['loadTKB','LoadGV','LoadDSLop','loadTKBGV','loadTKBHS']);
+const METHODS=new Set(['loadTKB','LoadGV','LoadDSLop','loadTKBGV','loadTKBHS','LoadTo','loadTKBTo']);
 const bad=()=>{throw new Error('Dữ liệu nguồn PEK không đúng cấu trúc đã kiểm chứng.');};
 const boundedId=v=>/^\d{1,9}$/.test(String(v));
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -17,7 +17,7 @@ export class PekSourceError extends Error {
 }
 // Only allow short, fixed diagnostic labels; never log response bodies, URLs,
 // credentials, rosters, or user IDs.
-const stageOf=method=>({loadTKB:'weeks',LoadGV:'teachers',LoadDSLop:'classes',loadTKBGV:'teacher-grid',loadTKBHS:'class-grid'}[method]||'source');
+const stageOf=method=>({loadTKB:'weeks',LoadGV:'teachers',LoadDSLop:'classes',loadTKBGV:'teacher-grid',loadTKBHS:'class-grid',LoadTo:'teams',loadTKBTo:'team-grid'}[method]||'source');
 const formatError=(stage,error)=>error instanceof PekSourceError?error:new PekSourceError(stage,'format');
 const safeNetworkCode=error=>{
   const candidates=[error?.cause?.code,error?.code,error?.name,...(Array.isArray(error?.cause?.errors)?error.cause.errors.map(e=>e?.code):[])];
@@ -129,34 +129,48 @@ function roster(rows,kind,idField,nameField){
     if(!boundedId(id)||id==='0'||!name||name.length>250||seen.has(id))bad();seen.add(id);return {kind,id,name};
   });
 }
-export function latestPublishedWeek(rows,defaultId){
-  if(!Array.isArray(rows)||!rows.length)bad();
-  const candidates=rows.filter(w=>w.congbows===true&&boundedId(w.TKBID)&&typeof w.DisplayValue==='string'&&w.DisplayValue.trim()).map(w=>{
+export function publishedWeeks(rows){
+  if(!Array.isArray(rows)||!rows.length||rows.length>500)bad();
+  const seen=new Set();
+  const candidates=rows.filter(w=>w.congbows===true).map(w=>{
+    const id=String(w.TKBID);
+    if(!boundedId(id)||seen.has(id)||typeof w.DisplayValue!=='string'||!w.DisplayValue.trim())bad();seen.add(id);
     const m=/^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(w.NgayApDung||'');if(!m)bad();
     const d=new Date(Date.UTC(+m[3],+m[2]-1,+m[1]));if(d.getUTCDate()!==+m[1]||d.getUTCMonth()!==+m[2]-1)bad();
     return {w,time:d.getTime()};
   }).sort((a,b)=>b.time-a.time);
   if(!candidates.length)bad();
-  // Preserve the official selected version if multiple versions have the same effective date.
+  return candidates;
+}
+export function latestPublishedWeek(rows,defaultId){
+  const candidates=publishedWeeks(rows);
   return (candidates.find(c=>c.time===candidates[0].time&&String(c.w.TKBID)===defaultId)||candidates[0]).w;
 }
-export async function getCatalog(fetcher=fetch){
-  // PEK publishes this official VietSchool school/controller through an iframe.
-  // The school's web proxy is a presentation layer, not the data source.
-  // Read the provider directly using the exact verified public service and
-  // school ID. This also avoids depending on an old week in the iframe URL.
-  const frame={school:SCHOOL,weekId:null,endpoint:DIRECT_ENDPOINT};
-  // Read the published dropdown every time. Use effective dates, not IDs.
-  const weeks=await invoke(frame,'loadTKB',[frame.school],fetcher);let selected;
-  try{selected=latestPublishedWeek(weeks,frame.weekId);}catch(error){throw formatError('weeks',error);}
-  const weekId=String(selected.TKBID);
+const sourceFrame=()=>({school:SCHOOL,weekId:null,endpoint:DIRECT_ENDPOINT});
+export async function listPublishedWeeks(fetcher=fetch){
+  const frame=sourceFrame();
+  const rows=await invoke(frame,'loadTKB',[frame.school],fetcher);
+  try{return publishedWeeks(rows).map(({w})=>({id:String(w.TKBID),name:w.DisplayValue.trim()}));}catch(error){throw formatError('weeks',error);}
+}
+export async function getCatalog(fetcher=fetch,requestedWeekId=null,includeTeams=false){
+  const frame=sourceFrame();
+  const weeks=await listPublishedWeeks(fetcher);
+  const selected=requestedWeekId==null?weeks[0]:weeks.find(w=>w.id===String(requestedWeekId));
+  if(!selected)throw new PekSourceError('weeks','unpublished');
+  const weekId=selected.id;
   const teachers=await invoke(frame,'LoadGV',[frame.school,weekId],fetcher);
   await sleep(350);
   const classes=await invoke(frame,'LoadDSLop',[frame.school,weekId],fetcher);
   let entities;
   try{entities=[...roster(teachers,'teacher','TeacherID','TenNguoiDung'),...roster(classes,'class','LopID','TenLop')];}catch(error){throw formatError('roster',error);}
   if(entities.length>500)bad();
-  return {frame,week:{id:weekId,name:selected.DisplayValue.trim()},entities};
+  let teams;
+  if(includeTeams){
+    await sleep(350);
+    const rows=await invoke(frame,'LoadTo',[weekId,frame.school],fetcher);
+    try{teams=roster(rows,'team','MonHocID','TenMonHoc').map(({id,name})=>({id,name}));}catch(error){throw formatError('teams',error);}
+  }
+  return {frame,week:selected,entities,...(includeTeams?{teams}:{})};
 }
 const named={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:'\u00a0'};
 function htmlText(s){
@@ -165,9 +179,8 @@ function htmlText(s){
     if(!Object.hasOwn(named,e))bad();return named[e];
   }).trim();
 }
-export function parseGrid(markup,kind){
+function parseTable(markup,tableId){
   if(typeof markup!=='string'||markup.length>150000)bad();
-  const tableId=kind==='teacher'?'printTable':'printTableHS';
   const match=new RegExp("<table\\b[^>]*\\bid\\s*=\\s*(['\"])"+tableId+"\\1[^>]*>([\\s\\S]*?)</table\\s*>",'i').exec(markup);
   if(!match)bad();
   const rows=[...match[2].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr\s*>/gi)];
@@ -182,8 +195,13 @@ export function parseGrid(markup,kind){
       col+=cs;
     }
   }
+  if(grid.length!==rows.length||grid.some(r=>r.length!==grid[0].length||Array.from(r).some(v=>typeof v!=='string')))bad();
+  return grid;
+}
+export function parseGrid(markup,kind){
+  const grid=parseTable(markup,kind==='teacher'?'printTable':'printTableHS');
   const expected=['Buổi','Tiết','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
-  if(rows.length!==11||grid.length!==11||grid.some(r=>r.length!==8||Array.from(r).some(v=>typeof v!=='string'))||expected.some((v,i)=>grid[0][i]!==v))bad();
+  if(grid.length!==11||grid.some(r=>r.length!==8||Array.from(r).some(v=>typeof v!=='string'))||expected.some((v,i)=>grid[0][i]!==v))bad();
   for(let i=1;i<=10;i++)if(grid[i][0]!== (i<=5?'S':'C')||grid[i][1]!==String((i-1)%5+1))bad();
   return grid;
 }
@@ -201,4 +219,28 @@ export async function getBatch(catalog,offset,fetcher=fetch){
     records.push(...grid.slice(1).flatMap(row=>row.slice(2).map((raw,j)=>({kind:e.kind,entityId:e.id,entityName:e.name,weekId:catalog.week.id,weekLabel:catalog.week.name,day:j+2,session:row[0],period:Number(row[1]),raw,empty:raw===''||raw==='-'}))));
   }
   return records;
+}
+
+
+export function parseTeamGrid(markup){
+  const grid=parseTable(markup,'printTableTo');
+  if(grid.length!==61||grid[0].length<4||grid[0].length>503||grid[0].slice(0,3).join('|')!=='Thứ|Buổi|Tiết')bad();
+  const columns=grid[0].slice(3);
+  if(columns.some(v=>!v||v.length>250))bad();
+  const rows=grid.slice(1).map((row,i)=>{
+    const day=Math.floor(i/10)+2,session=i%10<5?'S':'C',period=i%5+1;
+    if(row[0]!==String(day)||row[1]!==session||row[2]!==String(period)||row.slice(3).some(x=>x.length>1000))bad();
+    return {day,session,period,cells:row.slice(3)};
+  });
+  return {columns,rows};
+}
+export async function getTeamBatch(catalog,offset,fetcher=fetch){
+  if(!Array.isArray(catalog.teams)||!Number.isInteger(offset)||offset<0||offset%2!==0||offset>=catalog.teams.length)bad();
+  const teams=[];
+  for(const t of catalog.teams.slice(offset,offset+2)){
+    if(teams.length)await sleep(500);
+    const raw=await invoke(catalog.frame,'loadTKBTo',[t.id,catalog.week.id,catalog.frame.school],fetcher);
+    try{teams.push({...t,...parseTeamGrid(raw)});}catch(error){throw formatError('team-grid',error);}
+  }
+  return teams;
 }
