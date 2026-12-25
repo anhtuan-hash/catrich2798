@@ -152,11 +152,14 @@ assert.equal((await publishShared({role:'department_head',user:{id:'head'},clien
 await assert.rejects(()=>publishShared({role:'department_head',user:{id:'head'},client:db},{...snapshot,records:[]}),e=>e.status===400);
 const page=readFileSync(new URL('../src/features/timetable/TimetablePage.jsx',import.meta.url),'utf8');
 assert.ok(page.includes('setInterval(()=>refresh(),30000)'));
-assert.ok(page.includes("action:'shared-list'")&&page.includes("action:'shared-read'")&&page.includes("action:'shared-publish'"));
+const cache=readFileSync(new URL('../src/features/timetable/sharedCache.mjs',import.meta.url),'utf8');
+assert.ok(cache.includes("action:'shared-list'")&&cache.includes("action:'shared-read'")&&page.includes("action:'shared-publish'"));
+assert.ok(page.includes('sharedCache.list(owner,request,signal')&&page.includes('sharedCache.read(owner,id,request,signal'));
+assert.ok(page.includes('sharedCache.invalidate(owner)'));
 assert.ok(!page.includes(".eq('owner_id',owner)")&&!page.includes(".from('pek_timetable_snapshots')"));
 assert.ok(page.includes('{canPublish&&<button className="pek-sync"'));
 assert.ok(handler.indexOf('if(!isPublisher(context.role))')<handler.indexOf('await getCatalog(fetch,'));
-console.log('PASS: shared publisher authorization, private row exclusion, complete snapshot validation, historical view retention, shared publish/read, automatic 30s refresh contract.');
+console.log('PASS: shared publisher authorization, private row exclusion, complete snapshot validation, historical view retention, shared publish/read, automatic refresh and shared request cache contract.');
 const {parseTeamGrid,listPublishedWeeks,getTeamBatch}=await import('../server/api/_pekSource.mjs');
 const teamMarkup='<table id="printTableTo"><tr><th>Thứ</th><th>Buổi</th><th>Tiết</th><th>(Teacher A)</th><th>(Teacher B)</th></tr>'+Array.from({length:60},(_,i)=>'<tr>'+(i%10===0?'<td rowspan="10">'+(Math.floor(i/10)+2)+'</td>':'')+(i%5===0?'<td rowspan="5">'+(i%10<5?'S':'C')+'</td>':'')+'<td>'+(i%5+1)+'</td><td>11A - English</td><td>-</td></tr>').join('')+'</table>';
 const parsedTeam=parseTeamGrid(teamMarkup);
@@ -173,3 +176,4 @@ assert.equal(validateSnapshot(combined),combined);assert.notEqual(fingerprint(co
 assert.throws(()=>validateSnapshot({...combined,teams:[]}));assert.throws(()=>validateSnapshot({...combined,teams:[{...teamData[0],rows:teamData[0].rows.slice(1)}]}));
 assert.ok(page.includes("action:'published-weeks'")&&page.includes("kind==='team'")&&page.includes("quiet:true"));
 console.log('PASS: published-only archive selection, exact department grid parsing, full team roster validation and teacher/class compatibility.');
+
