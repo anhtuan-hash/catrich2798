@@ -2,13 +2,17 @@
    !important geometry. Never style a different route. */
 @layer hueNight {
 .app-shell[data-route="dashboard"] {
-  --unit: clamp(11px,1vw,16px) !important;
+  --gate: url('/assets/hue-night/gate.webp') !important;
+  --book: url('/assets/hue-night/book.webp') !important;
+  --river: url('/assets/hue-night/river.webp') !important;
+  --lotus: url('/assets/hue-night/lotus.webp') !important;
+  --unit: clamp(10.5px,1vw,19.2px) !important;
   --snow: #f6f8ff !important;
   --ice: #a3c8ff !important;
-  --rim: linear-gradient(130deg,#ffab77,#fff1ef 6%,#958afb 26%,#afeaff 60%,#4b9aff 90%,white) !important;
-  --glass: radial-gradient(ellipse at left top,#74395099,transparent 32%),linear-gradient(145deg,#19254c,#081c48 62%,#283264) !important;
-  --glow: inset 0 0 1.4em #488aff66,0 0 .7em #327fff73,-.35em -.26em 1em #f85b5b59 !important;
-  --fire: 0 0 3px #fff,0 0 7px #ff3300,0 0 18px #ff2626,inset 0 0 10px #ff4936 !important;
+  --rim: linear-gradient(125deg,#ffd39b,#fff3f0 3%,#ce8bfe 12%,#9cc5ff 41%,#6397f5 56%,#ffe0fa 80%,#fff0c1) !important;
+  --glass: radial-gradient(ellipse 47% 40% at 0 0,#ff644954,transparent),radial-gradient(ellipse at 102% 116%,#246dd8a6,transparent 46%),linear-gradient(135deg,#172852,#0a1b47 62%,#162451) !important;
+  --glow: inset .25em .1em 1.4em #937aff42,inset -.3em -.35em 1.35em #165dca70,0 .15em .8em #3772ed42,-.38em -.3em 1.2em #f94b5954 !important;
+  --fire: 0 0 2px #fff,0 0 .48em #ff4016,0 0 1em #ff261a99,inset 0 0 .75em #ff4936 !important;
   --type: Inter,system-ui,sans-serif !important;
   color: var(--snow) !important;
   background: radial-gradient(ellipse at 88% 32%,#20285c55,transparent 55%),#080f29 !important;
@@ -22,13 +26,13 @@
   display: block !important;
   width: 100% !important;
   padding: 0 !important;
-  max-width: 1600px !important;
+  max-width: 1920px !important;
   margin: auto !important;
   color: white !important;
   font: var(--unit)/1.32 var(--type) !important;
 }
 .app-shell[data-route="dashboard"] .gd-shell{
-  width: 98.8% !important;
+  width: 100% !important;
 }
 .app-shell[data-route="dashboard"] :is(.gd-page,.gd-shell,.bwp,.bwp-layout,.bwp-main,.bwp-sidebar,.av-thpt-masthead,.av-thpt-compact,.brian-nav)::before,.app-shell[data-route="dashboard"] :is(.gd-page,.gd-shell,.bwp,.bwp-main,.bwp-sidebar,.av-thpt-masthead,.av-thpt-compact,.brian-nav)::after{
   display: none !important;
@@ -81,7 +85,7 @@
 .app-shell[data-route="dashboard"] .night-mast{
   width: auto !important;
   max-width: none !important;
-  margin: 0 -.55% -3% !important;
+  margin: 0 -3.1% -3.25% !important;
   position: relative !important;
 }
 .app-shell[data-route="dashboard"] .night-hero{
@@ -90,34 +94,35 @@
   display: flex !important;
   align-items: center !important;
   gap: 1.35em !important;
-  padding: .55% 1.6% 3.4% !important;
-  min-height: 14em !important;
+  padding: .5% 4.4% 3.3% !important;
+  min-height: 14.5em !important;
   background: radial-gradient(ellipse at 55% 55%,#f79688a6,transparent 25%),radial-gradient(ellipse at 50% 45%,#533768,transparent 58%) !important;
 }
 .app-shell[data-route="dashboard"] .night-hero.has-panorama-default-art::before{
   content: "" !important;
   position: absolute !important;
-  inset: 0 0 0 51.5% !important;
+  inset: 0 0 0 auto !important;
+  width: 57% !important;
+  height: 119% !important;
   z-index: -1 !important;
-  background: url('/assets/hue-night/gate.webp') right top/100% 97% no-repeat !important;
-  mask-image: linear-gradient(90deg,transparent,#000 6%),linear-gradient(#000 78%,transparent 100%) !important;
+  background: var(--gate) right 42%/cover no-repeat !important;
+  mask-image: linear-gradient(90deg,transparent,#000 23%),linear-gradient(#000 71%,transparent 99%) !important;
   mask-composite: intersect !important;
 }
 .app-shell[data-route="dashboard"] .night-hero.has-panorama-default-art::after{
   content: "" !important;
   position: absolute !important;
-  inset: 0 44% 20% 30% !important;
+  inset: 0 0 -10% !important;
   z-index: -2 !important;
-  background: url('/assets/hue-night/sky.webp') center/cover !important;
-  mask-image: radial-gradient(ellipse at 67% 43%,black 23%,transparent 71%) !important;
+  background: radial-gradient(ellipse 33% 57% at 58% 48%,#fa8b7f99,#39346680 64%,transparent),radial-gradient(ellipse at 33% 66%,#23396c77,transparent 45%) !important;
 }
 .app-shell[data-route="dashboard"] .night-hero .av-panorama-bridge{
   position: absolute !important;
   pointer-events: none !important;
   left: 25% !important;
   bottom: -2% !important;
-  width: 53% !important;
-  height: 30% !important;
+  width: 43% !important;
+  height: 31% !important;
   z-index: -1 !important;
   filter: drop-shadow(0 0 4px #ff6857) !important;
 }
@@ -180,7 +185,7 @@
 .app-shell[data-route="dashboard"] .night-intro{
   position: relative !important;
   min-width: 0 !important;
-  width: 45% !important;
+  width: 44% !important;
   z-index: 1 !important;
   font-size: var(--unit) !important;
 }
@@ -495,7 +500,7 @@
   padding: 1.3em 1.55em !important;
 }
 .app-shell[data-route="dashboard"] .night-rest{
-  background: linear-gradient(#122656 0%,#152553 45%,transparent 61%) padding-box,url('/assets/hue-night/lotus.webp') center bottom/100% 56% no-repeat padding-box,linear-gradient(#102658,#142455 40%,#192654) padding-box,var(--rim) border-box !important;
+  background: linear-gradient(#102459 0%,#132653c9 23%,#2834644d 60%,transparent 95%) padding-box,var(--lotus) center bottom/100% auto no-repeat padding-box,linear-gradient(#12234d,#041435) padding-box,var(--rim) border-box !important;
 }
 .app-shell[data-route="dashboard"] .night-rest :is(.bwp-agenda,.bwp-subheading){
   display: none !important;
@@ -787,12 +792,12 @@
 .app-shell[data-route="dashboard"] .night-book{
   display: block !important;
   width: 100% !important;
-  aspect-ratio: 960/114 !important;
+  aspect-ratio: 960/135 !important;
   cursor: pointer !important;
   border: 0 !important;
   padding: 0 !important;
   border-radius: 0 0 1.75em 1.75em !important;
-  background: url('/assets/hue-night/book.webp') center/cover !important;
+  background: var(--book) center 54%/100% 224% no-repeat !important;
   font: inherit !important;
 }
 .app-shell[data-route="dashboard"] .night-book:hover{
@@ -908,9 +913,9 @@
   font-size: 1.05em !important;
 }
 .app-shell[data-route="dashboard"] .hue-footer{
-  background: url('/assets/hue-night/river.webp') center bottom/100% auto no-repeat,linear-gradient(#151f49,#17295c 65%,#754660) !important;
-  padding-bottom: 6vw !important;
-  border-top: 1px solid #7279bf !important;
+  background: linear-gradient(#192858 0%,#182e59ab 42%,transparent 86%),var(--river) center bottom/100% auto no-repeat,#0a1537 !important;
+  padding-bottom: 6.6vw !important;
+  border-top: 1px solid #729cd6 !important;
   color: white !important;
 }
 .app-shell[data-route="dashboard"] .hue-footer :is(p,h2,h3,h4,li,a,span,strong,small){
@@ -921,7 +926,7 @@
   outline-offset: 2px !important;
 }
 .app-shell[data-route="dashboard"] .bwp:not(.bwp-with-practice) .night-rest{
-  background-size: 100% 100%,auto 58%,100% 100%,100% 100% !important;
+  background-size: 100% 100%,auto 95%,100% 100%,100% 100% !important;
 }
 .app-shell[data-route="dashboard"] .hue-footer{
   --av-foot-ink: white !important;
@@ -1109,7 +1114,200 @@
   background: transparent !important;
   color: white !important;
 }
+
+/* Light accumulates along the corners of the glass instead of around the entire perimeter. */
+.app-shell[data-route="dashboard"] :is(.night-month,.bwp-side-card,.bwp-main,.av-thpt-compact,.pek-timetable,.dnh,.av-dashboard-babadum){
+  position: relative !important;
+  isolation: isolate !important;
+}
+.app-shell[data-route="dashboard"] :is(.night-month,.bwp-side-card,.bwp-main,.av-thpt-compact,.pek-timetable,.dnh,.av-dashboard-babadum)::after{
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: -2px !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+  border-radius: inherit !important;
+  padding: 2px !important;
+  background: radial-gradient(ellipse 32% 42% at 4% 0%,#fff 0%,#ff9868 18%,transparent 84%),radial-gradient(ellipse 36% 32% at 94% 100%,#fff9e6,#ff8261 15%,transparent 85%),linear-gradient(105deg,#f9a5b7be,transparent 33%,#49afff98 67%,transparent) !important;
+  mask: linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0) !important;
+  mask-composite: exclude !important;
+}
+.app-shell[data-route="dashboard"] :is(.night-month,.bwp-main)::after{
+  background: radial-gradient(ellipse 36% 42% at 0 0,#fff5ac,#ff977a 18%,transparent 82%),radial-gradient(ellipse 55% 34% at 93% 100%,#fff,#56bdff 18%,transparent 90%) !important;
+}
+.app-shell[data-route="dashboard"] .bwp-main,.app-shell[data-route="dashboard"] .night-month{
+  box-shadow: var(--glow),.4em .42em 1.35em -.3em #1479ffb8 !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-compact,.app-shell[data-route="dashboard"] .bwp-side-card,.app-shell[data-route="dashboard"] .dnh{
+  box-shadow: var(--glow),.45em .52em 1.4em -.5em #ff684d9c !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable-grid .pek-day.is-today{
+  box-shadow: var(--fire),0 .45em 1.5em #ff794692 !important;
+}
+.app-shell[data-route="dashboard"] .bwp-main .bwp-next small,.app-shell[data-route="dashboard"] .av-thpt-masthead h2{
+  font-size: 1.4em !important;
+  font-weight: 740 !important;
+}
+.app-shell[data-route="dashboard"] .bwp-top .bwp-heading h2,.app-shell[data-route="dashboard"] .pek-timetable.is-dashboard .pek-title-group h2{
+  font-size: 1.76em !important;
+  font-weight: 750 !important;
+  color: #fff7f0 !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-compact .av-thpt-masthead{
+  background: radial-gradient(ellipse 28% 80% at 95% 108%,#584aff7a,transparent) !important;
+}
+.app-shell[data-route="dashboard"] .bwp-side-card strong{
+  font-weight: 700 !important;
+  font-size: 1.46em !important;
+}
+.app-shell[data-route="dashboard"] .bwp-side-card small{
+  font-weight: 750 !important;
+  font-size: 1.16em !important;
+}
+.app-shell[data-route="dashboard"] .dnh .dnh-head{
+  height: auto !important;
+  min-height: 0 !important;
+  gap: .75em !important;
+  margin: 0 0 .6em !important;
+  padding: 0 !important;
+}
+.app-shell[data-route="dashboard"] .dnh .dnh-head :is(h2,p,span){
+  margin: 0 !important;
+  line-height: 1.18 !important;
+}
+.app-shell[data-route="dashboard"] .dnh .dnh-featured{
+  grid-template-rows: auto !important;
+  min-height: 0 !important;
+}
+.app-shell[data-route="dashboard"] .dnh .dnh-list .dnh-story{
+  min-height: 0 !important;
+  padding: .3em !important;
+  gap: .8em !important;
+}
+.app-shell[data-route="dashboard"] .dnh .dnh-story-copy{
+  padding: .2em !important;
+}
+.app-shell[data-route="dashboard"] .dnh .dnh-featured-copy{
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: .7em !important;
+  padding: 1em !important;
+}
+.app-shell[data-route="dashboard"] .dnh .dnh-story-copy strong{
+  font-size: 1.04em !important;
+  line-height: 1.2 !important;
+}
+.app-shell[data-route="dashboard"] .dnh .dnh-title{
+  gap: .8em !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer .hue-footer-grid{
+  width: 94% !important;
+  max-width: 1840px !important;
+  margin: auto !important;
+  background: transparent !important;
+  gap: 2.2em !important;
+  padding: 1em 0 .55em !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer .hue-partners img{
+  max-height: 6.5em !important;
+  object-fit: contain !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer .hue-credit{
+  margin: 0 !important;
+  padding: .4em 0 !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer :is(.hue-profile,.hue-qualifications) :is(p,li,a){
+  line-height: 1.25 !important;
+  padding-block: .15em !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer .av-footer-rail{
+  height: auto !important;
+  min-height: 0 !important;
+  padding: .45em 3% !important;
+}
+@media(min-resolution:1.6dppx),(min-width:1921px){
+.app-shell[data-route="dashboard"]{
+  --book: url('/assets/hue-night/uhd/book.webp') !important;
+  --river: url('/assets/hue-night/uhd/river.webp') !important;
+}
+}
+@media(min-resolution:2.2dppx),(min-width:3200px){
+.app-shell[data-route="dashboard"]{
+  --gate: url('/assets/hue-night/uhd/gate.webp') !important;
+  --lotus: url('/assets/hue-night/uhd/lotus.webp') !important;
+}
+}
 @media(min-width:981px){
+.app-shell[data-route="dashboard"] .bwp-with-practice .bwp-layout{
+  grid-template-columns: 23.35% 34.3% minmax(0,1fr) !important;
+  column-gap: 1.45% !important;
+}
+.app-shell[data-route="dashboard"] .bwp-with-practice .av-thpt-module{
+  padding: .36em .65em !important;
+  min-height: 3.94em !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-compact .av-thpt-modules{
+  flex: 1 1 17.5em !important;
+  max-height: 18.4em !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-compact .av-thpt-module-copy small{
+  font-size: .9em !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable.is-dashboard{
+  padding: .7em 1.35em .9em !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable.is-dashboard .pek-timetable-toolbar{
+  margin: .6em 0 .78em !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable-grid .pek-day{
+  padding: .48em .55em !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__utility-slot{
+  margin-inline: .4em !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__primary{
+  gap: .16em !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__primary > :is(button,a){
+  padding: .44em .68em !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__actions{
+  border-radius: 2em !important;
+  background: #1d294bde !important;
+}
+.app-shell[data-route="dashboard"] .bwp-top{
+  padding: 0 1em .86em !important;
+}
+.app-shell[data-route="dashboard"] .av-dashboard-babadum[data-collapsed=true] .av-bd-header{
+  position: absolute !important;
+  inset: 0 0 auto !important;
+  z-index: 2 !important;
+  background: linear-gradient(90deg,#18275be0,transparent 56%,#101e44aa) !important;
+  border-radius: 1.8em 1.8em 0 0 !important;
+  padding: .35em 1.5em !important;
+}
+.app-shell[data-route="dashboard"] .night-book{
+  aspect-ratio: 960/154 !important;
+  background-size: 100% auto !important;
+  background-position: center 48% !important;
+  border-radius: inherit !important;
+}
+.app-shell[data-route="dashboard"] .dnh{
+  padding: .95em 1.4em 1.15em !important;
+}
+.app-shell[data-route="dashboard"] .dnh .dnh-grid{
+  grid-template-columns: 1.51fr 1fr !important;
+}
+.app-shell[data-route="dashboard"] .dnh .dnh-featured-media{
+  min-height: 18em !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer{
+  font-size: var(--unit) !important;
+  padding-bottom: clamp(68px,6.4vw,9em) !important;
+}
+{
 .app-shell[data-route="dashboard"] .pek-timetable-grid:not(.is-day) .pek-day{
   display: block !important;
 }
@@ -1152,8 +1350,9 @@
 }
 .app-shell[data-route="dashboard"] .night-hero.has-panorama-default-art::before{
   inset: 0 0 auto !important;
+  width: 100% !important;
   height: 11em !important;
-  background-size: auto 100% !important;
+  background-size: cover !important;
 }
 .app-shell[data-route="dashboard"] .night-intro{
   flex: 1 !important;
@@ -1222,6 +1421,7 @@
 }
 .app-shell[data-route="dashboard"] .night-book{
   min-height: 8em !important;
+  background-size: cover !important;
 }
 .app-shell[data-route="dashboard"] .av-thpt-module{
   padding: .55em !important;
@@ -1229,7 +1429,7 @@
 }
 .app-shell[data-route="dashboard"] .hue-footer{
   padding-bottom: 12vw !important;
-  background-size: auto 12vw,cover !important;
+  background-size: cover,auto 36vw,cover !important;
 }
 }
 }

@@ -93,3 +93,37 @@ for(const [command,args] of checks){
 }
 console.log('[release-build] All release gates and Vite bundling passed.');
 
+if(process.env.VERCEL_ENV==='preview' && process.env.VERCEL_GIT_COMMIT_REF==='qa/hue-layout-visual'){
+ const {default:fs}=await import('node:fs');
+ const {default:os}=await import('node:os');
+ const tmp=fs.mkdtempSync(os.tmpdir()+'/hue-render-');
+ const env={PATH:process.env.PATH,HOME:tmp,TMPDIR:tmp};
+ const setup=spawnSync('npm',['install','--prefix',tmp,'--ignore-scripts','--no-fund','--no-audit','@sparticuz/chromium@131.0.1'],{env,stdio:'inherit'});
+ if(setup.status)throw Error('Chrome setup failed');
+ const chrome=(await import(tmp+'/node_modules/@sparticuz/chromium/build/index.js')).default;
+ const {chromium}=await import('@playwright/test');
+ const browser=await chromium.launch({args:chrome.args,executablePath:await chrome.executablePath(),env});
+ try{
+ const page=await browser.newPage({viewport:{width:1024,height:1600}});
+ await page.route('**/*',r=>{
+ const u=new URL(r.request().url());
+ if(u.origin!=='http://layout.test')return r.abort();
+ const file=resolve('public','.'+u.pathname);
+ if(!file.startsWith(resolve('public')+'/')||!fs.existsSync(file)||!fs.statSync(file).isFile())return r.abort();
+ return r.fulfill({path:file});
+ });
+ const css=['src/components/DashboardWorkPlanner.css','src/features/timetable/timetable.css','src/components/AccountAvatar.css','src/components/SiteFooter.css',...Array.from(fs.readFileSync('src/pages/WorkDashboard.jsx','utf8').matchAll(/import '..\/(styles\/.*?css)'/g),m=>'src/'+m[1])].map(p=>fs.readFileSync(p,'utf8')).join('\n');
+ const html=fs.readFileSync('scripts/hue-fixture.html','utf8');
+ await page.setContent('<!doctype html><base href="http://layout.test/"><style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif}main{width:94%;margin:auto}.av-thpt-findbar,.bwp-search{display:none!important}'+css+'</style>'+html);
+ await page.evaluate(()=>document.fonts.ready);
+ for(const w of [1024,1216,390,3840]){
+ await page.setViewportSize({width:w,height:1600});
+ const metrics=await page.evaluate(()=>[document.body.scrollWidth,...['.night-portrait','.bwp-layout','.pek-timetable','.night-book','.dnh','.hue-footer'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)})]);
+ console.log('LAYOUT',w,JSON.stringify(metrics));
+ const jpeg=await page.screenshot({type:'jpeg',quality:w===1024?85:65,fullPage:true});
+ const data=jpeg.toString('base64');
+ for(let i=0;i<data.length;i+=46000) fs.writeFileSync('dist/hue-'+w+'-'+i/46000+'.txt',data.slice(i,i+46000));
+ console.log('CAPTURE',w,data.length);
+ }
+ }finally{await browser.close();fs.rmSync(tmp,{recursive:true,force:true})}
+}
