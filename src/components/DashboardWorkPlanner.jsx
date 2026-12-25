@@ -64,7 +64,7 @@ export default function DashboardWorkPlanner({
   const cells = useMemo(() => {
     const offset = (shownMonth.getDay() + 6) % 7;
     const first = dayShift(shownMonth, -offset);
-    return Array.from({ length: 42 }, (_, i) => dayShift(first, i));
+    return Array.from({ length: 7 * Math.ceil((offset + new Date(shownMonth.getFullYear(), shownMonth.getMonth()+1, 0).getDate()) / 7) }, (_, i) => dayShift(first, i));
   }, [currentMonth]);
   const events = useMemo(() => (Array.isArray(timeline) ? timeline : [])
     .filter((item) => item && item.date && dateMs(item))
@@ -105,9 +105,9 @@ export default function DashboardWorkPlanner({
     <header className="bwp-top">
       <div className="bwp-heading">
         <span className="bwp-main-icon"><CalendarDays size={25}/></span>
-        <span><small>{vi ? 'KẾ HOẠCH CÔNG VIỆC' : 'WORK PLANNER'}</small>
-          <h2>{isToday ? (vi ? 'Lịch làm việc hôm nay' : "Today's work planner") : (vi ? 'Lịch làm việc' : 'Work planner')}</h2>
-          <p>{selectedLabel}</p></span>
+        <span><small>{selectedLabel}</small>
+          <h2>{vi ? "KẾ HOẠCH CÔNG VIỆC" : "WORK PLANNER"}</h2>
+          <p>{vi ? "Lịch làm việc · Học tập · Luyện thi" : "Schedule · Learning · Practice"}</p></span>
       </div>
       <button type="button" className="bwp-open-all" onClick={onOpenFull}>
         {vi ? 'Xem đầy đủ' : 'Full calendar'} <ArrowRight size={17}/>
@@ -115,6 +115,7 @@ export default function DashboardWorkPlanner({
     </header>
     <div className="bwp-layout">
       <aside className="bwp-sidebar" aria-label={vi ? 'Lịch chọn ngày' : 'Date picker'}>
+        <div className="night-month">
         <div className="bwp-mini-header">
           <strong>{monthLabel}</strong>
           <div>
@@ -143,6 +144,7 @@ export default function DashboardWorkPlanner({
         <button type="button" className="bwp-jump-today" onClick={goToToday} disabled={isToday}>
           <CalendarDays size={15}/>{vi ? 'Quay về hôm nay' : 'Back to today'}
         </button>
+        </div>
         <div className="bwp-side-card">
           <small>{vi ? 'TỔNG QUAN NGÀY' : 'DAY AT A GLANCE'}</small>
           <strong>{new Intl.DateTimeFormat(locale,{day:'2-digit',month:'2-digit',year:'numeric'}).format(selected)}</strong>
@@ -150,7 +152,7 @@ export default function DashboardWorkPlanner({
           {coverage?.limited ? <em>{vi ? 'Một số nguồn lịch chưa đồng bộ đầy đủ.' : 'Some sources are incomplete.'}</em> : null}
         </div>
       </aside>
-      <div className="bwp-main">
+      <div className={'bwp-main' + (!counts.all && !loading ? ' night-rest' : '')}>
         <div className={'bwp-next' + (featured ? '' : ' is-empty')}>
           <span className="bwp-next-icon">{featured ? <FeatureIcon size={22}/> : <CalendarDays size={22}/>}</span>
           <div>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 156" fill="none">
+  <defs>
+    <linearGradient id="light"><stop stop-color="#2759ee" stop-opacity="0"/><stop offset=".52" stop-color="#5e74ff"/><stop offset=".72" stop-color="#ffa3f7"/><stop offset=".9" stop-color="#669bff"/><stop offset="1" stop-color="#2857df" stop-opacity=".1"/></linearGradient>
+    <radialGradient id="star"><stop stop-color="#fff"/><stop offset=".22" stop-color="#ffcaff"/><stop offset="1" stop-color="#b972ff" stop-opacity="0"/></radialGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+    <path id="wave" d="M0 117Q130 185 248 82T391 43Q422 84 480 76"/>
+    <path id="flow" d="M0 144C182 144 238 -22 354 68Q426 125 480 102"/>
+  </defs>
+  <g stroke="url(#light)">
+    <g filter="url(#blur)" stroke-width="9"><use href="#wave"/><use href="#flow"/></g>
+    <use href="#wave" stroke-width="1.8"/><use href="#flow" stroke-width="2"/>
+    <use href="#wave" transform="translate(0 9)" opacity=".65"/>
+    <use href="#wave" transform="translate(0 -5)" opacity=".55"/>
+    <use href="#flow" transform="translate(0 3)" opacity=".7"/>
+  </g>
+  <g fill="url(#star)"><circle cx="354" cy="27" r="12"/><circle cx="277" cy="59" r="7"/><circle cx="412" cy="92" r="6"/></g>
+</svg>

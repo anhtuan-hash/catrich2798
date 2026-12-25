@@ -1,12 +1,13 @@
 import React,{useMemo,useState} from 'react';
 import {Sun,Sunset} from 'lucide-react';
-import {teachersFor} from './model.mjs';
+import {teachersFor,displayPeriods} from './model.mjs';
 import {dateAt} from './syncClient.mjs';
 import {DAYS,tone,shortSubject,teacherLabel,mergePeriods,periodLabel,countPeriods,teamGroups,freePeriods} from './week-focus.mjs';
 import './week-focus.css';
 
-export default function WeekFocus({data,kind,current,slots,mode,day,setDay,todayDay,language='vi'}){
+export default function WeekFocus({data,kind,current,slots,mode,day,setDay,todayDay,embedded=false,language='vi'}){
  const vi=language==='vi',t=(a,b)=>vi?a:b;
+ const [gridView,setGridView]=useState(true);
  const [teacherFilter,setTeacherFilter]=useState('');
  const classes=useMemo(()=>new Set(data.entities.filter(e=>e.kind==='class').map(e=>e.name)),[data]);
  const grouped=useMemo(()=>{
@@ -32,15 +33,22 @@ export default function WeekFocus({data,kind,current,slots,mode,day,setDay,today
  </span>;
  const sessionIcon=s=>s==='S'?<Sun size={19} aria-hidden="true"/>:<Sunset size={19} aria-hidden="true"/>;
  const daysNav=<nav className="wf-day-nav" aria-label={t('Chọn ngày','Select day')}>{DAYS.map(d=><button type="button" key={d} aria-current={todayDay===d?'date':undefined} aria-pressed={day===d} onClick={()=>setDay(d)}><strong>{dayName(d)}</strong> <span>{date(d)}</span></button>)}</nav>;
+ const showPeriods=embedded&&kind!=='team'&&mode==='week';
+ const periodGrid=showPeriods&&gridView;
  return <div className="wf-root">
-  {mode==='week'?<div className="wf-week-scroll" tabIndex={0} aria-label={t('Tổng quan cả tuần','Week overview')}>
+  {showPeriods&&<div className="night-view-mode" role="group" aria-label={t('Bố cục lịch tuần','Week layout')}><button type="button" aria-pressed={gridView} onClick={()=>setGridView(true)}>{t('Theo tiết','Periods')}</button><button type="button" aria-pressed={!gridView} onClick={()=>setGridView(false)}>{t('Tổng quan','Overview')}</button></div>}
+  {periodGrid&&<div className="pek-timetable-grid night-period-grid">{DAYS.map(d=><article className={'pek-day'+(todayDay===d?' is-today':'')} key={d}>
+    <h3><button type="button" aria-pressed={day===d} onClick={()=>setDay(d)}>{dayName(d)} · {date(d)}</button></h3>
+    {['S','C'].map(session=><section key={session} className="pek-session"><h4>{sessionName(session)}</h4>{displayPeriods(slots,session).map(period=>{const matches=get(d,session).filter(g=>g.start<=period&&g.end>=period);return <div className="pek-period" key={period}><span>{period}</span><button type="button" className={'pek-cell '+(matches.length?'tone-'+matches[0].color:'is-empty')} onClick={()=>setDay(d)} aria-label={dayName(d)+' '+sessionName(session)+' '+period+': '+(matches.map(g=>g.raw).join(' / ')||t('Trống','Free'))}>{matches.length?matches.map(g=><strong key={g.raw}>{g.raw}</strong>):'—'}</button></div>})}</section>)}
+  </article>)}</div>}
+  {mode==='week'?(periodGrid?null:<div className="wf-week-scroll" tabIndex={0} aria-label={t('Tổng quan cả tuần','Week overview')}>
    <div className="wf-week">
     <div aria-hidden="true"/>{DAYS.map(d=><button type="button" className="wf-date" key={d} aria-current={todayDay===d?'date':undefined} aria-pressed={day===d} onClick={()=>setDay(d)}><strong>{dayName(d)}</strong> <span>{date(d)}</span></button>)}
     {['S','C'].map(s=><React.Fragment key={s}><div className="wf-session-label">{sessionIcon(s)}<strong>{sessionName(s)}</strong></div>{DAYS.map(d=><button type="button" key={d+s} className={'wf-day-strip'+(day===d?' is-selected':'')} aria-label={dayName(d)+' '+sessionName(s)+': '+countText(total(d,s))+(kind==='team'?'':get(d,s).map(g=>' · '+periodLabel(g)+' '+g.raw).join(''))} onClick={()=>setDay(d)}>
      {kind==='team'?<span className={'wf-team-total'+(total(d,s)?' has-lessons':'')}><strong>{total(d,s)}</strong> {t('tiết','periods')}<span className="wf-load" aria-hidden="true">{get(d,s).filter(g=>g.groups.length).map(g=><i key={g.index} style={{flex:countPeriods(g.groups),background:['#b6d9c1','#a9c7e6','#d7c8ec','#eac3cb','#e9d4ac'][g.index%5]}}/>)}</span></span>:get(d,s).length?get(d,s).map(g=>chip(g,true)):<span className="wf-empty">{t('Không có tiết','No lessons')}</span>}
     </button>)}</React.Fragment>)}
    </div>
-  </div>:daysNav}
+  </div>):daysNav}
   <div className="wf-detail">
    <div className="wf-focus-date"><strong>{dayName(day)}</strong><b>{date(day)}</b><span>{t('Chi tiết ngày','Day detail')}</span></div>
    <div className="wf-detail-body">
