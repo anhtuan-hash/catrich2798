@@ -40,15 +40,66 @@ const DashboardTHPTPracticeHub = React.lazy(() => import('./THPTPracticeHub.jsx'
 
 
 const BABADUM_URL = 'https://babadum.com/';
+const BABADUM_TIMEOUT_MS = 15000;
+const BABADUM_INITIAL_LOAD = { phase: 'idle', revision: 0, attempt: 0 };
+
+// Iframe load is only a navigation signal, not proof that the remote game initialized.
+// Keep the recovery controls available even after load (cross-origin DOM is inaccessible).
+function nextBabadumLoad(state, action, revision = state.revision) {
+  if (revision !== state.revision) return state;
+  if (action === 'start') return state.phase === 'idle' ? { ...state, phase: 'loading' } : state;
+  if (action === 'reload') return { phase: 'loading', revision: state.revision + 1, attempt: 0 };
+  if (state.phase !== 'loading') return state;
+  if (action === 'load') return { ...state, phase: 'navigated' };
+  if (action === 'failure') return state.attempt === 0
+    ? { phase: 'loading', revision: state.revision + 1, attempt: 1 }
+    : { ...state, phase: 'timeout' };
+  return state;
+}
 
 function DashboardBaBaDum({ language = 'vi' }) {
   const vi = language !== 'en';
   const [collapsed, setCollapsed] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [revision, setRevision] = useState(0);
+  const [load, setLoad] = useState(BABADUM_INITIAL_LOAD);
+  const { phase, revision, attempt } = load;
+  const start = () => setLoad(previous => nextBabadumLoad(previous, 'start'));
+  const reload = () => {
+    setLoad(previous => nextBabadumLoad(previous, 'reload'));
+    setCollapsed(false);
+    setOptionsOpen(false);
+  };
+  const settle = (action, eventRevision) =>
+    setLoad(previous => nextBabadumLoad(previous, action, eventRevision));
   const [optionsOpen, setOptionsOpen] = useState(false);
   const panelRef = useRef(null);
   const expandButton = useRef(null);
+  const [nativeFullscreen, setNativeFullscreen] = useState(false);
+  useEffect(() => {
+    const update = () => setNativeFullscreen(document.fullscreenElement === panelRef.current);
+    document.addEventListener('fullscreenchange', update);
+    return () => document.removeEventListener('fullscreenchange', update);
+  }, []);
+  useEffect(() => {
+    if (collapsed || phase !== 'idle') return undefined;
+    const panel = panelRef.current;
+    if (!panel || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        setLoad(previous => nextBabadumLoad(previous, 'start'));
+        observer.disconnect();
+      }
+    }, { rootMargin: '160px 0px', threshold: 0 });
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [collapsed, phase]);
+  useEffect(() => {
+    if (collapsed || phase !== 'loading') return undefined;
+    const timer = window.setTimeout(() => {
+      setLoad(previous => nextBabadumLoad(previous, 'failure', revision));
+    }, BABADUM_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [collapsed, phase, revision]);
   useEffect(() => {
     if (!expanded) return undefined;
     const escape = event => {
@@ -67,6 +118,7 @@ function DashboardBaBaDum({ language = 'vi' }) {
     }
     if (expanded) { setExpanded(false); return; }
     setCollapsed(false);
+    start();
     try {
       if (panelRef.current?.requestFullscreen && document.fullscreenEnabled) {
         await panelRef.current.requestFullscreen();
@@ -75,7 +127,7 @@ function DashboardBaBaDum({ language = 'vi' }) {
     } catch { /* iPad and unsupported native fullscreen use the local expanded view. */ }
     setExpanded(true);
   };
-  return <section ref={panelRef} className={'av-dashboard-babadum' + (expanded ? ' is-expanded' : '')} data-collapsed={collapsed ? 'true' : 'false'} aria-label="BaBaDum">
+  return <section ref={panelRef} className={'av-dashboard-babadum' + (expanded ? ' is-expanded' : '')} data-collapsed={collapsed ? 'true' : 'false'} data-babadum-state={phase} aria-label="BaBaDum">
     <style>{`
       .av-dashboard-babadum{width:100%;min-width:0;box-sizing:border-box;background:#fffcf7;border:1px solid #e3d8c7;border-radius:16px;padding:9px;box-shadow:0 3px 10px #3020110a;color:#102f43}
       /* Full viewport section in normal Dashboard flow; never auto-open a modal. */
@@ -90,29 +142,59 @@ function DashboardBaBaDum({ language = 'vi' }) {
       .av-dashboard-babadum .av-bd-options{position:relative}
       .av-dashboard-babadum .av-bd-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:4;min-width:165px;padding:6px;display:grid;gap:4px;background:#fffdf8;border:1px solid #e0d7c9;border-radius:12px;box-shadow:0 8px 24px #30201120}
       .av-dashboard-babadum .av-bd-menu>*{justify-content:flex-start;white-space:nowrap}
-      .av-dashboard-babadum .av-bd-frame{display:block;width:100%;flex:1 1 0%;height:0;min-height:0;border:0;border-radius:12px;background:#80c7e5}
-      .av-dashboard-babadum .av-bd-frame[hidden]{display:none!important}
+      .av-dashboard-babadum .av-bd-stage{position:relative;display:flex;flex:1 1 0%;min-height:0;overflow:hidden;border-radius:12px;background:#f1f4f5}
+      .av-dashboard-babadum .av-bd-stage[hidden]{display:none!important}
+      .av-dashboard-babadum .av-bd-frame{display:block;width:100%;flex:1 1 0%;height:100%;min-height:0;border:0;border-radius:12px;background:#80c7e5}
+      .av-dashboard-babadum .av-bd-stage[data-state="loading"] .av-bd-frame{opacity:0;pointer-events:none}
+      .av-dashboard-babadum .av-bd-placeholder{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;padding:20px;background:#f1f4f5;text-align:center}
+      .av-dashboard-babadum .av-bd-message{width:min(100%,420px);display:grid;justify-items:center;gap:10px;color:#102f43}
+      .av-dashboard-babadum .av-bd-message strong{font-size:clamp(17px,2vw,22px)}
+      .av-dashboard-babadum .av-bd-message p{margin:0;color:#475965;font-size:14px;line-height:1.5}
+      .av-dashboard-babadum .av-bd-help{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;font-size:12px;color:#56616a;padding:0 5px 7px}
+      .av-dashboard-babadum .av-bd-help button,.av-dashboard-babadum .av-bd-help a,.av-dashboard-babadum .av-bd-message button,.av-dashboard-babadum .av-bd-message a{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #d5d9da;border-radius:10px;padding:7px 11px;background:#fffdf8;color:#102f43;font:inherit;font-weight:650;cursor:pointer;text-decoration:none;min-height:34px;box-sizing:border-box}
+      .av-dashboard-babadum .av-bd-message button{background:#a92d2e;color:white;border-color:#a92d2e}
+      .av-dashboard-babadum .av-bd-help button:focus-visible,.av-dashboard-babadum .av-bd-help a:focus-visible,.av-dashboard-babadum .av-bd-message button:focus-visible,.av-dashboard-babadum .av-bd-message a:focus-visible{outline:2px solid #a92d2e;outline-offset:2px}
+      .av-dashboard-babadum .av-bd-spinner{animation:av-bd-spin 1.1s linear infinite}
+      @keyframes av-bd-spin{to{transform:rotate(360deg)}}
+      @media(prefers-reduced-motion:reduce){.av-dashboard-babadum .av-bd-spinner{animation:none}}
+      @media(max-width:760px){.av-dashboard-babadum .av-bd-help{justify-content:flex-start}.av-dashboard-babadum .av-bd-message{gap:8px}}
       .av-dashboard-babadum.is-expanded,.av-dashboard-babadum:fullscreen{position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;height:100%!important;z-index:2147483000!important;display:flex;flex-direction:column;border-radius:0;box-sizing:border-box;background:#fffcf7}
-      .av-dashboard-babadum.is-expanded .av-bd-frame,.av-dashboard-babadum:fullscreen .av-bd-frame{flex:1;height:0;min-height:0}
+      .av-dashboard-babadum.is-expanded .av-bd-stage,.av-dashboard-babadum:fullscreen .av-bd-stage{flex:1;min-height:0}
       @media(max-width:760px){.av-dashboard-babadum .av-bd-description{display:none}.av-dashboard-babadum .av-bd-actions{gap:4px}.av-dashboard-babadum .av-bd-actions button{padding:6px 9px}.av-dashboard-babadum .av-bd-full-label{display:none}}
     `}</style>
     <header className="av-bd-header">
       <div className="av-bd-title"><span className="av-bd-icon"><Gamepad2 size={20} aria-hidden="true"/></span>BaBaDum</div>
       <span className="av-bd-description">{vi ? 'Ứng dụng học từ vựng đa ngôn ngữ – Vừa chơi vừa học' : 'Multilingual vocabulary – Play and learn'}</span>
       <div className="av-bd-actions">
-        {expanded && <button type="button" onClick={toggleFullscreen}><Maximize size={15} aria-hidden="true"/>{vi ? 'Thoát toàn màn hình' : 'Exit fullscreen'}</button>}
+        {(expanded || nativeFullscreen) && <button type="button" onClick={toggleFullscreen}><Maximize size={15} aria-hidden="true"/>{vi ? 'Thoát toàn màn hình' : 'Exit fullscreen'}</button>}
         <div className="av-bd-options">
           <button type="button" ref={expandButton} aria-expanded={optionsOpen} onClick={() => setOptionsOpen(v => !v)}><Settings size={15} aria-hidden="true"/>{vi ? 'Tùy chọn' : 'Options'}</button>
           {optionsOpen && <div className="av-bd-menu">
             <button type="button" onClick={() => { setOptionsOpen(false); toggleFullscreen(); }}><Maximize size={15} aria-hidden="true"/>{vi ? 'Chuyển chế độ toàn màn hình' : 'Toggle browser fullscreen'}</button>
-            <button type="button" onClick={() => { setRevision(v => v+1); setCollapsed(false); setOptionsOpen(false); }}><RefreshCw size={15} aria-hidden="true"/>{vi ? 'Tải lại ứng dụng' : 'Reload app'}</button>
+            <button type="button" onClick={reload}><RefreshCw size={15} aria-hidden="true"/>{vi ? 'Tải lại ứng dụng' : 'Reload app'}</button>
             <a href={BABADUM_URL} target="_blank" rel="noopener noreferrer" onClick={() => setOptionsOpen(false)}><ExternalLink size={15} aria-hidden="true"/>{vi ? 'Mở tab mới' : 'Open new tab'}</a>
           </div>}
         </div>
-        <button type="button" aria-label={collapsed ? (vi ? 'Mở rộng BaBaDum' : 'Expand BaBaDum') : (vi ? 'Thu gọn BaBaDum' : 'Collapse BaBaDum')} aria-expanded={!collapsed} onClick={() => { if (expanded) setExpanded(false); setCollapsed(v => !v); setOptionsOpen(false); }}><ChevronDown size={17} style={{transform:collapsed?'rotate(-90deg)':undefined}} aria-hidden="true"/></button>
+        <button type="button" aria-label={collapsed ? (vi ? 'Mở rộng BaBaDum' : 'Expand BaBaDum') : (vi ? 'Thu gọn BaBaDum' : 'Collapse BaBaDum')} aria-expanded={!collapsed} onClick={() => { if (expanded) setExpanded(false); if (nativeFullscreen) document.exitFullscreen?.().catch(() => {}); if (collapsed) start(); setCollapsed(v => !v); setOptionsOpen(false); }}><ChevronDown size={17} style={{transform:collapsed?'rotate(-90deg)':undefined}} aria-hidden="true"/></button>
       </div>
     </header>
-    <iframe key={revision} className="av-bd-frame" hidden={collapsed} title="BaBaDum – Play and learn" src={BABADUM_URL} loading="eager" referrerPolicy="no-referrer" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads allow-presentation" allow="fullscreen" allowFullScreen />
+    {!collapsed && <div className="av-bd-help">
+      <span>{vi ? 'Nếu trò chơi không hiển thị:' : 'If the game does not appear:'}</span>
+      <button type="button" onClick={reload}><RefreshCw size={14} aria-hidden="true"/>{vi ? 'Tải lại' : 'Reload'}</button>
+      <a href={BABADUM_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} aria-hidden="true"/>{vi ? 'Mở BaBaDum trực tiếp' : 'Open BaBaDum directly'}</a>
+    </div>}
+    <div className="av-bd-stage" hidden={collapsed} data-state={phase} aria-busy={phase === 'loading'}>
+      {(phase === 'loading' || phase === 'navigated') &&
+        <iframe key={revision} className="av-bd-frame" title="BaBaDum – Play and learn" src={BABADUM_URL} loading="eager" referrerPolicy="no-referrer" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads allow-presentation" allow="fullscreen" allowFullScreen onLoad={() => settle('load', revision)} onError={() => settle('failure', revision)} tabIndex={phase === 'loading' ? -1 : undefined} aria-hidden={phase === 'loading' ? true : undefined}/>}
+      {phase !== 'navigated' && <div className="av-bd-placeholder">
+        <div className="av-bd-message">
+          {phase === 'loading' ? <RefreshCw className="av-bd-spinner" size={30} aria-hidden="true"/> : <Gamepad2 size={32} aria-hidden="true"/>}
+          <strong role="status">{phase === 'idle' ? (vi ? 'BaBaDum sẽ tải khi bạn đến đây' : 'BaBaDum loads when you reach this section') : phase === 'loading' ? (attempt ? (vi ? 'Đang thử kết nối lại…' : 'Retrying connection…') : (vi ? 'Đang tải BaBaDum…' : 'Loading BaBaDum…')) : (vi ? 'BaBaDum chưa phản hồi' : 'BaBaDum has not responded')}</strong>
+          <p>{phase === 'idle' ? (vi ? 'Mở trò chơi ngay nếu bạn muốn bắt đầu.' : 'Start the game now if you prefer.') : phase === 'loading' ? (vi ? 'Đang kết nối với website trò chơi. Bạn vẫn có thể mở trực tiếp.' : 'Connecting to the game website. You can also open it directly.') : (vi ? 'Đã thử kết nối lại một lần. Hãy tải lại hoặc mở website gốc.' : 'One retry was attempted. Reload or open the original website.')}</p>
+          {phase !== 'loading' && <button type="button" onClick={phase === 'idle' ? start : reload}>{phase === 'idle' ? (vi ? 'Bắt đầu tải' : 'Start loading') : (vi ? 'Thử lại' : 'Try again')}</button>}
+        </div>
+      </div>}
+    </div>
   </section>;
 }
 
