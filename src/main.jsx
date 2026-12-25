@@ -123,6 +123,7 @@ const Resources = lazy(() => import('./pages/Resources.jsx'));
 const Contact = lazy(() => import('./pages/Contact.jsx'));
 const ToolPage = lazy(() => import('./pages/ToolPage.jsx'));
 const Settings = lazy(() => import('./pages/Settings.jsx'));
+const PekTimetable = lazy(() => import('./features/timetable/TimetablePage.jsx'));
 const Library = lazy(() => import('./pages/Library.jsx'));
 const ResourceLibrary = lazy(() => import('./pages/ResourceLibrary.jsx'));
 const NewsReader = lazy(() => import('./pages/NewsReader.jsx'));
@@ -175,7 +176,7 @@ const BoardLiveJoin = lazy(() => import('./pages/BoardLiveJoin.jsx'));
 const PhotoSlideshow = lazy(() => import('./pages/PhotoSlideshow.jsx'));
 const QuestJoin = lazy(() => import('./features/questatlas/QuestJoin.jsx'));
 
-const ROUTES = ['weekly-practice', 'workspace', 'home', 'apps', 'news', 'tools', 'homeroom', 'attendance', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'resources', 'library', 'resource-library', 'knowledge-hub', 'dashboard', 'work-hub', 'student-support', 'content-ecosystem', 'assessment-core', 'platform-readiness', 'automation-center', 'cloud-operations', 'collaboration-hub', 'data-governance', 'production-hardening', 'practice', 'qb-practice', 'qa', 'trash', 'contact', 'settings', 'login', 'register', 'admin', 'app-vault', 'gallery-create', 'setup'];
+const ROUTES = ['timetable', 'weekly-practice', 'workspace', 'home', 'apps', 'news', 'tools', 'homeroom', 'attendance', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'resources', 'library', 'resource-library', 'knowledge-hub', 'dashboard', 'work-hub', 'student-support', 'content-ecosystem', 'assessment-core', 'platform-readiness', 'automation-center', 'cloud-operations', 'collaboration-hub', 'data-governance', 'production-hardening', 'practice', 'qb-practice', 'qa', 'trash', 'contact', 'settings', 'login', 'register', 'admin', 'app-vault', 'gallery-create', 'setup'];
 // Retain historical paths and their access checks, but show a recovery state
 // for entries that no longer have a mounted workspace.
 const UNAVAILABLE_ROUTES = new Set(['automation-center', 'collaboration-hub', 'content-ecosystem']);
@@ -596,6 +597,7 @@ function App() {
     if (!currentUser || !canAccessRoute || ['workspace', 'login', 'register', 'homeroom-portal'].includes(currentRoute)) return;
     const routeTitles = {
       'weekly-practice': ['Weekly Practice Studio','Luyện tập tiếng Anh'],
+      timetable: ['Timetable','Thời khóa biểu'],
       home: ['Home', 'Trang chủ'], apps: ['Apps', 'Ứng dụng'], news: ['Newsroom', 'Đọc báo'],
       homeroom: ['Homeroom', 'Giáo viên chủ nhiệm'], library: ['Library', 'Thư viện'],
       'resource-library': ['Resource Library', 'Kho học liệu'], 'knowledge-hub': ['Smart Knowledge Library', 'Kho học liệu thông minh'],
@@ -832,6 +834,7 @@ function App() {
             {canAccessRoute && currentRoute === 'trash' && currentUser && <TrashCenter {...context} />}
             {currentRoute === 'contact' && <Contact {...context} />}
             {canAccessRoute && currentRoute === 'settings' && currentUser && <Settings {...context} />}
+            {authReady && canAccessRoute && currentRoute === 'timetable' && currentUser && <AppErrorBoundary scope="pek-timetable" label="PEK Timetable"><PekTimetable key={currentUser.id||currentUser.email} {...context}/></AppErrorBoundary>}
             {currentRoute === 'login' && mainGuestBlocked && !authReady && <RouteFallback language={language} />}
             {currentRoute === 'login' && (!mainGuestBlocked || authReady) && <AuthPage editorial={editorialLogin} scrapbookActive={loginScrapbookActive} mode="login" onLogin={(u) => { setCurrentUser(u); window.location.hash = `#/${getFirstAllowedRoute(u)}`; }} {...context} />}
             {currentRoute === 'register' && <AuthPage mode="register" editorial={editorialLogin} onLogin={(u) => { if (u) { setCurrentUser(u); window.location.hash = `#/${getFirstAllowedRoute(u)}`; } }} {...context} />}
