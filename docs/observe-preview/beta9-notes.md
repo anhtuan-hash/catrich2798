@@ -1,0 +1,4 @@
+# Beta 9 · Mobile observation workspace
+Preview branch only. No Supabase settings or production shell changes. Native mobile navigation and domain selection; four workspace panels on narrow devices; all three desktop columns retained. Rubric completion status, pending filter, next unreviewed indicator, clear rating, and linked evidence entry. Journal edit/delete preserves event ID and timestamp, requires observation permissions and respects finalized locks. No cloud schema change. All controls are scoped to the existing iframe. New mobile workflow QA plus existing 20 checks. Actual iPhone Safari and two-account cloud sign-in still require acceptance.
+
+Desktop and mobile reports now distinguish processed indicators from numeric ratings and evidence coverage, provide targeted review links, and correctly count linked evidence in Lesson Study without calculating numeric scores. New QA coverage includes the report-to-rubric workflow.
