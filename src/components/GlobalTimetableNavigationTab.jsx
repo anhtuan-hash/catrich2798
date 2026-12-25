@@ -5,6 +5,7 @@ import { hasRouteAccess } from '../utils/permissions.js';
 import { isAppHiddenForUser } from '../utils/appVisibility.js';
 import AppErrorBoundary from './AppErrorBoundary.jsx';
 import './GlobalTimetableNavigationTab.css';
+import './GlobalTimetableApprovedLight.css';
 
 const TimetablePage = lazy(() => import('../features/timetable/TimetablePage.jsx'));
 const DIALOG_ID = 'brian-global-timetable';
