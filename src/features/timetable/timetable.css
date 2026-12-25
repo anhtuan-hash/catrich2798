@@ -25,3 +25,93 @@
 .pek-timetable .pek-team-table th:first-child{position:sticky;left:0;z-index:1}
 .pek-timetable .pek-team-table td{min-width:110px;vertical-align:top}
 .pek-timetable .pek-team-table td .pek-cell{min-height:30px;padding:6px 8px;height:100%;line-height:1.3;font-weight:600}
+
+/* Week Focus — Navy Edition. Shared chrome for class, teacher and department.
+   Scope all new styling to the timetable; no dashboard-wide selectors. */
+.pek-timetable {
+  --pek-panel-padding: clamp(12px,1.4vw,20px);
+  --pek-navy: #15354c;
+  --pek-navy-muted: #dce7ef;
+  --pek-panel: #eaf0f3;
+  --pek-surface: #f9fbfc;
+  --pek-border: #c9d5dd;
+  --pek-paper: var(--pek-panel);
+  --pek-muted: #526570;
+}
+.pek-timetable.is-dashboard,
+.pek-timetable.is-full-page {
+  padding: var(--pek-panel-padding);
+  background: var(--pek-panel);
+  border: 1px solid #9aafbf;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px #18364b1a, 0 1px 3px #18364b14;
+}
+.pek-timetable > .pek-timetable-heading {
+  background: var(--pek-navy);
+  color: #fff;
+  padding: 14px var(--pek-panel-padding);
+  margin: 0 calc(-1 * var(--pek-panel-padding)) 10px;
+  border-radius: 15px 15px 0 0;
+  min-width: 0;
+}
+.pek-timetable.is-dashboard > .pek-timetable-heading {
+  margin-top: calc(-1 * var(--pek-panel-padding));
+}
+.pek-timetable.is-full-page > .pek-timetable-heading {
+  margin-inline: 0;
+  border-radius: 12px;
+}
+.pek-timetable .pek-title-group h2,
+.pek-timetable .pek-title-group > svg { color: #fff; }
+.pek-timetable .pek-title-group p { color: var(--pek-navy-muted); }
+.pek-timetable .pek-timetable-heading .pek-updated { color: var(--pek-navy-muted); }
+.pek-timetable .pek-timetable-heading .pek-updated svg { color: #a9e2b7; }
+.pek-timetable .pek-timetable-heading .pek-timetable-actions {
+  min-width: 0;
+  max-width: 100%;
+}
+.pek-timetable .pek-timetable-heading :is(button,.pek-control) {
+  color: #fff;
+  border: 1px solid #a5bbcd;
+  background: #ffffff0b;
+  box-shadow: none;
+}
+.pek-timetable .pek-timetable-heading :is(button:not(:disabled),.pek-control):hover {
+  color: #fff;
+  border-color: #fff;
+  background: #ffffff24;
+}
+.pek-timetable .pek-timetable-heading :is(button,a):focus-visible {
+  outline-color: #fff;
+  outline-offset: 2px;
+}
+.pek-timetable .pek-timetable-toolbar { margin: 8px 0; }
+.pek-timetable .pek-timetable-toolbar :is(select,.pek-segments,.pek-week-nav) {
+  border-color: #b9c9d4;
+  background-color: #fff;
+}
+.pek-timetable .pek-week-nav select { background-color: transparent; }
+.pek-timetable:is(.is-dashboard,.is-full-page) .wf-root {
+  padding: clamp(8px,1vw,14px);
+  margin-top: 8px;
+  background: var(--pek-surface);
+  border: 1px solid #e0e8ed;
+  border-radius: 12px;
+  min-width: 0;
+}
+.pek-timetable:is(.is-dashboard,.is-full-page) .wf-week-scroll { padding-bottom: 8px; }
+.pek-timetable:is(.is-dashboard,.is-full-page) .wf-detail { padding-top: 14px; }
+.pek-timetable .pek-history {
+  padding: 2px 2px 0;
+  color: #526570;
+}
+@media(max-width:680px) {
+  .pek-timetable > .pek-timetable-heading { padding-block: 12px; gap: 10px; }
+  .pek-timetable .pek-timetable-heading .pek-timetable-actions { width: 100%; }
+  .pek-timetable .pek-timetable-heading :is(button,.pek-control) {
+    min-height: 34px;
+    white-space: normal;
+    text-align: center;
+  }
+  .pek-timetable:is(.is-dashboard,.is-full-page) .wf-root { padding: 8px; }
+}
