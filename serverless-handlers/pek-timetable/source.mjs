@@ -104,7 +104,10 @@ export function parseTeacherTable(markup, teacher) {
 }
 const defaultFetch=async(url,init={})=>{
   const response=await fetch(url,{...init,redirect:'error',signal:AbortSignal.timeout(18000)});
-  assert(response.ok,`School HTTP ${response.status}`);
+  if(!response.ok){
+    const stage=url===SCHOOL_PAGE?'school-page':url.startsWith(ORIGIN+'/vi/thoikhoabieu/main/frame/')?'school-frame':'school-lookup';
+    throw Object.assign(new Error(`School HTTP ${response.status} (${stage})`),{sourceStatus:response.status,sourceStage:stage});
+  }
   const length=Number(response.headers.get('content-length')||0);
   assert(length<=2_000_000,'Oversized response');
   const text=await response.text(); assert(text.length<=2_000_000,'Oversized response'); return text;

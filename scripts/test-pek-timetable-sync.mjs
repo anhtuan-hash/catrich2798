@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {timetableHealth,timetableErrorText,displayTimetableWeek} from '../src/features/pek-timetable/sync-status.mjs';
 import {parseLiteral,decodeResult,sourceDate,schoolToday,parseTeacherTable,validateSnapshot,snapshotHash,createSchoolSource} from '../serverless-handlers/pek-timetable/source.mjs';
 const sample={id:'9',name:'Example'};
 assert.equal(parseLiteral("{Type:'Data',Rows:[[18,'Name',,'',true]]}").Rows[0][2],null);
@@ -21,4 +22,24 @@ assert.throws(()=>validateSnapshot({...snapshot,classes:[]}));
 assert.throws(()=>validateSnapshot({...snapshot,slots:[]}));
 const poisoned=await createSchoolSource(async()=>'<iframe id="tkbpgFrame" src="https://example.com"></iframe>').then(()=>false,()=>true);
 assert(poisoned);
-console.log('PEK timetable parser, date, validation and source allowlist tests passed.');
+const syncNow=Date.parse('2026-12-25T02:00:00Z');
+assert.deepEqual(timetableHealth({last_success_at:'2026-12-24T14:00:00Z'},syncNow),{failed:false,stale:false,unverified:false});
+assert.equal(timetableHealth({last_success_at:'2026-12-24T14:00:00Z',last_error_at:'2026-12-25T01:00:00Z'},syncNow).failed,true);
+assert.equal(timetableHealth({},syncNow).unverified,true);
+assert.equal(timetableHealth({last_error_at:'2026-12-25T01:00:00Z'},syncNow).failed,true);
+assert.equal(timetableHealth({last_success_at:'2026-12-22T00:00:00Z'},syncNow).stale,true);
+assert.match(timetableErrorText({code:'PEK_SOURCE_ACCESS_DENIED'}),/HTTP 403/);
+assert.match(timetableErrorText({code:'PEK_SOURCE_ACCESS_DENIED'},false),/HTTP 403/);
+const nextWeek=new Date('2026-12-28T01:00:00Z');
+assert.equal(displayTimetableWeek('2026-12-21',true,nextWeek).week[0].iso,'2026-12-21');
+assert.equal(displayTimetableWeek('2026-12-21',true,nextWeek).weekday,0);
+assert.equal(displayTimetableWeek('2026-12-21',false,nextWeek).week[0].iso,'2026-12-28');
+assert.equal(displayTimetableWeek('2026-12-21',true,new Date('2026-12-25T02:00:00Z')).weekday,6);
+// One simulated upstream denial, no bypass, no retry, no remote requests.
+const originalFetch=globalThis.fetch;
+try{
+ let calls=0;globalThis.fetch=async()=>{calls++;return {ok:false,status:403}};
+ await assert.rejects(()=>createSchoolSource(),e=>e.sourceStatus===403&&e.sourceStage==='school-page');
+ assert.equal(calls,1);
+}finally{globalThis.fetch=originalFetch;}
+console.log('PEK timetable parser, date, validation, health and source allowlist tests passed.');

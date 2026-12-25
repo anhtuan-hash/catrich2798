@@ -20,3 +20,7 @@ Only published versions are considered, using Vietnam dates. A new version is co
 ## Tests
 
 `node scripts/test-pek-timetable-sync.mjs` tests parsing, dates, source restrictions and validation. `node scripts/test-vercel-hobby-function-budget.mjs` checks the existing function limit. No new Vercel function is created. The release build runs the new regression check.
+
+## Production source failure handling
+
+Production has a daily cron configuration at 05:00 Vietnam time (delivery may be delayed). An upstream HTTP 403 is not retried or bypassed. Logs distinguish school-page, school-frame and school-lookup stages. The UI shows the last successful check and latest failure, with a localized denial message after manual sync. When the source is unverified and the saved snapshot belongs to an earlier week, the calendar displays that saved week, not a falsely current week. A current check is required before relying on updates. For persistent access denial, contact the school administrator for an approved integration/access method; the last validated snapshot remains available.

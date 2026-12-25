@@ -85,6 +85,7 @@ export default async function handler(req,res){
     return json(res,200,await syncTimetable(db,{force:action==='sync'}));
   } catch(e){
     console.error('[PEK timetable]',e.status||500,e.message);
-    return json(res,e.status||502,{error:e.status?e.message:'School source sync failed; the last valid timetable was retained.'});
+    if(e.sourceStatus===403)return json(res,502,{code:'PEK_SOURCE_ACCESS_DENIED',error:'School source access denied (HTTP 403); the last valid timetable was retained.'});
+    return json(res,e.status||502,{...(e.status?{}:{code:'PEK_SOURCE_UNAVAILABLE'}),error:e.status?e.message:'School source sync failed; the last valid timetable was retained.'});
   }
 }
