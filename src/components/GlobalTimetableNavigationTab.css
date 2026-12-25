@@ -23,8 +23,40 @@ dialog.pek-timetable-modal {
   overscroll-behavior: contain;
   font-family: var(--bes-global-font-family, system-ui, sans-serif);
 }
+/* Keep the native top layer and backdrop alive through the exit transition. */
+dialog.pek-timetable-modal[open] {
+  opacity: 0;
+  transform: translateY(16px) scale(.975);
+  transition: opacity 320ms cubic-bezier(.2,.75,.25,1),
+              transform 320ms cubic-bezier(.2,.75,.25,1);
+}
+dialog.pek-timetable-modal[open][data-visible]:not([data-closing]) {
+  opacity: 1;
+  transform: none;
+}
 dialog.pek-timetable-modal::backdrop {
+  background: transparent;
+  transition: background-color 320ms cubic-bezier(.2,.75,.25,1);
+}
+dialog.pek-timetable-modal[open][data-visible]:not([data-closing])::backdrop {
   background: #0b233866;
+}
+dialog.pek-timetable-modal[open][data-closing] {
+  transition-duration: 220ms;
+  transition-timing-function: cubic-bezier(.4,0,.65,1);
+}
+dialog.pek-timetable-modal[open][data-closing]::backdrop {
+  transition-duration: 220ms;
+  transition-timing-function: cubic-bezier(.4,0,.65,1);
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.pek-timetable-modal[open],
+  dialog.pek-timetable-modal[open][data-closing],
+  dialog.pek-timetable-modal::backdrop,
+  dialog.pek-timetable-modal[open][data-closing]::backdrop {
+    transition: none;
+  }
+  dialog.pek-timetable-modal[open] { transform: none; }
 }
 .pek-timetable-modal .pek-timetable.is-dashboard {
   border-radius: inherit;
