@@ -1593,3 +1593,52 @@
 }
 
 }
+/* Final visual QA: keep the desktop content in the mockup's safe area.
+   Blend the artwork across its actual painted edge and keep the news list scrollable. */
+@layer hueNight {
+.app-shell[data-route="dashboard"] .gd-page{
+  min-height:0 !important;
+}
+.app-shell[data-route="dashboard"] .gd-shell{
+  width:94% !important;
+  max-width:1805px !important;
+  min-width:0 !important;
+}
+.app-shell[data-route="dashboard"] .night-mast{
+  margin-inline:0 !important;
+}
+.app-shell[data-route="dashboard"] .night-hero.has-panorama-default-art::before{
+  background-size:cover !important;
+  background-position:center center !important;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 32%),linear-gradient(#000 68%,transparent 100%) !important;
+  mask-composite:intersect !important;
+}
+@media(min-width:981px){
+  .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-list{
+    grid-auto-rows:minmax(4.6em,auto) !important;
+    align-content:start !important;
+    max-height:19.5em !important;
+    height:auto !important;
+    overflow-y:auto !important;
+    scrollbar-width:thin !important;
+    scrollbar-color:#6c91cf transparent !important;
+  }
+  .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-story-media{
+    height:4.05em !important;
+    min-height:0 !important;
+    max-height:4.05em !important;
+  }
+  .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-featured-media{
+    min-height:0 !important;
+    height:100% !important;
+  }
+  .app-shell[data-route="dashboard"] .dnh.dnh-editorial:not(.is-expanded) .dnh-featured-media > img{
+    height:100% !important;
+    max-height:19.5em !important;
+    object-fit:cover !important;
+  }
+}
+@media(max-width:700px){
+  .app-shell[data-route="dashboard"] .gd-shell{width:100% !important;}
+}
+}
