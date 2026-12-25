@@ -5,7 +5,7 @@ function checked(result){if(result.error)throw Error(result.error.message);retur
 const fields=p=>({title:String(p.title||'').trim(),class_name:String(p.class_name||'').trim(),lesson_date:String(p.lesson_date||''),shift:String(p.shift||''),period:Number(p.period),purpose:String(p.purpose||'').trim()});
 async function list(client,userId){
  const me=checked(await client.from(MEMBERS).select('user_id,department,display_name,member_role').eq('user_id',userId).maybeSingle());
- if(!me)throw Error('Tài khoản Observe chưa được quản trị viên cấp thành viên tổ chuyên môn. Không tự cấp quyền.');
+ if(!me)throw Error('Tài khoản Brian chưa có thành viên tổ chuyên môn được xác minh. Liên hệ quản trị viên.');
  const [roster,registrations,attendance]=(await Promise.all([client.from(MEMBERS).select('user_id,department,display_name,member_role').order('display_name').limit(501),client.from(REG).select('*').order('lesson_date').order('period').limit(501),client.from(ATT).select('*').limit(2001)])).map(checked);
  if(roster.length>500||registrations.length>500||attendance.length>2000)throw Error('Lịch vượt giới hạn preview; cần bổ sung phân trang trước khi tiếp tục.');
  return {me,roster,registrations,attendance};
@@ -38,7 +38,7 @@ export default function ObserveRegistrationBridge({client,session,frame}){
    if(event.origin!==window.location.origin||event.source!==frame.current?.contentWindow||event.data?.type!==requestType||typeof event.data.id!=='string')return;
    const {id,action,payload}=event.data,target=event.source;
    const reply=(result,error)=>{if(active)target.postMessage({type:resultType,id,result,error},window.location.origin);};
-   try{if(!client||!userId)throw Error('Hãy đăng nhập tài khoản Observe ở phần Tài khoản Observe và sao lưu trực tuyến trước.');if(!['load','save','review','cancel','participate','attendance'].includes(action))throw Error('Thao tác không hợp lệ.');const result=await mutate(client,userId,action,payload||{});reply(result);}
+   try{if(!client||!userId)throw Error('Chưa xác minh được tài khoản Brian. Mở phần Tài khoản Brian và sao lưu trực tuyến để kiểm tra.');if(!['load','save','review','cancel','participate','attendance'].includes(action))throw Error('Thao tác không hợp lệ.');const result=await mutate(client,userId,action,payload||{});reply(result);}
    catch(e){reply(null,String(e.message||e));}
   }
   window.addEventListener('message',listen);

@@ -1,0 +1,33 @@
+import {createClient} from '@supabase/supabase-js';
+import {supabase} from '../utils/supabase.js';
+export const OBSERVE_HOST='catrich2798-git-preview-observe-studi-94f3cf-totienganhpek-1590.vercel.app';
+const URL='https://iobggylkrwnjjziusgyn.supabase.co';
+const KEY='sb_publishable_z-A2OccSdkqU-wMTk0x7nQ_FDKzI3jc';
+const EDGE=URL+'/functions/v1/observe-brian-bridge';
+export async function brianToken(id){
+ if(window.location.hostname!==OBSERVE_HOST||!supabase||!id)throw Error('Vui lòng đăng nhập Brian trên bản thử nghiệm.');
+ const {data,error}=await supabase.auth.getSession();
+ if(error||data?.session?.user?.id!==id||!data.session.access_token)throw Error('Phiên Brian đã thay đổi. Vui lòng đăng nhập lại.');
+ return data.session.access_token;
+}
+export async function identifyBrian(id){
+ const token=await brianToken(id);
+ const response=await fetch(EDGE+'?path=session',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token},cache:'no-store',redirect:'error'});
+ const data=await response.json();
+ if(!response.ok)throw Error(data.message||'Không thể xác minh tài khoản Brian.');
+ if(data.id!==id||!['teacher','leader','personal'].includes(data.role))throw Error('Thông tin tài khoản không hợp lệ.');
+ await brianToken(id);
+ return data;
+}
+export function observeClient(id){
+ if(window.location.hostname!==OBSERVE_HOST||!id)return null;
+ return createClient(URL,KEY,{accessToken:()=>brianToken(id),global:{fetch:async(input,init)=>{
+  const req=new Request(input,init),url=new URL(req.url);
+  if(url.origin!==URL||!/^\/(rest\/v1|storage\/v1)\//.test(url.pathname))throw Error('Observe chỉ kết nối kho dữ liệu thử nghiệm.');
+  const target=new URL(EDGE);target.searchParams.set('path',decodeURIComponent(url.pathname));
+  for(const [key,val] of url.searchParams)if(key!=='path')target.searchParams.append(key,val);
+  const headers=new Headers(req.headers);headers.set('Authorization','Bearer '+await brianToken(id));headers.set('apikey',KEY);
+  return fetch(target,{method:req.method,headers,body:['GET','HEAD'].includes(req.method)?undefined:await req.arrayBuffer(),signal:req.signal,cache:'no-store',redirect:'error'});
+ }}});
+}
+export {supabase};

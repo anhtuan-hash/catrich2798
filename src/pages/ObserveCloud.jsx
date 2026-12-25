@@ -1,14 +1,9 @@
 import React,{useEffect,useState,useRef} from 'react';
-import {createClient} from '@supabase/supabase-js';
+import {observeClient,identifyBrian,supabase} from './observeBrianAccount.js';
 import ObserveCollaboration from './ObserveCollaboration.jsx';
 import ObserveRegistrationBridge from './ObserveRegistrationBridge.jsx';
 
-// Dedicated FREE Preview project, never the Brian/PEK Supabase instance.
-// Publishable key only; row-level security is authoritative.
-const URL="https://iobggylkrwnjjziusgyn.supabase.co";
-const KEY="sb_publishable_z-A2OccSdkqU-wMTk0x7nQ_FDKzI3jc";
 const TABLE='observe_preview_snapshots';
-const HOST='catrich2798-git-preview-observe-studi-94f3cf-totienganhpek-1590.vercel.app';
 
 function requestFrame(frame,type,payload){
  return new Promise((resolve,reject)=>{
@@ -25,24 +20,32 @@ function requestFrame(frame,type,payload){
   target.postMessage({type,id,payload},window.location.origin);
  });
 }
-export default function ObserveCloud({frame,language='vi'}){
+export default function ObserveCloud({frame,language='vi',currentUser,onIdentity}){
  const tr=(vi,en)=>language==='en'?en:vi;
- const [client]=useState(()=>window.location.hostname===HOST?createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'brian-observe-preview-auth'}}):null);
- const [session,setSession]=useState(null),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[remote,setRemote]=useState(null);
+ const [client]=useState(()=>observeClient(currentUser?.id));
+ const [session,setSession]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[remote,setRemote]=useState(null),[loading,setLoading]=useState(true),[retry,setRetry]=useState(0);
  const baseline=useRef(null);
  useEffect(()=>{baseline.current=null;},[session?.user?.id]);
- useEffect(()=>{if(!client)return;const {data}=client.auth.onAuthStateChange((event,s)=>{setSession(s);if(event==='SIGNED_OUT')setRemote(null);});return()=>{data.subscription.unsubscribe();client.auth.stopAutoRefresh();};},[client]);
+ useEffect(()=>{
+  if(!client||!supabase){setLoading(false);return;}
+  let active=true,version=0,timer;
+  function clear(){version++;setSession(null);setRemote(null);baseline.current=null;onIdentity?.(null);}
+  async function connect(){
+   const v=++version;setLoading(true);
+   try{const identity=await identifyBrian(currentUser.id);if(!active||v!==version)return;
+    setSession({user:{id:identity.id},identity});onIdentity?.(identity);setMessage('');
+   }catch(e){if(!active||v!==version)return;setSession(null);setRemote(null);baseline.current=null;onIdentity?.(null);setMessage(e.message);}
+   finally{if(active&&v===version)setLoading(false);}
+  }
+  function schedule(){clearTimeout(timer);timer=setTimeout(connect,0);}
+  const {data}=supabase.auth.onAuthStateChange((event,s)=>{
+   if(event==='SIGNED_OUT'||s?.user?.id!==currentUser.id){clear();setLoading(false);setMessage(tr('Phiên Brian đã kết thúc.','Brian session ended.'));return;}
+   if(['SIGNED_IN','TOKEN_REFRESHED','USER_UPDATED'].includes(event))schedule();
+  });
+  schedule();
+  return()=>{active=false;clearTimeout(timer);data.subscription.unsubscribe();};
+ },[client,currentUser?.id,retry]);
  if(!client)return null;
- async function setUp(kind){
-  if(!email||password.length<8){setMessage(tr("Nhập email thử nghiệm và mật khẩu ít nhất 8 ký tự.","Enter a test email and a password of at least 8 characters."));return;}
-  setBusy(true);setMessage('');
-  try{
-   const result=kind==='signup'?await client.auth.signUp({email,password}):await client.auth.signInWithPassword({email,password});
-   if(result.error)throw result.error;
-   setSession(result.data.session);setPassword('');
-   setMessage(result.data.session?tr("Đã đăng nhập tài khoản Observe.","Signed in to the isolated Observe project."):tr("Hãy kiểm tra email xác nhận, sau đó quay lại Preview và đăng nhập.","Check the confirmation email, then return to Preview and sign in."));
-  }catch(e){setMessage(e.message||tr("Không thể đăng nhập.","Unable to sign in."));}finally{setBusy(false);}
- }
  async function fetchRow(){
   const {data,error}=await client.from(TABLE).select('payload,revision,updated_at').eq('owner_id',session.user.id).maybeSingle();
   if(error)throw error;
@@ -72,14 +75,10 @@ export default function ObserveCloud({frame,language='vi'}){
    }else setMessage(row?tr("Có bản sao lưu số ","Cloud backup revision ")+row.revision+'.':tr("Chưa có bản sao lưu trực tuyến.","No cloud backup yet."));
   }catch(e){setMessage(e.message||tr("Đồng bộ thất bại; dữ liệu cục bộ không bị xóa.","Sync failed; local data was not deleted."));}finally{setBusy(false);}
  }
- return <details className="panel" style={{marginBottom:16,padding:16}}><summary style={{fontWeight:650,cursor:'pointer'}} >{tr("Tài khoản Observe và sao lưu trực tuyến (thử nghiệm)","Cloud sync preview · isolated Supabase")}</summary>
-  <p >{tr("Dùng tài khoản Observe riêng để lưu và mở lại hồ sơ trên thiết bị khác. Không dùng mật khẩu Brian/PEK. Chỉ nhập thông tin minh họa; tệp đính kèm cần sao lưu riêng ở bên dưới.","Only your separate Observe account can access its own cloud record. Do not reuse Brian/PEK passwords; use demo data only. Attachments are backed up separately by session below.")}</p>
-  {!session?<form onSubmit={e=>{e.preventDefault();setUp('signin');}} style={{display:'grid',gap:8,maxWidth:400}}>
-   <label >{tr("Email thử nghiệm","Test email")}<input type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required /></label>
-   <label >{tr("Mật khẩu riêng","Separate password")}<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} required /></label>
-   <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="primary" disabled={busy} >{tr("Đăng nhập Observe","Sign in to Observe")}</button><button type="button" disabled={busy} onClick={()=>setUp('signup')} >{tr("Tạo tài khoản thử nghiệm","Create a test account")}</button></div>
-  </form>:<><p>{tr('Tài khoản Observe:','Cloud account:')} {session.user.email} · {remote?tr('Phiên bản ','Revision ')+remote.revision:tr('Chưa kiểm tra bản lưu','Cloud backup not checked')}</p><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button disabled={busy} onClick={()=>sync('status')} >{tr("Kiểm tra bản sao lưu","Check cloud")}</button><button className="primary" disabled={busy} onClick={()=>sync('push')} >{tr("Sao lưu hồ sơ","Save to cloud")}</button><button disabled={busy} onClick={()=>sync('pull')} >{tr("Mở lại bản sao lưu","Restore from cloud")}</button><button disabled={busy} onClick={async()=>{setBusy(true);try{await client.auth.signOut();setSession(null);setRemote(null);setMessage(tr("Đã đăng xuất Observe.","Signed out of the cloud."));}finally{setBusy(false);}}} >{tr("Đăng xuất","Sign out of cloud")}</button></div></>}
+ return <details open={!session} className="panel" style={{marginBottom:16,padding:16}}><summary style={{fontWeight:650,cursor:'pointer'}}>{tr('Tài khoản Brian và sao lưu trực tuyến','Brian account and cloud backup')}{session?' · '+tr('Đã kết nối','Connected'):''}</summary>
+  <p>{tr('Bạn dùng chính tài khoản Brian hiện tại, không cần tạo tài khoản hoặc nhập lại mật khẩu. Chỉ sử dụng dữ liệu minh họa trên bản thử nghiệm.','Use your existing Brian account; no new account or password is required. Use demo data only in this preview.')}</p>
+  {loading?<p role="status">{tr('Đang xác minh tài khoản Brian…','Verifying Brian account…')}</p>:!session?<button type="button" disabled={busy} onClick={()=>setRetry(v=>v+1)}>{tr('Kiểm tra lại kết nối Brian','Retry Brian connection')}</button>:<><p><strong>{session.identity.name}</strong> · {session.identity.role==='leader'?tr('Tổ trưởng chuyên môn','Department leader'):session.identity.role==='teacher'?tr('Giáo viên','Teacher'):tr('Hồ sơ cá nhân','Personal workspace')}</p>{!session.identity.member&&<p>{tr('Tài khoản chưa có tổ chuyên môn được xác minh trong Brian. Bạn có thể dùng hồ sơ cá nhân; lịch chung và chia sẻ phiếu chưa được mở.','Your Brian department membership has not been verified. Personal backup is available; shared scheduling is not.')}</p>}<p>{remote?tr('Bản lưu số ','Backup revision ')+remote.revision:tr('Chưa kiểm tra bản lưu','Backup not checked')}</p><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button disabled={busy} onClick={()=>sync('status')}>{tr('Kiểm tra bản sao lưu','Check cloud')}</button><button className="primary" disabled={busy} onClick={()=>sync('push')}>{tr('Sao lưu hồ sơ','Save to cloud')}</button><button disabled={busy} onClick={()=>sync('pull')}>{tr('Mở lại bản sao lưu','Restore from cloud')}</button></div></>}
   <p role="status" aria-live="polite">{message}</p><ObserveRegistrationBridge client={client} session={session} frame={frame}/>
-  {session&&<ObserveCollaboration key={session.user.id} client={client} session={session} frame={frame} requestFrame={requestFrame} language={language}/>}
+  {session&&<ObserveCollaboration key={session.user.id+':'+session.identity.role} client={client} session={session} frame={frame} requestFrame={requestFrame} language={language}/>}
  </details>;
 }
