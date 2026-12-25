@@ -36,6 +36,7 @@ import '../styles/dashboard-align-homeroom-edges.css';
 import '../styles/dashboard-hue-editorial.css';
 import '../styles/dashboard-hero-hue-panorama.css';
 import '../styles/dashboard-thpt-workspace.css';
+import '../styles/hue-night.css';
 const DashboardTHPTPracticeHub = React.lazy(() => import('./THPTPracticeHub.jsx'));
 
 
@@ -43,7 +44,7 @@ const BABADUM_URL = 'https://babadum.com/';
 
 function DashboardBaBaDum({ language = 'vi' }) {
   const vi = language !== 'en';
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
   const [expanded, setExpanded] = useState(false);
   const [revision, setRevision] = useState(0);
   const [optionsOpen, setOptionsOpen] = useState(false);
@@ -112,6 +113,7 @@ function DashboardBaBaDum({ language = 'vi' }) {
         <button type="button" aria-label={collapsed ? (vi ? 'Mở rộng BaBaDum' : 'Expand BaBaDum') : (vi ? 'Thu gọn BaBaDum' : 'Collapse BaBaDum')} aria-expanded={!collapsed} onClick={() => { if (expanded) setExpanded(false); setCollapsed(v => !v); setOptionsOpen(false); }}><ChevronDown size={17} style={{transform:collapsed?'rotate(-90deg)':undefined}} aria-hidden="true"/></button>
       </div>
     </header>
+    {collapsed && <button type="button" className="night-book" aria-label={vi ? 'Mở BaBaDum' : 'Open BaBaDum'} onClick={() => setCollapsed(false)} />}
     <iframe key={revision} className="av-bd-frame" hidden={collapsed} title="BaBaDum – Play and learn" src={BABADUM_URL} loading="eager" referrerPolicy="no-referrer" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads allow-presentation" allow="fullscreen" allowFullScreen />
   </section>;
 }
@@ -600,40 +602,30 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
       onPublished={(published) => { setHeroPublished(published); setHeroDraft(published); setHeroPreview(published); }}
     /></React.Suspense> : null}
     <div className="gd-shell">
-      <section className="gd-top-grid db-hero-minimal-frame">
-        <header className={`editorial-hero is-minimal av-hue-panorama ${hasDashboardHeroMedia ? 'has-dashboard-custom-hero' : hero.showArtwork ? 'has-panorama-default-art' : ''}`} style={dashboardHeroStyle} ref={heroExclusionRef}>
+      <section className="night-mast">
+        <header className={`night-hero ${hasDashboardHeroMedia ? 'has-dashboard-custom-hero' : hero.showArtwork ? 'has-panorama-default-art' : ''}`} style={dashboardHeroStyle} ref={heroExclusionRef}>
           {hasDashboardHeroMedia ? <div className="db-hero-media" aria-hidden="true">
             {hero.backgroundType === 'video'
               ? <video src={hero.backgroundUrl} autoPlay muted loop playsInline preload="metadata"/>
               : <img src={hero.backgroundUrl} alt="" loading="eager" decoding="async" />}
             <div className="db-hero-media-shade" />
-          </div> : hero.showArtwork ? <div className="av-panorama-art" aria-hidden="true"><img src="/assets/hue-editorial/fine-ink/settings-ngo-mon.webp" srcSet="/assets/hue-editorial/fine-ink/settings-ngo-mon.webp 1x, /assets/hue-editorial/fine-ink/settings-ngo-mon@2x.webp 2x" alt="" loading="eager" decoding="async" /></div> : null}
-          <div className="av-dashboard-hero-content">
-          <div className="editorial-hero-copy">
-            <div className="editorial-hero-heading">
-              <span className="editorial-hero-hello">{t.hello},<svg className="av-greeting-flourish" viewBox="0 0 140 24" aria-hidden="true" focusable="false"><path d="M2 18C28 -3 54 1 83 14S122 28 138 8" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/></svg></span>
-              <h1 aria-label={heroDisplayName}>{heroDisplayName}</h1>
-            </div>
-            <p className="db-hue-lede">{language === 'vi' ? (hero.descriptionVi === DEFAULT_DASHBOARD_HERO.descriptionVi ? 'Chúc bạn một ngày làm việc hiệu quả, cùng đồng hành và tạo nên những chuyển biến tích cực trong học tập của học sinh.' : hero.descriptionVi) : (hero.descriptionEn === DEFAULT_DASHBOARD_HERO.descriptionEn ? 'Wishing you a productive day as we work together to make a positive difference in students’ learning.' : hero.descriptionEn)}</p>
-          </div>
-          <div className="av-panorama-focus">
-            <AccountAvatar user={currentUser} fallback={initials} className="av-panorama-avatar"/>
-            <button type="button" className="av-panorama-pill" onClick={() => focusItem ? openDashboardTarget(focusItem) : focusToday()} title={focusTitle}>
+          </div> : null}
+          <AccountAvatar user={currentUser} fallback={initials} className="night-portrait"/>
+          <div className="night-intro">
+            <span>{t.hello},</span>
+            <h1>{heroDisplayName}</h1>
+            {hero.descriptionVi !== DEFAULT_DASHBOARD_HERO.descriptionVi || hero.descriptionEn !== DEFAULT_DASHBOARD_HERO.descriptionEn
+              ? <p>{language === 'vi' ? hero.descriptionVi : hero.descriptionEn}</p> : null}
+            <div className="night-links">
+            <button type="button" className="night-focus" onClick={() => focusItem ? openDashboardTarget(focusItem) : focusToday()} title={focusTitle}>
               <Target size={23} aria-hidden="true"/><span><small>{language === 'vi' ? 'TRỌNG TÂM HÔM NAY' : 'TODAY’S FOCUS'}</small><strong>{focusTitle}</strong></span><ChevronRight className="av-pill-arrow" size={19} aria-hidden="true"/>
             </button>
-            <button type="button" className="av-panorama-pill" onClick={focusToday}>
+            <button type="button" className="night-focus" onClick={focusToday}>
               <CalendarDays size={23} aria-hidden="true"/><span><small>{language === 'vi' ? 'LỊCH LÀM VIỆC' : 'WORK SCHEDULE'}</small><strong>{scheduleTitle}</strong></span><ChevronRight className="av-pill-arrow" size={19} aria-hidden="true"/>
             </button>
           </div>
           </div>
-          <svg className="av-panorama-bridge" viewBox="0 0 1440 42" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <path className="av-bridge-paper" d="M0 10C200 40 385 2 570 24S790 48 970 30 1255 45 1440 8V42H0Z"/>
-            <path className="av-bridge-rule" d="M0 10C200 40 385 2 570 24S790 48 970 30 1255 45 1440 8"/>
-            <g className="av-bridge-motif" fill="none" stroke="currentColor" strokeWidth=".9">
-              <path d="M600 42q25-30 50 0m-42 0q17-20 34 0m-26 0q9-10 18 0M654 42q25-30 50 0m-42 0q17-20 34 0m-26 0q9-10 18 0M708 42q25-30 50 0m-42 0q17-20 34 0m-26 0q9-10 18 0M762 42q25-30 50 0m-42 0q17-20 34 0m-26 0q9-10 18 0"/>
-              <path d="M707 34q-8-12-19-14 1 12 19 14m0 0q8-12 19-14-1 12-19 14m0 0q-12-17 0-24 12 7 0 24"/>
-            </g>
-          </svg>
+
         {canEditHero ? <button
           type="button"
           className="db-hero-edit-button db-hero-edit-button--inside"
