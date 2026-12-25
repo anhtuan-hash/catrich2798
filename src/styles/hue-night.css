@@ -1,0 +1,1235 @@
+/* The isolated important layer takes priority over legacy unlayered
+   !important geometry. Never style a different route. */
+@layer hueNight {
+.app-shell[data-route="dashboard"] {
+  --unit: clamp(11px,1vw,16px) !important;
+  --snow: #f6f8ff !important;
+  --ice: #a3c8ff !important;
+  --rim: linear-gradient(130deg,#ffab77,#fff1ef 6%,#958afb 26%,#afeaff 60%,#4b9aff 90%,white) !important;
+  --glass: radial-gradient(ellipse at left top,#74395099,transparent 32%),linear-gradient(145deg,#19254c,#081c48 62%,#283264) !important;
+  --glow: inset 0 0 1.4em #488aff66,0 0 .7em #327fff73,-.35em -.26em 1em #f85b5b59 !important;
+  --fire: 0 0 3px #fff,0 0 7px #ff3300,0 0 18px #ff2626,inset 0 0 10px #ff4936 !important;
+  --type: Inter,system-ui,sans-serif !important;
+  color: var(--snow) !important;
+  background: radial-gradient(ellipse at 88% 32%,#20285c55,transparent 55%),#080f29 !important;
+}
+.app-shell[data-route="dashboard"] :is(main,.gd-page,.gd-shell,.bes-top-chrome,.brian-nav){
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.app-shell[data-route="dashboard"] :is(.gd-page,.gd-shell){
+  display: block !important;
+  width: 100% !important;
+  padding: 0 !important;
+  max-width: 1600px !important;
+  margin: auto !important;
+  color: white !important;
+  font: var(--unit)/1.32 var(--type) !important;
+}
+.app-shell[data-route="dashboard"] .gd-shell{
+  width: 98.8% !important;
+}
+.app-shell[data-route="dashboard"] :is(.gd-page,.gd-shell,.bwp,.bwp-layout,.bwp-main,.bwp-sidebar,.av-thpt-masthead,.av-thpt-compact,.brian-nav)::before,.app-shell[data-route="dashboard"] :is(.gd-page,.gd-shell,.bwp,.bwp-main,.bwp-sidebar,.av-thpt-masthead,.av-thpt-compact,.brian-nav)::after{
+  display: none !important;
+}
+.app-shell[data-route="dashboard"] .bes-top-chrome{
+  background: #0e1434f7 !important;
+  border-bottom: 1px solid #99c3ff4a !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav{
+  width: 99% !important;
+  padding-block: 2px !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__brand{
+  filter: brightness(0) invert(1) !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__primary > :is(button,a),.app-shell[data-route="dashboard"] .brian-nav__primary > :is(button,a) :is(span,strong){
+  background: transparent !important;
+  color: white !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font: 550 var(--unit)/1.2 var(--type) !important;
+  text-shadow: none !important;
+  -webkit-text-fill-color: white !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__primary > :is(button,a){
+  padding: .48em .85em !important;
+  border-radius: .65em !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__primary > :is(button,a):hover{
+  background: #334877 !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__primary > :is(.is-active,.active,[aria-current=page]){
+  background: linear-gradient(#d41d20,#710610) !important;
+  border: 1px solid #ffad85 !important;
+  box-shadow: var(--fire) !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__primary > :is(button,a)::after{
+  display: none !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__account{
+  background: #242b52 !important;
+  color: white !important;
+  border: 1px solid #7888b0 !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__account :is(button,span,small,strong){
+  color: white !important;
+}
+.app-shell[data-route="dashboard"] .night-mast{
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 -.55% -3% !important;
+  position: relative !important;
+}
+.app-shell[data-route="dashboard"] .night-hero{
+  position: relative !important;
+  isolation: isolate !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 1.35em !important;
+  padding: .55% 1.6% 3.4% !important;
+  min-height: 14em !important;
+  background: radial-gradient(ellipse at 55% 55%,#f79688a6,transparent 25%),radial-gradient(ellipse at 50% 45%,#533768,transparent 58%) !important;
+}
+.app-shell[data-route="dashboard"] .night-hero.has-panorama-default-art::before{
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 0 0 51.5% !important;
+  z-index: -1 !important;
+  background: url('/assets/hue-night/gate.webp') right top/100% 97% no-repeat !important;
+  mask-image: linear-gradient(90deg,transparent,#000 6%),linear-gradient(#000 78%,transparent 100%) !important;
+  mask-composite: intersect !important;
+}
+.app-shell[data-route="dashboard"] .night-hero.has-panorama-default-art::after{
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 44% 20% 30% !important;
+  z-index: -2 !important;
+  background: url('/assets/hue-night/sky.webp') center/cover !important;
+  mask-image: radial-gradient(ellipse at 67% 43%,black 23%,transparent 71%) !important;
+}
+.app-shell[data-route="dashboard"] .night-hero .av-panorama-bridge{
+  position: absolute !important;
+  pointer-events: none !important;
+  left: 25% !important;
+  bottom: -2% !important;
+  width: 53% !important;
+  height: 30% !important;
+  z-index: -1 !important;
+  filter: drop-shadow(0 0 4px #ff6857) !important;
+}
+.app-shell[data-route="dashboard"] .night-hero .db-hero-media{
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: -1 !important;
+  overflow: hidden !important;
+}
+.app-shell[data-route="dashboard"] .night-hero .db-hero-media :is(img,video){
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: var(--db-media-fit) !important;
+  object-position: var(--db-media-position) !important;
+  opacity: var(--db-media-opacity) !important;
+}
+/* Keep the shared absolute avatar image inside its own circle. */
+.app-shell[data-route="dashboard"] .night-hero>.night-portrait{
+  position: relative !important;
+  inset: auto !important;
+  isolation: isolate !important;
+  contain: paint !important;
+  overflow: hidden !important;
+  display: grid !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+  width: 5.45em !important;
+  height: 5.45em !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 5.45em !important;
+  max-height: 5.45em !important;
+  aspect-ratio: 1 !important;
+  flex: 0 0 5.45em !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  background: #243962 !important;
+  color: white !important;
+  border: 2px solid white !important;
+  box-shadow: var(--fire) !important;
+  font-size: var(--unit) !important;
+}
+.app-shell[data-route="dashboard"] .night-portrait>img{
+  position: static !important;
+  display: block !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  object-fit: cover !important;
+  object-position: 50% 45% !important;
+  border-radius: 50% !important;
+  grid-area: 1/1 !important;
+  pointer-events: none !important;
+}
+.app-shell[data-route="dashboard"] .night-intro{
+  position: relative !important;
+  min-width: 0 !important;
+  width: 45% !important;
+  z-index: 1 !important;
+  font-size: var(--unit) !important;
+}
+.app-shell[data-route="dashboard"] .night-intro h1,.app-shell[data-route="dashboard"] .night-intro>span{
+  -webkit-text-fill-color: white !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  text-transform: none !important;
+  white-space: normal !important;
+}
+.app-shell[data-route="dashboard"] .night-intro h1{
+  line-height: 1.19 !important;
+}
+.app-shell[data-route="dashboard"] .night-hero>.night-portrait{
+  grid-template: 100% / 100% !important;
+}
+.app-shell[data-route="dashboard"] .night-hero .night-focus{
+  min-height: 3.6em !important;
+}
+.app-shell[data-route="dashboard"] .night-hero .night-focus :is(small,strong){
+  -webkit-text-fill-color: white !important;
+}
+.app-shell[data-route="dashboard"] .night-hero .night-focus>span{
+  grid-template-columns: minmax(0,1fr) !important;
+}
+.app-shell[data-route="dashboard"] .night-hero .night-focus:focus-visible strong{
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+}
+.app-shell[data-route="dashboard"] .night-intro>span,.app-shell[data-route="dashboard"] .night-intro h1{
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font: 700 2em/1.12 "AV Hue Calligraphy",cursive !important;
+  color: white !important;
+  letter-spacing: 0 !important;
+  text-shadow: 0 2px 6px #090c29 !important;
+}
+.app-shell[data-route="dashboard"] .night-intro h1{
+  font-size: clamp(1.65em,calc(58em / var(--av-name-length)),3.35em) !important;
+  text-shadow: 0 0 2px red,0 0 5px #ff3322,0 0 12px #ff3122 !important;
+  overflow-wrap: anywhere !important;
+}
+.app-shell[data-route="dashboard"] .night-links{
+  display: grid !important;
+  grid-template-columns: 1.06fr 1fr !important;
+  gap: 1em !important;
+  margin-top: .7em !important;
+}
+.app-shell[data-route="dashboard"] .night-focus{
+  display: flex !important;
+  align-items: center !important;
+  text-align: left !important;
+  gap: .7em !important;
+  color: white !important;
+  border: 1px solid #e2c7dc !important;
+  border-radius: 3em !important;
+  padding: .53em 1.1em !important;
+  background: #131d45cc !important;
+  box-shadow: inset 0 0 1em #c37eb755 !important;
+  font: inherit !important;
+  min-width: 0 !important;
+}
+.app-shell[data-route="dashboard"] .night-focus span{
+  display: grid !important;
+  gap: .1em !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+}
+.app-shell[data-route="dashboard"] .night-focus :is(small,strong){
+  color: white !important;
+  font-size: .92em !important;
+  font-weight: 550 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.app-shell[data-route="dashboard"] .night-focus small{
+  font-weight: 750 !important;
+  text-shadow: 0 0 5px #ff675a !important;
+}
+.app-shell[data-route="dashboard"] .night-focus svg{
+  flex: none !important;
+  width: 1.85em !important;
+  filter: drop-shadow(0 0 4px red) !important;
+}
+.app-shell[data-route="dashboard"] .night-focus svg:last-child{
+  width: 1.2em !important;
+}
+.app-shell[data-route="dashboard"] .night-hero .db-hero-edit-button{
+  position: absolute !important;
+  right: 1% !important;
+  bottom: 30% !important;
+  background: #111837af !important;
+  color: white !important;
+  border: 1px solid #ffffff66 !important;
+  border-radius: 50% !important;
+  padding: 6px !important;
+  opacity: .45 !important;
+}
+.app-shell[data-route="dashboard"] .night-hero .db-hero-edit-button:is(:hover,:focus){
+  opacity: 1 !important;
+}
+.app-shell[data-route="dashboard"] :is(.bwp,.bwp-layout,.bwp-sidebar,.bwp-top,.bwp-next,.bwp-toolbar,.av-thpt-masthead,.av-thpt-section-title){
+  padding: 0 !important;
+  margin: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.app-shell[data-route="dashboard"] .bwp{
+  position: relative !important;
+  --bwp-ink: white !important;
+  --bwp-muted: #deeaff !important;
+  font: var(--unit)/1.3 var(--type) !important;
+  color: white !important;
+  width: 100% !important;
+}
+.app-shell[data-route="dashboard"] .bwp-top{
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 1.1em .95em !important;
+}
+.app-shell[data-route="dashboard"] :is(.bwp-heading,.bwp-next,.av-thpt-masthead,.pek-title-group){
+  display: flex !important;
+  gap: 1.25em !important;
+  align-items: center !important;
+}
+.app-shell[data-route="dashboard"] :is(.bwp-heading,.bwp-next,.bwp-side-card,.av-thpt-masthead,.pek-title-group) :is(h2,p,small,strong){
+  display: block !important;
+  color: white !important;
+  margin: 0 !important;
+  font: 500 1em/1.45 var(--type) !important;
+  letter-spacing: 0 !important;
+}
+.app-shell[data-route="dashboard"] :is(.bwp-heading,.pek-title-group) h2,.app-shell[data-route="dashboard"] .av-thpt-masthead h2,.app-shell[data-route="dashboard"] .bwp-next small,.app-shell[data-route="dashboard"] .bwp-side-card small{
+  font: 700 1.38em/1.35 var(--type) !important;
+  text-transform: uppercase !important;
+  text-shadow: 0 0 6px #ff2828 !important;
+}
+.app-shell[data-route="dashboard"] :is(.bwp-heading,.pek-title-group) h2{
+  font-size: 1.75em !important;
+}
+.app-shell[data-route="dashboard"] :is(.bwp-main-icon,.bwp-next-icon,.av-bd-icon,.pek-title-group>svg){
+  display: grid !important;
+  place-items: center !important;
+  width: 3.5em !important;
+  height: 3.5em !important;
+  padding: .65em !important;
+  flex: none !important;
+  border: 1px solid #ffe2bd !important;
+  border-radius: 50% !important;
+  color: white !important;
+  background: linear-gradient(#fa2920,#89000f) !important;
+  box-shadow: var(--fire) !important;
+}
+.app-shell[data-route="dashboard"] :is(.bwp-open-all,.av-thpt-library-link,.pek-segments button[aria-pressed=true],.dnh-tabs button[aria-selected=true]){
+  display: flex !important;
+  align-items: center !important;
+  gap: 1em !important;
+  color: white !important;
+  border: 1.5px solid white !important;
+  background: linear-gradient(125deg,#8b0712,#360e29) !important;
+  border-radius: 3em !important;
+  box-shadow: var(--fire) !important;
+  padding: .45em 1.6em !important;
+  font: 650 1em/1.25 var(--type) !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+.app-shell[data-route="dashboard"] .bwp-layout{
+  display: grid !important;
+  grid-template-columns: 24% minmax(0,1fr) !important;
+  gap: 1.45% !important;
+  align-items: stretch !important;
+}
+.app-shell[data-route="dashboard"] .bwp-with-practice .bwp-layout{
+  grid-template-columns: 23.5% 34.3% minmax(0,1fr) !important;
+}
+.app-shell[data-route="dashboard"] .bwp-sidebar{
+  display: flex !important;
+  flex-direction: column !important;
+  gap: .85em !important;
+  min-width: 0 !important;
+}
+.app-shell[data-route="dashboard"] :is(.night-month,.bwp-side-card,.bwp-main,.av-thpt-compact,.pek-timetable,.av-dashboard-babadum,.dnh){
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  border: 1.5px solid transparent !important;
+  border-radius: 1.85em !important;
+  background: var(--glass) padding-box,var(--rim) border-box !important;
+  box-shadow: var(--glow) !important;
+  color: white !important;
+  margin: 0 !important;
+  grid-column: auto !important;
+  grid-row: auto !important;
+  font: var(--unit)/1.32 var(--type) !important;
+}
+.app-shell[data-route="dashboard"] .night-month{
+  padding: .9em 1.45em !important;
+  flex: 1 !important;
+}
+.app-shell[data-route="dashboard"] .bwp-mini-header{
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 !important;
+  margin: 0 0 .65em !important;
+  border-bottom: 1px solid #63769d !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+.app-shell[data-route="dashboard"] .bwp-mini-header strong{
+  font: 700 1.08em/1.5 var(--type) !important;
+  color: white !important;
+  text-transform: capitalize !important;
+}
+.app-shell[data-route="dashboard"] .bwp-mini-header button{
+  background: #142650 !important;
+  border: 1px solid #587cb2 !important;
+  color: white !important;
+  height: 1.85em !important;
+  width: 1.85em !important;
+  font-size: inherit !important;
+}
+.app-shell[data-route="dashboard"] :is(.bwp-days,.bwp-weekdays){
+  display: grid !important;
+  grid-template-columns: repeat(7,minmax(0,1fr)) !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.app-shell[data-route="dashboard"] :is(.bwp-weekdays span,.bwp-day,.bwp-day span){
+  display: grid !important;
+  place-items: center !important;
+  color: white !important;
+  background: none !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  height: 2em !important;
+  width: 2em !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: auto !important;
+  padding: 0 !important;
+  font: 600 .98em/1 var(--type) !important;
+  box-shadow: none !important;
+}
+.app-shell[data-route="dashboard"] .bwp-day.is-outside{
+  opacity: .4 !important;
+}
+.app-shell[data-route="dashboard"] .bwp-day.is-active,.app-shell[data-route="dashboard"] .bwp-day:hover{
+  background: #cd0816 !important;
+  border: 1px solid white !important;
+  box-shadow: var(--fire) !important;
+}
+.app-shell[data-route="dashboard"] .bwp-day i{
+  position: absolute !important;
+  left: calc(50% - 2px) !important;
+  bottom: -1px !important;
+  width: 4px !important;
+  height: 4px !important;
+  background: #68ffad !important;
+}
+.app-shell[data-route="dashboard"] .bwp-jump-today{
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: .5em !important;
+  width: fit-content !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: .65em auto 0 !important;
+  padding: .42em 1.4em !important;
+  border-radius: 2em !important;
+  border: 1px solid var(--ice) !important;
+  background: #142b5b !important;
+  color: white !important;
+  font: 600 .97em/1.3 var(--type) !important;
+  opacity: 1 !important;
+}
+.app-shell[data-route="dashboard"] .bwp-side-card{
+  display: grid !important;
+  gap: .35em !important;
+  padding: 1em 2em !important;
+}
+.app-shell[data-route="dashboard"] .bwp-side-card small{
+  font-size: 1.15em !important;
+}
+.app-shell[data-route="dashboard"] .bwp-side-card strong{
+  font-size: 1.45em !important;
+}
+.app-shell[data-route="dashboard"] .bwp-side-card :is(div,em){
+  color: white !important;
+  font-size: 1em !important;
+}
+.app-shell[data-route="dashboard"] .bwp-side-card svg{
+  color: #52ffb7 !important;
+}
+.app-shell[data-route="dashboard"] .bwp-main{
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1.35em !important;
+  padding: 1.3em 1.55em !important;
+}
+.app-shell[data-route="dashboard"] .night-rest{
+  background: linear-gradient(#122656 0%,#152553 45%,transparent 61%) padding-box,url('/assets/hue-night/lotus.webp') center bottom/100% 56% no-repeat padding-box,linear-gradient(#102658,#142455 40%,#192654) padding-box,var(--rim) border-box !important;
+}
+.app-shell[data-route="dashboard"] .night-rest :is(.bwp-agenda,.bwp-subheading){
+  display: none !important;
+}
+.app-shell[data-route="dashboard"] .bwp-next{
+  align-items: flex-start !important;
+  flex-wrap: wrap !important;
+  gap: .85em !important;
+}
+.app-shell[data-route="dashboard"] .bwp-next>div{
+  flex: 1 !important;
+  min-width: 65% !important;
+}
+.app-shell[data-route="dashboard"] .bwp-next strong{
+  font-weight: 650 !important;
+  font-size: 1.1em !important;
+  margin: .6em 0 .4em !important;
+}
+.app-shell[data-route="dashboard"] .bwp-toolbar{
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: .4em !important;
+}
+.app-shell[data-route="dashboard"] .bwp-filter-group{
+  background: none !important;
+  display: flex !important;
+  gap: .4em !important;
+  flex-wrap: wrap !important;
+  padding: 0 !important;
+}
+.app-shell[data-route="dashboard"] :is(.bwp-tab,.bwp-row,.bwp-search,.bwp-empty){
+  background: #10234bef !important;
+  color: white !important;
+  border: 1px solid #89abde !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: .7em !important;
+  font: 600 1em/1.3 var(--type) !important;
+}
+.app-shell[data-route="dashboard"] :is(.bwp-tab,.bwp-row,.bwp-empty,.bwp-search,.bwp-subheading) :is(strong,small,span,input,b,p){
+  color: white !important;
+  background: transparent !important;
+}
+.app-shell[data-route="dashboard"] .bwp-agenda{
+  height: auto !important;
+  max-height: 18em !important;
+  overflow: auto !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-compact{
+  display: flex !important;
+  flex-direction: column !important;
+  gap: .58em !important;
+  padding: 1em 1.3em !important;
+  --av-thpt-ink: white !important;
+  --av-thpt-red: #ffa89d !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-emblem{
+  color: white !important;
+  background: none !important;
+  filter: drop-shadow(0 0 4px red) !important;
+  width: 3.7em !important;
+  height: auto !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-section-title{
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  border-left: 2px solid #ffb9a1 !important;
+  padding-left: .75em !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-section-title :is(strong,button){
+  color: white !important;
+  font: 650 1em/1.3 var(--type) !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-modules{
+  flex: 1 1 18em !important;
+  overflow: auto !important;
+  min-height: 0 !important;
+  max-height: 20em !important;
+  padding: 0 !important;
+  scrollbar-width: thin !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-module-grid{
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  gap: .48em !important;
+  align-items: stretch !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-module{
+  display: grid !important;
+  grid-template-columns: 1.65em minmax(0,1fr) 1.4em !important;
+  gap: .65em !important;
+  align-items: center !important;
+  height: auto !important;
+  min-height: 3.95em !important;
+  margin: 0 !important;
+  padding: .38em .65em !important;
+  background: linear-gradient(125deg,#283258,#121f4b) !important;
+  box-shadow: inset 0 0 1em #928dff66 !important;
+  border: 1px solid #93bcff !important;
+  color: white !important;
+  border-radius: .95em !important;
+  font: 500 .95em/1.22 var(--type) !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-module :is(.av-thpt-module-icon,svg){
+  background: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  color: white !important;
+  filter: drop-shadow(0 0 4px #ff2733) !important;
+}
+.app-shell[data-route="dashboard"] :is(.av-thpt-module,.av-thpt-library-link) :is(small,strong){
+  display: block !important;
+  color: white !important;
+  line-height: 1.22 !important;
+  font-size: 1em !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-module strong{
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  overflow: hidden !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-library-link{
+  border-radius: 1em !important;
+  padding: .65em 1.2em !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-library-link svg:last-child{
+  margin-left: auto !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable.is-dashboard{
+  padding: 1.1em 1.45em !important;
+  margin: 1.25em 0 !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable :is(h3,h4,strong,small,button,select,a,p,span,summary,div){
+  color: white !important;
+  border-color: #547db7 !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable :is(.pek-timetable-heading,.pek-timetable-toolbar,.pek-filters,.pek-session,.pek-day h3,.pek-session h4,.pek-history){
+  background: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable.is-dashboard .pek-timetable-toolbar{
+  margin: .8em 0 1em !important;
+  gap: 1em !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable :is(select,button,.pek-control,.pek-segments,.pek-week-nav,.pek-day-tabs){
+  background: linear-gradient(#23386a,#081940) !important;
+  box-shadow: inset 0 -.25em .75em #547aff57 !important;
+  border-radius: 2em !important;
+  font: 600 1em/1.25 var(--type) !important;
+  min-height: 2.45em !important;
+  height: auto !important;
+  border: 1px solid #76a5e3 !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable select{
+  padding: .4em 1em !important;
+  color-scheme: dark !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable option{
+  color: white !important;
+  background: #182959 !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable :is(.pek-week-nav,.pek-segments) button{
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable :is(.pek-segments,.pek-day-tabs) button[aria-pressed=true]{
+  background: #9e0e19 !important;
+  border: 1px solid white !important;
+  box-shadow: var(--fire) !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable :is(.pek-week-nav,.pek-segments,.pek-filters){
+  padding: 0 !important;
+  font-size: 1em !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable-grid:not(.is-day){
+  display: grid !important;
+  grid-template-columns: repeat(6,minmax(0,1fr)) !important;
+  gap: 1em !important;
+}
+.app-shell[data-route="dashboard"] .pek-day{
+  border-radius: 1.45em !important;
+  padding: .68em .56em !important;
+  border: 1px solid #90c7ff !important;
+  background: linear-gradient(120deg,#121e52,#062351) !important;
+  box-shadow: inset 0 0 1.6em #167dfe77,0 0 .7em #007bff55 !important;
+  overflow: visible !important;
+}
+.app-shell[data-route="dashboard"] .pek-day.is-today{
+  background: linear-gradient(#9c1226,#161944 22%,#1a173e 72%,#803148) !important;
+  border: 1.5px solid #fff !important;
+  box-shadow: var(--fire) !important;
+}
+.app-shell[data-route="dashboard"] .pek-day h3{
+  justify-content: center !important;
+  font: 750 1.23em/1.5 var(--type) !important;
+}
+.app-shell[data-route="dashboard"] .pek-day h3 svg{
+  display: none !important;
+}
+.app-shell[data-route="dashboard"] .pek-day .pek-session{
+  border-top: 1px solid #4870a5 !important;
+  margin-top: .35em !important;
+}
+.app-shell[data-route="dashboard"] .pek-day .pek-session h4{
+  font: 700 1.12em/1.6 var(--type) !important;
+}
+.app-shell[data-route="dashboard"] .pek-day .pek-period{
+  display: grid !important;
+  grid-template-columns: 1.8em 1fr !important;
+  gap: .25em !important;
+  padding: 0 !important;
+  margin: .16em 0 !important;
+  min-height: 0 !important;
+  font-size: 1em !important;
+}
+.app-shell[data-route="dashboard"] .pek-day .pek-period>span,.app-shell[data-route="dashboard"] .pek-period .pek-cell{
+  padding: .18em .4em !important;
+  min-height: 1.75em !important;
+  background: #0b214599 !important;
+  border: 1px solid #33588f !important;
+  border-radius: .5em !important;
+  font: 650 .94em/1.22 var(--type) !important;
+}
+.app-shell[data-route="dashboard"] .pek-period .pek-cell:not(.is-empty){
+  background: var(--tone,#154da9) !important;
+  border-color: #c8e2ff !important;
+  box-shadow: inset 0 0 .7em #ffffff44,0 0 .7em var(--tone,#238bff) !important;
+}
+.app-shell[data-route="dashboard"] .pek-cell strong{
+  font: inherit !important;
+}
+.app-shell[data-route="dashboard"] .pek-cell.tone-pink{
+  --tone: #a81e68 !important;
+}
+.app-shell[data-route="dashboard"] .pek-cell:is(.tone-green,.tone-teal){
+  --tone: #00613e !important;
+}
+.app-shell[data-route="dashboard"] .pek-cell.tone-violet{
+  --tone: #5926b3 !important;
+}
+.app-shell[data-route="dashboard"] .pek-cell.tone-sand{
+  --tone: #985514 !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable :is(.pek-timetable-notice,.pek-sync-progress,.pek-timetable-empty,.pek-history button){
+  background: #1b3059 !important;
+  color: white !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable .pek-history{
+  margin-top: .85em !important;
+  font-size: 1em !important;
+}
+.app-shell[data-route="dashboard"] .av-dashboard-babadum:not(.is-expanded):not(:fullscreen){
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+.app-shell[data-route="dashboard"] .av-dashboard-babadum[data-collapsed=false]:not(.is-expanded):not(:fullscreen){
+  height: clamp(380px,46vw,680px) !important;
+}
+.app-shell[data-route="dashboard"] .av-dashboard-babadum .av-bd-header{
+  padding: .6em 1.5em !important;
+  border-bottom: 1px solid #8ea2d4 !important;
+  background: none !important;
+}
+.app-shell[data-route="dashboard"] .av-bd-header :is(.av-bd-title,.av-bd-description,.av-bd-actions button,.av-bd-actions a){
+  color: white !important;
+  font-size: 1em !important;
+}
+.app-shell[data-route="dashboard"] .av-bd-header .av-bd-title{
+  font-size: 1.35em !important;
+}
+.app-shell[data-route="dashboard"] .av-bd-header .av-bd-icon{
+  font-size: .62em !important;
+}
+.app-shell[data-route="dashboard"] .av-bd-header :is(.av-bd-menu,.av-bd-actions button,.av-bd-actions a){
+  background: #182b56 !important;
+  border-color: #7ca7e4 !important;
+}
+.app-shell[data-route="dashboard"] .night-book{
+  display: block !important;
+  width: 100% !important;
+  aspect-ratio: 960/114 !important;
+  cursor: pointer !important;
+  border: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 0 1.75em 1.75em !important;
+  background: url('/assets/hue-night/book.webp') center/cover !important;
+  font: inherit !important;
+}
+.app-shell[data-route="dashboard"] .night-book:hover{
+  filter: brightness(1.15) !important;
+}
+.app-shell[data-route="dashboard"] .dnh{
+  position: relative !important;
+  margin-top: 2.95em !important;
+  padding: 1.25em 1.45em !important;
+  overflow: visible !important;
+}
+.app-shell[data-route="dashboard"] .dnh::before{
+  content: "03 / BRIEFING" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: auto auto calc(100% + .38em) .6em !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  text-shadow: 0 0 7px #ff5343 !important;
+  color: white !important;
+  font: 700 1.15em/1.3 var(--type) !important;
+  letter-spacing: .055em !important;
+  transform: none !important;
+}
+.app-shell[data-route="dashboard"] .dnh :is(.dnh-list,.dnh-grid,.dnh-featured-copy,.dnh-story-copy){
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+.app-shell[data-route="dashboard"] .dnh .dnh-list{
+  display: grid !important;
+  gap: .55em !important;
+  padding: 0 !important;
+}
+.app-shell[data-route="dashboard"] .dnh .dnh-icon{
+  color: white !important;
+  background: #ad1734 !important;
+  box-shadow: 0 0 1em #f33753ad !important;
+}
+.app-shell[data-route="dashboard"] .dnh .dnh-grid{
+  padding: 0 !important;
+  align-items: stretch !important;
+}
+.app-shell[data-route="dashboard"] .dnh .dnh-featured{
+  align-self: stretch !important;
+}
+.app-shell[data-route="dashboard"] .dnh .dnh-featured-media{
+  border-radius: 1.1em !important;
+}
+.app-shell[data-route="dashboard"] .dnh .dnh-story{
+  margin: 0 !important;
+  border-radius: 1em !important;
+}
+.app-shell[data-route="dashboard"] .dnh-head{
+  padding: 0 !important;
+  margin-bottom: 1em !important;
+  background: none !important;
+  border: none !important;
+}
+.app-shell[data-route="dashboard"] .dnh-head :is(h2,span,p,button){
+  color: white !important;
+  font-size: 1em !important;
+}
+.app-shell[data-route="dashboard"] .dnh-head :is(.dnh-tabs,.dnh-view-all){
+  background: #172859 !important;
+  border: 1px solid #7697dd !important;
+  border-radius: 2em !important;
+}
+.app-shell[data-route="dashboard"] .dnh-grid{
+  display: grid !important;
+  grid-template-columns: 1.5fr 1fr !important;
+  gap: 1.25em !important;
+}
+.app-shell[data-route="dashboard"] .dnh-featured,.app-shell[data-route="dashboard"] .dnh-story{
+  display: grid !important;
+  grid-template-columns: 64% 1fr !important;
+  background: linear-gradient(110deg,#fff,#eee4f2) !important;
+  color: #0c1636 !important;
+  border: 1px solid white !important;
+  border-radius: 1.4em !important;
+  overflow: hidden !important;
+  min-height: 0 !important;
+  font: var(--unit)/1.35 var(--type) !important;
+  padding: .3em !important;
+}
+.app-shell[data-route="dashboard"] .dnh-featured-media{
+  height: 100% !important;
+  min-height: 16em !important;
+  aspect-ratio: auto !important;
+}
+.app-shell[data-route="dashboard"] .dnh-featured-copy{
+  padding: 1em !important;
+}
+.app-shell[data-route="dashboard"] .dnh-featured-copy strong{
+  font-size: 1.34em !important;
+}
+.app-shell[data-route="dashboard"] .dnh-story{
+  grid-template-columns: 20% 1fr !important;
+  border-radius: 1em !important;
+}
+.app-shell[data-route="dashboard"] .dnh-story-media{
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 4em !important;
+}
+.app-shell[data-route="dashboard"] .dnh-story-copy strong{
+  font-size: 1.05em !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer{
+  background: url('/assets/hue-night/river.webp') center bottom/100% auto no-repeat,linear-gradient(#151f49,#17295c 65%,#754660) !important;
+  padding-bottom: 6vw !important;
+  border-top: 1px solid #7279bf !important;
+  color: white !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer :is(p,h2,h3,h4,li,a,span,strong,small){
+  color: white !important;
+}
+.app-shell[data-route="dashboard"] .gd-shell :focus-visible{
+  outline: 2px solid #ffde81 !important;
+  outline-offset: 2px !important;
+}
+.app-shell[data-route="dashboard"] .bwp:not(.bwp-with-practice) .night-rest{
+  background-size: 100% 100%,auto 58%,100% 100%,100% 100% !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer{
+  --av-foot-ink: white !important;
+  --av-foot-paper: transparent !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer::after,.app-shell[data-route="dashboard"] .hue-footer-grid::before{
+  display: none !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer :is(.av-footer-rail,.av-footer-details,.hue-footer-grid,.hue-credit button,.av-footer-wordmark){
+  background: none !important;
+  color: white !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer :is(.hue-profile,.hue-qualifications,.hue-partners){
+  border-color: #738ac4 !important;
+}
+.app-shell[data-route="dashboard"] .bwp-side-card>div{
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+}
+.app-shell[data-route="dashboard"] .bwp-layout{
+  grid-template-rows: auto !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-findbar{
+  color: white !important;
+  background: #112550 !important;
+  border-color: #7898d9 !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-findbar input{
+  color: white !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-findbar input::placeholder{
+  color: #c5dcff !important;
+}
+.app-shell[data-route="dashboard"] .bwp-agenda{
+  flex: 1 1 auto !important;
+}
+.app-shell[data-route="dashboard"] .bwp-row-copy{
+  min-width: 0 !important;
+}
+.app-shell[data-route="dashboard"] .bwp-next>button{
+  color: white !important;
+  background: #193672 !important;
+}
+.app-shell[data-route="dashboard"] .bwp-mini-header button:disabled{
+  opacity: .45 !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable .pek-week-nav span{
+  color: white !important;
+  font-size: 1em !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable .pek-updated{
+  background: #0a2d49 !important;
+  color: #acffdf !important;
+}
+.app-shell[data-route="dashboard"] .pek-day .pek-cell small{
+  color: #d7ecff !important;
+}
+.app-shell[data-route="dashboard"] .night-focus:hover,.app-shell[data-route="dashboard"] .av-thpt-module:hover{
+  border-color: white !important;
+  box-shadow: inset 0 0 .95em #5482ce,0 0 .6em #469fff !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__primary > :is(button,a)::before{
+  background: none !important;
+  box-shadow: none !important;
+  opacity: 0 !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__primary > .brian-nav__dashboard-tab[aria-current=page]{
+  background: linear-gradient(180deg,#ec291f,#8a000e) !important;
+  color: white !important;
+  border: 1px solid #ffbb96 !important;
+  box-shadow: var(--fire) !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__primary :is(.brian-nav__reports-copy,.brian-nav__reports-label,.brian-nav__ttcm-tab,.brian-nav__ttcm-tab span){
+  color: white !important;
+  -webkit-text-fill-color: white !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__primary .brian-nav__ttcm-badge{
+  color: white !important;
+  background: #da1932 !important;
+  border: 1px solid #fff !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__account:not(:hover){
+  background: #20294b !important;
+  box-shadow: inset 0 0 1em #5c82bf59 !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__account :is(button,small,span,strong){
+  -webkit-text-fill-color: white !important;
+}
+.app-shell[data-route="dashboard"] .bwp-top .bwp-heading h2,.app-shell[data-route="dashboard"] .pek-timetable .pek-title-group h2{
+  font-size: clamp(16px,1.68vw,26px) !important;
+  letter-spacing: .015em !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-compact .av-thpt-section-title strong{
+  font-size: 1.03em !important;
+  letter-spacing: .01em !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-compact .av-thpt-module-copy :is(strong,small){
+  font-size: .96em !important;
+  line-height: 1.23 !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-compact .av-thpt-module-copy small{
+  color: #d6e6ff !important;
+  margin-top: .18em !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-compact .av-thpt-module-copy{
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-compact .av-thpt-findbar:is([data-bes-search-bar-removed=true],[aria-hidden=true],:has(input[hidden]),:has(input[data-bes-search-bar-removed=true]),:empty){
+  display: none !important;
+}
+.app-shell[data-route="dashboard"] .bwp-toolbar .bwp-search[data-bes-search-bar-removed=true]{
+  display: none !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__utility-slot :is(button,a),.app-shell[data-route="dashboard"] .brian-nav__utility-slot :is(button,a) span:not(.brian-nav__ttcm-badge){
+  color: white !important;
+  -webkit-text-fill-color: white !important;
+  background: transparent !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__actions{
+  background: linear-gradient(#2a3359,#151f40) !important;
+  border-color: #7287b8 !important;
+  color: white !important;
+  box-shadow: inset 0 0 .6em #91affb38 !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__actions::before{
+  background: none !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__actions :is(strong,small,span,time):not(.brian-nav__popover *):not([role=status]){
+  color: white !important;
+  -webkit-text-fill-color: white !important;
+  text-shadow: none !important;
+}
+.app-shell[data-route="dashboard"] .brian-nav__primary .brian-nav__utility-badge{
+  background: #cc1d35 !important;
+  color: white !important;
+  border: 1px solid #ffbbac !important;
+}
+.app-shell[data-route="dashboard"] .night-month{
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+}
+.app-shell[data-route="dashboard"] .night-month .bwp-days{
+  flex: 1 !important;
+  align-items: center !important;
+}
+.app-shell[data-route="dashboard"] .bwp-next .bwp-next-icon{
+  align-self: flex-start !important;
+}
+.app-shell[data-route="dashboard"] .night-hero .night-intro h1{
+  line-height: 1.18 !important;
+}
+.app-shell[data-route="dashboard"] .night-intro .night-links .night-focus small{
+  text-transform: uppercase !important;
+}
+.app-shell[data-route="dashboard"] .pek-day.is-today{
+  position: relative !important;
+}
+.app-shell[data-route="dashboard"] .pek-day.is-today::before{
+  content: "" !important;
+  position: absolute !important;
+  top: -.8em !important;
+  left: calc(50% - .88em) !important;
+  width: 1.76em !important;
+  height: 1.14em !important;
+  background: linear-gradient(#fffdac,#ff9616) !important;
+  clip-path: polygon(0 12%,27% 48%,50% 0,73% 48%,100% 12%,85% 100%,15% 100%) !important;
+  pointer-events: none !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable-grid:not(.is-day){
+  padding-top: .25em !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer :is(.av-footer-rail,.av-footer-details-inner,.av-footer-rail-brand)::before,.app-shell[data-route="dashboard"] .hue-footer :is(.av-footer-rail,.av-footer-details-inner,.av-footer-rail-brand)::after,.app-shell[data-route="dashboard"] .hue-footer::before{
+  display: none !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer .hue-credit{
+  background: transparent !important;
+  color: white !important;
+}
+@media(min-width:981px){
+.app-shell[data-route="dashboard"] .pek-timetable-grid:not(.is-day) .pek-day{
+  display: block !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable:has(.pek-timetable-grid:not(.is-day)) .pek-day-tabs{
+  display: none !important;
+}
+}
+@media(max-width:980px){
+.app-shell[data-route="dashboard"] .bwp-with-practice .bwp-layout,.app-shell[data-route="dashboard"] .bwp-layout{
+  grid-template-columns: 36% minmax(0,1fr) !important;
+  gap: 1em !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-compact{
+  grid-column: 1/-1 !important;
+}
+.app-shell[data-route="dashboard"] .night-intro{
+  width: 64% !important;
+}
+.app-shell[data-route="dashboard"] .night-hero{
+  padding-bottom: 5% !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable-grid:not(.is-day){
+  grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+}
+.app-shell[data-route="dashboard"] .dnh-grid{
+  grid-template-columns: 1fr !important;
+}
+}
+@media(max-width:670px){
+.app-shell[data-route="dashboard"] .gd-shell{
+  width: 93% !important;
+}
+.app-shell[data-route="dashboard"] .night-mast{
+  margin: 0 -3.6% 1em !important;
+}
+.app-shell[data-route="dashboard"] .night-hero{
+  padding: 7.5em 4% 1em !important;
+  gap: 1em !important;
+  align-items: flex-start !important;
+}
+.app-shell[data-route="dashboard"] .night-hero.has-panorama-default-art::before{
+  inset: 0 0 auto !important;
+  height: 11em !important;
+  background-size: auto 100% !important;
+}
+.app-shell[data-route="dashboard"] .night-intro{
+  flex: 1 !important;
+  width: auto !important;
+}
+.app-shell[data-route="dashboard"] .night-hero.has-panorama-default-art::after{
+  display: none !important;
+}
+.app-shell[data-route="dashboard"] .night-hero .av-panorama-bridge{
+  display: none !important;
+}
+.app-shell[data-route="dashboard"] .night-intro h1{
+  font-size: clamp(24px,7vw,36px) !important;
+}
+.app-shell[data-route="dashboard"] .night-links{
+  margin-left: -6.4em !important;
+  gap: .55em !important;
+}
+.app-shell[data-route="dashboard"] .night-focus{
+  padding: .8em !important;
+  gap: .5em !important;
+}
+.app-shell[data-route="dashboard"] .night-focus svg:last-child{
+  display: none !important;
+}
+.app-shell[data-route="dashboard"] .bwp-top{
+  padding: 0 .25em 1em !important;
+  gap: .6em !important;
+}
+.app-shell[data-route="dashboard"] .bwp-heading{
+  gap: .6em !important;
+}
+.app-shell[data-route="dashboard"] .bwp-heading h2,.app-shell[data-route="dashboard"] .pek-title-group h2{
+  font-size: 1.24em !important;
+}
+.app-shell[data-route="dashboard"] .bwp-open-all{
+  padding: .7em !important;
+  gap: .3em !important;
+  flex: none !important;
+}
+.app-shell[data-route="dashboard"] .bwp-with-practice .bwp-layout,.app-shell[data-route="dashboard"] .bwp-layout,.app-shell[data-route="dashboard"] .dnh-featured{
+  grid-template-columns: minmax(0,1fr) !important;
+}
+.app-shell[data-route="dashboard"] .bwp-day,.app-shell[data-route="dashboard"] .bwp-day span{
+  height: 2.65em !important;
+  width: 2.65em !important;
+}
+.app-shell[data-route="dashboard"] .bwp-side-card{
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+.app-shell[data-route="dashboard"] .bwp-main.night-rest{
+  min-height: 83vw !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable-grid:not(.is-day){
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable .pek-timetable-heading{
+  flex-wrap: wrap !important;
+  gap: 1em !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable .pek-timetable-actions{
+  flex-wrap: wrap !important;
+}
+.app-shell[data-route="dashboard"] .night-book{
+  min-height: 8em !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-module{
+  padding: .55em !important;
+  gap: .35em !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer{
+  padding-bottom: 12vw !important;
+  background-size: auto 12vw,cover !important;
+}
+}
+}
