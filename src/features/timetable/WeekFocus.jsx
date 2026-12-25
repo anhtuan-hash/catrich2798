@@ -5,7 +5,7 @@ import {dateAt} from './syncClient.mjs';
 import {DAYS,tone,shortSubject,teacherLabel,mergePeriods,periodLabel,countPeriods,teamGroups,freePeriods} from './week-focus.mjs';
 import './week-focus.css';
 
-export default function WeekFocus({data,kind,current,slots,mode,day,setDay,todayDay,language='vi'}){
+export default function WeekFocus({data,kind,current,slots,mode,day,setDay,todayDay,language='vi',modal=false}){
  const vi=language==='vi',t=(a,b)=>vi?a:b;
  const [teacherFilter,setTeacherFilter]=useState('');
  const classes=useMemo(()=>new Set(data.entities.filter(e=>e.kind==='class').map(e=>e.name)),[data]);
@@ -24,6 +24,8 @@ export default function WeekFocus({data,kind,current,slots,mode,day,setDay,today
  const get=(d,s)=>grouped.get(d+s)||[];
  const total=(d,s)=>kind==='team'?get(d,s).reduce((n,g)=>n+countPeriods(g.groups),0):countPeriods(get(d,s));
  const dayName=d=>vi?'T'+d:['Mon','Tue','Wed','Thu','Fri','Sat'][d-2];
+ const fullDay=d=>vi?['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][d-2]:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d-2];
+ const selectedDate=dateAt(data.week.name,day);
  const date=d=>dateAt(data.week.name,d)?.toLocaleDateString(vi?'vi-VN':'en-GB',{day:'2-digit',month:'2-digit',timeZone:'UTC'})||'';
  const sessionName=s=>s==='S'?t('Sáng','Morning'):t('Chiều','Afternoon');
  const countText=n=>n+' '+t('tiết','periods');
@@ -35,14 +37,14 @@ export default function WeekFocus({data,kind,current,slots,mode,day,setDay,today
  return <div className="wf-root">
   {mode==='week'?<div className="wf-week-scroll" tabIndex={0} aria-label={t('Tổng quan cả tuần','Week overview')}>
    <div className="wf-week">
-    <div aria-hidden="true"/>{DAYS.map(d=><button type="button" className="wf-date" key={d} aria-current={todayDay===d?'date':undefined} aria-pressed={day===d} onClick={()=>setDay(d)}><strong>{dayName(d)}</strong> <span>{date(d)}</span></button>)}
+    <div aria-hidden="true"/>{DAYS.map(d=><button type="button" className="wf-date" key={d} aria-current={todayDay===d?'date':undefined} aria-pressed={day===d} onClick={()=>setDay(d)}><strong>{modal?fullDay(d):dayName(d)}</strong> <span>{modal?date(d).replace(/\//g,'-'):date(d)}</span></button>)}
     {['S','C'].map(s=><React.Fragment key={s}><div className="wf-session-label">{sessionIcon(s)}<strong>{sessionName(s)}</strong></div>{DAYS.map(d=><button type="button" key={d+s} className={'wf-day-strip'+(day===d?' is-selected':'')} aria-label={dayName(d)+' '+sessionName(s)+': '+countText(total(d,s))+(kind==='team'?'':get(d,s).map(g=>' · '+periodLabel(g)+' '+g.raw).join(''))} onClick={()=>setDay(d)}>
      {kind==='team'?<span className={'wf-team-total'+(total(d,s)?' has-lessons':'')}><strong>{total(d,s)}</strong> {t('tiết','periods')}<span className="wf-load" aria-hidden="true">{get(d,s).filter(g=>g.groups.length).map(g=><i key={g.index} style={{flex:countPeriods(g.groups),background:['#b6d9c1','#a9c7e6','#d7c8ec','#eac3cb','#e9d4ac'][g.index%5]}}/>)}</span></span>:get(d,s).length?get(d,s).map(g=>chip(g,true)):<span className="wf-empty">{t('Không có tiết','No lessons')}</span>}
     </button>)}</React.Fragment>)}
    </div>
   </div>:daysNav}
   <div className="wf-detail">
-   <div className="wf-focus-date"><strong>{dayName(day)}</strong><b>{date(day)}</b><span>{t('Chi tiết ngày','Day detail')}</span></div>
+   <div className="wf-focus-date">{modal&&selectedDate?<><strong>{String(selectedDate.getUTCDate()).padStart(2,'0')}</strong><b>{fullDay(day)} · {t('Tháng','Month')} {selectedDate.getUTCMonth()+1}</b></>:<><strong>{dayName(day)}</strong><b>{date(day)}</b></>}<span>{t('Chi tiết ngày','Day detail')}</span></div>
    <div className="wf-detail-body">
     {kind==='team'&&<div className="wf-team-filter"><strong>{current?.name}</strong><select aria-label={t('Lọc giáo viên','Filter teacher')} value={teacherFilter} onChange={e=>setTeacherFilter(e.target.value)}><option value="">{t('Tất cả giáo viên','All teachers')}</option>{current?.columns.map((name,i)=><option key={i} value={String(i)}>{name}</option>)}</select></div>}
     <div className="wf-detail-sessions">

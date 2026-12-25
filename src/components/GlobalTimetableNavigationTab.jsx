@@ -75,7 +75,7 @@ function TimetableDialog({ currentUser, language, closing, onClose, onClosed, mo
       </button>
       <AppErrorBoundary compact scope="global-timetable" label={vi ? 'thời khóa biểu' : 'timetable'}>
         <Suspense fallback={<div className="pek-timetable-modal__loading" role="status">{vi ? 'Đang tải thời khóa biểu…' : 'Loading timetable…'}</div>}>
-          <TimetablePage currentUser={currentUser} language={language} embedded />
+          <TimetablePage currentUser={currentUser} language={language} embedded modal />
         </Suspense>
       </AppErrorBoundary>
     </dialog>,
