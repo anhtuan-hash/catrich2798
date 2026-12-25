@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {normalizeStudy,newStudy,currentCycle,phases,completePhase,reopen,reportSections,studyView,studyTaskRows,newCycle} from '../public/observe-preview/lesson-study.js';
+import {wordStudyReport,excelWorkbook} from '../public/observe-preview/office.js';
+const old=normalizeStudy({id:'x',title:'Legacy',question:'Why?',owner:'Teacher',note:'Keep',stage:5});
+assert.equal(old.note,'Keep');assert.equal(old.stage,5);assert.equal(currentCycle(old).phases.filter(p=>p.done).length,0);
+assert.equal(currentCycle(old).phases[0].fields.question,'Why?');
+const x=newStudy({title:'<script>',question:'Question',owner:'Teacher'},'2026-12-25'),c=currentCycle(x);
+assert.ok(completePhase(c,5));assert.ok(completePhase(c,0));
+for(let i=0;i<6;i++){for(const [k] of phases[i][2])c.phases[i].fields[k]=k==='date'?'2026-12-25':'Evidence';assert.equal(completePhase(c,i),'');}
+assert.equal(normalizeStudy(x).cycles[0].phases.filter(p=>p.done).length,6);
+reopen(c,3);assert.equal(c.phases.filter(p=>p.done).length,3);
+x.tasks=[{id:'task',title:'Deadline',owner:'Teacher',due:'2026-12-24',done:false}];
+assert.equal(studyTaskRows([x],'2026-12-25').length,1);
+x.archived=true;assert.equal(studyTaskRows([x],'2026-12-25').length,0);
+x.cycles.push(newCycle('Next'));assert.equal(normalizeStudy(x).cycles.length,2);
+const html=studyView({studies:[x],sessions:[],ui:{screen:'detail',id:x.id},editable:true,today:'2026-12-25'});
+assert.ok(html.includes('&lt;script&gt;'));assert.ok(html.includes('disabled'));
+const sections=reportSections(x);assert.ok(sections.length>10);
+assert.equal(wordStudyReport(sections)[0],80);assert.equal(excelWorkbook([['Study',[['test']]]])[0],80);
+console.log('PASS legacy migration, strict stage completion, reopen, cycles, archive, reminders, escaping, export');

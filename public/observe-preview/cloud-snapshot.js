@@ -1,3 +1,4 @@
+import {normalizeStudies} from './lesson-study.js';
 // Only text/structured observation data syncs; local attachments and roles stay on the device.
 import {indicators,skillSets} from './rubrics.js';
 const criterionCodes=new Set(indicators.map(x=>x.code));
@@ -17,7 +18,8 @@ export function sanitizeSnapshot(raw){
   return {...Object.fromEntries(stringKeys.map(k=>[k,s[k]])),ratings,skills:Object.fromEntries(Object.entries(s.skills).filter(([k,v])=>/^\d+$/.test(k)&&text(v))),counts:Object.fromEntries(Object.entries(s.counts).filter(([k,v])=>text(k)&&num(v))),talk:{...s.talk},events,elapsed:s.elapsed,startedAt:null,activeTalk:null,talkStarted:null,attachments:[]};
  });
  function list(name,keys){return raw[name].map(x=>{if(!obj(x)||!keys.every(k=>text(x[k])))throw Error('Dữ liệu chuyên môn không hợp lệ.');return Object.fromEntries(keys.map(k=>[k,x[k]]));});}
- const studies=list('studies',['id','title','question','owner','note']).map((x,i)=>({...x,stage:Math.max(0,Math.min(5,Math.floor(Number(raw.studies[i].stage)||0)))}));
+ list('studies',['id','title','question','owner','note']);
+ const studies=normalizeStudies(raw.studies);
  const growth=list('growth',['id','title','date','evidence']).map((x,i)=>({...x,done:raw.growth[i].done===true}));
  const custom=list('custom',['id','title','note']);
  const audit=raw.audit.filter(x=>obj(x)&&['at','role','action','detail'].every(k=>text(x[k]))).map(x=>({at:x.at,role:x.role,action:x.action,detail:x.detail}));
