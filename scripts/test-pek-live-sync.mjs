@@ -102,3 +102,54 @@ const dash=readFileSync(new URL('../src/pages/WorkDashboard.jsx',import.meta.url
 assert.ok(dash.indexOf('<DashboardWorkPlanner')<dash.indexOf('<DashboardTimetable'));
 assert.ok(dash.indexOf('<DashboardTimetable')<dash.indexOf('<DashboardBaBaDum key'));
 console.log('PASS: source parser, newest publication, batch integrity, cancel/reject, duplicate fingerprint, Vietnam dates, API and Dashboard integration.');
+
+
+// Shared publishing is based on database roles, not the viewer's private
+// snapshot or a claimed client role. A later active role overrides profile.
+const {publisherIds,isPublisher,validateShared,sharedList,sharedRead,publishShared}=await import('../server/api/_pekShared.mjs');
+const {nextSharedVersion}=await import('../src/features/timetable/syncClient.mjs');
+const norm=role=>['admin','department_head'].includes(role)?role:'teacher';
+const persons=[
+  {id:'admin',role:'admin',approved:true},
+  {id:'head',role:'teacher',approved:true},
+  {id:'teacher',role:'teacher',approved:true},
+  {id:'demoted',role:'admin',approved:true},
+  {id:'pending',role:'admin',approved:false},
+  {id:'locked',role:'admin',approved:true,must_change_password:true}
+];
+const assigned=[{user_id:'head',role:'department_head',active:true},{user_id:'demoted',role:'teacher',active:true},{user_id:'demoted',role:'admin',active:true},{user_id:'teacher',role:'admin',active:false}];
+assert.deepEqual(publisherIds(persons,assigned,norm),['admin','head']);
+assert.equal(isPublisher('teacher'),false);
+assert.equal(isPublisher('department_head'),true);
+assert.equal(validateShared(snapshot),snapshot);
+assert.throws(()=>validateShared({...snapshot,records:snapshot.records.slice(1)}));
+const v1={id:'a',week_label:'TKB - Ngày áp dụng: 21/12/2026',exported_at:'2026-12-25T01:00:00Z'};
+const v2={id:'b',week_label:'TKB - Ngày áp dụng: 28/12/2026',exported_at:'2026-12-25T02:00:00Z'};
+const v3={...v2,id:'c',exported_at:'2026-12-25T03:00:00Z'};
+assert.equal(nextSharedVersion([v2,v1],[],'').id,'b');
+assert.equal(nextSharedVersion([v3,v2,v1],[v2,v1],'b').id,'c');
+assert.equal(nextSharedVersion([v3,v2,v1],[v2,v1],'a').id,'a');
+assert.equal(nextSharedVersion([v3,v2,v1],[v2,v1],'missing').id,'c');
+const sharedId='00000000-0000-0000-0000-000000000001',privateId='00000000-0000-0000-0000-000000000002';
+const stored=[{id:sharedId,owner_id:'admin',payload:snapshot,week_id:snapshot.week.id},{id:privateId,owner_id:'teacher',payload:snapshot,week_id:snapshot.week.id}];
+function mockDb(){
+  return {from(table){
+    assert.equal(table,'pek_timetable_snapshots');let rows=stored,inserted=null,projection='';
+    const q={select(p){projection=p;return q;},in(k,ids){rows=rows.filter(r=>ids.includes(r[k]));return q;},contains(k,v){assert.equal(k,'payload');assert.deepEqual(v.scope,['teacher','class']);return q;},eq(k,v){rows=rows.filter(r=>r[k]===v);return q;},order(){return q;},limit(){return q;},maybeSingle(){return Promise.resolve({data:rows[0]||null});},insert(value){inserted=value;return q;},single(){assert.equal(inserted.owner_id,'head');return Promise.resolve({data:{id:sharedId}});},then(resolve){resolve({data:rows.map(r=>projection==='id,week_id,week_label,exported_at'?{id:r.id,week_id:r.week_id}:r)});}};
+    return q;
+  }};
+}
+const db=mockDb();
+assert.deepEqual((await sharedList(db,['admin','head'])).map(r=>r.id),[sharedId]);
+assert.equal((await sharedRead(db,['admin','head'],sharedId)).payload,snapshot);
+await assert.rejects(()=>sharedRead(db,['admin','head'],privateId),e=>e.status===404);
+await assert.rejects(()=>publishShared({role:'teacher',user:{id:'teacher'},client:db},snapshot),e=>e.status===403);
+assert.equal((await publishShared({role:'department_head',user:{id:'head'},client:db},snapshot)).id,sharedId);
+await assert.rejects(()=>publishShared({role:'department_head',user:{id:'head'},client:db},{...snapshot,records:[]}),e=>e.status===400);
+const page=readFileSync(new URL('../src/features/timetable/TimetablePage.jsx',import.meta.url),'utf8');
+assert.ok(page.includes('setInterval(()=>refresh(),30000)'));
+assert.ok(page.includes("action:'shared-list'")&&page.includes("action:'shared-read'")&&page.includes("action:'shared-publish'"));
+assert.ok(!page.includes(".eq('owner_id',owner)")&&!page.includes(".from('pek_timetable_snapshots')"));
+assert.ok(page.includes('{canPublish&&<button className="pek-sync"'));
+assert.ok(handler.indexOf('if(!isPublisher(context.role))')<handler.indexOf('await getCatalog()'));
+console.log('PASS: shared publisher authorization, private row exclusion, complete snapshot validation, historical view retention, shared publish/read, automatic 30s refresh contract.');

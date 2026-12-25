@@ -54,3 +54,11 @@ export function preferredEntity(entities,user){
   const exact=entities.filter(e=>names.includes(normalize(e.name)));
   return exact.length===1?exact[0].id:'';
 }
+
+
+export const sharedHistoryOrder=(a,b)=>(weekStart(b.week_label)?.getTime()||0)-(weekStart(a.week_label)?.getTime()||0)||Date.parse(b.exported_at)-Date.parse(a.exported_at)||String(a.id).localeCompare(String(b.id));
+export function nextSharedVersion(list,previous,selectedId){
+  const latest=[...list].sort(sharedHistoryOrder)[0],previousLatest=[...previous].sort(sharedHistoryOrder)[0];
+  const selected=list.find(r=>r.id===selectedId);
+  return !selected||selectedId===previousLatest?.id?latest:selected;
+}

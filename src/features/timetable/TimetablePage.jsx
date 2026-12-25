@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {CalendarDays,CalendarCheck,RefreshCw,ChevronLeft,ChevronRight,ChevronDown,ExternalLink,CheckCircle2,AlertCircle} from 'lucide-react';
 import {supabase} from '../../utils/supabase.js';
 import {validateSnapshot,slotsFor,teachersFor,displayPeriods,SOURCE} from './model.mjs';
-import {syncFromPek,fingerprint,dateAt,dateKey,todayKey,weekStart,preferredEntity} from './syncClient.mjs';
+import {syncFromPek,fingerprint,dateAt,dateKey,todayKey,preferredEntity,sharedHistoryOrder,nextSharedVersion} from './syncClient.mjs';
 import './timetable.css';
 
 const DAYS=[2,3,4,5,6,7];
@@ -14,7 +14,7 @@ const recordColor=slot=>{
 };
 const shortDate=d=>d?d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',timeZone:'UTC'}):'';
 const dateTime=(v,language)=>new Date(v).toLocaleString(language==='vi'?'vi-VN':'en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Ho_Chi_Minh'});
-const historyOrder=(a,b)=>(weekStart(b.week_label)?.getTime()||0)-(weekStart(a.week_label)?.getTime()||0)||Date.parse(b.exported_at)-Date.parse(a.exported_at);
+const historyOrder=sharedHistoryOrder;
 
 export default function TimetablePage(props){
   // A different account gets a fresh state tree; never reveal the previous
@@ -25,7 +25,9 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
   const vi=language==='vi',t=(a,b)=>vi?a:b,owner=currentUser?.id;
   const [data,setData]=useState(null),[kind,setKind]=useState('teacher'),[entity,setEntity]=useState(''),[mode,setMode]=useState('week'),[day,setDay]=useState(2);
   const [history,setHistory]=useState([]),[selectedId,setSelectedId]=useState(''),[busy,setBusy]=useState('loading'),[progress,setProgress]=useState(null),[notice,setNotice]=useState(''),[failed,setFailed]=useState(false),[collapsed,setCollapsed]=useState(false),[lastCheck,setLastCheck]=useState('');
-  const input=useRef(null),operation=useRef(null),alive=useRef(false);
+  const [canPublish,setCanPublish]=useState(false),[refreshFailed,setRefreshFailed]=useState(false);
+  const input=useRef(null),operation=useRef(null),alive=useRef(false),view=useRef({});
+  view.current={data,history,selectedId,kind,day};
   const today=todayKey();
   const entities=useMemo(()=>data?.entities.filter(e=>e.kind===kind)||[],[data,kind]);
   const current=entities.find(e=>e.id===entity)||entities.find(e=>e.id===preferredEntity(entities,currentUser))||entities[0];
@@ -39,32 +41,63 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
   const weekIndex=weeks.findIndex(r=>r.week_id===data?.week.id);
   const statusTime=lastCheck||data?.exportedAt;
   const setMessage=(text,isError=false)=>{if(alive.current){setNotice(text);setFailed(isError);}};
-  async function rows(){
-    const {data:items,error}=await supabase.from('pek_timetable_snapshots').select('id,week_id,week_label,exported_at').eq('owner_id',owner).order('exported_at',{ascending:false}).limit(120);
-    if(error)throw error;
-    return items||[];
+  async function request(body,signal){
+    const {data:auth,error}=await supabase.auth.getSession();
+    if(error||auth.session?.user?.id!==owner||!auth.session?.access_token)throw new Error(t('Phiên đăng nhập đã hết hạn.','Session expired.'));
+    const res=await fetch('/api/gateway?handler=pek-timetable-sync',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth.session.access_token},body:JSON.stringify(body),signal,cache:'no-store'});
+    const result=await res.json().catch(()=>null);
+    if(!res.ok||!result)throw new Error(result?.error||t('Không thể kết nối Brian.','Could not connect to Brian.'));
+    return result;
   }
-  async function readSnapshot(id){
-    const {data:row,error}=await supabase.from('pek_timetable_snapshots').select('id,payload').eq('owner_id',owner).eq('id',id).single();
-    if(error)throw error;
+  async function rows(signal){
+    const result=await request({action:'shared-list'},signal);
+    if(!Array.isArray(result.rows))throw new Error('Invalid shared timetable list.');
+    if(!signal?.aborted&&alive.current)setCanPublish(result.canPublish===true);
+    return result.rows;
+  }
+  async function readSnapshot(id,signal){
+    const row=await request({action:'shared-read',id},signal);
+    if(row.id!==id)throw new Error('Invalid shared timetable version.');
     return {id:row.id,payload:validateSnapshot(row.payload)};
   }
-  function show(snapshot,id='',keepSelection=false){
+  function show(snapshot,id='',keepSelection=false,preserveDay=false){
     if(!alive.current)return;
     const value=validateSnapshot(snapshot);
     setData(value);setSelectedId(id);setLastCheck('');
     if(!keepSelection){setKind(value.scope.includes('teacher')?'teacher':'class');setEntity('');}
-    else if(!value.scope.includes(kind)){setKind(value.scope[0]);setEntity('');}
-    const d=DAYS.find(x=>dateKey(dateAt(value.week.name,x))===today);setDay(d||2);
+    else if(!value.scope.includes(view.current.kind)){setKind(value.scope[0]);setEntity('');}
+    if(!preserveDay){const d=DAYS.find(x=>dateKey(dateAt(value.week.name,x))===todayKey());setDay(d||2);}
   }
   useEffect(()=>{
-    alive.current=true;const ctl=new AbortController();operation.current=ctl;setBusy('loading');
-    (async()=>{
-      if(!owner||!supabase){setMessage(t('Chưa kết nối tài khoản Brian.','Brian account is not connected.'),true);return;}
-      try{const list=await rows();if(ctl.signal.aborted)return;setHistory(list);const latest=[...list].sort(historyOrder)[0];if(latest){const row=await readSnapshot(latest.id);if(!ctl.signal.aborted)show(row.payload,row.id);}}
-      catch{if(!ctl.signal.aborted)setMessage(t('Chưa tải được lịch đã lưu. Hãy thử đồng bộ lại.','Saved timetable unavailable. Try syncing again.'),true);}
-    })().finally(()=>{if(!ctl.signal.aborted&&alive.current){setBusy('');operation.current=null;}});
-    return()=>{alive.current=false;operation.current?.abort();};
+    alive.current=true;
+    async function refresh(initial=false){
+      if(operation.current||!alive.current||(!initial&&document.visibilityState!=='visible'))return;
+      if(!owner||!supabase){setBusy('');setMessage(t('Chưa kết nối tài khoản Brian.','Brian account is not connected.'),true);return;}
+      const ctl=new AbortController();operation.current=ctl;
+      if(initial)setBusy('loading');
+      try{
+        const list=await rows(ctl.signal);if(ctl.signal.aborted)return;
+        const currentView=view.current;
+        // Follow newly published versions automatically only when the user
+        // was viewing the newest version. Never interrupt historical browsing.
+        const next=nextSharedVersion(list,currentView.history,currentView.selectedId);
+        if(next&&next.id!==currentView.selectedId){
+          const row=await readSnapshot(next.id,ctl.signal);
+          if(ctl.signal.aborted)return;
+          show(row.payload,row.id,!!currentView.data,currentView.data?.week.id===row.payload.week.id);
+        }
+        if(!ctl.signal.aborted){
+          setHistory(list);
+          setRefreshFailed(false);
+        }
+      }catch{if(!ctl.signal.aborted&&alive.current)setRefreshFailed(true);}
+      finally{if(!ctl.signal.aborted&&alive.current){if(initial)setBusy('');if(operation.current===ctl)operation.current=null;}}
+    }
+    refresh(true);
+    const interval=window.setInterval(()=>refresh(),30000);
+    const visible=()=>{if(document.visibilityState==='visible')refresh();};
+    window.addEventListener('focus',visible);document.addEventListener('visibilitychange',visible);
+    return()=>{alive.current=false;window.clearInterval(interval);window.removeEventListener('focus',visible);document.removeEventListener('visibilitychange',visible);operation.current?.abort();operation.current=null;};
   },[owner]);
   async function verifyUser(){
     const {data:auth,error}=await supabase.auth.getUser();if(error||!auth?.user||auth.user.id!==owner)throw new Error(t('Phiên đăng nhập thay đổi. Vui lòng tải lại trang.','Your session changed. Reload the page.'));
@@ -72,16 +105,15 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
   }
   async function saveSnapshot(snapshot,signal){
     await verifyUser();if(signal?.aborted)throw signal.reason;
-    const list=await rows(),latest=list.find(r=>r.week_id===snapshot.week.id);
+    const list=await rows(signal),latest=list.find(r=>r.week_id===snapshot.week.id);
     let chosen=null,unchanged=false;
     if(latest){
-      const row=await readSnapshot(latest.id);
+      const row=await readSnapshot(latest.id,signal);
       if(fingerprint(row.payload)===fingerprint(snapshot)){chosen=row;unchanged=true;}
     }
     if(!chosen){
       if(signal?.aborted)throw signal.reason;
-      const {data:row,error}=await supabase.from('pek_timetable_snapshots').insert({owner_id:owner,week_id:snapshot.week.id,week_label:snapshot.week.name,exported_at:snapshot.exportedAt,payload:snapshot}).select('id').single();
-      if(error)throw error;
+      const row=await request({action:'shared-publish',snapshot},signal);
       chosen={id:row.id,payload:snapshot};
     }
     if(signal?.aborted||!alive.current)return;
@@ -89,22 +121,14 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
     // The saved record is already confirmed; a history refresh failure must
     // not falsely say the sync itself failed.
     setHistory(prev=>[{id:chosen.id,week_id:chosen.payload.week.id,week_label:chosen.payload.week.name,exported_at:chosen.payload.exportedAt},...prev.filter(h=>h.id!==chosen.id)]);
-    setMessage(unchanged?t('Đã kiểm tra · Không có thay đổi mới.','Checked · No changes.'):t('Đã đồng bộ và lưu thời khóa biểu mới.','New timetable synced and saved.'));
-    try{const updated=await rows();if(alive.current&&!signal?.aborted)setHistory(updated);}catch{/* keep confirmed row */}
+    setRefreshFailed(false);setMessage(unchanged?t('Lịch chung đã mới nhất.','Shared timetable is current.'):t('Đã đồng bộ lịch chung cho tất cả giáo viên.','Shared timetable published to all teachers.'));
+    try{const updated=await rows(signal);if(alive.current&&!signal?.aborted)setHistory(updated);}catch{/* keep confirmed row */}
   }
   async function sync(){
-    if(busy||operation.current||!supabase||!owner)return;
+    if(!canPublish||busy||operation.current||!supabase||!owner)return;
     const ctl=new AbortController();operation.current=ctl;setBusy('sync');setProgress(null);setMessage('');setCollapsed(false);
     try{
       await verifyUser();
-      const request=async(body,signal)=>{
-        const {data:auth,error}=await supabase.auth.getSession();
-        if(error||auth.session?.user?.id!==owner||!auth.session?.access_token)throw new Error(t('Phiên đăng nhập đã hết hạn.','Session expired.'));
-        const res=await fetch('/api/gateway?handler=pek-timetable-sync',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth.session.access_token},body:JSON.stringify(body),signal,cache:'no-store'});
-        const result=await res.json().catch(()=>null);
-        if(!res.ok||!result)throw new Error(result?.error||t('Không thể kết nối nguồn PEK.','Could not connect to PEK.'));
-        return result;
-      };
       const snapshot=await syncFromPek({request,signal:ctl.signal,onProgress:(done,total)=>{if(alive.current)setProgress({done,total});}});
       if(!ctl.signal.aborted){setBusy('saving');await saveSnapshot(snapshot,ctl.signal);}
     }catch(error){if(alive.current)setMessage(ctl.signal.aborted?t('Đã dừng. Không thay đổi bản lịch cũ.','Cancelled. Prior timetable kept.'):error.message||t('Đồng bộ thất bại, giữ bản cũ.','Sync failed; prior timetable kept.'),!ctl.signal.aborted);}
@@ -113,12 +137,12 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
   async function load(id){
     if(!id||busy||operation.current)return;
     const ctl=new AbortController();operation.current=ctl;setBusy('loading');setMessage('');
-    try{const row=await readSnapshot(id);if(!ctl.signal.aborted)show(row.payload,row.id,true);}
+    try{const row=await readSnapshot(id,ctl.signal);if(!ctl.signal.aborted)show(row.payload,row.id,true);}
     catch{setMessage(t('Không thể mở bản lịch đã lưu.','Could not open saved timetable.'),true);}
     finally{if(alive.current){setBusy('');operation.current=null;}}
   }
   async function importBackup(event){
-    const file=event.target.files?.[0];event.target.value='';if(!file||busy||operation.current)return;
+    const file=event.target.files?.[0];event.target.value='';if(!canPublish||!file||busy||operation.current)return;
     const ctl=new AbortController();operation.current=ctl;setBusy('saving');setMessage('');
     try{if(file.size>8000000)throw new Error('File vượt 8 MB.');const d=validateSnapshot(JSON.parse(await file.text()));await saveSnapshot(d,ctl.signal);}
     catch(error){setMessage(error.message,true);}
@@ -136,13 +160,14 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
         <p>Pétrus Ký{data?' · '+data.week.name:''}</p>
       </div></div>
       <div className="pek-timetable-actions">
-        {statusTime&&<span className="pek-updated" title={dateTime(statusTime,language)}><CheckCircle2 size={14} aria-hidden="true"/>{lastCheck?t('Đã kiểm tra','Checked'):t('Bản lưu','Saved')} {dateTime(statusTime,language)}</span>}
-        <button className="pek-sync" onClick={sync} disabled={!!busy||!owner||!supabase}><RefreshCw size={15} className={busy==='sync'?'pek-spinner':''} aria-hidden="true"/>{busy==='sync'?t('Đang đồng bộ','Syncing'):busy==='saving'?t('Đang lưu','Saving'):t('Đồng bộ','Sync')}</button>
+        {statusTime&&<span className="pek-updated" title={dateTime(statusTime,language)}><CheckCircle2 size={14} aria-hidden="true"/>{lastCheck?t('Đã kiểm tra','Checked'):t('Lịch chung','Shared')} {dateTime(statusTime,language)}</span>}
+        {canPublish&&<button className="pek-sync" onClick={sync} disabled={!!busy||!owner||!supabase}><RefreshCw size={15} className={busy==='sync'?'pek-spinner':''} aria-hidden="true"/>{busy==='sync'?t('Đang đồng bộ','Syncing'):busy==='saving'?t('Đang lưu','Saving'):t('Đồng bộ','Sync')}</button>}
         <a className="pek-control" href={SOURCE} target="_blank" rel="noopener noreferrer" title={t('Mở nguồn PEK','Open PEK source')}>{t('Nguồn','Source')} <ExternalLink size={13} aria-hidden="true"/></a>
         <button className="pek-collapse" aria-expanded={!collapsed} aria-label={collapsed?t('Mở thời khóa biểu','Expand timetable'):t('Thu gọn thời khóa biểu','Collapse timetable')} onClick={()=>setCollapsed(v=>!v)}><ChevronDown size={16} style={{transform:collapsed?'rotate(-90deg)':undefined}} aria-hidden="true"/></button>
       </div>
     </header>
     {busy==='sync'&&<div className="pek-sync-progress" role="status"><span>{progress?t('Đang tải','Loading')+' '+progress.done+'/'+progress.total+' '+t('bảng','tables'):t('Đang kết nối PEK…','Connecting to PEK…')}</span>{progress&&<progress value={progress.done} max={progress.total}/>}<button onClick={()=>operation.current?.abort()}>{t('Dừng','Cancel')}</button></div>}
+    {refreshFailed&&<p className="pek-timetable-notice is-error" role="status"><AlertCircle size={15} aria-hidden="true"/>{t('Chưa tải được lịch chung. Brian sẽ tự thử lại, giữ nguyên lịch đang xem.','Shared timetable unavailable. Brian will retry automatically and keep the displayed schedule.')}</p>}
     {notice&&<p className={'pek-timetable-notice'+(failed?' is-error':'')} role="status">{failed?<AlertCircle size={15} aria-hidden="true"/>:<CheckCircle2 size={15} aria-hidden="true"/>}{notice}</p>}
     {!collapsed&&<>
       {data?<><div className="pek-timetable-toolbar">
@@ -158,9 +183,10 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
           {displayPeriods(slots,session).map(period=>{const slot=lookup.get(d+':'+session+':'+period),names=slot?teachersFor(data,slot):[];return <div className="pek-period" key={period}><span>{period}</span><div className={'pek-cell '+(slot&&!slot.empty?'tone-'+recordColor(slot):'is-empty')}>{slot&&!slot.empty?<><strong>{slot.raw}</strong>{names.length>0&&<small>{names.join(' · ')}</small>}</>:<span>—</span>}</div></div>;})}
         </section>)}
       </article>)}</div>
-      </>:<div className="pek-timetable-empty"><CalendarCheck size={30} aria-hidden="true"/><strong>{busy==='loading'?t('Đang tải lịch đã lưu…','Loading saved timetable…'):t('Chưa có thời khóa biểu','No timetable yet')}</strong>{busy!=='loading'&&<span>{t('Bấm Đồng bộ để lấy lịch mới nhất từ PEK.','Click Sync to get the latest schedule from PEK.')}</span>}</div>}
+      </>:<div className="pek-timetable-empty"><CalendarCheck size={30} aria-hidden="true"/><strong>{busy==='loading'?t('Đang tải lịch đã lưu…','Loading saved timetable…'):t('Chưa có thời khóa biểu','No timetable yet')}</strong>{busy!=='loading'&&<span>{canPublish?t('Bấm Đồng bộ để cập nhật lịch chung từ PEK.','Click Sync to publish the shared timetable from PEK.'):t('Lịch sẽ tự hiển thị khi Admin hoặc tổ trưởng đồng bộ.','The timetable will appear automatically after an admin or department leader syncs.')}</span>}</div>}
       {history.length>1&&<details className="pek-history"><summary>{t('Lịch sử các bản đã lưu','Saved versions')}</summary><select aria-label={t('Chọn bản lịch đã lưu','Select a saved version')} value={selectedId} onChange={e=>load(e.target.value)} disabled={!!busy}><option value="">{t('Chọn phiên bản','Select a version')}</option>{history.map(h=><option key={h.id} value={h.id}>{h.week_label} · {dateTime(h.exported_at,language)}</option>)}</select></details>}
-      {!embedded&&<details className="pek-history"><summary>{t('Nhập bản sao lưu JSON (tùy chọn)','Import JSON backup (optional)')}</summary><button disabled={!!busy} onClick={()=>input.current?.click()}>{t('Chọn và lưu file JSON','Choose and save JSON')}</button><input type="file" accept=".json,application/json" hidden ref={input} onChange={importBackup}/></details>}
+      {!embedded&&canPublish&&<details className="pek-history"><summary>{t('Nhập bản sao lưu JSON (tùy chọn)','Import JSON backup (optional)')}</summary><button disabled={!!busy} onClick={()=>input.current?.click()}>{t('Chọn và lưu file JSON','Choose and save JSON')}</button><input type="file" accept=".json,application/json" hidden ref={input} onChange={importBackup}/></details>}
     </>}
   </section>;
 }
+

@@ -14,7 +14,7 @@ const ROLE_ALIASES = new Map([
   ['student', 'student'], ['learner', 'student'], ['teacher', 'teacher'], ['editor', 'teacher'],
 ]);
 
-function normalizeRole(value, fallback = 'teacher') {
+export function normalizeRole(value, fallback = 'teacher') {
   return ROLE_ALIASES.get(String(value || '').trim().toLowerCase()) || fallback;
 }
 
@@ -236,3 +236,4 @@ export async function appendApiAudit(context, event = {}) {
 export function createRequestId() {
   return crypto.randomUUID();
 }
+

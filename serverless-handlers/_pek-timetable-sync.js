@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
-import {requireApprovedUser,sendJson} from '../server/api/_security.js';
+import {requireApprovedUser,sendJson,normalizeRole} from '../server/api/_security.js';
 import {getCatalog,getBatch,PekSourceError,pekErrorCode} from '../server/api/_pekSource.mjs';
+
+import {authorizedPublishers,isPublisher,sharedList,sharedRead,publishShared} from '../server/api/_pekShared.mjs';
 
 const limits=new Map(),TTL=15*60*1000;
 function limit(user,action,cost=1){
@@ -39,7 +41,22 @@ export default async function handler(req,res){
     // Authenticate and scope before any source request. No data or token is
     // forwarded to the upstream source; the adapter only uses school IDs.
     const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
-    if(!body||!['catalog','batch'].includes(body.action))return sendJson(res,400,{error:'Thao tác không hợp lệ.'});
+    if(!body||!['catalog','batch','shared-list','shared-read','shared-publish'].includes(body.action))return sendJson(res,400,{error:'Thao tác không hợp lệ.'});
+    if(body.action==='shared-list'||body.action==='shared-read'){
+      stage='shared-read';
+      secret(); // require the configured service role; do not silently read a private subset
+      limit(context.user.id,body.action);
+      const ids=await authorizedPublishers(context.adminClient,normalizeRole);
+      if(body.action==='shared-list')return sendJson(res,200,{rows:await sharedList(context.adminClient,ids),canPublish:isPublisher(context.role)});
+      return sendJson(res,200,await sharedRead(context.adminClient,ids,body.id));
+    }
+    // The shared copy is published only by Admin/TTCM. Teacher accounts read
+    // the same snapshot and never contact the school site.
+    if(!isPublisher(context.role))return sendJson(res,403,{error:'Chỉ Admin hoặc tổ trưởng được đồng bộ lịch chung.'});
+    if(body.action==='shared-publish'){
+      stage='shared-publish';
+      return sendJson(res,200,await publishShared(context,body.snapshot));
+    }
     if(body.action==='catalog'){
       limit(context.user.id,body.action);
       stage='configuration';secret(); // fail before accessing PEK if signing is not configured
@@ -63,8 +80,9 @@ export default async function handler(req,res){
     const code=isSource?pekErrorCode(error):'BRIAN-'+stage.toUpperCase()+'-'+status;
     console.warn('[pek-sync]',JSON.stringify({stage,code,status,elapsedMs:Date.now()-start}));
     const message=status===502
-      ?(stage==='auth'?'Brian không xác thực được phiên đồng bộ.':'Không đọc được dữ liệu PEK.')+' Bản thời khóa biểu đã lưu vẫn được giữ nguyên. ('+code+')'
+      ?(stage==='auth'?'Brian không xác thực được phiên đồng bộ.':stage.startsWith('shared-')?'Không truy cập được lịch chung.':'Không đọc được dữ liệu PEK.')+' Bản thời khóa biểu đã lưu vẫn được giữ nguyên. ('+code+')'
       :error.message;
     return sendJson(res,status,{error:message,code});
   }
 }
+
