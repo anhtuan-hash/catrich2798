@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { hasRouteAccess } from '../utils/permissions.js';
@@ -9,11 +9,11 @@ import './GlobalTimetableNavigationTab.css';
 const TimetablePage = lazy(() => import('../features/timetable/TimetablePage.jsx'));
 const DIALOG_ID = 'brian-global-timetable';
 
-function TimetableDialog({ currentUser, language, onClose, mobile }) {
+function TimetableDialog({ currentUser, language, closing, onClose, onClosed, mobile }) {
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
   const vi = language === 'vi';
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
     const previousFocus = document.activeElement;
@@ -23,7 +23,13 @@ function TimetableDialog({ currentUser, language, onClose, mobile }) {
     dialog.showModal();
     document.body.style.overflow = 'hidden';
     closeRef.current?.focus();
+    // Commit the hidden starting style before revealing the native modal.
+    // A transition (rather than separate keyframes) also reverses smoothly
+    // if the user dismisses the dialog before the entrance finishes.
+    dialog.getBoundingClientRect();
+    dialog.setAttribute('data-visible', '');
     return () => {
+      dialog.removeAttribute('data-visible');
       if (dialog.open) dialog.close();
       if (document.body.style.overflow === 'hidden') document.body.style.overflow = previousOverflow;
       if (previousFocus?.isConnected && previousFocus !== document.body && !previousFocus.closest('[hidden]')) {
@@ -34,11 +40,24 @@ function TimetableDialog({ currentUser, language, onClose, mobile }) {
     };
   }, [mobile]);
 
+  useEffect(() => {
+    if (!closing) return undefined;
+    // transitionend is the normal path; the timeout also covers interrupted
+    // transitions and reduced-motion environments without transition events.
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timeout = window.setTimeout(onClosed, reduceMotion ? 0 : 300);
+    return () => window.clearTimeout(timeout);
+  }, [closing, onClosed]);
+
   return createPortal(
     <dialog
       ref={dialogRef}
       id={DIALOG_ID}
       className="pek-timetable-modal"
+      data-closing={closing ? '' : undefined}
+      onTransitionEnd={(event) => {
+        if (closing && event.target === event.currentTarget && event.propertyName === 'opacity') onClosed();
+      }}
       aria-label={vi ? 'Thời khóa biểu' : 'Timetable'}
       onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClick={(event) => {
@@ -65,8 +84,10 @@ function TimetableDialog({ currentUser, language, onClose, mobile }) {
 
 function TimetableNavigation({ currentUser, language, route, mobile }) {
   const [host, setHost] = useState(null);
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+  const [phase, setPhase] = useState('closed');
+  const open = phase !== 'closed';
+  const close = useCallback(() => setPhase(value => value === 'open' ? 'closing' : value), []);
+  const finishClose = useCallback(() => setPhase(value => value === 'closing' ? 'closed' : value), []);
   const vi = language === 'vi';
 
   useEffect(() => {
@@ -88,16 +109,16 @@ function TimetableNavigation({ currentUser, language, route, mobile }) {
     return () => observer.disconnect();
   }, [mobile]);
 
-  useEffect(() => { setOpen(false); }, [route]);
+  useEffect(() => { close(); }, [route, close]);
   return <>
     {host && createPortal(
       <button type="button" className="brian-nav__timetable-tab" data-nav-key="timetable"
         aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? DIALOG_ID : undefined}
         aria-label={vi ? 'Thời khóa biểu' : 'Timetable'} title={vi ? 'Thời khóa biểu' : 'Timetable'}
-        onClick={() => setOpen(true)}>{vi ? 'TKB' : 'Schedule'}</button>,
+        onClick={() => setPhase('open')}>{vi ? 'TKB' : 'Schedule'}</button>,
       host, 'global-timetable-navigation-tab',
     )}
-    {open && <TimetableDialog currentUser={currentUser} language={language} onClose={close} mobile={mobile} />}
+    {open && <TimetableDialog currentUser={currentUser} language={language} closing={phase === 'closing'} onClose={close} onClosed={finishClose} mobile={mobile} />}
   </>;
 }
 
