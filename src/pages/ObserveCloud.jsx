@@ -1,5 +1,5 @@
 import React,{useEffect,useState,useRef} from 'react';
-import {observeClient,identifyBrian,supabase} from './observeBrianAccount.js';
+import {observeClient,identifyBrian,supabase,withCurrentFrame} from './observeBrianAccount.js';
 import ObserveCollaboration from './ObserveCollaboration.jsx';
 import ObserveRegistrationBridge from './ObserveRegistrationBridge.jsx';
 
@@ -25,11 +25,14 @@ export default function ObserveCloud({frame,language='vi',currentUser,onIdentity
  const [client]=useState(()=>observeClient(currentUser?.id));
  const [session,setSession]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[remote,setRemote]=useState(null),[loading,setLoading]=useState(true),[retry,setRetry]=useState(0);
  const baseline=useRef(null);
+ const mounted=useRef(false);
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+ const safeFrame=(ref,type,payload)=>withCurrentFrame(ref,currentUser?.id,()=>mounted.current,scoped=>requestFrame(scoped,type,payload));
  useEffect(()=>{baseline.current=null;},[session?.user?.id]);
  useEffect(()=>{
   if(!client||!supabase){setLoading(false);return;}
   let active=true,version=0,timer;
-  function clear(){version++;setSession(null);setRemote(null);baseline.current=null;onIdentity?.(null);}
+  function clear(){clearTimeout(timer);version++;setSession(null);setRemote(null);baseline.current=null;onIdentity?.(null);}
   async function connect(){
    const v=++version;setLoading(true);
    try{const identity=await identifyBrian(currentUser.id);if(!active||v!==version)return;
@@ -59,13 +62,13 @@ export default function ObserveCloud({frame,language='vi',currentUser,onIdentity
    if(kind==='pull'){
     if(!row){setMessage(tr("Chưa có hồ sơ được sao lưu trực tuyến.","No cloud record yet."));return;}
     if(!window.confirm(tr("Khôi phục bản sao lưu trực tuyến sẽ thay thế hồ sơ văn bản đang mở; tệp đính kèm chỉ giữ tại thiết bị. Tiếp tục?","Restoring replaces the current text record; attachments remain local. Continue?")))return;
-    await requestFrame(frame,'observe-cloud-restore',row.payload);
+    await safeFrame(frame,'observe-cloud-restore',row.payload);
     baseline.current=row.revision;
     setMessage(tr("Đã khôi phục bản sao lưu · phiên bản ","Restored from cloud · revision ")+row.revision+'.');
    }else if(kind==='push'){
     if(row&&baseline.current!==row.revision){setMessage(tr('Có bản sao lưu mới hơn trên hệ thống. Hãy xuất JSON cục bộ để bảo toàn thay đổi, rồi khôi phục bản cloud trước khi lưu.','The cloud has an unsynced revision. Export local JSON to preserve edits, then restore the cloud record before saving.'));return;}
     if(row&&!window.confirm(tr("Hệ thống đã có bản sao lưu số ","Cloud already has revision ")+row.revision+tr(". Thay bằng hồ sơ hiện tại?",". Upload the current record?")))return;
-    const payload=await requestFrame(frame,'observe-cloud-read');
+    const payload=await safeFrame(frame,'observe-cloud-read');
     let result;
     if(row)result=await client.from(TABLE).update({payload,revision:row.revision+1}).eq('owner_id',session.user.id).eq('revision',row.revision).select('revision,updated_at').maybeSingle();
     else result=await client.from(TABLE).insert({owner_id:session.user.id,payload}).select('revision,updated_at').single();
@@ -79,6 +82,7 @@ export default function ObserveCloud({frame,language='vi',currentUser,onIdentity
   <p>{tr('Bạn dùng chính tài khoản Brian hiện tại, không cần tạo tài khoản hoặc nhập lại mật khẩu. Chỉ sử dụng dữ liệu minh họa trên bản thử nghiệm.','Use your existing Brian account; no new account or password is required. Use demo data only in this preview.')}</p>
   {loading?<p role="status">{tr('Đang xác minh tài khoản Brian…','Verifying Brian account…')}</p>:!session?<button type="button" disabled={busy} onClick={()=>setRetry(v=>v+1)}>{tr('Kiểm tra lại kết nối Brian','Retry Brian connection')}</button>:<><p><strong>{session.identity.name}</strong> · {session.identity.role==='leader'?tr('Tổ trưởng chuyên môn','Department leader'):session.identity.role==='teacher'?tr('Giáo viên','Teacher'):tr('Hồ sơ cá nhân','Personal workspace')}</p>{!session.identity.member&&<p>{tr('Tài khoản chưa có tổ chuyên môn được xác minh trong Brian. Bạn có thể dùng hồ sơ cá nhân; lịch chung và chia sẻ phiếu chưa được mở.','Your Brian department membership has not been verified. Personal backup is available; shared scheduling is not.')}</p>}<p>{remote?tr('Bản lưu số ','Backup revision ')+remote.revision:tr('Chưa kiểm tra bản lưu','Backup not checked')}</p><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button disabled={busy} onClick={()=>sync('status')}>{tr('Kiểm tra bản sao lưu','Check cloud')}</button><button className="primary" disabled={busy} onClick={()=>sync('push')}>{tr('Sao lưu hồ sơ','Save to cloud')}</button><button disabled={busy} onClick={()=>sync('pull')}>{tr('Mở lại bản sao lưu','Restore from cloud')}</button></div></>}
   <p role="status" aria-live="polite">{message}</p><ObserveRegistrationBridge client={client} session={session} frame={frame}/>
-  {session&&<ObserveCollaboration key={session.user.id+':'+session.identity.role} client={client} session={session} frame={frame} requestFrame={requestFrame} language={language}/>}
+  {session&&<ObserveCollaboration key={session.user.id+':'+session.identity.role} client={client} session={session} frame={frame} requestFrame={safeFrame} language={language}/>}
  </details>;
 }
+
