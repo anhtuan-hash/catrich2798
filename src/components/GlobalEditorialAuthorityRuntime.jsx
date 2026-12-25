@@ -442,7 +442,7 @@ export default function GlobalEditorialAuthorityRuntime() {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['data-route', 'data-tool', 'data-hue-editorial', 'data-hue-navigation', ...themeAttributes],
+      attributeFilter: ['data-tool', 'data-hue-editorial', 'data-hue-navigation', 'data-route', ...themeAttributes],
     });
 
     observer.observe(document.head, { childList: true });
