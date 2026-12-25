@@ -28,10 +28,18 @@ export function validateSnapshot(d) {
 export function slotsFor(d,kind,id,days=[2,3,4,5,6,7]) {
   return d.records.filter(r=>r.kind===kind&&r.entityId===id&&days.includes(r.day));
 }
-// Match only exact class, day, session, period and subject. Never guess names.
+// Exact slot, subject and class tokens. VietSchool may publish one teacher slot
+// for several classes (e.g. "11.5 - 11.6 - HĐHN"); match only explicitly listed
+// class names present in this snapshot. Preserve the unmodified raw cell.
 export function teachersFor(d,slot) {
   if(slot.kind!=='class'||slot.empty)return [];
-  return [...new Set(d.records.filter(r=>r.kind==='teacher'&&!r.empty&&r.day===slot.day&&r.session===slot.session&&r.period===slot.period&&r.raw===slot.entityName+' - '+slot.raw).map(r=>r.entityName))];
+  const classNames=new Set(d.entities.filter(e=>e.kind==='class').map(e=>e.name));
+  const suffix=' - '+slot.raw;
+  return [...new Set(d.records.filter(r=>{
+    if(r.kind!=='teacher'||r.empty||r.day!==slot.day||r.session!==slot.session||r.period!==slot.period||!r.raw.endsWith(suffix))return false;
+    const classes=r.raw.slice(0,-suffix.length).split(' - ');
+    return classes.includes(slot.entityName)&&classes.every(name=>classNames.has(name));
+  }).map(r=>r.entityName))];
 }
 export function displayPeriods(slots,session) {
   const standard=session==='S'?4:3;
