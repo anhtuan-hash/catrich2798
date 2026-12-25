@@ -1,0 +1,204 @@
+/* Approved light-violet TKB modal, 25 Dec 2026.
+   This layer is intentionally scoped to the native TKB dialog: the dashboard
+   timetable and all other site surfaces retain their original appearance. */
+dialog.pek-timetable-modal {
+  --tkb-violet: #6543dd;
+  --tkb-deep: #151d41;
+  --tkb-border: #e4e3fa;
+  --tkb-muted: #5d6485;
+  width: min(1500px, calc(100% - 44px));
+  max-height: calc(100dvh - 44px);
+  border: 1px solid #deddf8;
+  border-radius: 23px;
+  background: #fff;
+  box-shadow: 0 24px 68px #23245c26, 0 4px 12px #24235a10;
+  color: var(--tkb-deep);
+}
+dialog.pek-timetable-modal[open][data-visible]:not([data-closing])::backdrop {
+  background: #23244055;
+  backdrop-filter: blur(3px);
+}
+.pek-timetable-modal .pek-timetable.is-dashboard {
+  --pek-ink: #151d41;
+  --pek-accent: #6543dd;
+  --pek-muted: #5d6485;
+  --pek-border: #e4e3fa;
+  --pek-panel: #fff;
+  --pek-paper: #fff;
+  --pek-surface: #fff;
+  --pek-panel-padding: clamp(16px, 1.65vw, 26px);
+  border: 0;
+  border-radius: inherit;
+  background: #fff;
+  box-shadow: none;
+  padding: var(--pek-panel-padding);
+  color: var(--pek-ink);
+}
+.pek-timetable-modal .pek-timetable.is-dashboard > .pek-timetable-heading {
+  position: relative;
+  overflow: hidden;
+  min-height: 104px;
+  padding: 24px 62px 22px var(--pek-panel-padding);
+  margin: calc(-1 * var(--pek-panel-padding)) calc(-1 * var(--pek-panel-padding)) 0;
+  border-radius: 22px 22px 0 0;
+  border-bottom: 1px solid #f0effa;
+  background: linear-gradient(112deg, #fbfaff 0%, #f8f7ff 56%, #f2f0ff 100%);
+  color: #151d41;
+  gap: 16px;
+}
+.pek-timetable-modal .pek-timetable-heading:before {
+  content: "";
+  position: absolute;
+  right: 15%; top: -112px;
+  width: 340px; height: 180px;
+  border-radius: 50%;
+  background: #e9e7ff9c;
+  transform: rotate(-26deg);
+  pointer-events: none;
+}
+.pek-timetable-modal .pek-timetable-heading > * { position: relative; z-index: 1; }
+.pek-timetable-modal .pek-title-group { gap: 16px; }
+.pek-timetable-modal .pek-title-group > svg {
+  box-sizing: content-box;
+  width: 32px; height: 32px;
+  padding: 12px;
+  flex: none;
+  border-radius: 15px;
+  background: #ece9ff;
+  color: #6645d9;
+}
+.pek-timetable-modal .pek-title-group h2 {
+  font-family: var(--bes-global-font-family, system-ui, sans-serif);
+  font-size: clamp(22px, 2vw, 29px);
+  font-weight: 800;
+  letter-spacing: -.045em;
+  color: #151d41;
+}
+.pek-timetable-modal .pek-title-group p { color: #505a80; font-size: 12px; margin-top: 3px; }
+.pek-timetable-modal .pek-timetable-heading .pek-updated { color: #515a80; }
+.pek-timetable-modal .pek-timetable-heading .pek-updated svg { color: #7157ed; }
+.pek-timetable-modal .pek-timetable-heading :is(button,.pek-control) {
+  color: #222952;
+  border: 1px solid #dedcf8;
+  background: #fff;
+  box-shadow: 0 2px 7px #433b8110;
+  border-radius: 999px;
+  min-height: 38px;
+  padding: 8px 13px;
+}
+.pek-timetable-modal .pek-timetable-heading :is(button:not(:disabled),.pek-control):hover {
+  color: #5332c9;
+  border-color: #b9aff7;
+  background: #f5f2ff;
+}
+.pek-timetable-modal .pek-timetable-heading :is(button,a):focus-visible,
+.pek-timetable-modal .pek-timetable :is(button,select,a,summary):focus-visible {
+  outline: 3px solid #8569f4;
+  outline-offset: 2px;
+}
+.pek-timetable-modal .pek-timetable-toolbar {
+  margin: 0 calc(-1 * var(--pek-panel-padding)) 0;
+  padding: 16px var(--pek-panel-padding);
+  background: #fff;
+  border-bottom: 1px solid #edecfa;
+  gap: 12px;
+}
+.pek-timetable-modal .pek-timetable-toolbar :is(select,.pek-segments,.pek-week-nav) {
+  background: #fff;
+  border: 1px solid #dfdff2;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px #322a7510;
+}
+.pek-timetable-modal .pek-filters select { padding-inline: 15px; font-weight: 650; min-height: 42px; }
+.pek-timetable-modal .pek-segments { padding: 3px; }
+.pek-timetable-modal .pek-segments button { border-radius: 999px; min-height: 34px; }
+.pek-timetable-modal .pek-segments button[aria-pressed=true] {
+  background: linear-gradient(110deg, #7753ed, #6038d5);
+  border-color: transparent;
+  box-shadow: 0 3px 10px #6843d440;
+  color: #fff;
+}
+.pek-timetable-modal .pek-week-nav button { color: #30345a; }
+.pek-timetable-modal .pek-timetable .pek-week-nav select { background: transparent; }
+.pek-timetable-modal .pek-timetable:is(.is-dashboard,.is-full-page) .wf-root {
+  margin: 16px 0 0;
+  padding: 13px 14px 16px;
+  border: 1px solid #ecebfa;
+  border-radius: 17px;
+  background: #fff;
+}
+.pek-timetable-modal .wf-week { gap: 9px 10px; }
+.pek-timetable-modal .wf-week .wf-date,
+.pek-timetable-modal .wf-day-nav button {
+  color: #171f43;
+  border-bottom: 1px solid #ecebfa;
+  font-size: 14px;
+  font-weight: 700;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 9px 9px 0 0;
+}
+.pek-timetable-modal .wf-week .wf-date[aria-pressed=true],
+.pek-timetable-modal .wf-day-nav button[aria-pressed=true] {
+  background: #7656ef;
+  color: #fff;
+  border-bottom-color: #7656ef;
+}
+.pek-timetable-modal .wf-day-strip.is-selected { background: #f3f0ff; border-radius: 11px; }
+.pek-timetable-modal .wf-week .wf-day-strip { min-height: 58px; }
+.pek-timetable-modal .wf-chip { border-radius: 9px; }
+.pek-timetable-modal .wf-day-strip .wf-chip { border-radius: 9px; min-height: 54px; }
+.pek-timetable-modal .wf-chip.tone-pink { --wf-chip: #fde7ef; --wf-dark: #783248; }
+.pek-timetable-modal .wf-chip.tone-blue { --wf-chip: #e0efff; --wf-dark: #25466e; }
+.pek-timetable-modal .wf-chip.tone-green { --wf-chip: #e6f4db; --wf-dark: #335529; }
+.pek-timetable-modal .wf-chip.tone-violet { --wf-chip: #ebe2ff; --wf-dark: #4e3478; }
+.pek-timetable-modal .wf-chip.tone-sand { --wf-chip: #fff1d9; --wf-dark: #664b25; }
+.pek-timetable-modal .wf-chip.tone-teal { --wf-chip: #dcf6ef; --wf-dark: #24615a; }
+.pek-timetable-modal .wf-detail {
+  border-top: 1px solid #ecebfa;
+  margin-top: 13px;
+  padding-top: 18px;
+}
+.pek-timetable-modal .wf-focus-date strong { color: #6643de; }
+.pek-timetable-modal .wf-detail-session h3 { color: #192045; }
+.pek-timetable-modal .wf-lessons .wf-chip { border-left: 0; }
+.pek-timetable-modal .pek-history {
+  padding: 12px 4px 0;
+  margin-top: 8px;
+  color: #454e79;
+  border-top: 1px solid #eeedfa;
+}
+.pek-timetable-modal .pek-history summary { font-size: 12px; font-weight: 600; }
+.pek-timetable-modal__close {
+  top: 21px; right: 19px;
+  width: 38px; height: 38px;
+  color: #20274e;
+  background: #fff;
+  border: 1px solid #dddaf6;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px #312b6813;
+}
+.pek-timetable-modal__close:hover { background: #f0edff; color: #5738d6; }
+.pek-timetable-modal__close:focus-visible { outline: 3px solid #7753ed; outline-offset: 2px; }
+.pek-timetable-modal__loading { color: #34365b; background: #f8f7ff; padding: 24px; }
+@media (max-width: 900px) {
+  .pek-timetable-modal .pek-timetable.is-dashboard > .pek-timetable-heading { align-items: flex-start; }
+  .pek-timetable-modal .pek-timetable-heading .pek-timetable-actions { width: 100%; justify-content: flex-start; }
+  .pek-timetable-modal .pek-timetable-toolbar { grid-template-columns: 1fr 1fr; }
+  .pek-timetable-modal .pek-week-nav { grid-column: 1 / -1; }
+}
+@media (max-width: 680px) {
+  dialog.pek-timetable-modal { width: calc(100% - 12px); max-height: calc(100dvh - 12px); border-radius: 16px; }
+  .pek-timetable-modal .pek-timetable.is-dashboard > .pek-timetable-heading { border-radius: 15px 15px 0 0; padding: 16px 58px 14px 14px; }
+  .pek-timetable-modal .pek-title-group > svg { width: 24px; height: 24px; padding: 9px; }
+  .pek-timetable-modal .pek-timetable-heading .pek-timetable-actions { padding-right: 0; gap: 6px; }
+  .pek-timetable-modal .pek-timetable-heading :is(button,.pek-control) { min-height: 32px; padding: 6px 9px; font-size: 11px; }
+  .pek-timetable-modal .pek-timetable-toolbar { grid-template-columns: 1fr; gap: 9px; padding: 12px; }
+  .pek-timetable-modal .pek-week-nav { grid-column: auto; }
+  .pek-timetable-modal .pek-timetable:is(.is-dashboard,.is-full-page) .wf-root { padding: 9px 7px; margin-top: 12px; }
+  .pek-timetable-modal .wf-week .wf-date { font-size: 12px; }
+  .pek-timetable-modal__close { top: 14px; right: 12px; width: 34px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.pek-timetable-modal::backdrop { backdrop-filter: none; }
+}
