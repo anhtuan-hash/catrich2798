@@ -1,0 +1,71 @@
+/* Place TKB beside Dashboard without changing sizing or treatment of other tabs. */
+html body #root .app-shell[data-route] .bes-top-chrome .brian-nav .brian-nav__primary > .brian-nav__timetable-tab {
+  order: 35 !important;
+}
+
+/* Native dialog is in the browser top layer, above all route-specific chrome. */
+dialog.pek-timetable-modal {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: min(1500px, calc(100% - 48px));
+  max-width: none;
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  color: #142d42;
+  background: #eaf0f3;
+  box-shadow: 0 22px 80px #0b23385c;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-family: var(--bes-global-font-family, system-ui, sans-serif);
+}
+dialog.pek-timetable-modal::backdrop {
+  background: #0b233866;
+}
+.pek-timetable-modal .pek-timetable.is-dashboard {
+  border-radius: inherit;
+  box-shadow: none;
+  width: 100%;
+  margin: 0;
+}
+.pek-timetable-modal .pek-timetable > .pek-timetable-heading {
+  padding-right: 60px;
+}
+.pek-timetable-modal__close {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #a5bbcd;
+  border-radius: 10px;
+  color: #fff;
+  background: #15354c;
+  cursor: pointer;
+}
+.pek-timetable-modal__close:hover { background: #284b64; }
+.pek-timetable-modal__close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pek-timetable-modal__loading {
+  min-height: 100px;
+  padding: 20px 66px 20px 20px;
+  background: #15354c;
+  color: #fff;
+  font-weight: 700;
+}
+@media (max-width: 680px) {
+  dialog.pek-timetable-modal {
+    width: calc(100% - 16px);
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 13px;
+  }
+  .pek-timetable-modal .pek-timetable > .pek-timetable-heading { padding-right: 56px; }
+  .pek-timetable-modal__close { top: 10px; right: 10px; width: 36px; height: 36px; }
+}

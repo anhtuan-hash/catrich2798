@@ -34,6 +34,7 @@ const ROUTE_TITLES = {
 
 const ORIGINAL_BRIDGE_CLASSES = [
   ['dashboard', 'brian-nav__dashboard-tab'],
+  ['timetable', 'brian-nav__timetable-tab'],
   ['homeroom', 'brian-nav__homeroom-tab'],
   ['gradebook', 'brian-nav__gradebook-tab'],
   ['lesson-check', 'brian-nav__lesson-check-tab'],

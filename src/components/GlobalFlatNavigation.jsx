@@ -27,6 +27,7 @@ import GlobalSubtitleSettingsBridge from './GlobalSubtitleSettingsBridge.jsx';
 import GlobalHeroGovernance from './GlobalHeroGovernance.jsx';
 import GlobalAiWebsiteLauncher from './GlobalAiWebsiteLauncher.jsx';
 import GlobalDashboardNavigationTab from './GlobalDashboardNavigationTab.jsx';
+import GlobalTimetableNavigationTab from './GlobalTimetableNavigationTab.jsx';
 import GlobalHomeroomNavigationTab from './GlobalHomeroomNavigationTab.jsx';
 import GlobalGradebookNavigationTab from './GlobalGradebookNavigationTab.jsx';
 import GlobalLessonCheckNavigationTab from './GlobalLessonCheckNavigationTab.jsx';
@@ -212,6 +213,7 @@ export default function GlobalFlatNavigation(props) {
       {!mobile ? <GlobalAiWebsiteLauncher {...props} /> : null}
 
       <GlobalDashboardNavigationTab {...props} />
+      <GlobalTimetableNavigationTab {...props} mobile={mobile} />
       <GlobalHomeroomNavigationTab {...props} />
       <GlobalGradebookNavigationTab {...props} />
       <GlobalLessonCheckNavigationTab {...props} />
