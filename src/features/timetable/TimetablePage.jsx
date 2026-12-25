@@ -3,12 +3,22 @@ import {CalendarDays,CalendarCheck,RefreshCw,ChevronLeft,ChevronRight,ChevronDow
 import {supabase} from '../../utils/supabase.js';
 import {validateSnapshot,slotsFor,SOURCE} from './model.mjs';
 import {syncFromPek,fingerprint,dateAt,dateKey,todayKey,preferredEntity,sharedHistoryOrder,nextSharedVersion} from './syncClient.mjs';
+import {createSharedCache,indexedSnapshotStorage} from './sharedCache.mjs';
 import './timetable.css';
 import WeekFocus from './WeekFocus.jsx';
 
 const DAYS=[2,3,4,5,6,7];
 const dateTime=(v,language)=>new Date(v).toLocaleString(language==='vi'?'vi-VN':'en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Ho_Chi_Minh'});
 const historyOrder=sharedHistoryOrder;
+const sharedCache=createSharedCache({storage:indexedSnapshotStorage,validate:validateSnapshot});
+let cacheOwner=null;
+supabase?.auth.onAuthStateChange((event,session)=>{
+  const next=session?.user?.id||null;
+  if(event==='SIGNED_OUT'||(cacheOwner&&cacheOwner!==next)) {
+    Promise.resolve(sharedCache.clear()).catch(()=>{});
+  }
+  cacheOwner=next;
+});
 
 export default function TimetablePage(props){
   // A different account gets a fresh state tree; never reveal the previous
@@ -42,16 +52,13 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
     if(!res.ok||!result)throw new Error(result?.error||t('Không thể kết nối Brian.','Could not connect to Brian.'));
     return result;
   }
-  async function rows(signal){
-    const result=await request({action:'shared-list'},signal);
-    if(!Array.isArray(result.rows))throw new Error('Invalid shared timetable list.');
+  async function rows(signal,force=false){
+    const result=await sharedCache.list(owner,request,signal,{force});
     if(!signal?.aborted&&alive.current)setCanPublish(result.canPublish===true);
     return result.rows;
   }
   async function readSnapshot(id,signal){
-    const row=await request({action:'shared-read',id},signal);
-    if(row.id!==id)throw new Error('Invalid shared timetable version.');
-    return {id:row.id,payload:validateSnapshot(row.payload)};
+    return sharedCache.read(owner,id,request,signal);
   }
   function show(snapshot,id='',keepSelection=false,preserveDay=false){
     if(!alive.current)return;
@@ -80,6 +87,7 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
           show(row.payload,row.id,!!currentView.data,currentView.data?.week.id===row.payload.week.id);
         }
         if(!ctl.signal.aborted){
+          if(!next){setData(null);setSelectedId('');}
           setHistory(list);
           setRefreshFailed(false);
         }
@@ -98,7 +106,7 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
   }
   async function saveSnapshot(snapshot,signal,{quiet=false}={}){
     await verifyUser();if(signal?.aborted)throw signal.reason;
-    const list=await rows(signal),latest=list.find(r=>r.week_id===snapshot.week.id);
+    const list=await rows(signal,true),latest=list.find(r=>r.week_id===snapshot.week.id);
     let chosen=null,unchanged=false;
     if(latest){
       const row=await readSnapshot(latest.id,signal);
@@ -108,6 +116,7 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
       if(signal?.aborted)throw signal.reason;
       const row=await request({action:'shared-publish',snapshot},signal);
       chosen={id:row.id,payload:snapshot};
+      sharedCache.invalidate(owner);
     }
     if(signal?.aborted||!alive.current)return;
     if(!quiet){show(chosen.payload,chosen.id,true);setLastCheck(snapshot.exportedAt);}
@@ -115,7 +124,7 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
     // not falsely say the sync itself failed.
     setHistory(prev=>[{id:chosen.id,week_id:chosen.payload.week.id,week_label:chosen.payload.week.name,exported_at:chosen.payload.exportedAt,teams_complete:chosen.payload.teamsComplete===true},...prev.filter(h=>h.id!==chosen.id)]);
     setRefreshFailed(false);if(!quiet)setMessage(unchanged?t('Lịch chung đã mới nhất.','Shared timetable is current.'):t('Đã đồng bộ lịch chung cho tất cả giáo viên.','Shared timetable published to all teachers.'));
-    try{const updated=await rows(signal);if(alive.current&&!signal?.aborted)setHistory(updated);}catch{/* keep confirmed row */}
+    try{const updated=await rows(signal,true);if(alive.current&&!signal?.aborted)setHistory(updated);}catch{/* keep confirmed row */}
   }
   async function sync(){
     if(!canPublish||busy||operation.current||!supabase||!owner)return;
@@ -136,7 +145,7 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
       await verifyUser();
       const {weeks:published}=await request({action:'published-weeks'},ctl.signal);
       if(!Array.isArray(published)||!published.length)throw new Error('Danh sách tuần PEK chưa hợp lệ.');
-      const list=await rows(ctl.signal);
+      const list=await rows(ctl.signal,true);
       pending=published.filter(w=>list.find(r=>r.week_id===w.id)?.teams_complete!==true);
       const errors=[];
       for(const w of pending){
@@ -151,7 +160,7 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
           errors.push(w.name);
         }
       }
-      const updated=await rows(ctl.signal);setHistory(updated);
+      const updated=await rows(ctl.signal,true);setHistory(updated);
       const next=nextSharedVersion(updated,initialView.history,initialView.selectedId);
       if(next&&next.id!==view.current.selectedId){const row=await readSnapshot(next.id,ctl.signal);show(row.payload,row.id,true);}
       setMessage(errors.length?t('Đã nhập '+completed+' tuần; chưa nhập được: '+errors.join('; '),'Imported '+completed+' weeks; failed: '+errors.join('; ')):t('Đã nhập '+completed+' tuần còn thiếu.','Imported '+completed+' missing weeks.'),errors.length>0);
@@ -204,4 +213,5 @@ function TimetablePanel({currentUser,language='vi',embedded=false}){
     </>}
   </section>;
 }
+
 
