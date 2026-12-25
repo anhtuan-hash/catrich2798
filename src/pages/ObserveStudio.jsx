@@ -23,8 +23,8 @@ export default function ObserveStudio({ currentUser, language='vi' }) {
   const scope=encodeURIComponent(String(currentUser?.id || 'demo'));
   return <div className="page" style={{maxWidth:1440,margin:'0 auto',padding:'16px'}}>
     <ObserveCloud key={scope} frame={frame} language={language} currentUser={currentUser} onIdentity={setIdentity} />
-    <div style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:8}}><button type="button" style={{minHeight:44}} onClick={()=>workspace.current?.scrollIntoView({block:"start"})}>Mở khu vực làm việc ↓</button></div>
-    <div ref={workspace} style={{scrollMarginTop:headerOffset+8,minWidth:0}}><iframe key={scope+':'+previewRole} ref={frame} title="Brian Observe Studio Preview" src={'/observe-preview/index.html#scope='+scope+'&role='+previewRole} style={{display:'block',border:0,width:'100%',height,scrollMarginTop:headerOffset+8}} scrolling="auto" /><button type="button" style={{marginTop:8,minHeight:44}} onClick={()=>workspace.current?.scrollIntoView({block:"start",behavior:"auto"})}>Về đầu khu vực Brian Observe</button></div>
+    <div style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:8}}><button type="button" style={{minHeight:44}} onClick={()=>workspace.current?.scrollIntoView({block:"start"})}>{language==='en'?'Open workspace ↓':'Mở khu vực làm việc ↓'}</button></div>
+    <div ref={workspace} style={{scrollMarginTop:headerOffset+8,minWidth:0}}><iframe key={scope+':'+previewRole} ref={frame} title="Brian Observe Studio Preview" src={'/observe-preview/index.html#scope='+scope+'&role='+previewRole} style={{display:'block',border:0,width:'100%',height,scrollMarginTop:headerOffset+8}} scrolling="auto" /><button type="button" style={{marginTop:8,minHeight:44}} onClick={()=>workspace.current?.scrollIntoView({block:"start",behavior:"auto"})}>{language==='en'?'Back to Observe workspace':'Về đầu khu vực Brian Observe'}</button></div>
   </div>;
 }
 
