@@ -16,6 +16,7 @@ import '../styles/teacher-dashboard-timeline-v2.css';
 import DashboardNewsHub from '../components/DashboardNewsHub.jsx';
 import AccountAvatar from '../components/AccountAvatar.jsx';
 import DashboardWorkPlanner, { category as plannerCategory } from '../components/DashboardWorkPlanner.jsx';
+const DashboardTimetable = React.lazy(() => import('../features/timetable/TimetablePage.jsx'));
 const PekTimetablePanel = React.lazy(() => import('../features/pek-timetable/PekTimetablePanel.jsx'));
 // Newsroom owns its compact presentation after the six original October 10 design layers.
 import '../styles/dashboard-newsroom-editorial-20261023.css';
@@ -654,7 +655,10 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
         onOpenItem={openDashboardTarget}
         practiceHub={thptPracticeAllowed ? <React.Suspense fallback={<aside className="av-thpt-compact av-thpt-loading" aria-busy="true">{language === 'vi' ? 'Đang tải Luyện thi THPT…' : 'Loading THPT practice…'}</aside>}><DashboardTHPTPracticeHub key={currentUser?.id || currentUser?.email} currentUser={currentUser} language={language} dashboardCompact /></React.Suspense> : null}
       />
-      {currentUser?.approved === true && <React.Suspense fallback={null}><PekTimetablePanel key={currentUser.id} currentUser={currentUser} language={language} homeroom={snapshot.homeroom} /></React.Suspense>}
+      {currentUser?.approved === true && <>
+        <React.Suspense fallback={<section aria-busy="true">{language === 'vi' ? 'Đang tải thời khóa biểu…' : 'Loading timetable…'}</section>}><DashboardTimetable key={currentUser.id} currentUser={currentUser} language={language} embedded /></React.Suspense>
+        <details style={{marginTop: '8px'}}><summary style={{cursor:'pointer',padding:'10px 0',fontWeight:600}}>{language === 'vi' ? 'Lịch chung đã lưu và công cụ giảng dạy' : 'Shared saved timetable and teaching tools'}</summary><React.Suspense fallback={null}><PekTimetablePanel key={currentUser.id} currentUser={currentUser} language={language} homeroom={snapshot.homeroom} /></React.Suspense></details>
+      </>}
       <DashboardBaBaDum key={currentUser?.id || 'dashboard'} language={language} />
       <DashboardNewsHub language={language} />
     </div>
