@@ -44,10 +44,13 @@ export default async function handler(req,res){
     if(body.action==='catalog'){
       stage='configuration';secret(); // fail before accessing PEK if signing is not configured
       stage='catalog';const catalog=await getCatalog();
-      return sendJson(res,200,{week:catalog.week,entities:catalog.entities,token:sign(context.user.id,catalog),batchSize:2});
+      // Existing open tabs keep their two-table protocol. New clients opt in.
+      const batchSize=body.maxBatchSize===4?4:2;
+      catalog.batchSize=batchSize;
+      return sendJson(res,200,{week:catalog.week,entities:catalog.entities,token:sign(context.user.id,catalog),batchSize});
     }
     const catalog=verify(context.user.id,body.token);
-    if(!Number.isInteger(body.offset)||body.offset<0||body.offset%2!==0||body.offset>=catalog.entities.length)return sendJson(res,400,{error:'Vị trí đồng bộ không hợp lệ.'});
+    if(!Number.isInteger(body.offset)||body.offset<0||body.offset%(catalog.batchSize??2)!==0||body.offset>=catalog.entities.length)return sendJson(res,400,{error:'Vị trí đồng bộ không hợp lệ.'});
     stage='batch';const records=await getBatch(catalog,body.offset);
     return sendJson(res,200,{records,offset:body.offset});
   }catch(error){

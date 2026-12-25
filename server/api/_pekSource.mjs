@@ -188,8 +188,9 @@ export function parseGrid(markup,kind){
   return grid;
 }
 export async function getBatch(catalog,offset,fetcher=fetch){
-  if(!Number.isInteger(offset)||offset<0||offset>=catalog.entities.length||offset%2!==0)bad();
-  const pair=catalog.entities.slice(offset,offset+2);
+  const size=catalog.batchSize??2;
+  if(![2,4].includes(size)||!Number.isInteger(offset)||offset<0||offset>=catalog.entities.length||offset%size!==0)bad();
+  const pair=catalog.entities.slice(offset,offset+size);
   const records=[];
   // At most one upstream request at any instant within a batch.
   for(let i=0;i<pair.length;i++){

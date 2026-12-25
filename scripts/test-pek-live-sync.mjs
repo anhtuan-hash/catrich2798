@@ -59,6 +59,33 @@ const progress=[];
 const snapshot=await syncFromPek({request:req,onProgress:(done,total)=>progress.push([done,total])});
 assert.equal(validateSnapshot(snapshot),snapshot);assert.deepEqual(progress,[[0,2],[2,2]]);
 assert.equal(fingerprint(snapshot),fingerprint({...snapshot,records:[...snapshot.records].reverse(),exportedAt:'2026-12-25T00:00:00Z'}));
+// New clients can combine four tables in one Brian gateway call, but
+// getBatch still fetches the source sequentially and stops on a denial.
+const roster69=Array.from({length:69},(_,i)=>({kind:i%2?'class':'teacher',id:String(i+1),name:'Fixture '+i}));
+const makeRecords=entities=>entities.flatMap(e=>records.filter(r=>r.kind===e.kind).map(r=>({...r,entityId:e.id,entityName:e.name})));
+let offsets=[],lastProgress;
+const larger=await syncFromPek({
+  request:async body=>{
+    if(body.action==='catalog')return {week:catalog.week,entities:roster69,batchSize:4,token:'test'};
+    offsets.push(body.offset);return {offset:body.offset,records:makeRecords(roster69.slice(body.offset,body.offset+4))};
+  },
+  onProgress:(done,total)=>{lastProgress=[done,total];}
+});
+assert.equal(offsets.length,18);assert.equal(offsets.at(-1),68);
+assert.equal(larger.records.length,69*60);assert.deepEqual(lastProgress,[69,69]);
+const four={...catalog,batchSize:4,entities:roster69.slice(0,4)};
+let upstreamCalls=0,active=0,peak=0,previousEnd=0;
+const fourRecords=await getBatch(four,0,async(...args)=>{
+  assert.ok(!previousEnd||Date.now()-previousEnd>=480,'keep upstream pacing');
+  upstreamCalls++;active++;peak=Math.max(peak,active);
+  try{return await fetcher(...args);}finally{active--;previousEnd=Date.now();}
+});
+assert.equal(fourRecords.length,240);assert.equal(upstreamCalls,4);assert.equal(peak,1);
+let deniedBatchCalls=0;
+await assert.rejects(()=>getBatch(four,0,async()=>{deniedBatchCalls++;return new Response('',{status:403});}),e=>pekErrorCode(e)==='PEK-TEACHER-GRID-HTTP-403');
+assert.equal(deniedBatchCalls,1);
+assert.equal((await getBatch({...catalog,batchSize:4,entities:roster69},68,fetcher)).length,60);
+
 assert.notEqual(fingerprint(snapshot),fingerprint({...snapshot,records:snapshot.records.map((r,i)=>i===0?{...r,raw:'New lesson'}:r)}));
 await assert.rejects(()=>syncFromPek({request:async body=>body.action==='batch'?{offset:0,records:records.slice(1)}:req(body)}));
 let count=0;await assert.rejects(()=>syncFromPek({request:async body=>body.action==='catalog'&&++count===2?{week:{id:'3'},entities:catalog.entities}:req(body)}));

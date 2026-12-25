@@ -12,19 +12,19 @@ export function fingerprint(snapshot){
     snapshot.entities.map(key).sort(),snapshot.records.map(r=>JSON.stringify([r.kind,r.entityId,r.day,r.session,r.period,r.empty?'':r.raw])).sort()]);
 }
 export async function syncFromPek({request,signal,onProgress=()=>{},now=()=>new Date()}){
-  const catalog=await request({action:'catalog'},signal);
-  if(!catalog.week||!Array.isArray(catalog.entities)||!catalog.entities.length||catalog.entities.length>500||catalog.batchSize!==2||typeof catalog.token!=='string')throw new Error('Danh mục PEK không hợp lệ.');
-  const entities=catalog.entities,records=[];
+  const catalog=await request({action:'catalog',maxBatchSize:4},signal);
+  if(!catalog.week||!Array.isArray(catalog.entities)||!catalog.entities.length||catalog.entities.length>500||![2,4].includes(catalog.batchSize)||typeof catalog.token!=='string')throw new Error('Danh mục PEK không hợp lệ.');
+  const entities=catalog.entities,records=[],batchSize=catalog.batchSize;
   if(new Set(entities.map(key)).size!==entities.length||!['teacher','class'].every(k=>entities.some(e=>e.kind===k)))throw new Error('Danh mục PEK chưa đầy đủ.');
   onProgress(0,entities.length);
-  for(let offset=0;offset<entities.length;offset+=2){
+  for(let offset=0;offset<entities.length;offset+=batchSize){
     if(signal?.aborted)throw signal.reason;
     const result=await request({action:'batch',offset,token:catalog.token},signal);
-    if(result.offset!==offset||!Array.isArray(result.records)||result.records.length!==Math.min(2,entities.length-offset)*60)throw new Error('Một phần thời khóa biểu chưa tải đủ.');
-    const expected=new Set(entities.slice(offset,offset+2).map(key));
+    if(result.offset!==offset||!Array.isArray(result.records)||result.records.length!==Math.min(batchSize,entities.length-offset)*60)throw new Error('Một phần thời khóa biểu chưa tải đủ.');
+    const expected=new Set(entities.slice(offset,offset+batchSize).map(key));
     if(result.records.some(r=>!expected.has(key({kind:r.kind,id:r.entityId,name:r.entityName}))))throw new Error('Dữ liệu không khớp với danh mục PEK.');
-    records.push(...result.records);onProgress(Math.min(offset+2,entities.length),entities.length);
-    if(offset+2<entities.length)await wait(500,signal);
+    records.push(...result.records);onProgress(Math.min(offset+batchSize,entities.length),entities.length);
+    if(offset+batchSize<entities.length)await wait(500,signal);
   }
   // Confirm the source still publishes the same week and roster at completion.
   const finalCatalog=await request({action:'catalog'},signal);
