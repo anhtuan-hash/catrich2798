@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import {readTimetable} from '../serverless-handlers/pek-timetable-sync.js';
+import {weekStartForISO,shiftWeek,weekBounds,schoolWeek} from '../src/features/pek-timetable/calendar-model.mjs';
 import {timetableHealth,timetableErrorText,displayTimetableWeek} from '../src/features/pek-timetable/sync-status.mjs';
 import {parseLiteral,decodeResult,sourceDate,schoolToday,parseTeacherTable,validateSnapshot,snapshotHash,createSchoolSource} from '../serverless-handlers/pek-timetable/source.mjs';
 const sample={id:'9',name:'Example'};
@@ -35,6 +37,30 @@ assert.equal(displayTimetableWeek('2026-12-21',true,nextWeek).week[0].iso,'2026-
 assert.equal(displayTimetableWeek('2026-12-21',true,nextWeek).weekday,0);
 assert.equal(displayTimetableWeek('2026-12-21',false,nextWeek).week[0].iso,'2026-12-28');
 assert.equal(displayTimetableWeek('2026-12-21',true,new Date('2026-12-25T02:00:00Z')).weekday,6);
+// Week navigation and cross-year boundaries, not computed copies of old timetables.
+assert.equal(weekStartForISO('2026-12-25'),'2026-12-21');
+assert.equal(weekStartForISO('2026-12-27'),'2026-12-21');
+assert.equal(weekStartForISO('2026-12-28'),'2026-12-28');
+assert.equal(weekStartForISO('2026-02-30'),null);
+assert.equal(weekStartForISO('abc'),null);
+assert.equal(shiftWeek('2026-12-28',1),'2027-01-04');
+assert.equal(shiftWeek('2027-01-04',-1),'2026-12-28');
+assert.equal(weekBounds('2026-12-25'),null);
+assert.deepEqual(weekBounds('2026-12-28'),{start:'2026-12-28',end:'2027-01-03'});
+assert.equal(schoolWeek(new Date('2026-12-27T17:01:00Z')).dates[0].iso,'2026-12-28');
+// Read only saved, published versions within the chosen week. No copied future or past data.
+const saved=[{source_version:'1',source_name:'Saved 1',effective_date:'2026-12-21',observed_at:'2026-12-24T14:00:00Z',payload:{slots:[1]}},{source_version:'2',source_name:'Saved 2',effective_date:'2026-12-28',observed_at:'2026-12-24T14:00:00Z',payload:{slots:[2]}}];
+const makeDb=(rows=saved)=>({from(table){
+ let input=table==='brian_pek_timetable_snapshots'?[...rows]:[{id:1,last_success_at:'2000-01-01T00:00:00Z',last_error_at:'2000-01-02T00:00:00Z'}],orders=[];
+ const q={select:()=>q,eq:(k,v)=>{input=input.filter(x=>x[k]===v);return q},gte:(k,v)=>{input=input.filter(x=>x[k]>=v);return q},lte:(k,v)=>{input=input.filter(x=>x[k]<=v);return q},gt:(k,v)=>{input=input.filter(x=>x[k]>v);return q},order:(k,o)=>{orders.push([k,o.ascending]);return q},limit:()=>q,maybeSingle:async()=>({data:input.sort((a,b)=>{for(const [k,asc] of orders){const d=String(a[k]).localeCompare(String(b[k]));if(d)return asc?d:-d}return 0})[0]||null,error:null})};return q;
+}});
+assert.equal((await readTimetable(makeDb(),'2026-12-25','2026-12-21')).active.source_version,'1');
+assert.equal((await readTimetable(makeDb(),'2026-12-25','2026-12-28')).active.source_version,'2');
+assert.equal((await readTimetable(makeDb(),'2026-12-25','2026-12-14')).active,null);
+assert.equal((await readTimetable(makeDb(),'2026-12-25','2027-01-04')).active,null);
+assert.equal((await readTimetable(makeDb(saved.slice(0,1)),'2026-12-28','2026-12-28')).active,null);
+assert.equal((await readTimetable(makeDb(),'2026-12-25')).active.source_version,'1');
+await assert.rejects(()=>readTimetable(makeDb(),'2026-12-25','2026-12-25'),e=>e.status===400);
 // One simulated upstream denial, no bypass, no retry, no remote requests.
 const originalFetch=globalThis.fetch;
 try{

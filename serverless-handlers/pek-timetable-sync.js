@@ -2,6 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { createSchoolSource, collectSnapshot, schoolToday, snapshotHash } from './pek-timetable/source.mjs';
 import { isDepartmentLeaderRole, normalizeSystemRole } from '../src/utils/roles.js';
+import { weekBounds,weekStartForISO } from '../src/features/pek-timetable/calendar-model.mjs';
+import { timetableHealth } from '../src/features/pek-timetable/sync-status.mjs';
 
 const TABLE='brian_pek_timetable_snapshots', STATE='brian_pek_timetable_sync_state';
 const env=k=>String(process.env[k]||'').trim();
@@ -30,11 +32,22 @@ async function authenticate(req,db){
   if(!['admin','department_head','teacher'].includes(role))throw err('Approved staff only.',403);
   return {...profile,role};
 }
-export async function readTimetable(db,today=schoolToday()){
+export async function readTimetable(db,today=schoolToday(),week=null){
+  const bounds=week===null?null:weekBounds(week);
+  if(week!==null&&!bounds)throw err('Invalid timetable week; use a Monday in YYYY-MM-DD format.',400);
   const active=await checked(db.from(TABLE).select('source_version,source_name,effective_date,payload,observed_at').lte('effective_date',today).order('effective_date',{ascending:false}).order('observed_at',{ascending:false}).limit(1).maybeSingle());
   const upcoming=await checked(db.from(TABLE).select('source_version,source_name,effective_date').gt('effective_date',today).order('effective_date',{ascending:true}).order('observed_at',{ascending:false}).limit(1).maybeSingle());
   const status=await checked(db.from(STATE).select('last_success_at,last_error_at').eq('id',1).maybeSingle());
-  return {active,upcoming,status};
+  if(!bounds)return {active,upcoming,status}; // preserve existing clients
+  const current=active&&{source_version:active.source_version,source_name:active.source_name,effective_date:active.effective_date};
+  let selected=null;
+  if(week===weekStartForISO(today)){
+    // Prefer the active timetable; an old unverified version must not masquerade as a new week.
+    if(active&&(active.effective_date>=bounds.start||!timetableHealth(status).unverified))selected=active;
+  }else{
+    selected=await checked(db.from(TABLE).select('source_version,source_name,effective_date,payload,observed_at').gte('effective_date',bounds.start).lte('effective_date',bounds.end).order('effective_date',{ascending:false}).order('observed_at',{ascending:false}).limit(1).maybeSingle());
+  }
+  return {active:selected,current,upcoming,status,week};
 }
 export async function syncTimetable(db,{force=false,sourceFactory=createSchoolSource,now=new Date()}={}){
   if(env('PEK_TIMETABLE_SYNC_ENABLED')!=='true')throw err('Source sync is disabled pending school authorization.',503);
@@ -81,7 +94,7 @@ export default async function handler(req,res){
       const profile=await authenticate(req,db);
       if(action==='sync'&&!isDepartmentLeaderRole(profile.role))return json(res,403,{error:'Admin/TTCM only.'});
     }
-    if(action==='read')return json(res,200,await readTimetable(db));
+    if(action==='read')return json(res,200,await readTimetable(db,schoolToday(),req.query?.week===undefined?null:req.query.week));
     return json(res,200,await syncTimetable(db,{force:action==='sync'}));
   } catch(e){
     console.error('[PEK timetable]',e.status||500,e.message);

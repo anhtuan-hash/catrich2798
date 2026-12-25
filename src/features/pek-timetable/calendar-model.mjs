@@ -31,3 +31,20 @@ export function groupSlots(slots){
   }
   return grouped;
 }
+
+// Week navigation uses ISO dates in Vietnam's calendar rather than the host timezone.
+export function weekStartForISO(value){
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;
+  const date=new Date(value+'T12:00:00Z');
+  if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==value)return null;
+  return schoolWeek(date).dates[0].iso;
+}
+export function shiftWeek(start,amount){
+  if(weekStartForISO(start)!==start||!Number.isInteger(amount))return null;
+  const d=new Date(start+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+7*amount);return d.toISOString().slice(0,10);
+}
+export function weekBounds(start){
+  if(weekStartForISO(start)!==start)return null;
+  const end=new Date(start+'T12:00:00Z');end.setUTCDate(end.getUTCDate()+6);
+  return {start,end:end.toISOString().slice(0,10)};
+}
