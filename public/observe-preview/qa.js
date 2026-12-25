@@ -7,7 +7,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
 const assert=(condition,reason)=>{if(!condition)throw Error(reason);};
 async function until(test,reason){const end=Date.now()+7000;while(Date.now()<end){if(test())return;await pause(125);}throw Error(reason);}
 const check=async(name,fn)=>{const li=document.createElement('li');try{await fn();li.className='pass';li.textContent='PASS · '+name;pass++;}catch(e){li.className='fail';li.textContent='FAIL · '+name+' — '+e.message;fail++;}results.append(li);summary.textContent=pass+' đạt · '+fail+' lỗi';};
-async function openFrame(w,role='ttcm',integrated=false){if(active)await cleanup();const scope=(integrated?'':'qa-')+crypto.randomUUID(),f=document.createElement('iframe');f.title='Observe QA '+w+' px';f.width=String(w);f.style.width=w+'px';f.src='./index.html#scope='+scope+'&role='+role;active={f,scope,files:new Set()};viewport.replaceChildren(f);for(let n=0;n<100;n++){await pause(50);if(f.contentDocument?.querySelector('nav button'))return f;}throw Error('Không tải được Observe');}
+async function openFrame(w,role='ttcm',integrated=false,parentLayout=false){if(active)await cleanup();const scope=(integrated?'':'qa-')+crypto.randomUUID(),f=document.createElement('iframe');f.title='Observe QA '+w+' px';f.width=String(w);f.style.width=w+'px';f.src='./index.html'+(parentLayout?'?layout=parent':'')+'#scope='+scope+'&role='+role;active={f,scope,files:new Set()};viewport.replaceChildren(f);for(let n=0;n<100;n++){await pause(50);if(f.contentDocument?.querySelector('nav button'))return f;}throw Error('Không tải được Observe');}
 async function cleanup(){if(!active)return;const {f,scope,files}=active;active=null;f.remove();const key='brian-observe-preview-v1:'+scope;await pause(150);const db=await openBackup();for(const id of files)await deleteBackup(db,key+':file:'+id);await deleteBackup(db,key);await deleteBackup(db,key+':before-cloud-restore');db?.close();localStorage.removeItem(key);localStorage.removeItem(key+':before-cloud-restore');}
 async function switchRole(role){const {f,scope}=active;f.src='./index.html?qaRole='+encodeURIComponent(role)+'&nonce='+crypto.randomUUID()+'#scope='+scope+'&role='+role;const expected={teacher:'Giáo viên được dự giờ',observer:'Người dự giờ',ttcm:'Tổ trưởng / quản trị',viewer:'Chỉ xem'}[role];await until(()=>{try{return doc().querySelector('.preview')?.textContent.includes(expected);}catch{return false;}},'Không đổi được vai trò '+role);}
 function doc(){return active.f.contentDocument;}
@@ -53,6 +53,22 @@ async function functional(){
 
 async function maintenance(){
  if(location.hostname!==HOST)return;
+ await check('Maintenance: điều hướng từ trang cha trên desktop và mobile, không trùng thanh điều hướng',async()=>{
+  for(const w of [390,1440]){
+   await openFrame(w,'viewer',true,true);
+   assert(win().getComputedStyle(el('nav')).display==='none','Còn điều hướng bên trong');
+   assert(win().getComputedStyle(el('.mobile-nav')).display==='none','Còn thanh mobile trùng');
+   for(const t of tabs){
+    win().postMessage({type:'observe-navigate',section:t},location.origin);
+    await until(()=>doc().querySelector('main')?.dataset.view===t,'Không mở được '+t);
+    assert(doc().documentElement.scrollWidth<=win().innerWidth+2,t+' tràn ngang');
+   }
+   win().postMessage({type:'observe-navigate',section:'invalid'},location.origin);await pause(100);
+   assert(doc().querySelector('main')?.dataset.view==='settings','Chấp nhận phân hệ không tồn tại');
+  }
+  await cleanup();
+ });
+
  await check('Maintenance: tự tải lịch lần đầu, không đổi về dữ liệu giả lập, giữ quyền trên mobile',async()=>{
   let loads=0,nextReply=null,shouldFail=true;
   const listener=e=>{
