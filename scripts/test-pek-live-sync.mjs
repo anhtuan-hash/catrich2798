@@ -16,6 +16,9 @@ assert.throws(()=>parseLiteral("{x:1,x:2}"));
 assert.equal(parseResult("{Type:'ServiceResult',Error:'',Data:{Type:'String',Data:'A\\'B'}}"),"A'B");
 assert.throws(()=>parseResult("{Type:'ServiceResult',Error:'error',Data:null}"));
 assert.equal(typeof compressParameter([school,'18']),'string');
+// Legacy 16-bit padding must be preserved; this exact source request
+// previously failed for the published week 16 and teacher 10.
+assert.deepEqual([...compressParameter(['10','16',school])].map(c=>c.charCodeAt(0)),[7136,21575,16444,2688,11815,4144,8263,4648,13116,448,3445,248,1426,20052,30759,18468,12330,25888,25376,11896,309,12170,6182,27104,4512,822,7712,27683,15769,31272,1664,336,640,1477,3376,22745,10626,31405,14369,14881,15968,32]);
 assert.throws(()=>compressParameter(["');bad()"]));
 const weeks=[
   {TKBID:18,DisplayValue:'TKB 18 - Ngày áp dụng: 21/12/2026',NgayApDung:'21-12-2026',congbows:true},

@@ -32,7 +32,7 @@ export function compressParameter(args){
   if(!args.every(a=>typeof a==='string'&&/^[\da-f-]+$/i.test(a)))bad();
   const input="{Type:'Array',ValueType:'Object',Data:["+args.map(a=>"'"+a+"'").join(',')+"]}";
   const dict=new Map(),pending=new Set();let next=3,width=2,remain=2,word='',bits=0,value=0,out='';
-  function bit(b){value=(value<<1)|b;if(++bits===15){out+=String.fromCharCode(value+32);value=0;bits=0;}}
+  function bit(b){value=(value<<1)|b;if(++bits===16){out+=String.fromCharCode(value);value=0;bits=0;}}
   function code(n,size){for(let i=0;i<size;i++){bit(n&1);n>>>=1;}}
   function grow(){if(--remain===0){remain=2**width;width++;}}
   function emit(w){
@@ -46,7 +46,15 @@ export function compressParameter(args){
     if(word)emit(word);dict.set(word+c,next++);word=c;
   }
   if(word)emit(word);code(2,width);do{bit(0);}while(bits!==0);
-  return out;
+  // PEK ships the legacy LZString codec: pad the compressed stream to
+  // 16-bit words first, then repack those words into 15-bit UTF-16 symbols.
+  // Direct 15-bit compression drops the last legacy word for some IDs.
+  let encoded='',acc=0,count=0;
+  for(let i=0;i<out.length;i++){
+    acc=(acc<<16)|out.charCodeAt(i);count+=16;
+    while(count>=15){count-=15;encoded+=String.fromCharCode(((acc>>>count)&32767)+32);acc&=(1<<count)-1;}
+  }
+  return encoded+String.fromCharCode((acc<<(15-count))+32);
 }
 // The legacy response is a data literal, not strict JSON (single quotes,
 // unquoted keys, trailing commas and omitted array cells). Parse data only.
