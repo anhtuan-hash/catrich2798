@@ -79,6 +79,8 @@
   color: white !important;
 }
 .app-shell[data-route="dashboard"] .night-mast{
+  width: auto !important;
+  max-width: none !important;
   margin: 0 -3.07% -3.5% !important;
   position: relative !important;
 }
@@ -95,11 +97,19 @@
 .app-shell[data-route="dashboard"] .night-hero.has-panorama-default-art::before{
   content: "" !important;
   position: absolute !important;
-  inset: 0 0 0 37% !important;
+  inset: 0 0 0 51.5% !important;
   z-index: -1 !important;
-  background: url('/assets/hue-night/gate.webp') right top/77% 93% no-repeat,url('/assets/hue-night/sky.webp') left top/25% 80% no-repeat !important;
-  mask-image: linear-gradient(90deg,transparent,#000 27%),linear-gradient(#000 72%,transparent 99%) !important;
+  background: url('/assets/hue-night/gate.webp') right top/100% 97% no-repeat !important;
+  mask-image: linear-gradient(90deg,transparent,#000 6%),linear-gradient(#000 78%,transparent 100%) !important;
   mask-composite: intersect !important;
+}
+.app-shell[data-route="dashboard"] .night-hero.has-panorama-default-art::after{
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 44% 20% 30% !important;
+  z-index: -2 !important;
+  background: url('/assets/hue-night/sky.webp') center/cover !important;
+  mask-image: radial-gradient(ellipse at 67% 43%,black 23%,transparent 71%) !important;
 }
 .app-shell[data-route="dashboard"] .night-hero .av-panorama-bridge{
   position: absolute !important;
@@ -907,11 +917,14 @@
 .app-shell[data-route="dashboard"] .night-hero.has-panorama-default-art::before{
   inset: 0 0 auto !important;
   height: 11em !important;
-  background-size: auto 100%,auto 100% !important;
+  background-size: auto 100% !important;
 }
 .app-shell[data-route="dashboard"] .night-intro{
   flex: 1 !important;
   width: auto !important;
+}
+.app-shell[data-route="dashboard"] .night-hero.has-panorama-default-art::after{
+  display: none !important;
 }
 .app-shell[data-route="dashboard"] .night-hero .av-panorama-bridge{
   display: none !important;
