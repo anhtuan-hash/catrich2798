@@ -78,7 +78,7 @@ export default function ObserveStudio({ currentUser, language='vi' }) {
       <button type="button" style={{minHeight:44}} onClick={scrollWorkspace}>{language==='en'?'Open workspace ↓':'Mở khu vực làm việc ↓'}</button>
     </div>
     <div ref={workspace} style={{scrollMarginTop:top+8,minWidth:0}}>
-      <nav className="observe-work-nav" aria-label="Điều hướng Brian Observe" style={{top}}>
+      <nav className="observe-work-nav" aria-label={language==='en'?'Brian Observe navigation':'Điều hướng Brian Observe'} style={{top}}>
         <div className="observe-work-tabs">{sections.map(x=><button key={x[0]} type="button" aria-pressed={section===x[0]} disabled={!ready} onClick={()=>openSection(x[0])}>{name(x)}</button>)}</div>
         <div className="observe-work-small">
           <div className="observe-work-select"><label htmlFor="observe-section-select">{language==='en'?'Function':'Chức năng'}</label><select id="observe-section-select" value={section} disabled={!ready} onChange={e=>openSection(e.target.value)}>{sections.map(x=><option key={x[0]} value={x[0]}>{name(x)}</option>)}</select></div>
