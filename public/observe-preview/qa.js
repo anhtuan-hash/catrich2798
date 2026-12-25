@@ -7,7 +7,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
 const assert=(condition,reason)=>{if(!condition)throw Error(reason);};
 async function until(test,reason){const end=Date.now()+7000;while(Date.now()<end){if(test())return;await pause(125);}throw Error(reason);}
 const check=async(name,fn)=>{const li=document.createElement('li');try{await fn();li.className='pass';li.textContent='PASS · '+name;pass++;}catch(e){li.className='fail';li.textContent='FAIL · '+name+' — '+e.message;fail++;}results.append(li);summary.textContent=pass+' đạt · '+fail+' lỗi';};
-async function openFrame(w,role='ttcm'){if(active)await cleanup();const scope='qa-'+crypto.randomUUID(),f=document.createElement('iframe');f.title='Observe QA '+w+' px';f.width=String(w);f.style.width=w+'px';f.src='./index.html#scope='+scope+'&role='+role;active={f,scope,files:new Set()};viewport.replaceChildren(f);for(let n=0;n<100;n++){await pause(50);if(f.contentDocument?.querySelector('nav button'))return f;}throw Error('Không tải được Observe');}
+async function openFrame(w,role='ttcm',integrated=false){if(active)await cleanup();const scope=(integrated?'':'qa-')+crypto.randomUUID(),f=document.createElement('iframe');f.title='Observe QA '+w+' px';f.width=String(w);f.style.width=w+'px';f.src='./index.html#scope='+scope+'&role='+role;active={f,scope,files:new Set()};viewport.replaceChildren(f);for(let n=0;n<100;n++){await pause(50);if(f.contentDocument?.querySelector('nav button'))return f;}throw Error('Không tải được Observe');}
 async function cleanup(){if(!active)return;const {f,scope,files}=active;active=null;f.remove();const key='brian-observe-preview-v1:'+scope;await pause(150);const db=await openBackup();for(const id of files)await deleteBackup(db,key+':file:'+id);await deleteBackup(db,key);await deleteBackup(db,key+':before-cloud-restore');db?.close();localStorage.removeItem(key);localStorage.removeItem(key+':before-cloud-restore');}
 async function switchRole(role){const {f,scope}=active;f.src='./index.html?qaRole='+encodeURIComponent(role)+'&nonce='+crypto.randomUUID()+'#scope='+scope+'&role='+role;const expected={teacher:'Giáo viên được dự giờ',observer:'Người dự giờ',ttcm:'Tổ trưởng / quản trị',viewer:'Chỉ xem'}[role];await until(()=>{try{return doc().querySelector('.preview')?.textContent.includes(expected);}catch{return false;}},'Không đổi được vai trò '+role);}
 function doc(){return active.f.contentDocument;}
@@ -50,6 +50,32 @@ async function functional(){
  await check('Beta 20: tạo mẫu trọng tâm, áp dụng và sao lưu an toàn',async()=>{await openFrame(390,'ttcm');go('rubrics');fill('form[data-form=qw-template] input[name=title]','QA mẫu');el('form[data-form=qw-template] input[name=focus_LPED01]').checked=true;submit('qw-template');let x=(await read()).custom[0];assert(x.focus.includes('LPED01'),'Thiếu tiêu chí mẫu');click('qw-apply-template',x.id);assert(cur(await read()).quality.focus.includes('LPED01'),'Không áp dụng mẫu');go('settings');const input=el('form[data-form=qw-restore] input[type=file]'),w=win(),files=new w.DataTransfer();files.items.add(new w.File(['{"bad":true}'],'invalid.json',{type:'application/json'}));input.files=files.files;submit('qw-restore');await until(()=>doc().body.textContent.includes('Không thể nhập'),'Không từ chối tệp sai');const snapshot=await read(),valid=new w.DataTransfer();valid.items.add(new w.File([JSON.stringify(snapshot)],'valid.json',{type:'application/json'}));el('form[data-form=qw-restore] input[type=file]').files=valid.files;submit('qw-restore');await until(()=>doc().body.textContent.includes('Chưa thay đổi dữ liệu'),'Thiếu xem trước');assert(el('button[data-act=qw-restore-apply]'),'Thiếu bước xác nhận');await cleanup();});
  await check('Vai trò chỉ xem: khóa lập lịch, chấm, minh chứng',async()=>{await openFrame(390,'viewer');go('planner');assert(el('form[data-form=session] button').disabled,'Viewer lập lịch');go('registration');assert(!doc().querySelector('form[data-form=booking-save]'),'Viewer đăng ký tiết');go('observation');assert(el('button[data-act=rate]').disabled&&el('form[data-form=event] button').disabled,'Viewer sửa quan sát');go('evidence');assert(el('form[data-form=attachment] button').disabled,'Viewer tải tệp');await cleanup();});
 }
-run.addEventListener('click',async()=>{run.disabled=show.disabled=true;results.replaceChildren();pass=fail=0;summary.textContent='Đang kiểm thử…';try{await responsive();await functional();}catch(e){await check('Hạ tầng kiểm thử',()=>{throw e;});}finally{await cleanup();run.disabled=show.disabled=false;summary.textContent=pass+' đạt · '+fail+' lỗi · hoàn tất';}});
+
+async function maintenance(){
+ if(location.hostname!==HOST)return;
+ await check('Maintenance: tự tải lịch lần đầu, không đổi về dữ liệu giả lập, giữ quyền trên mobile',async()=>{
+  let loads=0,nextReply=null,shouldFail=true;
+  const listener=e=>{
+   if(!active||e.source!==active.f.contentWindow||e.origin!==location.origin||e.data?.type!=='observe-registration-request'||e.data.action!=='load')return;
+   loads++;const {id}=e.data,src=e.source,scope=active.scope;
+   nextReply=()=>src.postMessage({type:'observe-registration-result',id,...(shouldFail?{error:'QA mất kết nối'}:{result:{me:{user_id:scope,department:'QA',display_name:'QA tổ trưởng',member_role:'leader'},roster:[{user_id:scope,department:'QA',display_name:'QA tổ trưởng',member_role:'leader'}],registrations:[],attendance:[]}})},location.origin);
+  };
+  window.addEventListener('message',listener);
+  try{
+   await openFrame(390,'ttcm',true);
+   await until(()=>loads===1&&nextReply,'Không tự tải lịch');
+   go('registration');assert(!doc().querySelector('[data-act=booking-demo]'),'Có thể trộn dữ liệu demo');
+   nextReply();await until(()=>doc().body.textContent.includes('QA mất kết nối'),'Không báo lỗi kết nối');
+   go('planner');assert(el('input[name=teacher]').value===''&&el('input[name=className]').value===''&&el('input[name=observer]').value==='','Còn tên hoặc lớp giả lập');
+   go('study');fill('form[data-form=study] input[name=title]','QA chuyên đề');fill('form[data-form=study] textarea[name=question]','QA câu hỏi');fill('form[data-form=study] input[name=owner]','QA');submit('study');click('ls-pane','team');fill('input[name=name]','QA thành viên');fill('input[name=role]','Quan sát');submit('ls-member');fill('form[data-form=ls-task] input[name=title]','QA việc chưa đồng bộ');fill('form[data-form=ls-task] input[name=owner]','QA thành viên');fill('form[data-form=ls-task] input[name=due]','2020-01-01');submit('ls-task');
+   go('tasks');assert(doc().body.textContent.includes('Chưa tải lịch chung'),'Sai trạng thái nhắc việc');assert(doc().body.textContent.includes('QA việc chưa đồng bộ'),'Mất nhắc việc cục bộ khi chưa tải lịch');
+   shouldFail=false;click('booking-cloud');await until(()=>loads===2,'Không làm mới được');nextReply();await until(()=>doc().body.textContent.includes('QA tổ trưởng'),'Không xác minh được quyền tổ trưởng');
+   go('registration');assert(!!doc().querySelector('form[data-form=booking-save]'),'Thiếu quyền đăng ký');
+   go('team');assert(doc().body.textContent.includes('Kế hoạch theo thành viên'),'Quản lý tổ chưa hiển thị');assert(loads===2,'Gửi yêu cầu lặp');
+  }finally{window.removeEventListener('message',listener);await cleanup();}
+ });
+}
+
+run.addEventListener('click',async()=>{run.disabled=show.disabled=true;results.replaceChildren();pass=fail=0;summary.textContent='Đang kiểm thử…';try{await responsive();await functional();await maintenance();}catch(e){await check('Hạ tầng kiểm thử',()=>{throw e;});}finally{await cleanup();run.disabled=show.disabled=false;summary.textContent=pass+' đạt · '+fail+' lỗi · hoàn tất';}});
 show.addEventListener('click',async()=>{show.disabled=true;try{await openFrame(Number(width.value));}finally{show.disabled=false;}});
 width.addEventListener('change',()=>{if(active)active.f.style.width=width.value+'px';});
