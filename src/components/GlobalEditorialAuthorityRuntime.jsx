@@ -227,6 +227,7 @@ const themeAttributes = [
 
 function usesOwnNavigationSurface(button) {
   const shell = button.closest('.app-shell');
+  if (shell?.dataset.route === 'dashboard') return true;
   // The shared Huế masthead is independent of the workspace's route or theme.
   if (shell?.dataset.hueNavigation === 'on') return true;
   if (shell?.dataset.tool === 'immersive-gallery') return true;
@@ -441,7 +442,7 @@ export default function GlobalEditorialAuthorityRuntime() {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['data-tool', 'data-hue-editorial', 'data-hue-navigation', ...themeAttributes],
+      attributeFilter: ['data-route', 'data-tool', 'data-hue-editorial', 'data-hue-navigation', ...themeAttributes],
     });
 
     observer.observe(document.head, { childList: true });
