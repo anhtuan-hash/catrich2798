@@ -26,7 +26,7 @@ const authorization=async (token)=>{
  const memberRole=dept&&role!=='teacher'&&['leader','admin'].includes(roles.get(String(dept.role).toLowerCase()))?'leader':'teacher';
  return {id,name:String(profile.full_name||'Giáo viên Brian').trim().slice(0,120)||'Giáo viên Brian',role,department:dept?.department_id||null,memberRole};
 };
-const tables=new Set(['observe_preview_snapshots','observe_preview_members','observe_preview_registrations','observe_preview_attendance','observe_preview_shared_reports','observe_preview_report_comments']);
+const tables=new Set(['observe_preview_snapshots','observe_preview_members','observe_preview_registrations','observe_preview_attendance','observe_preview_shared_reports','observe_preview_report_comments','observe_preview_study_spaces']);
 function allowedPath(path,method){
  if(!['GET','HEAD','POST','PATCH','PUT','DELETE'].includes(method))return false;
  if(path.startsWith('/rest/v1/'))return tables.has(path.slice(9))&&(!path.endsWith('_members')||['GET','HEAD'].includes(method));
@@ -110,3 +110,4 @@ Deno.serve(async req=>{
   return new Response(result.body,{status:result.status,headers:responseHeaders});
  }catch(e){return json(e.status||503,{message:e.status?e.message:'Không thể kết nối Observe. Vui lòng thử lại.'});}
 });
+

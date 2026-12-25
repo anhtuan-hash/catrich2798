@@ -1,4 +1,5 @@
 import React,{useState,useEffect} from 'react';
+import ObserveStudyCollaboration from './ObserveStudyCollaboration.jsx';
 const BUCKET='observe-preview-evidence',SHARES='observe_preview_shared_reports',COMMENTS='observe_preview_report_comments';
 const safeId=x=>typeof x==='string'&&/^[A-Za-z0-9-]{1,80}$/.test(x);
 const uuid=x=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
@@ -52,6 +53,7 @@ export default function ObserveCollaboration({client,session,frame,requestFrame,
   </details>)}
   </>}
   <p role="status" aria-live="polite">{busy?tr('Đang xử lý… Vui lòng chờ.','Processing… Please wait.'):msg}</p>
- </section>;
+ {session.identity?.member&&<ObserveStudyCollaboration client={client} session={session} frame={frame} requestFrame={requestFrame} members={members} language={language}/>}
+  </section>;
 }
 

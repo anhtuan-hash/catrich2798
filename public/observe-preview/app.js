@@ -1,3 +1,4 @@
+import {sharedStudy,importSharedStudy} from './study-share.js';
 import {cleanQuality,cleanGoal,cleanTemplate,formFocus,preparation,conference,overviewQuality,plannerQuality,registrationQuality,tasksQuality,teamQuality,observationQuality,growthQuality,rubricQuality,evidenceQuality,reportQuality,settingsQuality,qualityRows,norm} from './quality-workspace.js';
 import {normalizeStudies,newStudy,currentCycle,newCycle,completePhase,reopen,studyView,studyId,reportSections,studyTaskRows} from './lesson-study.js';
 import {workspaceKey,rangeFor,buildTasks,buildTeamReport,taskView,reportView,reportRows} from './team-workspace.js';
@@ -267,9 +268,17 @@ if(window.parent!==window&&typeof ResizeObserver!=='undefined'){const resize=()=
 if(embedded)window.addEventListener('message',async event=>{
  if(event.origin!==location.origin||event.source!==window.parent||!event.data||typeof event.data.id!=='string')return;
  const {type,id,payload}=event.data;
- if(!['observe-cloud-read','observe-cloud-restore','observe-evidence-list','observe-evidence-read','observe-evidence-restore'].includes(type))return;
+ if(!['observe-study-list','observe-study-read','observe-study-open','observe-cloud-read','observe-cloud-restore','observe-evidence-list','observe-evidence-read','observe-evidence-restore'].includes(type))return;
  try{
   const reply=data=>window.parent.postMessage({type:'observe-cloud-result',id,payload:data},location.origin);
+  if(type==='observe-study-list'){if(!permit('study'))throw Error('Tài khoản chưa có quyền chuyên đề.');reply(state.studies.map(({id,title})=>({id,title})));return;}
+  if(type==='observe-study-read'){if(!permit('study'))throw Error('Tài khoản chưa có quyền chuyên đề.');const x=state.studies.find(x=>x.id===payload?.id);reply(sharedStudy(x));return;}
+  if(type==='observe-study-open'){
+   if(!permit('study'))throw Error('Tài khoản chưa có quyền chuyên đề.');
+   const exists=state.studies.some(x=>x.id===payload?.id);
+   if(exists&&!payload?.replace){reply({exists:true});return;}
+   state.studies=importSharedStudy(state.studies,payload.study,payload.id,payload.replace===true);openStudy(payload.id);tab='study';audit('Mở bản chuyên đề cộng tác',payload.study.title);save();render();window.scrollTo(0,0);reply({ok:true});return;
+  }
   if(type==='observe-evidence-list'){const s=current();reply({sessionId:s.id,title:s.title,files:s.attachments||[]});return;}
   if(type==='observe-evidence-read'){
    const s=current();if(payload?.sessionId!==s.id)throw Error('Hồ sơ dự giờ đã thay đổi.');
