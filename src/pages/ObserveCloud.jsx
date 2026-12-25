@@ -1,6 +1,7 @@
 import React,{useEffect,useState,useRef} from 'react';
 import {createClient} from '@supabase/supabase-js';
 import ObserveCollaboration from './ObserveCollaboration.jsx';
+import ObserveRegistrationBridge from './ObserveRegistrationBridge.jsx';
 
 // Dedicated FREE Preview project, never the Brian/PEK Supabase instance.
 // Publishable key only; row-level security is authoritative.
@@ -78,7 +79,7 @@ export default function ObserveCloud({frame,language='vi'}){
    <label >{tr("Mật khẩu riêng","Separate password")}<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} required /></label>
    <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="primary" disabled={busy} >{tr("Đăng nhập Observe","Sign in to Observe")}</button><button type="button" disabled={busy} onClick={()=>setUp('signup')} >{tr("Tạo tài khoản thử nghiệm","Create a test account")}</button></div>
   </form>:<><p>{tr('Tài khoản cloud:','Cloud account:')} {session.user.email} · {remote?tr('Phiên bản ','Revision ')+remote.revision:tr('Chưa kiểm tra bản lưu','Cloud backup not checked')}</p><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button disabled={busy} onClick={()=>sync('status')} >{tr("Kiểm tra cloud","Check cloud")}</button><button className="primary" disabled={busy} onClick={()=>sync('push')} >{tr("Lưu lên cloud","Save to cloud")}</button><button disabled={busy} onClick={()=>sync('pull')} >{tr("Khôi phục từ cloud","Restore from cloud")}</button><button disabled={busy} onClick={async()=>{setBusy(true);try{await client.auth.signOut();setSession(null);setRemote(null);setMessage(tr("Đã đăng xuất cloud.","Signed out of the cloud."));}finally{setBusy(false);}}} >{tr("Đăng xuất cloud","Sign out of cloud")}</button></div></>}
-  <p role="status" aria-live="polite">{message}</p>
+  <p role="status" aria-live="polite">{message}</p><ObserveRegistrationBridge client={client} session={session} frame={frame}/>
   {session&&<ObserveCollaboration key={session.user.id} client={client} session={session} frame={frame} requestFrame={requestFrame} language={language}/>}
  </details>;
 }
