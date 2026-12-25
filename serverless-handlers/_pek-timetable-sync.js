@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import {requireApprovedUser,sendJson} from '../server/api/_security.js';
-import {getCatalog,getBatch} from '../server/api/_pekSource.mjs';
+import {getCatalog,getBatch,PekSourceError,pekErrorCode} from '../server/api/_pekSource.mjs';
 
 const limits=new Map(),TTL=15*60*1000;
 function limit(user,action){
@@ -32,27 +32,34 @@ function verify(user,token){
 }
 export default async function handler(req,res){
   if(req.method!=='POST')return sendJson(res,405,{error:'Method not allowed'});
+  let stage='auth';const start=Date.now();
   try{
     const context=await requireApprovedUser(req,{roles:['admin','department_head','teacher']});
+    stage='request';
     // Authenticate and scope before any source request. No data or token is
     // forwarded to the upstream source; the adapter only uses school IDs.
     const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
     if(!body||!['catalog','batch'].includes(body.action))return sendJson(res,400,{error:'Thao tác không hợp lệ.'});
     limit(context.user.id,body.action);
     if(body.action==='catalog'){
-      secret(); // fail before accessing PEK if signing is not configured
-      const catalog=await getCatalog();
+      stage='configuration';secret(); // fail before accessing PEK if signing is not configured
+      stage='catalog';const catalog=await getCatalog();
       return sendJson(res,200,{week:catalog.week,entities:catalog.entities,token:sign(context.user.id,catalog),batchSize:2});
     }
     const catalog=verify(context.user.id,body.token);
     if(!Number.isInteger(body.offset)||body.offset<0||body.offset%2!==0||body.offset>=catalog.entities.length)return sendJson(res,400,{error:'Vị trí đồng bộ không hợp lệ.'});
-    const records=await getBatch(catalog,body.offset);
+    stage='batch';const records=await getBatch(catalog,body.offset);
     return sendJson(res,200,{records,offset:body.offset});
   }catch(error){
-    // Do not leak upstream responses, credentials, roster contents or other
-    // internal details into the API response or logs.
-    const status=Number(error?.status||502);
-    const message=status===502?'Không đọc được dữ liệu PEK. Bản thời khóa biểu đã lưu vẫn được giữ nguyên.':error.message;
-    return sendJson(res,status,{error:message});
+    // Log sanitized stage/code/timing only. No upstream body, URL, token, user
+    // identity or timetable entries are included.
+    const isSource=error instanceof PekSourceError;
+    const status=isSource?502:Number(error?.status||502);
+    const code=isSource?pekErrorCode(error):'BRIAN-'+stage.toUpperCase()+'-'+status;
+    console.warn('[pek-sync]',JSON.stringify({stage,code,status,elapsedMs:Date.now()-start}));
+    const message=status===502
+      ?(stage==='auth'?'Brian không xác thực được phiên đồng bộ.':'Không đọc được dữ liệu PEK.')+' Bản thời khóa biểu đã lưu vẫn được giữ nguyên. ('+code+')'
+      :error.message;
+    return sendJson(res,status,{error:message,code});
   }
 }

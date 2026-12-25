@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {parseLiteral,parseGrid,parseResult,parseFrame,latestPublishedWeek,compressParameter,getCatalog,getBatch} from '../server/api/_pekSource.mjs';
+import {parseLiteral,parseGrid,parseResult,parseFrame,latestPublishedWeek,compressParameter,getCatalog,getBatch,DIRECT_ENDPOINT,pekErrorCode} from '../server/api/_pekSource.mjs';
 import {syncFromPek,fingerprint,dateAt,dateKey,todayKey,preferredEntity} from '../src/features/timetable/syncClient.mjs';
 import {validateSnapshot} from '../src/features/timetable/model.mjs';
 
@@ -35,6 +35,7 @@ assert.throws(()=>parseGrid(markup('class').replace('rowspan="5"','rowspan="6"')
 const table=(columns,rows)=>JSON.stringify({Type:'ServiceResult',Error:'',Data:{Type:'DataTable',Data:{Columns:columns.map(Name=>({Name})),Rows:rows}}});
 const fetcher=async(url,options)=>{
   if(!options.method)return new Response(frame);
+  assert.equal(url,DIRECT_ENDPOINT);
   const method=options.body.get('functionName');
   if(method==='loadTKB')return new Response(table(Object.keys(weeks[0]),weeks.map(w=>Object.values(w))));
   if(method==='LoadGV')return new Response(table(['TeacherID','TenNguoiDung'],[[1,'Test Teacher']]));
@@ -42,6 +43,14 @@ const fetcher=async(url,options)=>{
   if(method==='loadTKBGV'||method==='loadTKBHS')return new Response(JSON.stringify({Type:'ServiceResult',Error:'',Data:{Type:'String',Data:markup(method==='loadTKBGV'?'teacher':'class')}}));
   throw new Error('unexpected method');
 };
+// HTTP denial must not be retried or silently bypassed.
+let denyCalls=0;
+await assert.rejects(()=>getCatalog(async()=>{denyCalls++;return new Response('',{status:403});}),e=>pekErrorCode(e)==='PEK-WEEKS-HTTP-403');
+assert.equal(denyCalls,1);
+await assert.rejects(()=>getCatalog(async()=>new Response('<html>not timetable data</html>')),e=>pekErrorCode(e)==='PEK-WEEKS-FORMAT');
+let retryCalls=0;
+await assert.rejects(()=>getCatalog(async()=>{retryCalls++;return new Response('',{status:503});}),e=>pekErrorCode(e)==='PEK-WEEKS-HTTP-503');
+assert.equal(retryCalls,2);
 const catalog=await getCatalog(fetcher);assert.equal(catalog.week.id,'2');assert.equal(catalog.entities.length,2);
 const records=await getBatch(catalog,0,fetcher);assert.equal(records.length,120);
 assert.equal(records.filter(x=>!x.empty).length,4);

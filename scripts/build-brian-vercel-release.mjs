@@ -4,6 +4,8 @@ import {resolve} from 'node:path';
 // Vercel builds the app with a short, auditable command; the legacy full
 // regression suite remains in GitHub Actions instead of blocking static bundling.
 const checks=[
+  // For this troubleshooting preview only, verify the upstream from Vercel.
+  ...(process.env.VERCEL_ENV==='preview'&&process.env.VERCEL_GIT_COMMIT_REF==='feat/brian-sync-pek-timetable'?[['node',['scripts/probe-pek-source.mjs']]]:[]),
   ['node',['scripts/test-pek-timetable.mjs']],
   ['node',['scripts/test-pek-live-sync.mjs']],
   ['node',['--test','scripts/test-school-master-roster.mjs']],

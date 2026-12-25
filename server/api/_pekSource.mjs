@@ -1,12 +1,30 @@
-// Read-only adapter for the exact school timetable service used by PEK's public
-// VietSchool iframe. No arbitrary upstream URL, code evaluation or student lookup.
+// Read-only adapter for the official VietSchool timetable service published
+// by PEK's iframe. Fixed school and methods; no arbitrary upstream URL,
+// code evaluation or student lookup.
 export const FRAME='https://cm.pek.edu.vn/vi/thoikhoabieu/main/frame/3/';
 const SCHOOL='001063d2-0000-0000-0000-000000000000';
+export const DIRECT_ENDPOINT='https://vietschool.vn/Home/Invoke';
 const CONTROLLER='VietSchool.vn.Controllers.ThoiKhoaBieuController';
 const METHODS=new Set(['loadTKB','LoadGV','LoadDSLop','loadTKBGV','loadTKBHS']);
 const bad=()=>{throw new Error('Dữ liệu nguồn PEK không đúng cấu trúc đã kiểm chứng.');};
 const boundedId=v=>/^\d{1,9}$/.test(String(v));
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+export class PekSourceError extends Error {
+  constructor(stage,reason,detail=''){
+    super('PEK '+stage+': '+reason);
+    this.name='PekSourceError';this.stage=stage;this.reason=reason;this.detail=detail;
+  }
+}
+// Only allow short, fixed diagnostic labels; never log response bodies, URLs,
+// credentials, rosters, or user IDs.
+const stageOf=method=>({loadTKB:'weeks',LoadGV:'teachers',LoadDSLop:'classes',loadTKBGV:'teacher-grid',loadTKBHS:'class-grid'}[method]||'source');
+const formatError=(stage,error)=>error instanceof PekSourceError?error:new PekSourceError(stage,'format');
+const safeNetworkCode=error=>{
+  const candidates=[error?.cause?.code,error?.code,error?.name,...(Array.isArray(error?.cause?.errors)?error.cause.errors.map(e=>e?.code):[])];
+  return candidates.find(c=>typeof c==='string'&&/^(?:[A-Z][A-Z0-9_]{1,45}|TimeoutError|AbortError|TypeError)$/.test(c))||'NETWORK';
+};
+export const pekErrorCode=e=>e instanceof PekSourceError?['PEK',e.stage,e.reason,e.detail].filter(Boolean).join('-').toUpperCase():'PEK-UNEXPECTED';
+
 // The upstream protocol uses LZ dictionary compression with 15-bit UTF-16
 // output and least-significant-bit-first codes. Implemented
 // here only for the known, bounded timetable parameter strings.
@@ -75,14 +93,33 @@ export function parseFrame(html){
   const token=Buffer.from(JSON.stringify({u:'https://vietschool.vn/Home/Invoke',r:url.href})).toString('hex');
   return {school:SCHOOL,weekId:match[1],endpoint:'https://cm.pek.edu.vn/vi/thoikhoabieu/main/proxy/'+token+'/'};
 }
-async function requestText(url,options={},fetcher=fetch){
-  const response=await fetcher(url,{...options,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
-  if(!response.ok)throw new Error('Nguồn PEK trả lỗi HTTP '+response.status+'.');
-  const raw=await response.text();if(raw.length>2_000_000)bad();return raw;
+async function requestText(url,options={},fetcher=fetch,stage='frame'){
+  for(let attempt=0;attempt<2;attempt++){
+    let response,raw;
+    try{
+      response=await fetcher(url,{...options,redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(25000)});
+      if(response.ok)raw=await response.text();
+    }catch(error){
+      const code=safeNetworkCode(error);
+      // Do not repeat TLS certificate failures, intentional denials, or other
+      // permanent errors. The school endpoint is read-only.
+      const transient=/^(?:ETIMEDOUT|ECONNRESET|ECONNREFUSED|EAI_AGAIN|UND_ERR_(?:CONNECT_TIMEOUT|HEADERS_TIMEOUT|BODY_TIMEOUT|SOCKET)|TimeoutError|AbortError)$/i.test(code);
+      if(attempt===0&&transient){await sleep(750);continue;}
+      throw new PekSourceError(stage,'network',code);
+    }
+    if(!response.ok){
+      if(attempt===0&&[502,503,504].includes(response.status)){await sleep(750);continue;}
+      throw new PekSourceError(stage,'http',String(response.status));
+    }
+    if(typeof raw!=='string'||raw.length>2_000_000)throw new PekSourceError(stage,'format');
+    return raw;
+  }
 }
 export async function invoke(frame,method,args,fetcher=fetch){
   if(!METHODS.has(method))bad();
-  return parseResult(await requestText(frame.endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8','X-Requested-With':'XMLHttpRequest','Referer':FRAME},body:new URLSearchParams({className:CONTROLLER,functionName:method,parameter:compressParameter(args)})},fetcher));
+  const stage=stageOf(method);
+  const raw=await requestText(frame.endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8','X-Requested-With':'XMLHttpRequest','Referer':frame.endpoint===DIRECT_ENDPOINT?'https://vietschool.vn/':FRAME},body:new URLSearchParams({className:CONTROLLER,functionName:method,parameter:compressParameter(args)})},fetcher,stage);
+  try{return parseResult(raw);}catch(error){throw formatError(stage,error);}
 }
 function roster(rows,kind,idField,nameField){
   if(!Array.isArray(rows)||!rows.length||rows.length>500)bad();
@@ -104,17 +141,20 @@ export function latestPublishedWeek(rows,defaultId){
   return (candidates.find(c=>c.time===candidates[0].time&&String(c.w.TKBID)===defaultId)||candidates[0]).w;
 }
 export async function getCatalog(fetcher=fetch){
-  const frame=parseFrame(await requestText(FRAME,{},fetcher));
-  // Read the published dropdown every time, even if the school's iframe
-  // URL still points at the previous week. Use the effective dates, not IDs.
-  const weeks=await invoke(frame,'loadTKB',[frame.school],fetcher);
-  const selected=latestPublishedWeek(weeks,frame.weekId);
+  // PEK publishes this official VietSchool school/controller through an iframe.
+  // The school's web proxy is a presentation layer, not the data source.
+  // Read the provider directly using the exact verified public service and
+  // school ID. This also avoids depending on an old week in the iframe URL.
+  const frame={school:SCHOOL,weekId:null,endpoint:DIRECT_ENDPOINT};
+  // Read the published dropdown every time. Use effective dates, not IDs.
+  const weeks=await invoke(frame,'loadTKB',[frame.school],fetcher);let selected;
+  try{selected=latestPublishedWeek(weeks,frame.weekId);}catch(error){throw formatError('weeks',error);}
   const weekId=String(selected.TKBID);
-  const [teachers,classes]=await Promise.all([
-    invoke(frame,'LoadGV',[frame.school,weekId],fetcher),
-    invoke(frame,'LoadDSLop',[frame.school,weekId],fetcher),
-  ]);
-  const entities=[...roster(teachers,'teacher','TeacherID','TenNguoiDung'),...roster(classes,'class','LopID','TenLop')];
+  const teachers=await invoke(frame,'LoadGV',[frame.school,weekId],fetcher);
+  await sleep(350);
+  const classes=await invoke(frame,'LoadDSLop',[frame.school,weekId],fetcher);
+  let entities;
+  try{entities=[...roster(teachers,'teacher','TeacherID','TenNguoiDung'),...roster(classes,'class','LopID','TenLop')];}catch(error){throw formatError('roster',error);}
   if(entities.length>500)bad();
   return {frame,week:{id:weekId,name:selected.DisplayValue.trim()},entities};
 }
@@ -154,7 +194,9 @@ export async function getBatch(catalog,offset,fetcher=fetch){
   // At most one upstream request at any instant within a batch.
   for(let i=0;i<pair.length;i++){
     const e=pair[i];if(i)await sleep(500);
-    const grid=parseGrid(await invoke(catalog.frame,e.kind==='teacher'?'loadTKBGV':'loadTKBHS',[e.id,catalog.week.id,catalog.frame.school],fetcher),e.kind);
+    const method=e.kind==='teacher'?'loadTKBGV':'loadTKBHS';
+    const raw=await invoke(catalog.frame,method,[e.id,catalog.week.id,catalog.frame.school],fetcher);let grid;
+    try{grid=parseGrid(raw,e.kind);}catch(error){throw formatError(stageOf(method),error);}
     records.push(...grid.slice(1).flatMap(row=>row.slice(2).map((raw,j)=>({kind:e.kind,entityId:e.id,entityName:e.name,weekId:catalog.week.id,weekLabel:catalog.week.name,day:j+2,session:row[0],period:Number(row[1]),raw,empty:raw===''||raw==='-'}))));
   }
   return records;
