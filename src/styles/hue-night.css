@@ -101,6 +101,16 @@
   mask-image: linear-gradient(90deg,transparent,#000 27%),linear-gradient(#000 72%,transparent 99%) !important;
   mask-composite: intersect !important;
 }
+.app-shell[data-route="dashboard"] .night-hero .av-panorama-bridge{
+  position: absolute !important;
+  pointer-events: none !important;
+  left: 25% !important;
+  bottom: -2% !important;
+  width: 53% !important;
+  height: 30% !important;
+  z-index: -1 !important;
+  filter: drop-shadow(0 0 4px #ff6857) !important;
+}
 .app-shell[data-route="dashboard"] .night-hero .db-hero-media{
   position: absolute !important;
   inset: 0 !important;
@@ -364,7 +374,11 @@
   box-shadow: var(--fire) !important;
 }
 .app-shell[data-route="dashboard"] .bwp-day i{
-  bottom: 0 !important;
+  position: absolute !important;
+  left: calc(50% - 2px) !important;
+  bottom: -1px !important;
+  width: 4px !important;
+  height: 4px !important;
   background: #68ffad !important;
 }
 .app-shell[data-route="dashboard"] .bwp-jump-today{
@@ -409,7 +423,7 @@
   padding: 1.3em 1.55em !important;
 }
 .app-shell[data-route="dashboard"] .night-rest{
-  background: linear-gradient(#0000 41%,#081b4300 100%) padding-box,url('/assets/hue-night/lotus.webp') center bottom/100% auto no-repeat padding-box,linear-gradient(#102658,#142455 40%,#192654) padding-box,var(--rim) border-box !important;
+  background: linear-gradient(#122656 0%,#152553 38%,transparent 58%) padding-box,url('/assets/hue-night/lotus.webp') center bottom/100% 56% no-repeat padding-box,linear-gradient(#102658,#142455 40%,#192654) padding-box,var(--rim) border-box !important;
 }
 .app-shell[data-route="dashboard"] .night-rest :is(.bwp-agenda,.bwp-subheading){
   display: none !important;
@@ -785,6 +799,70 @@
   outline: 2px solid #ffde81 !important;
   outline-offset: 2px !important;
 }
+.app-shell[data-route="dashboard"] .bwp:not(.bwp-with-practice) .night-rest{
+  background-size: 100% 100%,auto 58%,100% 100%,100% 100% !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer{
+  --av-foot-ink: white !important;
+  --av-foot-paper: transparent !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer::after,.app-shell[data-route="dashboard"] .hue-footer-grid::before{
+  display: none !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer :is(.av-footer-rail,.av-footer-details,.hue-footer-grid,.hue-credit button,.av-footer-wordmark){
+  background: none !important;
+  color: white !important;
+}
+.app-shell[data-route="dashboard"] .hue-footer :is(.hue-profile,.hue-qualifications,.hue-partners){
+  border-color: #738ac4 !important;
+}
+.app-shell[data-route="dashboard"] .bwp-side-card>div{
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+}
+.app-shell[data-route="dashboard"] .bwp-layout{
+  grid-template-rows: auto !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-findbar{
+  color: white !important;
+  background: #112550 !important;
+  border-color: #7898d9 !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-findbar input{
+  color: white !important;
+}
+.app-shell[data-route="dashboard"] .av-thpt-findbar input::placeholder{
+  color: #c5dcff !important;
+}
+.app-shell[data-route="dashboard"] .bwp-agenda{
+  flex: 1 1 auto !important;
+}
+.app-shell[data-route="dashboard"] .bwp-row-copy{
+  min-width: 0 !important;
+}
+.app-shell[data-route="dashboard"] .bwp-next>button{
+  color: white !important;
+  background: #193672 !important;
+}
+.app-shell[data-route="dashboard"] .bwp-mini-header button:disabled{
+  opacity: .45 !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable .pek-week-nav span{
+  color: white !important;
+  font-size: 1em !important;
+}
+.app-shell[data-route="dashboard"] .pek-timetable .pek-updated{
+  background: #0a2d49 !important;
+  color: #acffdf !important;
+}
+.app-shell[data-route="dashboard"] .pek-day .pek-cell small{
+  color: #d7ecff !important;
+}
+.app-shell[data-route="dashboard"] .night-focus:hover,.app-shell[data-route="dashboard"] .av-thpt-module:hover{
+  border-color: white !important;
+  box-shadow: inset 0 0 .95em #5482ce,0 0 .6em #469fff !important;
+}
 @media(min-width:981px){
 .app-shell[data-route="dashboard"] .pek-timetable-grid:not(.is-day) .pek-day{
   display: block !important;
@@ -832,7 +910,11 @@
   background-size: auto 100%,auto 100% !important;
 }
 .app-shell[data-route="dashboard"] .night-intro{
-  width: 100% !important;
+  flex: 1 !important;
+  width: auto !important;
+}
+.app-shell[data-route="dashboard"] .night-hero .av-panorama-bridge{
+  display: none !important;
 }
 .app-shell[data-route="dashboard"] .night-intro h1{
   font-size: clamp(24px,7vw,36px) !important;

@@ -610,10 +610,24 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
               : <img src={hero.backgroundUrl} alt="" loading="eager" decoding="async" />}
             <div className="db-hero-media-shade" />
           </div> : null}
+          {hero.showArtwork && !hasDashboardHeroMedia && <svg className="av-panorama-bridge" viewBox="0 0 650 60" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="night-reflection">
+                <stop stopColor="#5f95ff" stopOpacity="0"/>
+                <stop offset=".5" stopColor="#ff9387"/>
+                <stop offset=".68" stopColor="#fff2db"/>
+                <stop offset=".85" stopColor="#ff786c"/>
+                <stop offset="1" stopColor="#729bff" stopOpacity="0"/>
+              </linearGradient>
+            </defs>
+            {[0, 4, 8].map((offset) => <path key={offset}
+              d={`M0 22 C120 12 160 ${64-offset} 255 45 S400 ${8+offset} 468 18 S575 50 650 28`}
+              fill="none" stroke="url(#night-reflection)" strokeWidth={offset === 4 ? 2 : 1} />)}
+          </svg>}
           <AccountAvatar user={currentUser} fallback={initials} className="night-portrait"/>
           <div className="night-intro">
             <span>{t.hello},</span>
-            <h1>{heroDisplayName}</h1>
+            <h1 aria-label={heroDisplayName}>{heroDisplayName}</h1>
             {hero.descriptionVi !== DEFAULT_DASHBOARD_HERO.descriptionVi || hero.descriptionEn !== DEFAULT_DASHBOARD_HERO.descriptionEn
               ? <p>{language === 'vi' ? hero.descriptionVi : hero.descriptionEn}</p> : null}
             <div className="night-links">
