@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {mergePeriods,periodLabel,countPeriods,teamGroups,freePeriods,teacherLabel,shortSubject} from '../src/features/timetable/week-focus.mjs';
+const r=(period,raw,secondary='')=>({period,raw,secondary});
+const groups=mergePeriods([r(4,'Anh','Tuấn'),r(2,'Toán','Dự'),r(1,'Toán','Dự'),r(3,'Toán','Khác')]);
+assert.deepEqual(groups.map(periodLabel),['1–2','3','4']);
+assert.equal(countPeriods(groups),4);
+assert.deepEqual(freePeriods(groups,'S'),[]);
+assert.deepEqual(freePeriods(mergePeriods([r(3,'Anh'),r(5,'Văn')]),'C'),[1,2,4]);
+assert.deepEqual(freePeriods([],'S'),[1,2,3,4]);
+assert.deepEqual(freePeriods([],'C'),[1,2,3]);
+assert.deepEqual(teacherLabel('11.5 - 11.6 - HĐHN',new Set(['11.5','11.6'])),{primary:'11.5 · 11.6',secondary:'HĐHN'});
+assert.equal(shortSubject('Tiếng Anh'),'Anh');
+const team={columns:['A','B'],rows:[{day:2,session:'S',period:1,cells:['12.6 - Anh','-']},{day:2,session:'S',period:2,cells:['12.6 - Anh','11.3 - Anh']},{day:2,session:'S',period:5,cells:['','11.3 - Anh']},{day:3,session:'S',period:1,cells:['x','x']}]};
+const roster=teamGroups(team,2,'S');assert.deepEqual(roster.map(g=>countPeriods(g.groups)),[2,2]);assert.equal(periodLabel(roster[0].groups[0]),'1–2');assert.equal(periodLabel(roster[1].groups[1]),'5');
+console.log('Week Focus: all assertions passed');
