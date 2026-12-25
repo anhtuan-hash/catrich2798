@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { dashboardLocalDayKey } from '../utils/dashboardClassification.js';
 import './DashboardWorkPlanner.css';
+import DashboardNeonQuick from './DashboardNeonQuick.jsx';
 
 const OPTIONS = [
   ['all', 'Tất cả', 'All', CalendarDays],
@@ -217,6 +218,7 @@ export default function DashboardWorkPlanner({
         </div>
       </div>
       {practiceHub}
+      <DashboardNeonQuick timeline={events} now={now} language={language} onOpenFull={onOpenFull} onOpenItem={onOpenItem}/>
     </div>
   </section>;
 }

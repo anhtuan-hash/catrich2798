@@ -1,0 +1,145 @@
+/* Approved Huế Neon Glass dashboard — scoped to the Dashboard route only.
+   UI-only layer: existing live data, permissions, handlers and content remain intact. */
+html body #root#root .app-shell[data-route="dashboard"]{
+  --nh-night:#080e27;--nh-mid:#101b40;--nh-surface:#13234b;--nh-text:#f5f8ff;--nh-muted:#b1c5e6;
+  --nh-blue:#44b9ff;--nh-pink:#fb6fae;--nh-red:#ff493e;--nh-line:rgba(130,194,255,.57);
+  --nh-outline:1px solid var(--nh-line);--nh-glow:0 0 0 1px rgba(120,193,255,.10),0 0 16px rgba(45,131,255,.22),inset 0 0 20px rgba(64,125,255,.11);
+  color:var(--nh-text)!important;
+  background:radial-gradient(ellipse 75% 40% at 75% 0%,#472b59 0%,transparent 78%),radial-gradient(ellipse at 0% 70%,#221b54 0%,transparent 57%),linear-gradient(160deg,#0c102e 0%,#08152f 58%,#111537 100%)!important;
+  min-height:100dvh;overflow-x:clip;
+}
+html body #root#root .app-shell[data-route="dashboard"]::before{content:"";position:fixed;pointer-events:none;z-index:0;inset:0;background:radial-gradient(2px 2px at 15% 25%,#ffffff90 40%,transparent 60%),radial-gradient(2px 2px at 80% 30%,#ffb4e680 40%,transparent 60%),radial-gradient(2px 2px at 47% 75%,#d7d4ff90 40%,transparent 60%);background-size:170px 180px,230px 270px,310px 210px;opacity:.45}
+html body #root#root .app-shell[data-route="dashboard"]::after{content:"";position:absolute;pointer-events:none;left:0;right:0;bottom:0;height:380px;opacity:.32;background:linear-gradient(180deg,transparent,#142e60),url('/assets/home/hue-editorial/truong-tien-bridge.webp') center bottom/100% auto no-repeat}
+html body #root#root .app-shell[data-route="dashboard"] #bes-main-content{background:transparent!important;position:relative;z-index:1}
+html body #root#root .app-shell[data-route="dashboard"] .gd-page{background:transparent!important;color:var(--nh-text)!important;padding:18px clamp(16px,2.2vw,38px) 38px!important;position:relative;isolation:isolate}
+html body #root#root .app-shell[data-route="dashboard"] .gd-shell{gap:18px!important;max-width:1740px!important;margin:0 auto!important;position:relative;z-index:1}
+html body #root#root .app-shell[data-route="dashboard"] .gd-shell>*{min-width:0}
+html body #root#root .app-shell[data-route="dashboard"] .bes-top-chrome{background:rgba(12,15,37,.88)!important;box-shadow:0 1px 18px #4061ab39!important;position:relative;z-index:25}
+html body #root#root .app-shell[data-route="dashboard"] .brian-nav{background:linear-gradient(90deg,#111633ed,#282044ee,#101935ed)!important;color:#f5f7ff!important;border:1px solid #d3a2cb35!important;border-radius:0!important;box-shadow:0 3px 22px #0005!important;backdrop-filter:blur(18px)!important}
+html body #root#root .app-shell[data-route="dashboard"] .brian-nav__brand>span{color:#f8f6ff!important;font-weight:800!important}
+html body #root#root .app-shell[data-route="dashboard"] .brian-nav__primary>button{background:transparent!important;background-image:none!important;color:#eff2ff!important;border:1px solid transparent!important;border-radius:9px!important;box-shadow:none!important;transform:none!important;font-weight:640!important}
+html body #root#root .app-shell[data-route="dashboard"] .brian-nav__primary>button:is(.active,.is-active,[aria-current=page]){color:white!important;background:linear-gradient(120deg,#a21a32,#ec4a3f)!important;border:1px solid #ff8170!important;box-shadow:0 0 12px #fb544a9e,inset 0 0 12px #ffb0a430!important;outline:0!important}
+html body #root#root .app-shell[data-route="dashboard"] .brian-nav__account{background:#283452e8!important;color:#fff!important;border:1px solid #86a6db78!important;box-shadow:0 0 13px #284d9952!important;border-radius:25px!important}
+html body #root#root .app-shell[data-route="dashboard"] .gd-top-grid.db-hero-minimal-frame{min-height:218px!important;background:none!important;filter:none!important;overflow:visible!important;border:0!important;box-shadow:none!important}
+html body #root#root .app-shell[data-route="dashboard"] .gd-top-grid.db-hero-minimal-frame::before,
+html body #root#root .app-shell[data-route="dashboard"] .gd-top-grid.db-hero-minimal-frame::after{display:none!important}
+html body #root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.is-minimal{
+  min-height:218px!important;border:1px solid #788ec6a0!important;border-radius:26px!important;overflow:hidden!important;
+  background:linear-gradient(90deg,rgba(12,15,40,.95) 0%,rgba(15,20,48,.84) 37%,rgba(17,18,43,.27) 72%),url('/assets/home/cinematic-v2/01_hue_panorama.webp') center 55%/cover no-repeat!important;
+  box-shadow:0 14px 36px #0007,0 0 28px #fe69552f,inset 0 1px #ffffff70!important;padding:28px 34px!important;
+  position:relative!important;isolation:isolate;
+}
+html body #root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.is-minimal::before{content:""!important;display:block!important;position:absolute!important;inset:0!important;border:0!important;pointer-events:none;z-index:0!important;background:radial-gradient(circle 80px at 68% 28%,#ff4147e6 0%,#f550659e 70%,transparent 72%),linear-gradient(0deg,#10152bbd,transparent 42%)!important;box-shadow:none!important;transform:none!important}
+html body #root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.is-minimal::after{content:""!important;display:block!important;position:absolute!important;bottom:0!important;left:0!important;right:0!important;top:auto!important;height:3px!important;z-index:3!important;border:0!important;transform:none!important;pointer-events:none;background:linear-gradient(90deg,transparent,#ff6e69,#81cfff,#fd6994,transparent)!important;box-shadow:0 0 17px #f9506e!important}
+html body #root#root .app-shell[data-route="dashboard"] .editorial-hero.is-minimal.has-dashboard-custom-hero{background:linear-gradient(90deg,#0b1126fa,#141a3460 65%,transparent)!important}
+html body #root#root .app-shell[data-route="dashboard"] .editorial-hero.is-minimal .db-hero-media{z-index:-1!important;clip-path:none!important;border-radius:inherit!important;inset:0!important}
+html body #root#root .app-shell[data-route="dashboard"] .editorial-hero.is-minimal .av-panorama-art{opacity:.36!important;mix-blend-mode:screen!important;filter:sepia(.4) hue-rotate(156deg) saturate(1.7)!important;pointer-events:none}
+html body #root#root .app-shell[data-route="dashboard"] .editorial-hero.is-minimal .av-dashboard-hero-content{position:relative!important;z-index:2!important}
+html body #root#root .app-shell[data-route="dashboard"] .editorial-hero.is-minimal .editorial-hero-copy{width:min(60%,720px)!important;margin:0!important;padding:0!important;transform:none!important;filter:none!important;background:transparent!important}
+html body #root#root .app-shell[data-route="dashboard"] .editorial-hero.is-minimal .editorial-hero-copy::before,
+html body #root#root .app-shell[data-route="dashboard"] .editorial-hero.is-minimal .editorial-hero-copy::after,
+html body #root#root .app-shell[data-route="dashboard"] .editorial-hero.is-minimal .editorial-hero-heading::after{display:none!important}
+html body #root#root .app-shell[data-route="dashboard"] .editorial-hero.is-minimal .editorial-hero-hello{color:#fff4ea!important;font-family:Georgia,serif!important;font-size:clamp(21px,2.6vw,36px)!important;font-style:italic!important;line-height:1.1!important;text-shadow:0 0 10px #ffbdc1a0!important}
+html body #root#root .app-shell[data-route="dashboard"] .editorial-hero.is-minimal .editorial-hero-heading h1{font-family:Georgia,serif!important;font-weight:700!important;font-style:italic!important;color:#fff4df!important;line-height:1.08!important;font-size:clamp(29px,4.1vw,58px)!important;text-shadow:0 0 8px #ff5a62,0 0 25px #ff364aaf!important;letter-spacing:-.035em!important;transform:none!important}
+html body #root#root .app-shell[data-route="dashboard"] .editorial-hero.is-minimal .db-hue-lede{color:#dae5ff!important;max-width:580px!important;text-shadow:0 2px 5px #061329e0!important}
+html body #root#root .app-shell[data-route="dashboard"] .av-panorama-focus{gap:12px!important;flex-wrap:wrap!important;max-width:850px!important}
+html body #root#root .app-shell[data-route="dashboard"] .av-panorama-pill{background:linear-gradient(120deg,#172044e8,#2a2858de)!important;border:1px solid #ffc2b4a8!important;color:#fff!important;border-radius:40px!important;box-shadow:0 0 14px #ff7c694d,inset 0 1px #fff5!important;backdrop-filter:blur(12px)!important}
+html body #root#root .app-shell[data-route="dashboard"] .av-panorama-pill :is(small,strong){color:#fff1ec!important}
+html body #root#root .app-shell[data-route="dashboard"] .av-panorama-avatar{box-shadow:0 0 0 2px #fff,0 0 13px #f64e57!important;border-radius:50%!important}
+html body #root#root .app-shell[data-route="dashboard"] .av-panorama-bridge{opacity:.5!important;color:#7bd3fc!important;pointer-events:none}
+html body #root#root .app-shell[data-route="dashboard"] .db-hero-edit-button{z-index:7!important;background:#1d2c56!important;color:white!important;border:1px solid #90b7fa!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp{
+  --bwp-ink:#f5f9ff;--bwp-muted:#a5bce3;--bwp-blue:#ff6764;--bwp-line:#5276b9;
+  background:linear-gradient(140deg,#0e1b3bf0,#151c43f5 54%,#0c1a3cf4)!important;
+  border:1px solid #7295e7a6!important;border-top:2px solid #fe8c86!important;border-radius:22px!important;
+  padding:22px!important;box-shadow:0 15px 38px #0007,0 0 18px #e14c7a36,inset 0 0 35px #5e83ee14!important;color:var(--nh-text)!important;overflow:visible!important
+}
+html body #root#root .app-shell[data-route="dashboard"] .bwp::before{display:none!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-top{grid-template-columns:minmax(0,1fr) auto!important;padding:0 2px 18px!important;gap:12px!important;border-bottom:1px solid #8fb5fd48!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-heading small{font:700 clamp(18px,1.6vw,25px)/1.2 Georgia,serif!important;color:#ffe0a0!important;letter-spacing:.01em!important;text-shadow:0 0 11px #e78c6299!important;background:none!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-heading small::before{display:none!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-heading h2{color:#f6faff!important;font-size:14px!important;font-weight:600!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-heading p{color:#b7c9ec!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-main-icon,
+html body #root#root .app-shell[data-route="dashboard"] .dnh-icon{background:linear-gradient(145deg,#ff563f,#9c1b3a)!important;color:white!important;border:1px solid #ffafa0!important;border-radius:50%!important;box-shadow:0 0 18px #ff535e9d,inset 0 0 10px #fff4!important;transform:none!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-open-all{background:linear-gradient(110deg,#9b1635,#e63937)!important;border:1px solid #ffc2a7!important;color:white!important;border-radius:28px!important;box-shadow:0 0 17px #ff514b85!important;transform:none!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp.bwp-with-practice .bwp-layout{display:grid!important;grid-template-columns:minmax(180px,.9fr) minmax(220px,1.4fr) minmax(260px,1.5fr) minmax(220px,1fr)!important;gap:14px!important;align-items:stretch!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-sidebar,
+html body #root#root .app-shell[data-route="dashboard"] .bwp-main,
+html body #root#root .app-shell[data-route="dashboard"] .av-thpt-compact,
+html body #root#root .app-shell[data-route="dashboard"] .nh-work-quick{background:linear-gradient(155deg,#172956e8,#101a3de8)!important;border:1px solid #6da6f0b3!important;border-radius:20px!important;box-shadow:0 0 17px #3275ed3c,inset 0 1px #d9ebff2b!important;padding:15px!important;color:#eff6ff!important;min-width:0!important;transform:none!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-sidebar::before,
+html body #root#root .app-shell[data-route="dashboard"] .bwp-side-card::before{display:none!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-main{display:flex!important;flex-direction:column!important;gap:10px!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-mini-header strong{font:700 16px/1.3 inherit!important;color:#f8faff!important;text-transform:capitalize!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-weekdays span{color:#b7d3fa!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-day{color:#f8faff!important;border-radius:50%!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-day.is-active{background:linear-gradient(140deg,#b61d34,#ff513d)!important;color:white!important;box-shadow:0 0 15px #f74d56!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-day.is-outside{opacity:.42!important;color:#94b0df!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-mini-header button,
+html body #root#root .app-shell[data-route="dashboard"] .bwp-jump-today,
+html body #root#root .app-shell[data-route="dashboard"] .bwp-tab,
+html body #root#root .app-shell[data-route="dashboard"] .bwp-filter-group button{background:#203962!important;color:#ecf5ff!important;border:1px solid #7cafef7a!important;border-radius:19px!important;box-shadow:inset 0 1px #ffffff20!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-side-card{margin-top:12px!important;background:linear-gradient(150deg,#203762,#1d2453)!important;border:1px solid #bf93f7a1!important;border-radius:16px!important;box-shadow:0 0 17px #a25ee82c!important;padding:12px!important;transform:none!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-side-card :is(small,strong,div,em){color:#f7f9ff!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-next{min-height:145px!important;padding:18px!important;border:1px solid #79c5fca0!important;border-radius:16px!important;background:radial-gradient(ellipse at 75% 80%,#a74ea45b,transparent 45%),linear-gradient(130deg,#1e3360,#131e45)!important;box-shadow:0 0 14px #75a4fa32!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-next.is-empty::after{background:url('/assets/home/hue-editorial/fine-ink/ngo-mon-blossoms.webp') center/cover!important;opacity:.4!important;border:1px solid #8caafc!important;box-shadow:0 0 17px #5dbdff7c!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-next :is(small,strong,p){color:#eef5ff!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-next small{color:#ffaf8a!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-next-icon{background:linear-gradient(135deg,#f83b48,#b52761)!important;color:white!important;border-radius:50%!important;box-shadow:0 0 15px #ff506d!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-toolbar{gap:9px!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-subheading{color:#b6d8ff!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-search{background:#1d3054!important;border:1px solid #7296c6!important;color:white!important;border-radius:12px!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-search input{background:transparent!important;color:white!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-search input::placeholder{color:#aabfe2!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-agenda{background:transparent!important;gap:7px!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-row{background:linear-gradient(100deg,#213a6c,#1d2e57)!important;border:1px solid #648fda8c!important;border-radius:12px!important;box-shadow:0 0 9px #1c70de24!important;color:#fff!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-row :is(strong,small,span){color:#f5f8ff!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-empty{color:#bcd3f5!important;background:transparent!important}
+html body #root#root .app-shell[data-route="dashboard"] .bwp-empty :is(strong,p){color:#bcd3f5!important}
+html body #root#root .app-shell[data-route="dashboard"] .av-thpt-compact{--av-thpt-ink:#fff;--av-thpt-red:#ff786e;box-shadow:0 0 16px #66a6ff32!important}
+html body #root#root .app-shell[data-route="dashboard"] .av-thpt-masthead h2{color:#ffe1aa!important;text-shadow:0 0 9px #ff575b69!important}
+html body #root#root .app-shell[data-route="dashboard"] .av-thpt-masthead p{color:#c6d5f2!important}
+html body #root#root .app-shell[data-route="dashboard"] .av-thpt-masthead::after{opacity:.15!important;filter:invert(1) saturate(2)!important}
+html body #root#root .app-shell[data-route="dashboard"] .av-thpt-section-title strong{color:#ffd5bb!important}
+html body #root#root .app-shell[data-route="dashboard"] .av-thpt-module-grid>*{background:linear-gradient(120deg,#25375f,#202b51)!important;border:1px solid #587bc5!important;border-radius:12px!important;color:#f0f6ff!important}
+html body #root#root .app-shell[data-route="dashboard"] .av-thpt-compact :is(button,a){color:#f5faff}
+html body #root#root .app-shell[data-route="dashboard"] .nh-work-quick{display:flex;flex-direction:column;gap:11px}
+html body #root#root .app-shell[data-route="dashboard"] .nh-work-quick h3{font:700 clamp(18px,1.6vw,24px)/1.2 Georgia,serif!important;color:#ffe2ac!important;margin:0!important}
+html body #root#root .app-shell[data-route="dashboard"] .nh-work-quick>p{font-size:12px;color:#b9d0ee;margin:0}
+html body #root#root .app-shell[data-route="dashboard"] .nh-work-quick-list{display:grid;gap:8px}
+html body #root#root .app-shell[data-route="dashboard"] .nh-work-quick-item{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;cursor:pointer;font:inherit;font-size:12px!important;color:#ecf5ff!important;background:linear-gradient(90deg,#263661,#19234a)!important;border:1px solid #7399d486!important;border-radius:11px!important;padding:10px!important}
+html body #root#root .app-shell[data-route="dashboard"] .nh-work-quick-item svg{color:#ff8f97;flex:none}
+html body #root#root .app-shell[data-route="dashboard"] .nh-work-quick-item span{overflow-wrap:anywhere}
+html body #root#root .app-shell[data-route="dashboard"] .nh-work-quick-empty{color:#c8dbff!important;line-height:1.6;min-height:118px;display:grid;place-items:center;text-align:center;border:1px dashed #6885bb;border-radius:14px;padding:12px}
+html body #root#root .app-shell[data-route="dashboard"] .nh-work-quick-more{margin-top:auto;border:1px solid #ffaea3!important;color:#fff!important;background:linear-gradient(110deg,#9a1334,#d42c45)!important;border-radius:22px!important;padding:10px 15px!important;box-shadow:0 0 14px #f3486887!important;cursor:pointer}
+html body #root#root .app-shell[data-route="dashboard"] .av-dashboard-babadum{height:300px!important;min-height:300px!important;background:linear-gradient(140deg,#10214a,#142852)!important;border:1px solid #79a8ffcf!important;border-radius:20px!important;box-shadow:0 0 18px #4a89fa42!important;color:#fff!important;padding:14px!important;overflow:hidden}
+html body #root#root .app-shell[data-route="dashboard"] .av-dashboard-babadum .av-bd-title{color:#faf5ff!important}
+html body #root#root .app-shell[data-route="dashboard"] .av-dashboard-babadum .av-bd-description{color:#b7c8eb!important;border-color:#7994bd!important}
+html body #root#root .app-shell[data-route="dashboard"] .av-dashboard-babadum .av-bd-icon{background:linear-gradient(130deg,#fd624d,#a32260)!important;box-shadow:0 0 12px #ff496d!important}
+html body #root#root .app-shell[data-route="dashboard"] .av-dashboard-babadum .av-bd-actions :is(button,a){background:#263d66!important;color:#edf7ff!important;border:1px solid #6e9bd6!important}
+html body #root#root .app-shell[data-route="dashboard"] .av-dashboard-babadum .av-bd-frame{background:#111e3f!important;border:1px solid #5ba9fa80!important;border-radius:15px!important}
+html body #root#root .app-shell[data-route="dashboard"] .dnh{background:linear-gradient(150deg,#111d43,#19234c)!important;border:1px solid #80a9ffba!important;border-top:2px solid #ff9a8b!important;border-radius:21px!important;box-shadow:0 0 22px #4767e448!important;color:#f3f7ff!important}
+html body #root#root .app-shell[data-route="dashboard"] .dnh-head{border-color:#8fb7fa4f!important}
+html body #root#root .app-shell[data-route="dashboard"] .dnh-title :is(h2,span,p){color:#f7f7ff!important}
+html body #root#root .app-shell[data-route="dashboard"] .dnh-title h2{font-family:Georgia,serif!important;color:#ffe2b2!important;text-shadow:0 0 9px #ff575d69}
+html body #root#root .app-shell[data-route="dashboard"] .dnh-tabs button,
+html body #root#root .app-shell[data-route="dashboard"] .dnh-view-all{color:#eef6ff!important;border:1px solid #678cc3!important;background:#20365f!important;border-radius:20px!important}
+html body #root#root .app-shell[data-route="dashboard"] .dnh-tabs button.is-active{background:linear-gradient(130deg,#a01835,#ed483a)!important;border-color:#ffa497!important;box-shadow:0 0 11px #eb475a82!important}
+html body #root#root .app-shell[data-route="dashboard"] .dnh-featured,
+html body #root#root .app-shell[data-route="dashboard"] .dnh-story{background:linear-gradient(135deg,#20315c,#1a274c)!important;border:1px solid #5e92da8f!important;border-radius:14px!important;box-shadow:0 0 11px #3787d632!important;color:#fff!important}
+html body #root#root .app-shell[data-route="dashboard"] .dnh :is(.dnh-featured-copy,.dnh-story-copy) :is(h3,p,span,small,strong){color:#f3f7ff!important}
+html body #root#root .app-shell[data-route="dashboard"] .dnh-grid{gap:14px!important}
+html body #root#root .app-shell[data-route="dashboard"] .dnh-featured-media img,
+html body #root#root .app-shell[data-route="dashboard"] .dnh-story-media img{object-fit:cover!important;image-rendering:auto!important}
+html body #root#root .app-shell[data-route="dashboard"] .hue-footer{position:relative;z-index:2;border-top:1px solid #ec71905e!important;background:linear-gradient(180deg,#12193af0,#080e26)!important;color:#eff4ff!important}
+html body #root#root .app-shell[data-route="dashboard"] .hue-footer :is(h2,h3,h4,p,strong,li,span,small,a){color:#eaf2ff!important}
+html body #root#root .app-shell[data-route="dashboard"] .hue-footer :is(.hue-profile,.hue-qualifications,.hue-partners){border-color:#7399cf62!important}
+html body #root#root .app-shell[data-route="dashboard"] .hue-credit{color:#acc4ec!important}
+html body #root#root .app-shell[data-route="dashboard"] :is(button,a,input,[tabindex]):focus-visible{outline:3px solid #81d7ff!important;outline-offset:3px!important}
+html body #root#root .app-shell[data-route="dashboard"] :is(.bwp-row,.dnh-story,.nh-work-quick-item,.av-panorama-pill){transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+@media(hover:hover){html body #root#root .app-shell[data-route="dashboard"] :is(.bwp-row,.dnh-story,.nh-work-quick-item,.av-panorama-pill):hover{transform:translateY(-2px)!important;border-color:#badbff!important;box-shadow:0 0 20px #4e9dff75!important}}
+@media(max-width:1280px){html body #root#root .app-shell[data-route="dashboard"] .bwp.bwp-with-practice .bwp-layout{grid-template-columns:minmax(200px,.9fr) minmax(0,1.2fr) minmax(240px,1.3fr)!important}html body #root#root .app-shell[data-route="dashboard"] .nh-work-quick{grid-column:1/-1!important;display:block!important}html body #root#root .app-shell[data-route="dashboard"] .nh-work-quick-list{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}}
+@media(max-width:930px){html body #root#root .app-shell[data-route="dashboard"] .bwp.bwp-with-practice .bwp-layout{grid-template-columns:minmax(220px,1fr) minmax(0,1.6fr)!important}html body #root#root .app-shell[data-route="dashboard"] .av-thpt-compact{grid-column:1/-1!important}html body #root#root .app-shell[data-route="dashboard"] .editorial-hero.is-minimal .editorial-hero-copy{width:75%!important}html body #root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.is-minimal{min-height:245px!important}}
+@media(max-width:670px){html body #root#root .app-shell[data-route="dashboard"] .gd-page{padding:12px 10px 32px!important}html body #root#root .app-shell[data-route="dashboard"] .bwp{padding:14px!important;border-radius:17px!important}html body #root#root .app-shell[data-route="dashboard"] .bwp.bwp-with-practice .bwp-layout{grid-template-columns:minmax(0,1fr)!important}html body #root#root .app-shell[data-route="dashboard"] :is(.av-thpt-compact,.nh-work-quick){grid-column:auto!important}html body #root#root .app-shell[data-route="dashboard"] .bwp-top{grid-template-columns:minmax(0,1fr)!important}html body #root#root .app-shell[data-route="dashboard"] .bwp-open-all{justify-self:start!important}html body #root#root .app-shell[data-route="dashboard"] .nh-work-quick-list{grid-template-columns:minmax(0,1fr)}html body #root#root .app-shell[data-route="dashboard"] .gd-page .editorial-hero.is-minimal{min-height:290px!important;padding:20px!important}html body #root#root .app-shell[data-route="dashboard"] .editorial-hero.is-minimal .editorial-hero-copy{width:100%!important}html body #root#root .app-shell[data-route="dashboard"] .av-panorama-focus{gap:8px!important}html body #root#root .app-shell[data-route="dashboard"] .av-panorama-pill{min-width:0!important}html body #root#root .app-shell[data-route="dashboard"] .av-dashboard-babadum{height:300px!important}}
+@media(prefers-reduced-motion:reduce){html body #root#root .app-shell[data-route="dashboard"] *,html body #root#root .app-shell[data-route="dashboard"] *::before,html body #root#root .app-shell[data-route="dashboard"] *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

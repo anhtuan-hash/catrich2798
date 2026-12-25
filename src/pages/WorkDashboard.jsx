@@ -16,6 +16,7 @@ import '../styles/teacher-dashboard-timeline-v2.css';
 import DashboardNewsHub from '../components/DashboardNewsHub.jsx';
 import AccountAvatar from '../components/AccountAvatar.jsx';
 import DashboardWorkPlanner, { category as plannerCategory } from '../components/DashboardWorkPlanner.jsx';
+import DashboardNeonWeek from '../components/DashboardNeonWeek.jsx';
 // Newsroom owns its compact presentation after the six original October 10 design layers.
 import '../styles/dashboard-newsroom-editorial-20261023.css';
 import '../styles/dashboard-hero-cms.css';
@@ -35,6 +36,9 @@ import '../styles/dashboard-hue-editorial.css';
 import '../styles/dashboard-hero-hue-panorama.css';
 import '../styles/dashboard-thpt-workspace.css';
 const DashboardTHPTPracticeHub = React.lazy(() => import('./THPTPracticeHub.jsx'));
+// Approved December 2026 Huế Neon Glass visual layer, loaded after legacy Dashboard CSS.
+import '../styles/dashboard-neon-hue-approved.css';
+import '../styles/dashboard-neon-hue-week.css';
 
 
 const BABADUM_URL = 'https://babadum.com/';
@@ -653,6 +657,7 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
         onOpenItem={openDashboardTarget}
         practiceHub={thptPracticeAllowed ? <React.Suspense fallback={<aside className="av-thpt-compact av-thpt-loading" aria-busy="true">{language === 'vi' ? 'Đang tải Luyện thi THPT…' : 'Loading THPT practice…'}</aside>}><DashboardTHPTPracticeHub key={currentUser?.id || currentUser?.email} currentUser={currentUser} language={language} dashboardCompact /></React.Suspense> : null}
       />
+      <DashboardNeonWeek timeline={timeline} now={now} language={language} onOpenFull={() => openTtcm('schedule')} onOpenItem={openDashboardTarget} />
       <DashboardBaBaDum key={currentUser?.id || 'dashboard'} language={language} />
       <DashboardNewsHub language={language} />
     </div>
