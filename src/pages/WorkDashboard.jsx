@@ -1,3 +1,4 @@
+import { hasRouteAccess } from '../utils/permissions.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DASHBOARD_SOURCE_EVENTS,
@@ -653,6 +654,7 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
         onOpenItem={openDashboardTarget}
         practiceHub={thptPracticeAllowed ? <React.Suspense fallback={<aside className="av-thpt-compact av-thpt-loading" aria-busy="true">{language === 'vi' ? 'Đang tải Luyện thi THPT…' : 'Loading THPT practice…'}</aside>}><DashboardTHPTPracticeHub key={currentUser?.id || currentUser?.email} currentUser={currentUser} language={language} dashboardCompact /></React.Suspense> : null}
       />
+      {hasRouteAccess(currentUser, 'timetable') && <div style={{display:'flex',justifyContent:'flex-end',padding:'12px 0'}}><a className="gd-text-button" href="#/timetable">{language === 'vi' ? 'Thời khóa biểu PEK →' : 'PEK Timetable →'}</a></div>}
       <DashboardBaBaDum key={currentUser?.id || 'dashboard'} language={language} />
       <DashboardNewsHub language={language} />
     </div>

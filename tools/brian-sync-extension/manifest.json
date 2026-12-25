@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Brian Sync — PEK Timetable",
+  "version": "1.0.0",
+  "description": "Xuất lịch giáo viên và lớp PEK từ trang VietSchool đang mở.",
+  "permissions": ["activeTab", "scripting"],
+  "action": {"default_title": "Brian Sync: mở công cụ xuất"},
+  "background": {"service_worker": "background.js"}
+}

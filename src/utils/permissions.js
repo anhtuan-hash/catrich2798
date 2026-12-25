@@ -461,6 +461,7 @@ export function hasRouteAccess(user, route, selectedTool = null) {
   if (RETIRED_ROUTES.has(route)) return false;
   if (PUBLIC_ROUTES.has(route)) return true;
   if (!user) return false;
+  if (route === 'timetable') return user.approved !== false && (isAdminRole(user.role) || isDepartmentLeaderRole(user.role) || (normalizeSystemRole(user.role, SYSTEM_ROLES.GUEST) === SYSTEM_ROLES.TEACHER && hasPermissionId(user, ROUTE_PERMISSION_IDS.dashboard)));
   if (route === 'weekly-practice') return isDepartmentLeaderRole(user.role);
   if (route === 'workspace') return workspacePilotAccess(user);
   if (isAdminRole(user.role)) return true;
