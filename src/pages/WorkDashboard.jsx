@@ -27,6 +27,7 @@ import {
   DASHBOARD_HERO_UPDATED_EVENT, DEFAULT_DASHBOARD_HERO, normalizeDashboardHero, readDashboardHero,
 } from '../utils/dashboardHeroCms.js';
 import { Pencil, Target, CalendarDays, ChevronRight, ChevronDown, Gamepad2, Maximize, Settings, RefreshCw, ExternalLink } from 'lucide-react';
+const DashboardTimetable = React.lazy(() => import('../features/timetable/TimetablePage.jsx'));
 const DashboardHeroEditor = React.lazy(() => import('../components/DashboardHeroEditor.jsx'));
 import { dashboardLocalDayKey, isDashboardTeachingPeriod } from '../utils/dashboardClassification.js';
 const EventPopupHost = React.lazy(() => import('../features/events/dashboard/EventPopupHost.jsx'));
@@ -654,7 +655,7 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
         onOpenItem={openDashboardTarget}
         practiceHub={thptPracticeAllowed ? <React.Suspense fallback={<aside className="av-thpt-compact av-thpt-loading" aria-busy="true">{language === 'vi' ? 'Đang tải Luyện thi THPT…' : 'Loading THPT practice…'}</aside>}><DashboardTHPTPracticeHub key={currentUser?.id || currentUser?.email} currentUser={currentUser} language={language} dashboardCompact /></React.Suspense> : null}
       />
-      {hasRouteAccess(currentUser, 'timetable') && <div style={{display:'flex',justifyContent:'flex-end',padding:'12px 0'}}><a className="gd-text-button" href="#/timetable">{language === 'vi' ? 'Thời khóa biểu PEK →' : 'PEK Timetable →'}</a></div>}
+      {hasRouteAccess(currentUser, 'timetable') && <React.Suspense fallback={<section aria-busy="true">{language === 'vi' ? 'Đang tải thời khóa biểu…' : 'Loading timetable…'}</section>}><DashboardTimetable key={currentUser?.id} currentUser={currentUser} language={language} embedded /></React.Suspense>}
       <DashboardBaBaDum key={currentUser?.id || 'dashboard'} language={language} />
       <DashboardNewsHub language={language} />
     </div>

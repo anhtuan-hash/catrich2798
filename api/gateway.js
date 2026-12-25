@@ -1,4 +1,5 @@
 import { isMainBrianHost } from '../src/data/mainSiteModulePolicy.js';
+import pekTimetableSync from '../serverless-handlers/_pek-timetable-sync.js';
 import briefingWeather from '../serverless-handlers/_briefing-weather.js';
 import checkEmbed from '../serverless-handlers/_check-embed.js';
 import googleDriveHomeroomBackup from '../serverless-handlers/_google-drive-homeroom-backup.js';
@@ -18,6 +19,7 @@ import museumLive from '../serverless-handlers/museum-live.js';
 import museumArtwork from '../serverless-handlers/museum-artwork.js';
 
 const handlers = Object.freeze({
+  'pek-timetable-sync': pekTimetableSync,
   'briefing-weather': briefingWeather,
   'check-embed': checkEmbed,
   'google-drive-homeroom-backup': googleDriveHomeroomBackup,
@@ -52,3 +54,4 @@ export default async function gateway(req, res) {
   }
   return selected(req, res);
 }
+

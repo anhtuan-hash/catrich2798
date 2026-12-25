@@ -4,6 +4,8 @@ import {resolve} from 'node:path';
 // Vercel builds the app with a short, auditable command; the legacy full
 // regression suite remains in GitHub Actions instead of blocking static bundling.
 const checks=[
+  ['node',['scripts/test-pek-timetable.mjs']],
+  ['node',['scripts/test-pek-live-sync.mjs']],
   ['node',['--test','scripts/test-school-master-roster.mjs']],
   ['node',['--test','scripts/test-school-master-assignments.mjs']],
   ['node',['--test','scripts/test-master-gradebook-roster.mjs']],
@@ -88,3 +90,4 @@ for(const [command,args] of checks){
   if(result.status!==0){console.error('[release-build] Failed step: '+command+' '+args.join(' '));process.exit(result.status||1);}
 }
 console.log('[release-build] All release gates and Vite bundling passed.');
+
