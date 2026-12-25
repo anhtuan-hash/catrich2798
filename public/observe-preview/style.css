@@ -172,3 +172,8 @@ button{font-weight:600}
  .session-context label{font-size:13px}
 }
 @media print{.mobile-primary,.quick-links,.observation-help{display:none!important}}
+@media(max-width:660px){
+ .mobile-primary button{min-height:44px}
+ .mobile-primary button.active:hover:not(:disabled),.mobile-primary button.active:focus-visible{background:#812026;color:#fff}
+ .hero{background-image:linear-gradient(90deg,#f6f3ebfa 0%,#f6f3ebed 32%,#f6f3eb82 70%,#f6f3eb29 100%),url('/assets/hue-editorial/fine-ink/settings-ngo-mon.webp')}
+}
