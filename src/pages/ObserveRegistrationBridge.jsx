@@ -3,17 +3,20 @@ const MEMBERS='observe_preview_members',REG='observe_preview_registrations',ATT=
 const requestType='observe-registration-request',resultType='observe-registration-result';
 function checked(result){if(result.error)throw Error(result.error.message);return result.data;}
 const fields=p=>({title:String(p.title||'').trim(),class_name:String(p.class_name||'').trim(),lesson_date:String(p.lesson_date||''),shift:String(p.shift||''),period:Number(p.period),purpose:String(p.purpose||'').trim()});
-async function list(client,userId){
+async function member(client,userId){
  const me=checked(await client.from(MEMBERS).select('user_id,department,display_name,member_role').eq('user_id',userId).maybeSingle());
  if(!me)throw Error('Tài khoản Brian chưa có thành viên tổ chuyên môn được xác minh. Liên hệ quản trị viên.');
- const [roster,registrations,attendance]=(await Promise.all([client.from(MEMBERS).select('user_id,department,display_name,member_role').order('display_name').limit(501),client.from(REG).select('*').order('lesson_date').order('period').limit(501),client.from(ATT).select('*').limit(2001)])).map(checked);
+ return me;
+}
+async function list(client,userId){
+ const [me,roster,registrations,attendance]=(await Promise.all([member(client,userId),client.from(MEMBERS).select('user_id,department,display_name,member_role').order('display_name').limit(501).then(checked),client.from(REG).select('*').order('lesson_date').order('period').limit(501).then(checked),client.from(ATT).select('*').limit(2001).then(checked)]));
  if(roster.length>500||registrations.length>500||attendance.length>2000)throw Error('Lịch vượt giới hạn preview; cần bổ sung phân trang trước khi tiếp tục.');
  return {me,roster,registrations,attendance};
 }
 async function mutate(client,userId,action,p){
+ if(action==='load')return list(client,userId);
+ if(action==='save'&&!p.id){const me=await member(client,userId);checked(await client.from(REG).insert({...fields(p),department:me.department,owner_id:userId}));return list(client,userId);}
  const data=await list(client,userId),me=data.me,r=data.registrations.find(x=>x.id===p.id),isLeader=me.member_role==='leader',mine=r?.owner_id===userId;
- if(action==='load')return data;
- if(action==='save'&&!p.id){checked(await client.from(REG).insert({...fields(p),department:me.department,owner_id:userId}));return list(client,userId);}
  if(!r||r.updated_at!==p.version)throw Error('Lịch đã thay đổi hoặc không còn quyền truy cập. Hãy làm mới.');
  async function updateRegistration(patch){const saved=checked(await client.from(REG).update(patch).eq('id',r.id).eq('updated_at',r.updated_at).select('id').maybeSingle());if(!saved)throw Error('Lịch đã thay đổi. Hãy làm mới.');}
  if(action==='save'){if(!(isLeader&&['pending','needs_changes','approved'].includes(r.status)||mine&&['pending','needs_changes'].includes(r.status)))throw Error('Không có quyền chỉnh sửa lịch.');await updateRegistration({...fields(p),status:mine&&r.status==='needs_changes'?'pending':r.status});}
@@ -46,3 +49,4 @@ export default function ObserveRegistrationBridge({client,session,frame}){
  },[client,session?.user?.id,frame]);
  return null;
 }
+

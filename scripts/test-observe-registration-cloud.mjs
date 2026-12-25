@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const src=fs.readFileSync(new URL('../src/pages/ObserveRegistrationBridge.jsx',import.meta.url),'utf8').replace(/^import[^\n]+\n/,'').replace('export default function ObserveRegistrationBridge','function ObserveRegistrationBridge')+'\nexport {list,mutate};';
+const {list,mutate}=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
+const me={user_id:'u',department:'dept',display_name:'QA',member_role:'leader'};
+let data=[],calls=[],deny=false;
+const client={from(table){let single=false,insert=null,patch=null,conditions={};const q={select(){return q},eq(k,v){conditions[k]=v;return q},order(){return q},limit(){return q},maybeSingle(){single=true;return q},insert(v){insert=v;return q},update(v){patch=v;return q},then(resolve,reject){calls.push({table,single,insert,patch,conditions});let result;if(table.endsWith('members')) result=single?(deny?null:me):(deny?[]:[me]);else if(table.endsWith('registrations')){if(insert){data.push({...insert,id:'r',status:'pending',updated_at:'v1'});result=null;}else if(patch){const row=data.find(r=>r.id===conditions.id&&r.updated_at===conditions.updated_at);if(row){Object.assign(row,patch,{updated_at:'v2'});result={id:row.id};}else result=null;}else result=data.map(r=>({...r}));}else result=[];return Promise.resolve({data:result,error:null}).then(resolve,reject);}};return q;}};
+const payload={title:'QA',class_name:'QA',lesson_date:'2026-12-25',shift:'morning',period:1,purpose:'QA'};
+let result=await mutate(client,'u','save',payload);
+assert.equal(result.registrations[0].status,'pending');
+assert.equal(calls.length,6,'new request should require 1 member lookup + 1 insert + 4 refreshed reads');
+assert(calls[0].table.endsWith('members'));assert(calls[1].insert);
+calls=[];result=await mutate(client,'u','review',{id:'r',version:'v1',status:'approved',review_note:'QA'});assert.equal(result.registrations[0].status,'approved');
+await assert.rejects(()=>mutate(client,'u','cancel',{id:'r',version:'v1'}),/Lịch đã thay đổi/);
+result=await mutate(client,'u','cancel',{id:'r',version:'v2'});assert.equal(result.registrations[0].status,'cancelled');
+deny=true;calls=[];await assert.rejects(()=>mutate(client,'u','save',payload),/chưa có thành viên/);assert.equal(calls.filter(x=>x.insert).length,0);
+console.log('PASS cloud registration: reduced read fanout, verified membership, create/review/cancel, stale revision and missing membership denial');
