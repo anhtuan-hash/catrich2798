@@ -739,7 +739,6 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
       {currentUser?.approved === true && <>
         <React.Suspense fallback={<section aria-busy="true">{language === 'vi' ? 'Đang tải thời khóa biểu…' : 'Loading timetable…'}</section>}><DashboardTimetable key={currentUser.id} currentUser={currentUser} language={language} embedded /></React.Suspense>
       </>}
-      <DashboardBaBaDum key={currentUser?.id || 'dashboard'} language={language} />
       <DashboardNewsHub language={language} />
     </div>
   </section>;
