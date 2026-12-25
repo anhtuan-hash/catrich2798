@@ -8,8 +8,8 @@ export const domains=[
 ["language","Teacher Language","Ngôn ngữ giáo viên",[
 ["TL01","Độ chính xác","Lỗi ngôn ngữ gây hiểu sai.","Đa số chính xác nhưng có lỗi chưa xử lý.","Ngôn ngữ chính xác và phù hợp nhiệm vụ.","Ngôn ngữ chính xác, biến đổi linh hoạt và làm rõ khác biệt ngữ cảnh."],
 ["TL02","Phát âm dễ hiểu","Phát âm thường cản trở việc hiểu.","Đôi lúc cần nhắc lại để học sinh hiểu.","Phát âm, trọng âm và ngữ điệu rõ, dễ hiểu.","Giáo viên điều chỉnh phát âm và nhịp nói để hỗ trợ hiểu và làm mẫu."],
-["TL03","Classroom English","Chỉ dẫn khó hiểu hoặc không phù hợp trình độ.","Chỉ dẫn đơn giản nhưng đôi lúc thiếu rõ.","Classroom English phù hợp, có kiểm tra hiểu.","Điều chỉnh tốc độ, cách diễn đạt và ngôn ngữ theo minh chứng hiểu."],
-["TL04","Meaning–Form–Use","Giải thích sai hoặc chỉ nêu quy tắc.","Có giải thích hình thức hoặc nghĩa, thiếu ngữ cảnh.","Làm rõ nghĩa, hình thức, cách dùng bằng ví dụ.","Dùng đối chiếu ngữ cảnh và ví dụ mới để kiểm tra khả năng vận dụng."],
+["TL03","Tiếng Anh dùng trong lớp","Chỉ dẫn khó hiểu hoặc không phù hợp trình độ.","Chỉ dẫn đơn giản nhưng đôi lúc thiếu rõ.","Tiếng Anh dùng trong lớp phù hợp, có kiểm tra hiểu.","Điều chỉnh tốc độ, cách diễn đạt và ngôn ngữ theo minh chứng hiểu."],
+["TL04","Nghĩa, hình thức và cách dùng","Giải thích sai hoặc chỉ nêu quy tắc.","Có giải thích hình thức hoặc nghĩa, thiếu ngữ cảnh.","Làm rõ nghĩa, hình thức, cách dùng bằng ví dụ.","Dùng đối chiếu ngữ cảnh và ví dụ mới để kiểm tra khả năng vận dụng."],
 ["TL05","Xử lý câu hỏi ngôn ngữ","Câu hỏi bị bỏ qua hoặc giải thích sai.","Trả lời phần lớn câu hỏi nhưng ít làm rõ.","Trả lời chính xác, phù hợp nhu cầu và thời điểm.","Dùng câu hỏi bất ngờ để mở rộng hiểu biết, kiểm tra lại sự hiểu."]]],
 ["pedagogy","Language Pedagogy","Phương pháp",[
 ["LPED01","Lựa chọn phương pháp","Cách dạy không phù hợp mục tiêu.","Phương pháp phù hợp một phần.","Phương pháp và nhiệm vụ phục vụ mục tiêu rõ ràng.","Lựa chọn và chuyển đổi phương pháp dựa trên minh chứng học."],
@@ -37,7 +37,7 @@ export const domains=[
 ["LE05","Tự điều chỉnh","Không có cơ hội tự theo dõi.","Có tự nhận xét chung.","Học sinh kiểm tra sản phẩm theo tiêu chí.","Học sinh xác định bước cải thiện và áp dụng vào nhiệm vụ sau."]]],
 ["inclusion","Differentiation & Inclusion","Phân hóa",[
 ["DI01","Độ khó","Mức khó không phù hợp nhiều học sinh.","Có điều chỉnh chung.","Nhiệm vụ hoặc hỗ trợ phù hợp khác biệt trình độ.","Điều chỉnh linh hoạt từ minh chứng, giữ mục tiêu chung."],
-["DI02","Scaffolding","Học sinh gặp khó khăn nhưng chưa có hỗ trợ.","Có từ khóa/câu mẫu chung.","Hỗ trợ trước và trong nhiệm vụ để tiến tới độc lập.","Điều chỉnh và giảm dần hỗ trợ khi học sinh thực hiện được."],
+["DI02","Hỗ trợ từng bước","Học sinh gặp khó khăn nhưng chưa có hỗ trợ.","Có từ khóa/câu mẫu chung.","Hỗ trợ trước và trong nhiệm vụ để tiến tới độc lập.","Điều chỉnh và giảm dần hỗ trợ khi học sinh thực hiện được."],
 ["DI03","Thử thách mở rộng","Học sinh làm xong không có cơ hội mở rộng.","Có bài thêm nhưng chỉ lặp lại.","Nhiệm vụ mở rộng có chiều sâu.","Thử thách linh hoạt, học sinh tự chọn và giải thích."],
 ["DI04","Tiếp cận","Rào cản cản trở tham gia.","Có hỗ trợ nhưng chưa đều.","Học sinh khó khăn tiếp cận mục tiêu bằng phương án phù hợp.","Chủ động nhận diện rào cản, điều chỉnh và kiểm tra hiệu quả."],
 ["DI05","Tôn trọng khác biệt","Có hành vi hoặc lời nói làm người học xấu hổ.","Tôn trọng chung, đôi lúc bỏ qua rào cản.","Tương tác tôn trọng và công bằng.","Môi trường khuyến khích khác biệt, tự tin thử nghiệm và hỗ trợ nhau."]]],
@@ -63,26 +63,26 @@ export const domains=[
 ["HT01","Phân tích và suy luận","Chỉ lặp lại thông tin dù mục tiêu cần suy luận.","Có câu hỏi suy luận nhưng ít hỗ trợ.","Nhiệm vụ yêu cầu phân tích phù hợp trình độ.","Học sinh tự xây dựng, kiểm chứng và mở rộng lập luận."],
 ["HT02","Lý do và minh chứng","Ý kiến không được khai thác lý do.","Có yêu cầu lý do nhưng ít minh chứng.","Học sinh dùng lý do hoặc minh chứng.","Học sinh đánh giá, phản biện và sửa lập luận."],
 ["HT03","Sáng tạo","Chỉ chấp nhận một đáp án khi có thể đa dạng.","Có lựa chọn nhưng ít cơ hội sáng tạo.","Chấp nhận các phương án có căn cứ.","Học sinh tạo sản phẩm, thử nghiệm và cải tiến."],
-["HT04","Liên văn hóa","Dùng khuôn mẫu thiếu tôn trọng.","Có nội dung văn hóa nhưng ít góc nhìn.","Các góc nhìn được trình bày tôn trọng.","Học sinh đối chiếu văn hóa, phản tư và tránh định kiến."],
+["HT04","Liên văn hóa","Dùng khuôn mẫu thiếu tôn trọng.","Có nội dung văn hóa nhưng ít góc nhìn.","Các góc nhìn được trình bày tôn trọng.","Học sinh đối chiếu văn hóa, tự nhận xét và tránh định kiến."],
 ["HT05","Mediation","Ít cơ hội diễn giải thông tin cho người khác.","Có diễn giải nhưng phụ thuộc mẫu.","Học sinh giải thích hoặc truyền đạt để hỗ trợ hiểu.","Học sinh điều chỉnh cách diễn giải theo đối tượng và kiểm tra hiểu."]]],
-["outcomes","Outcomes & Reflection","Kết quả & phản tư",[
+["outcomes","Outcomes & Reflection","Kết quả & tự nhận xét",[
 ["LO01","Sản phẩm học","Không có minh chứng liên kết mục tiêu.","Có sản phẩm nhưng chưa rõ mức đạt.","Sản phẩm thể hiện mục tiêu học tập.","Minh chứng đa dạng làm rõ mức đạt và bước tiếp theo."],
 ["LO02","Độ bao phủ","Chỉ quan sát vài học sinh nổi bật.","Có thêm nhóm nhưng chưa đại diện.","Thu thập minh chứng từ nhiều nhóm.","Lấy mẫu có chủ đích, ghi rõ giới hạn quan sát."],
 ["LO03","Tiến bộ","Không có căn cứ xác định thay đổi.","Có dấu hiệu tiến bộ nhưng chưa đối chiếu.","Minh chứng cho thấy cải thiện trong nhiệm vụ.","Đối chiếu trước/sau và khả năng chuyển giao sang nhiệm vụ mới."],
 ["LO04","Bước củng cố","Không xác định nội dung cần tiếp tục.","Có nhận xét chung.","Xác định nội dung cần củng cố từ minh chứng.","Có bước tiếp theo cụ thể và cách kiểm tra tiến bộ."],
-["LO05","Phản tư sau giờ","Chưa liên kết nhận xét với minh chứng.","Có nhận xét nhưng giải pháp chung.","Phản tư dựa trên minh chứng và đề xuất cụ thể.","Có kế hoạch cải tiến, thời hạn và minh chứng theo dõi."]]]
+["LO05","Tự nhận xét sau giờ","Chưa liên kết nhận xét với minh chứng.","Có nhận xét nhưng giải pháp chung.","Tự nhận xét dựa trên minh chứng và đề xuất cụ thể.","Có kế hoạch cải tiến, thời hạn và minh chứng theo dõi."]]]
 ];
 export const skillSets={
-Listening:["Kích hoạt kiến thức nền không tiết lộ đáp án","Nghe ý chính và nghe chi tiết","Số lượt nghe phù hợp mục tiêu","Chiến lược nhận diện tín hiệu âm thanh","Kiểm tra hiểu không lệ thuộc transcript"],
-Speaking:["Mục đích giao tiếp rõ","Chuẩn bị ngôn ngữ và chiến lược","Lượt nói thực chất","Làm rõ và duy trì hội thoại","Fluency và accuracy theo mục tiêu","Phản hồi đúng thời điểm"],
-Reading:["Dự đoán và kiến thức nền","Skimming/scanning đúng mục đích","Suy luận nghĩa theo ngữ cảnh","Minh chứng trong văn bản","Đọc độc lập và phản biện"],
+Listening:["Kích hoạt kiến thức nền không tiết lộ đáp án","Nghe ý chính và nghe chi tiết","Số lượt nghe phù hợp mục tiêu","Chiến lược nhận diện tín hiệu âm thanh","Kiểm tra hiểu không lệ thuộc bản chép lời"],
+Speaking:["Mục đích giao tiếp rõ","Chuẩn bị ngôn ngữ và chiến lược","Lượt nói thực chất","Làm rõ và duy trì hội thoại","Độ trôi chảy và độ chính xác theo mục tiêu","Phản hồi đúng thời điểm"],
+Reading:["Dự đoán và kiến thức nền","Đọc lướt và đọc tìm thông tin đúng mục đích","Suy luận nghĩa theo ngữ cảnh","Minh chứng trong văn bản","Đọc độc lập và phản biện"],
 Writing:["Mục đích, độc giả, thể loại","Phân tích bài mẫu","Lập ý và tổ chức bài","Phản hồi và chỉnh sửa","Đánh giá nội dung và ngôn ngữ"],
-Grammar:["Meaning–Form–Use","Ngữ cảnh minh họa","Kiểm tra hiểu khái niệm","Thực hành đến vận dụng","Xử lý lỗi điển hình"],
-Vocabulary:["Meaning, form, pronunciation","Collocations và register","Ngữ cảnh","Retrieval và tái sử dụng","Vận dụng từ"],
+Grammar:["Nghĩa, hình thức và cách dùng","Ngữ cảnh minh họa","Kiểm tra hiểu khái niệm","Thực hành đến vận dụng","Xử lý lỗi điển hình"],
+Vocabulary:["Nghĩa, hình thức, phát âm","Cụm từ thường đi cùng và mức độ trang trọng","Ngữ cảnh","Gợi nhớ và tái sử dụng từ","Vận dụng từ"],
 Pronunciation:["Mô hình dễ hiểu","Trọng âm, âm, ngữ điệu phù hợp","Nghe phân biệt và sản sinh","Sửa lỗi ảnh hưởng hiểu","Vận dụng giao tiếp"],
 "Integrated Skills":["Liên kết kỹ năng trong nhiệm vụ","Chuyển đổi thông tin giữa kỹ năng","Sản phẩm giao tiếp có ý nghĩa"],
 "Exam Preparation":["Mục tiêu kỹ năng thay vì mẹo đơn thuần","Luyện chiến lược có căn cứ","Phân tích lỗi và chuyển giao"],
-"Project-based Learning":["Câu hỏi định hướng","Sản phẩm thực tế","Trách nhiệm nhóm và phản tư"],
+"Project-based Learning":["Câu hỏi định hướng","Sản phẩm thực tế","Trách nhiệm nhóm và tự nhận xét"],
 "STEM/STEAM":["Mục tiêu nội dung và ngôn ngữ","Giải quyết vấn đề","Minh chứng sản phẩm và giao tiếp"],
 "Lesson Study":["Câu hỏi nghiên cứu","Minh chứng việc học","Thảo luận và điều chỉnh"]
 };

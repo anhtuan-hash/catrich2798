@@ -38,7 +38,7 @@ export default function ObserveRegistrationBridge({client,session,frame}){
    if(event.origin!==window.location.origin||event.source!==frame.current?.contentWindow||event.data?.type!==requestType||typeof event.data.id!=='string')return;
    const {id,action,payload}=event.data,target=event.source;
    const reply=(result,error)=>{if(active)target.postMessage({type:resultType,id,result,error},window.location.origin);};
-   try{if(!client||!userId)throw Error('Hãy đăng nhập tài khoản Observe riêng ở bảng Đồng bộ thử nghiệm trước.');if(!['load','save','review','cancel','participate','attendance'].includes(action))throw Error('Thao tác không hợp lệ.');const result=await mutate(client,userId,action,payload||{});reply(result);}
+   try{if(!client||!userId)throw Error('Hãy đăng nhập tài khoản Observe ở phần Tài khoản Observe và sao lưu trực tuyến trước.');if(!['load','save','review','cancel','participate','attendance'].includes(action))throw Error('Thao tác không hợp lệ.');const result=await mutate(client,userId,action,payload||{});reply(result);}
    catch(e){reply(null,String(e.message||e));}
   }
   window.addEventListener('message',listen);
