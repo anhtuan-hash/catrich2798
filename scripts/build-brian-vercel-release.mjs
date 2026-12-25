@@ -7,9 +7,10 @@ const tmp=fs.mkdtempSync(os.tmpdir()+'/hue-render-');
 const env={PATH:process.env.PATH,HOME:tmp,TMPDIR:tmp};
 const setup=spawnSync('npm',['install','--prefix',tmp,'--ignore-scripts','--no-fund','--no-audit','@sparticuz/chromium@131.0.1'],{env,stdio:'inherit'});
 if(setup.status)throw Error('Chrome setup failed');
+process.env.AWS_EXECUTION_ENV='AWS_Lambda_nodejs22.x';
 const chrome=(await import(tmp+'/node_modules/@sparticuz/chromium/build/index.js')).default;
 const {chromium}=await import('@playwright/test');
-const browser=await chromium.launch({args:chrome.args,executablePath:await chrome.executablePath(),env});
+const browser=await chromium.launch({args:chrome.args,executablePath:await chrome.executablePath(),env:{...env,LD_LIBRARY_PATH:process.env.LD_LIBRARY_PATH||"/tmp/al2023/lib",FONTCONFIG_PATH:process.env.FONTCONFIG_PATH||"/tmp/fonts"}});
 try{
  const page=await browser.newPage({viewport:{width:1024,height:1600}});
  await page.route('**/*',r=>{
