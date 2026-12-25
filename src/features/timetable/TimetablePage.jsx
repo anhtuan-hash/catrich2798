@@ -5,6 +5,7 @@ import {validateSnapshot,slotsFor,SOURCE} from './model.mjs';
 import {syncFromPek,fingerprint,dateAt,dateKey,todayKey,preferredEntity,sharedHistoryOrder,nextSharedVersion} from './syncClient.mjs';
 import {createSharedCache,indexedSnapshotStorage} from './sharedCache.mjs';
 import './timetable.css';
+import '../../components/GlobalTimetableApprovedLight.css';
 import WeekFocus from './WeekFocus.jsx';
 
 const DAYS=[2,3,4,5,6,7];
@@ -186,7 +187,7 @@ function TimetablePanel({currentUser,language='vi',embedded=false,modal=false}){
     catch(error){setMessage(error.message,true);}
     finally{if(alive.current){setBusy('');operation.current=null;}}
   }
-  return <section className={'pek-timetable'+(embedded?' is-dashboard':' is-full-page')} aria-label={t('Thời khóa biểu PEK','PEK timetable')}>
+  return <section className={'pek-timetable'+(embedded?(modal?' is-dashboard':' is-dashboard is-huong-giang'):' is-full-page')} aria-label={t('Thời khóa biểu PEK','PEK timetable')}>
     {!embedded&&<a className="pek-back" href="#/dashboard">{t('← Bảng điều khiển','← Dashboard')}</a>}
     <header className="pek-timetable-heading">
       <div className="pek-title-group"><CalendarDays size={28} strokeWidth={1.9} aria-hidden="true"/><div>
@@ -209,9 +210,9 @@ function TimetablePanel({currentUser,language='vi',embedded=false,modal=false}){
         <div className="pek-filters"><select aria-label={t('Xem theo','View by')} value={kind} onChange={e=>{setKind(e.target.value);setEntity('');}}>{[...data.scope,...(data.teamsComplete===true?['team']:[])].map(k=><option key={k} value={k}>{k==='teacher'?t('Theo giáo viên','By teacher'):k==='team'?t('Theo tổ','By department'):t('Theo lớp','By class')}</option>)}</select>
         <select aria-label={kind==='teacher'?t('Giáo viên','Teacher'):kind==='team'?t('Tổ chuyên môn','Department'):t('Lớp học','Class')} value={current?.id||''} onChange={e=>setEntity(e.target.value)}>{entities.map(e=><option value={e.id} key={e.id}>{e.name}</option>)}</select></div>
         <div className="pek-segments" aria-label={t('Chế độ hiển thị','View mode')}><button aria-pressed={mode==='day'} onClick={()=>setMode('day')}>{t('Ngày','Day')}</button><button aria-pressed={mode==='week'} onClick={()=>setMode('week')}>{t('Cả tuần','Week')}</button></div>
-        <div className="pek-week-nav"><button aria-label={t('Tuần trước đã lưu','Previous saved week')} disabled={!!busy||weekIndex<0||weekIndex>=weeks.length-1} onClick={()=>load(weeks[weekIndex+1]?.id)}><ChevronLeft size={15}/></button><select aria-label={t('Chọn tuần','Select week')} value={weeks[weekIndex]?.id||''} title={data.week.name} disabled={!!busy} onChange={e=>load(e.target.value)}>{weeks.map(w=><option key={w.id} value={w.id}>{modal?modalWeekLabel(w.week_label):w.week_label}</option>)}</select><button aria-label={t('Tuần sau đã lưu','Next saved week')} disabled={!!busy||weekIndex<=0} onClick={()=>load(weeks[weekIndex-1]?.id)}><ChevronRight size={15}/></button></div>
+        <div className="pek-week-nav"><button aria-label={t('Tuần trước đã lưu','Previous saved week')} disabled={!!busy||weekIndex<0||weekIndex>=weeks.length-1} onClick={()=>load(weeks[weekIndex+1]?.id)}><ChevronLeft size={15}/></button><select aria-label={t('Chọn tuần','Select week')} value={weeks[weekIndex]?.id||''} title={data.week.name} disabled={!!busy} onChange={e=>load(e.target.value)}>{weeks.map(w=><option key={w.id} value={w.id}>{embedded?modalWeekLabel(w.week_label):w.week_label}</option>)}</select><button aria-label={t('Tuần sau đã lưu','Next saved week')} disabled={!!busy||weekIndex<=0} onClick={()=>load(weeks[weekIndex-1]?.id)}><ChevronRight size={15}/></button></div>
       </div>
-      <WeekFocus key={kind+'-'+current?.id+'-'+data.week.id} data={data} kind={kind} current={current} slots={slots} mode={mode} day={day} setDay={setDay} todayDay={todayDay} language={language} modal={modal}/>
+      <WeekFocus key={kind+'-'+current?.id+'-'+data.week.id} data={data} kind={kind} current={current} slots={slots} mode={mode} day={day} setDay={setDay} todayDay={todayDay} language={language} modal={embedded}/>
       </>:<div className="pek-timetable-empty"><CalendarCheck size={30} aria-hidden="true"/><strong>{busy==='loading'?t('Đang tải lịch đã lưu…','Loading saved timetable…'):t('Chưa có thời khóa biểu','No timetable yet')}</strong>{busy!=='loading'&&<span>{canPublish?t('Bấm Đồng bộ để cập nhật lịch chung từ PEK.','Click Sync to publish the shared timetable from PEK.'):t('Lịch sẽ tự hiển thị khi Admin hoặc tổ trưởng đồng bộ.','The timetable will appear automatically after an admin or department leader syncs.')}</span>}</div>}
       {history.length>1&&<details className="pek-history"><summary>{t('Lịch sử các bản đã lưu','Saved versions')}</summary><select aria-label={t('Chọn bản lịch đã lưu','Select a saved version')} value={selectedId} onChange={e=>load(e.target.value)} disabled={!!busy}><option value="">{t('Chọn phiên bản','Select a version')}</option>{history.map(h=><option key={h.id} value={h.id}>{h.week_label} · {dateTime(h.exported_at,language)}</option>)}</select></details>}
       {!embedded&&canPublish&&<details className="pek-history"><summary>{t('Nhập bản sao lưu JSON (tùy chọn)','Import JSON backup (optional)')}</summary><button disabled={!!busy} onClick={()=>input.current?.click()}>{t('Chọn và lưu file JSON','Choose and save JSON')}</button><input type="file" accept=".json,application/json" hidden ref={input} onChange={importBackup}/></details>}
