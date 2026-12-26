@@ -473,3 +473,7 @@ html[data-motion-enabled="true"] dialog[data-motion-managed][data-closing]::back
   transition-duration:var(--gm-modal-exit,205ms)!important;
 }
 @media(prefers-reduced-motion:reduce) {html[data-motion-enabled="true"] dialog[data-motion-managed]::backdrop {transition:none!important;}}
+
+/* A custom preset may disable an individual slot while keeping others active. */
+html[data-motion-interaction="none"] body :is(button,a[href],summary,[role="button"],[role="tab"],[role="switch"],[role="menuitem"],[role="option"]) {transition:none!important;}
+html[data-motion-page="none"] body #bes-main-content {animation:none!important;}

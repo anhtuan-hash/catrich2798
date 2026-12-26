@@ -5,9 +5,11 @@ const legacy=read('src/styles/v1159.css'), css=read('src/styles/GlobalMotionSyst
 const global=read('src/utils/globalMotionSystem.js');
 const source=global.replace(/^import .*;\r?\n/gm,'');
 const mod=await import('data:text/javascript;base64,'+Buffer.from('const normalizeEventPopupMotion=v=>v||{};\n'+source).toString('base64'));
-assert.match(legacy,/:not\(:where\(html\[data-motion-enabled="true"\]/);
-assert.match(legacy,/\[data-motion-managed\],\[data-bubble-phase\]/);
-assert.match(legacy,/data-motion-interaction/);
+assert.match(legacy,/html:not\(\[data-motion-enabled="true"\]\) body/);
+assert.match(legacy,/html\[data-motion-enabled="true"\] body[^\n]*:not\(button\)/);
+assert.doesNotMatch(legacy,/:not\(:where\(html\[data-motion-enabled/);
+assert.match(legacy,/:not\(\[data-motion-managed\]\):not\(\[data-bubble-phase\]\)/);
+assert.match(legacy,/:not\(\[role="button"\]\)/);
 assert.match(legacy,/::before,[\s\S]*?animation: none !important/);
 assert.match(css,/transition-property: scale, translate, color, background-color, border-color !important/);
 assert.match(css,/prefers-reduced-motion:no-preference/);
