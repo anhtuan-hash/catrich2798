@@ -410,6 +410,7 @@ const DYNAMIC_UI = [
 // Returning null tells the caller to preserve the original content untouched.
 export function lookupLegacyUiEnglish(source) {
   if (!source || typeof source !== 'string') return null;
+  if (source === 'Tiêu chí bắt buộc đã hoàn thành (không phải số trang)') return 'Required criteria completed (not page count)';
   if (Object.hasOwn(WEEKLY_DAILY_EN, source)) return WEEKLY_DAILY_EN[source];
   if (Object.hasOwn(JUDGING_UI_EN, source)) return JUDGING_UI_EN[source];
   if (Object.hasOwn(LEGACY_SITE_EN, source)) return LEGACY_SITE_EN[source];
