@@ -3,6 +3,8 @@ import {requireApprovedUser,sendJson,normalizeRole} from '../server/api/_securit
 import {getCatalog,getBatch,getTeamBatch,listPublishedWeeks,PekSourceError,pekErrorCode} from '../server/api/_pekSource.mjs';
 
 import {authorizedPublishers,isPublisher,sharedList,sharedRead,publishShared} from '../server/api/_pekShared.mjs';
+import {runtimeTimetableDrive} from '../server/api/_pekDriveCache.mjs';
+const driveCache=()=>runtimeTimetableDrive().catch(()=>null);
 
 const limits=new Map(),TTL=15*60*1000;
 function limit(user,action,cost=1){
@@ -48,14 +50,14 @@ export default async function handler(req,res){
       limit(context.user.id,body.action);
       const ids=await authorizedPublishers(context.adminClient,normalizeRole);
       if(body.action==='shared-list')return sendJson(res,200,{rows:await sharedList(context.adminClient,ids),canPublish:isPublisher(context.role)});
-      return sendJson(res,200,await sharedRead(context.adminClient,ids,body.id));
+      return sendJson(res,200,await sharedRead(context.adminClient,ids,body.id,await driveCache()));
     }
     // The shared copy is published only by Admin/TTCM. Teacher accounts read
     // the same snapshot and never contact the school site.
     if(!isPublisher(context.role))return sendJson(res,403,{error:'Chỉ Admin hoặc tổ trưởng được đồng bộ lịch chung.'});
     if(body.action==='shared-publish'){
       stage='shared-publish';
-      return sendJson(res,200,await publishShared(context,body.snapshot));
+      return sendJson(res,200,await publishShared(context,body.snapshot,await driveCache()));
     }
     if(body.action==='published-weeks'){
       limit(context.user.id,body.action);stage='weeks';return sendJson(res,200,{weeks:await listPublishedWeeks()});
@@ -94,4 +96,5 @@ export default async function handler(req,res){
     return sendJson(res,status,{error:message,code});
   }
 }
+
 
