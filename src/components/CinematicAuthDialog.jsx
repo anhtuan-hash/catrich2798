@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import AuthPage from '../pages/AuthPage.jsx';
 import './CinematicAuthDialog.css';
+import { readMotionDuration } from '../utils/globalMotionSystem.js';
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -41,7 +42,7 @@ export default function CinematicAuthDialog({mode, language, onModeChange, onClo
     measureFlight(node, source.current);
     // Force the resting layout to be calculated before starting the flight.
     void node.offsetHeight;
-    node.dataset.flight = prefersReducedMotion() ? 'rest' : 'enter';
+    node.dataset.flight = prefersReducedMotion() || !readMotionDuration('modal','enter') ? 'rest' : 'enter';
     return () => {
       window.clearTimeout(closeTimer.current);
       if (node.open) node.close();
@@ -58,7 +59,7 @@ export default function CinematicAuthDialog({mode, language, onModeChange, onClo
   const dismiss = () => {
     const node = dialog.current;
     if (busy || closing.current || !node) return;
-    if (prefersReducedMotion()) {onClose(); return;}
+    if (prefersReducedMotion() || !readMotionDuration('modal','exit')) {onClose(); return;}
     closing.current = true;
     // Capture the current interpolated transform so an interrupted entry
     // can reverse smoothly rather than jumping to the final position.
@@ -69,7 +70,7 @@ export default function CinematicAuthDialog({mode, language, onModeChange, onClo
     node.dataset.flight = 'exit';
     closeTimer.current = window.setTimeout(finishClose, 580);
   };
-  return createPortal(<dialog ref={dialog} className="av-auth-dialog" aria-label={mode==='register'?(vi?'Tạo tài khoản':'Create account'):mode==='reset'?(vi?'Quên mật khẩu':'Forgot password'):(vi?'Đăng nhập giáo viên':'Teacher sign in')}
+  return createPortal(<dialog ref={dialog} className="av-auth-dialog" data-motion-managed="" aria-label={mode==='register'?(vi?'Tạo tài khoản':'Create account'):mode==='reset'?(vi?'Quên mật khẩu':'Forgot password'):(vi?'Đăng nhập giáo viên':'Teacher sign in')}
       onAnimationEnd={event => {
         if(event.target !== dialog.current || !dialog.current) return;
         if(event.animationName === 'av-auth-fly-out' || event.animationName === 'av-auth-sheet-out') finishClose();

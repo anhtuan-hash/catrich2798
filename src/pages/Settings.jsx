@@ -1,3 +1,4 @@
+import { readMotionDuration } from '../utils/globalMotionSystem.js';
 import { CompactSwitch, UiverseDownloadButton } from '../components/ui/AugustverseUI.jsx';
 import LoginScrapbookSetting from '../features/login-scrapbook/LoginScrapbookSetting.jsx';
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -142,6 +143,9 @@ export default function Settings({
   const [query, setQuery] = useState('');
   const [passwordForm, setPasswordForm] = useState({ current: '', next: '', confirm: '' });
   const [activeModule, setActiveModule] = useState(null);
+  const [moduleClosing,setModuleClosing]=useState(false);
+  const closeTimer=useRef(0);
+  useEffect(()=>()=>window.clearTimeout(closeTimer.current),[]);
   const [detailFullscreen, setDetailFullscreen] = useState(false);
   const [appearanceTab, setAppearanceTab] = useState('global-font');
   const [motionDirty, setMotionDirty] = useState(false);
@@ -154,27 +158,37 @@ export default function Settings({
   const openModule = (id) => {
     if (!SETTINGS_LAUNCHER_TILES.some(item => item.id === id)) return;
     if (['permissions','teacher-create','events','hero','music'].includes(id) && !isAdminRole(currentUser?.role)) return;
+    window.clearTimeout(closeTimer.current);
+    setModuleClosing(false);
     previousTriggerRef.current = document.activeElement;
     setDetailFullscreen(['appearance','permissions','teacher-create','events','hero'].includes(id));
     setAppearanceTab(['admin','administrator'].includes(String(currentUser?.role||'').toLowerCase()) ? 'global-font' : 'language');
     setActiveModule(id);
   };
   const closeModule = () => {
+    if(moduleClosing) return;
     if (activeModule === 'hero' && document.querySelector('[data-settings-hero-editor="true"]')) return;
     if (activeModule === 'appearance' && (motionDirty || fontDirty || regionalFontDirty) && !window.confirm(vi ? 'Bạn có tùy chỉnh giao diện chưa lưu. Đóng và bỏ phần xem trước?' : 'You have unsaved appearance changes. Close and discard previews?')) return;
     if (passwordForm.current || passwordForm.next || passwordForm.confirm) {
       if (!window.confirm(vi ? 'Bạn có thông tin mật khẩu chưa gửi. Đóng và bỏ nội dung đang nhập?' : 'Discard your unsent password changes?')) return;
       setPasswordForm({ current: '', next: '', confirm: '' });
     }
-    setActiveModule(null);
-    setDetailFullscreen(false);
-    setMotionDirty(false);
-    setFontDirty(false);
-    setRegionalFontDirty(false);
-    requestAnimationFrame(() => previousTriggerRef.current?.focus?.());
+    const finishClose=()=>{
+      setActiveModule(null);
+      setModuleClosing(false);
+      setDetailFullscreen(false);
+      setMotionDirty(false);
+      setFontDirty(false);
+      setRegionalFontDirty(false);
+      requestAnimationFrame(() => previousTriggerRef.current?.focus?.());
+    };
+    const duration=readMotionDuration('drawer','exit');
+    if(!duration){finishClose();return;}
+    setModuleClosing(true);
+    closeTimer.current=window.setTimeout(finishClose,duration+30);
   };
   useEffect(() => {
-    if (!activeModule) return undefined;
+    if (!activeModule || moduleClosing) return undefined;
     drawerCloseRef.current?.focus();
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -196,7 +210,7 @@ export default function Settings({
     };
     window.addEventListener('keydown', handleKeys);
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener('keydown', handleKeys); };
-  }, [activeModule, motionDirty, passwordForm.current, passwordForm.next, passwordForm.confirm]);
+  }, [activeModule, moduleClosing, motionDirty, fontDirty, regionalFontDirty, passwordForm.current, passwordForm.next, passwordForm.confirm]);
   const [passwordStatus, setPasswordStatus] = useState({ loading: false, message: '', ok: false });
   const importInputRef = useRef(null);
   const authProviders = useMemo(() => Array.isArray(currentUser?.authProviders) ? currentUser.authProviders : [], [currentUser?.authProviders]);
@@ -356,10 +370,10 @@ export default function Settings({
             onOpen={openModule}
           />
           {activeModule && typeof document !== 'undefined' ? createPortal(
-            <div data-hue-surface="settings" className={`settings-launcher-portal ${document.documentElement.dataset.theme === "dark" || document.querySelector('.app-shell[data-route="settings"]')?.dataset.theme === "dark" ? "is-dark" : ""}`} data-module={activeModule}>
-              <button type="button" className="settings-launcher-backdrop"
+            <div data-hue-surface="settings" className={`settings-launcher-portal ${document.documentElement.dataset.theme === "dark" || document.querySelector('.app-shell[data-route="settings"]')?.dataset.theme === "dark" ? "is-dark" : ""}`} data-module={activeModule} data-motion-managed="" data-motion-phase={moduleClosing ? "exit" : "enter"} inert={moduleClosing || undefined} aria-hidden={moduleClosing || undefined}>
+              <button type="button" className="settings-launcher-backdrop" data-motion-managed="" data-motion-kind="backdrop" data-motion-phase={moduleClosing ? "exit" : "enter"}
                 onClick={closeModule} aria-label={vi ? 'Đóng bảng cài đặt' : 'Close settings panel'} />
-            <section ref={drawerRef} className={`settings-launcher-drawer ${detailFullscreen ? 'is-fullscreen' : ''}`} role="dialog" aria-modal="true"
+            <section ref={drawerRef} className={`settings-launcher-drawer ${detailFullscreen ? 'is-fullscreen' : ''}`} role="dialog" aria-modal={!moduleClosing ? "true" : undefined} data-motion-managed="" data-motion-kind="drawer" data-motion-phase={moduleClosing ? "exit" : "enter"}
               aria-label={vi ? moduleTitle?.vi || 'Cài đặt' : moduleTitle?.en || 'Settings'}>
               <header className="settings-launcher-drawer-header">
                 <span><M3Icon name={activeModule === 'account' ? 'person' : activeModule === 'notifications' ? 'bell' : activeModule === 'data' ? 'storage' : activeModule === 'security' ? 'shield' : 'settings'} /></span>

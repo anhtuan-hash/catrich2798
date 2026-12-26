@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const legacy=read('src/styles/v1159.css'), css=read('src/styles/GlobalMotionSystem.css');
+const global=read('src/utils/globalMotionSystem.js');
+const source=global.replace(/^import .*;\r?\n/gm,'');
+const mod=await import('data:text/javascript;base64,'+Buffer.from('const normalizeEventPopupMotion=v=>v||{};\n'+source).toString('base64'));
+assert.match(legacy,/:not\(:where\(html\[data-motion-enabled="true"\]/);
+assert.match(legacy,/\[data-motion-managed\],\[data-bubble-phase\]/);
+assert.match(legacy,/data-motion-interaction/);
+assert.match(legacy,/::before,[\s\S]*?animation: none !important/);
+assert.match(css,/transition-property: scale, translate, color, background-color, border-color !important/);
+assert.match(css,/prefers-reduced-motion:no-preference/);
+assert.match(css,/data-motion-phase="exit"\]\[data-motion-kind="drawer"\]/);
+assert.match(css,/data-motion-phase="exit"\]\[data-motion-kind="popover"\]/);
+assert.doesNotMatch(css,/will-change: opacity, transform !important/);
+const fake=(classes=[],matches=[])=>({classList:classes,matches:sel=>matches.some(m=>sel.includes(m))});
+for(const invalid of ['modal-header','modal-title','drawer-close','dropdown-item','dialogue','modal-backdrop'])assert.equal(mod.motionSurfaceKind(fake([invalid])),null,invalid);
+assert.equal(mod.motionSurfaceKind(fake(['settings-launcher-drawer'],['[role="dialog"]'])),'drawer');
+assert.equal(mod.motionSurfaceKind(fake(['my-modal'])),'modal');
+assert.equal(mod.motionSurfaceKind(fake(['my-popover'])),'popover');
+assert.equal(mod.motionSurfaceKind(fake(['my-modal'],['button'])),null);
+for(const file of ['src/components/ui/Drawer.jsx','src/components/ui/Modal.jsx','src/components/mobile/MobileMoreSheet.jsx','src/components/mobile/MobileAccountMenu.jsx']){
+ const s=read(file);assert.match(s,/useMotionPresence/);assert.match(s,/data-motion-managed/);assert.match(s,/inert=/);
+}
+const settings=read('src/pages/Settings.jsx');
+assert.match(settings,/readMotionDuration\('drawer','exit'\)/);
+assert.match(settings,/window\.confirm/);
+assert.match(settings,/moduleClosing/);
+assert.match(read('src/features/gradebook/components/Primitives.jsx'),/readMotionDuration\('drawer','exit'\)/);
+const auth=read('src/components/CinematicAuthDialog.jsx');assert.match(auth,/readMotionDuration\('modal','exit'\)/);
+assert.match(read('src/utils/useMotionPresence.js'),/clearTimeout\(timer\)/);
+console.log('PASS: legacy motion conflict, surface selection, lifecycle, accessibility and reduced-motion contracts.');

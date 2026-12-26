@@ -1,8 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronRight, LogOut, X } from 'lucide-react';
+import { useMotionPresence } from '../../utils/useMotionPresence.js';
 
 export default function MobileMoreSheet({ open, items = [], onClose, onSelect, currentUser, onLogout }) {
+  const {present,phase}=useMotionPresence(open,'drawer');
+  const closeHandler=useRef(onClose);
+  closeHandler.current=onClose;
   const closeRef = useRef(null);
   const drawerRef = useRef(null);
 
@@ -15,7 +19,7 @@ export default function MobileMoreSheet({ open, items = [], onClose, onSelect, c
 
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
-        onClose?.();
+        closeHandler.current?.();
         return;
       }
       if (event.key !== 'Tab') return;
@@ -39,21 +43,24 @@ export default function MobileMoreSheet({ open, items = [], onClose, onSelect, c
       window.removeEventListener('keydown', onKeyDown);
       previouslyFocused?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
-  if (!open) return null;
+  if (!present) return null;
 
   const drawer = (
     <div
       className="bes-mobile-drawer-layer"
+      data-motion-managed="" data-motion-phase={phase} data-motion-kind="backdrop"
+      inert={!open || undefined} aria-hidden={!open || undefined}
       role="presentation"
       onMouseDown={(event) => { if (event.target === event.currentTarget) onClose?.(); }}
     >
       <aside
         ref={drawerRef}
         className="bes-mobile-drawer"
+        data-motion-managed="" data-motion-phase={phase} data-motion-kind="drawer" data-side="left"
         role="dialog"
-        aria-modal="true"
+        aria-modal={open ? "true" : undefined}
         aria-label="Điều hướng Brian English"
       >
         <header className="bes-mobile-drawer__head">

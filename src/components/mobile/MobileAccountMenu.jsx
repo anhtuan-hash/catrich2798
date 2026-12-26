@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Bell, ChevronRight, CircleHelp, LogOut, Settings, UserRound } from 'lucide-react';
 import { isAdminRole } from '../../utils/roles.js';
 import '../../styles/mobile/mobile-account-menu.css';
+import { useMotionPresence } from '../../utils/useMotionPresence.js';
 
 function displayName(currentUser) {
   return currentUser?.name || currentUser?.full_name || currentUser?.email || 'Brian English';
@@ -47,24 +48,29 @@ export default function MobileAccountMenu({
   onHelp,
   onLogout,
 }) {
+  const {present,phase}=useMotionPresence(open,'popover');
+  const closeHandler=useRef(onClose);
+  closeHandler.current=onClose;
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') onClose?.();
+      if (event.key === 'Escape') closeHandler.current?.();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  }, [open]);
 
-  if (!open || !currentUser) return null;
+  if (!present || !currentUser) return null;
 
   return (
     <div
       className="bes-mobile-account-menu-layer"
+      data-motion-managed="" data-motion-phase={phase}
+      inert={!open || undefined} aria-hidden={!open || undefined}
       role="presentation"
       onMouseDown={(event) => { if (event.target === event.currentTarget) onClose?.(); }}
     >
-      <section className="bes-mobile-account-menu" role="dialog" aria-label="Menu tài khoản">
+      <section className="bes-mobile-account-menu" data-motion-managed="" data-motion-kind="popover" data-motion-phase={phase} role="dialog" aria-label="Menu tài khoản">
         <div className="bes-mobile-account-menu__caret" aria-hidden="true" />
         <header className="bes-mobile-account-menu__profile">
           <span className="bes-mobile-account-menu__avatar" aria-hidden="true">{userInitial(currentUser)}</span>

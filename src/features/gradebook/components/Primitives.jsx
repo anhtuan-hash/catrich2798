@@ -1,4 +1,5 @@
 import React, {forwardRef,useEffect,useRef} from 'react';
+import {readMotionDuration} from '../../../utils/globalMotionSystem.js';
 const join=(a,b)=>[a,b].filter(Boolean).join(' ');
 export const DataTable=forwardRef(function DataTable({className,children,...props},ref){
  return <div ref={ref} className={join('aug-data-scroll',className)} {...props}>{children}</div>;
@@ -24,8 +25,17 @@ export const SecondaryButton=forwardRef(function SecondaryButton({className,chil
 
 export function Drawer({open,onClose,title,children}){
  const ref=useRef(null);
- useEffect(()=>{const el=ref.current;if(!el)return;if(open&&!el.open)el.showModal();else if(!open&&el.open)el.close();},[open]);
- return <dialog ref={ref} className="aug-drawer" aria-label={title} onCancel={ev=>{ev.preventDefault();onClose();}} onClick={ev=>{if(ev.target===ev.currentTarget)onClose();}}>
+ useEffect(()=>{
+  const el=ref.current;if(!el)return;
+  if(open){el.inert=false;el.dataset.motionPhase='enter';if(!el.open)el.showModal();return;}
+  if(!el.open)return;
+  const duration=readMotionDuration('drawer','exit');
+  if(!duration){el.close();return;}
+  el.inert=true;el.dataset.motionPhase='exit';
+  const timer=window.setTimeout(()=>{if(el.open)el.close();},duration+30);
+  return ()=>window.clearTimeout(timer);
+ },[open]);
+ return <dialog ref={ref} className="aug-drawer" data-motion-managed="" data-motion-kind="drawer" aria-label={title} onCancel={ev=>{ev.preventDefault();onClose();}} onClick={ev=>{if(ev.target===ev.currentTarget)onClose();}}>
    <div className="aug-drawer-inner"><header className="aug-drawer-head"><h2>{title}</h2><SecondaryButton type="button" onClick={onClose}>Đóng</SecondaryButton></header>{children}</div>
  </dialog>;
 }

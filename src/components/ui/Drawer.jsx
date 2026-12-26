@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import './SharedLayout.css';
+import { useMotionPresence } from '../../utils/useMotionPresence.js';
 
 const FOCUSABLE = [
   'a[href]',
@@ -25,6 +26,9 @@ export function Drawer({
   ariaLabel,
   className,
 }) {
+  const {present,phase}=useMotionPresence(open,'drawer');
+  const closeHandler=useRef(onClose);
+  closeHandler.current=onClose;
   const titleId = useId();
   const descriptionId = useId();
   const panelRef = useRef(null);
@@ -44,7 +48,7 @@ export function Drawer({
     function handleKeyDown(event) {
       if (event.key === 'Escape' && closeOnEscape) {
         event.preventDefault();
-        onClose?.();
+        closeHandler.current?.();
         return;
       }
 
@@ -72,13 +76,15 @@ export function Drawer({
       document.body.style.overflow = previousOverflow;
       restoreFocusRef.current?.focus?.();
     };
-  }, [open, closeOnEscape, onClose]);
+  }, [open, closeOnEscape]);
 
-  if (!open || typeof document === 'undefined') return null;
+  if (!present || typeof document === 'undefined') return null;
 
   return createPortal(
     <div
       className="bui-drawer-backdrop"
+      data-motion-managed="" data-motion-phase={phase} data-motion-kind="backdrop"
+      inert={!open || undefined} aria-hidden={!open || undefined}
       data-side={side}
       onMouseDown={(event) => {
         if (closeOnBackdrop && event.target === event.currentTarget) onClose?.();
@@ -88,9 +94,10 @@ export function Drawer({
         ref={panelRef}
         className={['bui-drawer', className].filter(Boolean).join(' ')}
         data-side={side}
+        data-motion-managed="" data-motion-phase={phase} data-motion-kind="drawer"
         data-size={size}
         role="dialog"
-        aria-modal="true"
+        aria-modal={open ? "true" : undefined}
         aria-label={!title ? ariaLabel : undefined}
         aria-labelledby={title ? titleId : undefined}
         aria-describedby={description ? descriptionId : undefined}

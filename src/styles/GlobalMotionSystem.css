@@ -23,9 +23,8 @@ html[data-motion-page]:not([data-motion-page="none"]) body #bes-main-content:not
 html[data-motion-page]:not([data-motion-page="none"]) body [data-bes-main-content][data-global-page-enter="true"]:not(#gm-v2-a#gm-v2-b#gm-v2-c) {
   animation-duration: var(--gm-slow) !important;
   animation-timing-function: var(--gm-ease-emphasized) !important;
-  animation-fill-mode: both !important;
+  animation-fill-mode: backwards !important;
   animation-iteration-count: 1 !important;
-  will-change: opacity, transform !important;
 }
 
 html[data-motion-page="editorial-fade"] body #bes-main-content:not(#gm-v2-a#gm-v2-b#gm-v2-c),
@@ -84,9 +83,8 @@ html[data-motion-page="metro-sweep"] body [data-bes-main-content][data-global-pa
 html[data-motion-tab]:not([data-motion-tab="none"]):not([data-motion-tab="instant"]) body [data-global-tab-enter="true"]:not(#gm-v2-a#gm-v2-b#gm-v2-c) {
   animation-duration: var(--gm-base) !important;
   animation-timing-function: var(--gm-ease) !important;
-  animation-fill-mode: both !important;
+  animation-fill-mode: backwards !important;
   animation-iteration-count: 1 !important;
-  will-change: opacity, transform !important;
 }
 
 html[data-motion-tab="crossfade"] body [data-global-tab-enter="true"]:not(#gm-v2-a#gm-v2-b#gm-v2-c) { animation-name: gm-v2-tab-fade !important; }
@@ -106,10 +104,9 @@ html[data-motion-tab="material-shift"] body [data-global-tab-enter="true"]:not(#
 html[data-motion-modal]:not([data-motion-modal="none"]) body [data-global-motion-enter="modal"]:not(#gm-v2-a#gm-v2-b#gm-v2-c) {
   animation-duration: var(--gm-base) !important;
   animation-timing-function: var(--gm-ease-emphasized) !important;
-  animation-fill-mode: both !important;
+  animation-fill-mode: backwards !important;
   animation-iteration-count: 1 !important;
   transform-origin: center center !important;
-  will-change: opacity, transform !important;
 }
 html[data-motion-modal="fade"] body [data-global-motion-enter="modal"] { animation-name: gm-v2-modal-fade !important; }
 html[data-motion-modal="editorial-scale"] body [data-global-motion-enter="modal"] { animation-name: gm-v2-modal-scale !important; }
@@ -130,9 +127,8 @@ html[data-motion-modal="fluent-zoom"] body [data-global-motion-enter="modal"] { 
 html[data-motion-drawer]:not([data-motion-drawer="none"]) body [data-global-motion-enter="drawer"]:not(#gm-v2-a#gm-v2-b#gm-v2-c) {
   animation-duration: var(--gm-slow) !important;
   animation-timing-function: var(--gm-ease-emphasized) !important;
-  animation-fill-mode: both !important;
+  animation-fill-mode: backwards !important;
   animation-iteration-count: 1 !important;
-  will-change: opacity, transform !important;
 }
 html[data-motion-drawer="slide-right"] body [data-global-motion-enter="drawer"] { animation-name: gm-v2-drawer-right !important; }
 html[data-motion-drawer="slide-left"] body [data-global-motion-enter="drawer"] { animation-name: gm-v2-drawer-left !important; }
@@ -153,10 +149,9 @@ html[data-motion-drawer="fluent-reveal"] body [data-global-motion-enter="drawer"
 html[data-motion-popover]:not([data-motion-popover="none"]) body [data-global-motion-enter="popover"]:not(#gm-v2-a#gm-v2-b#gm-v2-c) {
   animation-duration: var(--gm-base) !important;
   animation-timing-function: var(--gm-ease) !important;
-  animation-fill-mode: both !important;
+  animation-fill-mode: backwards !important;
   animation-iteration-count: 1 !important;
   transform-origin: top center !important;
-  will-change: opacity, transform !important;
 }
 html[data-motion-popover="fade"] body [data-global-motion-enter="popover"] { animation-name: gm-v2-pop-fade !important; }
 html[data-motion-popover="soft-pop"] body [data-global-motion-enter="popover"] { animation-name: gm-v2-pop-soft !important; }
@@ -178,10 +173,9 @@ html[data-motion-popover="fluent-pop"] body [data-global-motion-enter="popover"]
 html[data-motion-list]:not([data-motion-list="none"]) body [data-global-list-enter="true"]:not(#gm-v2-a#gm-v2-b#gm-v2-c) {
   animation-duration: var(--gm-base) !important;
   animation-timing-function: var(--gm-ease) !important;
-  animation-fill-mode: both !important;
+  animation-fill-mode: backwards !important;
   animation-iteration-count: 1 !important;
   animation-delay: 0ms !important;
-  will-change: opacity, transform !important;
 }
 html[data-motion-list="fade"] body [data-global-list-enter="true"] { animation-name: gm-v2-list-fade !important; }
 html[data-motion-list="fade-up"] body [data-global-list-enter="true"] { animation-name: gm-v2-list-up !important; }
@@ -390,22 +384,21 @@ html body :is(.brian-nav__primary,.brian-nav__inner,.brian-nav__brand,[class*="g
   .gm-route-loader { display: none !important; }
 }
 
-/* Fluid feedback only on semantic interactive controls. Individual transforms
-   compose with component-owned transform, including the fixed navigation. */
-html[data-motion-interaction="fluid-press"]:not([data-motion-reduced="true"]) body :is(button,a[href],summary,[role="button"],[role="tab"],[role="switch"],[role="menuitem"],[role="option"],input[type="button"],input[type="submit"],input[type="reset"]):not(:disabled,[aria-disabled="true"],[data-global-motion-isolate="true"],[data-global-motion-isolate="true"] *) {
-  transition-property: scale, translate, background-color, color, border-color, box-shadow;
-  transition-duration: var(--gm-fast,135ms);
-  transition-timing-function: var(--gm-ease,cubic-bezier(.16,1,.3,1));
-}
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  html[data-motion-interaction="fluid-press"] body :is(button,a[href],summary,[role="button"],[role="tab"],[role="switch"],[role="menuitem"],[role="option"]):not(:disabled,[aria-disabled="true"],[data-global-motion-isolate="true"],[data-global-motion-isolate="true"] *):hover {
-    translate: 0 calc(-1 * var(--gm-lift,1px));
+/* Compositor-only semantic control feedback; legacy CSS may not cancel it. */
+@media (prefers-reduced-motion:no-preference) {
+  html[data-motion-enabled="true"][data-motion-interaction="fluid-press"]:not([data-motion-reduced="true"]) body :is(button,a[href],summary,[role="button"],[role="tab"],[role="switch"],[role="menuitem"],[role="option"],input[type="button"],input[type="submit"],input[type="reset"],input[type="checkbox"],input[type="radio"]):not(:disabled,[aria-disabled="true"],[data-motion-no-press],[data-motion-managed],[aria-hidden="true"],[class*="backdrop"],[data-global-motion-isolate="true"],[data-global-motion-isolate="true"] *) {
+    transition-property: scale, translate, color, background-color, border-color !important;
+    transition-duration: var(--gm-fast,135ms) !important;
+    transition-timing-function: var(--gm-ease,cubic-bezier(.16,1,.3,1)) !important;
+  }
+  html[data-motion-enabled="true"][data-motion-interaction="fluid-press"]:not([data-motion-reduced="true"]) body :is(button,a[href],summary,[role="button"],[role="tab"],[role="switch"],[role="menuitem"],[role="option"],input[type="button"],input[type="submit"],input[type="reset"],input[type="checkbox"],input[type="radio"]):not(:disabled,[aria-disabled="true"],[data-motion-no-press],[data-motion-managed],[aria-hidden="true"],[class*="backdrop"],[data-global-motion-isolate="true"],[data-global-motion-isolate="true"] *):active {
+    scale: var(--gm-press-scale,.965) !important;
+    translate: 0 0 !important;
   }
 }
-@media (prefers-reduced-motion:no-preference) {
-  html[data-motion-interaction="fluid-press"] body :is(button,a[href],summary,[role="button"],[role="tab"],[role="switch"],[role="menuitem"],[role="option"],input[type="button"],input[type="submit"],input[type="reset"]):not(:disabled,[aria-disabled="true"],[data-global-motion-isolate="true"],[data-global-motion-isolate="true"] *):active {
-    scale: var(--gm-press-scale,.965);
-    translate: 0 0;
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html[data-motion-enabled="true"][data-motion-interaction="fluid-press"]:not([data-motion-reduced="true"]) body :is(button,a[href],summary,[role="button"],[role="tab"],[role="switch"],[role="menuitem"],[role="option"],input[type="button"],input[type="submit"],input[type="reset"],input[type="checkbox"],input[type="radio"]):not(:disabled,[aria-disabled="true"],[data-motion-no-press],[data-motion-managed],[aria-hidden="true"],[class*="backdrop"],[data-global-motion-isolate="true"],[data-global-motion-isolate="true"] *):hover:not(:active) {
+    translate: 0 calc(-1 * var(--gm-lift,1px)) !important;
   }
 }
 html[data-motion-modal="fluent-zoom"] body [data-global-motion-enter="modal"] { animation-duration: var(--gm-modal-enter,280ms) !important; }
@@ -428,3 +421,55 @@ html[data-motion-modal="rise"] .bui-modal-backdrop[data-motion-phase="enter"] > 
 html[data-motion-modal="drop"] .bui-modal-backdrop[data-motion-phase="enter"] > .bui-modal { animation-name:gm-v2-modal-drop; }
 html[data-motion-modal="editorial-scale"] .bui-modal-backdrop[data-motion-phase="enter"] > .bui-modal { animation-name:gm-v2-modal-scale; }
 html[data-motion-modal="none"] .bui-modal-backdrop[data-motion-phase],html[data-motion-modal="none"] .bui-modal-backdrop[data-motion-phase] > .bui-modal { animation:none!important; transition:none!important; }
+
+/* Explicit lifecycle surfaces: no clones, layout animation or persistent will-change.
+   Different drawer sides compose with the existing layout through individual translate. */
+html[data-motion-enabled="true"]:not([data-motion-drawer="none"]) [data-motion-managed][data-motion-phase="enter"][data-motion-kind="drawer"] {
+  animation: gm-premium-panel-in var(--gm-modal-enter,285ms) var(--gm-ease) backwards !important;
+}
+html[data-motion-enabled="true"]:not([data-motion-drawer="none"]) [data-motion-managed][data-motion-phase="exit"][data-motion-kind="drawer"] {
+  animation: gm-premium-panel-out var(--gm-modal-exit,205ms) ease-in both !important;
+  pointer-events:none;
+}
+html[data-motion-enabled="true"]:not([data-motion-popover="none"]) [data-motion-managed][data-motion-phase="enter"][data-motion-kind="popover"] {
+  animation: gm-premium-pop-in var(--gm-base,215ms) var(--gm-ease) backwards !important;
+}
+html[data-motion-enabled="true"]:not([data-motion-popover="none"]) [data-motion-managed][data-motion-phase="exit"][data-motion-kind="popover"] {
+  animation: gm-premium-pop-out var(--gm-modal-exit,205ms) ease-in both !important;
+  pointer-events:none;
+}
+html[data-motion-enabled="true"] [data-motion-managed][data-motion-phase][data-motion-kind="backdrop"] {
+  animation: gm-premium-backdrop-in var(--gm-modal-enter,285ms) var(--gm-ease) backwards !important;
+}
+html[data-motion-enabled="true"] [data-motion-managed][data-motion-phase="exit"][data-motion-kind="backdrop"] {
+  animation: gm-premium-exit var(--gm-modal-exit,205ms) ease-in both !important; pointer-events:none;
+}
+html[data-motion-drawer="overlay-fade"] [data-motion-kind="drawer"] {--gm-panel-x:0px;--gm-panel-y:0px;}
+[data-motion-kind="drawer"] {--gm-panel-x:var(--gm-modal-shift,12px);--gm-panel-y:0px;}
+[data-motion-kind="drawer"][data-side="left"] {--gm-panel-x:calc(-1 * var(--gm-modal-shift,12px));}
+html[data-motion-drawer="rise"] [data-motion-kind="drawer"] {--gm-panel-x:0px;--gm-panel-y:var(--gm-modal-shift,12px);}
+html[data-motion-drawer="slide-left"] [data-motion-kind="drawer"] {--gm-panel-x:calc(-1 * var(--gm-modal-shift,12px));}
+html[data-motion-drawer="slide-right"] [data-motion-kind="drawer"] {--gm-panel-x:var(--gm-modal-shift,12px);}
+@keyframes gm-premium-panel-in {from{opacity:0;translate:var(--gm-panel-x,12px) var(--gm-panel-y,0px)}to{opacity:1;translate:0 0}}
+@keyframes gm-premium-panel-out {to{opacity:0;translate:var(--gm-panel-x,12px) var(--gm-panel-y,0px)}}
+@keyframes gm-premium-pop-in {from{opacity:0;scale:var(--gm-modal-scale,.96)}to{opacity:1;scale:1}}
+@keyframes gm-premium-pop-out {to{opacity:0;scale:var(--gm-modal-scale,.96)}}
+@keyframes gm-premium-backdrop-in {from{opacity:0}to{opacity:1}}
+[data-motion-phase="exit"][data-motion-managed] {pointer-events:none;}
+@media(prefers-reduced-motion:reduce) {
+  html body [data-motion-managed][data-motion-phase] {animation:none!important;transition:none!important;}
+}
+
+html[data-motion-drawer="none"] [data-motion-kind="drawer"],html[data-motion-popover="none"] [data-motion-kind="popover"] {animation:none!important;transition:none!important;}
+/* Backdrop is a separate visual surface; do not run both backdrop and drawer
+   when the drawer slot is explicitly disabled. */
+html[data-motion-drawer="none"] [data-motion-kind="backdrop"] {animation:none!important;transition:none!important;}
+/* Native TKB, Gradebook and Auth backdrops transition only opacity/color;
+   keep the global legacy pseudo-element suppression for all other surfaces. */
+html[data-motion-enabled="true"] dialog[data-motion-managed]::backdrop {
+  transition:background-color var(--gm-modal-enter,285ms) var(--gm-ease) !important;
+}
+html[data-motion-enabled="true"] dialog[data-motion-managed][data-closing]::backdrop {
+  transition-duration:var(--gm-modal-exit,205ms)!important;
+}
+@media(prefers-reduced-motion:reduce) {html[data-motion-enabled="true"] dialog[data-motion-managed]::backdrop {transition:none!important;}}

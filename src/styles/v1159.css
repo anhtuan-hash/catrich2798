@@ -3,10 +3,11 @@ body {
   scroll-behavior: auto !important;
 }
 
-/* Retire motion globally while preserving static layout.
-   Brian Newswire and the two app shells own their deliberate launch animation. */
+/* Retire unowned legacy motion, but never suppress the active Motion Hub.
+   The exception is for motion-owned surfaces and semantic controls only;
+   old decorative pseudo-elements, layout and endless animation remain guarded. */
 body,
-html body :not(#brian-motion-retired-a#brian-motion-retired-b):not(.brian-newswire):not(.brian-newswire *):not(.attendance-shell):not(.ttcm-m3-shell),
+html body :not(#brian-motion-retired-a#brian-motion-retired-b):not(.brian-newswire):not(.brian-newswire *):not(.attendance-shell):not(.ttcm-m3-shell):not(:where(html[data-motion-enabled="true"]:not([data-motion-page="none"]) :is(#bes-main-content,[data-global-page-enter]),html[data-motion-enabled="true"] :is([data-global-tab-enter],[data-global-motion-enter],[data-global-list-enter],[data-motion-managed],[data-bubble-phase],.gm-route-loader,.gm-route-loader *),html[data-motion-enabled="true"][data-motion-interaction]:not([data-motion-interaction="none"]) :is(button,a[href],summary,[role="button"],[role="tab"],[role="switch"],[role="menuitem"],[role="option"],input[type="button"],input[type="submit"],input[type="reset"],input[type="checkbox"],input[type="radio"]):not([data-global-motion-isolate="true"],[data-global-motion-isolate="true"] *))),
 html body :not(#brian-motion-retired-a#brian-motion-retired-b):not(.brian-newswire):not(.brian-newswire *):not(.attendance-shell):not(.ttcm-m3-shell)::before,
 html body :not(#brian-motion-retired-a#brian-motion-retired-b):not(.brian-newswire):not(.brian-newswire *):not(.attendance-shell):not(.ttcm-m3-shell)::after {
   animation: none !important;

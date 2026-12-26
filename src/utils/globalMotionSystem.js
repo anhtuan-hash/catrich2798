@@ -231,7 +231,7 @@ const LEGACY_PRESET_MAP = Object.freeze({
 
 const TAB_TRIGGER_SELECTOR = '[role="tab"],[data-tab],.tab-button,.tab-btn,.nav-tab,.tabs button';
 const TAB_PANEL_SELECTOR = '[role="tabpanel"],[data-tab-panel],.tab-panel,.tab-content,[class*="tab-panel"],[class*="tab-content"]';
-const MODAL_SELECTOR = '[role="dialog"],dialog,[class*="modal"],[class*="dialog"]';
+const MODAL_SELECTOR = '[role="dialog"],dialog,[aria-modal="true"],[class*="modal"],[class*="dialog"]';
 const DRAWER_SELECTOR = '[class*="drawer"],[class*="sheet"],[data-drawer]';
 const POPOVER_SELECTOR = '[role="menu"],[role="listbox"],[role="tooltip"],[class*="popover"],[class*="dropdown"],[class*="menu-popover"]';
 const LIST_SELECTOR = '[data-motion-list-item],.app-card,.student-card,.report-card,.dashboard-card,.summary-card,[class*="list-item"],[role="row"]';
@@ -604,8 +604,20 @@ function installTabActivationListener() {
   return () => document.removeEventListener('click', onClick, true);
 }
 
+// Class names such as modal-header, drawer-close, dropdown-item are not
+// independent surfaces. Animate the outer surface once, never its descendants.
+export function motionSurfaceKind(node) {
+  if (!node?.matches || node.matches('button,a,input,select,textarea,summary,[role="button"],[role="tab"]')) return null;
+  const names = [...(node.classList || [])];
+  const token = kind => names.some(name => new RegExp('(?:^|[-_])(?:'+kind+')$','i').test(name));
+  if (node.matches('[data-drawer]') || token('drawer|sheet')) return 'drawer';
+  if (node.matches('[role="menu"],[role="listbox"],[role="tooltip"]') || token('popover|dropdown|menu-popover')) return 'popover';
+  if (node.matches('dialog,[role="dialog"],[aria-modal="true"]') || token('modal|dialog')) return 'modal';
+  return null;
+}
+const SURFACE_SELECTOR = [MODAL_SELECTOR,DRAWER_SELECTOR,POPOVER_SELECTOR].join(',');
 function markEntrant(node, kind) {
-  if (!node?.isConnected || node.matches?.('[data-motion-managed],button,a,input,select,textarea,[role="button"]') || !isVisible(node) || isMotionIsolated(node)) return;
+  if (!node?.isConnected || node.closest?.('[data-motion-managed]') || !isVisible(node) || isMotionIsolated(node) || node.hasAttribute('data-global-motion-enter')) return;
   node.dataset.globalMotionEnter = kind;
   window.setTimeout(() => { if (node?.isConnected && node.dataset.globalMotionEnter === kind) delete node.dataset.globalMotionEnter; }, 760);
 }
@@ -613,27 +625,33 @@ function markEntrant(node, kind) {
 function collectEntrants(root) {
   if (!root || root.nodeType !== 1 || isMotionIsolated(root)) return;
   const slots = currentAppliedConfig?.slots;
-  const groups = [
-    [MODAL_SELECTOR, 'modal'],
-    [DRAWER_SELECTOR, 'drawer'],
-    [POPOVER_SELECTOR, 'popover'],
-  ];
-  groups.forEach(([selector, kind]) => {
-    // A disabled slot must not trigger selector scans, style reads or timers.
-    if (slots?.[kind] === 'none') return;
-    const nodes = root.matches?.(selector) ? [root] : [...(root.querySelectorAll?.(selector) || [])];
-    nodes.slice(0, 24).forEach((node) => markEntrant(node, kind));
-  });
-
-  if (slots?.tab !== 'none' && slots?.tab !== 'instant') {
-    const panels = root.matches?.(TAB_PANEL_SELECTOR) ? [root] : [...(root.querySelectorAll?.(TAB_PANEL_SELECTOR) || [])];
-    panels.slice(0, 16).forEach(markTabPanel);
+  if (!slots) return;
+  let tracked = 0;
+  if (['modal','drawer','popover'].some(kind => slots[kind] !== 'none')) {
+    const candidates = root.matches?.(SURFACE_SELECTOR) ? [root,...root.querySelectorAll(SURFACE_SELECTOR)] : [...root.querySelectorAll(SURFACE_SELECTOR)];
+    for (const node of candidates) {
+      if (tracked >= 12) break;
+      const kind = motionSurfaceKind(node);
+      if (!kind || slots[kind] === 'none' || node.closest('[data-motion-managed]') || isMotionIsolated(node)) continue;
+      let nested = false;
+      for (let parent=node.parentElement; parent && parent!==document.body; parent=parent.parentElement) {
+        if (motionSurfaceKind(parent)) { nested=true; break; }
+      }
+      if (nested) continue;
+      markEntrant(node,kind); tracked++;
+    }
   }
-
-  if (slots?.list !== 'none') {
+  // A large table or a dialog opening should not animate every cell, card and
+  // tab at the same time. The surface already supplies the visual response.
+  if (root.closest?.('[data-motion-managed],dialog,[role="dialog"]') || tracked) return;
+  if (slots.tab !== 'none' && slots.tab !== 'instant') {
+    const panels = root.matches?.(TAB_PANEL_SELECTOR) ? [root] : [...(root.querySelectorAll?.(TAB_PANEL_SELECTOR) || [])];
+    panels.slice(0, 8).forEach(markTabPanel);
+  }
+  if (slots.list !== 'none') {
     const listNodes = root.matches?.(LIST_SELECTOR) ? [root] : [...(root.querySelectorAll?.(LIST_SELECTOR) || [])];
     listNodes.slice(0, 8).forEach((node, index) => {
-      if (isMotionIsolated(node)) return;
+      if (isMotionIsolated(node) || node.closest?.('[data-motion-managed],dialog,[role="dialog"]') || node.hasAttribute('data-global-list-enter')) return;
       node.dataset.globalListEnter = 'true';
       node.style.setProperty('--gm-list-index', String(index));
       window.setTimeout(() => { if (node?.isConnected) delete node.dataset.globalListEnter; }, 900);
@@ -648,6 +666,7 @@ function installMutationMotionObserver() {
   const flush = () => {
     mutationFrame = 0;
     const roots = [...pending].filter((node) => node.isConnected);
+    if (!currentAppliedConfig || !motionIsEnabled(currentAppliedConfig) || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) { pending.clear(); pendingPanels.clear(); return; }
     pending.clear();
     // React can report both a parent and each of its children in one batch.
     // Only walk the outermost added subtree once per animation frame.

@@ -1,7 +1,7 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import './BrianUI.css';
-import { readMotionDuration } from '../../utils/globalMotionSystem.js';
+import { useMotionPresence } from '../../utils/useMotionPresence.js';
 
 function cx(...parts) {
   return parts.filter(Boolean).join(' ');
@@ -30,14 +30,9 @@ export function Modal({
   showCloseButton = true,
   className,
 }) {
-  const [present, setPresent] = useState(open);
-  useEffect(() => {
-    if (open) { setPresent(true); return undefined; }
-    if (!present) return undefined;
-    const duration = readMotionDuration('modal', 'exit');
-    const timer = window.setTimeout(() => setPresent(false), duration ? duration + 30 : 0);
-    return () => window.clearTimeout(timer);
-  }, [open, present]);
+  const {present}=useMotionPresence(open,'modal');
+  const closeHandler=useRef(onClose);
+  closeHandler.current=onClose;
   const generatedId = useId();
   const titleId = `bui-modal-title-${generatedId.replace(/:/g, '')}`;
   const descriptionId = `bui-modal-description-${generatedId.replace(/:/g, '')}`;
@@ -58,7 +53,7 @@ export function Modal({
     const handleKeyDown = (event) => {
       if (event.key === 'Escape' && closeOnEscape) {
         event.preventDefault();
-        onClose?.();
+        closeHandler.current?.();
         return;
       }
 
@@ -87,7 +82,7 @@ export function Modal({
       document.body.style.overflow = previousOverflow;
       previousActiveRef.current?.focus?.();
     };
-  }, [open, onClose, closeOnBackdrop, closeOnEscape]);
+  }, [open, closeOnEscape]);
 
   if ((!open && !present) || typeof document === 'undefined') return null;
 

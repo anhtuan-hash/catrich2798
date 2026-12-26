@@ -9,6 +9,8 @@ const checks=[
   ['node',['scripts/test-timetable-shared-cache.mjs']],
   ['node',['scripts/test-pek-drive-cache.mjs']],
   ['node',['scripts/test-global-timetable-navigation.mjs']],
+  ['node',['scripts/test-fluid-premium-motion.mjs']],
+  ['node',['scripts/test-motion-interaction-audit.mjs']],
   ['node',['scripts/test-pek-timetable-sync.mjs']],
   ['node',['scripts/test-pek-teaching-insights.mjs']],
   ['node',['scripts/test-pek-teaching-studio.mjs']],
