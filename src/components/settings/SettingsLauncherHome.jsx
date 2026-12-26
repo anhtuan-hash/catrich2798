@@ -16,6 +16,7 @@ const TILES = [
   {id:'data',vi:'Dữ liệu',en:'Data & sync',desc:'Đồng bộ và hiệu năng',sub:'Sync and performance',icon:Database,tone:'teal',keys:'wifi cache lưu trữ nhập xuất json dọn dẹp'},
   {id:'security',vi:'Bảo mật',en:'Security',desc:'Quyền riêng tư và MFA',sub:'Privacy and MFA',icon:LockKeyhole,tone:'slate',keys:'mfa xác thực quyền riêng tư bảo vệ'}
 ];
+const searchable=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLocaleLowerCase();
 const read=(key,fallback)=>{try{return localStorage.getItem(key)??fallback;}catch{return fallback;}};
 const save=(key,value)=>{try{localStorage.setItem(key,value);}catch{/* optional device setting */}};
 export const SETTINGS_LAUNCHER_TILES=TILES;
@@ -29,7 +30,7 @@ export default function SettingsLauncherHome({language='vi',currentUser,onOpen,d
   const [view,setView]=useState(()=>read(base+':view','grid'));
   const [pins,setPins]=useState(()=>{try{return JSON.parse(read(base+':pins','["account","appearance","data"]'));}catch{return ['account','appearance','data'];}});
   const [recent,setRecent]=useState(()=>{try{return JSON.parse(read(base+':recent','[]'));}catch{return [];}});
-  const tiles=useMemo(()=>TILES.filter(t=>(!t.manager||manager)&&(!t.admin||admin)&&(!search||[t.vi,t.en,t.desc,t.sub,t.keys].join(' ').toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))).sort((a,b)=>Number(pins.includes(b.id))-Number(pins.includes(a.id))||TILES.indexOf(a)-TILES.indexOf(b)),[manager,admin,search,pins]);
+  const tiles=useMemo(()=>TILES.filter(t=>(!t.manager||manager)&&(!t.admin||admin)&&(!search||searchable([t.vi,t.en,t.desc,t.sub,t.keys].join(' ')).includes(searchable(search.trim())))).sort((a,b)=>Number(pins.includes(b.id))-Number(pins.includes(a.id))||TILES.indexOf(a)-TILES.indexOf(b)),[manager,admin,search,pins]);
   const open=(id)=>{let next=[id,...recent.filter(x=>x!==id)].slice(0,5);setRecent(next);save(base+':recent',JSON.stringify(next));onOpen(id);};
   const pin=(e,id)=>{e.stopPropagation();const next=pins.includes(id)?pins.filter(x=>x!==id):[...pins,id];setPins(next);save(base+':pins',JSON.stringify(next));};
   const listMode=(mode)=>{setView(mode);save(base+':view',mode);};
@@ -38,10 +39,9 @@ export default function SettingsLauncherHome({language='vi',currentUser,onOpen,d
   const initials=name.split(/\s+/).filter(Boolean).slice(-2).map(s=>s[0]).join('').toUpperCase();
   const visibleRecent=recent.map(id=>TILES.find(t=>t.id===id)).filter(t=>t&&(!t.manager||manager)&&(!t.admin||admin)).slice(0,4);
   const visiblePins=pins.map(id=>TILES.find(t=>t.id===id)).filter(t=>t&&(!t.manager||manager)&&(!t.admin||admin)).slice(0,5);
-  const searchField=<label className="sl2-search"><Search size={19}/><input ref={searchRef} value={search} onChange={e=>setSearch(e.target.value)} placeholder={vi?'Tìm ứng dụng hoặc cài đặt…':'Search apps and settings…'} aria-label={vi?'Tìm kiếm cài đặt':'Search settings'}/><kbd>⌘ K</kbd></label>;
+  const searchField=<label className="sl2-search sl2-search-visible" style={{display:'flex',width:'100%',maxWidth:680,position:'relative',inset:'auto',opacity:1,visibility:'visible',transform:'none'}}><Search size={19}/><input ref={searchRef} value={search} onChange={e=>setSearch(e.target.value)} placeholder={vi?'Tìm ứng dụng hoặc cài đặt…':'Search apps and settings…'} aria-label={vi?'Tìm kiếm cài đặt':'Search settings'}/><kbd>⌘ K</kbd></label>;
   return <div className={`sl2${hueEditorial?' sl2-hue-editorial':''}`}>
     <header className="sl2-heading"><div><span className="sl2-eyebrow">{hueEditorial?'BRIAN ENGLISH':<><Sparkles size={15}/> BRIAN ENGLISH · SETTINGS</>}</span><h1>{vi?'Cài đặt hệ thống':'System settings'}</h1><p>{vi?'Mọi tùy chỉnh trong một không gian gọn gàng.':'All your settings in one place.'}</p></div>
-      {searchField}
     </header>
     <section className="sl2-widgets">
       <button type="button" className="sl2-widget sl2-profile" onClick={()=>open('account')}><span className="sl2-avatar">{initials}</span><span><small>{vi?'Xin chào,':'Welcome,'}</small><strong>{name}</strong><em>{currentUser?.role||'Teacher'}</em></span><ArrowUpRight size={20}/><span className="sl2-profile-hint">{vi?'HỒ SƠ · CÀI ĐẶT TÀI KHOẢN':'PROFILE · ACCOUNT SETTINGS'}</span></button>
@@ -49,6 +49,7 @@ export default function SettingsLauncherHome({language='vi',currentUser,onOpen,d
       <div className="sl2-widget sl2-quick"><strong>{hueEditorial?<Zap size={18}/>:<WandSparkles size={18}/>}{vi?'Thao tác nhanh':'Quick actions'}</strong><div>{[['account',UserRound,vi?'Hồ sơ':'Profile'],['appearance',Palette,vi?'Giao diện':'Theme'],...(manager?[['navigation',Compass,vi?'Điều hướng':'Navigation']]:[]),['data',Database,vi?'Dữ liệu':'Data'],...(admin?[['teacher-create',UserPlus,vi?'Tạo GV':'Create']]:[])].map(([id,Icon,label])=><button type="button" key={id} data-module={id} onClick={()=>open(id)}><Icon size={23}/><span>{label}</span></button>)}</div></div>
     </section>
     <div className="sl2-bar"><div><h2>{vi?'Ứng dụng cài đặt':'Settings apps'}</h2><p>{vi?'Chạm vào một mục để quản lý và tùy chỉnh':'Select an app to configure'}</p></div><div className="sl2-switch"><button type="button" className={view==='grid'?'on':''} aria-pressed={view==='grid'} onClick={()=>listMode('grid')}><LayoutGrid size={17}/>{vi?'Lưới':'Grid'}</button><button type="button" className={view==='list'?'on':''} aria-pressed={view==='list'} onClick={()=>listMode('list')}><List size={17}/>{vi?'Danh sách':'List'}</button></div></div>
+    <div className="sl2-inline-search" style={{margin:'0 0 12px'}}>{searchField}</div>
     <section className={'sl2-grid '+(view==='list'?'list':'')} aria-label={vi?'Ứng dụng cài đặt':'Settings apps'}>
       {tiles.map(t=>{const Icon=t.icon;return <article className={'sl2-tile tone-'+t.tone} key={t.id}><button type="button" className="sl2-tile-open" onClick={()=>open(t.id)}><span className="sl2-icon"><Icon size={26}/></span><strong>{vi?t.vi:t.en}</strong><small>{vi?t.desc:t.sub}</small><ArrowUpRight className="sl2-arrow" size={18}/></button><button className={'sl2-pin '+(pins.includes(t.id)?'active':'')} type="button" aria-label={(vi?'Ghim ':'Pin ')+(vi?t.vi:t.en)} aria-pressed={pins.includes(t.id)} title={vi?'Ghim / bỏ ghim':'Pin / unpin'} onClick={e=>pin(e,t.id)}><Pin size={15}/></button></article>;})}
       {!tiles.length&&<p className="sl2-no-results">{vi?'Không tìm thấy cài đặt phù hợp.':'No settings found.'}</p>}
@@ -57,3 +58,4 @@ export default function SettingsLauncherHome({language='vi',currentUser,onOpen,d
     <nav className="sl2-dock" aria-label={vi?'Ứng dụng ghim':'Pinned settings'}><span>{hueEditorial?<Pin size={17}/>:<Settings2 size={17}/>}{vi?'Đã ghim':'Pinned'}</span>{visiblePins.map(t=>{const Icon=t.icon;return <button type="button" key={t.id} data-module={t.id} onClick={()=>open(t.id)}><Icon size={20}/>{vi?t.vi:t.en}</button>;})}</nav>
   </div>;
 }
+

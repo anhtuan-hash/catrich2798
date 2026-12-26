@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js';
+import {sessionForRequest} from './sessionForRequest.mjs';
 
 export const INTERNAL_USERNAME_DOMAIN = 'accounts.brianenglish.studio';
 export const TEACHER_ACCOUNT_FUNCTION = 'teacher-accounts';
@@ -75,9 +76,9 @@ async function parseApiResponse(response) {
 
 async function invokeVercelTeacherAccounts(body) {
   if (!supabase?.auth) return { unavailable: true, message: 'Supabase Auth chưa được cấu hình.' };
-  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-  const token = sessionData?.session?.access_token;
-  if (sessionError || !token) {
+  const session = await sessionForRequest(supabase.auth).catch(()=>null);
+  const token = session?.access_token;
+  if (!token) {
     return { unavailable: false, ok: false, status: 401, message: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.' };
   }
 
@@ -99,7 +100,7 @@ async function invokeVercelTeacherAccounts(body) {
       ok: parsed.ok,
       status: parsed.status,
       ...(parsed.data || {}),
-      message: parsed.message || (parsed.ok ? '' : 'Dịch vụ tài khoản giáo viên trả về lỗi.'),
+      message: parsed.status===401 ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.' : parsed.message || (parsed.ok ? '' : 'Dịch vụ tài khoản giáo viên trả về lỗi.'),
     };
   } catch (error) {
     return {
@@ -179,3 +180,4 @@ export function generateStrongPassword(length = 12) {
 }
 
 installUsernameAuthBridge();
+

@@ -34,3 +34,11 @@
 @media(max-width:620px){.pek-timetable .wf-root{margin-top:10px}.pek-timetable .wf-day-nav{gap:5px}.pek-timetable .wf-day-nav button{font-size:11px;flex-wrap:wrap;gap:2px}.pek-timetable .wf-detail{grid-template-columns:1fr;gap:12px;padding-top:12px}.pek-timetable .wf-focus-date{flex-direction:row;align-items:baseline;border-right:0;gap:9px}.pek-timetable .wf-focus-date strong{font-size:27px}.pek-timetable .wf-focus-date b{font-size:20px}.pek-timetable .wf-detail-sessions{grid-template-columns:1fr;gap:16px}.pek-timetable .wf-lessons .wf-chip{grid-template-columns:32px minmax(75px,.7fr) minmax(0,1fr)}.pek-timetable .wf-lessons .wf-chip small{grid-column:auto}.pek-timetable .wf-lessons .wf-period{grid-row:auto}}
 
 .pek-timetable .wf-week .wf-day-strip{flex-wrap:nowrap;gap:1px;overflow:hidden}.pek-timetable .wf-day-strip .wf-chip{flex:1 1 0;min-width:0;border-radius:3px}.pek-timetable .wf-day-strip .wf-chip:first-child{border-radius:8px 3px 3px 8px}.pek-timetable .wf-day-strip .wf-chip:last-child{border-radius:3px 8px 8px 3px}.pek-timetable .wf-day-strip .wf-chip:only-child{border-radius:8px}.pek-timetable .wf-lessons .wf-chip{border-left:3px solid color-mix(in srgb,var(--wf-dark) 45%,var(--wf-chip));}
+
+.pek-timetable .pek-current-week{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--pek-muted);flex-wrap:wrap}
+.pek-timetable .pek-current-week .pek-control{display:inline-flex;align-items:center;gap:5px;min-height:30px}
+.pek-timetable .wf-team-filter{flex-wrap:wrap}
+.pek-timetable .wf-show-empty{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer}
+.pek-timetable .wf-show-empty input{width:16px;height:16px;flex:none}
+.pek-timetable .wf-roster{max-height:none;overflow:visible}
+

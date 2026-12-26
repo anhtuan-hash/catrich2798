@@ -100,7 +100,7 @@ export default function DashboardWorkPlanner({
   const FeatureIcon = ICONS[category(featured)] || CalendarDays;
   const chooseDay = (d) => { setSelected(dayStart(d)); setMonth(monthNumber(d)); setFilter('all'); };
   const goToToday = () => chooseDay(now);
-  return <section className={'bwp' + (practiceHub ? ' bwp-with-practice' : '')} id="dashboard-calendar"
+  return <section className={'bwp' + (practiceHub ? ' bwp-with-practice' : '') + (!loading&&!selectedEvents.length ? ' bwp-quiet-day' : '')} id="dashboard-calendar"
     aria-label={vi ? 'Lịch làm việc' : 'Work planner'} aria-busy={loading}>
     <header className="bwp-top">
       <div className="bwp-heading">
@@ -220,3 +220,4 @@ export default function DashboardWorkPlanner({
     </div>
   </section>;
 }
+

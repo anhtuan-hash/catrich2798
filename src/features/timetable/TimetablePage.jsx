@@ -1,8 +1,9 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {CalendarDays,CalendarCheck,RefreshCw,ChevronLeft,ChevronRight,ChevronDown,ExternalLink,CheckCircle2,AlertCircle} from 'lucide-react';
 import {supabase} from '../../utils/supabase.js';
+import {sessionForRequest} from '../../utils/sessionForRequest.mjs';
 import {validateSnapshot,slotsFor,SOURCE} from './model.mjs';
-import {syncFromPek,fingerprint,dateAt,dateKey,todayKey,preferredEntity,sharedHistoryOrder,nextSharedVersion} from './syncClient.mjs';
+import {syncFromPek,fingerprint,dateAt,dateKey,todayKey,preferredEntity,sharedHistoryOrder,nextSharedVersion,currentSharedVersion,defaultSharedVersion} from './syncClient.mjs';
 import {createSharedCache,indexedSnapshotStorage} from './sharedCache.mjs';
 import './timetable.css';
 import '../../components/GlobalTimetableApprovedLight.css';
@@ -61,14 +62,16 @@ function TimetablePanel({currentUser,language='vi',embedded=false,modal=false}){
     const fmt=date=>date.toLocaleDateString(vi?'vi-VN':'en-GB',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
     return first&&last?fmt(first)+' – '+fmt(last):label;
   };
+  const currentWeek=currentSharedVersion(weeks,today);
   const weekIndex=weeks.findIndex(r=>r.week_id===data?.week.id);
   const statusTime=lastCheck||data?.exportedAt;
   const setMessage=(text,isError=false)=>{if(alive.current){setNotice(text);setFailed(isError);}};
   async function request(body,signal){
-    const {data:auth,error}=await supabase.auth.getSession();
-    if(error||auth.session?.user?.id!==owner||!auth.session?.access_token)throw new Error(t('Phiên đăng nhập đã hết hạn.','Session expired.'));
-    const res=await fetch('/api/gateway?handler=pek-timetable-sync',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth.session.access_token},body:JSON.stringify(body),signal,cache:'no-store'});
+    const session=await sessionForRequest(supabase.auth,{owner});
+    if(!session)throw new Error(t('Phiên đăng nhập đã hết hạn.','Session expired.'));
+    const res=await fetch('/api/gateway?handler=pek-timetable-sync',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify(body),signal,cache:'no-store'});
     const result=await res.json().catch(()=>null);
+    if(res.status===401)throw new Error(t('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.','Session expired. Please sign in again.'));
     if(!res.ok||!result)throw new Error(result?.error||t('Không thể kết nối Brian.','Could not connect to Brian.'));
     return result;
   }
@@ -100,7 +103,7 @@ function TimetablePanel({currentUser,language='vi',embedded=false,modal=false}){
         const currentView=view.current;
         // Follow newly published versions automatically only when the user
         // was viewing the newest version. Never interrupt historical browsing.
-        const next=nextSharedVersion(list,currentView.history,currentView.selectedId);
+        const next=!currentView.selectedId?defaultSharedVersion(list,todayKey()):nextSharedVersion(list,currentView.history,currentView.selectedId);
         if(next&&next.id!==currentView.selectedId){
           const row=await readSnapshot(next.id,ctl.signal);
           if(ctl.signal.aborted)return;
@@ -227,6 +230,7 @@ function TimetablePanel({currentUser,language='vi',embedded=false,modal=false}){
         <div className="pek-segments" aria-label={t('Chế độ hiển thị','View mode')}><button aria-pressed={mode==='day'} onClick={()=>setMode('day')}>{t('Ngày','Day')}</button><button aria-pressed={mode==='week'} onClick={()=>setMode('week')}>{t('Cả tuần','Week')}</button></div>
         <div className="pek-week-nav"><button aria-label={t('Tuần trước đã lưu','Previous saved week')} disabled={!!busy||weekIndex<0||weekIndex>=weeks.length-1} onClick={()=>load(weeks[weekIndex+1]?.id)}><ChevronLeft size={15}/></button><select aria-label={t('Chọn tuần','Select week')} value={weeks[weekIndex]?.id||''} title={data.week.name} disabled={!!busy} onChange={e=>load(e.target.value)}>{weeks.map(w=><option key={w.id} value={w.id}>{embedded?modalWeekLabel(w.week_label):w.week_label}</option>)}</select><button aria-label={t('Tuần sau đã lưu','Next saved week')} disabled={!!busy||weekIndex<=0} onClick={()=>load(weeks[weekIndex-1]?.id)}><ChevronRight size={15}/></button></div>
       </div>
+      <div className="pek-current-week"><button type="button" className="pek-control" disabled={!!busy||!currentWeek} title={!currentWeek?t('Chưa có lịch tuần hiện tại','Current week has not been saved'):undefined} onClick={()=>{if(currentWeek?.id===selectedId){const d=DAYS.find(d=>dateKey(dateAt(data.week.name,d))===today);if(d)setDay(d);}else load(currentWeek?.id);}}><CalendarCheck size={14} aria-hidden="true"/>{t('Hôm nay','Today')}</button>{!todayDay&&<span>{currentWeek?t('Đang xem tuần khác','Viewing a different week'):t('Chưa có lịch tuần hiện tại','Current week not saved')}</span>}</div>
       <WeekFocus key={kind+'-'+current?.id+'-'+data.week.id} data={data} kind={kind} current={current} slots={slots} mode={mode} day={day} setDay={setDay} todayDay={todayDay} language={language} modal={embedded}/>
       </>:<div className="pek-timetable-empty"><CalendarCheck size={30} aria-hidden="true"/><strong>{busy==='loading'?t('Đang tải lịch đã lưu…','Loading saved timetable…'):t('Chưa có thời khóa biểu','No timetable yet')}</strong>{busy!=='loading'&&<span>{canPublish?t('Bấm Đồng bộ để cập nhật lịch chung từ PEK.','Click Sync to publish the shared timetable from PEK.'):t('Lịch sẽ tự hiển thị khi Admin hoặc tổ trưởng đồng bộ.','The timetable will appear automatically after an admin or department leader syncs.')}</span>}</div>}
       {history.length>1&&<details className="pek-history"><summary>{t('Lịch sử các bản đã lưu','Saved versions')}</summary><select aria-label={t('Chọn bản lịch đã lưu','Select a saved version')} value={selectedId} onChange={e=>load(e.target.value)} disabled={!!busy}><option value="">{t('Chọn phiên bản','Select a version')}</option>{history.map(h=><option key={h.id} value={h.id}>{h.week_label} · {dateTime(h.exported_at,language)}</option>)}</select></details>}
@@ -234,6 +238,7 @@ function TimetablePanel({currentUser,language='vi',embedded=false,modal=false}){
     </>}
   </section>;
 }
+
 
 
 

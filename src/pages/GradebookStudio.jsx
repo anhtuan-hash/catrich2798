@@ -606,7 +606,7 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
     onAdd={()=>setCreateOpen(true)} onRoster={openStudentRoster} hasWorkspace={Boolean(workspace)}/>;
 
   const portfolioLoading=assignmentSource==='loading'||(assignmentSource==='brian-team-sync'&&(portfolioSnapshot.loading||portfolioSnapshot.key!==portfolioKey));
-  const assignedOverview=portfolioLoading?<section className="ags-card" role="status">{vi?'Đang tổng hợp sổ điểm được phân công…':'Loading assigned gradebooks…'}</section>:assignmentSource!=='brian-team-sync'?<section className="ags-card" role="status">{vi?'Chưa xác minh được phân công. Không thể thống kê toàn bộ sổ điểm.':'Assignments could not be verified. The portfolio is unavailable.'}</section>:<div className="ags-overview">
+  const assignedOverview=portfolioLoading?<section className="ags-card" role="status" aria-live="polite" aria-busy="true"><strong>{vi?'Đang tổng hợp sổ điểm được phân công…':'Loading assigned gradebooks…'}</strong><div aria-hidden="true" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(110px,1fr))',gap:12,marginTop:12}}>{Array.from({length:4},(_,i)=><span key={i} style={{height:70,borderRadius:10,background:'#e9e5dc',opacity:.75}}/>)}</div></section>:assignmentSource!=='brian-team-sync'?<section className="ags-card" role="status">{vi?'Chưa xác minh được phân công. Không thể thống kê toàn bộ sổ điểm.':'Assignments could not be verified. The portfolio is unavailable.'}</section>:<div className="ags-overview">
     {(portfolioSnapshot.offline||portfolioItems.some(item=>!item.workspaceId))&&<p className="ags-muted" role="status">{vi?'Một số sổ điểm chưa được mở hoặc chưa đồng bộ. Chỉ thống kê dữ liệu hiện có.':'Some gradebooks are not initialized or synced. Only available records are counted.'}</p>}
     <GradebookOverview portfolio={portfolio} progress={portfolio.progress} sections={portfolio.sections} audit={portfolioItems.flatMap(item=>(item.audit||[]).map(a=>({...a,id:item.key+'::'+(a.id||a.at),className:item.className}))).sort((a,b)=>String(b.at).localeCompare(String(a.at)))} onNavigate={navigateStudio} onSection={()=>{}} onOpenClass={item=>openDirectoryClass({id:item.workspaceId})}/>
   </div>;
@@ -745,3 +745,4 @@ export default function GradebookStudio({ currentUser, language = 'vi' }) {
     </ScrollArea>
   </GradebookShell>;
 }
+
