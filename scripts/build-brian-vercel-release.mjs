@@ -7,6 +7,7 @@ const checks=[
   ['node',['scripts/test-pek-timetable.mjs']],
   ['node',['scripts/test-pek-live-sync.mjs']],
   ['node',['scripts/test-timetable-shared-cache.mjs']],
+  ['node',['scripts/test-pek-drive-cache.mjs']],
   ['node',['scripts/test-global-timetable-navigation.mjs']],
   ['node',['scripts/test-pek-timetable-sync.mjs']],
   ['node',['scripts/test-pek-teaching-insights.mjs']],
@@ -84,4 +85,5 @@ for(const [command,args] of checks){
   if(result.status!==0){console.error('[release-build] Failed step: '+command+' '+args.join(' '));process.exit(result.status||1);}
 }
 console.log('[release-build] All release gates and Vite bundling passed.');
+
 

@@ -41,20 +41,45 @@ export async function sharedList(client,ids){
   if(error)throw fail('Không tải được lịch chung.');
   return data||[];
 }
-export async function sharedRead(client,ids,id){
+function driveLog(event){console.info('[pek-drive]',event);}
+function bounded(promise,ms=10000){
+  let timer;
+  return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Drive timeout')),ms);})]).finally(()=>clearTimeout(timer));
+}
+async function driveWrite(drive,id,payload){if(!drive)return;try{await bounded(drive.put(id,payload));driveLog('verified-write');}catch{driveLog('write-fallback');}}
+export async function sharedRead(client,ids,id,drive=null){
   if(typeof id!=='string'||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))throw fail('Mã bản lịch không hợp lệ.',400);
   if(!ids.length)throw fail('Không tìm thấy bản lịch chung.',404);
+  let driveAvailable=drive;
+  if(drive){
+    // Recheck the existing database-managed ownership and completeness rules
+    // before opening any Drive file. No client-supplied file identifier.
+    const {data:meta,error:metaError}=await client.from(TABLE).select('id,week_id,week_label,exported_at').eq('id',id).in('owner_id',ids).contains('payload',completeFilter).maybeSingle();
+    if(metaError)throw fail('Không đọc được lịch chung.');
+    if(!meta)throw fail('Không tìm thấy bản lịch chung.',404);
+    try{
+      const cached=await bounded(drive.get(id));
+      if(cached&&cached.week.id===meta.week_id&&cached.week.name===meta.week_label&&Date.parse(cached.exportedAt)===Date.parse(meta.exported_at)){
+        const payload=validateShared(cached);driveLog('hit');return {id,payload};
+      }
+      driveLog('miss');
+    }catch{driveAvailable=null;driveLog('read-fallback');}
+  }
   const {data,error}=await client.from(TABLE).select('id,payload').eq('id',id).in('owner_id',ids).contains('payload',completeFilter).maybeSingle();
   if(error)throw fail('Không đọc được lịch chung.');
   if(!data)throw fail('Không tìm thấy bản lịch chung.',404);
-  return {id:data.id,payload:validateShared(data.payload)};
+  const payload=validateShared(data.payload);
+  await driveWrite(driveAvailable,data.id,payload);
+  return {id:data.id,payload};
 }
-export async function publishShared(context,snapshot){
+export async function publishShared(context,snapshot,drive=null){
   if(!isPublisher(context.role))throw fail('Chỉ Admin hoặc tổ trưởng được đồng bộ lịch chung.',403);
   let value;try{value=validateShared(snapshot);}catch(error){throw fail(error.message,400);}
   // Store complete published data atomically in the existing private snapshot
   // table; its own-row RLS also applies to this authenticated insert.
   const {data,error}=await context.client.from(TABLE).insert({owner_id:context.user.id,week_id:value.week.id,week_label:value.week.name,exported_at:value.exportedAt,payload:value}).select('id').single();
   if(error||!data)throw fail('Không lưu được lịch chung.');
+  await driveWrite(drive,data.id,value);
   return {id:data.id};
 }
+
