@@ -449,3 +449,8 @@
 @media (prefers-reduced-motion: reduce) {
   .motion-library * { animation: none !important; transition: none !important; }
 }
+
+.motion-library__presets { grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr)); }
+.motion-library__motion-toggle { display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:13px;font-weight:650; }
+.motion-library__motion-toggle input,.motion-library__timing input[type=range] { accent-color: var(--motion-blue); }
+.motion-library__timing input[type=range] { width:100%;min-width:0; }

@@ -26,9 +26,9 @@ dialog.pek-timetable-modal {
 /* Keep the native top layer and backdrop alive through the exit transition. */
 dialog.pek-timetable-modal[open] {
   opacity: 0;
-  transform: translateY(16px) scale(.975);
-  transition: opacity 320ms cubic-bezier(.2,.75,.25,1),
-              transform 320ms cubic-bezier(.2,.75,.25,1);
+  transform: translateY(var(--gm-modal-shift, 16px)) scale(var(--gm-modal-scale,.975));
+  transition: opacity var(--gm-modal-enter,320ms) var(--gm-ease,cubic-bezier(.2,.75,.25,1)),
+              transform var(--gm-modal-enter,320ms) var(--gm-ease,cubic-bezier(.2,.75,.25,1));
 }
 dialog.pek-timetable-modal[open][data-visible]:not([data-closing]) {
   opacity: 1;
@@ -36,17 +36,17 @@ dialog.pek-timetable-modal[open][data-visible]:not([data-closing]) {
 }
 dialog.pek-timetable-modal::backdrop {
   background: transparent;
-  transition: background-color 320ms cubic-bezier(.2,.75,.25,1);
+  transition: background-color var(--gm-modal-enter,320ms) var(--gm-ease,cubic-bezier(.2,.75,.25,1));
 }
 dialog.pek-timetable-modal[open][data-visible]:not([data-closing])::backdrop {
   background: #0b233866;
 }
 dialog.pek-timetable-modal[open][data-closing] {
-  transition-duration: 220ms;
+  transition-duration: var(--gm-modal-exit,220ms);
   transition-timing-function: cubic-bezier(.4,0,.65,1);
 }
 dialog.pek-timetable-modal[open][data-closing]::backdrop {
-  transition-duration: 220ms;
+  transition-duration: var(--gm-modal-exit,220ms);
   transition-timing-function: cubic-bezier(.4,0,.65,1);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -101,3 +101,6 @@ dialog.pek-timetable-modal[open][data-closing]::backdrop {
   .pek-timetable-modal .pek-timetable > .pek-timetable-heading { padding-right: 56px; }
   .pek-timetable-modal__close { top: 10px; right: 10px; width: 36px; height: 36px; }
 }
+
+html[data-motion-modal="fade"] dialog.pek-timetable-modal[open] { transform: none; }
+html[data-motion-modal="none"] dialog.pek-timetable-modal[open],html[data-motion-modal="none"] dialog.pek-timetable-modal::backdrop { transition:none!important; transform:none!important; }

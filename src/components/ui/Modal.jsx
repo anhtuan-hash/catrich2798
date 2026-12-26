@@ -1,6 +1,7 @@
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './BrianUI.css';
+import { readMotionDuration } from '../../utils/globalMotionSystem.js';
 
 function cx(...parts) {
   return parts.filter(Boolean).join(' ');
@@ -29,6 +30,14 @@ export function Modal({
   showCloseButton = true,
   className,
 }) {
+  const [present, setPresent] = useState(open);
+  useEffect(() => {
+    if (open) { setPresent(true); return undefined; }
+    if (!present) return undefined;
+    const duration = readMotionDuration('modal', 'exit');
+    const timer = window.setTimeout(() => setPresent(false), duration ? duration + 30 : 0);
+    return () => window.clearTimeout(timer);
+  }, [open, present]);
   const generatedId = useId();
   const titleId = `bui-modal-title-${generatedId.replace(/:/g, '')}`;
   const descriptionId = `bui-modal-description-${generatedId.replace(/:/g, '')}`;
@@ -80,11 +89,14 @@ export function Modal({
     };
   }, [open, onClose, closeOnBackdrop, closeOnEscape]);
 
-  if (!open || typeof document === 'undefined') return null;
+  if ((!open && !present) || typeof document === 'undefined') return null;
 
   const dialog = (
     <div
       className="bui-modal-backdrop"
+      data-motion-managed="" data-motion-phase={open ? "enter" : "exit"}
+      aria-hidden={!open ? true : undefined}
+      inert={!open ? true : undefined}
       onMouseDown={(event) => {
         if (closeOnBackdrop && event.target === event.currentTarget) onClose?.();
       }}
@@ -93,8 +105,9 @@ export function Modal({
         ref={panelRef}
         className={cx('bui-modal', className)}
         data-size={size}
+        data-motion-managed=""
         role="dialog"
-        aria-modal="true"
+        aria-modal={open ? "true" : undefined}
         aria-labelledby={title ? titleId : undefined}
         aria-describedby={description ? descriptionId : undefined}
         aria-label={!title ? (ariaLabel || 'Dialog') : undefined}

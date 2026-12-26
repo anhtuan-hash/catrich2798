@@ -162,6 +162,7 @@ export const MOTION_LIBRARY = Object.freeze({
     options: Object.freeze([
       option('none', 'Tĩnh', 'Static', 'Không scale hoặc lift.'),
       option('soft-press', 'Soft Press', 'Soft Press', 'Nhấn xuống rất nhẹ, ổn định.'),
+      option('fluid-press', 'Fluid Press', 'Fluid Press', 'Nổi nhẹ khi rê chuột, co rồi trở về khi nhấn; không đổi bố cục.'),
       option('lift', 'Lift', 'Lift', 'Hover nâng 1–2 px.'),
       option('border', 'Border Emphasis', 'Border Emphasis', 'Nhấn mạnh viền thay vì dịch chuyển.'),
       option('highlight', 'Highlight', 'Highlight', 'Tăng nhẹ nền và độ tương phản khi hover.'),
@@ -171,7 +172,25 @@ export const MOTION_LIBRARY = Object.freeze({
 
 const PRESET_DEFINITIONS = [
   {
-    id: 'editorial-calm', labelVi: 'Editorial Calm', label: 'Editorial Calm', recommended: true,
+    id: 'fluid-premium', labelVi: 'Fluid Premium', label: 'Fluid Premium', recommended: true,
+    descriptionVi: 'Mềm mại, đàn hồi nhẹ, phản hồi tức thì; mặc định của Brian.',
+    speed: 'balanced', easing: 'fluent',
+    slots: { page: 'editorial-rise', tab: 'editorial-slide', modal: 'fluent-zoom', drawer: 'fluent-reveal', popover: 'soft-pop', list: 'fade-up', indicator: 'none', loading: 'thin-progress', interaction: 'fluid-press', bubble: 'spring' },
+  },
+  {
+    id: 'cinematic-editorial', labelVi: 'Cinematic Editorial', label: 'Cinematic Editorial',
+    descriptionVi: 'Chuyển cảnh có chiều sâu và nhịp xuất hiện tuần tự.',
+    speed: 'smooth', easing: 'editorial',
+    slots: { page: 'fluent-depth', tab: 'directional', modal: 'rise', drawer: 'fluent-reveal', popover: 'drop', list: 'editorial-cascade', indicator: 'none', loading: 'editorial-line', interaction: 'fluid-press', bubble: 'cinematic' },
+  },
+  {
+    id: 'minimal-motion', labelVi: 'Minimal Motion', label: 'Minimal Motion',
+    descriptionVi: 'Nhanh, tiết chế dịch chuyển, ưu tiên hiệu suất.',
+    speed: 'fast', easing: 'material',
+    slots: { page: 'editorial-fade', tab: 'crossfade', modal: 'fade', drawer: 'overlay-fade', popover: 'fade', list: 'fade', indicator: 'none', loading: 'thin-progress', interaction: 'fluid-press', bubble: 'fade' },
+  },
+  {
+    id: 'editorial-calm', labelVi: 'Editorial Calm', label: 'Editorial Calm',
     descriptionVi: 'Nhẹ, tĩnh, sang và ưu tiên nội dung. Phù hợp phong cách editorial hiện tại của Brian.',
     speed: 'balanced', easing: 'editorial',
     slots: { page: 'editorial-rise', tab: 'crossfade', modal: 'editorial-scale', drawer: 'slide-right', popover: 'soft-pop', list: 'editorial-cascade', indicator: 'editorial-ink', loading: 'thin-progress', interaction: 'soft-press', bubble: 'zoom' },
@@ -241,7 +260,7 @@ function optionIds(slot) {
   return new Set((MOTION_LIBRARY[slot]?.options || []).map((entry) => entry.id));
 }
 
-export function configFromMotionPreset(id = 'editorial-calm') {
+export function configFromMotionPreset(id = 'fluid-premium') {
   const preset = presetById(id);
   return normalizeGlobalMotionConfig({
     version: CONFIG_VERSION,
@@ -254,7 +273,7 @@ export function configFromMotionPreset(id = 'editorial-calm') {
 
 export function normalizeGlobalMotionConfig(input = {}) {
   const source = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
-  const requestedPreset = LEGACY_PRESET_MAP[String(source.preset || '').toLowerCase()] || source.preset || 'editorial-calm';
+  const requestedPreset = LEGACY_PRESET_MAP[String(source.preset || '').toLowerCase()] || source.preset || 'fluid-premium';
   const basePreset = presetById(requestedPreset);
   const sourceSlots = source.slots && typeof source.slots === 'object' ? source.slots : {};
   const slots = {};
@@ -272,6 +291,7 @@ export function normalizeGlobalMotionConfig(input = {}) {
     preset: presetMatches ? requestedPreset : (requestedPreset === 'custom' ? 'custom' : 'custom'),
     speed,
     easing,
+    intensity: typeof source.intensity === 'number' && Number.isFinite(source.intensity) ? Math.max(0, Math.min(100, Math.round(source.intensity))) : 65,
     slots,
     eventPopup: normalizeEventPopupMotion(source.eventPopup),
   };
@@ -299,7 +319,7 @@ function storedConfig() {
       if (legacy) return configFromMotionPreset(legacy);
     } catch { /* ignore legacy cache */ }
   }
-  return configFromMotionPreset('editorial-calm');
+  return configFromMotionPreset('fluid-premium');
 }
 
 export function getGlobalMotionConfig() {
@@ -330,15 +350,38 @@ export function clearGlobalMotionDraft() {
   try { window.localStorage.removeItem(DRAFT_KEY); } catch { /* optional */ }
 }
 
-function applyTimingVariables(root, config) {
+export function getMotionTimings(config = getGlobalMotionConfig()) {
   const speed = SPEED_PROFILES[config.speed] || SPEED_PROFILES.balanced;
+  const intensity = typeof config.intensity === 'number' ? Math.max(0, Math.min(100, config.intensity)) : 65;
+  const factor = .65 + intensity / 185;
+  const ms = value => Math.round(value * factor);
+  const minimal = config.preset === 'minimal-motion' || config.speed === 'fast';
+  return { fast: ms(speed.fast), base: ms(speed.base), slow: ms(speed.slow), stagger: ms(speed.stagger),
+    enter: ms(speed.slow), exit: ms(speed.slow * .72),
+    pressScale: 1 - (minimal ? .014 : .035) * intensity / 65,
+    lift: minimal ? 0 : intensity / 65 * (config.preset === 'cinematic-editorial' ? 2 : 1),
+    modalScale: 1 - (minimal ? 0 : .04) * intensity / 65,
+    shift: minimal ? 0 : intensity / 65 * 12 };
+}
+
+export function readMotionDuration(slot = 'modal', phase = 'enter') {
+  const config = getGlobalMotionConfig();
+  if (config.slots[slot] === 'none' || (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)) return 0;
+  return getMotionTimings(config)[phase === 'exit' ? 'exit' : 'enter'];
+}
+
+function applyTimingVariables(root, config) {
+  const timing = getMotionTimings(config);
   const easing = EASING_PROFILES[config.easing] || EASING_PROFILES.editorial;
-  root.style.setProperty('--gm-fast', `${speed.fast}ms`);
-  root.style.setProperty('--gm-base', `${speed.base}ms`);
-  root.style.setProperty('--gm-slow', `${speed.slow}ms`);
-  root.style.setProperty('--gm-stagger', `${speed.stagger}ms`);
+  for (const key of ['fast', 'base', 'slow', 'stagger']) root.style.setProperty('--gm-'+key, timing[key]+'ms');
   root.style.setProperty('--gm-ease', easing.css);
   root.style.setProperty('--gm-ease-emphasized', easing.css);
+  root.style.setProperty('--gm-modal-enter', timing.enter+'ms');
+  root.style.setProperty('--gm-modal-exit', timing.exit+'ms');
+  root.style.setProperty('--gm-press-scale', String(timing.pressScale));
+  root.style.setProperty('--gm-lift', timing.lift+'px');
+  root.style.setProperty('--gm-modal-scale', String(timing.modalScale));
+  root.style.setProperty('--gm-modal-shift', timing.shift+'px');
 }
 
 function motionIsEnabled(config) {
@@ -354,7 +397,7 @@ export function applyGlobalMotionConfig(config, options = {}) {
     const root = document.documentElement;
     // Realtime, reconnect and boot retries often return the exact same config.
     // Setting root-level CSS variables again invalidates styles across the app.
-    const signature = JSON.stringify([normalized.preset, normalized.speed, normalized.easing, normalized.slots]);
+    const signature = JSON.stringify([normalized.preset, normalized.speed, normalized.easing, normalized.intensity, normalized.slots]);
     if (signature !== lastPaintedMotionSignature) {
       root.dataset.motionMode = normalized.preset;
       root.dataset.motionEnabled = motionIsEnabled(normalized) ? 'true' : 'false';
@@ -562,7 +605,7 @@ function installTabActivationListener() {
 }
 
 function markEntrant(node, kind) {
-  if (!node?.isConnected || !isVisible(node) || isMotionIsolated(node)) return;
+  if (!node?.isConnected || node.matches?.('[data-motion-managed],button,a,input,select,textarea,[role="button"]') || !isVisible(node) || isMotionIsolated(node)) return;
   node.dataset.globalMotionEnter = kind;
   window.setTimeout(() => { if (node?.isConnected && node.dataset.globalMotionEnter === kind) delete node.dataset.globalMotionEnter; }, 760);
 }

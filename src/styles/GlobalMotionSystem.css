@@ -345,7 +345,7 @@ html[data-motion-loading="pulse"] .gm-route-loader .gm-loader-pulse {
    MICRO INTERACTIONS
    -------------------------------------------------------------------------- */
 
-html[data-motion-interaction]:not([data-motion-interaction="none"]) body :is(button,[role="button"],a[class],[role="menuitem"],[role="option"],[class*="card"],[class*="tile"]):not(#gm-v2-a#gm-v2-b#gm-v2-c) {
+html[data-motion-interaction]:not([data-motion-interaction="none"]):not([data-motion-interaction="fluid-press"]) body :is(button,[role="button"],a[class],[role="menuitem"],[role="option"],[class*="card"],[class*="tile"]):not(#gm-v2-a#gm-v2-b#gm-v2-c) {
   transition-property: transform, background-color, border-color, box-shadow, color, opacity !important;
   transition-duration: var(--gm-fast) !important;
   transition-timing-function: var(--gm-ease) !important;
@@ -389,3 +389,42 @@ html body :is(.brian-nav__primary,.brian-nav__inner,.brian-nav__brand,[class*="g
   }
   .gm-route-loader { display: none !important; }
 }
+
+/* Fluid feedback only on semantic interactive controls. Individual transforms
+   compose with component-owned transform, including the fixed navigation. */
+html[data-motion-interaction="fluid-press"]:not([data-motion-reduced="true"]) body :is(button,a[href],summary,[role="button"],[role="tab"],[role="switch"],[role="menuitem"],[role="option"],input[type="button"],input[type="submit"],input[type="reset"]):not(:disabled,[aria-disabled="true"],[data-global-motion-isolate="true"],[data-global-motion-isolate="true"] *) {
+  transition-property: scale, translate, background-color, color, border-color, box-shadow;
+  transition-duration: var(--gm-fast,135ms);
+  transition-timing-function: var(--gm-ease,cubic-bezier(.16,1,.3,1));
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html[data-motion-interaction="fluid-press"] body :is(button,a[href],summary,[role="button"],[role="tab"],[role="switch"],[role="menuitem"],[role="option"]):not(:disabled,[aria-disabled="true"],[data-global-motion-isolate="true"],[data-global-motion-isolate="true"] *):hover {
+    translate: 0 calc(-1 * var(--gm-lift,1px));
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-motion-interaction="fluid-press"] body :is(button,a[href],summary,[role="button"],[role="tab"],[role="switch"],[role="menuitem"],[role="option"],input[type="button"],input[type="submit"],input[type="reset"]):not(:disabled,[aria-disabled="true"],[data-global-motion-isolate="true"],[data-global-motion-isolate="true"] *):active {
+    scale: var(--gm-press-scale,.965);
+    translate: 0 0;
+  }
+}
+html[data-motion-modal="fluent-zoom"] body [data-global-motion-enter="modal"] { animation-duration: var(--gm-modal-enter,280ms) !important; }
+@media (prefers-reduced-motion:reduce) {
+  html[data-motion-interaction="fluid-press"] body :is(button,a[href],summary,[role="button"],[role="tab"],[role="switch"]):active { scale: none; translate:none; }
+}
+
+/* Shared dialogs retain their visual surface briefly on exit without taking
+   input or delaying the caller's state change. */
+html[data-motion-modal]:not([data-motion-modal="none"]) .bui-modal-backdrop[data-motion-phase="enter"] { animation: gm-v2-modal-fade var(--gm-modal-enter) var(--gm-ease) both; }
+html[data-motion-modal]:not([data-motion-modal="none"]) .bui-modal-backdrop[data-motion-phase="enter"] > .bui-modal { animation: gm-premium-dialog-enter var(--gm-modal-enter) var(--gm-ease) both; }
+html[data-motion-modal="fade"] .bui-modal-backdrop[data-motion-phase="enter"] > .bui-modal { animation-name:gm-v2-modal-fade; }
+html[data-motion-modal]:not([data-motion-modal="none"]) .bui-modal-backdrop[data-motion-phase="exit"] { pointer-events:none; animation:gm-premium-exit var(--gm-modal-exit) ease-in both; }
+html[data-motion-modal]:not([data-motion-modal="none"]):not([data-motion-modal="fade"]) .bui-modal-backdrop[data-motion-phase="exit"] > .bui-modal { animation:gm-premium-dialog-exit var(--gm-modal-exit) ease-in both; }
+@keyframes gm-premium-dialog-enter { from{opacity:0;scale:var(--gm-modal-scale,.96);translate:0 var(--gm-modal-shift,12px)} to{opacity:1;scale:1;translate:0 0} }
+@keyframes gm-premium-dialog-exit { to{opacity:0;scale:var(--gm-modal-scale,.96);translate:0 var(--gm-modal-shift,12px)} }
+@keyframes gm-premium-exit { to{opacity:0} }
+
+html[data-motion-modal="rise"] .bui-modal-backdrop[data-motion-phase="enter"] > .bui-modal { animation-name:gm-v2-modal-rise; }
+html[data-motion-modal="drop"] .bui-modal-backdrop[data-motion-phase="enter"] > .bui-modal { animation-name:gm-v2-modal-drop; }
+html[data-motion-modal="editorial-scale"] .bui-modal-backdrop[data-motion-phase="enter"] > .bui-modal { animation-name:gm-v2-modal-scale; }
+html[data-motion-modal="none"] .bui-modal-backdrop[data-motion-phase],html[data-motion-modal="none"] .bui-modal-backdrop[data-motion-phase] > .bui-modal { animation:none!important; transition:none!important; }

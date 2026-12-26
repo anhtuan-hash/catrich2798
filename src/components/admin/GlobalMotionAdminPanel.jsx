@@ -149,8 +149,8 @@ function MotionPlayground({ draft, tick, language }) {
 function PresetCard({ preset, active, language, onClick }) {
   const vi = language !== 'en';
   return (
-    <button type="button" className={`motion-library-preset ${active ? 'is-active' : ''}`} onClick={onClick}>
-      <span className="motion-library-preset__mark">{preset.id === 'editorial-calm' ? 'E' : preset.id === 'material-clean' ? 'M' : preset.id === 'fluent' ? 'F' : preset.id === 'metro' ? 'W' : 'Ø'}</span>
+    <button type="button" className={`motion-library-preset ${active ? 'is-active' : ''}`} onClick={onClick} aria-pressed={active}>
+      <span className="motion-library-preset__mark">{preset.id === 'fluid-premium' ? 'F' : preset.id === 'cinematic-editorial' ? 'C' : preset.id === 'minimal-motion' ? 'M' : preset.id === 'editorial-calm' ? 'E' : preset.id === 'material-clean' ? 'M' : preset.id === 'fluent' ? 'F' : preset.id === 'metro' ? 'W' : 'Ø'}</span>
       <span className="motion-library-preset__copy">
         <strong>{motionPresetLabel(preset, vi)}</strong>
         <small>{motionPresetDescription(preset, vi)}</small>
@@ -198,6 +198,7 @@ export default function GlobalMotionAdminPanel({ currentUser, language = 'vi', o
   const [historyOpen, setHistoryOpen] = useState(false);
   const [previewTick, setPreviewTick] = useState(1);
   const savedRef = useRef(initial);
+  const previousEnabledMotion = useRef(initial.preset !== 'no-motion' ? initial : configFromMotionPreset('fluid-premium'));
 
   const dirty = useMemo(() => !sameConfig(draft, saved), [draft, saved]);
   useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
@@ -241,6 +242,15 @@ export default function GlobalMotionAdminPanel({ currentUser, language = 'vi', o
     if (message) setNotice(message);
   }
 
+  function toggleMotion(enabled) {
+    if (!enabled) {
+      previousEnabledMotion.current = draft;
+      choosePreset('no-motion');
+    } else {
+      preview({ ...previousEnabledMotion.current, eventPopup: draft.eventPopup });
+    }
+  }
+
   function choosePreset(id) {
     preview({ ...configFromMotionPreset(id), eventPopup: draft.eventPopup },
       vi ? 'Đang xem thử bộ phối trên phiên Admin. Chưa thay đổi site thật.' : 'Previewing this mix in the Admin session only.');
@@ -255,7 +265,7 @@ export default function GlobalMotionAdminPanel({ currentUser, language = 'vi', o
   }
 
   function updateMeta(key, value) {
-    preview({ ...draft, preset: 'custom', [key]: value });
+    preview({ ...draft, preset: key === 'intensity' ? draft.preset : 'custom', [key]: value });
   }
 
   function saveDraft() {
@@ -335,6 +345,7 @@ export default function GlobalMotionAdminPanel({ currentUser, language = 'vi', o
           <div><span>01</span><strong>{vi ? 'Bộ phối nhanh' : 'Quick mixes'}</strong><small>{vi ? 'Chọn một phong cách rồi tinh chỉnh từng thành phần bên dưới.' : 'Choose a style, then refine each component below.'}</small></div>
           <b>{currentPreset ? motionPresetLabel(currentPreset, vi) : (vi ? 'Tùy chỉnh' : 'Custom')}</b>
         </div>
+        <label className="motion-library__motion-toggle"><input type="checkbox" checked={draft.preset !== 'no-motion'} onChange={event => toggleMotion(event.target.checked)} /> {vi ? 'Bật hiệu ứng chuyển động' : 'Enable motion effects'}</label>
         <div className="motion-library__presets">
           {GLOBAL_MOTION_PRESETS.map((preset) => <PresetCard key={preset.id} preset={preset} active={draft.preset === preset.id} language={language} onClick={() => choosePreset(preset.id)} />)}
         </div>
@@ -357,6 +368,7 @@ export default function GlobalMotionAdminPanel({ currentUser, language = 'vi', o
           <div className="motion-library__timing">
             <div className="motion-library__section-head compact"><div><span>03</span><strong>{vi ? 'Nhịp chuyển động' : 'Motion timing'}</strong></div></div>
             <label><span>{vi ? 'Tốc độ toàn hệ thống' : 'Global speed'}</span><select value={draft.speed} onChange={(event) => updateMeta('speed', event.target.value)}>{Object.entries(GLOBAL_MOTION_SPEEDS).map(([id, item]) => <option key={id} value={id}>{vi ? item.labelVi : item.label} · {item.base} ms</option>)}</select></label>
+            <label><span>{vi ? 'Cường độ chuyển động' : 'Motion intensity'} · {draft.intensity}%</span><input type="range" min="0" max="100" step="5" value={draft.intensity} disabled={draft.preset === 'no-motion'} onChange={event => updateMeta('intensity', Number(event.target.value))} /></label>
             <label><span>Easing</span><select value={draft.easing} onChange={(event) => updateMeta('easing', event.target.value)}>{Object.entries(GLOBAL_MOTION_EASINGS).map(([id, item]) => <option key={id} value={id}>{vi ? item.labelVi : item.label}</option>)}</select></label>
             <div className="motion-library__reduce"><span>ACCESSIBILITY</span><strong>{vi ? 'Reduce Motion luôn được ưu tiên' : 'Reduce Motion always wins'}</strong><small>{vi ? 'Nếu thiết bị yêu cầu giảm chuyển động, Brian tự tắt animation mà không cần thay cấu hình đã xuất bản.' : 'When the device requests reduced motion, Brian disables animation without changing the published mix.'}</small></div>
           </div>

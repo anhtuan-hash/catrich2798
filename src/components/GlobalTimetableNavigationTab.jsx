@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { hasRouteAccess } from '../utils/permissions.js';
 import { isAppHiddenForUser } from '../utils/appVisibility.js';
 import AppErrorBoundary from './AppErrorBoundary.jsx';
+import { readMotionDuration } from '../utils/globalMotionSystem.js';
 import './GlobalTimetableNavigationTab.css';
 import './GlobalTimetableApprovedLight.css';
 
@@ -45,8 +46,8 @@ function TimetableDialog({ currentUser, language, closing, onClose, onClosed, mo
     if (!closing) return undefined;
     // transitionend is the normal path; the timeout also covers interrupted
     // transitions and reduced-motion environments without transition events.
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const timeout = window.setTimeout(onClosed, reduceMotion ? 0 : 300);
+    const duration = readMotionDuration('modal', 'exit');
+    const timeout = window.setTimeout(onClosed, duration ? duration + 60 : 0);
     return () => window.clearTimeout(timeout);
   }, [closing, onClosed]);
 
@@ -55,6 +56,7 @@ function TimetableDialog({ currentUser, language, closing, onClose, onClosed, mo
       ref={dialogRef}
       id={DIALOG_ID}
       className="pek-timetable-modal"
+      data-motion-managed=""
       data-closing={closing ? '' : undefined}
       onTransitionEnd={(event) => {
         if (closing && event.target === event.currentTarget && event.propertyName === 'opacity') onClosed();
