@@ -3,7 +3,8 @@ import {requireApprovedUser,sendJson,normalizeRole} from '../server/api/_securit
 import {getCatalog,getBatch,getTeamBatch,listPublishedWeeks,PekSourceError,pekErrorCode} from '../server/api/_pekSource.mjs';
 
 import {authorizedPublishers,isPublisher,sharedList,sharedRead,publishShared} from '../server/api/_pekShared.mjs';
-import {runtimeTimetableDrive} from '../server/api/_pekDriveCache.mjs';
+import {runtimeTimetableDrive,runtimePrivateTimetableArchive} from '../server/api/_pekDriveCache.mjs';
+import {privateArchivePending,runPrivateArchive} from '../server/api/_pekPrivateArchive.mjs';
 const driveCache=()=>runtimeTimetableDrive().catch(()=>null);
 
 const limits=new Map(),TTL=15*60*1000;
@@ -43,13 +44,17 @@ export default async function handler(req,res){
     // Authenticate and scope before any source request. No data or token is
     // forwarded to the upstream source; the adapter only uses school IDs.
     const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
-    if(!body||!['catalog','batch','team-batch','published-weeks','shared-list','shared-read','shared-publish'].includes(body.action))return sendJson(res,400,{error:'Thao tác không hợp lệ.'});
+    if(!body||!['catalog','batch','team-batch','published-weeks','shared-list','shared-read','shared-publish','private-archive'].includes(body.action))return sendJson(res,400,{error:'Thao tác không hợp lệ.'});
+    if(body.action==='private-archive'){
+      stage='private-archive';limit(context.user.id,body.action);
+      return sendJson(res,200,await runPrivateArchive(context,normalizeRole,runtimePrivateTimetableArchive));
+    }
     if(body.action==='shared-list'||body.action==='shared-read'){
       stage='shared-read';
       secret(); // require the configured service role; do not silently read a private subset
       limit(context.user.id,body.action);
       const ids=await authorizedPublishers(context.adminClient,normalizeRole);
-      if(body.action==='shared-list')return sendJson(res,200,{rows:await sharedList(context.adminClient,ids),canPublish:isPublisher(context.role)});
+      if(body.action==='shared-list')return sendJson(res,200,{rows:await sharedList(context.adminClient,ids),canPublish:isPublisher(context.role),privateArchivePending:privateArchivePending(context.role)});
       return sendJson(res,200,await sharedRead(context.adminClient,ids,body.id,await driveCache()));
     }
     // The shared copy is published only by Admin/TTCM. Teacher accounts read
@@ -96,5 +101,6 @@ export default async function handler(req,res){
     return sendJson(res,status,{error:message,code});
   }
 }
+
 
 

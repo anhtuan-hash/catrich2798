@@ -28,7 +28,7 @@ export function unpackSnapshot(id,bytes,secret){
   return validateSnapshot(JSON.parse(raw.toString('utf8')));
 }
 const signal=()=>AbortSignal.timeout(8000);
-export function createTimetableDriveCache({getConnection,ensureFolder,driveFetch,uploadFile,fetchImpl=fetch,secret}){
+export function createTimetableDriveCache({getConnection,ensureFolder,driveFetch,uploadFile,fetchImpl=fetch,secret,rootName=ROOT_NAME}){
   let folderCache=null;
   const writes=new Map();
   async function connection(){
@@ -38,7 +38,7 @@ export function createTimetableDriveCache({getConnection,ensureFolder,driveFetch
     if(folderCache?.connectionId===connection.id&&Date.now()-folderCache.at<300000)return {folder:folderCache.folder,accessToken};
     // Dedicated private folder under the connected owner's My Drive root,
     // never the shared teaching resource folder.
-    const folder=await ensureFolder(accessToken,ROOT_NAME,'root');
+    const folder=await ensureFolder(accessToken,rootName,'root');
     if(!/^[A-Za-z0-9_-]+$/.test(folder))throw Error('Invalid folder');
     const info=await driveFetch(API+'/files/'+encodeURIComponent(folder)+'?fields=id,ownedByMe,trashed,mimeType,permissions(type,role)',accessToken,{signal:signal()});
     if(info.mimeType!=='application/vnd.google-apps.folder'||!privateOwned(info))throw Error('Drive folder is not private and owner-only');
@@ -92,4 +92,15 @@ export async function runtimeTimetableDrive(){
     runtime=createTimetableDriveCache({...helpers,secret:process.env.GOOGLE_OAUTH_STATE_SECRET});
   }
   return runtime;
+}
+
+
+// Separate folder and owner-bound key domain. An archive cannot be opened
+// by the shared timetable cache even if the snapshot ID is known.
+export async function runtimePrivateTimetableArchive(owner){
+  const secret=process.env.GOOGLE_OAUTH_STATE_SECRET;
+  if(process.env.PEK_TIMETABLE_DRIVE_ENABLED==='false'||!secret||!idOk(owner))return null;
+  const helpers=await import('./_googleDrive.js');
+  const ownerKey=crypto.createHmac('sha256',secret).update('brian-pek-private-archive-v1:'+owner).digest('hex');
+  return createTimetableDriveCache({...helpers,secret:ownerKey,rootName:'BRIAN_PEK_TKB_OWNER_ARCHIVE_V1'});
 }

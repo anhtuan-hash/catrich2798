@@ -13,6 +13,7 @@ const dateTime=(v,language)=>new Date(v).toLocaleString(language==='vi'?'vi-VN':
 const historyOrder=sharedHistoryOrder;
 const sharedCache=createSharedCache({storage:indexedSnapshotStorage,validate:validateSnapshot});
 let cacheOwner=null;
+const privateArchiveAttempted=new Set();
 supabase?.auth.onAuthStateChange((event,session)=>{
   const next=session?.user?.id||null;
   if(event==='SIGNED_OUT'||(cacheOwner&&cacheOwner!==next)) {
@@ -56,6 +57,12 @@ function TimetablePanel({currentUser,language='vi',embedded=false,modal=false}){
     const res=await fetch('/api/gateway?handler=pek-timetable-sync',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth.session.access_token},body:JSON.stringify(body),signal,cache:'no-store'});
     const result=await res.json().catch(()=>null);
     if(!res.ok||!result)throw new Error(result?.error||t('Không thể kết nối Brian.','Could not connect to Brian.'));
+    // The separately authenticated, one-time maintenance request is never
+    // part of a timetable read or its UI loading state.
+    if(body.action==='shared-list'&&result.privateArchivePending===true&&!privateArchiveAttempted.has(owner)){
+      privateArchiveAttempted.add(owner);
+      request({action:'private-archive'}).catch(()=>privateArchiveAttempted.delete(owner));
+    }
     return result;
   }
   async function rows(signal,force=false){
@@ -219,5 +226,6 @@ function TimetablePanel({currentUser,language='vi',embedded=false,modal=false}){
     </>}
   </section>;
 }
+
 
 
