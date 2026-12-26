@@ -53,3 +53,22 @@ assert.deepEqual(calls,{list:7,read:5});
 const broken=createSharedCache({storage:{get:async()=>{throw Error('blocked')},put:async()=>{throw Error('quota')}},validate});
 assert.equal((await broken.read('teacher','past',request)).payload.week,'past');
 console.log('PASS: concurrent sharing, repeated opens, week caching, reload, expiry, revocation, account separation, cancellation, failure and logout.');
+
+// Two independent tabs must authenticate separately, but one network payload
+// read is sufficient after cross-tab locking and IndexedDB write.
+const crossDisk=new Map(),locks=new Map();let crossReads=0,crossLists=0;
+const lock=(owner,id,work)=>{const k=owner+':'+id;const p=(locks.get(k)||Promise.resolve()).catch(()=>{}).then(work);locks.set(k,p);return p;};
+const crossStorage={get:async(owner,id)=>crossDisk.get(owner+':'+id),put:async(owner,id,value)=>crossDisk.set(owner+':'+id,value)};
+let revisionDate='2026-12-26T00:00:00Z',allow=true;
+const crossReq=async body=>{if(body.action==='shared-list'){crossLists++;return {rows:allow?[{id:'same',week_id:'1',week_label:'Week',exported_at:revisionDate,teams_complete:true}]:[]};}
+  crossReads++;return {id:'same',payload:{week:{id:'1',name:'Week'},exportedAt:revisionDate,teamsComplete:true}};};
+const cfg={storage:crossStorage,lock,validate,now:()=>now};
+const tabA=createSharedCache(cfg),tabB=createSharedCache(cfg);
+await Promise.all([tabA.read('owner','same',crossReq),tabB.read('owner','same',crossReq)]);
+assert.equal(crossReads,1);assert.equal(crossLists,2);
+revisionDate='2026-12-26T01:00:00Z';tabB.invalidate('owner');
+assert.equal((await tabB.read('owner','same',crossReq)).payload.exportedAt,revisionDate);
+assert.equal(crossReads,2);
+allow=false;tabA.invalidate('owner');await assert.rejects(tabA.read('owner','same',crossReq),/unavailable/);
+assert.equal(crossReads,2);
+console.log('PASS: two-tab payload single-flight, independent authorization, exact revision validation and revocation.');

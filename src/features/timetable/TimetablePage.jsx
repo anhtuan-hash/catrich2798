@@ -13,11 +13,24 @@ const dateTime=(v,language)=>new Date(v).toLocaleString(language==='vi'?'vi-VN':
 const historyOrder=sharedHistoryOrder;
 const sharedCache=createSharedCache({storage:indexedSnapshotStorage,validate:validateSnapshot});
 let cacheOwner=null;
-const privateArchiveAttempted=new Set();
+let sharedChannel=null;
+try{
+  if(typeof BroadcastChannel!=='undefined'){
+    sharedChannel=new BroadcastChannel('brian-tkb-v3');
+    sharedChannel.onmessage=({data})=>{
+      // Cross-tab signals never authorize access or contain snapshot data.
+      // Catalog refresh retains the existing authenticated checks.
+      if(data?.type==='catalog-changed'&&data.owner===cacheOwner)sharedCache.invalidate(cacheOwner);
+      if(data?.type==='session-changed')Promise.resolve(sharedCache.clear()).catch(()=>{});
+    };
+  }
+}catch{/* Unsupported/private browser mode retains prior cache behavior. */}
+const notifyCache=message=>{try{sharedChannel?.postMessage(message);}catch{/* optional */}};
 supabase?.auth.onAuthStateChange((event,session)=>{
   const next=session?.user?.id||null;
   if(event==='SIGNED_OUT'||(cacheOwner&&cacheOwner!==next)) {
     Promise.resolve(sharedCache.clear()).catch(()=>{});
+    notifyCache({type:'session-changed'});
   }
   cacheOwner=next;
 });
@@ -57,12 +70,6 @@ function TimetablePanel({currentUser,language='vi',embedded=false,modal=false}){
     const res=await fetch('/api/gateway?handler=pek-timetable-sync',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth.session.access_token},body:JSON.stringify(body),signal,cache:'no-store'});
     const result=await res.json().catch(()=>null);
     if(!res.ok||!result)throw new Error(result?.error||t('Không thể kết nối Brian.','Could not connect to Brian.'));
-    // The separately authenticated, one-time maintenance request is never
-    // part of a timetable read or its UI loading state.
-    if(body.action==='shared-list'&&result.privateArchivePending===true&&!privateArchiveAttempted.has(owner)){
-      privateArchiveAttempted.add(owner);
-      request({action:'private-archive'}).catch(()=>privateArchiveAttempted.delete(owner));
-    }
     return result;
   }
   async function rows(signal,force=false){
@@ -130,6 +137,7 @@ function TimetablePanel({currentUser,language='vi',embedded=false,modal=false}){
       const row=await request({action:'shared-publish',snapshot},signal);
       chosen={id:row.id,payload:snapshot};
       sharedCache.invalidate(owner);
+      notifyCache({type:'catalog-changed',owner});
     }
     if(signal?.aborted||!alive.current)return;
     if(!quiet){show(chosen.payload,chosen.id,true);setLastCheck(snapshot.exportedAt);}
