@@ -477,3 +477,14 @@ html[data-motion-enabled="true"] dialog[data-motion-managed][data-closing]::back
 /* A custom preset may disable an individual slot while keeping others active. */
 html[data-motion-interaction="none"] body :is(button,a[href],summary,[role="button"],[role="tab"],[role="switch"],[role="menuitem"],[role="option"]) {transition:none!important;}
 html[data-motion-page="none"] body #bes-main-content {animation:none!important;}
+
+/* TTCM owns its launch animation. Only semantic controls get regular press feedback. */
+@media (prefers-reduced-motion:no-preference){
+ html[data-motion-enabled="true"][data-motion-interaction="fluid-press"]:not([data-motion-reduced="true"]) body .ttcm-app-page :is(button,a[href],summary,[role="button"],[role="tab"],[role="menuitem"]):not(:disabled,[aria-disabled="true"],[data-motion-no-press],[data-motion-managed],[aria-hidden="true"]):not(#gm-fluid-control-a#gm-fluid-control-b){
+   transition-property:scale,translate,color,background-color,border-color !important;
+   transition-duration:var(--gm-fast,135ms) !important;
+   transition-timing-function:var(--gm-ease,cubic-bezier(.16,1,.3,1)) !important;
+ }
+ html[data-motion-enabled="true"][data-motion-interaction="fluid-press"]:not([data-motion-reduced="true"]) body .ttcm-app-page :is(button,a[href],summary,[role="button"],[role="tab"],[role="menuitem"]):not(:disabled,[aria-disabled="true"],[data-motion-no-press],[data-motion-managed],[aria-hidden="true"]):not(#gm-fluid-control-a#gm-fluid-control-b):active{scale:var(--gm-press-scale,.965)!important;translate:0 0!important}
+}
+

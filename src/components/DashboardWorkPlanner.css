@@ -435,3 +435,9 @@
     scroll-behavior:auto!important;
   }
 }
+
+/* Empty schedules should never reserve the same vertical space as a busy agenda. */
+.app-shell[data-route="dashboard"] .bwp.bwp-quiet-day .bwp-empty{min-height:76px!important;padding:12px!important}
+.app-shell[data-route="dashboard"] .bwp.bwp-quiet-day .bwp-main{min-height:0!important;align-self:start!important;height:auto!important}
+.app-shell[data-route="dashboard"] .bwp.bwp-quiet-day .bwp-agenda{min-height:0!important;max-height:none!important;overflow:visible!important;scrollbar-gutter:auto}
+

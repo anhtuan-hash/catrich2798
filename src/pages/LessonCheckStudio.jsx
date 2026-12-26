@@ -819,7 +819,8 @@ export default function LessonCheckStudio({ language = 'vi', currentUser, hueEdi
       if (gradeFilter !== 'all' && String(item.grade || '') !== gradeFilter) return false;
       if (unitFilter !== 'all' && String(item.unitNo || '') !== unitFilter) return false;
       if (focusFilter === 'skills' && !['reading','listening','speaking'].includes(item.focusArea)) return false;
-      if (!['all','skills'].includes(focusFilter) && item.focusArea !== focusFilter) return false;
+      if (focusFilter === 'other' && ['vocabulary','grammar','reading','listening','speaking'].includes(item.focusArea)) return false;
+      if (!['all','skills','other'].includes(focusFilter) && item.focusArea !== focusFilter) return false;
       if (statusFilter === 'pending' && !pending) return false;
       if (statusFilter === 'ready' && !open) return false;
       if (statusFilter === 'favorites' && !favoriteSet.has(item.id)) return false;
@@ -1495,8 +1496,8 @@ export default function LessonCheckStudio({ language = 'vi', currentUser, hueEdi
             </div>
             <div className="lcs-hero-statline" aria-label={isVi ? 'Thống kê kho hoạt động' : 'Activity library statistics'}>
               <span><Gamepad2 size={14}/><b>{activities.length}</b>{isVi ? 'hoạt động' : 'activities'}</span>
-              <span className="is-vocabulary"><BookOpen size={14}/><b>{focusCounts.vocabulary}</b>Vocabulary</span>
-              <span className="is-grammar"><Layers3 size={14}/><b>{focusCounts.grammar}</b>Grammar</span>
+              <span className="is-vocabulary"><BookOpen size={14}/><b>{focusCounts.vocabulary}</b>{isVi ? 'Từ vựng' : 'Vocabulary'}</span>
+              <span className="is-grammar"><Layers3 size={14}/><b>{focusCounts.grammar}</b>{isVi ? 'Ngữ pháp' : 'Grammar'}</span>
               <span className="is-skills"><MonitorPlay size={14}/><b>{focusCounts.skills}</b>{isVi ? 'Kỹ năng' : 'Skills'}</span>
             </div>
             <div className="lcs-assessment-launchers">
@@ -1771,13 +1772,16 @@ export default function LessonCheckStudio({ language = 'vi', currentUser, hueEdi
               <Grid2X2 size={18} /><strong>{isVi ? 'Tất cả' : 'All'}</strong><span>{activities.length}</span>
             </button>
             <button type="button" className={focusFilter === 'vocabulary' && statusFilter === 'all' ? 'is-active is-vocabulary' : 'is-vocabulary'} onClick={() => { setFocusFilter('vocabulary'); setStatusFilter('all'); setShowAccessQueue(false); }}>
-              <BookOpen size={18} /><strong>Vocabulary</strong><span>{focusCounts.vocabulary}</span>
+              <BookOpen size={18} /><strong>{isVi ? 'Từ vựng' : 'Vocabulary'}</strong><span>{focusCounts.vocabulary}</span>
             </button>
             <button type="button" className={focusFilter === 'grammar' && statusFilter === 'all' ? 'is-active is-grammar' : 'is-grammar'} onClick={() => { setFocusFilter('grammar'); setStatusFilter('all'); setShowAccessQueue(false); }}>
-              <Layers3 size={18} /><strong>Grammar</strong><span>{focusCounts.grammar}</span>
+              <Layers3 size={18} /><strong>{isVi ? 'Ngữ pháp' : 'Grammar'}</strong><span>{focusCounts.grammar}</span>
             </button>
             <button type="button" className={focusFilter === 'skills' && statusFilter === 'all' ? 'is-active is-skills' : 'is-skills'} onClick={() => { setFocusFilter('skills'); setStatusFilter('all'); setShowAccessQueue(false); }}>
               <MonitorPlay size={18} /><strong>{isVi ? 'Kỹ năng' : 'Skills'}</strong><span>{focusCounts.skills}</span>
+            </button>
+            <button type="button" className={focusFilter==='other'&&statusFilter==='all'?'is-active':''} onClick={()=>{setFocusFilter('other');setStatusFilter('all');setShowAccessQueue(false);}}>
+              <Grid2X2 size={18}/><strong>{isVi?'Khác':'Other'}</strong><span>{focusCounts.other}</span>
             </button>
             <button
               type="button"
@@ -1883,6 +1887,7 @@ export default function LessonCheckStudio({ language = 'vi', currentUser, hueEdi
             <option value="vocabulary">Vocabulary</option>
             <option value="grammar">Grammar</option>
             <option value="skills">{isVi ? 'Kỹ năng' : 'Skills'}</option>
+            <option value="other">{isVi ? 'Khác' : 'Other'}</option>
             <option value="reading">Reading</option>
             <option value="listening">Listening</option>
             <option value="speaking">Speaking</option>
@@ -2220,3 +2225,4 @@ export default function LessonCheckStudio({ language = 'vi', currentUser, hueEdi
     </div>
   );
 }
+

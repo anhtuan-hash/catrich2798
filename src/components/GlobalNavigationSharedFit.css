@@ -44,3 +44,11 @@
 }
 
 /* Narrow/mobile navigation remains under its existing responsive owner. */
+
+@media (min-width:821px){
+ html body #root#root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav > .brian-nav__primary {flex:1 1 0!important;min-width:0!important;}
+ html body #root#root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav > :is(.brian-nav__brand,.brian-nav__actions){flex-shrink:0!important;}
+ html body #root#root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav > .brian-nav__primary[data-av-nav-overflow=true]{scrollbar-width:thin!important;}
+ html body #root#root#root#root .app-shell[data-route] .bes-top-chrome .brian-nav > .brian-nav__primary[data-av-nav-overflow=true]::-webkit-scrollbar{display:block!important;height:3px!important;}
+}
+

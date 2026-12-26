@@ -66,9 +66,13 @@ export default function GlobalNavigationSharedFit({ route, mobile = false }) {
     let mutationObserver = null;
     let resizeObserver = null;
     let rootObserver = null;
+    let lastFitSignature = "";
 
     const fit = () => {
       if (!nav?.isConnected || !rail?.isConnected || rail.clientWidth === 0) return;
+      const signature=[nav.clientWidth,rail.clientWidth,nav.querySelector('.brian-nav__actions')?.offsetWidth,rail.textContent,
+        rail.querySelector('.is-active,[aria-current="page"]')?.textContent].join('|');
+      if(signature===lastFitSignature)return;
       let fits = false;
       for (const density of DENSITIES) {
         applyDensity(nav, rail, density);
@@ -79,6 +83,7 @@ export default function GlobalNavigationSharedFit({ route, mobile = false }) {
         }
       }
       rail.dataset.avNavOverflow = fits ? 'false' : 'true';
+      lastFitSignature=[nav.clientWidth,rail.clientWidth,nav.querySelector('.brian-nav__actions')?.offsetWidth,rail.textContent,rail.querySelector('.is-active,[aria-current="page"]')?.textContent].join('|');
       if (fits) {
         // Drop residual scroll offsets from the previously selected route.
         if (rail.scrollLeft !== 0) rail.scrollLeft = 0;
@@ -113,6 +118,7 @@ export default function GlobalNavigationSharedFit({ route, mobile = false }) {
       resizeObserver?.disconnect();
       nav = nextNav;
       rail = nextRail;
+      lastFitSignature="";
       mutationObserver = new MutationObserver(schedule);
       mutationObserver.observe(rail, {
         childList: true,
@@ -155,3 +161,4 @@ export default function GlobalNavigationSharedFit({ route, mobile = false }) {
 
   return null;
 }
+

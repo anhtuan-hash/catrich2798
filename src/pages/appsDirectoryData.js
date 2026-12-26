@@ -53,7 +53,13 @@ export const copy = {
   },
 };
 
-export function titleOf(item, language) { return language === 'vi' ? item.titleVi || item.title : item.title; }
+export function titleOf(item, language) {
+  const title=language === 'vi' ? item.titleVi || item.title : item.title;
+  if(item?.externalUrl&&/^https?:\/\//i.test(String(title||''))){
+    try{return new URL(title).hostname.replace(/^www\./i,'');}catch{/* keep original label */}
+  }
+  return title;
+}
 export function descOf(item, language) { return language === 'vi' ? item.descVi || item.desc : item.desc; }
 export function statusOf(item, language) {
   if (item?.shared || item?.externalUrl) return language === 'vi' ? item.statusVi || item.status || 'Ứng dụng' : item.status || item.statusVi || 'Application';
@@ -118,3 +124,4 @@ export function lockedFor(item, currentUser) {
   if (item.route) return !hasRouteAccess(currentUser, item.route, item);
   return !hasToolAccess(currentUser, item.slug);
 }
+

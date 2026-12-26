@@ -32,9 +32,9 @@ export default function HomeroomApplicationShell({ active, language = 'vi', work
     return () => { cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener('resize',measure); };
   },[]);
   useEffect(() => { if(scrollRef.current) scrollRef.current.scrollTop=0; },[active,workspace?.id]);
-  return <div ref={shellRef} className="hrs-shell hrs-grouped" data-section={active}>
+  return <div ref={shellRef} className="hrs-shell hrs-grouped" data-section={active} style={active==='overview'?{height:'auto',maxHeight:'none'}:undefined}>
     {navigation}
-    <div className="hrs-main" ref={scrollRef}>
+    <div className="hrs-main" ref={scrollRef} style={active==='overview'?{maxHeight:'none',height:'auto',overflow:'visible'}:undefined}>
       <header className="hrs-page-heading">
         <div><h2>{label || (vi ? 'Không gian chủ nhiệm' : 'Homeroom studio')}{active === 'attendance' ? <span className="hra-class-title"> {vi ? 'lớp' : 'class'} {workspace?.classProfile?.className || ''}</span> : null}</h2></div>
         {active !== 'overview' ? <span className="hrs-year">{workspace?.classProfile?.schoolYear || '—'}</span> : null}
@@ -43,3 +43,4 @@ export default function HomeroomApplicationShell({ active, language = 'vi', work
     </div>
   </div>;
 }
+

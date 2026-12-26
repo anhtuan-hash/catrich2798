@@ -266,6 +266,39 @@ export async function resetLauncherConfigToCloud(itemIds = []) {
   return saveLauncherConfigToCloud(createDefaultLauncherConfig(itemIds), itemIds);
 }
 
+// Share one realtime channel across launcher views. Closing one view must not
+// disconnect the other views or register callbacks on an already joined channel.
+const launcherSubscribers = new Set();
+let launcherChannel = null;
+let launcherChannelEpoch = 0;
+let launcherTeardown = null;
+
+function ensureLauncherChannel() {
+  if (!isSupabaseConfigured || !supabase || launcherChannel || launcherTeardown) return;
+  const epoch = ++launcherChannelEpoch;
+  try {
+    const channel = supabase.channel('bes-launcher-settings-v1085-'+epoch);
+    launcherChannel = channel;
+    channel.on('postgres_changes', {
+      event: '*', schema: 'public', table: 'bes_launcher_settings',
+      filter: `id=eq.${LAUNCHER_CLOUD_ROW_ID}`,
+    }, (payload) => {
+      if (launcherChannel !== channel) return;
+      const decoded = decodeConfig(payload?.new?.config);
+      if (!decoded) return;
+      // Each subscriber normalizes against its own permitted item catalog.
+      // The raw cloud configuration is preserved in local storage.
+      persistLocal(normalizeLauncherConfig(decoded));
+      launcherSubscribers.forEach(notify => notify(decoded));
+    }).subscribe();
+  } catch (error) {
+    console.warn('[Launcher] realtime subscription unavailable', error);
+    const failed = launcherChannel;
+    launcherChannel = null;
+    if (failed) Promise.resolve(supabase.removeChannel(failed)).catch(()=>{});
+  }
+}
+
 export function subscribeLauncherConfig(callback, itemIds = []) {
   if (typeof window === 'undefined') return () => {};
   const safeCallback = (raw) => {
@@ -278,33 +311,20 @@ export function subscribeLauncherConfig(callback, itemIds = []) {
   };
   window.addEventListener(LAUNCHER_UPDATED_EVENT, localHandler);
   window.addEventListener('storage', storageHandler);
-
-  let channel = null;
-  if (isSupabaseConfigured && supabase) {
-    try {
-      channel = supabase
-        .channel('bes-launcher-settings-v1085')
-        .on('postgres_changes', {
-          event: '*', schema: 'public', table: 'bes_launcher_settings', filter: `id=eq.${LAUNCHER_CLOUD_ROW_ID}`,
-        }, (payload) => {
-          const decoded = decodeConfig(payload?.new?.config);
-          if (!decoded) return;
-          const normalized = normalizeLauncherConfig(decoded, itemIds);
-          persistLocal(normalized);
-          safeCallback(normalized);
-        })
-        .subscribe();
-    } catch (error) {
-      console.warn('[Launcher] realtime subscription unavailable', error);
-      channel = null;
-    }
-  }
-
+  launcherSubscribers.add(safeCallback);
+  ensureLauncherChannel();
   return () => {
     window.removeEventListener(LAUNCHER_UPDATED_EVENT, localHandler);
     window.removeEventListener('storage', storageHandler);
-    if (channel && supabase) {
-      try { supabase.removeChannel(channel); } catch { /* cleanup is best effort */ }
+    launcherSubscribers.delete(safeCallback);
+    if (!launcherSubscribers.size && launcherChannel) {
+      const channel = launcherChannel;
+      launcherChannel = null;
+      launcherTeardown = Promise.resolve(supabase.removeChannel(channel)).catch(()=>{}).finally(()=>{
+        launcherTeardown = null;
+        if (launcherSubscribers.size) ensureLauncherChannel();
+      });
     }
   };
 }
+

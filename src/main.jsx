@@ -102,18 +102,14 @@ bootRuntimeCore().catch((error) => console.warn('[RuntimeCore] boot failed', err
 const PRELOAD_RECOVERY_KEY = 'bes-vite-preload-recovery-v1086';
 if (typeof window !== 'undefined') {
   window.addEventListener('vite:preloadError', (event) => {
-    event.preventDefault();
     let shouldReload = true;
     try {
       const lastReload = Number(window.sessionStorage.getItem(PRELOAD_RECOVERY_KEY) || 0);
       shouldReload = !lastReload || Date.now() - lastReload > 30000;
       if (shouldReload) window.sessionStorage.setItem(PRELOAD_RECOVERY_KEY, String(Date.now()));
     } catch { /* reload once even when storage is unavailable */ }
-    if (shouldReload) window.location.reload();
+    if (shouldReload) { event.preventDefault(); window.location.reload(); }
   });
-  window.setTimeout(() => {
-    try { window.sessionStorage.removeItem(PRELOAD_RECOVERY_KEY); } catch { /* optional */ }
-  }, 8000);
 }
 
 const Home = lazy(() => import('./pages/Home.jsx'));
@@ -968,3 +964,4 @@ createRoot(document.getElementById('root')).render(
     {SandboxEntry ? <Suspense fallback={<RouteFallback language="vi" />}><SandboxEntry><App /></SandboxEntry></Suspense> : <App />}
   </AppErrorBoundary>,
 );
+

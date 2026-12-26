@@ -214,3 +214,12 @@
 }
 @media(max-width:840px){#root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-module-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:520px){#root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice .av-thpt-module-grid {grid-template-columns:minmax(0,1fr)!important}}
+
+
+/* A quiet day uses a shorter workspace; calendar and practice remain accessible. */
+@media(min-width:1251px){
+ #root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice.bwp-quiet-day .bwp-layout{--av-workspace-height:clamp(450px,52dvh,510px);}
+ #root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice.bwp-quiet-day .bwp-main{align-self:start!important;height:auto!important;overflow:visible!important}
+ #root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice.bwp-quiet-day .bwp-agenda{flex:0 0 auto!important;overflow:visible!important;scrollbar-gutter:auto}
+ #root .app-shell[data-route="dashboard"] #dashboard-calendar.bwp-with-practice.bwp-quiet-day .bwp-empty{min-height:76px!important}
+}

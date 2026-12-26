@@ -40,7 +40,7 @@ export default function MonthlyReportsInteractiveHero({month,onMonthChange,conte
      <label className="mr-studio-month"><CalendarDays/><span>{monthLabel(month)}</span><ChevronDown/><input ref={monthRef} type="month" aria-label="Chọn tháng báo cáo" value={month} onChange={e=>onMonthChange(e.target.value)}/></label>
      {contexts.length>1&&<label className="mr-studio-context">Tổ chuyên môn<select value={contextIndex} onChange={e=>onContextChange(Number(e.target.value))}>{contexts.map((item,index)=><option key={item.departmentHeadId+'-'+item.departmentId} value={index}>{item.departmentName}</option>)}</select></label>}
      <div className={'mr-studio-status-label is-'+status}><ShieldCheck/><strong>{STATUS[status]||status}</strong></div>
-     <div className="mr-studio-progress"><div className="mr-studio-ring" style={{'--mr-progress':percent+'%'}}><strong>{percent}%</strong></div><div><strong>{completion.completed||0}/{completion.total||0}</strong><small>Mục bắt buộc hoàn thành</small><div className="mr-studio-track" role="progressbar" aria-label="Tiến độ báo cáo" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><i style={{width:percent+'%'}}/></div></div></div>
+     <div className="mr-studio-progress"><div className="mr-studio-ring" style={{'--mr-progress':percent+'%'}}><strong>{percent}%</strong></div><div><strong>{completion.completed||0}/{completion.total||0}</strong><small>Tiêu chí bắt buộc đã hoàn thành (không phải số trang)</small><div className="mr-studio-track" role="progressbar" aria-label="Tiến độ báo cáo" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><i style={{width:percent+'%'}}/></div></div></div>
      {deadline&&<div className="mr-studio-deadline">{deadline}</div>}
      <div className="mr-studio-actions">
        <button type="button" className="mr-studio-preview" onClick={onPreview}><Eye/> Xem báo cáo</button>
@@ -50,3 +50,4 @@ export default function MonthlyReportsInteractiveHero({month,onMonthChange,conte
    </aside>
  </>;
 }
+

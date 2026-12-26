@@ -8,6 +8,7 @@ import './week-focus.css';
 export default function WeekFocus({data,kind,current,slots,mode,day,setDay,todayDay,language='vi',modal=false}){
  const vi=language==='vi',t=(a,b)=>vi?a:b;
  const [teacherFilter,setTeacherFilter]=useState('');
+ const [showEmptyTeachers,setShowEmptyTeachers]=useState(false);
  const classes=useMemo(()=>new Set(data.entities.filter(e=>e.kind==='class').map(e=>e.name)),[data]);
  const grouped=useMemo(()=>{
   const result=new Map();
@@ -22,6 +23,7 @@ export default function WeekFocus({data,kind,current,slots,mode,day,setDay,today
   return result;
  },[data,kind,current,slots,classes]);
  const get=(d,s)=>grouped.get(d+s)||[];
+ const visibleTeam=(d,s)=>get(d,s).filter(g=>teacherFilter!==''?String(g.index)===teacherFilter:showEmptyTeachers||g.groups.length>0);
  const total=(d,s)=>kind==='team'?get(d,s).reduce((n,g)=>n+countPeriods(g.groups),0):countPeriods(get(d,s));
  const dayName=d=>vi?'T'+d:['Mon','Tue','Wed','Thu','Fri','Sat'][d-2];
  const fullDay=d=>vi?['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][d-2]:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d-2];
@@ -46,13 +48,14 @@ export default function WeekFocus({data,kind,current,slots,mode,day,setDay,today
   <div className="wf-detail">
    <div className="wf-focus-date">{modal&&selectedDate?<><strong>{String(selectedDate.getUTCDate()).padStart(2,'0')}</strong><b>{fullDay(day)} · {t('Tháng','Month')} {selectedDate.getUTCMonth()+1}</b></>:<><strong>{dayName(day)}</strong><b>{date(day)}</b></>}<span>{t('Chi tiết ngày','Day detail')}</span></div>
    <div className="wf-detail-body">
-    {kind==='team'&&<div className="wf-team-filter"><strong>{current?.name}</strong><select aria-label={t('Lọc giáo viên','Filter teacher')} value={teacherFilter} onChange={e=>setTeacherFilter(e.target.value)}><option value="">{t('Tất cả giáo viên','All teachers')}</option>{current?.columns.map((name,i)=><option key={i} value={String(i)}>{name}</option>)}</select></div>}
+    {kind==='team'&&<div className="wf-team-filter"><strong>{current?.name}</strong><label className="wf-show-empty"><input type="checkbox" checked={showEmptyTeachers} onChange={e=>setShowEmptyTeachers(e.target.checked)}/>{t('Hiện GV không có tiết','Show teachers without lessons')}</label><select aria-label={t('Lọc giáo viên','Filter teacher')} value={teacherFilter} onChange={e=>setTeacherFilter(e.target.value)}><option value="">{t('Tất cả giáo viên','All teachers')}</option>{current?.columns.map((name,i)=><option key={i} value={String(i)}>{name}</option>)}</select></div>}
     <div className="wf-detail-sessions">
     {['S','C'].map(s=><section key={s} className="wf-detail-session"><h3>{sessionIcon(s)} {sessionName(s)} <small>({countText(kind==='team'&&teacherFilter!==''?countPeriods(get(day,s).find(g=>String(g.index)===teacherFilter)?.groups||[]):total(day,s))})</small></h3>
-    {kind==='team'?<div className="wf-roster">{get(day,s).filter(g=>teacherFilter===''||String(g.index)===teacherFilter).map(g=><div className="wf-teacher" key={g.index}><strong>{g.name}</strong><div>{g.groups.length?g.groups.map(x=>chip(x)):<span className="wf-empty">{t('Không có tiết','No lessons')}</span>}</div></div>)}</div>:<div className="wf-lessons">{get(day,s).length?get(day,s).map(g=>chip(g)):<span className="wf-empty">{t('Không có tiết','No lessons')}</span>}{get(day,s).length>0&&freePeriods(get(day,s),s).length>0&&<p className="wf-free">{t('Tiết trống','Free periods')}: {freePeriods(get(day,s),s).join(', ')}</p>}</div>}
+    {kind==='team'?<div className="wf-roster">{visibleTeam(day,s).map(g=><div className="wf-teacher" key={g.index}><strong>{g.name}</strong><div>{g.groups.length?g.groups.map(x=>chip(x)):<span className="wf-empty">{t('Không có tiết','No lessons')}</span>}</div></div>)}{!visibleTeam(day,s).length&&<span className="wf-empty">{t('Không có tiết','No lessons')}</span>}</div>:<div className="wf-lessons">{get(day,s).length?get(day,s).map(g=>chip(g)):<span className="wf-empty">{t('Không có tiết','No lessons')}</span>}{get(day,s).length>0&&freePeriods(get(day,s),s).length>0&&<p className="wf-free">{t('Tiết trống','Free periods')}: {freePeriods(get(day,s),s).join(', ')}</p>}</div>}
     </section>)}
     </div>
    </div>
   </div>
  </div>;
 }
+

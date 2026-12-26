@@ -74,3 +74,18 @@ export function nextSharedVersion(list,previous,selectedId){
   const selected=list.find(r=>r.id===selectedId);
   return !selected||selectedId===previousLatest?.id?latest:selected;
 }
+
+// Choose the latest saved revision of the week containing the local date.
+export function currentSharedVersion(list, date=todayKey()){
+  const sorted=[...list].sort(sharedHistoryOrder);
+  return sorted.find(row=>{
+    const start=dateKey(dateAt(row.week_label,2)),end=dateKey(dateAt(row.week_label,7));
+    return start&&end&&start<=date&&date<=end;
+  })||null;
+}
+export function defaultSharedVersion(list,date=todayKey()){
+  const sorted=[...list].sort(sharedHistoryOrder);
+  return currentSharedVersion(sorted,date)||sorted.find(row=>{
+    const start=dateKey(dateAt(row.week_label,2));return start&&start<=date;
+  })||sorted.find(row=>row.week_id===sorted[sorted.length-1]?.week_id);
+}
