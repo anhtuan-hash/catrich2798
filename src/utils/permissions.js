@@ -15,6 +15,7 @@ export const ROUTE_PERMISSION_IDS = {
   'knowledge-hub': 'route:knowledge-hub',
   dashboard: 'route:dashboard',
   'student-support': 'route:student-support',
+  'early-warning': 'route:early-warning',
   'work-hub': 'route:work-hub',
   'content-ecosystem': 'route:content-ecosystem',
   'assessment-core': 'route:assessment-core',
@@ -170,6 +171,13 @@ export const CORE_PERMISSION_ITEMS = [
     titleVi: 'Trung tâm Hỗ trợ Học sinh',
     desc: 'Review factual school signals and coordinate teacher-controlled student support workflows.',
     descVi: 'Xem tín hiệu thực tế và phối hợp quy trình hỗ trợ học sinh do giáo viên kiểm soát.',
+  },
+  {
+    id: ROUTE_PERMISSION_IDS['early-warning'],
+    type: 'content', section: 'content',
+    title: 'Early Warning & Learning Intervention', titleVi: 'Cảnh báo sớm & Can thiệp học tập',
+    desc: 'Teacher-reviewed English learning risk and intervention simulation.',
+    descVi: 'Rà soát nguy cơ học tập và lập kế hoạch can thiệp môn Tiếng Anh trên dữ liệu mô phỏng.',
   },
   {
     id: ROUTE_PERMISSION_IDS['work-hub'],
@@ -452,7 +460,7 @@ export function getRoutePermissionId(route) {
   if (route === 'news') return getToolPermissionId('news-reader');
   if (route === 'homeroom') return HOMEROOM_PERMISSION_ID;
   if (route === 'attendance') return ATTENDANCE_PERMISSION_IDS.quick;
-  if (route === 'dashboard' || route === 'student-support' || route === 'resource-library' || route === 'knowledge-hub' || route === 'work-hub' || route === 'assessment-core' || route === 'platform-readiness' || route === 'automation-center' || route === 'cloud-operations' || route === 'collaboration-hub' || route === 'data-governance' || route === 'app-vault' || route === 'qa' || route === 'attendance' || route === 'settings') return ROUTE_PERMISSION_IDS[route];
+  if (route === 'dashboard' || route === 'student-support' || route === 'early-warning' || route === 'resource-library' || route === 'knowledge-hub' || route === 'work-hub' || route === 'assessment-core' || route === 'platform-readiness' || route === 'automation-center' || route === 'cloud-operations' || route === 'collaboration-hub' || route === 'data-governance' || route === 'app-vault' || route === 'qa' || route === 'attendance' || route === 'settings') return ROUTE_PERMISSION_IDS[route];
   return '';
 }
 
@@ -463,6 +471,10 @@ export function hasRouteAccess(user, route, selectedTool = null) {
   if (!user) return false;
   if (route === 'weekly-practice') return isDepartmentLeaderRole(user.role);
   if (route === 'workspace') return workspacePilotAccess(user);
+  if (route === 'early-warning') {
+    const role = normalizeSystemRole(user.role, SYSTEM_ROLES.GUEST);
+    return user.approved !== false && [SYSTEM_ROLES.ADMIN, SYSTEM_ROLES.DEPARTMENT_HEAD, SYSTEM_ROLES.TEACHER].includes(role) && hasPermissionId(user, ROUTE_PERMISSION_IDS['early-warning']);
+  }
   if (isAdminRole(user.role)) return true;
   if (route === 'work-hub') return [SYSTEM_ROLES.DEPARTMENT_HEAD, SYSTEM_ROLES.TEACHER].includes(normalizeSystemRole(user.role, SYSTEM_ROLES.GUEST));
   if (route === 'admin' || route === 'app-vault') return false;

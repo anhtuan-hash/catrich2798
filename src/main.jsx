@@ -161,6 +161,7 @@ const BrianBombArena = lazy(() => import('./components/BrianBombArena/BrianBombA
 const BrianFamilyFeud = lazy(() => import('./components/BrianFamilyFeud/BrianFamilyFeud.jsx'));
 const BrianInstantTools = lazy(() => import('./components/BrianInstantTools/BrianInstantTools.jsx'));
 const StudentSupportCenter = lazy(() => import('./pages/StudentSupportCenter.jsx'));
+const EarlyWarningPage = lazy(() => import('./features/early-warning/EarlyWarningPage.jsx'));
 const KnowledgeHub = lazy(() => import('./pages/KnowledgeHub.jsx'));
 const PlatformReadiness = lazy(() => import('./pages/PlatformReadiness.jsx'));
 const CloudOperations = lazy(() => import('./pages/CloudOperations.jsx'));
@@ -175,7 +176,7 @@ const BoardLiveJoin = lazy(() => import('./pages/BoardLiveJoin.jsx'));
 const PhotoSlideshow = lazy(() => import('./pages/PhotoSlideshow.jsx'));
 const QuestJoin = lazy(() => import('./features/questatlas/QuestJoin.jsx'));
 
-const ROUTES = ['weekly-practice', 'workspace', 'home', 'apps', 'news', 'tools', 'homeroom', 'attendance', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'resources', 'library', 'resource-library', 'knowledge-hub', 'dashboard', 'work-hub', 'student-support', 'content-ecosystem', 'assessment-core', 'platform-readiness', 'automation-center', 'cloud-operations', 'collaboration-hub', 'data-governance', 'production-hardening', 'practice', 'qb-practice', 'qa', 'trash', 'contact', 'settings', 'login', 'register', 'admin', 'app-vault', 'gallery-create', 'setup'];
+const ROUTES = ['weekly-practice', 'workspace', 'home', 'apps', 'news', 'tools', 'homeroom', 'attendance', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'resources', 'library', 'resource-library', 'knowledge-hub', 'dashboard', 'work-hub', 'student-support', 'early-warning', 'content-ecosystem', 'assessment-core', 'platform-readiness', 'automation-center', 'cloud-operations', 'collaboration-hub', 'data-governance', 'production-hardening', 'practice', 'qb-practice', 'qa', 'trash', 'contact', 'settings', 'login', 'register', 'admin', 'app-vault', 'gallery-create', 'setup'];
 // Retain historical paths and their access checks, but show a recovery state
 // for entries that no longer have a mounted workspace.
 const UNAVAILABLE_ROUTES = new Set(['automation-center', 'collaboration-hub', 'content-ecosystem']);
@@ -244,6 +245,7 @@ const ROUTE_DESIGN_PROFILES = {
   workspace: { accent: '#A2242D', soft: '#FAF7EE', ink: '#173644' },
   dashboard: { accent: '#315FC4', soft: '#EAF3FF', ink: '#10264A' },
   'student-support': { accent: '#2F8F76', soft: '#E5F7F0', ink: '#173B31' },
+  'early-warning': { accent: '#16394C', soft: '#E8F1F4', ink: '#102C3A' },
   'assessment-core': { accent: '#315FC4', soft: '#EAF0FF', ink: '#14213D' },
   'platform-readiness': { accent: '#0F766E', soft: '#DFF7F4', ink: '#0C3B38' },
   'cloud-operations': { accent: '#167B68', soft: '#E4F6EF', ink: '#183F3C' },
@@ -601,6 +603,7 @@ function App() {
       'resource-library': ['Resource Library', 'Kho học liệu'], 'knowledge-hub': ['Smart Knowledge Library', 'Kho học liệu thông minh'],
       dashboard: ['Work Dashboard', 'Bảng điều hành'],
       'student-support': ['Student Support Center', 'Trung tâm Hỗ trợ Học sinh'],
+      'early-warning': ['Early Warning & Learning Intervention', 'Cảnh báo sớm & Can thiệp học tập'],
       'assessment-core': ['Question Bank', 'Ngân hàng câu hỏi'],
       'work-hub': ['Department Channel', 'Kênh TTCM'], 
       'platform-readiness': ['Platform Readiness', 'Sẵn sàng nền tảng'],
@@ -817,6 +820,7 @@ function App() {
             {canAccessRoute && currentRoute === 'dashboard' && currentUser && <WorkDashboard {...context} thptPracticeAllowed={Boolean(allTools.find(item => item.slug === 'thpt-practice-hub' && visibleForCurrentUser(item) && hasRouteAccess(currentUser, 'tool', item)))} />}
             {authReady && canAccessRoute && currentRoute === 'work-hub' && currentUser && <div id="ttcm-app-host" className="ttcm-app-host" />}
             {canAccessRoute && currentRoute === 'student-support' && currentUser && <StudentSupportCenter {...context} />}
+            {authReady && canAccessRoute && currentRoute === 'early-warning' && currentUser && <AppErrorBoundary scope="early-warning" label="Cảnh báo sớm & Can thiệp"><EarlyWarningPage key={currentUser.id||currentUser.email} {...context}/></AppErrorBoundary>}
             {canAccessRoute && currentRoute === 'assessment-core' && currentUser && (
               <AppErrorBoundary scope="question-bank" label={language === 'vi' ? 'Ngân hàng câu hỏi' : 'Question Bank'}>
                 <QuestionBank {...context} />
@@ -968,3 +972,4 @@ createRoot(document.getElementById('root')).render(
     {SandboxEntry ? <Suspense fallback={<RouteFallback language="vi" />}><SandboxEntry><App /></SandboxEntry></Suspense> : <App />}
   </AppErrorBoundary>,
 );
+
