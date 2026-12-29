@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {STUDENTS,CLASSES,LEVELS,GROUPS,filterStudents,summarize,computeRisk,mastery,defaultPlan,exportRows,readWorkspace} from '../src/features/early-warning/model.js';
+const classes={'10.1':26,'10.2':26,'10.3':26,'10.4':25,'10.5':25,'10.6':27,'10.7':26,'10.8':26,'10.9':27,'10.10':28,'10.11':28,'10.12':25,'11.1':27,'11.2':27,'11.3':27,'11.4':27,'11.5':17,'11.6':18};
+assert.equal(STUDENTS.length,458);
+assert.equal(new Set(STUDENTS.map(s=>s.id)).size,458);
+assert.equal(CLASSES.length,18);
+for(const [cls,n] of Object.entries(classes))assert.equal(filterStudents(STUDENTS,{cls}).length,n,cls);
+assert.equal(filterStudents(STUDENTS,{grade:'10'}).length,315);
+assert.equal(filterStudents(STUDENTS,{grade:'11'}).length,143);
+const m=summarize(STUDENTS);
+assert.deepEqual(m.levels,[79,160,173,46]);
+assert.equal(m.flagged,224);assert.equal(m.before,236);assert.equal(m.after,309);
+assert.equal(Math.round(m.pre*100),6249);assert.equal(Math.round(m.post*100),6852);
+assert.equal(filterStudents(STUDENTS,{flag:'yes'}).length,224);
+assert.equal(filterStudents(STUDENTS,{level:'0'}).length,79);
+assert.equal(filterStudents(STUDENTS,{search:'PILOT-001'}).length,1);
+assert.equal(filterStudents(STUDENTS,{cls:'10.1',grade:'11'}).length,0);
+assert.equal(STUDENTS.filter(s=>s.flag!==s.flagSource).length,0);
+assert.equal(STUDENTS.filter(s=>s.skillFlag&&s.ari<35).length,5);
+for(const s of STUDENTS){
+  assert.ok(GROUPS[s.group],s.group);
+  assert.ok(s.id.match(/^PILOT-\d{3}$/));assert.ok(Math.abs(s.recomputedAri-s.ariSource)<=0.01000001,s.id);
+  assert.ok(s.skills.flat().every(x=>Number.isFinite(x)&&x>=0&&x<=100));
+  assert.ok(s.planned>=s.attended);assert.ok(defaultPlan(s).skill);
+}
+assert.equal(mastery([60,60,60,60,60]),true);assert.equal(mastery([49,100,100,100,100]),false);
+assert.equal(computeRisk([100,100,100,100,100,100],[39,100,100,100,100]).flag,true);
+const csv=exportRows(STUDENTS,{reviews:{'PILOT-001':{decision:'Xác nhận hỗ trợ',reason:'=cmd'}},plans:{}});
+assert.equal(csv.split('\r\n').length,459);assert.ok(csv.includes('"\'=cmd"'));assert.ok(csv.includes('MÔ PHỎNG'));
+assert.equal(readWorkspace({getItem:()=>'{invalid'},'k').error.length>0,true);
+console.log('PASS: PILOT 458 records, class counts, warning/mastery totals, formula tolerance, filters, CSV safety.');
