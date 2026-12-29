@@ -37,7 +37,7 @@ export function mountEarlyWarning(root,{account,storage}={}) {
     '<label>Cảnh báo<select data-filter="flag">'+option('','Tất cả',state.flag)+option('yes','Cần rà soát',state.flag)+option('no','Không cảnh báo',state.flag)+'</select></label>'+
     '<label>Rà soát<select data-filter="reviewFilter">'+option('','Tất cả',state.reviewFilter)+options(DECISIONS,state.reviewFilter)+'</select></label>'+
     '<label>Kế hoạch<select data-filter="planFilter">'+option('','Tất cả',state.planFilter)+options(['Chưa lập',...STATUS],state.planFilter)+'</select></label>'+
-    '<label class="ew-search">Tìm hồ sơ<input type="search" data-filter="search" placeholder="Mã PILOT hoặc lớp" value="'+e(state.search)+'"></label><button type="button" class="ew-btn ew-ghost" data-action="reset">Đặt lại</button></div>';
+    '<label class="ew-search" data-bes-keep-search="true">Tìm hồ sơ<input type="search" data-filter="search" placeholder="Mã PILOT hoặc lớp" value="'+e(state.search)+'"></label><button type="button" class="ew-btn ew-ghost" data-action="reset">Đặt lại</button></div>';
   function metrics(rows) {
     const m=summarize(rows);
     return '<div class="ew-metrics">'+metric('Hồ sơ trong phạm vi',count(m.n),count(new Set(rows.map(s=>s.cls)).size)+' lớp · dữ liệu PILOT')+

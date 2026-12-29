@@ -32,6 +32,11 @@ try{
   };
   await goto();
   await totals('458','224','67,5%','46');await bounds();
+  await page.waitForFunction(()=>document.querySelector('#qa-unrelated-search')?.dataset.besSearchBarRemoved==='true');
+  assert.equal(await $('#qa-unrelated-search').isVisible(),false);
+  assert.equal(await $('[data-filter="search"]').isVisible(),true);
+  assert.equal(await $('[data-filter="search"]').evaluate(el=>Boolean(el.closest('[data-bes-keep-search="true"]')&&!el.closest('[data-bes-search-bar-removed="true"]')&&el.tabIndex===0)),true);
+  console.log('PASS: actual Brian global search-removal policy keeps the scoped PILOT filter, while still hiding unrelated search bars.');
   const policy=await page.evaluate(()=>{
     const {hasRouteAccess,getRoutePermissionId,getPermissionItem,ROUTE_APP_SHORTCUTS}=window.qaPolicy;
     const id='route:early-warning',route='early-warning';
