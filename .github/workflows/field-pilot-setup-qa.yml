@@ -6,7 +6,7 @@ on:
     paths:
       - 'src/features/early-warning/**'
       - 'scripts/test-field-pilot*.mjs'
-      - 'supabase/migrations/20261229123700_brian_early_warning_real_setup_locked.sql'
+      - 'supabase/migrations/20261229124635_brian_early_warning_real_setup_locked.sql'
       - '.github/workflows/field-pilot-setup-qa.yml'
 permissions:
   contents: read
@@ -60,7 +60,7 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d qa -v ON_ERROR_STOP=1 -c 'create role service_role nologin bypassrls'
           psql -h 127.0.0.1 -U postgres -d qa -v ON_ERROR_STOP=1 -f supabase/early-warning/qa_schema.sql
           psql -h 127.0.0.1 -U postgres -d qa -v ON_ERROR_STOP=1 -f supabase/migrations/20261229020120_brian_early_warning_sim_cloud_sync.sql
-          psql -h 127.0.0.1 -U postgres -d qa -v ON_ERROR_STOP=1 -f supabase/migrations/20261229123700_brian_early_warning_real_setup_locked.sql
+          psql -h 127.0.0.1 -U postgres -d qa -v ON_ERROR_STOP=1 -f supabase/migrations/20261229124635_brian_early_warning_real_setup_locked.sql
           psql -h 127.0.0.1 -U postgres -d qa -v ON_ERROR_STOP=1 -f supabase/early-warning/verify_field_pilot_setup.sql
           psql -h 127.0.0.1 -U postgres -d qa -v ON_ERROR_STOP=1 -f supabase/early-warning/verify_cloud_sync.sql
           psql -h 127.0.0.1 -U postgres -d qa -v ON_ERROR_STOP=1 -f supabase/early-warning/verify_department_scope.sql
