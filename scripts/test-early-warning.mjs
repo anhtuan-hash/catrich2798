@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {STUDENTS,CLASSES,LEVELS,GROUPS,filterStudents,summarize,computeRisk,mastery,defaultPlan,exportRows,exportSessions,readWorkspace,validDate,validateReview,validatePlan,validateSession,csvCell} from '../src/features/early-warning/model.js';
+import {STUDENTS,CLASSES,LEVELS,GROUPS,filterStudents,summarize,computeRisk,mastery,defaultPlan,exportRows,exportSessions,readWorkspace,validDate,validateReview,validatePlan,validateSession,csvCell,analysisSummary,canonicalScore} from '../src/features/early-warning/model.js';
 const classes={'10.1':26,'10.2':26,'10.3':26,'10.4':25,'10.5':25,'10.6':27,'10.7':26,'10.8':26,'10.9':27,'10.10':28,'10.11':28,'10.12':25,'11.1':27,'11.2':27,'11.3':27,'11.4':27,'11.5':17,'11.6':18};
 assert.equal(STUDENTS.length,458);
 assert.equal(new Set(STUDENTS.map(s=>s.id)).size,458);
@@ -44,3 +44,10 @@ assert.equal(recovered.plans['PILOT-001'].sessions.length,2);assert.deepEqual(re
 assert.equal(readWorkspace({getItem:()=>'null'},'k').error.length>0,true);
 const sessionCsv=exportSessions(STUDENTS,recovered);assert.equal(sessionCsv.split('\r\n').length,3);assert.match(sessionCsv,/PILOT-001/);assert.ok(sessionCsv.includes("'  =QA"));
 console.log('PASS: date/score validation, recovery of malformed storage, filtered data preservation, journal export, CSV whitespace/formula safety.');
+
+const analysis=analysisSummary(STUDENTS);
+assert.deepEqual(analysis.transition,[141,81,8,228]);
+assert.deepEqual(analysis.progress.map(x=>x.mastered),[236,246,274,281,309]);
+assert.deepEqual(analysis.groups.map(x=>x.n),[234,84,84,10,46]);
+assert.equal(canonicalScore('0'),'0');assert.equal(canonicalScore('1e1'),'10');assert.equal(canonicalScore('99.9'),'99.9');
+console.log('PASS: longitudinal transition, progress, group totals and normalized journal scores.');

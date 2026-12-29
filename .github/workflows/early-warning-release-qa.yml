@@ -49,3 +49,31 @@ jobs:
         env:
           VERCEL_GIT_COMMIT_SHA: ${{ github.sha }}
         run: node scripts/build-brian-vercel-release.mjs
+  database-policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      db:
+        image: postgres:17.6
+        env:
+          POSTGRES_PASSWORD: synthetic-test-only
+          POSTGRES_DB: qa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PGPASSWORD: synthetic-test-only
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test exact additive migration in isolated PostgreSQL
+        run: |
+          psql -h 127.0.0.1 -U postgres -d qa -v ON_ERROR_STOP=1 -f supabase/early-warning/qa_schema.sql
+          psql -h 127.0.0.1 -U postgres -d qa -v ON_ERROR_STOP=1 -f supabase/migrations/20261229020120_brian_early_warning_sim_cloud_sync.sql
+          psql -h 127.0.0.1 -U postgres -d qa -v ON_ERROR_STOP=1 -f supabase/early-warning/verify_cloud_sync.sql
+          psql -h 127.0.0.1 -U postgres -d qa -v ON_ERROR_STOP=1 -f supabase/early-warning/verify_department_scope.sql

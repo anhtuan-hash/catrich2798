@@ -49,6 +49,7 @@ export function validDate(value) {
   const d=new Date(value+'T00:00:00Z');
   return Number.isFinite(d.getTime()) && d.toISOString().slice(0,10)===value;
 }
+export function canonicalScore(value){return value===''?'':Number(value).toFixed(10).replace(/\.?0+$/,'');}
 export function validScore(value){return value==='' || (typeof value==='string' && value.trim()!=='' && Number.isFinite(Number(value)) && Number(value)>=0 && Number(value)<=100);}
 export function validateReview(f){return DECISIONS.includes(f.decision)&&typeof f.reason==='string'&&Boolean(f.reason.trim())&&f.reason.length<=1000;}
 export function validatePlan(f){return TIERS.includes(f.tier)&&SKILLS.includes(f.skill)&&STATUS.includes(f.status)&&typeof f.objective==='string'&&Boolean(f.objective.trim())&&f.objective.length<=1000&&validDate(f.reviewDate)&&typeof f.notes==='string'&&f.notes.length<=2000;}
@@ -67,7 +68,7 @@ export function readWorkspace(storage,key) {
       }
       if(p!==undefined){
         if(isRecord(p)&&validatePlan(p)){
-          const sessions=Array.isArray(p.sessions)?p.sessions.filter(x=>isRecord(x)&&validateSession(x)).map(x=>({date:x.date,score:x.score,note:x.note})):[];
+          const sessions=Array.isArray(p.sessions)?p.sessions.filter(x=>isRecord(x)&&validateSession(x)).map(x=>({date:x.date,score:canonicalScore(x.score),note:x.note})):[];
           if(!Array.isArray(p.sessions)||p.sessions.length!==sessions.length)invalid=true;
           plans[s.id]={tier:p.tier,skill:p.skill,objective:p.objective,reviewDate:p.reviewDate,status:p.status,notes:p.notes,sessions,updatedAt:str(p.updatedAt,30)};
         }else invalid=true;
@@ -92,4 +93,18 @@ export function exportRows(rows,workspace) {
 export function exportSessions(rows,workspace){
   const columns=['Nguồn','Mã mô phỏng','Lớp','Buổi','Ngày hỗ trợ','Kết quả điểm (0–100)','Hoạt động và phản hồi'];
   return '\uFEFF'+[columns,...rows.flatMap(s=>(workspace.plans[s.id]?.sessions||[]).map((j,index)=>['MÔ PHỎNG',s.id,s.cls,index+1,j.date,j.score,j.note]))].map(row=>row.map(csvCell).join(',')).join('\r\n');
+}
+
+// Descriptive simulation outcomes, not a causal effect estimate.
+export function analysisSummary(rows){
+  const base=summarize(rows);
+  const transition=[
+    rows.filter(s=>!s.before&&!s.after).length,rows.filter(s=>!s.before&&s.after).length,
+    rows.filter(s=>s.before&&!s.after).length,rows.filter(s=>s.before&&s.after).length
+  ];
+  const groups=Object.entries(GROUPS).map(([key,label])=>{
+    const members=rows.filter(s=>s.group===key),m=summarize(members);
+    return {label,n:m.n,before:m.before,after:m.after,pre:m.pre,post:m.post,gain:m.post-m.pre,planned:members.reduce((a,s)=>a+s.planned,0),attended:members.reduce((a,s)=>a+s.attended,0)};
+  }).filter(g=>g.n);
+  return {...base,transition,groups};
 }

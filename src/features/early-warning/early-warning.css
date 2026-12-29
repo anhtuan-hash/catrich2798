@@ -176,3 +176,12 @@
 @media(max-width:800px){.ew-host .ew-plan-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .ew-host .ew-table-panel{min-width:0;max-width:100%}
+
+.ew-host .ew-title-row>div:first-child{min-width:0;flex:1 1 480px}
+.ew-host .ew-heading-actions{flex:0 1 500px;min-width:0;justify-content:flex-end}
+.ew-host .ew-sync-bar{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;padding:9px 12px;margin:0 0 12px;border:1px solid var(--swiss-editorial-ew-rule);border-radius:5px;font-size:12px;color:var(--swiss-editorial-ew-muted);background:var(--swiss-editorial-ew-card)}
+.ew-host .ew-sync-bar strong{color:var(--swiss-editorial-ew-ink)}
+.ew-host .ew-sync-bar>div{display:flex;flex-wrap:wrap;gap:8px}
+.ew-host .ew-sync-bar .ew-btn{min-height:30px;padding:5px 10px;font-size:12px}
+@media(max-width:1024px){.ew-host .ew-title-row>div:first-child{flex:1 1 100%}.ew-host .ew-heading-actions{flex:1 1 100%;justify-content:flex-start}}
+@media(max-width:560px){.ew-host .ew-title-row>div:first-child,.ew-host .ew-heading-actions{flex:1 1 auto}}

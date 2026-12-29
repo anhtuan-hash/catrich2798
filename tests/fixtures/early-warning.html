@@ -1,5 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brian Early Warning — synthetic QA only</title><style>html,body{margin:0;font-family:Arial,sans-serif;background:#f8f8f5}body{min-width:0}.preview-top{background:#fff;border-bottom:1px solid #ccd6dc;padding:13px 24px;color:#17384a;font-weight:bold}.preview-top small{font-weight:400;color:#546777;margin-left:12px}[data-bes-search-bar-removed="true"]{display:none!important;visibility:hidden!important}</style><link rel="stylesheet" href="../../src/features/early-warning/early-warning.css"></head><body><div class="preview-top">BRIAN ENGLISH <small>Kiểm thử phân hệ độc lập · chỉ dữ liệu mô phỏng</small></div><label id="qa-unrelated-search">Legacy search<input type="search"></label><div id="host" class="ew-host"></div><script src="/bes-remove-visible-search-bars.js"></script><script type="module">
 import {mountEarlyWarning} from '../../src/features/early-warning/workspace.js';
+import {createEarlyWarningCloud} from '../../src/features/early-warning/cloud.js';
 import {hasRouteAccess,getRoutePermissionId,getPermissionItem} from '../../src/utils/permissions.js';
 import {ROUTE_APP_SHORTCUTS} from '../../src/data/appVisibilityRegistry.js';
 const p=new URLSearchParams(location.search),host=document.querySelector('#host');
@@ -8,5 +9,25 @@ const account=p.get('account')||'qa';
 const policy={hasRouteAccess,getRoutePermissionId,getPermissionItem,ROUTE_APP_SHORTCUTS};
 window.qaPolicy=policy;
 const storage=p.get('storage')==='blocked'?{getItem(){throw new Error('read blocked')},setItem(){throw new Error('write blocked')}}:undefined;
-window.qaDispose=mountEarlyWarning(host,{account,storage});
+let cloud;
+if(p.has('cloud')){
+  const id=account,k='qa-ew-cloud:'+id;
+  const client={from(table){let op='select',payload=null,filters={};const q={
+    select(){return q;},eq(key,value){filters[key]=value;return q;},insert(value){op='insert';payload=value;return q;},update(value){op='update';payload=value;return q;},
+    async maybeSingle(){
+      await new Promise(r=>setTimeout(r,15));
+      if(p.get('cloud')==='blocked')return {data:null,error:{code:'NETWORK'}};
+      const prev=JSON.parse(localStorage.getItem(k)||'null');
+      if(op==='select')return {data:prev,error:null};
+      if(op==='insert'&&prev)return {data:null,error:{code:'23505'}};
+      if(op==='update'&&(!prev||prev.revision!==filters.revision))return {data:null,error:null};
+      const next={owner_id:id,payload:payload.payload,revision:payload.revision,updated_at:new Date().toISOString()};
+      localStorage.setItem(k,JSON.stringify(next));return {data:next,error:null};
+    },
+    async range(){return {data:table.includes('summaries')?[{reviewed:3,confirmed:2,planned:4,active:2,completed:1,sessions:7}]:[],error:null};}
+  };return q;}};
+  cloud=createEarlyWarningCloud(client,{provider:'supabase',id,approved:true,role:p.get('role')||'teacher'});
+  window.qaAdvanceRevision=()=>{const v=JSON.parse(localStorage.getItem(k));v.revision++;localStorage.setItem(k,JSON.stringify(v));};
+}
+window.qaDispose=mountEarlyWarning(host,{account,storage,cloud});
 </script></body></html>

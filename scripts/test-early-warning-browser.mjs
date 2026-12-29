@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
+import JSZip from 'jszip';
 import { setTimeout as delay } from 'node:timers/promises';
 const base='http://127.0.0.1:4178';
 const url=(query='account=qa')=>base+'/tests/fixtures/early-warning.html?'+query;
@@ -13,6 +14,7 @@ try{
   for(let i=0;i<90;i++){try{const r=await fetch(url());if(r.ok)break;}catch{}if(i===89)throw Error('Vite fixture unavailable: '+serverLog);await delay(500);}
   browser=await chromium.launch({headless:true,args:['--no-sandbox']});
   const context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});
+  await context.addInitScript(()=>{window.print=()=>{};});
   const page=await context.newPage();
   page.on('pageerror',e=>errorList.push(String(e)));
   const $=s=>page.locator(s);
@@ -25,7 +27,7 @@ try{
     assert.ok(layout.document<=layout.viewport,'horizontal page overflow: '+JSON.stringify(layout));
   };
   const rowCount=async n=>assert.equal(await $('tbody tr').count(),n);
-  const assertNotice=async text=>assert.match(await $('.ew-dialog-notice').innerText(),text);
+  const assertNotice=async text=>{await page.waitForFunction(pattern=>new RegExp(pattern).test(document.querySelector('.ew-dialog-notice')?.textContent||''),text.source);assert.match(await $('.ew-dialog-notice').innerText(),text);};
   const exportText=async action=>{
     const [download]=await Promise.all([page.waitForEvent('download'),click(action)]);
     return {filename:download.suggestedFilename(),text:await readFile(await download.path(),'utf8')};
@@ -98,6 +100,42 @@ try{
   await $('[name="decision"]').selectOption('Xác nhận hỗ trợ');await $('[name="reason"]').fill('QA storage blocked');await $('[data-form="review"] button').click();await assertNotice(/Không lưu được/);await page.keyboard.press('Escape');
   await goto('account=broken');await page.evaluate(()=>localStorage.setItem('brian:early-warning:simulation:v1:broken','{"plans":{"PILOT-001":null},"reviews":{"PILOT-002":null}}'));await page.reload();await $('.ew-metrics').waitFor();assert.match(await $('.ew-notice').innerText(),/không hợp lệ/);await totals('458','224','67,5%','46');
   await page.evaluate(()=>window.qaDispose());assert.equal(await $('.ew-shell').count(),0);
+  // Native Office exports and print report, including full 458-record scope.
+  await goto('account=exports');
+  await click('tab','analytics');assert.match(await $('.ew-dashboard-grid').innerText(),/So sánh theo nhóm kịch bản/);await bounds();
+  const file=async(action,extension)=>{
+    const [download]=await Promise.all([page.waitForEvent('download'),click(action)]);
+    assert.equal(download.suggestedFilename(),'Brian_Bao_cao_MO_PHONG.'+extension);
+    await page.waitForFunction(()=>document.querySelector('.ew-notice')?.textContent.includes('Đã tạo báo cáo'));
+    return JSZip.loadAsync(await readFile(await download.path()));
+  };
+  const x=await file('export-xlsx','xlsx');
+  const sheets=await x.file('xl/workbook.xml').async('string');assert.match(sheets,/Ky nang/);assert.match(sheets,/Nhat ky/);
+  const recs=await x.file('xl/worksheets/sheet6.xml').async('string');assert.equal((recs.match(/<row r=/g)||[]).length,459);assert.match(recs,/PILOT-458/);
+  const skills=await x.file('xl/worksheets/sheet7.xml').async('string');assert.equal((skills.match(/<row r=/g)||[]).length,2291);assert.doesNotMatch(recs,/<f>/);
+  const doc=await file('export-docx','docx');
+  const docXml=await doc.file('word/document.xml').async('string');assert.match(docXml,/MÔ PHỎNG/);assert.match(docXml,/224/);assert.match(docXml,/309/);assert.match(docXml,/Nhóm kịch bản/);
+  await select('cls','11.5');const filtered=await file('export-xlsx','xlsx');const rows=await filtered.file('xl/worksheets/sheet6.xml').async('string');assert.equal((rows.match(/<row r=/g)||[]).length,18);
+  await click('print');await page.waitForFunction(()=>document.querySelector('iframe[title="Báo cáo mô phỏng để in"]')?.contentDocument?.body?.textContent?.includes('MÔ PHỎNG'));
+  const printText=await page.frameLocator('iframe[title="Báo cáo mô phỏng để in"]').locator('body').innerText();assert.match(printText,/17/);
+  console.log('PASS: native Excel (458 records, 2290 skill trajectories, filtered 17), native Word report and printable PDF report with simulation labels.');
+  // Cloud mock exercises the actual Supabase adapter with versioned rows.
+  await goto('account=cloudqa&cloud=1');await page.waitForFunction(()=>document.querySelector('.ew-sync-bar').textContent.includes('Đã kết nối'));
+  await click('tab','records');await $('[data-filter="search"]').fill('PILOT-001');await click('open','PILOT-001');
+  await $('[name="decision"]').selectOption('Xác nhận hỗ trợ');await $('[name="reason"]').fill('QA cloud review');await $('[data-form="review"] button').click();await assertNotice(/Đã lưu và đồng bộ/);
+  await $('[name="objective"]').fill('QA cloud plan');await $('[name="reviewDate"]').fill('2027-02-01');await $('[name="status"]').selectOption('Đang can thiệp');await $('[data-form="plan"] button').click();await assertNotice(/Đã lưu và đồng bộ/);
+  await $('[name="date"]').fill('2026-12-29');await $('[name="note"]').fill('QA cloud session');await $('[name="score"]').fill('80');await $('[data-form="session"] button').click();await assertNotice(/Đã lưu và đồng bộ/);
+  await click('close');await page.reload();await page.waitForFunction(()=>document.querySelector('.ew-sync-bar').textContent.includes('Đã kết nối'));
+  await click('tab','plans');await rowCount(1);await click('open','PILOT-001');assert.equal(await $('[name="reason"]').inputValue(),'QA cloud review');assert.equal(await $('[name="objective"]').inputValue(),'QA cloud plan');assert.match(await $('.ew-sessions').innerText(),/QA cloud session/);
+  await page.evaluate(()=>window.qaAdvanceRevision());await $('[name="objective"]').fill('unsaved conflicting draft');await $('[data-form="plan"] button').click();await assertNotice(/thiết bị khác/);assert.equal(await $('[name="objective"]').inputValue(),'unsaved conflicting draft');await click('close');assert.match(await $('.ew-sync-bar').innerText(),/xung đột/);await click('sync');await page.waitForFunction(()=>document.querySelector('.ew-sync-bar').textContent.includes('Đã kết nối'));
+  await goto('account=cloudqa2&cloud=1');await page.waitForFunction(()=>document.querySelector('.ew-sync-bar').textContent.includes('Đã kết nối'));await click('tab','plans');assert.match(await $('.ew-empty').innerText(),/Chưa có kế hoạch/);assert.equal(await $('[data-action="tab"][data-value="supervision"]').count(),0);
+  await goto('account=cloudadmin&cloud=1&role=admin');await page.waitForFunction(()=>document.querySelector('.ew-sync-bar').textContent.includes('Đã kết nối'));await click('tab','supervision');await page.waitForFunction(()=>document.querySelector('.ew-plan-summary')?.textContent.includes('7'));assert.match(await $('.ew-plan-summary').innerText(),/7/);
+  await goto('account=cloudleader&cloud=1&role=department_head');await page.waitForFunction(()=>document.querySelector('.ew-sync-bar').textContent.includes('Đã kết nối'));await click('tab','supervision');assert.match(await $('.ew-wide').innerText(),/Tổ trưởng/);
+  // Explicit import, no automatic overwrite. Existing local test account has a plan.
+  await goto('account=qa&cloud=1');await page.waitForFunction(()=>document.querySelector('[data-action="import-local"]'));await click('import-local');await page.waitForFunction(()=>document.querySelector('.ew-sync-bar').textContent.includes('Đã đồng bộ'));await click('tab','plans');await rowCount(1);
+  await goto('account=cloudblocked&cloud=blocked');await page.waitForFunction(()=>document.querySelector('.ew-sync-bar').textContent.includes('Chưa kết nối'));await click('alerts');await $('[data-action="open"]').first().click();await $('[name="reason"]').fill('must not save');await $('[data-form="review"] button').click();await assertNotice(/Chưa có bản lưu/);
+  console.log('PASS: cloud load/save/reload, review/plan/journal persistence, conflict preserves draft, explicit import, account isolation, offline read-only, scoped supervisor views.');
+
   assert.deepEqual(errorList,[]);
   console.log('PASS: 458-record dashboard, all filters and sort, pagination, record modal, validation, draft retention, review, plan, journal, CSV downloads, persistence, account isolation, tablet/mobile/dark, localStorage failures, disposal and zero uncaught browser errors.');
 }finally{await browser?.close();server.kill('SIGTERM');}

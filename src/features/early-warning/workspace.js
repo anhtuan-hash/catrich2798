@@ -1,4 +1,5 @@
-import {STUDENTS,CLASSES,LEVELS,SKILLS,WEEKS,GROUPS,WEIGHTS,COMPONENT_NAMES,STATUS,DECISIONS,TIERS,VALIDATION,mean,round,mastery,percent,summarize,filterStudents,defaultPlan,recommendedTier,readWorkspace,exportRows,exportSessions,validateReview,validatePlan,validateSession} from './model.js';
+import {STUDENTS,CLASSES,LEVELS,SKILLS,WEEKS,GROUPS,WEIGHTS,COMPONENT_NAMES,STATUS,DECISIONS,TIERS,VALIDATION,mean,round,mastery,percent,summarize,filterStudents,defaultPlan,recommendedTier,readWorkspace,exportRows,exportSessions,validateReview,validatePlan,validateSession,analysisSummary,canonicalScore} from './model.js';
+import {hasWorkspaceData} from './cloud.js';
 
 const fmt=n=>Number(n).toLocaleString('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1});
 const ariFmt=n=>Number(n).toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -18,18 +19,56 @@ const progress=(v,kind='')=>'<span class="ew-track '+kind+'"><span style="width:
 const metric=(label,value,sub,kind='')=>'<article class="ew-metric '+kind+'"><span>'+label+'</span><strong>'+value+'</strong><small>'+sub+'</small></article>';
 const classSummary=rows=>CLASSES.map(cls=>({cls,...summarize(rows.filter(s=>s.cls===cls))})).filter(x=>x.n);
 
-export function mountEarlyWarning(root,{account,storage}={}) {
+export function mountEarlyWarning(root,{account,storage,cloud}={}) {
   if(!storage){try{storage=globalThis.localStorage}catch{storage={getItem(){throw new Error('Storage unavailable')},setItem(){throw new Error('Storage unavailable')}}}}
   if (!account) throw new Error('Teacher account required');
   const key='brian:early-warning:simulation:v1:'+encodeURIComponent(account);
-  let workspace=readWorkspace(storage,key);
+  const local=readWorkspace(storage,key);
+  let workspace=cloud?{reviews:{},plans:{},error:''}:local;
+  let revision=0,busy=false,disposed=false,cloudReady=!cloud,syncState=cloud?'Đang kết nối…':'Chỉ lưu trên trình duyệt',cloudDate='',supervision=[],supervisionError='';
+  const localAvailable=hasWorkspaceData(local)&&!local.error;
   let state={tab:'overview',grade:'',cls:'',level:'',flag:'',search:'',sort:'risk',page:0,profile:null,reviewFilter:'',planFilter:'',notice:workspace.error,noticeError:Boolean(workspace.error)};
   const PAGE_SIZE=20;
   const selected=()=>filterStudents(STUDENTS,state).filter(s=>(!state.reviewFilter||(workspace.reviews[s.id]?.decision||DECISIONS[0])===state.reviewFilter)&&(!state.planFilter||(workspace.plans[s.id]?.status||'Chưa lập')===state.planFilter));
-  const saveWorkspace=(next)=>{
+  const saveWorkspace=async(next)=>{
+    if(cloud){
+      if(!cloudReady){state.notice='Chưa kết nối được Supabase. Hãy đồng bộ lại trước khi lưu.';state.noticeError=true;return false;}
+      try{
+        const result=await cloud.save(next,revision);
+        if(disposed)return false;
+        workspace=result.workspace;revision=result.revision;cloudDate=result.updatedAt;
+        syncState='Đã đồng bộ Supabase';state.notice='Đã lưu và đồng bộ trên Supabase.';state.noticeError=false;
+        if(cloud.supervisor)refreshSummary();
+        return true;
+      }catch(err){if(disposed)return false;state.notice=err.message||'Không lưu được trên Supabase.';state.noticeError=true;if(err.code==='conflict'){cloudReady=false;syncState='Có xung đột phiên bản';}return false;}
+    }
     try {storage.setItem(key,JSON.stringify({reviews:next.reviews,plans:next.plans}));workspace=next;state.notice='Đã lưu trên trình duyệt này.';state.noticeError=false;return true;}
     catch {state.notice='Không lưu được: hãy kiểm tra dung lượng hoặc quyền lưu trữ trình duyệt.';state.noticeError=true;return false;}
   };
+  async function refreshSummary(){
+    if(!cloud?.supervisor)return;
+    try{const result=await cloud.summary();if(!disposed){supervision=result;supervisionError='';}}
+    catch{if(!disposed){supervision=[];supervisionError='Không đọc được thống kê giám sát; hãy đồng bộ lại.';}}
+    if(!disposed&&state.tab==='supervision'&&!state.profile)render();
+  }
+  async function loadCloud(){
+    if(!cloud||busy||disposed)return;
+    busy=true;cloudReady=false;syncState='Đang đồng bộ…';render();
+    try{
+      const result=await cloud.load();
+      if(disposed)return;
+      workspace=result.workspace;revision=result.revision;cloudDate=result.updatedAt;
+      cloudReady=true;syncState='Đã kết nối Supabase';
+      state.notice=localAvailable&&!revision?'Có dữ liệu mô phỏng lưu trên thiết bị từ phiên bản cũ. Chỉ nhập khi thầy/cô chọn Nhập bản lưu cục bộ.':localAvailable&&revision?'Bản đám mây là bản đang dùng; bản lưu cục bộ cũ vẫn được giữ riêng.':'Đã đọc bản lưu đám mây.';
+      state.noticeError=false;
+    }catch(err){if(!disposed){syncState='Chưa kết nối';state.notice=err.message||'Không đọc được Supabase.';state.noticeError=true;}}
+    finally{busy=false;if(!disposed){render();if(cloudReady)refreshSummary();}}
+  }
+  function syncBar(){
+    return '<div class="ew-sync-bar"><span><strong>'+e(syncState)+'</strong>'+ (cloudDate?' · '+e(new Date(cloudDate).toLocaleString('vi-VN')):'')+'</span><div>'+
+      (cloud?'<button type="button" class="ew-btn ew-ghost" data-action="sync" '+(busy?'disabled':'')+'>Đồng bộ lại</button>':'')+
+      (cloud&&cloudReady&&revision===0&&localAvailable?'<button type="button" class="ew-btn ew-secondary" data-action="import-local">Nhập bản lưu cục bộ</button>':'')+'</div></div>';
+  }
   const renderFilters=()=>'<div class="ew-filters" aria-label="Bộ lọc hồ sơ">'+
     '<label>Khối<select data-filter="grade">'+option('','Tất cả khối',state.grade)+['10','11'].map(v=>option(v,'Khối '+v,state.grade)).join('')+'</select></label>'+
     '<label>Lớp<select data-filter="cls">'+option('','Tất cả lớp',state.cls)+CLASSES.filter(c=>!state.grade||c.startsWith(state.grade+'.')).map(v=>option(v,v,state.cls)).join('')+'</select></label>'+
@@ -83,13 +122,28 @@ export function mountEarlyWarning(root,{account,storage}={}) {
       '<article class="ew-panel"><h2>Chuẩn năng lực nội bộ</h2><p>Trung bình 5 thành tố ≥ 60/100 và từng kỹ năng nghe, nói, đọc, viết ≥ 50/100.</p><p class="ew-footnote">Đây là ngưỡng vận hành của mô hình sáng kiến, không phải chuẩn chính thức của Bộ GD&amp;ĐT. Cảnh báo là gợi ý để rà soát; không tự động xếp loại, kỷ luật hoặc thông báo học sinh.</p><h2>Quy trình can thiệp</h2><ol class="ew-method-steps"><li>Phát hiện tín hiệu</li><li>Giáo viên đối chiếu và ghi lý do</li><li>Lập kế hoạch mục tiêu / chuyên sâu</li><li>Ghi nhật ký, tái kiểm tra và rà soát</li></ol></article>'+
       '<article class="ew-panel ew-wide"><h2>Đánh giá mô hình · kịch bản VAL</h2><p class="ew-footnote">Bộ kiểm định độc lập mô phỏng 458 hồ sơ (không cộng vào 458 hồ sơ PILOT), với 200 trường hợp hụt chuẩn tương lai giả định. Không phải bằng chứng về hiệu quả thực tế.</p><div class="ew-table-scroll" tabindex="0"><table><thead><tr><th>Phương pháp</th><th>TP</th><th>FN</th><th>FP</th><th>TN</th><th>Độ nhạy</th><th>Độ đặc hiệu</th></tr></thead><tbody>'+measures+'</tbody></table></div><p class="ew-footnote">ARI phát hiện nhiều hơn trong kịch bản kiểm định (83% so với 75%), đồng thời tăng cảnh báo dương tính giả. Cần hiệu chỉnh bằng dữ liệu thực tế được phê duyệt trước khi vận hành thật.</p></article></div>';
   }
+  function analytics(rows){
+    if(!rows.length)return empty;
+    const a=analysisSummary(rows),t=a.transition;
+    const trans=[['Chưa đạt → Chưa đạt',t[0]],['Chưa đạt → Đạt',t[1]],['Đạt → Chưa đạt',t[2]],['Đạt → Đạt',t[3]]];
+    const groupRows=a.groups.map(g=>'<tr><th>'+e(g.label)+'</th><td>'+g.n+'</td><td>'+fmt(g.pre)+'</td><td>'+fmt(g.post)+'</td><td>'+delta(g.gain)+'</td><td>'+pct(g.before,g.n)+' → '+pct(g.after,g.n)+'</td><td>'+g.attended+'/'+g.planned+'</td></tr>').join('');
+    return '<div class="ew-dashboard-grid"><article class="ew-panel"><div class="ew-panel-head"><div><h2>Chuyển trạng thái chuẩn nội bộ</h2><p>Tuần 0 → tuần 8</p></div></div><div class="ew-skill-list">'+trans.map(([label,n])=>'<div class="ew-skill"><div><b>'+label+'</b><span>'+n+' · '+pct(n,a.n)+'</span></div>'+progress(percent(n,a.n),'ew-after')+'</div>').join('')+'</div></article>'+
+      '<article class="ew-panel"><h2>Thay đổi tỷ lệ đạt</h2><div class="ew-week-chart" aria-label="Tỷ lệ đạt các tuần">'+a.progress.map((v,i)=>'<div class="ew-week-column"><strong>'+pct(v.mastered,a.n)+'</strong><div class="ew-week-bar"><span style="height:'+percent(v.mastered,a.n)+'%"></span></div><span>Tuần '+WEEKS[i]+'</span><small>'+v.mastered+'/'+a.n+'</small></div>').join('')+'</div><p class="ew-footnote">Chênh lệch '+delta(percent(a.after,a.n)-percent(a.before,a.n))+' điểm phần trăm.</p></article>'+
+      '<article class="ew-panel ew-wide"><h2>So sánh theo nhóm kịch bản</h2><p class="ew-footnote">Thống kê mô tả các nhóm được sinh trong PILOT; không phải so sánh ngẫu nhiên hoặc bằng chứng tác động nhân quả. Kết quả tuần 8 cố định, độc lập với kế hoạch ghi trên Brian.</p><div class="ew-table-scroll" tabindex="0"><table><thead><tr><th>Nhóm mô phỏng</th><th>n</th><th>Đầu vào</th><th>Tuần 8</th><th>Chênh</th><th>Tỷ lệ đạt</th><th>Dự / kế hoạch mô phỏng</th></tr></thead><tbody>'+groupRows+'</tbody></table></div></article></div>';
+  }
+  function supervisionPanel(){
+    if(!cloud?.supervisor)return empty;
+    const totals=supervision.reduce((a,r)=>{for(const k of ['reviewed','confirmed','planned','active','completed','sessions'])a[k]+=(Number(r[k])||0);return a;},{reviewed:0,confirmed:0,planned:0,active:0,completed:0,sessions:0});
+    return '<article class="ew-panel ew-wide"><h2>Giám sát can thiệp mô phỏng</h2><p class="ew-footnote">'+(cloud.role==='admin'?'Quản trị viên: tổng hợp tất cả tài khoản có bản lưu.':'Tổ trưởng: tổng hợp tài khoản của bản thân và giáo viên thuộc tổ đã được phân công trên Brian.')+' Không hiển thị mã học sinh, nội dung hoặc tên giáo viên khác. Một giáo viên có thể thao tác cùng mã PILOT; các tổng dưới đây tính lượt hồ sơ theo tài khoản, không phải số học sinh duy nhất.</p>'+
+      (supervisionError?'<p class="ew-notice ew-error">'+e(supervisionError)+'</p>':'<div class="ew-plan-summary">'+metric('Tài khoản có bản lưu',count(supervision.length),'Phạm vi được cấp quyền')+metric('Đã rà soát',count(totals.reviewed),count(totals.confirmed)+' lượt xác nhận hỗ trợ')+metric('Kế hoạch',count(totals.planned),count(totals.active)+' đang can thiệp · '+count(totals.completed)+' hoàn thành')+metric('Buổi hỗ trợ',count(totals.sessions),'Lượt nhật ký đã đồng bộ')+'</div>')+'</article>';
+  }
   function render({restoreSearch=false,focusFilter='',focusAction='',focusValue=''}={}){
     const rows=selected(), countPlans=rows.filter(s=>workspace.plans[s.id]).length;
     const searchCursor=restoreSearch?root.querySelector('[data-filter="search"]')?.selectionStart:null;
-    root.innerHTML='<section class="ew-shell"><div class="ew-title-row"><div><div class="ew-context"><span class="ew-sim"><i></i> MÔ PHỎNG</span><span>BRIAN · ENGLISH LEARNING ANALYTICS</span></div><h1>Cảnh báo sớm<br> <span>&amp; Can thiệp học tập</span></h1><p>458 hồ sơ ẩn danh · 18 lớp · Khối 10–11 · Pétrus Ký</p></div><div class="ew-heading-actions"><button type="button" data-action="export" class="ew-btn ew-secondary">Xuất hồ sơ CSV ↓</button><button type="button" data-action="export-sessions" class="ew-btn ew-secondary">Xuất nhật ký ↓</button><a class="ew-btn ew-ghost" href="#/apps">← Ứng dụng</a></div></div>'+
-      '<div class="ew-simulation-note"><span>Chế độ mô phỏng</span> Không kết nối hồ sơ học sinh thật. Rà soát và kế hoạch chỉ lưu trên trình duyệt theo tài khoản; không nhập tên hoặc thông tin nhận dạng.</div>'+
-      '<nav class="ew-tabs" aria-label="Phân hệ">'+[['overview','Tổng quan'],['records','Cảnh báo & hồ sơ'],['plans','Can thiệp ('+countPlans+')'],['method','Phương pháp']].map(([id,label])=>'<button type="button" data-action="tab" data-value="'+id+'" '+(state.tab===id?'aria-current="page" class="ew-tab-active"':'')+'>'+e(label)+'</button>').join('')+'</nav>'+
-      (state.tab==='method'?methodology():renderFilters()+metrics(rows)+(state.tab==='plans'?planSummary(rows):'')+(state.tab==='overview'?overview(rows):table(rows,state.tab==='plans')))+
+    root.innerHTML='<section class="ew-shell"><div class="ew-title-row"><div><div class="ew-context"><span class="ew-sim"><i></i> MÔ PHỎNG</span><span>BRIAN · ENGLISH LEARNING ANALYTICS</span></div><h1>Cảnh báo sớm<br> <span>&amp; Can thiệp học tập</span></h1><p>458 hồ sơ ẩn danh · 18 lớp · Khối 10–11 · Pétrus Ký</p></div><div class="ew-heading-actions"><button type="button" data-action="export" class="ew-btn ew-secondary">Xuất hồ sơ CSV ↓</button><button type="button" data-action="export-sessions" class="ew-btn ew-secondary">Xuất nhật ký ↓</button><button type="button" data-action="export-xlsx" class="ew-btn ew-secondary">Excel</button><button type="button" data-action="export-docx" class="ew-btn ew-secondary">Word</button><button type="button" data-action="print" class="ew-btn ew-secondary">In / PDF</button><a class="ew-btn ew-ghost" href="#/apps">← Ứng dụng</a></div></div>'+
+      '<div class="ew-simulation-note"><span>Chế độ mô phỏng</span> Không kết nối hồ sơ học sinh thật. '+(cloud?'Bản lưu mô phỏng riêng theo tài khoản; Supabase chỉ đồng bộ dữ liệu thao tác.':'Rà soát và kế hoạch lưu trên trình duyệt theo tài khoản.')+' Không nhập tên hoặc thông tin nhận dạng.</div>'+syncBar()+
+      '<nav class="ew-tabs" aria-label="Phân hệ">'+[['overview','Tổng quan'],['records','Cảnh báo & hồ sơ'],['plans','Can thiệp ('+countPlans+')'],['analytics','Phân tích'],['method','Phương pháp'],...(cloud?.supervisor?[['supervision','Giám sát']]:[])].map(([id,label])=>'<button type="button" data-action="tab" data-value="'+id+'" '+(state.tab===id?'aria-current="page" class="ew-tab-active"':'')+'>'+e(label)+'</button>').join('')+'</nav>'+
+      (state.tab==='method'?methodology():state.tab==='supervision'?supervisionPanel():renderFilters()+metrics(rows)+(state.tab==='plans'?planSummary(rows):'')+(state.tab==='overview'?overview(rows):state.tab==='analytics'?analytics(rows):table(rows,state.tab==='plans')))+
       '<p class="ew-notice" role="status" aria-live="polite">'+e(state.notice||'')+'</p><dialog class="ew-dialog" aria-labelledby="ew-profile-title"></dialog></section>';
     root.querySelector('.ew-notice')?.classList.toggle('ew-error',state.noticeError);
     if(restoreSearch){const el=root.querySelector('[data-filter="search"]');el?.focus();if(searchCursor!==null)try{el?.setSelectionRange(searchCursor,searchCursor)}catch{}}
@@ -121,11 +175,27 @@ export function mountEarlyWarning(root,{account,storage}={}) {
     if(id)root.querySelector('[data-action="open"][data-value="'+id+'"]')?.focus();
     opener=null;
   }
-  function click(ev){
+  async function click(ev){
     const target=ev.target.closest('[data-action]');if(!target||!root.contains(target))return;
     const {action,value}=target.dataset;
+    if(busy)return;
+    if(state.tab==='supervision'&&['export','export-sessions','export-xlsx','export-docx','print'].includes(action)){state.notice='Vui lòng chọn Tổng quan hoặc Cảnh báo & hồ sơ để xuất báo cáo của tài khoản mình.';state.noticeError=false;render();return;}
+    if(action==='sync'){loadCloud();return;}
+    if(action==='import-local'){
+      if(!cloud||!cloudReady||revision!==0||!localAvailable)return;
+      busy=true;render();
+      await saveWorkspace(local);
+      busy=false;if(!disposed)render();return;
+    }
     if(action==='open'){opener=target;showProfile(value);return;}
     if(action==='close'){closeProfile();return;}
+    if(['export-xlsx','export-docx','print'].includes(action)){
+      const rows=state.tab==='plans'?selected().filter(s=>workspace.plans[s.id]):selected();
+      busy=true;
+      try{const {downloadReport}=await import('./report.js');await downloadReport(action,rows,workspace,root);state.notice=action==='print'?'Đã mở báo cáo in; chọn Lưu dưới dạng PDF.':'Đã tạo báo cáo mô phỏng.';state.noticeError=false;}
+      catch{state.notice='Không tạo được báo cáo; thử lại hoặc sử dụng CSV.';state.noticeError=true;}
+      busy=false;if(!disposed)render({focusAction:action});return;
+    }
     if(action==='export'||action==='export-sessions'){
       const rows=state.tab==='plans'?selected().filter(s=>workspace.plans[s.id]):selected();
       const url=URL.createObjectURL(new Blob([action==='export-sessions'?exportSessions(rows,workspace):exportRows(rows,workspace)],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=action==='export-sessions'?'Brian_Nhat_ky_can_thiep_MO_PHONG.csv':'Brian_Canh_bao_som_MO_PHONG.csv';root.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);state.notice='Đã tạo báo cáo CSV mô phỏng.';state.noticeError=false;render({focusAction:action});return;
@@ -140,18 +210,18 @@ export function mountEarlyWarning(root,{account,storage}={}) {
     render({focusAction:action,focusValue:value});
   }
   function filter(ev) {
-    const field=ev.target.dataset.filter;if(!field)return;
+    const field=ev.target.dataset.filter;if(!field||busy)return;
     if(ev.type==='input'&&(field!=='search'||ev.isComposing))return;
     if(ev.type==='change'&&field==='search')return;
     state[field]=ev.target.value;state.page=0;
     if(field==='grade'&&state.grade&&state.cls&&!state.cls.startsWith(state.grade+'.'))state.cls='';
     render({restoreSearch:field==='search',focusFilter:field});
   }
-  function submit(ev){
+  async function submit(ev){
     const kind=ev.target.dataset.form;if(!kind||!state.profile)return;
-    ev.preventDefault();
+    ev.preventDefault();if(busy)return;
     const id=state.profile, f=Object.fromEntries(new FormData(ev.target));
-    const latest=readWorkspace(storage,key);
+    const latest=cloud?workspace:readWorkspace(storage,key);
     const next={reviews:{...latest.reviews},plans:{...latest.plans},error:''};
     const invalid=message=>{state.notice=message;state.noticeError=true;const notice=root.querySelector('.ew-dialog-notice');if(notice){notice.textContent=message;notice.classList.add('ew-error');}};
     if(latest.error&&!Object.keys(latest.reviews).length&&!Object.keys(latest.plans).length&&Object.keys(workspace.reviews).length+Object.keys(workspace.plans).length>0){invalid('Không đọc được bản lưu mới nhất; tải lại trang trước khi tiếp tục.');return;}
@@ -164,9 +234,13 @@ export function mountEarlyWarning(root,{account,storage}={}) {
     }
     if(kind==='session'){
       if(!next.plans[id]||!validateSession(f)){invalid('Vui lòng lưu kế hoạch, nhập ngày, hoạt động và điểm hợp lệ.');return;}
-      next.plans[id]={...next.plans[id],sessions:[...(next.plans[id].sessions||[]),{date:f.date,score:f.score,note:f.note.trim()}],updatedAt:new Date().toISOString()};
+      next.plans[id]={...next.plans[id],sessions:[...(next.plans[id].sessions||[]),{date:f.date,score:canonicalScore(f.score),note:f.note.trim()}],updatedAt:new Date().toISOString()};
     }
-    if(saveWorkspace(next)){
+    if(!cloudReady){invalid('Chưa có bản lưu đồng bộ hoặc có xung đột. Đóng hồ sơ và chọn Đồng bộ lại trước khi lưu.');return;}
+    busy=true;const controls=[...root.querySelectorAll('dialog input,dialog select,dialog textarea,dialog button')];controls.forEach(el=>el.disabled=true);
+    const saved=await saveWorkspace(next);
+    busy=false;controls.forEach(el=>el.disabled=false);if(disposed)return;
+    if(saved){
       const body=root.querySelector('.ew-dialog-body'), scroll=body?.scrollTop||0;
       // Preserve other unsaved forms: update only the submitting section's content on session changes.
       if(kind==='review'||kind==='plan'){
@@ -188,8 +262,8 @@ export function mountEarlyWarning(root,{account,storage}={}) {
     const notice=root.querySelector('.ew-dialog-notice');if(notice){notice.textContent=state.notice;notice.classList.toggle('ew-error',state.noticeError);}
   }
   function compositionEnd(ev){if(ev.target.dataset.filter==='search')filter({target:ev.target,type:'input',isComposing:false});}
-  function cancel(ev){if(ev.target.matches('.ew-dialog')){ev.preventDefault();closeProfile();}}
+  function cancel(ev){if(ev.target.matches('.ew-dialog')){ev.preventDefault();if(!busy)closeProfile();}}
   root.addEventListener('click',click);root.addEventListener('change',filter);root.addEventListener('input',filter);root.addEventListener('submit',submit);root.addEventListener('cancel',cancel,true);root.addEventListener('compositionend',compositionEnd);
-  render();
-  return ()=>{root.removeEventListener('click',click);root.removeEventListener('change',filter);root.removeEventListener('input',filter);root.removeEventListener('submit',submit);root.removeEventListener('cancel',cancel,true);root.removeEventListener('compositionend',compositionEnd);root.replaceChildren();};
+  render();if(cloud)loadCloud();
+  return ()=>{disposed=true;root.removeEventListener('click',click);root.removeEventListener('change',filter);root.removeEventListener('input',filter);root.removeEventListener('submit',submit);root.removeEventListener('cancel',cancel,true);root.removeEventListener('compositionend',compositionEnd);root.replaceChildren();};
 }
