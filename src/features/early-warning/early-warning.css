@@ -123,10 +123,10 @@
 .ew-host .ew-class-row:hover{background:var(--swiss-editorial-ew-soft)}
 .ew-host .ew-class-row span:last-child{text-align:right}
 .ew-host .ew-class-row .ew-track{height:8px}
-.ew-host .ew-table-scroll{overflow:auto;max-width:100%;overscroll-behavior:contain}
+.ew-host .ew-table-scroll{position:relative;width:100%;min-width:0;max-width:100%;overflow:auto;overscroll-behavior:contain}
 .ew-host table{border-collapse:collapse;width:100%;text-align:left;font-size:13px;color:var(--swiss-editorial-ew-ink);font-variant-numeric:tabular-nums}
 .ew-host table :is(td,th){border-bottom:1px solid var(--swiss-editorial-ew-rule);padding:11px 10px;vertical-align:middle}
-.ew-host thead th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:800;background:var(--swiss-editorial-ew-soft);white-space:nowrap}
+.ew-host thead th{position:relative;font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:800;background:var(--swiss-editorial-ew-soft);white-space:nowrap}
 .ew-host .ew-table-panel table{min-width:850px}
 .ew-host tbody tr:hover{background:var(--swiss-editorial-ew-paper)}
 .ew-host td small{display:block;color:var(--swiss-editorial-ew-muted);font-size:11px;margin-top:3px}
@@ -174,3 +174,5 @@
 .ew-host .ew-heading-actions{flex-wrap:wrap;max-width:100%}
 @media(max-width:1024px){.ew-host .ew-title-row{flex-wrap:wrap}}
 @media(max-width:800px){.ew-host .ew-plan-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.ew-host .ew-table-panel{min-width:0;max-width:100%}

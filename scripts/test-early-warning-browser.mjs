@@ -20,7 +20,10 @@ try{
   const select=async (field,v)=>{$('[data-filter="'+field+'"]');await $('[data-filter="'+field+'"]').selectOption(v);};
   const goto=async q=>{await page.goto(url(q));await $('.ew-metrics').waitFor();};
   const totals=async (...expected)=>assert.deepEqual(await $('.ew-metrics strong').allTextContents(),expected);
-  const bounds=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'horizontal page overflow');
+  const bounds=async()=>{
+    const layout=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,overflowing:[...document.querySelectorAll('.ew-host *')].filter(el=>{const r=el.getBoundingClientRect();return r.right>innerWidth+1&&!el.closest('.ew-table-scroll')}).slice(0,12).map(el=>({tag:el.tagName,cls:el.className,right:Math.round(el.getBoundingClientRect().right)}))}));
+    assert.ok(layout.document<=layout.viewport,'horizontal page overflow: '+JSON.stringify(layout));
+  };
   const rowCount=async n=>assert.equal(await $('tbody tr').count(),n);
   const assertNotice=async text=>assert.match(await $('.ew-dialog-notice').innerText(),text);
   const exportText=async action=>{
@@ -82,7 +85,7 @@ try{
   assert.match(await $('tbody').innerText(),/Hoàn thành/);
   await goto('account=qa-other');await click('tab','plans');assert.match(await $('.ew-empty').innerText(),/Chưa có kế hoạch/);
   await goto('account=qa&theme=dark');await totals('458','224','67,5%','46');await bounds();assert.equal(await $('.ew-host').getAttribute('data-ew-theme'),'dark');
-  await page.setViewportSize({width:390,height:844});await goto();await bounds();await click('alerts');await bounds();
+  await page.setViewportSize({width:390,height:844});await goto();await bounds();await click('alerts');await bounds();assert.ok(await $('.ew-table-scroll').evaluate(el=>el.scrollWidth>el.clientWidth),'wide table must scroll locally');
   await $('[data-action="open"]').first().click();assert.equal(await $('dialog').evaluate(d=>d.getBoundingClientRect().width<=innerWidth),true);await page.keyboard.press('Escape');
   await click('tab','method');assert.match(await $('.ew-wide').innerText(),/83,0%/);await bounds();
   await page.setViewportSize({width:768,height:1024});await click('tab','overview');await bounds();
