@@ -2,6 +2,7 @@ import { assessmentText } from './assessmentBilingual.js';
 import { LEGACY_SITE_EN } from './legacySiteTranslations.js';
 import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
+import { FIELD_PILOT_EN } from './fieldPilotTranslations.js';
 
 const WEEKLY_DAILY_EN = Object.freeze({
   "Đối chiếu kế hoạch tự động": "Automatic plan reconciliation",
@@ -414,6 +415,9 @@ export function lookupLegacyUiEnglish(source) {
   if (Object.hasOwn(JUDGING_UI_EN, source)) return JUDGING_UI_EN[source];
   if (Object.hasOwn(LEGACY_SITE_EN, source)) return LEGACY_SITE_EN[source];
   if (Object.hasOwn(GALLERY_CREATOR_EN, source)) return GALLERY_CREATOR_EN[source];
+  if (Object.hasOwn(FIELD_PILOT_EN, source)) return FIELD_PILOT_EN[source];
+  const fieldClass = /^Sĩ số thực tế lớp (10\.(?:[1-9]|1[0-2])|11\.[1-6])$/.exec(source);
+  if (fieldClass) return 'Actual approved headcount for class ' + fieldClass[1];
   // JSX source contains HTML entities; browser DOM exposes decoded text.
   // Do not decode via innerHTML: this is a pure, safe string lookup.
   if (source.includes('&') && !source.includes('&amp;')) {
