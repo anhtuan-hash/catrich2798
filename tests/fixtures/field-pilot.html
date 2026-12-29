@@ -1,0 +1,12 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QA thí điểm thực tế</title>
+<link rel="stylesheet" href="../../src/features/early-warning/early-warning.css"><body style="margin:0;font-family:system-ui,sans-serif"><div class="ew-host" id="host"><div id="root"></div></div>
+<script type="module">
+import {mountFieldPilot,createFieldPilotCloud} from '../../src/features/early-warning/fieldPilot.js';
+const q=new URLSearchParams(location.search),role=q.get('role')||'admin',key='qa-prep only';
+let row={id:1,mode:'PREPARATION_LOCKED',revision:1,t0_date:null,approved_headcounts:{},updated_at:'2026-12-29T12:00:00Z'};
+if(q.has('dark'))document.querySelector('#host').dataset.ewTheme='dark';
+const client={from(t){if(t!=='bes_early_warning_real_setup')throw new Error('unexpected API');let draft,rev;return {select(){return this},eq(k,v){if(k==='revision')rev=v;return this},update(v){draft=v;return this},async maybeSingle(){if(q.has('offline'))return {error:{code:'offline'}};if(draft){if(row.revision!==rev)return{data:null,error:null};row={...row,...draft};}return{data:{...row},error:null};}}}};
+window.advance=()=>row.revision++;
+const cloud=createFieldPilotCloud(client,{provider:'supabase',approved:true,id:key},role);
+window.dispose=mountFieldPilot(document.querySelector('#root'),{cloud});
+</script></body></html>

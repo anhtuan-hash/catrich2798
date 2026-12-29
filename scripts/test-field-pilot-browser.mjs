@@ -1,0 +1,43 @@
+import {spawn} from 'node:child_process';
+import { chromium } from '@playwright/test';
+import assert from 'node:assert/strict';
+const server=spawn('python3',['-m','http.server','4191','--bind','127.0.0.1'],{stdio:'ignore'});
+let browser;
+const base='http://127.0.0.1:4191/tests/fixtures/field-pilot.html';
+try{
+ for(let i=0;i<30;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,300));}
+ browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});const errs=[];page.on('pageerror',e=>errs.push(String(e)));
+ await page.goto(base);await page.waitForFunction(()=>document.querySelector('.fp-notice')?.textContent.includes('Cấu hình đã tải'));
+ assert.equal(await page.locator('.fp-class-row').count(),19);
+ assert.equal(await page.locator('input[name="10.1"]').inputValue(),'');
+ assert.equal(await page.locator('input[name="10.10"]').inputValue(),'');
+ assert.equal(await page.locator('input[name="t0"]').inputValue(),'');
+ await page.locator('input[name="t0"]').fill('2027-01-05');
+ await page.locator('input[name="10.1"]').fill('0');
+ await page.locator('input[name="10.10"]').fill('28');
+ assert.equal(await page.locator('.fp-mile').count(),5);
+ assert.match(await page.locator('.fp-timeline').innerText(),/02\/03\/2027/);
+ await page.getByRole('button',{name:'Lưu cấu hình'}).click();
+ await page.waitForFunction(()=>document.querySelector('.fp-notice')?.textContent.includes('Đã lưu cấu hình'));
+ assert.match(await page.locator('.fp-stats').innerText(),/2\/18 lớp/);
+ await page.evaluate(()=>window.advance());
+ await page.locator('input[name="t0"]').fill('2027-01-12');await page.getByRole('button',{name:'Lưu cấu hình'}).click();
+ await page.waitForFunction(()=>document.querySelector('.fp-notice')?.textContent.includes('đã thay đổi'));
+ assert.equal(await page.getByRole('button',{name:'Lưu cấu hình'}).isDisabled(),true);
+ assert.equal(await page.locator('input[name="t0"]').inputValue(),'2027-01-12');
+ await page.getByRole('button',{name:'Tải lại cấu hình'}).click();await page.waitForFunction(()=>document.querySelector('.fp-notice')?.textContent.includes('đã tải'));
+ assert.equal(await page.locator('input[name="t0"]').inputValue(),'2027-01-05');
+ assert.equal(await page.locator('input[name="10.1"]').inputValue(),'0');
+ await page.screenshot({path:'qa-field-pilot-desktop.png',fullPage:true});
+ await page.setViewportSize({width:390,height:844});await page.goto(base+'?dark');await page.waitForFunction(()=>document.querySelector('.fp-notice')?.textContent.includes('đã tải'));
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.screenshot({path:'qa-field-pilot-mobile.png',fullPage:true});
+ await page.goto(base+'?role=teacher');await page.waitForFunction(()=>document.querySelector('.fp-notice')?.textContent.includes('chỉ đọc'));
+ assert.equal(await page.getByRole('button',{name:'Lưu cấu hình'}).count(),0);assert.equal(await page.locator('input[name="t0"]').isDisabled(),true);
+ await page.goto(base+'?role=student');assert.equal(await page.locator('input[name="t0"]').isDisabled(),true);
+ await page.goto(base+'?offline');await page.waitForFunction(()=>document.querySelector('.fp-notice')?.textContent.includes('Không đọc'));
+ assert.equal(await page.locator('input[name="t0"]').isDisabled(),true);assert.equal(await page.getByRole('button',{name:'Lưu cấu hình'}).isDisabled(),true);
+ await page.evaluate(()=>window.dispose());assert.equal(await page.locator('.fp-shell').count(),0);
+ assert.deepEqual(errs,[]);console.log('PASS: desktop/mobile, date preview, 18 distinct classes, blank/zero, save/reload, CAS conflict, teacher/student/offline lock, cleanup, no uncaught JS errors.');
+}finally{await browser?.close();server.kill('SIGTERM')}

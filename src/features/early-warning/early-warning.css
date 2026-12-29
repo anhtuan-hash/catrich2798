@@ -185,3 +185,41 @@
 .ew-host .ew-sync-bar .ew-btn{min-height:30px;padding:5px 10px;font-size:12px}
 @media(max-width:1024px){.ew-host .ew-title-row>div:first-child{flex:1 1 100%}.ew-host .ew-heading-actions{flex:1 1 100%;justify-content:flex-start}}
 @media(max-width:560px){.ew-host .ew-title-row>div:first-child,.ew-host .ew-heading-actions{flex:1 1 auto}}
+
+/* Preparation page only: independent data context, inherited Brian theme. */
+.ew-host .fp-modebar{display:flex;gap:5px;flex-wrap:wrap;max-width:1420px;margin:0 auto;padding:12px clamp(14px,3vw,36px);border-bottom:1px solid var(--swiss-editorial-ew-rule);background:var(--swiss-editorial-ew-paper)}
+.ew-host .fp-modebar button{border:1px solid var(--swiss-editorial-ew-rule);border-radius:7px;background:var(--swiss-editorial-ew-card);padding:9px 14px;color:var(--swiss-editorial-ew-ink);font-weight:750;cursor:pointer}
+.ew-host .fp-modebar button[aria-pressed="true"]{background:var(--swiss-editorial-ew-navy);color:var(--swiss-editorial-ew-card);border-color:transparent}
+.ew-host .fp-modebar span{font-size:11px;font-weight:550;opacity:.83;margin-left:6px}
+.ew-host .fp-shell{display:grid;gap:18px}
+.ew-host .fp-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--swiss-editorial-ew-ink);padding-bottom:20px}
+.ew-host .fp-hero h1{margin:10px 0}
+.ew-host .fp-eyebrow{font-size:11px;letter-spacing:.1em;font-weight:850;color:var(--swiss-editorial-ew-muted)}
+.ew-host .fp-lock{padding:7px 11px;border:1px solid var(--swiss-editorial-ew-rule);background:var(--swiss-editorial-ew-soft);border-radius:5px;font-weight:750;color:var(--swiss-editorial-ew-ink)}
+.ew-host .fp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ew-host .fp-card,.ew-host .fp-panel{background:var(--swiss-editorial-ew-card);border:1px solid var(--swiss-editorial-ew-rule);border-radius:6px;padding:clamp(14px,2.2vw,22px);min-width:0}
+.ew-host .fp-card{display:grid;gap:5px;border-top:3px solid var(--swiss-editorial-ew-navy)}
+.ew-host .fp-value{font-size:clamp(26px,4vw,42px);letter-spacing:-.04em;font-weight:850}
+.ew-host .fp-sub{color:var(--swiss-editorial-ew-muted);font-size:13px;font-weight:500}
+.ew-host .fp-label{font-size:12px;color:var(--swiss-editorial-ew-muted);font-weight:750}
+.ew-host .fp-notice{padding:10px 13px;background:var(--swiss-editorial-ew-soft);border-left:3px solid var(--swiss-editorial-ew-navy);font-weight:650}
+.ew-host .fp-form,.ew-host .fp-panel{display:grid;gap:14px}
+.ew-host .fp-panel h2{font-size:19px;font-weight:820;line-height:1.15}
+.ew-host .fp-panel-head{display:grid;gap:6px}
+.ew-host .fp-upper{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.ew-host .fp-timeline{display:grid;gap:5px}
+.ew-host .fp-mile{display:flex;align-items:center;gap:14px;padding:10px;border-bottom:1px solid var(--swiss-editorial-ew-rule)}
+.ew-host .fp-week{min-width:40px;font-weight:850;color:var(--swiss-editorial-ew-navy)}
+.ew-host .fp-gate{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--swiss-editorial-ew-rule)}
+.ew-host .fp-gate:last-child{border-bottom:0}
+.ew-host .fp-step{font-size:20px;font-weight:800;color:var(--swiss-editorial-ew-muted);line-height:1}
+.ew-host .fp-gate p{margin-top:3px}
+.ew-host .fp-class-grid{display:grid;gap:0}
+.ew-host .fp-class-row{display:grid;grid-template-columns:.8fr .8fr 1.2fr;gap:12px;align-items:center;padding:7px 5px;border-bottom:1px solid var(--swiss-editorial-ew-rule);min-width:0}
+.ew-host .fp-class-head{font-size:11px;font-weight:800;color:var(--swiss-editorial-ew-muted)}
+.ew-host .fp-count-label{min-width:0}
+.ew-host .fp-count-label input{max-width:145px}
+.ew-host .fp-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ew-host .fp-form [disabled]{cursor:not-allowed;opacity:.65}
+.ew-host .fp-actions button[hidden]{display:none}
+@media(max-width:650px){.ew-host .fp-upper{grid-template-columns:minmax(0,1fr)}.ew-host .fp-stats{grid-template-columns:1fr}.ew-host .fp-class-row{grid-template-columns:.7fr .75fr 1.25fr;gap:6px}.ew-host .fp-modebar button{flex:1 1 148px}.ew-host .fp-modebar span{display:block;margin:2px 0 0}.ew-host .fp-class-head{font-size:10px}}
