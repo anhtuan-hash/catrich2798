@@ -3,6 +3,7 @@ import { APPS, SPECIAL_TOOLS } from './apps.js';
 import { isRetiredApp } from './retiredApps.js';
 
 export const ROUTE_APP_SHORTCUTS = [
+  { slug:'early-warning-studio', route:'early-warning', visibilityId:'route:early-warning', icon:'EW', tone:'blue', title:'Early Warning & Intervention', titleVi:'Cảnh báo sớm & Can thiệp học tập', desc:'Review English learning risk and create intervention plans using a simulation of 458 learners.', descVi:'Rà soát nguy cơ học Tiếng Anh, theo dõi tiến bộ và lập kế hoạch can thiệp trên 458 hồ sơ mô phỏng.', status:'Simulation · Staff only', statusVi:'Mô phỏng · Giáo viên', group:'School Management', groupVi:'Quản lý lớp học' },
   { slug:'weekly-practice-studio',route:'weekly-practice',visibilityId:'route:weekly-practice',icon:'WP',tone:'red',title:'Weekly Practice Studio',titleVi:'Luyện tập tiếng Anh',desc:'Assign lessons, publish HTML and review student submissions.',descVi:'Giao bài, công bố HTML và theo dõi kết quả học sinh.',status:'Department workspace',statusVi:'Dành cho Admin và TTCM',group:'Management',groupVi:'Quản lý' },
   { slug:'workspace-studio',route:'workspace',visibilityId:'route:workspace',icon:'WS',tone:'blue',title:'Workspace Studio',titleVi:'Không gian làm việc',desc:'Personal local-first workspace',descVi:'Tài liệu, ghi chú, dự án và nhật ký cá nhân',status:'Personal staff workspace',statusVi:'Không gian riêng của giáo viên',group:'Management',groupVi:'Quản lý' },
   { slug: 'ttcm-hub', route: 'work-hub', visibilityId: 'route:work-hub', icon: 'TC', tone: 'red', group: 'School Management', groupVi: 'Quản lý trường học', title: 'Department Channel', titleVi: 'Kênh TTCM', desc: 'Department communications, work schedule, personnel and teacher files.', descVi: 'Trao đổi, lịch làm việc, nhân sự và lịch sử tệp giáo viên.', status: 'Department workspace', statusVi: 'Không gian tổ chuyên môn', hideable: false },
@@ -96,3 +97,4 @@ export function visibilityIdForRoute(route, selectedTool = null) {
   if (route === 'tool' && selectedTool?.slug && !isRetiredApp(selectedTool)) return appVisibilityId(selectedTool);
   return findVisibilityItemByRoute(route)?.id || (route ? `route:${route}` : '');
 }
+

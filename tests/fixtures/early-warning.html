@@ -1,0 +1,12 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brian Early Warning — synthetic QA only</title><style>html,body{margin:0;font-family:Arial,sans-serif;background:#f8f8f5}body{min-width:0}.preview-top{background:#fff;border-bottom:1px solid #ccd6dc;padding:13px 24px;color:#17384a;font-weight:bold}.preview-top small{font-weight:400;color:#546777;margin-left:12px}</style><link rel="stylesheet" href="../../src/features/early-warning/early-warning.css"></head><body><div class="preview-top">BRIAN ENGLISH <small>Kiểm thử phân hệ độc lập · chỉ dữ liệu mô phỏng</small></div><div id="host" class="ew-host"></div><script type="module">
+import {mountEarlyWarning} from '../../src/features/early-warning/workspace.js';
+import {hasRouteAccess,getRoutePermissionId,getPermissionItem} from '../../src/utils/permissions.js';
+import {ROUTE_APP_SHORTCUTS} from '../../src/data/appVisibilityRegistry.js';
+const p=new URLSearchParams(location.search),host=document.querySelector('#host');
+host.dataset.ewTheme=p.get('theme')||'light';
+const account=p.get('account')||'qa';
+const policy={hasRouteAccess,getRoutePermissionId,getPermissionItem,ROUTE_APP_SHORTCUTS};
+window.qaPolicy=policy;
+const storage=p.get('storage')==='blocked'?{getItem(){throw new Error('read blocked')},setItem(){throw new Error('write blocked')}}:undefined;
+window.qaDispose=mountEarlyWarning(host,{account,storage});
+</script></body></html>
