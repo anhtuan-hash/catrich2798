@@ -64,6 +64,7 @@ export default function NavigationMusicalKoi({navRef}){
   const dockPath=new Path2D(FISH);
   let w=1,h=1,dpr=1,frame=0,last=0,elapsed=0,school=[],mark=null,logo={x:20,y:24},left=36,right=300,remote=false,localWas=false,returning=false,disposed=false,nextSync=0;
   const motion=()=>!reduced.matches&&document.documentElement.dataset.motionEnabled!=='false';
+  const overlay=()=>document.documentElement.dataset.avAuthOverlay==='true';
   const active=()=>!offRequested()&&(activeRef.current||remote);
   const syncPresence=()=>{
    const local=activeRef.current&&!offRequested(),prev=readPresence();
@@ -104,7 +105,7 @@ export default function NavigationMusicalKoi({navRef}){
    return aligned?f.heading*f.velocity*dt:0;
   };
   const tick=now=>{
-   frame=0;if(disposed||document.hidden)return;
+   frame=0;if(disposed||document.hidden||overlay()){last=0;return;}
    if(!motion()){reset();glow.dataset.active='false';return;}
    if(last&&now-last<32){frame=requestAnimationFrame(tick);return;}
    const dt=last?Math.min(.08,(now-last)/1000):0;last=now;elapsed+=dt;
@@ -149,9 +150,9 @@ export default function NavigationMusicalKoi({navRef}){
    if(returning&&school.every(f=>f.alpha<=.005)){reset();if(!keep)return;}
    if(keep||school.length)frame=requestAnimationFrame(tick);
   };
-  const refresh=()=>{syncPresence();const valid=measure();glow.dataset.active=String(active()&&motion()&&!document.hidden);if(valid&&!document.hidden&&motion()&&!frame){last=0;frame=requestAnimationFrame(tick);}};
-  const visibility=()=>{if(document.hidden||!motion()){cancelAnimationFrame(frame);frame=0;last=0;glow.dataset.active='false';if(!motion())reset();}else refresh();};
-  const observer=new MutationObserver(visibility);observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion-enabled']});
+  const refresh=()=>{syncPresence();if(overlay()){cancelAnimationFrame(frame);frame=0;last=0;return;}const valid=measure();glow.dataset.active=String(active()&&motion()&&!document.hidden);if(valid&&!document.hidden&&motion()&&!frame){last=0;frame=requestAnimationFrame(tick);}};
+  const visibility=()=>{if(overlay()){cancelAnimationFrame(frame);frame=0;last=0;return;}if(document.hidden||!motion()){cancelAnimationFrame(frame);frame=0;last=0;glow.dataset.active='false';if(!motion())reset();}else refresh();};
+  const observer=new MutationObserver(visibility);observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion-enabled','data-av-auth-overlay']});
   const ro=typeof ResizeObserver==='function'?new ResizeObserver(refresh):null;ro?.observe(nav);
   const pulse=window.setInterval(refresh,2500);
   wake.current=refresh;window.addEventListener('resize',refresh);window.addEventListener('storage',refresh);window.addEventListener('pageshow',refresh);document.addEventListener('visibilitychange',visibility);reduced.addEventListener?.('change',visibility);refresh();

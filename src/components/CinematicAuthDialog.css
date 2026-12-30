@@ -47,48 +47,56 @@ dialog.av-auth-dialog::backdrop{background:#162a3952;backdrop-filter:blur(5px);-
 .av-auth-dialog button:disabled{opacity:.55;cursor:not-allowed}
 .av-auth-dialog button:focus-visible{outline:2px solid #a21d28;outline-offset:3px}
 
-/* The explicit lifecycle starts after the native dialog has entered the top
-   layer. Strong scoped animation declarations beat legacy global motion CSS. */
-dialog.av-auth-dialog[open][data-flight="prepare"] {opacity:0}
-dialog.av-auth-dialog[open][data-flight="prepare"]::backdrop {opacity:0}
-dialog.av-auth-dialog[open][data-flight="enter"] {
-  animation:av-auth-fly-in 740ms cubic-bezier(.18,.75,.22,1) both!important;
+/* Fluid Motion: keep the native dialog and resting visual design unchanged.
+   CSS transitions reverse at their current interpolated value, unlike keyframes. */
+dialog.av-auth-dialog[open] {
+  opacity:1;
+  transform:translate3d(0,0,0) scale(1);
+  transition:transform 450ms cubic-bezier(.22,.78,.22,1),opacity 300ms ease-out!important;
+}
+dialog.av-auth-dialog[open]::backdrop {
+  opacity:1;
+  transition:opacity 300ms ease-out!important;
+}
+dialog.av-auth-dialog[open][data-flight="prepare"] {
+  opacity:0;transform:translate3d(28px,-24px,0) scale(.96);
+  transition:none!important;
+}
+dialog.av-auth-dialog[open][data-flight="prepare"]::backdrop {
+  opacity:0;transition:none!important;
+}
+dialog.av-auth-dialog[open]:is([data-flight="prepare"],[data-flight="enter"],[data-flight="exit"]) {
   will-change:transform,opacity;
 }
 dialog.av-auth-dialog[open][data-flight="exit"] {
-  animation:av-auth-fly-out 480ms cubic-bezier(.42,0,.65,1) both!important;
+  opacity:0;transform:translate3d(18px,-12px,0) scale(.96);
+  transition:transform 320ms cubic-bezier(.42,0,.58,1),opacity 320ms ease-in!important;
   pointer-events:none;
-  will-change:transform,opacity;
-}
-dialog.av-auth-dialog[open][data-flight="enter"]::backdrop {
-  animation:av-auth-shade-in 620ms ease-out both!important;
 }
 dialog.av-auth-dialog[open][data-flight="exit"]::backdrop {
-  animation:av-auth-shade-out 480ms ease-in both!important;
+  opacity:0;transition:opacity 320ms ease-in!important;
 }
-@keyframes av-auth-fly-in {
-  0% {opacity:.12;transform:translate(var(--av-auth-flight-x,45vw),var(--av-auth-flight-y,-48vh)) scale(.14) rotate(6deg)}
-  34% {opacity:.86;transform:translate(calc(var(--av-auth-flight-x,45vw)*.39),calc(var(--av-auth-flight-y,-48vh)*.56)) scale(.68) rotate(2.5deg)}
-  73% {opacity:1;transform:translate(-7px,5px) scale(1.022) rotate(-.5deg)}
-  100% {opacity:1;transform:translate(0,0) scale(1) rotate(0)}
+dialog.av-auth-dialog[open][data-flight="rest"] {
+  transform:none;transition:none!important;
 }
-@keyframes av-auth-fly-out {
-  0% {opacity:var(--av-auth-exit-opacity,1);transform:var(--av-auth-exit-from,translate(0,0) scale(1))}
-  35% {opacity:.94;transform:translate(-3px,5px) scale(.96)}
-  100% {opacity:0;transform:translate(var(--av-auth-flight-x,45vw),var(--av-auth-flight-y,-48vh)) scale(.14) rotate(6deg)}
+/* Freeze only decorative background painting behind the live blur; don't
+   pause application work, timers, video/audio, or the authentication UI. */
+html[data-av-auth-overlay="true"] .av-siri-edge-glow>[data-edge]::before,
+html[data-av-auth-overlay="true"] #root [data-him-motion] {
+  animation-play-state:paused!important;
 }
-@keyframes av-auth-shade-in{from{opacity:0}to{opacity:1}}
-@keyframes av-auth-shade-out{from{opacity:1}to{opacity:0}}
 @media(max-width:600px){
   dialog.av-auth-dialog{inset:auto 0 0!important;width:100%!important;max-height:calc(100dvh - 18px)!important;margin:0!important;border-radius:24px 24px 0 0!important;padding-bottom:env(safe-area-inset-bottom)!important;transform-origin:bottom center!important}
-  dialog.av-auth-dialog[open][data-flight="enter"]{animation:av-auth-sheet-in 540ms cubic-bezier(.18,.8,.22,1) both!important}
-  dialog.av-auth-dialog[open][data-flight="exit"]{animation:av-auth-sheet-out 420ms cubic-bezier(.42,0,.65,1) both!important}
+  dialog.av-auth-dialog[open][data-flight="prepare"]{transform:translate3d(0,32px,0) scale(.985)}
+  dialog.av-auth-dialog[open][data-flight="exit"]{transform:translate3d(0,24px,0) scale(.985)}
   .av-auth-dialog .av-auth-content{padding:25px 24px 24px}
   .av-auth-dialog .av-auth-title{font-size:37px!important}
   .av-auth-dialog .av-auth-field input{font-size:16px}
 }
-@keyframes av-auth-sheet-in{0%{transform:translateY(105%);opacity:.6}78%{transform:translateY(-4px);opacity:1}100%{transform:none;opacity:1}}
-@keyframes av-auth-sheet-out{from{transform:var(--av-auth-exit-from,translateY(0));opacity:var(--av-auth-exit-opacity,1)}to{transform:translateY(105%);opacity:0}}
 @media(prefers-reduced-motion:reduce){
-  dialog.av-auth-dialog[open][data-flight],dialog.av-auth-dialog[open][data-flight]::backdrop{animation:none!important;opacity:1}
+  dialog.av-auth-dialog[open][data-flight],dialog.av-auth-dialog[open][data-flight]::backdrop{transition:none!important;transform:none!important;opacity:1;will-change:auto}
+}
+html[data-motion-enabled="false"] dialog.av-auth-dialog[open][data-flight],
+html[data-motion-enabled="false"] dialog.av-auth-dialog[open][data-flight]::backdrop {
+  transition:none!important;transform:none!important;opacity:1;will-change:auto;
 }
