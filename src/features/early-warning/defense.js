@@ -51,18 +51,18 @@ function download(name,data,type) {
 }
 export function mountDefense(host) {
   let e;try{e=evidenceBundle();}catch(err){host.textContent=err.message;return ()=>host.replaceChildren();}
-  const scopeOptions=['Toàn bộ 18 lớp',...e.grades.map(s=>s.scope)];
+  const scopeOptions=[['all','Toàn bộ 18 lớp'],['10','Khối 10'],['11','Khối 11']];
   host.innerHTML='<section class="ew-shell ew-defense" aria-label="Trình diễn hội đồng">'+
   '<div class="ew-context"><span class="ew-sim"><i></i>MÔ PHỎNG</span><span>BRIAN / HỒ SƠ SÁNG KIẾN V9</span></div>'+
   '<h1>Trình diễn <span>hội đồng</span></h1><p class="def-sub">Cảnh báo sớm và can thiệp học tập môn Tiếng Anh THPT – Pétrus Ký</p>'+
   '<div class="ew-simulation-note"><span>Chỉ mô phỏng</span>'+esc(e.warning)+'</div>'+
-  '<div class="def-toolbar"><label>Phạm vi trình diễn<select data-def-scope>'+scopeOptions.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></label><div class="def-actions"><button type="button" class="ew-btn ew-primary" data-def-download="html">Tải báo cáo in (HTML)</button><button type="button" class="ew-btn" data-def-download="csv">Tải bảng 18 lớp</button><button type="button" class="ew-btn" data-def-download="json">Tải minh chứng JSON</button></div></div><p class="def-help">Tệp tải luôn bao gồm toàn bộ 18 lớp mô phỏng; không chứa ghi chú, mã học sinh hay dữ liệu thật.</p><p role="status" class="def-status"></p><div data-def-body></div>'+
+  '<div class="def-toolbar"><label>Phạm vi trình diễn<select data-def-scope>'+scopeOptions.map(([key,label])=>'<option value="'+key+'">'+esc(label)+'</option>').join('')+'</select></label><div class="def-actions"><button type="button" class="ew-btn ew-primary" data-def-download="html">Tải báo cáo in (HTML)</button><button type="button" class="ew-btn" data-def-download="csv">Tải bảng 18 lớp</button><button type="button" class="ew-btn" data-def-download="json">Tải minh chứng JSON</button></div></div><p class="def-help">Tệp tải luôn bao gồm toàn bộ 18 lớp mô phỏng; không chứa ghi chú, mã học sinh hay dữ liệu thật.</p><p role="status" class="def-status"></p><div data-def-body></div>'+
   '<div class="def-bottom"><div><h2>Kiểm định mô phỏng VAL</h2><p>Đối chứng tổng hợp đã khóa; không thay đổi theo bộ lọc PILOT.</p><div class="def-val">'+[['Phát hiện đúng',e.val.TP],['Bỏ sót',e.val.FN],['Cảnh báo nhầm',e.val.FP],['Loại đúng',e.val.TN]].map(([n,v])=>'<div><strong>'+v+'</strong><span>'+n+'</span></div>').join('')+'</div><p>Độ nhạy <strong>'+fmt(e.val.sensitivity)+'%</strong> · Độ đặc hiệu <strong>'+fmt(e.val.specificity)+'%</strong></p></div>'+
   '<div><h2>Quy trình sử dụng</h2><ol><li>Kiểm tra dữ liệu và tín hiệu ARI/cờ kỹ năng.</li><li>Giáo viên xác minh nguyên nhân, chọn tầng hỗ trợ.</li><li>Đặt mục tiêu và theo dõi T0–T8; điều chỉnh khi cần.</li><li>Kiểm chứng, đối chiếu hiệu quả thật trước khi công nhận.</li></ol><p>Không tự kết luận học sinh hụt chuẩn; không dùng kết quả mô phỏng làm kết quả áp dụng thật.</p></div></div></section>';
   const select=host.querySelector('[data-def-scope]'), body=host.querySelector('[data-def-body]'), status=host.querySelector('.def-status');
   function render(){
-    const s=[e.pilot,...e.grades].find(x=>x.scope===select.value)||e.pilot;
-    const cl=s===e.pilot?e.classes:e.classes.filter(c=>c.scope.startsWith(select.value.endsWith('10')?'10.':'11.'));
+    const s=e.grades.find(x=>x.scope==='Khối '+select.value)||e.pilot;
+    const cl=s===e.pilot?e.classes:e.classes.filter(c=>c.scope.startsWith(select.value+'.'));
     body.innerHTML='<div class="ew-metrics def-metrics">'+[['Hồ sơ',s.n,'Mô phỏng'],['Cảnh báo',s.alerts,s.veryHigh+' mức ARI rất cao'],['Đạt T0',fmt(s.rateT0)+'%',s.achievedT0+'/'+s.n],['Đạt T8',fmt(s.rateT8)+'%','+'+fmt(s.deltaPP)+' điểm %']].map(([k,v,m])=>'<div class="ew-metric"><span>'+esc(k)+'</span><strong>'+esc(v)+'</strong><small>'+esc(m)+'</small></div>').join('')+'</div>'+
     '<div class="def-progress"><h2>Diễn tiến đạt ngưỡng (PILOT)</h2><div class="def-bars">'+s.weeks.map(w=>'<div class="def-bar"><span>T'+w.week+'</span><div class="def-track"><div style="width:'+w.rate+'%"></div></div><strong>'+fmt(w.rate)+'%</strong><small>'+w.achieved+'/'+s.n+'</small></div>').join('')+'</div></div>'+
     '<div class="def-table"><h2>Đối chiếu theo lớp</h2><div class="def-scroll" role="region" aria-label="Bảng tổng hợp lớp, cuộn ngang nếu cần" tabindex="0">'+tableHTML(cl)+'</div></div>';

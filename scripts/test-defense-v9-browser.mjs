@@ -15,8 +15,8 @@ try {
  const scope=page.locator('[data-def-scope]');
  await open();assert.deepEqual(await page.locator('.def-metrics strong').allTextContents(),['458','224','51,53%','67,47%']);
  assert.equal(await page.locator('tbody tr').count(),18);assert.equal(await page.locator('.def-bar').count(),5);
- await scope.selectOption('Khối 10');assert.equal(await page.locator('.def-metrics strong').first().innerText(),'315');assert.equal(await page.locator('tbody tr').count(),12);
- await scope.selectOption('Khối 11');assert.equal(await page.locator('.def-metrics strong').first().innerText(),'143');assert.equal(await page.locator('tbody tr').count(),6);
+ await scope.selectOption('10');assert.equal(await page.locator('.def-metrics strong').first().innerText(),'315');assert.equal(await page.locator('tbody tr').count(),12);
+ await scope.selectOption('11');assert.equal(await page.locator('.def-metrics strong').first().innerText(),'143');assert.equal(await page.locator('tbody tr').count(),6);
  assert.deepEqual(await page.locator('.def-val strong').allTextContents(),['166','34','76','182']);
  for(const kind of ['csv','json','html']){
   const [d]=await Promise.all([page.waitForEvent('download'),page.locator('[data-def-download="'+kind+'"]').click()]);const text=await readFile(await d.path(),'utf8');
@@ -25,7 +25,7 @@ try {
   if(kind==='json'){const j=JSON.parse(text);assert.equal(j.source,'MO_PHONG');assert.equal(j.pilot.n,458);assert.equal(j.classes.length,18);}
   if(kind==='html'){assert.ok(!text.includes('<script'));assert.match(text,/MÔ PHỎNG/);assert.match(text,/309\/458/);}
  }
- await scope.selectOption('Toàn bộ 18 lớp');await page.screenshot({path:'qa-defense-desktop.png',fullPage:true});
+ await scope.selectOption('all');await page.screenshot({path:'qa-defense-desktop.png',fullPage:true});
  for(const [width,t] of [[390,'dark'],[768,'light']]){await page.setViewportSize({width,height:844});await open('?'+t);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.ok(await page.locator('.def-scroll').evaluate(x=>x.scrollWidth>x.clientWidth));await page.screenshot({path:'qa-defense-'+width+'.png',fullPage:true});}
  await page.evaluate(()=>window.dispose());assert.equal(await page.locator('.ew-defense').count(),0);
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
