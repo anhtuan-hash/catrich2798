@@ -4,7 +4,7 @@ import AuthPage from '../pages/AuthPage.jsx';
 import './CinematicAuthDialog.css';
 import { readMotionDuration } from '../utils/globalMotionSystem.js';
 
-const motionDisabled = phase => !readMotionDuration('modal', phase) || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const motionDisabled = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
   || document.documentElement.dataset.motionEnabled === 'false';
 const EXIT_FALLBACK_MS = 400;
 
@@ -31,7 +31,7 @@ export default function CinematicAuthDialog({mode, language, onModeChange, onClo
     closing.current = false;
     // Establish the initial top-layer styles on a separate frame, without
     // synchronous geometry reads or a forced layout. CSS owns interpolation.
-    if (motionDisabled('enter')) node.dataset.flight = 'rest';
+    if ((motionDisabled() || !readMotionDuration('modal','enter'))) node.dataset.flight = 'rest';
     else entryFrame.current = requestAnimationFrame(() => {
       entryPaint.current = requestAnimationFrame(() => {
         if (!closing.current && node.open) node.dataset.flight = 'enter';
@@ -65,7 +65,7 @@ export default function CinematicAuthDialog({mode, language, onModeChange, onClo
   const dismiss = () => {
     const node = dialog.current;
     if (busy || closing.current || !node) return;
-    if (motionDisabled('exit')) {onClose(); return;}
+    if (motionDisabled() || !readMotionDuration('modal','exit')) {onClose(); return;}
     closing.current = true;
     cancelAnimationFrame(entryFrame.current);
     cancelAnimationFrame(entryPaint.current);

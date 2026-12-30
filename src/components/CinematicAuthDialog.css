@@ -54,7 +54,7 @@ dialog.av-auth-dialog[open] {
   transform:translate3d(0,0,0) scale(1);
   transition:transform 450ms cubic-bezier(.22,.78,.22,1),opacity 300ms ease-out!important;
 }
-dialog.av-auth-dialog[open]::backdrop {
+dialog.av-auth-dialog[data-motion-managed][open]::backdrop {
   opacity:1;
   transition:opacity 300ms ease-out!important;
 }
