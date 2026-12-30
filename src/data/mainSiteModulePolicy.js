@@ -2,7 +2,8 @@
 // Vercel project but shares this repository, so never use a global kill switch.
 export function isMainBrianHost(host = '') {
   const hostname = String(host).trim().toLowerCase().replace(/:\d+$/, '');
-  return ['esl-brian.vercel.app', 'esl-pek.vercel.app', 'catrich2798-abc-721c.vercel.app'].includes(hostname)
+  // This exact Vercel branch alias rehearses the main-site presentation, not museum/sandbox hosts.
+  return ['catrich2798-git-preview-auth-fluid-mo-e6d353-totienganhpek-1590.vercel.app', 'esl-brian.vercel.app', 'esl-pek.vercel.app', 'catrich2798-abc-721c.vercel.app'].includes(hostname)
     || /^catrich2798-[a-z0-9-]+-abc-721c\.vercel\.app$/.test(hostname);
 }
 export const mainSiteModulesDisabled = typeof window !== 'undefined' && isMainBrianHost(window.location.hostname);

@@ -47,6 +47,7 @@ function LivingScene({paused}){
     let boatKey='';
     let disposed=false;
     const clear=()=>ctx.clearRect(0,0,w,h);
+    const authOverlay=()=>document.documentElement.dataset.avAuthOverlay==='true';
     const canPaint=()=>!paused&&!document.hidden&&!reduced.matches&&document.documentElement.dataset.motionEnabled!=='false'&&Boolean(stage.querySelector('.av-cinematic-master-hero'));
     const enabled=()=>canPaint()&&document.documentElement.dataset.avMusicPlaying==='true';
     const resetDepth=()=>{dx=dy=px=py=0;stage.style.removeProperty('--av-depth-x');stage.style.removeProperty('--av-depth-y');};
@@ -60,7 +61,7 @@ function LivingScene({paused}){
     const onOver=e=>{const gate=getGate(e.target);if(gate&&stage.contains(gate))hover=gate;};
     const onOut=e=>{const gate=getGate(e.target);if(gate&&getGate(e.relatedTarget)!==gate&&hover===gate)hover=null;};
     const draw=now=>{
-      frame=0;if(disposed)return;
+      frame=0;if(disposed||authOverlay()){last=0;return;}
       if(!enabled()){clear();resetDepth();last=0;return;}
       if(last&&now-last<32){frame=requestAnimationFrame(draw);return;}
       const dt=last?Math.min(.08,(now-last)/1000):0;last=now;elapsed+=dt;clockRef.current=elapsed;clear();
@@ -158,14 +159,14 @@ function LivingScene({paused}){
       }
       frame=requestAnimationFrame(draw);
     };
-    const sync=()=>{if(enabled()&&!frame){last=0;frame=requestAnimationFrame(draw);}else if(!enabled()){cancelAnimationFrame(frame);frame=0;last=0;clear();resetDepth();}};
+    const sync=()=>{if(authOverlay()){cancelAnimationFrame(frame);frame=0;last=0;return;}if(enabled()&&!frame){last=0;frame=requestAnimationFrame(draw);}else if(!enabled()){cancelAnimationFrame(frame);frame=0;last=0;clear();resetDepth();}};
     const ro=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;
     ro?.observe(stage);resize();
     stage.addEventListener('pointerover',onOver);stage.addEventListener('pointerout',onOut);
     stage.addEventListener('pointermove',move,{passive:true});stage.addEventListener('pointerleave',reset);
     stage.addEventListener('focusin',onOver);stage.addEventListener('focusout',onOut);
     document.addEventListener('visibilitychange',sync);reduced.addEventListener?.('change',sync);
-    const motionObserver=new MutationObserver(sync);motionObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion-enabled','data-av-music-playing']});
+    const motionObserver=new MutationObserver(sync);motionObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion-enabled','data-av-music-playing','data-av-auth-overlay']});
     sync();
     return()=>{disposed=true;cancelAnimationFrame(frame);ro?.disconnect();motionObserver.disconnect();document.removeEventListener('visibilitychange',sync);reduced.removeEventListener?.('change',sync);stage.removeEventListener('pointerover',onOver);stage.removeEventListener('pointerout',onOut);stage.removeEventListener('focusin',onOver);stage.removeEventListener('focusout',onOut);stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerleave',reset);stage.style.removeProperty('--av-depth-x');stage.style.removeProperty('--av-depth-y');clear();};
   },[paused]);

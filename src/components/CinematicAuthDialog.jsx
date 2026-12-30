@@ -31,7 +31,7 @@ export default function CinematicAuthDialog({mode, language, onModeChange, onClo
     closing.current = false;
     // Establish the initial top-layer styles on a separate frame, without
     // synchronous geometry reads or a forced layout. CSS owns interpolation.
-    if ((motionDisabled() || !readMotionDuration('modal','enter'))) node.dataset.flight = 'rest';
+    if (motionDisabled() || !readMotionDuration('modal','enter')) node.dataset.flight = 'rest';
     else entryFrame.current = requestAnimationFrame(() => {
       entryPaint.current = requestAnimationFrame(() => {
         if (!closing.current && node.open) node.dataset.flight = 'enter';
@@ -41,7 +41,7 @@ export default function CinematicAuthDialog({mode, language, onModeChange, onClo
       if (!closing.current) return;
       closing.current = false;
       window.clearTimeout(closeTimer.current);
-      node.dataset.flight = motionDisabled('enter') ? 'rest' : 'enter';
+      node.dataset.flight = (motionDisabled() || !readMotionDuration('modal','enter')) ? 'rest' : 'enter';
     };
     window.addEventListener('av-open-auth-dialog', reopen);
     return () => {
