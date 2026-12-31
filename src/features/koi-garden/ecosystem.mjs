@@ -33,10 +33,10 @@ export function decorPoint(kind,x,y){
  return{x,y};
 }
 export function makeBuilder(saved){
- let items=safeDecor(saved),history=[];
+ let items=safeDecor(saved),history=[];const initial=JSON.stringify(items);
  const push=()=>{history.push(items.map(d=>({...d})));if(history.length>35)history.shift();};
  return {
-  get items(){return items},get canUndo(){return history.length>0},
+  get items(){return items},get canUndo(){return history.length>0},get dirty(){return JSON.stringify(items)!==initial},
   place(kind,x,y,id){if(items.length>=MAX_DECOR)return null;const p=decorPoint(kind,x,y);if(!p)return null;const d=newDecor(kind,p.x,p.y,id);if(!d||items.some(v=>v.id===id))return null;push();items=[...items,d];return d;},
   change(id,patch,{record=true}={}){const d=items.find(d=>d.id===id);if(!d)return false;if(record)push();if(patch.x!==undefined||patch.y!==undefined){const p=decorPoint(d.kind,finite(patch.x,d.x),finite(patch.y,d.y));patch={...patch,...p};}items=editDecor(items,id,patch);return true;},
   checkpoint(){push();},

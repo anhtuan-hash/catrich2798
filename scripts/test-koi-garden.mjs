@@ -45,3 +45,4 @@ const screen={w:1000,h:700,camera:{x:.5,y:.5},zoom:1,viewMix:0,cameraDepth:.43};
 assert.equal(calendarMood(new Date('2026-12-31T18:00:00Z')),'moon');assert.equal(calendarMood(new Date('2026-12-31T04:00:00Z')),'lotus');
 for(let i=0;i<1000;i++)stepSchool(school,.016,i*.016,[],null,1.5,{x:.5,y:.5,depth:.5});assert(school.every(f=>Number.isFinite(f.sideAngle)&&f.depth>=.08&&f.depth<=.92));
 console.log('Living Ecosystem: builder undo, placement, migration, camera inverse, calendar, depth and social movement passed.');
+const dirtyDraft=makeBuilder([]);assert(!dirtyDraft.dirty);dirtyDraft.place('lotus',.4,.3,'test');assert(dirtyDraft.dirty);dirtyDraft.undo();assert(!dirtyDraft.dirty);
