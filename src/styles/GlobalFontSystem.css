@@ -27,7 +27,7 @@ html[data-global-font] body :not(#bes-font-authority-a#bes-font-authority-b):is(
   label, legend, li, dt, dd, blockquote, figcaption,
   table, thead, tbody, tfoot, tr, th, td,
   button, a, input, textarea, select, option, summary
-) {
+):where(:not(.bos, .bos *)) {
   font-family: var(--bes-global-font-family) !important;
 }
 

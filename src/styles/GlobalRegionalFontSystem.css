@@ -51,14 +51,14 @@ html[data-font-region-cards] body :not(#bes-regional-a#bes-regional-b#bes-region
   [class*='card'], [class*='widget'], [class*='tile'], [class*='panel']
 ) :not(#bes-regional-d#bes-regional-e#bes-regional-f):is(
   h1, h2, h3, h4, h5, h6, p, span, strong, b, em, small, label, li, button, a
-) {
+):where(:not(.bos, .bos *)) {
   font-family: var(--bes-font-cards) !important;
 }
 
 /* Body copy. */
 html[data-font-region-body] body :not(#bes-regional-a#bes-regional-b#bes-regional-c):is(
   p, li, dt, dd, blockquote, figcaption
-) {
+):where(:not(.bos, .bos *)) {
   font-family: var(--bes-font-body) !important;
 }
 
@@ -66,10 +66,10 @@ html[data-font-region-body] body :not(#bes-regional-a#bes-regional-b#bes-regiona
 html[data-font-region-data] body :not(#bes-regional-a#bes-regional-b#bes-regional-c):is(
   table, thead, tbody, tfoot, tr, th, td,
   [class*='metric'], [class*='stat'], [class*='metadata'], [class*='data-value'], [class*='data-label']
-),
+):where(:not(.bos, .bos *)),
 html[data-font-region-data] body :not(#bes-regional-a#bes-regional-b#bes-regional-c):is(
   table, [class*='metric'], [class*='stat'], [class*='metadata']
-) :not(#bes-regional-d#bes-regional-e#bes-regional-f):is(span, strong, b, small, p, th, td) {
+) :not(#bes-regional-d#bes-regional-e#bes-regional-f):is(span, strong, b, small, p, th, td):where(:not(.bos, .bos *)) {
   font-family: var(--bes-font-data) !important;
 }
 
@@ -78,27 +78,27 @@ html[data-font-region-data] body :not(#bes-regional-a#bes-regional-b#bes-regiona
 html[data-font-region-controls] body :not(#bes-regional-a#bes-regional-b#bes-regional-c):is(
   button, [role='button'], [role='tab'], [role='option'], [role='menuitem'],
   input, textarea, select, option, label, legend, summary
-) {
+):where(:not(.bos, .bos *)) {
   font-family: var(--bes-font-controls) !important;
 }
 
 /* Section headings. */
 html[data-font-region-section-heading] body :not(#bes-regional-a#bes-regional-b#bes-regional-c):is(
   h2, h3, h4, [class*='section-title'], [class*='section-heading'], [class*='card-title']
-) {
+):where(:not(.bos, .bos *)) {
   font-family: var(--bes-font-sectionHeading) !important;
 }
 
 /* Page and hero titles. */
 html[data-font-region-page-title] body :not(#bes-regional-a#bes-regional-b#bes-regional-c):is(
   h1, [class*='page-title'], [class*='hero-title'], [class*='hero-heading']
-) {
+):where(:not(.bos, .bos *)) {
   font-family: var(--bes-font-pageTitle) !important;
 }
 
 html[data-font-region-page-title] body :not(#bes-regional-a#bes-regional-b#bes-regional-c):is(
   [class*='hero']
-) :not(#bes-regional-d#bes-regional-e#bes-regional-f):is(h1, [class*='title']) {
+) :not(#bes-regional-d#bes-regional-e#bes-regional-f):is(h1, [class*='title']):where(:not(.bos, .bos *)) {
   font-family: var(--bes-font-pageTitle) !important;
 }
 

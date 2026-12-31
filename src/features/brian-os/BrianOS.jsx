@@ -31,14 +31,14 @@ export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLog
  const dateText=new Intl.DateTimeFormat(en?'en-US':'vi-VN',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Ho_Chi_Minh'}).format(now);
  const time=vietnamTime(now,language);
  const temperature=weather.temp==null?'—':weather.temp+'°';
- return <section className="bos" aria-label="Brian OS">
+ return <section className="bos" data-i18n-ignore="" aria-label="Brian OS">
   <header className="bos-header">
    <button className="bos-brand" onClick={e=>run('home',e)} aria-label={label('home')}><LotusMark/><span><b>BRIAN OS</b><small>@augustophile</small></span></button>
    <nav className="bos-nav" aria-label={en?'Main navigation':'Điều hướng chính'}>{NAV.filter(allowed).map(id=><button key={id} className={id==='dashboard'?'bos-nav-primary':''} onClick={e=>run(id,e)}>{label(id)}</button>)}</nav>
    <div className="bos-header-side"><span className="bos-header-weather"><CloudSun/><span><small>{weather.city}</small> {temperature}{weather.temp!=null?'C':''}</span></span><div className="bos-account"><button className="bos-avatar" aria-label={en?'Account':'Tài khoản'} aria-expanded={menu} onClick={()=>setMenu(v=>!v)} onKeyDown={e=>{if(e.key==='Escape')setMenu(false);}}><UserRound/><ChevronDown size={13}/></button>{menu&&<div className="bos-account-menu">{['profile','apps','admin','home'].filter(allowed).map(id=><button key={id} onClick={e=>run(id,e)}>{label(id)}</button>)}<button onClick={onLogout}><LogOut size={15}/>{en?'Sign out':'Đăng xuất'}</button></div>}</div></div>
   </header>
   <div className="bos-content">
-   <div className="bos-hero"><div><h1>{en?'Hello, Brian.':'Chào Brian.'}</h1><p className="bos-subtitle">{en?'Your personal workspace':'Không gian làm việc của bạn'}</p></div><button className="bos-legacy" onClick={e=>run('home',e)}><ArrowLeft size={16}/>{label('home')}</button></div>
+   <div className="bos-greeting"><div><h1>{en?'Hello, Brian.':'Chào Brian.'}</h1><p className="bos-subtitle">{en?'Your personal workspace':'Không gian làm việc của bạn'}</p></div><button className="bos-legacy" onClick={e=>run('home',e)}><ArrowLeft size={16}/>{label('home')}</button></div>
    <div className="bos-grid">
     <section className="bos-workspace" aria-label={en?'Workspace':'Không gian làm việc'}>
      <div className="bos-section-title"><span>{en?'Workspace':'Không gian làm việc'}</span></div>

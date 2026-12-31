@@ -107,6 +107,8 @@ function restoreRuntimeFontSizes() {
 }
 
 function runtimeNodeExcluded(node, regionId) {
+  // Brian OS owns its V3 editorial typography; legacy modules retain the admin font.
+  if (node?.closest?.('.bos')) return true;
   // Preserve the fixed editorial typography of the approved homepage artwork.
   if (node?.closest?.('.av-cinematic-home [data-av-editorial-type]')) return true;
   if (node?.closest?.('.av-cinematic-account-menu')) return true;
