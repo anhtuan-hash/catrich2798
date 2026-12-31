@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import { FISH, MOODS, makeSchool, stepSchool, defaultState, rename, loadState, log } from '../src/features/koi-garden/model.mjs';
 import { canUseKoiGarden, isKoiGardenHost } from '../src/features/koi-garden/access.mjs';
+import { makeRenderer, drawEffects } from '../src/features/koi-garden/render.mjs';
 assert.equal(FISH.length,10);assert.equal(new Set(FISH.map(f=>f[0])).size,10);assert.equal(MOODS.length,6);
 let school=makeSchool();for(let i=0;i<1800;i++)stepSchool(school,.016,i*.016,[{x:.5,y:.5}],null,1.5);
 assert(school.every(f=>Number.isFinite(f.angle)&&f.x>=.06&&f.x<=.94&&f.y>=.07&&f.y<=.93));
@@ -12,4 +13,17 @@ const admin={id:'test',role:'admin',approved:true,provider:'supabase'};assert(ca
 for(const user of [null,{...admin,role:'student'},{...admin,role:'teacher'},{...admin,provider:'offline'},{...admin,approved:false}])assert(!canUseKoiGarden(user,'esl-brian.vercel.app'));
 assert(!canUseKoiGarden(admin,'esl-pek.vercel.app'));assert(!isKoiGardenHost('evil-esl-brian.vercel.app'));
 const main=readFileSync(new URL('../src/main.jsx',import.meta.url),'utf8');assert(main.includes("lazy(() => import('./features/koi-garden/Garden.jsx'))"));assert(main.includes("authReady && currentRoute === 'koi-garden' && canAccessRoute"));assert(main.includes("currentRoute === 'koi-garden' ? canUseKoiGarden(currentUser)"));
+// Recovery must not request a new WebGL context after a GPU context-loss event.
+const requests=[];const fake2D={getContext(kind){requests.push(kind);return {}}};
+assert.equal(makeRenderer(fake2D,null,null,()=>assert.fail('unexpected canvas replacement'),{force2D:true}).kind,'Canvas 2D');
+assert.deepEqual(requests,['2d']);
+let replaced=0;const unavailable={getContext:()=>null};
+assert.equal(makeRenderer(unavailable,null,null,()=>{replaced++;return fake2D}).kind,'Canvas 2D');
+assert.equal(replaced,1);
+const idle={getContext:()=>assert.fail('idle effects should not request the 2D context')};
+drawEffects(idle,{ripples:[],food:[],selected:null});
+const garden=readFileSync(new URL('../src/features/koi-garden/garden.mjs',import.meta.url),'utf8');
+assert(garden.includes('{force2D:true}'));
+assert(garden.includes('save(true);ripples.push'));
+assert(garden.includes("listen(window,'pagehide',flushSave)"));
 console.log('Koi Garden: simulation, persistence, access and lazy route contracts passed.');
