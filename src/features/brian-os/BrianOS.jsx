@@ -5,6 +5,7 @@ import {isAppHiddenForUser} from '../../utils/appVisibility.js';
 import {launchRoute} from '../../utils/navigation.js';
 import {openUnifiedFloatingAction} from '../../utils/unifiedFloatingDock.js';
 import {APPS,SPECIAL_TOOLS} from '../../data/apps.js';
+import {isBrianOS4kCapture} from './access.mjs';
 import {canUseKoiGarden} from '../koi-garden/access.mjs';
 import {calendarDays,localDate,localWeather,vietnamTime} from './local.mjs';
 import './brian-os.css';
@@ -21,7 +22,7 @@ const NAV=['dashboard','timetable','homeroom','gradebook','assessment','reports'
 const DOCK=[['apps',LayoutGrid],['command',Command],['timetable',CalendarDays],['board',PanelTop],['focus',Focus],['admin',Settings]];
 const CARDS=[['command',Terminal,'Command Center','Điều phối công việc','Find tools and actions'],['knowledge',BookOpen,'Knowledge Hub','Kho tri thức của bạn','Your knowledge library'],['focus',Focus,'Brian Focus','Tập trung sâu','Deep focus'],['koi',Flower2,'Koi Garden','Khoảnh khắc bình yên','A moment of calm']];
 
-export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLogout}) {
+export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLogout,capture=false}) {
  const en=language==='en', today=localDate(now), [month,setMonth]=useState(null), [menu,setMenu]=useState(false);
  const shown=month||{year:today.year,month:today.month};
  const label=id=>ITEMS[id][en?1:0];
@@ -31,7 +32,7 @@ export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLog
  const dateText=new Intl.DateTimeFormat(en?'en-US':'vi-VN',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Ho_Chi_Minh'}).format(now);
  const time=vietnamTime(now,language);
  const temperature=weather.temp==null?'—':weather.temp+'°';
- return <section className="bos" data-i18n-ignore="" aria-label="Brian OS">
+ return <div className="bos-stage" data-bos-capture={capture?'4k':undefined}><section className="bos" data-i18n-ignore="" aria-label="Brian OS">
   <header className="bos-header">
    <button className="bos-brand" onClick={e=>run('home',e)} aria-label={label('home')}><LotusMark/><span><b>BRIAN OS</b><small>@augustophile</small></span></button>
    <nav className="bos-nav" aria-label={en?'Main navigation':'Điều hướng chính'}>{NAV.filter(allowed).map(id=><button key={id} className={id==='dashboard'?'bos-nav-primary':''} onClick={e=>run(id,e)}>{label(id)}</button>)}</nav>
@@ -43,7 +44,7 @@ export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLog
     <section className="bos-workspace" aria-label={en?'Workspace':'Không gian làm việc'}>
      <div className="bos-section-title"><span>{en?'Workspace':'Không gian làm việc'}</span></div>
      <div className="bos-main-cards">
-      {[['dashboard',ChartNoAxesColumnIncreasing,'Dashboard',en?'Manage teaching and work':'Quản lý giảng dạy & công việc',en?'Open Dashboard':'Mở Dashboard'],['timetable',CalendarDays,en?'Schedule':'Thời khóa biểu',en?'Your teaching schedule':'Thời khóa biểu giảng dạy',en?'Open schedule':'Mở TKB']].filter(([id])=>allowed(id)).map(([id,Icon,title,desc,cta])=><article className={'bos-main-card bos-main-'+id} key={id}><div className="bos-card-icon"><Icon/></div><div className="bos-card-art" aria-hidden="true">{id==='dashboard'?<ChartNoAxesCombined strokeWidth={.65}/>:<span className="bos-table-art"/>}</div><h2>{title}</h2><button className="bos-gold-button" onClick={e=>run(id,e)}>{cta}<ArrowRight size={16}/></button></article>)}
+      {[['dashboard',ChartNoAxesColumnIncreasing,'Dashboard',en?'Manage teaching and work':'Quản lý giảng dạy & công việc',en?'Open Dashboard':'Mở Dashboard'],['timetable',CalendarDays,en?'Schedule':'Thời khóa biểu',en?'Your teaching schedule':'Thời khóa biểu giảng dạy',en?'Open schedule':'Mở TKB']].filter(([id])=>allowed(id)).map(([id,Icon,title,desc,cta])=><article className={'bos-main-card bos-main-'+id} key={id}><div className="bos-card-icon">{id==='dashboard'?<span className="bos-chart-glyph" aria-hidden="true"><i/><i/><i/><i/></span>:<Icon/>}</div><div className="bos-card-art" aria-hidden="true">{id==='dashboard'?<span className="bos-chart-art"><i/><i/><i/><i/><i/><i/><ChartNoAxesCombined strokeWidth={.65}/></span>:<span className="bos-table-art"/>}</div><h2>{title}</h2><button className="bos-gold-button" onClick={e=>run(id,e)}>{cta}<ArrowRight size={16}/></button></article>)}
      </div>
 
      <div className="bos-secondary">{CARDS.filter(([id])=>allowed(id)).map(([id,Icon,title,vi,eng])=><button className={'bos-small-card bos-small-'+id} key={id} onClick={e=>run(id,e)}>{id==='koi'?<LotusMark/>:<Icon className="bos-small-symbol"/>}<b>{id==='focus'?<>Brian<br/>Focus</>:id==='koi'?<>Koi<br/>Garden</>:title}</b><ArrowRight className="bos-small-arrow" size={16}/></button>)}</div>
@@ -55,7 +56,7 @@ export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLog
    </div>
    <nav className="bos-dock" aria-label={en?'Quick shortcuts':'Lối tắt'}>{DOCK.filter(([id])=>allowed(id)).map(([id,Icon])=><button key={id} onClick={e=>run(id,e)}><Icon/><span>{label(id)}</span></button>)}</nav>
   </div>
- </section>;
+ </section></div>;
 }
 export default function BrianOS({currentUser,language,appVisibility,onLogout}) {
  const [now,setNow]=useState(()=>Date.now());
@@ -77,5 +78,6 @@ export default function BrianOS({currentUser,language,appVisibility,onLogout}) {
  };
  let weather={city:'Huế',temp:null};
  try {weather=localWeather(currentUser.id,window.localStorage,now);}catch{/* storage can be restricted */}
- return <BrianOSSurface language={language} now={now} weather={weather} allowed={allowed} activate={activate} onLogout={onLogout}/>;
+ const capture=typeof window!=='undefined'&&isBrianOS4kCapture(window.location.hostname,window.location.search);
+ return <BrianOSSurface capture={capture} language={language} now={now} weather={weather} allowed={allowed} activate={activate} onLogout={onLogout}/>;
 }

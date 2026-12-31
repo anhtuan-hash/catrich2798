@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {canUseBrianOS,BRIAN_OS_PREVIEW_HOST} from '../src/features/brian-os/access.mjs';
+import {canUseBrianOS,BRIAN_OS_PREVIEW_HOST,isBrianOS4kCapture} from '../src/features/brian-os/access.mjs';
 import {localWeather,calendarDays,localDate,vietnamTime} from '../src/features/brian-os/local.mjs';
 const admin={id:'qa-admin',provider:'supabase',role:'admin',approved:true};
 assert(canUseBrianOS(admin,'esl-brian.vercel.app'));
@@ -16,6 +16,12 @@ const state=new Map([['av-hub-city-v1:qa-admin','"hue"'],['av-hub-weather-v1:hue
 assert.deepEqual(localWeather('qa-admin',{getItem:k=>state.get(k)},now),{city:'Huế',temp:23});
 assert.equal(localWeather('qa-admin',{getItem:k=>state.get(k)},now+7200000).temp,null);
 assert.equal(localWeather('qa-admin',{getItem(){throw Error('blocked');}},now).temp,null);
+assert.equal(isBrianOS4kCapture(BRIAN_OS_PREVIEW_HOST,'?bos-qa=4k'),true);
+assert.equal(isBrianOS4kCapture('esl-brian.vercel.app','?bos-qa=4k'),false);
+assert.equal(isBrianOS4kCapture(BRIAN_OS_PREVIEW_HOST,'?bos-qa=1'),false);
+const css=fs.readFileSync('src/features/brian-os/brian-os.css','utf8');
+assert(css.includes('container-type:inline-size'));
+assert(css.includes('width:3840px;height:2160px'));
 const source=fs.readFileSync('src/features/brian-os/BrianOS.jsx','utf8');
 assert(!/\bfetch\s*\(|\bsupabase\.(from|rpc|storage|channel)\b/.test(source));
 assert(source.includes('bes:brian-os-open-timetable'));

@@ -5,3 +5,9 @@ export function canUseBrianOS(user, host = typeof window !== 'undefined' ? windo
     ['admin', 'administrator'].includes(String(user.role).toLowerCase()) &&
     ['esl-brian.vercel.app', BRIAN_OS_PREVIEW_HOST, 'localhost', '127.0.0.1'].includes(hostname));
 }
+
+// Presentation-only QA surface: never enabled on the production hostname.
+export function isBrianOS4kCapture(host, search) {
+  return String(host).toLowerCase() === BRIAN_OS_PREVIEW_HOST &&
+    new URLSearchParams(search || '').get('bos-qa') === '4k';
+}
