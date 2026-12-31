@@ -5,6 +5,7 @@ export function isMainBrianHost(host = '') {
   return ['esl-brian.vercel.app', 'esl-pek.vercel.app', 'catrich2798-abc-721c.vercel.app'].includes(hostname)
     || /^catrich2798-[a-z0-9-]+-abc-721c\.vercel\.app$/.test(hostname)
     // Exact branch alias only; preserve the sandbox adapter's existing anchor.
+    || hostname === 'catrich2798-git-preview-brian-os-v1-totienganhpek-1590.vercel.app'
     || hostname === 'catrich2798-git-preview-auth-fluid-mo-e6d353-totienganhpek-1590.vercel.app'
     || /^catrich2798-git-preview-koi-garden(?:-[a-z0-9]+)*-totienganhpek-1590\.vercel\.app$/.test(hostname);
 }

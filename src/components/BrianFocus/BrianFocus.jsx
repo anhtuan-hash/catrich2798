@@ -226,9 +226,8 @@ export default function BrianFocus({ currentUser, language = 'vi', performance =
   };
 
   useEffect(() => {
-    if (!dockManaged) return undefined;
     const handler = event => {
-      if (event.detail?.id === FLOATING_ACTION_IDS.focus && !open) openFocus();
+      if ((dockManaged || window.location.hash.split('?')[0] === '#/brian-os') && event.detail?.id === FLOATING_ACTION_IDS.focus && !open) openFocus();
     };
     window.addEventListener(GLOBAL_FLOATING_ACTION_EVENT, handler);
     return () => window.removeEventListener(GLOBAL_FLOATING_ACTION_EVENT, handler);

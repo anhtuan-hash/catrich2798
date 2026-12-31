@@ -6,6 +6,7 @@ import { isAdminRole, isDepartmentLeaderRole, normalizeSystemRole, SYSTEM_ROLES 
 import { withAttendanceReadOnlyAccess } from '../../utils/attendanceReadonlyAccess.js';
 import { isAppHiddenForUser } from '../../utils/appVisibility.js';
 import { visibilityIdForRoute } from '../../data/appVisibilityRegistry.js';
+import { canUseBrianOS } from '../../features/brian-os/access.mjs';
 import { buildMobileNavigationModel, runMobileNavigationItem } from './mobileNavigation.js';
 import MobileTopBar from './MobileTopBar.jsx';
 import { useHalloweenNavbarTheme } from '../../utils/halloweenNavbarTheme.js';
@@ -190,6 +191,7 @@ export default function MobileAppShell({
     canAccessAttendance,
     isAdminNavigation,
     canShowOriginalApps,
+    brianOSAllowed: canUseBrianOS(currentUser),
   }), [currentUser, route, language, canAccessRoute, canAccessAttendance, isAdminNavigation, canShowOriginalApps]);
 
   const drawerItems = useMemo(

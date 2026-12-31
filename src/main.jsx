@@ -68,6 +68,7 @@ import { collectWebVitals } from './utils/webVitals.js';
 import { installPwaEventCapture, registerBrianPwa } from './utils/pwa.js';
 import { APP_VERSION } from './config/version.js';
 import { isAdminRole } from './utils/roles.js';
+import { canUseBrianOS } from './features/brian-os/access.mjs';
 import { canUseKoiGarden } from './features/koi-garden/access.mjs';
 import { useGlobalChromeSettings } from './utils/globalChromeSettings.js';
 import { isAppHiddenForUser, useAppVisibility } from './utils/appVisibility.js';
@@ -156,6 +157,7 @@ const WeeklyPracticePage = lazy(() => import('./pages/WeeklyPracticePage.jsx'));
 const WorkspaceStudio = lazy(() => import('./features/workspace/WorkspaceStudio.jsx'));
 const WorkDashboard = lazy(() => import('./pages/WorkDashboard.jsx'));
 const GuestPreview = lazy(() => import('./pages/GuestPreview.jsx'));
+const BrianOS = lazy(() => import('./features/brian-os/BrianOS.jsx'));
 const KoiGarden = lazy(() => import('./features/koi-garden/Garden.jsx'));
 const BrianFocus = lazy(() => import('./components/BrianFocus/BrianFocus.jsx'));
 const BrianBoard = lazy(() => import('./components/BrianBoard/BrianBoard.jsx'));
@@ -178,7 +180,7 @@ const BoardLiveJoin = lazy(() => import('./pages/BoardLiveJoin.jsx'));
 const PhotoSlideshow = lazy(() => import('./pages/PhotoSlideshow.jsx'));
 const QuestJoin = lazy(() => import('./features/questatlas/QuestJoin.jsx'));
 
-const ROUTES = ['koi-garden', 'weekly-practice', 'workspace', 'home', 'apps', 'news', 'tools', 'homeroom', 'attendance', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'resources', 'library', 'resource-library', 'knowledge-hub', 'dashboard', 'work-hub', 'student-support', 'early-warning', 'content-ecosystem', 'assessment-core', 'platform-readiness', 'automation-center', 'cloud-operations', 'collaboration-hub', 'data-governance', 'production-hardening', 'practice', 'qb-practice', 'qa', 'trash', 'contact', 'settings', 'login', 'register', 'admin', 'app-vault', 'gallery-create', 'setup'];
+const ROUTES = ['brian-os', 'koi-garden', 'weekly-practice', 'workspace', 'home', 'apps', 'news', 'tools', 'homeroom', 'attendance', 'homeroom-portal', 'classroom-join', 'board-live', 'quest-join', 'slideshow', 'resources', 'library', 'resource-library', 'knowledge-hub', 'dashboard', 'work-hub', 'student-support', 'early-warning', 'content-ecosystem', 'assessment-core', 'platform-readiness', 'automation-center', 'cloud-operations', 'collaboration-hub', 'data-governance', 'production-hardening', 'practice', 'qb-practice', 'qa', 'trash', 'contact', 'settings', 'login', 'register', 'admin', 'app-vault', 'gallery-create', 'setup'];
 // Retain historical paths and their access checks, but show a recovery state
 // for entries that no longer have a mounted workspace.
 const UNAVAILABLE_ROUTES = new Set(['automation-center', 'collaboration-hub', 'content-ecosystem']);
@@ -498,7 +500,7 @@ function App() {
   const guestPreviewAllowed = !currentUser && isGuestPreviewRoute(currentRoute, selectedTool);
   const publicMuseum = !currentUser && selectedTool?.slug === 'immersive-gallery';
   const museumLink = selectedTool?.slug === 'immersive-gallery';
-  const canAccessRoute = visibilityReady && !temporarilyHidden && (currentRoute === 'koi-garden' ? canUseKoiGarden(currentUser) : (!requiresAuth || hasRouteAccess(
+  const canAccessRoute = visibilityReady && !temporarilyHidden && (currentRoute === 'brian-os' ? canUseBrianOS(currentUser) : currentRoute === 'koi-garden' ? canUseKoiGarden(currentUser) : (!requiresAuth || hasRouteAccess(
     currentRoute === 'attendance' ? withAttendanceReadOnlyAccess(currentUser) : currentUser,
     currentRoute,
     selectedTool,
@@ -561,6 +563,7 @@ function App() {
     && currentRoute !== 'home'
     && currentRoute !== 'slideshow'
     && currentRoute !== 'koi-garden'
+    && currentRoute !== 'brian-os'
     && !['login', 'register', 'setup', 'homeroom-portal', 'classroom-join', 'quest-join', 'slideshow'].includes(currentRoute)
   );
 
@@ -600,6 +603,7 @@ function App() {
   useEffect(() => {
     if (!currentUser || !canAccessRoute || ['workspace', 'login', 'register', 'homeroom-portal'].includes(currentRoute)) return;
     const routeTitles = {
+      'brian-os': ['BRIAN OS', 'BRIAN OS'],
       'koi-garden': ['Koi Garden', 'Vườn cá Koi'],
       'weekly-practice': ['Weekly Practice Studio','Luyện tập tiếng Anh'],
       home: ['Home', 'Trang chủ'], apps: ['Apps', 'Ứng dụng'], news: ['Newsroom', 'Đọc báo'],
@@ -659,7 +663,8 @@ function App() {
       <div
         className="app-shell metro-shell metro-clean-system"
         data-route={currentRoute}
-        data-page-flow={['home','slideshow','board-live','classroom-join','homeroom-portal','quest-join','gallery-create'].includes(currentRoute)||publicMuseum ? 'specialized' : 'document'}
+        data-brian-os-active={currentRoute === "brian-os" && authReady && canAccessRoute ? "true" : undefined}
+        data-page-flow={['home','brian-os','slideshow','board-live','classroom-join','homeroom-portal','quest-join','gallery-create'].includes(currentRoute)||publicMuseum ? 'specialized' : 'document'}
         data-hue-editorial={hueEditorial ? 'on' : undefined}
         data-hue-navigation={usesHueSite && (currentUser || hueEditorial) ? 'on' : undefined}
         data-christmas={christmas !== 'off' ? 'on' : undefined}
@@ -683,7 +688,7 @@ function App() {
       >
         {currentRoute === 'home' ? <div className="halloween-home-scene" aria-hidden="true" style={{ display: 'none' }} /> : null}
         {editorialLogin && <HueMasthead language={language} />}
-        {!publicMuseum && !['homeroom-portal', 'classroom-join', 'board-live', 'slideshow', 'gallery-create'].includes(currentRoute) ? <div className="bes-top-chrome" id={editorialLogin ? 'hue-site-navigation' : undefined}>
+        {!publicMuseum && !['homeroom-portal', 'classroom-join', 'board-live', 'slideshow', 'gallery-create'].includes(currentRoute) ? <div className="bes-top-chrome" inert={currentRoute === "brian-os" && authReady && canAccessRoute ? true : undefined} id={editorialLogin ? 'hue-site-navigation' : undefined}>
           {currentRoute !== 'quest-join' && <>
             <Suspense fallback={null}>
               <StatusMenuBar route={currentRoute} {...context} />
@@ -796,6 +801,7 @@ function App() {
             )}
             {currentRoute === 'home' && (!currentUser || visibilityReady) && <Home {...context} />}
             {currentRoute === 'gallery-create' && <GalleryCreatorGuestPage />}
+            {authReady && currentRoute === 'brian-os' && canAccessRoute && <AppErrorBoundary scope="brian-os" label="BRIAN OS"><BrianOS key={currentUser.id} currentUser={currentUser} language={language} appVisibility={appVisibility} onLogout={handleLogout}/></AppErrorBoundary>}
             {authReady && currentRoute === 'koi-garden' && canAccessRoute && <AppErrorBoundary scope="koi-garden" label="Koi Garden"><KoiGarden key={currentUser.id} currentUser={currentUser} language={language} /></AppErrorBoundary>}
             {authReady && guestPreviewAllowed && currentRoute !== 'home' && <GuestPreview route={currentRoute} language={language} />}
             {currentRoute === 'home' && currentUser && !visibilityReady ? <div className="windows-loader-wrap"><div className="windows-loader-card">{language === 'vi' ? 'Đang đồng bộ danh sách ứng dụng…' : 'Syncing app visibility…'}</div></div> : null}

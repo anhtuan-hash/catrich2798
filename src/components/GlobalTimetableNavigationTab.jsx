@@ -113,6 +113,12 @@ function TimetableNavigation({ currentUser, language, route, mobile }) {
   }, [mobile]);
 
   useEffect(() => { close(); }, [route, close]);
+  useEffect(() => {
+    if (route !== 'brian-os') return undefined;
+    const open = () => setPhase('open');
+    window.addEventListener('bes:brian-os-open-timetable', open);
+    return () => window.removeEventListener('bes:brian-os-open-timetable', open);
+  }, [route]);
   return <>
     {host && createPortal(
       <button type="button" className="brian-nav__timetable-tab" data-nav-key="timetable"

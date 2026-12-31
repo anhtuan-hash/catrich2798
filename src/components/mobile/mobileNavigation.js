@@ -35,6 +35,7 @@ export function buildMobileNavigationModel({
   canAccessAttendance = false,
   isAdminNavigation = false,
   canShowOriginalApps,
+  brianOSAllowed = false,
 } = {}) {
   const t = COPY[language] || COPY.vi;
   const routeItem = (id, route, label = t[id] || id) => item(id, label, { route, action: 'route', active: currentRoute === route });
@@ -66,6 +67,7 @@ export function buildMobileNavigationModel({
     ? canShowOriginalApps
     : Boolean(authenticated && (isAdminNavigation || canAccessRoute('apps')));
   if (showApps) drawerBaseItems.push(routeItem('apps', 'apps'));
+  if (authenticated && brianOSAllowed) drawerBaseItems.push(routeItem('brian-os','brian-os','BRIAN OS'));
   // Search stays reachable from the drawer on small phones where the topbar
   // hides its search shortcut to preserve usable touch target spacing.
   if (authenticated) drawerBaseItems.push(item('search', t.search, { action: 'search' }));
