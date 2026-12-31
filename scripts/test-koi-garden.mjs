@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import { FISH, MOODS, makeSchool, stepSchool, defaultState, rename, loadState, log } from '../src/features/koi-garden/model.mjs';
+import { FISH, MOODS, makeSchool, stepSchool, defaultState, rename, loadState, log, ensureCare, fishVitals, recordMeal, applyLife } from '../src/features/koi-garden/model.mjs';
 import { canUseKoiGarden, isKoiGardenHost } from '../src/features/koi-garden/access.mjs';
 import { makeRenderer, drawEffects } from '../src/features/koi-garden/render.mjs';
 assert.equal(FISH.length,10);assert.equal(new Set(FISH.map(f=>f[0])).size,10);assert.equal(MOODS.length,6);
@@ -24,6 +24,14 @@ const idle={getContext:()=>assert.fail('idle effects should not request the 2D c
 drawEffects(idle,{ripples:[],food:[],selected:null});
 const garden=readFileSync(new URL('../src/features/koi-garden/garden.mjs',import.meta.url),'utf8');
 assert(garden.includes('{force2D:true}'));
-assert(garden.includes('save(true);ripples.push'));
+assert(garden.includes('recordMeal(state,eater.id)'));
 assert(garden.includes("listen(window,'pagehide',flushSave)"));
 console.log('Koi Garden: simulation, persistence, access and lazy route contracts passed.');
+const legacy=loadState({getItem:()=>JSON.stringify({version:1,names:{august:'Lotus'},bond:{august:42},mood:'moon',fed:15})},'x');
+const now=Date.now();ensureCare(legacy,now);assert.equal(legacy.names.august,'Lotus');assert.equal(legacy.bond.august,42);
+assert.equal(fishVitals(legacy,'august',now).growth,12);
+assert(recordMeal(legacy,'august',now));assert(!recordMeal(legacy,'august',now+200));
+assert.equal(fishVitals(legacy,'august',now).meals,1);assert(fishVitals(legacy,'august',now+86400000).growth>12);
+legacy.companion='august';const reloaded=loadState({getItem:()=>JSON.stringify(legacy)},'x');assert.equal(reloaded.companion,'august');assert.equal(reloaded.care.august.meals,1);
+applyLife(reloaded,school,now);assert(school.find(f=>f.id==='august').companion);
+console.log('Living Sanctuary: legacy migration, lifecycle, feeding cooldown and companion passed.');
