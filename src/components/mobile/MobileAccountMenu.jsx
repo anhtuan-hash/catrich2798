@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { Bell, ChevronRight, CircleHelp, LogOut, Settings, UserRound } from 'lucide-react';
+import { Bell, ChevronRight, CircleHelp, LogOut, Settings, UserRound, Fish } from 'lucide-react';
+import {canUseKoiGarden} from '../../features/koi-garden/access.mjs';
 import { isAdminRole } from '../../utils/roles.js';
 import '../../styles/mobile/mobile-account-menu.css';
 import { useMotionPresence } from '../../utils/useMotionPresence.js';
@@ -84,6 +85,7 @@ export default function MobileAccountMenu({
         <div className="bes-mobile-account-menu__actions">
           <MenuItem icon={UserRound} title="Tài khoản của tôi" description="Xem và chỉnh sửa hồ sơ" onClick={onProfile} />
           <MenuItem icon={Settings} title="Cài đặt" description="Giao diện, ngôn ngữ, tùy chọn" onClick={onSettings} />
+          {canUseKoiGarden(currentUser) && <MenuItem icon={Fish} title="Koi Garden" description="Vườn cá riêng tư" onClick={()=>{onClose?.();window.location.hash='#/koi-garden';}} />}
           <MenuItem icon={Bell} title="Thông báo" description="Xem thông báo mới" onClick={onNotifications} />
           <MenuItem icon={CircleHelp} title="Trợ giúp & hướng dẫn" description="Hướng dẫn sử dụng, FAQ" onClick={onHelp} />
         </div>
@@ -95,3 +97,4 @@ export default function MobileAccountMenu({
     </div>
   );
 }
+

@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import { FISH, MOODS, makeSchool, stepSchool, defaultState, rename, loadState, log } from '../src/features/koi-garden/model.mjs';
+import { canUseKoiGarden, isKoiGardenHost } from '../src/features/koi-garden/access.mjs';
+assert.equal(FISH.length,10);assert.equal(new Set(FISH.map(f=>f[0])).size,10);assert.equal(MOODS.length,6);
+let school=makeSchool();for(let i=0;i<1800;i++)stepSchool(school,.016,i*.016,[{x:.5,y:.5}],null,1.5);
+assert(school.every(f=>Number.isFinite(f.angle)&&f.x>=.06&&f.x<=.94&&f.y>=.07&&f.y<=.93));
+const state=defaultState();assert(rename(state,'august','Lotus'));assert(!rename(state,'missing','Bad'));assert(!rename(state,'august','   '));
+for(let i=0;i<80;i++)log(state,'moment',i);assert.equal(state.diary.length,60);
+assert.equal(loadState({getItem:()=>JSON.stringify(state)},'x').names.august,'Lotus');assert.equal(loadState({getItem:()=>'{bad'},'x').mood,'morning');
+const admin={id:'test',role:'admin',approved:true,provider:'supabase'};assert(canUseKoiGarden(admin,'esl-brian.vercel.app'));assert(canUseKoiGarden(admin,'catrich2798-git-preview-koi-garden-abcdef-totienganhpek-1590.vercel.app'));
+for(const user of [null,{...admin,role:'student'},{...admin,role:'teacher'},{...admin,provider:'offline'},{...admin,approved:false}])assert(!canUseKoiGarden(user,'esl-brian.vercel.app'));
+assert(!canUseKoiGarden(admin,'esl-pek.vercel.app'));assert(!isKoiGardenHost('evil-esl-brian.vercel.app'));
+const main=readFileSync(new URL('../src/main.jsx',import.meta.url),'utf8');assert(main.includes("lazy(() => import('./features/koi-garden/Garden.jsx'))"));assert(main.includes("authReady && currentRoute === 'koi-garden' && canAccessRoute"));assert(main.includes("currentRoute === 'koi-garden' ? canUseKoiGarden(currentUser)"));
+console.log('Koi Garden: simulation, persistence, access and lazy route contracts passed.');

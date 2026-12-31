@@ -14,10 +14,11 @@ import {
 } from '../utils/workHubDelivery.js';
 import './GlobalCompactNavigation.css';
 import AccountAvatar from './AccountAvatar.jsx';
-import { UserRound, LayoutGrid, EyeOff, Languages, LogOut } from 'lucide-react';
+import { UserRound, LayoutGrid, EyeOff, Languages, LogOut, Fish } from 'lucide-react';
 import AugustverseDynamicHub from './AugustverseDynamicHub.jsx';
 import { useGlobalDriveMusic } from './GlobalDriveMusic.jsx';
 import NavigationMusicalKoi from './NavigationMusicalKoi.jsx';
+import {canUseKoiGarden} from '../features/koi-garden/access.mjs';
 import HeaderImpossibleOrbit from './HeaderImpossibleOrbit.jsx';
 
 /* Render actual FFT energy only. An opaque media source is not a signal. */
@@ -543,7 +544,7 @@ export default function GlobalCompactNavigation({
     <>
       <nav ref={rootRef} className="brian-nav" style={{isolation:'isolate'}} data-halloween-nav={seasonalHome.enabled && (route === "home" || seasonalNavbar.enabled) ? "true" : "false"} aria-label={language === 'vi' ? 'Điều hướng chính' : 'Main navigation'}>
         <NavigationMusicSpectrum />
-        <NavigationMusicalKoi navRef={rootRef} />
+        <NavigationMusicalKoi navRef={rootRef} suspended={route === 'koi-garden' && canUseKoiGarden(currentUser)} />
         <button type="button" className="brian-nav__brand" onClick={(event) => openRoute('#/home', 'BE', event)}>
           <img src="/augustverse-mark.svg" alt="" aria-hidden="true" />
           <span>@augustverse</span>
@@ -743,6 +744,7 @@ export default function GlobalCompactNavigation({
                 <section className="brian-nav__popover brian-nav__account-menu av-cinematic-account-menu" aria-label={t.account}>
                   <header><AccountAvatar user={currentUser} fallback={initial(currentUser?.name || currentUser?.email)} /><div><strong>{currentUser?.name || accountName}</strong><small>{currentUser?.email || ''}</small></div></header>
                   <button type="button" onClick={(event) => openRoute('#/settings', t.profile, event)}><UserRound aria-hidden="true" size={18}/>{t.profile}</button>
+                  {canUseKoiGarden(currentUser) && <button type="button" onClick={(event) => openRoute('#/koi-garden', 'Koi Garden', event)}><Fish aria-hidden="true" size={18}/>Koi Garden</button>}
                   {import.meta.env.VITE_ADMIN_OBSERVER_ENABLED === 'true' && currentUser?.provider === 'supabase' && currentUser?.role === 'teacher' && String(currentUser?.email || '').toLowerCase() === 'demo@accounts.brianenglish.studio' && (
                     <button type="button" onClick={() => { setAccountOpen(false); window.dispatchEvent(new Event('av-demo-observer-open')); }}><UserRound aria-hidden="true" size={18}/>{language === 'vi' ? 'Quan sát quản trị (chỉ đọc)' : 'Admin observer (read only)'}</button>
                   )}
@@ -785,3 +787,4 @@ export default function GlobalCompactNavigation({
     </>
   );
 }
+

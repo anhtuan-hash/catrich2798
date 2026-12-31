@@ -52,10 +52,11 @@ export function headerLane(h,size,lane){
  return clamp(bottom-lane*Math.min(5,h*.075),size*.30+3,Math.max(size*.30+3,h-size*.35-3));
 }
 const makeFish=i=>({i,x:0,face:1,heading:1,velocity:0,speed:rand(17,42),lane:i%3,drift:rand(0,6.28),size:i<3?rand(26,32):rand(16,25),stroke:rand(0,6.28),frequency:rand(1.6,2.5),change:rand(6,18),delay:i*.42+rand(0,.5),age:0,alpha:0,food:null,bite:0,returnDelay:0,returnAge:0,dock:null});
-export default function NavigationMusicalKoi({navRef}){
+export default function NavigationMusicalKoi({navRef,suspended=false}){
  const music=useGlobalDriveMusic(),playing=Boolean(music?.playing);
  const activeRef=useRef(playing),wake=useRef(null),canvasRef=useRef(null),glowRef=useRef(null);
  useEffect(()=>{
+  if(suspended)return;
   const canvas=canvasRef.current,glow=glowRef.current,nav=navRef.current,ctx=canvas?.getContext('2d');
   if(!ctx||!glow||!nav)return;
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -157,7 +158,8 @@ export default function NavigationMusicalKoi({navRef}){
   const pulse=window.setInterval(refresh,2500);
   wake.current=refresh;window.addEventListener('resize',refresh);window.addEventListener('storage',refresh);window.addEventListener('pageshow',refresh);document.addEventListener('visibilitychange',visibility);reduced.addEventListener?.('change',visibility);refresh();
   return()=>{disposed=true;cancelAnimationFrame(frame);clearInterval(pulse);observer.disconnect();ro?.disconnect();reset();wake.current=null;window.removeEventListener('resize',refresh);window.removeEventListener('storage',refresh);window.removeEventListener('pageshow',refresh);document.removeEventListener('visibilitychange',visibility);reduced.removeEventListener?.('change',visibility);};
- },[navRef]);
+ },[navRef,suspended]);
  useEffect(()=>{activeRef.current=playing;wake.current?.();},[playing]);
  return typeof document==='undefined'?null:<><canvas ref={canvasRef} className="av-header-koi" aria-hidden="true"/>{createPortal(<div ref={glowRef} className="av-siri-edge-glow" data-active="false" aria-hidden="true"><span data-edge="top"/><span data-edge="right"/><span data-edge="bottom"/><span data-edge="left"/></div>,document.body)}</>;
 }
+

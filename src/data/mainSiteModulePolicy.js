@@ -5,7 +5,8 @@ export function isMainBrianHost(host = '') {
   return ['esl-brian.vercel.app', 'esl-pek.vercel.app', 'catrich2798-abc-721c.vercel.app'].includes(hostname)
     || /^catrich2798-[a-z0-9-]+-abc-721c\.vercel\.app$/.test(hostname)
     // Exact branch alias only; preserve the sandbox adapter's existing anchor.
-    || hostname === 'catrich2798-git-preview-auth-fluid-mo-e6d353-totienganhpek-1590.vercel.app';
+    || hostname === 'catrich2798-git-preview-auth-fluid-mo-e6d353-totienganhpek-1590.vercel.app'
+    || /^catrich2798-git-preview-koi-garden(?:-[a-z0-9]+)*-totienganhpek-1590\.vercel\.app$/.test(hostname);
 }
 export const mainSiteModulesDisabled = typeof window !== 'undefined' && isMainBrianHost(window.location.hostname);
 export function isMainSiteDisabledPath(path) {
@@ -27,3 +28,4 @@ export function isLegacyModuleRequestBlocked(path,hash='') {
   if(/^\/rest\/v1\/(?:rpc\/)?bes_slideshow(?:_|$)/.test(path))return !isSlideshowRoute(hash);
   return /^\/rest\/v1\/(?:rpc\/)?(?:bes_|brian_)?(?:museum|gallery)_/.test(path);
 }
+
