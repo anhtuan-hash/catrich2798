@@ -29,4 +29,7 @@ assert.match(css, /\[open\]\[data-visible\]:not\(\[data-closing\]\)/);
 assert.match(css, /transition-duration: var\(--gm-modal-exit,220ms\)/);
 assert.match(css, /html\[data-motion-modal="none"\].*transition:none!important/);
 assert.match(css, /prefers-reduced-motion: reduce/);
+assert.match(nav, /setPointerCapture\(event\.pointerId\)/);
+assert.match(nav, /origin === 'brian-os'/);
+assert.match(css, /data-bos-origin="true".*:has\(\.pek-timetable-modal__loading\)/);
 console.log('PASS: timetable navigation, shared view, permission gate, native modal, mobile and no route changes.');

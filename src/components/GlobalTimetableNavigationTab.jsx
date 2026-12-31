@@ -11,7 +11,7 @@ import './GlobalTimetableApprovedLight.css';
 const TimetablePage = lazy(() => import('../features/timetable/TimetablePage.jsx'));
 const DIALOG_ID = 'brian-global-timetable';
 
-function TimetableDialog({ currentUser, language, closing, onClose, onClosed, mobile }) {
+function TimetableDialog({ currentUser, language, closing, onClose, onClosed, mobile, origin }) {
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
   const vi = language === 'vi';
@@ -56,6 +56,7 @@ function TimetableDialog({ currentUser, language, closing, onClose, onClosed, mo
       ref={dialogRef}
       id={DIALOG_ID}
       className="pek-timetable-modal"
+      data-bos-origin={origin === 'brian-os' ? 'true' : undefined}
       data-motion-managed=""
       data-closing={closing ? '' : undefined}
       onTransitionEnd={(event) => {
@@ -72,7 +73,15 @@ function TimetableDialog({ currentUser, language, closing, onClose, onClosed, mo
     >
       <button ref={closeRef} type="button" className="pek-timetable-modal__close"
         aria-label={vi ? 'Đóng thời khóa biểu' : 'Close timetable'}
-        title={vi ? 'Đóng' : 'Close'} onClick={onClose}>
+        title={vi ? 'Đóng' : 'Close'}
+        onPointerDown={(event) => {
+          // A loading-to-content layout shift can move the close control between
+          // press and release. Keep the native click target without closing on down.
+          if (origin === 'brian-os' && event.button === 0 && event.isPrimary) {
+            try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* native click remains */ }
+          }
+        }}
+        onClick={onClose}>
         <X size={20} aria-hidden="true" />
       </button>
       <AppErrorBoundary compact scope="global-timetable" label={vi ? 'thời khóa biểu' : 'timetable'}>
@@ -127,7 +136,7 @@ function TimetableNavigation({ currentUser, language, route, mobile }) {
         onClick={() => setPhase('open')}>{vi ? 'TKB' : 'Schedule'}</button>,
       host, 'global-timetable-navigation-tab',
     )}
-    {open && <TimetableDialog currentUser={currentUser} language={language} closing={phase === 'closing'} onClose={close} onClosed={finishClose} mobile={mobile} />}
+    {open && <TimetableDialog currentUser={currentUser} language={language} closing={phase === 'closing'} onClose={close} onClosed={finishClose} mobile={mobile} origin={route} />}
   </>;
 }
 

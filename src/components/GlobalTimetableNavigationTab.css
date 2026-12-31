@@ -104,3 +104,13 @@ dialog.pek-timetable-modal[open][data-closing]::backdrop {
 
 html[data-motion-modal="fade"] dialog.pek-timetable-modal[open] { transform: none; }
 html[data-motion-modal="none"] dialog.pek-timetable-modal[open],html[data-motion-modal="none"] dialog.pek-timetable-modal::backdrop { transition:none!important; transform:none!important; }
+
+/* Brian OS: reserve the ordinary week-view geometry while the lazy modal
+   or its saved schedule is loading. This prevents moving the close control
+   under a pointer, without changing the populated timetable or other routes. */
+@media (min-width: 681px) {
+  dialog.pek-timetable-modal[data-bos-origin="true"]:has(.pek-timetable-modal__loading),
+  dialog.pek-timetable-modal[data-bos-origin="true"]:has(.pek-timetable-empty) {
+    min-height:min(690px,calc(100dvh - 40px));
+  }
+}
