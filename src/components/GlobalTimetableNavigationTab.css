@@ -114,3 +114,17 @@ html[data-motion-modal="none"] dialog.pek-timetable-modal[open],html[data-motion
     min-height:min(690px,calc(100dvh - 40px));
   }
 }
+
+/* Keep the close control still; the schedule surface, rather than its
+   viewport anchor, moves during the OS-specific entrance/exit. */
+dialog.pek-timetable-modal[data-bos-origin="true"][open]{transform:none!important}
+dialog.pek-timetable-modal[data-bos-origin="true"] > :is(.pek-timetable,.pek-timetable-modal__loading){
+  transform:translateY(var(--gm-modal-shift,16px)) scale(var(--gm-modal-scale,.975));
+  transition:transform var(--gm-modal-enter,320ms) var(--gm-ease,cubic-bezier(.2,.75,.25,1));
+  transform-origin:center;
+}
+dialog.pek-timetable-modal[data-bos-origin="true"][data-visible]:not([data-closing]) > :is(.pek-timetable,.pek-timetable-modal__loading){transform:none}
+dialog.pek-timetable-modal[data-bos-origin="true"][data-closing] > :is(.pek-timetable,.pek-timetable-modal__loading){transition-duration:var(--gm-modal-exit,220ms);transition-timing-function:cubic-bezier(.4,0,.65,1)}
+html[data-motion-modal="fade"] dialog.pek-timetable-modal[data-bos-origin="true"] > :is(.pek-timetable,.pek-timetable-modal__loading),
+html[data-motion-modal="none"] dialog.pek-timetable-modal[data-bos-origin="true"] > :is(.pek-timetable,.pek-timetable-modal__loading){transform:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){dialog.pek-timetable-modal[data-bos-origin="true"] > :is(.pek-timetable,.pek-timetable-modal__loading){transform:none!important;transition:none!important}}

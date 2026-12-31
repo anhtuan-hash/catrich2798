@@ -289,3 +289,7 @@ html:has(.bos-stage[data-bos-capture="4k"]) .bes-smart-bubble-dock{visibility:hi
   .bos .bos-dock{margin-top:2.05cqw;padding:.48cqw 1cqw}
 }
 html:has(.bos-stage[data-bos-capture="4k"]) .bes-smart-managed{visibility:hidden!important}
+
+/* The Vercel annotator is not application content. Hide only for 4K QA. */
+html:has(.bos-stage[data-bos-capture="4k"]) vercel-live-feedback{visibility:hidden!important}
+@media(min-width:1151px){.bos .bos-dock{transform:translateX(-.4cqw)}}

@@ -75,11 +75,11 @@ function TimetableDialog({ currentUser, language, closing, onClose, onClosed, mo
         aria-label={vi ? 'Đóng thời khóa biểu' : 'Close timetable'}
         title={vi ? 'Đóng' : 'Close'}
         onPointerDown={(event) => {
-          // A loading-to-content layout shift can move the close control between
-          // press and release. Keep the native click target without closing on down.
-          if (origin === 'brian-os' && event.button === 0 && event.isPrimary) {
-            try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* native click remains */ }
-          }
+          // Dismiss on a deliberate primary mouse press even if the lazy panel
+          // moves before release. Touch, keyboard and assistive technology
+          // continue to use the native button click.
+          if (origin === 'brian-os' && event.pointerType === 'mouse' &&
+              event.button === 0 && event.isPrimary) onClose();
         }}
         onClick={onClose}>
         <X size={20} aria-hidden="true" />
