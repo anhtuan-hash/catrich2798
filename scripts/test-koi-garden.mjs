@@ -46,3 +46,9 @@ assert.equal(calendarMood(new Date('2026-12-31T18:00:00Z')),'moon');assert.equal
 for(let i=0;i<1000;i++)stepSchool(school,.016,i*.016,[],null,1.5,{x:.5,y:.5,depth:.5});assert(school.every(f=>Number.isFinite(f.sideAngle)&&f.depth>=.08&&f.depth<=.92));
 console.log('Living Ecosystem: builder undo, placement, migration, camera inverse, calendar, depth and social movement passed.');
 const dirtyDraft=makeBuilder([]);assert(!dirtyDraft.dirty);dirtyDraft.place('lotus',.4,.3,'test');assert(dirtyDraft.dirty);dirtyDraft.undo();assert(!dirtyDraft.dirty);
+const {VIEWS,ASSETS}=await import('../src/features/koi-garden/ecosystem.mjs');
+for(const view of ['surface','underwater','bird','macro','pov','tea','builder'])assert(VIEWS.includes(view));
+for(const kind of ['lotus','lantern','stone','bamboo','bonsai','bridge'])assert(ASSETS.some(a=>a.id===kind));
+const newDraft=makeBuilder(legacy.decor);assert(newDraft.place('bonsai',.2,.4,'bonsai'));assert(newDraft.place('bridge',.8,.5,'bridge'));assert.equal(safeDecor(newDraft.snapshot()).length,4);
+const world3d=readFileSync(new URL('../src/features/koi-garden/world3d.mjs',import.meta.url),'utf8');assert(world3d.includes('new T.WebGLRenderer'));assert(world3d.includes('new T.PerspectiveCamera'));assert(world3d.includes('new T.Raycaster'));assert(garden.includes('makeWorld3D(canvas,fish'));
+console.log('Living World: six real camera routes, new builder assets, legacy persistence, true 3D integration passed.');

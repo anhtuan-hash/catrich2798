@@ -5,8 +5,10 @@ export const ASSETS=[
  {id:'stone',en:'Stone',vi:'Đá',size:.15,water:false},
  {id:'lantern',en:'Lantern',vi:'Đèn đá',size:.20,water:false},
  {id:'bamboo',en:'Bamboo',vi:'Tre',size:.25,water:false},
+ {id:'bonsai',en:'Bonsai',vi:'Bon sai',size:.22,water:false},
+ {id:'bridge',en:'Bridge',vi:'Cầu',size:.23,water:false},
 ];
-export const VIEWS=['surface','underwater','companion','builder'];
+export const VIEWS=['surface','underwater','bird','macro','pov','tea','companion','builder'];
 export const MAX_DECOR=20;
 const bound=(x,a,b)=>Math.min(b,Math.max(a,x));
 const finite=(x,f)=>Number.isFinite(x)?x:f;

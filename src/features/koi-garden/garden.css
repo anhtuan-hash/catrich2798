@@ -204,3 +204,42 @@
  .bk-garden .bk-builder{bottom:70px}
 }
 @media(max-width:390px){.bk-garden .bk-title .bk-heading{font-size:18px!important}.bk-garden .bk-top-actions .bk-round{width:26px!important;height:26px!important;min-height:26px!important}.bk-garden .bk-mood{max-width:63px}}
+
+/* The Living World — isolated 5.0 layout. A single interactive 3D viewport. */
+.bk-garden .bk-camera-select{display:none}
+.bk-garden .bk-stage{background-color:#142e25}
+.bk-garden .bk-views{width:150px;top:130px}
+.bk-garden .bk-views button{min-height:40px!important}
+.bk-garden .bk-title .bk-heading{font-size:clamp(25px,2.7vw,39px)!important}
+.bk-garden .bk-title .bk-subtitle{letter-spacing:.21em!important}
+.bk-garden .bk-side{top:86px}
+.bk-garden .bk-toolbar{max-width:calc(100% - 22px)}
+.bk-garden .bk-toolbar [data-act=view-builder][aria-pressed=true]{background:#e0c995;color:#192c23}
+.bk-garden .bk-assets{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bk-garden .bk-assets [data-kind=bonsai] .bk-asset-img,.bk-garden .bk-assets [data-kind=bridge] .bk-asset-img{background-image:none;display:grid;place-items:center;font-size:29px;color:#e7d3a8}
+.bk-garden .bk-assets [data-kind=bonsai] .bk-asset-img::after{content:'♧'}
+.bk-garden .bk-assets [data-kind=bridge] .bk-asset-img::after{content:'⌒'}
+.bk-garden[data-view=macro] .bk-profile,.bk-garden[data-view=companion] .bk-profile{max-width:290px}
+.bk-garden[data-view=builder] .bk-toolbar [data-act=view-builder]{background:#dec795;color:#17271c}
+.bk-garden[data-view=builder] .bk-context{display:none}
+.bk-garden[data-view=builder] .bk-camera-select{display:none}
+.bk-garden[data-zen=true] .bk-camera-select{visibility:hidden;opacity:0;pointer-events:none}
+@media(max-width:700px){
+ .bk-garden .bk-views{display:none!important}
+ .bk-garden .bk-camera-select{position:absolute;display:block;z-index:3;top:62px;left:50%;transform:translateX(-50%);max-width:160px;height:35px;padding:5px 23px 5px 12px;border:1px solid #ccb27d88;border-radius:18px;background:#0c211de6;color:#f5ecd7;font-size:12px!important}
+ .bk-garden .bk-stage{height:calc(100dvh - 92px);min-height:560px}
+ .bk-garden .bk-top{height:63px}
+ .bk-garden .bk-title .bk-heading{font-size:21px!important}
+ .bk-garden .bk-title .bk-subtitle{letter-spacing:.12em!important;font-size:7px!important}
+ .bk-garden .bk-side{top:106px;left:10px}
+ .bk-garden .bk-toolbar{bottom:max(9px,env(safe-area-inset-bottom));max-width:calc(100% - 14px);padding:4px!important;gap:0}
+ .bk-garden .bk-toolbar button{min-height:48px!important;font-size:9px!important;gap:4px;padding:5px 2px!important}
+ .bk-garden .bk-toolbar svg{width:18px;height:18px}
+ .bk-garden .bk-context{bottom:74px}
+ .bk-garden .bk-paper,.bk-garden .bk-builder{bottom:73px}
+ .bk-garden .bk-assets{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .bk-garden .bk-assets button{min-height:67px}
+ .bk-garden .bk-depth{top:110px;right:9px}
+ .bk-garden[data-view=macro] .bk-profile{bottom:73px;max-width:none}
+}
+@media(max-width:390px){.bk-garden .bk-title .bk-heading{font-size:18px!important}}
