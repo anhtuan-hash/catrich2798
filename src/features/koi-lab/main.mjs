@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {MeshoptDecoder} from './meshopt-decoder.mjs';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const $=s=>document.querySelector(s),canvas=$('#scene'),lab=$('#lab'),status=$('#status'),base=new URL('./assets/',location.href);
