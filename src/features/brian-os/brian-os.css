@@ -196,3 +196,6 @@ html body #root#root .app-shell[data-route="brian-os"][data-brian-os-active="tru
 .bos .bos-legacy{flex-shrink:0}
 .bos-focus-timer>svg{flex-shrink:0;width:1.4em;height:1.4em}
 @media(min-width:1151px){.bos .bos-focus-timer{gap:.35vw}.bos-focus-timer b{padding:.27vw .7vw}.bos-play{flex-shrink:0}}
+
+/* Preserve the V3 serif greeting against the legacy editorial authority. */
+#root .app-shell[data-route="brian-os"] .bos .bos-greeting h1{font-family:Georgia,'Times New Roman',serif!important;font-weight:400!important;letter-spacing:-.045em!important;text-wrap:nowrap;}
