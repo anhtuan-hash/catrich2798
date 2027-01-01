@@ -29,3 +29,11 @@ assert.equal(advanceWorld(world,'ornament'),world);world=advanceWorld(world,'unl
 world=advanceWorld(world,'relax-complete');assert.equal(world.relaxation,1);saveWorld('live',world,storage);assert.deepEqual(readWorld('live',storage),normalizeWorld(world));
 assert.equal(advanceWorld(world,{type:'plant',index:4,kind:'lotus'}),world);
 console.log('Augustophile World: real task progress, account-local persistence, weather cache, permissions and Dashboard insertion passed.');
+const {createLiving,commandCat,stepLiving,catFrame,plantAt,waterPlant,harvestPlant,addRipple,readLiving,saveLiving,GROW_MS,makeProjection}=await import('../src/features/koi-garden/living-model.mjs');
+const live=createLiving({plants:[],catX:.72});assert(commandCat(live,'feed',.45));assert(live.food);assert.equal(live.events.length,0);
+const frames=new Set();for(let i=0;i<350;i++){stepLiving(live,.02,1000+i*20,{autonomous:false});frames.add(catFrame(live.cat))}
+assert(frames.size>=6);assert.equal(live.cat.x,.45);assert.equal(live.events[0].type,'feed');assert.equal(live.food,null);
+const plant=plantAt(live,'lotus',.42,.66,1000);assert(plant);assert.equal(plant.stage,0);assert(!plantAt(live,'bamboo',.42,.66));assert(!harvestPlant(live,plant));for(let i=0;i<3;i++){const start=1000+i*GROW_MS;assert(waterPlant(live,plant,start));assert(!waterPlant(live,plant,start));stepLiving(live,.1,start+GROW_MS-1);assert.equal(plant.stage,i);stepLiving(live,.1,start+GROW_MS);assert.equal(plant.stage,i+1)}assert(harvestPlant(live,plant));assert.equal(live.plants.length,0);
+const fishX=live.fish[0].x;addRipple(live,.52,.66);for(let i=0;i<20;i++)stepLiving(live,.05);assert.notEqual(live.fish[0].x,fishX);assert(live.ripples.length>0);assert(saveLiving(storage,'living',live));assert.equal(readLiving(storage,'living').catX,live.cat.x);
+const proj=makeProjection(390,570,1800,820,.5);const point=proj.point(.5,.8);const back=proj.unpoint(point.x,point.y);assert(Math.abs(back.x-.5)<1e-8&&Math.abs(back.y-.8)<1e-8);
+console.log('PASS: real-time motion, delayed cat actions, spatial planting and timed growth, pond motion, persistence and cover projection');
