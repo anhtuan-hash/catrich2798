@@ -4,14 +4,14 @@ html body #root dialog.bos-spatial-dialog,html body dialog.bos-spatial-dialog{
  width:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;min-height:0!important;
  overflow:auto!important;overscroll-behavior:contain;box-sizing:border-box;background:transparent!important;
  transform:translate3d(0,102%,0) scale(.985);transform-origin:50% 100%;border-radius:26px 26px 0 0;
- transition:transform 420ms cubic-bezier(.22,.78,.2,1),border-radius 420ms cubic-bezier(.22,.78,.2,1);will-change:transform;
+ transition:transform 460ms cubic-bezier(.42,.04,.8,.4),border-radius 460ms cubic-bezier(.42,.04,.8,.4)!important;will-change:transform;
 }
-html body #root dialog.bos-spatial-dialog[data-spatial-visible],html body dialog.bos-spatial-dialog[data-spatial-visible]{transform:translate3d(0,0,0) scale(1);border-radius:0}
-dialog.bos-spatial-dialog::backdrop{background:rgba(32,23,46,0);transition:background 420ms ease}
-dialog.bos-spatial-dialog[data-spatial-visible]::backdrop{background:rgba(32,23,46,.23)}
+html body #root dialog.bos-spatial-dialog[data-spatial-visible],html body dialog.bos-spatial-dialog[data-spatial-visible]{transform:translate3d(0,0,0) scale(1);border-radius:0;transition:transform 560ms cubic-bezier(.22,.68,.2,1),border-radius 560ms cubic-bezier(.22,.68,.2,1)!important}
+html body dialog.bos-spatial-dialog::backdrop{background:rgba(32,23,46,0);transition:background-color 460ms ease!important}
+html body dialog.bos-spatial-dialog[data-spatial-visible]::backdrop{background:rgba(32,23,46,.23);transition-duration:560ms!important}
 .bos-spatial-dialog:not([open]){display:none!important}
 .bos-spatial-dialog .bos-stage{min-height:100dvh}
 .bos-spatial-loading{display:grid;place-items:center;min-height:100dvh;background:#eee8fa;color:#36274d;font:500 16px system-ui}
 @media(prefers-reduced-motion:reduce){
- html body #root dialog.bos-spatial-dialog,html body dialog.bos-spatial-dialog,dialog.bos-spatial-dialog::backdrop{transition:none!important;transform:none!important}
+ html body #root dialog.bos-spatial-dialog,html body #root dialog.bos-spatial-dialog[data-spatial-visible],html body dialog.bos-spatial-dialog,html body dialog.bos-spatial-dialog[data-spatial-visible],html body dialog.bos-spatial-dialog::backdrop,html body dialog.bos-spatial-dialog[data-spatial-visible]::backdrop{transition:none!important;transform:none!important}
 }

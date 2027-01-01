@@ -1,4 +1,6 @@
-import React,{useEffect,useState} from 'react';
+import React,{Suspense,useEffect,useState} from 'react';
+// This production stylesheet deliberately suppresses legacy transitions.
+import '../../src/styles/v1159.css';
 import {createRoot} from 'react-dom/client';
 import {useBrianOSOverlay} from '../../src/features/brian-os/useBrianOSOverlay.js';
 import SpatialDialog from '../../src/features/brian-os/SpatialDialog.jsx';
@@ -12,7 +14,7 @@ if(real){
   await import('../../src/styles/GlobalMotionSystem.css');
   await import('../../src/styles/GlobalRegionalFontSystem.css');
   await import('../../src/styles/GlobalDocumentFlow.css');
-  document.documentElement.dataset.motionEnabled='true';
+  document.documentElement.dataset.motionEnabled=new URLSearchParams(location.search).get('motion')==='off'?'false':'true';
   document.documentElement.dataset.motionModal='scale';
 }
 function App(){
@@ -28,7 +30,7 @@ function App(){
    <dialog id="backgroundModal"><input aria-label="Modal draft" id="modalDraft" defaultValue="modal original"/><button id="dialogButton">Modal action</button></dialog>
  </div>
  {overlay.state.present&&(real?
-  <BrianOSOverlay state={overlay.state} onClose={overlay.close} onClosed={overlay.finish} currentUser={user} language="vi" appVisibility={{snapshot:{}}} onLogout={()=>setAllowed(false)}/>:
+  <Suspense fallback={null}><BrianOSOverlay state={overlay.state} onClose={overlay.close} onClosed={overlay.finish} currentUser={user} language="vi" appVisibility={{snapshot:{}}} onLogout={()=>setAllowed(false)}/></Suspense>:
   <SpatialDialog open={overlay.state.open} onClose={overlay.close} onClosed={overlay.finish}><div style={{height:'100dvh',background:'#e8def6',display:'grid',placeItems:'center'}}><h2>Workspace overlay</h2><button id="close" onClick={()=>overlay.close()}>Minimize</button><button id="launch" onClick={()=>overlay.close(()=>{location.hash='#/reports?open=123'})}>Launch Reports</button></div></SpatialDialog>)}
  </>
 }

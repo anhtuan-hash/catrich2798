@@ -180,7 +180,7 @@ test('Brian OS spatial toggle preserves route, unsaved draft, scroll, selection 
  await expect(space).toHaveAttribute('open','');
  await expect(space).toHaveAttribute('data-spatial-visible','');
  await expect(page).toHaveURL(url);await expect(draft).toHaveValue('Unsaved text - keep me');
- await page.waitForTimeout(450);
+ await page.waitForTimeout(650);
  expect(await space.evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).m42)).toBeCloseTo(0,0);
  await page.keyboard.press('Meta+b');
  await page.waitForTimeout(110);
@@ -218,7 +218,7 @@ test('Brian OS spatial overlay renders full workspace with existing actions and 
  await page.keyboard.press('Meta+b');const space=page.locator('dialog.bos-spatial-dialog');
  await expect(space.locator('.bos-greeting h1')).toHaveText('Chào Nguyễn Anh Tuấn.');
  await expect(space.getByText('Thu Brian OS',{exact:true})).toBeVisible();
- await page.waitForTimeout(450);await page.screenshot({path:test.info().outputPath('spatial-open.png')});
+ await page.waitForTimeout(650);await page.screenshot({path:test.info().outputPath('spatial-open.png')});
  await space.getByRole('button',{name:'Điều hành',exact:true}).click();await expect(page.getByRole('dialog',{name:'Brian OS Control Center'})).toBeVisible();
  await page.keyboard.press('Meta+b');await expect(space).toHaveCount(0);
  await expect(page).toHaveURL(/#\/dashboard$/);
@@ -228,3 +228,47 @@ test('Brian OS spatial overlay renders full workspace with existing actions and 
  expect(await space.evaluate(el=>getComputedStyle(el).transitionDuration)).toBe('0s');
  await page.keyboard.press('Control+b');await expect(space).toHaveCount(0);
 });
+
+// Sample actual screen position on successive display frames, not merely the
+// final transform: an instant jump to an offscreen endpoint must fail.
+async function startSpatialTrace(page){
+ await page.evaluate(()=>{
+  window.bosTravel=[];
+  const sample=()=>{
+   const el=document.querySelector('dialog.bos-spatial-dialog[open]');
+   if(el){const top=el.getBoundingClientRect().top/innerHeight;window.bosTravel.push({top,time:performance.now(),duration:getComputedStyle(el).transitionDuration});}
+   window.bosTraceId=requestAnimationFrame(sample);
+  };
+  window.bosTraceId=requestAnimationFrame(sample);
+ });
+}
+async function stopSpatialTrace(page){
+ return page.evaluate(()=>{cancelAnimationFrame(window.bosTraceId);return window.bosTravel;});
+}
+function assertSpatialTravel(frames,direction){
+ const mid=frames.filter(f=>f.top>.12&&f.top<.86);
+ const distinct=new Set(mid.map(f=>Math.round(f.top*20)));
+ expect(distinct.size,JSON.stringify(frames.slice(0,15))).toBeGreaterThanOrEqual(4);
+ expect(Math.max(...frames.map(f=>f.top))).toBeGreaterThan(.82);
+ expect(Math.min(...frames.map(f=>f.top))).toBeLessThan(.06);
+ const delta=frames.at(-1).top-frames[0].top;
+ expect(direction==='up'?delta<-.7:delta>.7).toBe(true);
+}
+for(const motion of ['on','off']){
+ test('Brian OS spatial motion under production CSS: '+motion,async({page})=>{
+  await page.goto('/tests/fixtures/brian-os-shortcut.html?real=1&motion='+motion+'#/dashboard');
+  await page.waitForFunction(()=>!!window.testShortcut);
+  const space=page.locator('dialog.bos-spatial-dialog');
+  await startSpatialTrace(page);
+  await page.keyboard.press('Meta+b');
+  await expect(space.locator('.bos-greeting h1')).toBeVisible();
+  await expect(space).toHaveAttribute('data-spatial-visible','');
+  await page.waitForTimeout(650);
+  assertSpatialTravel(await stopSpatialTrace(page),'up');
+  await startSpatialTrace(page);
+  await page.keyboard.press('Meta+b');
+  await expect(space).toHaveCount(0);
+  assertSpatialTravel(await stopSpatialTrace(page),'down');
+  await expect(page).toHaveURL(/#\/dashboard$/);
+ });
+}
