@@ -22,6 +22,6 @@ export default function BrianOSThemeSettings({currentUser,language='vi'}){
    {preference.theme===id&&<span className="bos-theme-chosen" aria-hidden="true"><Check size={15}/></span>}
   </label>)}</fieldset>
   <label className="bos-theme-motion"><span className="bos-theme-motion-text"><Sparkles size={18} aria-hidden="true"/><span><strong>{vi?'Chuyển động kính 3D':'3D glass motion'}</strong><small>{vi?'Chỉ áp dụng cho Liquid Dimension và Liquid Night.':'Applies only to Liquid Dimension and Liquid Night.'}</small></span></span><input type="checkbox" checked={preference.motion} onChange={e=>change({...preference,motion:e.target.checked})}/></label>
-  <div className="bos-theme-settings-footer"><span aria-live="polite" role="status">{status|| (vi?'Tùy chọn được lưu riêng theo tài khoản trên trình duyệt này.':'Preferences are saved per account on this browser.')}</span><a href="#/brian-os">{vi?'Mở Brian OS':'Open Brian OS'}</a></div>
+  <div className="bos-theme-settings-footer"><span aria-live="polite" role="status">{status|| (vi?'Tùy chọn được lưu riêng theo tài khoản trên trình duyệt này.':'Preferences are saved per account on this browser.')}</span><span className="bos-theme-settings-links"><a href="#/brian-os?panel=widgets">{vi?'Cá nhân hóa nâng cao':'Advanced personalization'}</a><a href="#/brian-os">{vi?'Mở Brian OS':'Open Brian OS'}</a></span></div>
  </section>;
 }

@@ -1,0 +1,12 @@
+.bos-v2-launch{gap:7px;font-weight:500}
+.bos-v2-mini{min-height:0;gap:7px;text-align:left}
+.bos-v2-mini h2{font-size:clamp(16px,1.32cqw,24px);font-weight:500;margin:0}
+.bos-v2-mini p{margin:0;font-size:13px;overflow-wrap:anywhere}
+.bos-v2-mini-open{display:flex;align-items:center;justify-content:space-between;min-height:32px;color:inherit;text-align:left}
+.bos-calendar[data-bos-widget-size=compact] .bos-calendar-grid span{min-height:20px!important;font-size:.8em}
+.bos-dynamic[data-bos-widget-size=compact] .bos-weather-clock strong{font-size:22px!important}
+.bos-v2-mini[data-bos-widget-size=compact] p{display:none}
+.bos-liquid .bos-widgets:has(.bos-v2-mini){max-height:100%;overflow:auto;align-self:stretch;align-content:start}
+.bos-widgets[data-empty=true]{display:none}
+.bos-grid:has(.bos-widgets[data-empty=true]){grid-template-columns:1fr}
+@media(max-width:760px){.bos-greeting-actions{max-width:118px}.bos-liquid .bos-widgets:has(.bos-v2-mini){overflow:visible}}

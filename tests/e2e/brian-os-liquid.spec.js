@@ -25,7 +25,7 @@ test('all workspace, header, dock, calendar and account bridges preserved',async
  await os.getByRole('button',{name:'Tháng sau'}).click();await expect(os.locator('[aria-current=date]')).toHaveCount(0);
  await os.getByRole('button',{name:'Tháng trước'}).click();await expect(os.locator('[aria-current=date]')).toHaveText('1');
  const avatar=os.getByRole('button',{name:'Tài khoản',exact:true});await avatar.click();await os.locator('.bos-account-menu').getByRole('button',{name:'Hồ sơ'}).click();await acted(page,'profile');
- await os.locator('.bos-legacy').click();await acted(page,'home');
+ await os.locator('.bos-greeting-actions').getByRole('button',{name:'Về giao diện cũ',exact:true}).click();await acted(page,'home');
  await avatar.click();await os.locator('.bos-account-menu').getByRole('button',{name:'Đăng xuất'}).click();await acted(page,'logout');
 });
 test('restricted modules hidden and English layout remains readable',async({page})=>{
@@ -65,8 +65,8 @@ test('greeting uses account identity, light font and fits narrow screens',async(
  await page.goto(fixture+'?theme=liquid&name='+encodeURIComponent('Nguyễn Thị Minh Anh'));
  const heading=page.locator('.bos-greeting h1');
  await expect(heading).toHaveText('Chào Nguyễn Thị Minh Anh.');
- await expect(heading).toHaveCSS('font-weight','350');
- await expect(heading).toHaveCSS('font-family',/Brian OS Inter/);
+ await expect(heading).toHaveCSS('font-weight','400');
+ await expect(heading).toHaveCSS('font-family',/Georgia/);
  const visible=await heading.evaluate(el=>{const r=el.getBoundingClientRect(),button=el.closest('.bos-greeting').querySelector('.bos-legacy').getBoundingClientRect();return r.right<=button.left+1&&el.scrollWidth<=el.clientWidth+1;});
  expect(visible).toBe(true);
  await page.goto(fixture+'?theme=liquid&user=second&name='+encodeURIComponent('Trần Văn Bình'));
@@ -112,4 +112,55 @@ test('Liquid Intelligence opens without changing default dock, privacy and typog
  await expect(panel).toContainText('Chưa có lịch cá nhân');
  await page.keyboard.press('Escape');
  await expect(panel).toHaveCount(0);
+});
+
+test('Brian OS 2.0: Today, reminders, notifications, command and workspace',async({page})=>{
+ await page.goto(fixture+'?theme=liquid&name='+encodeURIComponent('Nguyễn Anh Tuấn'));
+ const os=page.locator('.bos');const launch=os.locator('.bos-v2-launch');
+ await expect(os.locator('.bos-greeting h1')).toHaveText('Chào Nguyễn Anh Tuấn.');
+ await launch.click();const center=page.getByRole('dialog',{name:'Brian OS Control Center'});
+ await expect(center).toBeVisible();await expect(center).toContainText('Báo cáo tổ tháng 1');await expect(center).not.toContainText('Other account task');
+ await expect(center).toContainText('Họp chuyên môn');
+ await center.getByLabel('Nội dung nhắc việc').fill('Chuẩn bị đề kiểm tra');await center.getByLabel('Hạn nhắc việc').fill('2027-01-01T09:00');await center.getByRole('button',{name:'Thêm',exact:true}).click();await expect(center).toContainText('Chuẩn bị đề kiểm tra');
+ await center.getByRole('button',{name:/^Thông báo/}).click();await expect(center).toContainText('Nhắc báo cáo');await expect(center).toContainText('Chuẩn bị đề kiểm tra');await expect(center).not.toContainText('Other account notification');
+ await center.getByRole('button',{name:'Đánh dấu đã xem'}).click();await expect(center).not.toContainText('Nhắc báo cáo');
+ await center.getByRole('checkbox',{name:/Không làm phiền/}).check();
+ await center.getByRole('button',{name:'Không gian',exact:true}).click();await center.locator('.bos-v2-workspace').filter({hasText:'Chủ nhiệm'}).first().getByRole('button',{name:'Áp dụng'}).click();
+ await expect(os.locator('.bos-dock button').first()).toHaveText('Chủ nhiệm');
+ await center.getByLabel('Tên không gian').fill('Không gian riêng');await center.getByRole('button',{name:'Lưu Dock hiện tại'}).click();await expect(center).toContainText('Không gian riêng');
+ await center.getByRole('button',{name:'Command Center',exact:true}).click();await center.getByLabel('Tìm lệnh').fill('chu nhiem');await expect(center.getByRole('button',{name:'Chủ nhiệm',exact:true})).toBeVisible();await center.getByRole('button',{name:'Chủ nhiệm',exact:true}).click();await acted(page,'homeroom');
+ await page.reload();await expect(os.locator('.bos-dock button').first()).toHaveText('Chủ nhiệm');
+ await launch.click();await expect(center).toContainText('Chuẩn bị đề kiểm tra');await page.keyboard.press('Escape');await expect(center).toHaveCount(0);
+ await page.goto(fixture+'?theme=liquid&user=v2other&name=Second');
+ await launch.click();await expect(center).not.toContainText('Chuẩn bị đề kiểm tra');await expect(os.locator('.bos-dock button').first()).toHaveText('Ứng dụng');
+});
+
+test('Brian OS 2.0: widget personalization, actual Focus overview, prompt composer and responsive modal',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto(fixture+'?theme=liquid');
+ await page.evaluate(()=>{localStorage.setItem('bfc-timer-v4:qa-user',JSON.stringify({remainingMs:720000,running:false}));localStorage.setItem('bfc-living-atelier-v7:qa-user',JSON.stringify({sessions:[{at:Date.now()-60000,minutes:25}]}));});
+ await page.reload();const os=page.locator('.bos');
+ await expect(os.locator('.bos-focus-timer')).toContainText('12:00');
+ await os.locator('.bos-v2-launch').click();const center=page.getByRole('dialog',{name:'Brian OS Control Center'});
+ await center.getByRole('button',{name:'Cá nhân hóa',exact:true}).click();
+ await center.getByRole('checkbox',{name:'Smart Today',exact:true}).check();
+ await center.getByLabel('Màu kính').selectOption('aurora');await center.getByLabel('Hình nền').selectOption('mist');
+ await expect(os).toHaveAttribute('data-bos-accent','aurora');await expect(os).toHaveAttribute('data-bos-wallpaper','mist');
+ const size=center.getByLabel('Smart Today kích thước');await size.selectOption('compact');
+ await center.getByRole('button',{name:'Smart Today ↑'}).click();
+ await expect(os.locator('.bos-v2-mini').filter({hasText:'Smart Today'})).toHaveAttribute('data-bos-widget-size','compact');
+ await center.getByRole('button',{name:'Focus 2.0',exact:true}).click();await expect(center.locator('output')).toHaveText('12:00');await expect(center.locator('.bos-v2-metric').nth(1)).toContainText('25');
+ await center.getByRole('button',{name:'Intelligence',exact:true}).click();await center.getByLabel('Mẫu lời nhắc').selectOption('analysis');await center.getByLabel('Bối cảnh lời nhắc').fill('10 bài kiểm tra ẩn danh');await expect(center.getByLabel('Lời nhắc đã soạn')).toHaveValue(/10 bài kiểm tra ẩn danh/);
+ const bounds=await center.evaluate(el=>({w:el.getBoundingClientRect().width,v:innerWidth,scroll:el.scrollWidth,client:el.clientWidth}));expect(bounds.w).toBeLessThanOrEqual(bounds.v);expect(bounds.scroll).toBeLessThanOrEqual(bounds.client+2);
+ await page.screenshot({path:test.info().outputPath('control-mobile.png'),fullPage:true});
+ await page.keyboard.press('Escape');await page.reload();await expect(os).toHaveAttribute('data-bos-accent','aurora');await expect(os.locator('.bos-v2-mini').filter({hasText:'Smart Today'})).toBeVisible();
+});
+
+test('Brian OS 2.0 does not expose hidden source data or commands',async({page})=>{
+ await page.goto(fixture+'?theme=liquid&hide=team,homeroom,timetable');
+ await page.locator('.bos-v2-launch').click();const center=page.getByRole('dialog',{name:'Brian OS Control Center'});
+ await expect(center).not.toContainText('Báo cáo tổ tháng 1');await expect(center).not.toContainText('Họp chuyên môn');
+ await center.getByRole('button',{name:'Command Center',exact:true}).click();
+ await expect(center.getByRole('button',{name:'Chủ nhiệm',exact:true})).toHaveCount(0);await expect(center.getByRole('button',{name:'TKB',exact:true})).toHaveCount(0);
+ await page.keyboard.press('Escape');await page.locator('.bos-avatar').click();await page.getByRole('button',{name:'Liquid Intelligence',exact:true}).click();
+ await page.getByRole('checkbox',{name:/Chế độ riêng tư/}).check();await page.keyboard.press('Escape');await page.locator('.bos-v2-launch').click();await expect(center).toContainText('Đang bật chế độ riêng tư');
 });

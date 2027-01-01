@@ -25,7 +25,7 @@ export function vietnamTime(now,language='vi') {
 // a full email address or substitute an unrelated account's name.
 export function brianOSGreeting(user, language = 'vi') {
   const clean = value => typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : '';
-  const identity = [user?.name, user?.full_name, user?.fullName, user?.displayName, user?.username]
+  const identity = [user?.name, user?.full_name, user?.fullName, user?.displayName, user?.display_name, user?.user_metadata?.full_name, user?.user_metadata?.name, user?.username]
     .map(clean).find(Boolean) || clean(user?.email).split('@')[0];
   const displayName = /^[^\s@]+@[^\s@]+$/.test(identity) ? identity.split('@')[0] : identity;
   if (!displayName) return language === 'en' ? 'Hello.' : 'Chào bạn.';

@@ -159,7 +159,7 @@ html[data-performance=low] .bos.bos-liquid .bos-header,html[data-performance=low
 .bos.bos-liquid { --bos-type: "Brian OS Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-family:var(--bos-type); font-weight:400; }
 #root .app-shell[data-route="brian-os"] .bos.bos-liquid :is(h1,h2,b,strong,small,button,span,p) { font-family:var(--bos-type)!important; }
 #root .app-shell[data-route="brian-os"] .bos .bos-greeting h1 { text-wrap:balance!important; overflow-wrap:anywhere; white-space:normal; }
-#root .app-shell[data-route="brian-os"] .bos.bos-liquid .bos-greeting h1 { font-family:var(--bos-type)!important; font-size:clamp(32px,4.65cqw,96px); font-weight:350!important; line-height:1.13; letter-spacing:-.038em!important; }
+#root .app-shell[data-route="brian-os"] .bos.bos-liquid .bos-greeting h1 { font-family:Georgia,"Times New Roman","Brian OS Inter",serif!important; font-size:clamp(31px,4cqw,82px); font-weight:400!important; line-height:1.14; letter-spacing:-.032em!important; }
 .bos.bos-liquid .bos-greeting>div { flex:1 1 0; min-width:0; }
 #root .app-shell[data-route="brian-os"] .bos.bos-liquid .bos-brand b { font-weight:600!important; }
 #root .app-shell[data-route="brian-os"] .bos.bos-liquid .bos-nav button { font-weight:500!important; }

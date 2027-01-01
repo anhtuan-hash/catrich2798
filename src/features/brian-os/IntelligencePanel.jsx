@@ -3,7 +3,7 @@ import {DEFAULT_DOCK,DOCK_IDS,TYPE_GROUPS,FONTS,TIME_KEYS,normalizeIntelligence,
 import './intelligence.css';
 
 export default function IntelligencePanel({en,kind,date,now,agenda,prefs,save,allowed,label,run,close}){
- const dialog=useRef(null);const [tab,setTab]=useState(kind==='agenda'?'agenda':'workspace');const [notice,setNotice]=useState('');
+ const dialog=useRef(null);const [tab,setTab]=useState(['agenda','type','dock'].includes(kind)?kind:'workspace');const [notice,setNotice]=useState('');
  const t=(a,b)=>en?b:a;
  useEffect(()=>{dialog.current?.showModal();return()=>dialog.current?.close();},[]);
  const update=next=>{setNotice(save(normalizeIntelligence(next))?t('Đã lưu trên thiết bị.','Saved on this device.'):t('Chỉ áp dụng cho phiên này.','Applied for this session only.'));};
@@ -12,7 +12,7 @@ export default function IntelligencePanel({en,kind,date,now,agenda,prefs,save,al
  const setType=(group,patch)=>update({...prefs,typography:{...prefs.typography,[group]:{family:'default',weight:0,spacing:null,...prefs.typography[group],...patch}}});
  const move=(i,delta)=>{const dock=[...prefs.dock],j=i+delta;if(j<0||j>=dock.length)return;[dock[i],dock[j]]=[dock[j],dock[i]];update({...prefs,dock});};
  return <dialog ref={dialog} className="bos-intel-dialog" aria-label="Liquid Intelligence" onCancel={e=>{e.preventDefault();close();}}>
- <div className="bos-intel-head"><div><h2>Liquid Intelligence</h2><small>BRIAN OS · V1.1</small></div><button type="button" onClick={close} aria-label={t('Đóng Liquid Intelligence','Close Liquid Intelligence')}>×</button></div>
+ <div className="bos-intel-head"><div><h2>Liquid Intelligence</h2><small>BRIAN OS · V2.0</small></div><button type="button" onClick={close} aria-label={t('Đóng Liquid Intelligence','Close Liquid Intelligence')}>×</button></div>
  <nav aria-label={t('Tùy chỉnh Brian OS','Brian OS options')} className="bos-intel-tabs">{[['workspace',t('Không gian','Workspace')],['agenda','Live Agenda'],['type','Typography'],['dock','Smart Dock']].map(([id,name])=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{name}</button>)}</nav>
  {tab==='workspace'&&<div className="bos-intel-body">
  <label><span>{t('Chế độ riêng tư','Privacy mode')}<small>{t('Ẩn tên và nội dung lịch cá nhân trong Brian OS.','Hide the name and personal agenda in Brian OS.')}</small></span><input type="checkbox" checked={prefs.privacy} onChange={e=>update({...prefs,privacy:e.target.checked})}/></label>
