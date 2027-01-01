@@ -742,7 +742,7 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
         <React.Suspense fallback={<section aria-busy="true">{language === 'vi' ? 'Đang tải thời khóa biểu…' : 'Loading timetable…'}</section>}><DashboardTimetable key={currentUser.id} currentUser={currentUser} language={language} embedded /></React.Suspense>
       </>}
       <DashboardKoiGarden key={currentUser?.id || 'guest'} currentUser={currentUser} language={language} />
-      <React.Suspense fallback={null}><DashboardLearningRace key={'race-'+(currentUser?.id || 'guest')} currentUser={currentUser} /></React.Suspense>
+      <React.Suspense fallback={null}><DashboardLearningRace key={'race-'+(currentUser?.id || 'guest')} currentUser={currentUser} language={language} /></React.Suspense>
       <DashboardNewsHub language={language} />
     </div>
   </section>;
