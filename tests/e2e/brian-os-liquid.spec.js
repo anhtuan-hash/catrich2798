@@ -48,9 +48,13 @@ for(const [width,height,theme] of [[1920,1080,'liquid'],[1440,900,'liquid'],[128
  const sizes=await os.evaluate(root=>{
   const r=root.getBoundingClientRect();
   const elements=[...root.querySelectorAll('.bos-liquid-object,.bos-widget,.bos-dock,.bos-main-card,.bos-small-card')];
-  return {scroll:document.documentElement.scrollWidth,width:innerWidth,invalid:elements.filter(el=>{const x=el.getBoundingClientRect();return x.width<30||x.height<30||x.left<r.left-1||x.right>r.right+1}).map(el=>el.className),dockBottom:root.querySelector('.bos-dock').getBoundingClientRect().bottom};
+  const nav=[...root.querySelectorAll('.bos-nav button')].map(el=>el.getBoundingClientRect());
+  const navOverlap=nav.some((rect,i)=>i>0&&rect.left<nav[i-1].right-1);
+  const dockWrap=[...root.querySelectorAll('.bos-dock button span')].some(el=>el.getBoundingClientRect().height>parseFloat(getComputedStyle(el).lineHeight)+2);
+  return {navOverlap,dockWrap,scroll:document.documentElement.scrollWidth,width:innerWidth,invalid:elements.filter(el=>{const x=el.getBoundingClientRect();return x.width<30||x.height<30||x.left<r.left-1||x.right>r.right+1}).map(el=>el.className),dockBottom:root.querySelector('.bos-dock').getBoundingClientRect().bottom};
  });
  expect(sizes.scroll).toBeLessThanOrEqual(sizes.width+1);expect(sizes.invalid).toEqual([]);
+ if(theme!=='hue'){expect(sizes.navOverlap).toBe(false);expect(sizes.dockWrap).toBe(false);}
  await page.screenshot({path:test.info().outputPath('workspace.png'),animations:'disabled',fullPage:true});
  if(width>=1280&&theme!=='hue')expect(sizes.dockBottom).toBeLessThanOrEqual(height+3);
  });

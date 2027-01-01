@@ -129,3 +129,15 @@ html[data-performance=low] .bos.bos-liquid .bos-header,html[data-performance=low
  .bos.bos-liquid .bos-weather-clock{padding:.3em 0 .45em}
  .bos.bos-liquid .bos-focus-timer{padding:.45em .6em}
 }
+
+/* Keep labels readable while preserving all shortcuts at narrow widths. */
+.bos.bos-liquid .bos-nav button{flex:0 0 auto;width:max-content;min-width:max-content;white-space:nowrap}
+.bos.bos-liquid .bos-dock{width:min(100%,660px);justify-content:space-evenly;gap:clamp(5px,1cqw,18px)}
+.bos.bos-liquid .bos-dock button{flex:1 1 auto;min-width:max-content;white-space:nowrap}
+.bos.bos-liquid .bos-dock button span{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+@media(max-width:760px){
+ .bos.bos-liquid .bos-nav{overflow-x:auto;scroll-snap-type:x proximity}
+ .bos.bos-liquid .bos-nav button{scroll-snap-align:start}
+ .bos.bos-liquid .bos-dock{width:100%;gap:2px;padding:.45em .3em}
+ .bos.bos-liquid .bos-dock button{min-width:0;flex:1 1 auto;font-size:clamp(9px,2.55cqw,12px);padding:4px 1px}
+}
