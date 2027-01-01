@@ -12,8 +12,9 @@ assert(saveWorld('one',state,storage));assert.deepEqual(readWorld('one',storage)
 storage.setItem('broken','{');assert.equal(readWorld('broken',storage).lantern,false);
 storage.setItem('av-hub-weather-v1:hue',JSON.stringify({city:'hue',temp:25,at:1000}));assert.equal(readHueWeather(storage,2000).temp,25);assert.equal(readHueWeather(storage,8000000),null);
 const dashboard=readFileSync(new URL('../src/pages/WorkDashboard.jsx',import.meta.url),'utf8');
-assert(dashboard.indexOf('<DashboardTimetable')<dashboard.indexOf('<AugustophileWorld')&&dashboard.indexOf('<AugustophileWorld')<dashboard.indexOf('<DashboardNewsHub'));
-const ui=readFileSync(new URL('../src/features/koi-garden/AugustophileWorld.jsx',import.meta.url),'utf8');assert(ui.includes('canUseKoiGarden(props.currentUser)'));assert(ui.includes('initialAction={garden}'));
+assert(dashboard.indexOf('<DashboardTimetable')<dashboard.indexOf('<DashboardKoiGarden')&&dashboard.indexOf('<DashboardKoiGarden')<dashboard.indexOf('<DashboardNewsHub'));
+const ui=readFileSync(new URL('../src/features/koi-garden/AugustophileWorld.jsx',import.meta.url),'utf8');assert(ui.includes('canUseKoiGarden(props.currentUser)'));assert(ui.includes('initialAction={garden}')); // preserved legacy world is no longer mounted on Dashboard
+const direct=readFileSync(new URL('../src/features/koi-garden/DashboardKoiGarden.jsx',import.meta.url),'utf8');assert(direct.includes('canUseKoiGarden(currentUser)'));assert(direct.includes('currentUser?.approved!==true'));assert(direct.includes('embedded initialAction="observe"'));assert(direct.includes('IntersectionObserver'));assert(!dashboard.includes('<AugustophileWorld'));
 const old=normalizeWorld({night:true,lantern:true});assert.equal(old.night,true);assert.equal(old.plots.length,3);
 let world=normalizeWorld();
 for(const place of WORLD_PLACES)world=advanceWorld(world,{type:'visit',place});
