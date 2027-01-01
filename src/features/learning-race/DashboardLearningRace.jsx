@@ -3,16 +3,19 @@ import {SAMPLE,TEAM_NAMES,COLORS,newRoom,transition,publicRoom,validateQuestions
 import {supabase} from '../../utils/supabase.js';
 import './race.css';
 import QuestionEditor from './QuestionEditor.jsx';
+import BoatCrew from './BoatCrew.jsx';
 const api=async(body,auth)=>{const r=await fetch('/api/gateway?handler=learning-race',{method:'POST',headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.error||'Không thể kết nối.');return d;};
 const previewHost=()=>typeof location!=='undefined'&&(/^(catrich2798-[a-z0-9]{9}|catrich2798-git-preview-koi-garden-learning-race)-totienganhpek-1590\.vercel\.app$/.test(location.hostname)||location.hostname==='localhost');
 function Stage({room,visible,tr}){
- const stage=useRef(null),[size,setSize]=useState({width:600,height:420});
+ const stage=useRef(null),[size,setSize]=useState({width:600,height:420}),[inViewport,setInViewport]=useState(false);
+ useEffect(()=>{if(!stage.current)return;const io=new IntersectionObserver(([entry])=>setInViewport(entry.isIntersecting));io.observe(stage.current);return()=>io.disconnect()},[]);
+ const motion=visible&&inViewport;
  useEffect(()=>{if(!stage.current)return;const ro=new ResizeObserver(([e])=>setSize({width:e.contentRect.width,height:e.contentRect.height}));ro.observe(stage.current);return()=>ro.disconnect()},[]);
- const n=room.teams.length,width=size.width,laneHeight=size.height*.56/n,boatWidth=Math.max(54,Math.min(n>6?115:190,width*.29,laneHeight*2.5)),distance=Math.max(0,width-boatWidth-20);
- return <div className="lr-stage" ref={stage} data-motion={visible?'on':'off'} data-phase={room.phase} aria-label={tr("Đường đua trên sông Hương","Perfume River race course")}>
+ const n=room.teams.length,width=size.width,laneHeight=size.height*.56/n,boatWidth=Math.max(54,Math.min(n>6?115:190,width*.29,laneHeight*3.8)),distance=Math.max(0,width-boatWidth-20);
+ return <div className="lr-stage" ref={stage} data-motion={motion?'on':'off'} data-phase={room.phase} aria-label={tr("Đường đua trên sông Hương","Perfume River race course")}>
  <div className="lr-scenery"/><div className="lr-water"/><div className="lr-glints"/><div className="lr-stage-name"><small>{tr("HUẾ · SÔNG HƯƠNG","HU\u1ebe \u00b7 PERFUME RIVER")}</small><span>{tr("Vượt sóng tri thức","Race for knowledge")}</span></div>
  <div className="lr-lanes" style={{'--lanes':n}}>
- {stageTeams(room).map((t,i)=><div className="lr-lane" key={t.id}><div className="lr-boat" style={{'--team':COLORS[i],'--x':Math.round(distance*Math.min(1,t.score/(room.total*100)))+'px','--boat-width':boatWidth+'px','--delay':(-i*.37)+'s','--hue':(i===0?0:[0,85,35,180,250,15,160,75,205,310][i])+'deg'}}><div className="lr-boat-float"><span className="lr-team-flag">{t.name}</span><img style={{filter:'hue-rotate(var(--hue))'}} draggable="false" alt="" src="/learning-race/dragon-boat-v1.webp"/><span className="lr-wake"/><span className="lr-wake lr-wake-second"/></div></div></div>)}
+ {stageTeams(room).map((t,i)=><div className="lr-lane" key={t.id}><div className="lr-boat" style={{'--team':COLORS[i],'--x':Math.round(distance*Math.min(1,t.score/(room.total*100)))+'px','--boat-width':boatWidth+'px','--delay':(-i*.37)+'s','--hue':(i===0?0:[0,85,35,180,250,15,160,75,205,310][i])+'deg'}}><div className="lr-boat-float"><span className="lr-team-flag">{t.name}</span><BoatCrew phase={room.phase} visible={motion} progress={t.score} index={i}/><span className="lr-wake"/><span className="lr-wake lr-wake-second"/></div></div></div>)}
  </div><div className="lr-finish">{tr("ĐÍCH","FINISH")}</div><div className="lr-stage-caption">{tr("Chùa Thiên Mụ · Hương Giang","Thi\u00ean M\u1ee5 Pagoda \u00b7 Perfume River")}</div>
  </div>
 }

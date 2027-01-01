@@ -27,3 +27,13 @@ assert.deepEqual(questionStats(v.teams,1),[{index:0,answered:2,correct:1,wrong:1
 assert.equal(parseQuestionTSV('Question\tA\tB\tC\tD\tCorrect\tExplanation\nHello?\tAye\tBye\tHi\tNo\tC\tGreeting')[0].correct,2);
 assert.throws(()=>parseQuestionTSV('bad\trow'));assert.throws(()=>validateQuestions([null]));
 console.log('1.1: delayed reveal, tie ranks, response analysis, spreadsheet paste PASS');
+
+import {strokePose,strokeSpeed,advancePhase,WATER_Y,FRAME_COUNT} from '../src/features/learning-race/rowing-motion.mjs';
+assert.equal(FRAME_COUNT,40);
+assert.equal(strokePose(0).lean,strokePose(1).lean);
+assert(strokePose(.13).contact>.9);
+assert(strokePose(.79).bladeY<WATER_Y&&strokePose(.79).contact===0);
+for(let i=0;i<1000;i++){const x=strokePose(i/1000);assert(Number.isFinite(x.lowerX));assert(x.contact>=0&&x.contact<=1);assert(Math.abs((x.lowerX-x.gripX)-.36*(x.bladeX-x.gripX))<1e-8);}
+assert.equal(strokeSpeed('paused',true,true),0);assert.equal(strokeSpeed('active',true,false),0);assert.equal(strokeSpeed('active',true,true,true),0);assert(strokeSpeed('reveal',true,true)>strokeSpeed('active',false,true));
+assert(advancePhase(.99,1,.05)<.1);assert(Math.abs(advancePhase(.5,0,10)-.5)<1e-8);
+console.log('1.2: continuous posture, shared grip geometry, water contact, pause/offscreen/reduced motion PASS');
