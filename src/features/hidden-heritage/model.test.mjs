@@ -7,3 +7,24 @@ for(const e of eggs.slice(0,29))s=discover(s,e.id);assert.equal(s.found.length,2
 assert.equal(discover({...s,config:{...defaults(),enabled:false}},'sun'),null);assert.equal(discover({...s,config:{...defaults(),groups:[false,true,true,true,true,true]}},'sun'),null);assert.equal(discover({...s,config:{...defaults(),passport:false}},'sun').found.length,30);
 let c=countClick(null,0,3);c=countClick(c,100,3);assert.equal(countClick(c,200,3).hit,true);assert.equal(countClick(c,6000,3).count,1);assert(rare(()=>.019));assert(!rare(()=>.02));assert.deepEqual(load({getItem(){throw Error('blocked')}},'a').found,[]);
 console.log('Heritage catalog, storage isolation, gating, triggers, rarity and vault checks passed');
+
+import {artZone,seasonal,localEgg,anchorFor} from './interactions.mjs';
+assert.equal(artZone('city',.8,.1),'sun');
+assert.equal(artZone('city',.7,.4),'cranes');
+assert.equal(artZone('city',.7,.4,true),'palace-lanterns');
+assert.equal(artZone('city',.9,.4),'petals');
+assert.equal(artZone('city',.9,.9),'emperor');
+assert.equal(artZone('river',.6,.1),'rain');
+assert.equal(artZone('river',.9,.1),'sunset');
+assert.equal(artZone('river',.8,.4),'bell');
+assert.equal(artZone('river',.6,.8),'boat');
+assert.equal(artZone('river',.9,.8),'wish');
+assert.equal(artZone('river',.2,.8),null);
+assert.deepEqual(seasonal(new Date('2027-02-05T17:00:00Z')),['tet']);
+assert.deepEqual(seasonal(new Date('2027-09-14T17:00:00Z')),['mid-autumn']);
+assert.deepEqual(seasonal(new Date('2027-11-19T17:00:00Z')),['teachers']);
+assert.deepEqual(seasonal(new Date('2027-01-01T04:11:00Z')),['clock']);
+assert.equal(anchorFor('boat'),'.pek-title-group');
+assert.equal(anchorFor('koi'),'.lw-world');
+for(const e of eggs){const localized=localEgg(e,'en');assert.equal(localized.id,e.id);assert(localized.title&&localized.message)}
+console.log('Heritage interaction zones, 2027 season boundaries and 30 bilingual entries passed');

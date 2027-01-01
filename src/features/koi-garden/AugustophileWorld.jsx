@@ -3,6 +3,7 @@ import {Fish,Sprout,Maximize2,Minimize2,Sun,Moon,Coffee,Gift,CloudSun,Footprints
 import AppErrorBoundary from '../../components/AppErrorBoundary.jsx';
 import {canUseKoiGarden} from './access.mjs';
 import {signal,rare} from '../hidden-heritage/model.mjs';
+import {hueTime} from '../hidden-heritage/interactions.mjs';
 import {dailyJourney,readWorld,saveWorld,advanceWorld,readHueWeather} from './world-model.mjs';
 import {createLiving,readLiving,saveLiving,stepLiving,addRipple,plantAt,plantHit,waterPlant,harvestPlant,onWater,clamp} from './living-model.mjs';
 import {loadLivingArt,renderLiving} from './living-renderer.mjs';
@@ -18,6 +19,7 @@ function World({currentUser,language='vi',todayEvents=[],now=new Date(),loading=
  const ref=useRef(null),canvas=useRef(null),sim=useRef(null),projection=useRef(null),camera=useRef(.5),manualCamera=useRef(0),live=useRef(null),gesture=useRef(null),returnFocus=useRef(null),zenStart=useRef(null);
  if(!sim.current)sim.current=createLiving(readLiving(globalThis.localStorage,lk,state));
  const journey=dailyJourney(todayEvents,loading),weather=readHueWeather();
+ const heritageVisits=useRef({pavilion:0,bridge:0,nightSeen:false,rainbowAt:0});
  live.current={state,selected,mode,zen,vi,focused};
  const say=useCallback((a,b)=>setNotice(vi?a:b),[vi]);
  const dispatch=useCallback(a=>setState(s=>advanceWorld(s,a)),[]);
@@ -61,14 +63,14 @@ function World({currentUser,language='vi',todayEvents=[],now=new Date(),loading=
  const interact=(x,y)=>{
   const s=sim.current;
   if(mode==='walk'){
-   if(onWater(x,y)){addRipple(s,x,y);return}
+   if(onWater(x,y)){addRipple(s,x,y);if(state.night&&!heritageVisits.current.nightSeen&&hueTime(new Date()).hour>=18){heritageVisits.current.nightSeen=true;signal('fireflies')}return}
    const landmark=x>.76&&y<.70?{id:'pavilion',x:.84,vi:'Thủy tạ',en:'Pavilion'}:x>.08&&x<.35&&y>.36&&y<.60?{id:'bridge',x:.22,vi:'Cầu đá',en:'Stone bridge'}:x>.39&&x<.68&&y>.24&&y<.60?{id:'citadel',x:.54,vi:'Tiểu kinh thành',en:'Little imperial city'}:x<.20&&y>.56&&y<.75?{id:'lotus',x:.14,vi:'Vườn sen',en:'Lotus garden'}:null;
-   if(landmark){setFocused(landmark);dispatch({type:'visit',place:landmark.id});say(landmark.vi,landmark.en);return}
+   if(landmark){setFocused(landmark);dispatch({type:'visit',place:landmark.id});say(landmark.vi,landmark.en);const h=heritageVisits.current;if(landmark.id==='pavilion'&&++h.pavilion===3)signal('cat-letter');if(landmark.id==='bridge'&&++h.bridge===4)signal('cats');return}
    say('Chạm vào di tích hoặc mặt hồ.','Tap a landmark or the pond.');return;
   }
   if(mode==='lotus'||mode==='bamboo'){const p=plantAt(s,mode,x,y);if(!p)return say('Chọn vị trí trống phù hợp: sen dưới hồ, trúc trên bờ.','Choose an empty spot: lotus in water, bamboo on land.');setSelected(p.id);choose('water');setSelected(p.id);say('Cây đã được trồng. Chạm cây để tưới.','Planted. Tap the plant to water it.');return}
   const p=plantHit(s,x,y);if(!p)return say('Chạm vào cây bạn đã trồng.','Tap a plant you planted.');setSelected(p.id);
-  if(mode==='water'){if(waterPlant(s,p)){if(p.kind==='lotus'&&rare(Math.random,.04))signal('lotus');say('Cây đang lớn lên.','Your plant is growing.');}else say(p.stage>=3?'Cây đã trưởng thành.':'Cây đang hấp thụ nước.',p.stage>=3?'Ready to harvest.':'Already growing.')}
+  if(mode==='water'){if(waterPlant(s,p)){if(p.kind==='lotus'&&rare(Math.random,.04))signal('lotus');else if(!state.night&&Date.now()-heritageVisits.current.rainbowAt>60000&&rare(Math.random,.06)){heritageVisits.current.rainbowAt=Date.now();signal('rainbow')}say('Cây đang lớn lên.','Your plant is growing.');}else say(p.stage>=3?'Cây đã trưởng thành.':'Cây đang hấp thụ nước.',p.stage>=3?'Ready to harvest.':'Already growing.')}
   if(mode==='harvest'){if(harvestPlant(s,p))setSelected(null);else say('Cây chưa trưởng thành.','This plant is not mature yet.')}
  };
  const pointerDown=e=>{if(!projection.current)return;const b=e.currentTarget.getBoundingClientRect();gesture.current={x:e.clientX,y:e.clientY,camera:camera.current,rect:b};e.currentTarget.setPointerCapture?.(e.pointerId)};
