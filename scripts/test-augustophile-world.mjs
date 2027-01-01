@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {dailyJourney,readWorld,saveWorld,advanceWorld,readHueWeather} from '../src/features/koi-garden/world-model.mjs';
+assert.deepEqual(dailyJourney([{done:true},{done:false},{}]),{total:2,done:1,loading:false,eligible:false});
+assert.equal(dailyJourney([]).eligible,false);
+assert.equal(dailyJourney([{done:true}],true).eligible,false);
+assert.equal(dailyJourney([{done:true}]).eligible,true);
+const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+let state=readWorld('one',storage);
+for(const action of ['pet','pet','night','unlock'])state=advanceWorld(state,action);
+assert(saveWorld('one',state,storage));assert.deepEqual(readWorld('one',storage),{night:true,lantern:true,pets:2});assert.equal(readWorld('two',storage).pets,0);assert.equal(advanceWorld(state,'day').night,false);
+storage.setItem('broken','{');assert.equal(readWorld('broken',storage).lantern,false);
+storage.setItem('av-hub-weather-v1:hue',JSON.stringify({city:'hue',temp:25,at:1000}));assert.equal(readHueWeather(storage,2000).temp,25);assert.equal(readHueWeather(storage,8000000),null);
+const dashboard=readFileSync(new URL('../src/pages/WorkDashboard.jsx',import.meta.url),'utf8');
+assert(dashboard.indexOf('<DashboardTimetable')<dashboard.indexOf('<AugustophileWorld')&&dashboard.indexOf('<AugustophileWorld')<dashboard.indexOf('<DashboardNewsHub'));
+const ui=readFileSync(new URL('../src/features/koi-garden/AugustophileWorld.jsx',import.meta.url),'utf8');assert(ui.includes('canUseKoiGarden(props.currentUser)'));assert(ui.includes('initialAction={garden}'));
+console.log('Augustophile World: real task progress, account-local persistence, weather cache, permissions and Dashboard insertion passed.');
