@@ -39,7 +39,7 @@ import BrianOSThemeSettings from '../../src/features/brian-os/BrianOSThemeSettin
 import {useBrianOSTheme} from '../../src/features/brian-os/useBrianOSTheme.js';
 import {writeBrianOSTheme} from '../../src/features/brian-os/theme.mjs';
 const params=new URLSearchParams(location.search);
-const user={id:params.get('user')||'qa-user',provider:'supabase',approved:true,role:'admin'};
+const user={id:params.get('user')||'qa-user',name:params.get('name')||'Nguyễn Minh An',provider:'supabase',approved:true,role:'admin'};
 const hidden=new Set((params.get('hide')||'').split(',').filter(Boolean));
 const allowed=id=>!hidden.has(id);
 const language=params.get('lang')==='en'?'en':'vi';
@@ -49,7 +49,7 @@ function Fixture(){
  const [preference]=useBrianOSTheme(user.id);
  return <div className="app-shell metro-shell metro-clean-system" data-route="brian-os" data-brian-os-active="true" data-page-flow="specialized">
   {params.has('settings')?<BrianOSThemeSettings currentUser={user} language={language}/>:null}
-  <main id="bes-main-content" className="wp8-page-stage"><div className="bqa-content-safe-frame"><BrianOSSurface preference={preference} language={language} now={Date.UTC(2027,0,1,2,33)} weather={{city:'Huế',temp:params.has('noWeather')?null:24}} allowed={allowed} activate={activate} onLogout={()=>activate('logout')}/></div></main>
+  <main id="bes-main-content" className="wp8-page-stage"><div className="bqa-content-safe-frame"><BrianOSSurface currentUser={user} preference={preference} language={language} now={Date.UTC(2027,0,1,2,33)} weather={{city:'Huế',temp:params.has('noWeather')?null:24}} allowed={allowed} activate={activate} onLogout={()=>activate('logout')}/></div></main>
  </div>
 }
 createRoot(document.getElementById('root')).render(<Fixture/>);

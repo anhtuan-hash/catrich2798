@@ -7,7 +7,7 @@ import {openUnifiedFloatingAction} from '../../utils/unifiedFloatingDock.js';
 import {APPS,SPECIAL_TOOLS} from '../../data/apps.js';
 import {isBrianOS4kCapture} from './access.mjs';
 import {canUseKoiGarden} from '../koi-garden/access.mjs';
-import {calendarDays,localDate,localWeather,vietnamTime} from './local.mjs';
+import {brianOSGreeting,calendarDays,localDate,localWeather,vietnamTime} from './local.mjs';
 import './brian-os.css';
 import './brian-os-liquid.css';
 import LiquidWorkspace from './LiquidWorkspace.jsx';
@@ -26,7 +26,7 @@ const NAV=['dashboard','timetable','homeroom','gradebook','assessment','reports'
 const DOCK=[['apps',LayoutGrid],['command',Terminal],['timetable',CalendarDays],['board',PanelTop],['focus',Crosshair],['admin',Settings]];
 const CARDS=[['command',SquareTerminal,'Command Center','Điều phối công việc','Find tools and actions'],['knowledge',BookOpen,'Knowledge Hub','Kho tri thức của bạn','Your knowledge library'],['focus',Crosshair,'Brian Focus','Tập trung sâu','Deep focus'],['koi',Flower2,'Koi Garden','Khoảnh khắc bình yên','A moment of calm']];
 
-export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLogout,capture=false,preference}) {
+export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLogout,capture=false,preference,currentUser}) {
  const theme=normalizeBrianOSTheme(preference), liquid=theme.theme!=='hue';
  const en=language==='en', today=localDate(now), [month,setMonth]=useState(null), [menu,setMenu]=useState(false);
  const shown=month||{year:today.year,month:today.month};
@@ -44,7 +44,7 @@ export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLog
    <div className="bos-header-side"><span className="bos-header-weather"><CloudSun/><span><small>{weather.city}</small> {temperature}{weather.temp!=null?'C':''}</span></span><div className="bos-account"><button className="bos-avatar" aria-label={en?'Account':'Tài khoản'} aria-expanded={menu} onClick={()=>setMenu(v=>!v)} onKeyDown={e=>{if(e.key==='Escape')setMenu(false);}}><UserRound/><ChevronDown size={13}/></button>{menu&&<div className="bos-account-menu">{['profile','apps','admin','home'].filter(allowed).map(id=><button key={id} onClick={e=>run(id,e)}>{label(id)}</button>)}<button onClick={onLogout}><LogOut size={15}/>{en?'Sign out':'Đăng xuất'}</button></div>}</div></div>
   </header>
   <div className="bos-content">
-   <div className="bos-greeting"><div><h1>{en?'Hello, Brian.':'Chào Brian.'}</h1><p className="bos-subtitle" data-bes-subtitle-keep="true">{en?'Your personal workspace':'Không gian làm việc của bạn'}</p></div><button className="bos-legacy" onClick={e=>run('home',e)}><ArrowLeft size={16}/>{label('home')}</button></div>
+   <div className="bos-greeting"><div><h1>{brianOSGreeting(currentUser,language)}</h1><p className="bos-subtitle" data-bes-subtitle-keep="true">{en?'Your personal workspace':'Không gian làm việc của bạn'}</p></div><button className="bos-legacy" onClick={e=>run('home',e)}><ArrowLeft size={16}/>{label('home')}</button></div>
    <div className="bos-grid">
     {liquid?<LiquidWorkspace en={en} allowed={allowed} run={run} motion={theme.motion}/>:<section className="bos-workspace" aria-label={en?'Workspace':'Không gian làm việc'}>
      <div className="bos-section-title"><span>{en?'Workspace':'Không gian làm việc'}</span></div>
@@ -85,5 +85,5 @@ export default function BrianOS({currentUser,language,appVisibility,onLogout}) {
  let weather={city:'Huế',temp:null};
  try {weather=localWeather(currentUser.id,window.localStorage,now);}catch{/* storage can be restricted */}
  const capture=typeof window!=='undefined'&&isBrianOS4kCapture(window.location.hostname,window.location.search);
- return <BrianOSSurface preference={preference} capture={capture} language={language} now={now} weather={weather} allowed={allowed} activate={activate} onLogout={onLogout}/>;
+ return <BrianOSSurface currentUser={currentUser} preference={preference} capture={capture} language={language} now={now} weather={weather} allowed={allowed} activate={activate} onLogout={onLogout}/>;
 }
