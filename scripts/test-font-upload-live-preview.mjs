@@ -1,4 +1,17 @@
 import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import { GLOBAL_FONT_REGIONS, normalizeRegionalFontSettings, getRegionalFontFamily, getRegionalFontSize, applyRegionalFontSettings } from '../src/utils/globalRegionalFontSystem.js';
+
+// Exercise the shared settings pipeline without a backend or persisted draft.
+assert.equal(GLOBAL_FONT_REGIONS.find(r => r.id === 'brianOs')?.familyOnly, true);
+const selected = normalizeRegionalFontSettings({ brianOs: 'be-vietnam-pro', dashboard: 'roboto', fontSizes: { brianOs: 14, navigation: 17 } });
+assert.deepEqual(selected, { dashboard: 'roboto', brianOs: 'be-vietnam-pro', fontSizes: { navigation: 17 } });
+assert.match(getRegionalFontFamily('brianOs', selected.brianOs), /Be Vietnam Pro/);
+assert.equal(getRegionalFontSize(selected, 'brianOs'), null);
+assert.deepEqual(applyRegionalFontSettings({ ...selected, brianOs: 'inherit' }, { persist: false, broadcast: false }), { dashboard: 'roboto', fontSizes: { navigation: 17 } });
+const uploaded = normalizeRegionalFontSettings({ brianOs: { preset: 'custom', name: 'Test font', url: 'blob:test', format: 'woff2' } });
+assert.match(getRegionalFontFamily('brianOs', uploaded.brianOs), /BrianRegionalCustom-brianOs/);
+
 
 const panel = fs.readFileSync('src/components/admin/RegionalFontAdminPanel.jsx', 'utf8');
 const globalPanel = fs.readFileSync('src/components/admin/GlobalFontAdminPanel.jsx', 'utf8');
@@ -13,6 +26,8 @@ const legacyScale = fs.readFileSync('src/utils/fontScale.js', 'utf8');
 const vercelConfig = fs.readFileSync('vercel.json', 'utf8');
 
 const assertions = [
+  ['Brian OS font override is opt-in and restricted to Brian OS workspace', runtimeCss.includes("html[data-font-region-brian-os] body .app-shell[data-route='brian-os'] .bos") && runtimeCss.includes('font-family: var(--bes-font-brianOs) !important;')],
+  ['Brian OS admin card uses the existing preset/custom workflow without absolute text-size controls', panel.includes('!region.familyOnly') && panel.includes('Mặc định Brian OS') && panel.includes('data-region-id={region.id}')],
   ['global preset selection previews immediately across the app', globalPanel.includes("source: 'admin-live-selection'") && globalPanel.includes("applyGlobalFontPreset(id")],
   ['selecting an existing custom font previews immediately', globalPanel.includes("source: 'admin-live-selection-custom'") && globalPanel.includes('applyGlobalCustomFont(')],
   ['choosing a custom font file previews immediately', globalPanel.includes('const previewResult = previewGlobalCustomFont(file') && globalPanel.includes('Previewing the selected font across the interface')],

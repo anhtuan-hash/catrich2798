@@ -34,7 +34,7 @@ test('restricted modules hidden and English layout remains readable',async({page
  await expect(os.locator('[data-liquid-id=timetable]')).toHaveCount(0);
  await expect(os.locator('.bos-nav').getByRole('button',{name:'Settings',exact:true})).toHaveCount(0);
  await expect(os.locator('.bos-weather-clock')).toContainText('—');
- await expect(os.locator('h1')).toHaveText('Hello, Brian.');
+ await expect(os.locator('h1')).toHaveText('Hello, Nguyễn Minh An.');
 });
 test('motion preference and reduced motion disable tilting',async({page})=>{
  await page.goto(fixture+'?theme=liquid&motion=off');await expect(page.locator('[data-liquid-id=dashboard]')).toHaveCSS('transform','none');
@@ -57,5 +57,32 @@ for(const [width,height,theme] of [[1920,1080,'liquid'],[1440,900,'liquid'],[128
  if(theme!=='hue'){expect(sizes.navOverlap).toBe(false);expect(sizes.dockWrap).toBe(false);}
  await page.screenshot({path:test.info().outputPath('workspace.png'),animations:'disabled',fullPage:true});
  if(width>=1280&&theme!=='hue')expect(sizes.dockBottom).toBeLessThanOrEqual(height+3);
+ });
+}
+
+test('greeting uses account identity, light font and fits narrow screens',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(fixture+'?theme=liquid&name='+encodeURIComponent('Nguyễn Thị Minh Anh'));
+ const heading=page.locator('.bos-greeting h1');
+ await expect(heading).toHaveText('Chào Nguyễn Thị Minh Anh.');
+ await expect(heading).toHaveCSS('font-weight','350');
+ await expect(heading).toHaveCSS('font-family',/Brian OS Inter/);
+ const visible=await heading.evaluate(el=>{const r=el.getBoundingClientRect(),button=el.closest('.bos-greeting').querySelector('.bos-legacy').getBoundingClientRect();return r.right<=button.left+1&&el.scrollWidth<=el.clientWidth+1;});
+ expect(visible).toBe(true);
+ await page.goto(fixture+'?theme=liquid&user=second&name='+encodeURIComponent('Trần Văn Bình'));
+ await expect(heading).toHaveText('Chào Trần Văn Bình.');
+});
+
+for (const theme of ['hue','liquid','liquid-night']) {
+ test(`regional font overrides only Brian OS in ${theme}`, async ({page}) => {
+  await page.goto(fixture+'?theme='+theme+'&font=be-vietnam-pro');
+  await expect(page.locator('html')).toHaveAttribute('data-font-region-brian-os','be-vietnam-pro');
+  for (const selector of ['.bos-greeting h1','.bos-nav button','.bos-widget-heading h2','.bos-dock button span']) {
+   await expect(page.locator(selector).first()).toHaveCSS('font-family',/Be Vietnam Pro/);
+  }
+  await expect(page.locator('[data-font-probe]')).not.toHaveCSS('font-family',/Be Vietnam Pro/);
+  await page.goto(fixture+'?theme='+theme+'&font=inherit');
+  await expect(page.locator('html')).not.toHaveAttribute('data-font-region-brian-os', /.+/);
+  await expect(page.locator('.bos-greeting h1')).not.toHaveCSS('font-family',/Be Vietnam Pro/);
  });
 }

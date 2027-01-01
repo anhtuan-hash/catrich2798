@@ -20,3 +20,14 @@ export function calendarDays(year,month) {
 export function vietnamTime(now,language='vi') {
   return new Intl.DateTimeFormat(language==='en'?'en-GB':'vi-VN',{timeZone:ZONE,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
 }
+
+// Use only the current authenticated session's display identity. Never expose
+// a full email address or substitute an unrelated account's name.
+export function brianOSGreeting(user, language = 'vi') {
+  const clean = value => typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : '';
+  const identity = [user?.name, user?.full_name, user?.fullName, user?.displayName, user?.username]
+    .map(clean).find(Boolean) || clean(user?.email).split('@')[0];
+  const displayName = /^[^\s@]+@[^\s@]+$/.test(identity) ? identity.split('@')[0] : identity;
+  if (!displayName) return language === 'en' ? 'Hello.' : 'Chào bạn.';
+  return language === 'en' ? `Hello, ${displayName}.` : `Chào ${displayName}.`;
+}
