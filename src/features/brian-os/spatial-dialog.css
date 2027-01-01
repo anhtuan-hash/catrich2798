@@ -1,13 +1,15 @@
-/* Own one composited layer. Never animate radius, layout, scale or filter. */
+/* Liquid Fold: one compositor transform pulls the workspace toward the
+   bottom centre. Perspective gently tapers the far edge; nonuniform scale
+   narrows it more quickly than its height. No layout, mask or filter animation. */
 html body #root dialog.bos-spatial-dialog,html body dialog.bos-spatial-dialog{
  position:fixed!important;inset:0!important;margin:0!important;padding:0!important;border:0!important;
  width:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;min-height:0!important;
  overflow:auto!important;overscroll-behavior:contain;box-sizing:border-box;background:transparent!important;
- transform:translate3d(0,102%,0);transform-origin:50% 100%;border-radius:0;
- transition:transform 360ms cubic-bezier(.38,.04,.68,.55)!important;
+ transform:translate3d(0,26dvh,0) perspective(1200px) rotateX(-42deg) scale3d(.035,.245,1);transform-origin:50% 100%;border-radius:0;
+ transition:transform 420ms cubic-bezier(.4,0,.63,.92)!important;
 }
 html body #root dialog.bos-spatial-dialog[data-spatial-visible],html body dialog.bos-spatial-dialog[data-spatial-visible]{
- transform:translate3d(0,0,0);transition:transform 420ms cubic-bezier(.22,.61,.36,1)!important;
+ transform:translate3d(0,0,0) perspective(1200px) rotateX(0deg) scale3d(1,1,1);transition:transform 480ms cubic-bezier(.23,.68,.23,1)!important;
 }
 html body #root dialog.bos-spatial-dialog[data-spatial-moving],html body dialog.bos-spatial-dialog[data-spatial-moving]{
  will-change:transform!important;contain:paint;pointer-events:none;
@@ -26,9 +28,9 @@ html body #root .bos-spatial-dialog[data-spatial-moving] .bos :is(.bos-liquid-ob
 }
 html body #root .bos-spatial-dialog[data-spatial-moving] .bos .bos-liquid-reflection{opacity:0!important;mix-blend-mode:normal!important}
 html body #root dialog.bos-spatial-dialog::backdrop,html body dialog.bos-spatial-dialog::backdrop{
- background:#20172e;opacity:0;transition:opacity 360ms ease!important;
+ background:#20172e;opacity:0;transition:opacity 420ms ease!important;
 }
-html body #root dialog.bos-spatial-dialog[data-spatial-visible]::backdrop,html body dialog.bos-spatial-dialog[data-spatial-visible]::backdrop{opacity:.23;transition-duration:420ms!important}
+html body #root dialog.bos-spatial-dialog[data-spatial-visible]::backdrop,html body dialog.bos-spatial-dialog[data-spatial-visible]::backdrop{opacity:.23;transition-duration:480ms!important}
 .bos-spatial-dialog:not([open]){display:none!important}
 .bos-spatial-dialog .bos-stage{min-height:100dvh}
 @media(prefers-reduced-motion:reduce){

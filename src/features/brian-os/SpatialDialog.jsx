@@ -80,7 +80,7 @@ export default function SpatialDialog({open,onClose,onClosed,children,language='
       if(reduced){if(open)settle();else finish();return}
       // Native transform is the only animated property; keep the compositor
       // layer in place until transitionend, with a background-tab fallback.
-      timer.current=window.setTimeout(settle,(open?420:360)+1000);
+      timer.current=window.setTimeout(settle,(open?480:420)+1000);
     };
     if(reduced){start();return}
     d.setAttribute('data-spatial-moving',open?'enter':'exit');

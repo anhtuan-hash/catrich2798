@@ -180,7 +180,7 @@ test('Brian OS spatial toggle preserves route, unsaved draft, scroll, selection 
  await expect(space).toHaveAttribute('open','');
  await expect(space).toHaveAttribute('data-spatial-visible','');
  await expect(page).toHaveURL(url);await expect(draft).toHaveValue('Unsaved text - keep me');
- await page.waitForTimeout(650);
+ await page.waitForTimeout(750);
  expect(await space.evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).m42)).toBeCloseTo(0,0);
  await page.keyboard.press('Meta+b');
  // Two separate tests below sample the entire motion timeline.
@@ -217,7 +217,7 @@ test('Brian OS spatial overlay renders full workspace with existing actions and 
  await page.keyboard.press('Meta+b');const space=page.locator('dialog.bos-spatial-dialog');
  await expect(space.locator('.bos-greeting h1')).toHaveText('Chào Nguyễn Anh Tuấn.');
  await expect(space.getByText('Thu Brian OS',{exact:true})).toBeVisible();
- await page.waitForTimeout(650);await page.screenshot({path:test.info().outputPath('spatial-open.png')});
+ await page.waitForTimeout(750);await page.screenshot({path:test.info().outputPath('spatial-open.png')});
  await space.getByRole('button',{name:'Điều hành',exact:true}).click();await expect(page.getByRole('dialog',{name:'Brian OS Control Center'})).toBeVisible();
  await page.keyboard.press('Meta+b');await expect(space).toHaveCount(0);
  await expect(page).toHaveURL(/#\/dashboard$/);
@@ -235,7 +235,7 @@ async function startSpatialTrace(page){
   window.bosTravel=[];window.bosTransitionEvents=[];
   const measure=()=>{
    const el=document.querySelector('dialog.bos-spatial-dialog[open]');
-   if(el){const top=el.getBoundingClientRect().top/innerHeight;window.bosTravel.push({top,time:performance.now(),duration:getComputedStyle(el).transitionDuration});}
+   if(el){const rect=el.getBoundingClientRect();const top=rect.top/innerHeight;window.bosTravel.push({top,width:rect.width/innerWidth,height:rect.height/innerHeight,center:(rect.left+rect.width/2)/innerWidth,time:performance.now(),duration:getComputedStyle(el).transitionDuration});}
   };
   const sample=()=>{measure();window.bosTraceId=requestAnimationFrame(sample)};
   window.bosTraceEvent=e=>{
@@ -264,12 +264,21 @@ function assertSpatialTravel({frames,events},direction){
  expect(distinct.size,JSON.stringify(frames.slice(0,15))).toBeGreaterThanOrEqual(2);
  expect(Math.max(...frames.map(f=>f.top))).toBeGreaterThan(.82);
  expect(Math.min(...frames.map(f=>f.top))).toBeLessThan(.06);
+ // A full-width slide must fail: the live workspace genuinely pinches
+ // toward the centre of the screen, remains symmetric and covers the
+ // original viewport when settled.
+ expect(Math.min(...frames.map(f=>f.width))).toBeLessThan(.10);
+ expect(Math.max(...frames.map(f=>f.width))).toBeGreaterThan(.97);
+ expect(frames.some(f=>f.width>.18&&f.width<.8&&f.height>f.width)).toBe(true);
+ expect(Math.max(...frames.map(f=>Math.abs(f.center-.5)))).toBeLessThan(.025);
+ const widthDelta=frames.at(-1).width-frames[0].width;
+ expect(direction==='up'?widthDelta>.7:widthDelta<-.7).toBe(true);
  const delta=frames.at(-1).top-frames[0].top;
  expect(direction==='up'?delta<-.7:delta>.7).toBe(true);
  expect(events.some(e=>e.type==='transitionrun')).toBe(true);
  const ended=events.find(e=>e.type==='transitionend');
  expect(ended,'Expected actual CSS transform transition completion').toBeTruthy();
- expect(ended.elapsed).toBeCloseTo(direction==='up'?.42:.36,2);
+ expect(ended.elapsed).toBeCloseTo(direction==='up'?.48:.42,2);
 }
 for(const motion of ['on','off']){
  test('Brian OS spatial motion under production CSS: '+motion,async({page})=>{
@@ -281,7 +290,7 @@ for(const motion of ['on','off']){
   await expect(space.locator('.bos-greeting h1')).toBeVisible();
   await expect(space).toHaveAttribute('data-spatial-visible','');
   expect(await space.evaluate(el=>getComputedStyle(el).transitionProperty)).toBe('transform');
-  await page.waitForTimeout(650);
+  await page.waitForTimeout(750);
   await expect(space).not.toHaveAttribute('data-spatial-moving','enter');
   assertSpatialTravel(await stopSpatialTrace(page),'up');
   await startSpatialTrace(page);
