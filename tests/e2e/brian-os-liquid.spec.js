@@ -86,3 +86,30 @@ for (const theme of ['hue','liquid','liquid-night']) {
   await expect(page.locator('.bos-greeting h1')).not.toHaveCSS('font-family',/Be Vietnam Pro/);
  });
 }
+
+test('Liquid Intelligence opens without changing default dock, privacy and typography are reversible',async({page})=>{
+ await page.goto(fixture+'?theme=liquid');
+ const os=page.locator('.bos');
+ await expect(os.locator('.bos-dock button')).toHaveCount(6);
+ await os.getByRole('button',{name:'Tài khoản',exact:true}).click();
+ await os.getByRole('button',{name:'Liquid Intelligence',exact:true}).click();
+ const panel=os.getByRole('dialog',{name:'Liquid Intelligence'});
+ await expect(panel).toBeVisible();
+ await panel.getByRole('checkbox',{name:/Chế độ riêng tư/}).check();
+ await expect(os.locator('.bos-greeting h1')).toHaveText('Chào bạn.');
+ await panel.getByRole('checkbox',{name:/Chế độ riêng tư/}).uncheck();
+ await panel.getByRole('button',{name:'Typography',exact:true}).click();
+ await panel.getByRole('group',{name:'Lời chào'}).getByLabel('Font').selectOption('georgia');
+ await expect(os.locator('.bos-greeting h1')).toHaveCSS('font-family',/Georgia/);
+ await panel.getByRole('button',{name:'Khôi phục kiểu chữ'}).click();
+ await panel.getByRole('button',{name:'Smart Dock'}).click();
+ await panel.getByRole('button',{name:'Ứng dụng ↓'}).click();
+ await expect(os.locator('.bos-dock button').first()).toHaveText('Command');
+ await panel.getByRole('button',{name:'Khôi phục Dock'}).click();
+ await panel.getByRole('button',{name:'Đóng Liquid Intelligence'}).click();
+ await expect(os.locator('.bos-dock button').first()).toHaveText('Ứng dụng');
+ await os.getByRole('button',{name:'Mở Live Agenda'}).click();
+ await expect(panel).toContainText('Chưa có lịch cá nhân');
+ await page.keyboard.press('Escape');
+ await expect(panel).toHaveCount(0);
+});

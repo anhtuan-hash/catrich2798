@@ -1,0 +1,28 @@
+/* Baseline pixels are unchanged: rules below activate only on interaction or explicit preference. */
+.bos .bos-intel-hub-trigger{font:inherit;color:inherit;letter-spacing:inherit;text-align:left}
+.bos .bos-calendar-grid span[role=button]{cursor:pointer}
+.bos .bos-calendar-grid span[role=button]:focus-visible{outline:2px solid #9e7bd5;outline-offset:2px}
+.bos .bos-intel-glass-preview{position:absolute;z-index:6;bottom:13%;left:50%;transform:translateX(-50%);background:#faf5fff2;color:#39284f;padding:.35em .85em;border-radius:20px;font-size:clamp(11px,.8cqw,15px);white-space:nowrap;opacity:0;pointer-events:none}
+.bos .bos-liquid-object:is(:hover,:focus-visible) .bos-intel-glass-preview{opacity:1}
+html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-greeting-font] :not(#bos-type-a#bos-type-b#bos-type-c#bos-type-d).bos-greeting h1{font-family:var(--bos-v11-greeting-font)!important}
+html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-greeting-weight] :not(#bos-type-a#bos-type-b#bos-type-c#bos-type-d).bos-greeting h1{font-weight:var(--bos-v11-greeting-weight)!important}
+html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-greeting-spacing] :not(#bos-type-a#bos-type-b#bos-type-c#bos-type-d).bos-greeting h1{letter-spacing:var(--bos-v11-greeting-spacing)!important}
+html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-nav-font] :not(#bos-type-a#bos-type-b#bos-type-c#bos-type-d):is(.bos-nav button,.bos-brand b,.bos-brand small){font-family:var(--bos-v11-nav-font)!important}
+html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-nav-weight] :not(#bos-type-a#bos-type-b#bos-type-c#bos-type-d):is(.bos-nav button,.bos-brand b,.bos-brand small){font-weight:var(--bos-v11-nav-weight)!important}
+html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-nav-spacing] :not(#bos-type-a#bos-type-b#bos-type-c#bos-type-d):is(.bos-nav button,.bos-brand b,.bos-brand small){letter-spacing:var(--bos-v11-nav-spacing)!important}
+html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-cards-font] :not(#bos-type-a#bos-type-b#bos-type-c#bos-type-d):is(.bos-liquid-content strong,.bos-main-card h2,.bos-main-card button,.bos-small-card b){font-family:var(--bos-v11-cards-font)!important}
+html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-cards-weight] :not(#bos-type-a#bos-type-b#bos-type-c#bos-type-d):is(.bos-liquid-content strong,.bos-main-card h2,.bos-main-card button,.bos-small-card b){font-weight:var(--bos-v11-cards-weight)!important}
+html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-cards-spacing] :not(#bos-type-a#bos-type-b#bos-type-c#bos-type-d):is(.bos-liquid-content strong,.bos-main-card h2,.bos-main-card button,.bos-small-card b){letter-spacing:var(--bos-v11-cards-spacing)!important}
+html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-calendar-font] :not(#bos-type-a#bos-type-b#bos-type-c#bos-type-d).bos-calendar :is(h2,span,button){font-family:var(--bos-v11-calendar-font)!important}
+html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-calendar-weight] :not(#bos-type-a#bos-type-b#bos-type-c#bos-type-d).bos-calendar :is(h2,span,button){font-weight:var(--bos-v11-calendar-weight)!important}
+html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-calendar-spacing] :not(#bos-type-a#bos-type-b#bos-type-c#bos-type-d).bos-calendar :is(h2,span,button){letter-spacing:var(--bos-v11-calendar-spacing)!important}
+html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-hub-font] :not(#bos-type-a#bos-type-b#bos-type-c#bos-type-d).bos-dynamic :is(h2,span,strong,small,b,button){font-family:var(--bos-v11-hub-font)!important}
+html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-hub-weight] :not(#bos-type-a#bos-type-b#bos-type-c#bos-type-d).bos-dynamic :is(h2,span,strong,small,b,button){font-weight:var(--bos-v11-hub-weight)!important}
+html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-hub-spacing] :not(#bos-type-a#bos-type-b#bos-type-c#bos-type-d).bos-dynamic :is(h2,span,strong,small,b,button){letter-spacing:var(--bos-v11-hub-spacing)!important}
+html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-dock-font] :not(#bos-type-a#bos-type-b#bos-type-c#bos-type-d).bos-dock :is(button,span){font-family:var(--bos-v11-dock-font)!important}
+html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-dock-weight] :not(#bos-type-a#bos-type-b#bos-type-c#bos-type-d).bos-dock :is(button,span){font-weight:var(--bos-v11-dock-weight)!important}
+html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-dock-spacing] :not(#bos-type-a#bos-type-b#bos-type-c#bos-type-d).bos-dock :is(button,span){letter-spacing:var(--bos-v11-dock-spacing)!important}
+
+#root .app-shell[data-route="brian-os"] .bos.bos-liquid[data-bos-type-scale] .bos-greeting h1{font-size:clamp(calc(32px * var(--bos-v11-greeting-scale)),calc(4.65cqw * var(--bos-v11-greeting-scale)),calc(96px * var(--bos-v11-greeting-scale)))!important}
+#root .app-shell[data-route="brian-os"] .bos:not(.bos-liquid)[data-bos-type-scale] .bos-greeting h1{font-size:clamp(calc(45px * var(--bos-v11-greeting-scale)),calc(4.9cqw * var(--bos-v11-greeting-scale)),calc(118px * var(--bos-v11-greeting-scale)))!important}
+@media(max-width:760px){#root .app-shell[data-route="brian-os"] .bos[data-bos-type-scale] .bos-greeting h1{font-size:clamp(calc(26px * var(--bos-v11-greeting-scale)),calc(6cqw * var(--bos-v11-greeting-scale)),calc(46px * var(--bos-v11-greeting-scale)))!important}}

@@ -88,7 +88,12 @@ export function createSharedCache({storage, now=Date.now, validate=x=>x,lock=cro
   }
   function clear(){accounts.clear();return storage?.clear?.();}
   function invalidate(owner){const a=accounts.get(owner);if(a?.catalog)a.catalog.at=-Infinity;}
-  return {list,read,clear,invalidate};
+  function peek(owner){
+    const a=accounts.get(owner);
+    if(!a?.catalog||now()-a.catalog.at>=LIST_TTL||now()<a.catalog.at)return [];
+    return a.catalog.rows.flatMap(row=>{const entry=a.snapshots.get(row.id);return entry?.version===revision(row)?[entry.payload]:[];});
+  }
+  return {list,read,clear,invalidate,peek};
 }
 
 const openDB=()=>new Promise((resolve,reject)=>{
