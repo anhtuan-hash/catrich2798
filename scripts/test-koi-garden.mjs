@@ -84,3 +84,22 @@ for(const [w,h,limit] of [[1600,920,6.45],[390,640,7.96],[1024,760,10.34]]){
  const a={...school[0],y:.23},b={...a,y:.87};assert(underwaterNear(b)>underwaterNear(a));assert(fishLength(b,sc)>fishLength(a,sc)*3);assert(fishLength(b,{...sc,followed:b.id})>fishLength(b,sc));
  console.log('Natural Habitat:',w+'x'+h,'mean overlapping pairs',overlaps/frames);
 }
+// Living Water update: stable, bounded feeding assignment, depth-aware eating,
+// animation respecting reduced-motion, and eased companion close-up.
+const {feedingAssignments,advancePellet,pelletEater}=await import('../src/features/koi-garden/model.mjs');
+const {surfaceWakes}=await import('../src/features/koi-garden/render.mjs');
+const feedingSchool=makeSchool(),pellets=[{x:.45,y:.45,depth:.25,age:0},{x:.55,y:.55,depth:.25,age:0}];
+const assigned=feedingAssignments(feedingSchool,pellets,1.6);assert.equal(assigned.size,4);
+for(const pellet of pellets)assert.equal([...assigned.values()].filter(p=>p===pellet).length,2);
+const fish0=feedingSchool[0],testPellet={x:fish0.x,y:fish0.y,depth:fish0.depth,age:0};
+assert.equal(pelletEater([fish0],testPellet,1.6,1000),fish0);fish0.mealCooldownUntil=2600;
+assert.equal(pelletEater([fish0],testPellet,1.6,1100),null);assert.equal(pelletEater([fish0],{...testPellet,depth:fish0.depth+.25},1.6,3000),null);
+for(let i=0;i<300;i++)advancePellet(testPellet,1/30);assert(testPellet.depth>fish0.depth&&testPellet.depth<=.76);
+const shallow=feedingSchool.map(f=>({...f,depth:.12,v:.055}));assert.equal(surfaceWakes({fish:shallow,quality:'high',viewMix:0}).length,5);assert.equal(surfaceWakes({fish:shallow,quality:'eco'}).length,3);assert.equal(surfaceWakes({fish:shallow,reduced:true}).length,0);assert.equal(surfaceWakes({fish:shallow,viewMix:1}).length,0);
+const far={...feedingSchool[0],y:.24};const sc2={w:1600,h:920,zoom:1,viewMix:1,followed:far.id};const sizes=[0,.5,1].map(focusMix=>fishLength(far,{...sc2,focusMix}));assert(sizes[0]<sizes[1]&&sizes[1]<sizes[2]&&sizes[2]<350);
+for(const aspect of [1.8,1.33,.55]){
+ const fish=makeSchool(),feed=[{x:.48,y:.53,depth:.22,age:0},{x:.52,y:.57,depth:.22,age:0},{x:.52,y:.53,depth:.22,age:0},{x:.48,y:.57,depth:.22,age:0}];let consumed=0;
+ for(let k=0;k<1200;k++){const t=k/60;stepSchool(fish,1/60,t,feed,null,aspect);for(let j=feed.length-1;j>=0;j--){const p=advancePellet(feed[j],1/60),eater=pelletEater(fish,p,aspect,t*1000);if(eater){consumed++;eater.satiety=100;eater.mealCooldownUntil=t*1000+1600;feed.splice(j,1);}}}
+ assert(consumed>=2,'feeding reachability '+aspect+' '+consumed);console.log('Living Water feeding simulation:',aspect,consumed,'of 4 consumed');
+}
+console.log('Living Water: assignment, sinking, depth, wake caps, companion interpolation passed.');

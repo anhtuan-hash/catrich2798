@@ -64,14 +64,36 @@ export function makeSchool(){return FISH.map(([id,name,variety,trait,sprite,size
  const theta=i*2.399963,r=.16+.80*Math.sqrt((i+.5)/FISH.length);
  const f={id,name,variety,trait,sprite,size,baseSize:size,targetSize:size,satiety:0,affinity:0,personality:i%5,energy:1,x:CX+Math.cos(theta)*RX*r,y:CY+Math.sin(theta)*RY*r,angle:(theta+Math.PI/2)%TAU,phase:i*1.47,speed:.035+hash(i+1)*.022,depth:.18+hash(i+80)*.58,targetDepth:.34,sideAngle:Math.PI/2,sideFacing:1,sideDirection:Math.sin((theta+Math.PI/2)%TAU),feedingSpot:null,wander:i*.77,seed:i+1,leg:0,remaining:0,v:.04,turn:0,stroke:.82};chooseWaypoint(f);return f;
 });}
+// Greedy feeding assignments with at most two responders per pellet. Stable
+// preference prevents fish switching between nearly identical pellets each frame.
+export function feedingAssignments(school,food,aspect=1){
+ const out=new Map();if(!food?.length)return out;const metric=Math.max(.5,aspect);
+ const available=school.filter(f=>f.satiety<94);
+ for(const pellet of food){if(!available.length)break;for(let slot=0;slot<2&&available.length;slot++){
+  let best=0,score=Infinity;for(let k=0;k<available.length;k++){const f=available[k],d=Math.hypot((f.x-pellet.x)*metric,f.y-pellet.y,(f.depth-(pellet.depth??.22))*.24)-(f.foodTarget===pellet?.04:0)+f.satiety*.0007;if(d<score){score=d;best=k;}}
+  const f=available.splice(best,1)[0];out.set(f.id,pellet);
+ }}
+ return out;
+}
+// Pellets float briefly, then slowly sink without moving outside the pond.
+export function advancePellet(p,dt){p.age=(p.age??0)+dt;if(p.age>.8)p.depth=clamp((p.depth??.22)+dt*.024,.08,.76);return p;}
+export function pelletEater(school,p,aspect=1,now=Date.now()){
+ let nearest=null,best=Infinity;const metric=Math.max(.5,aspect);
+ for(const f of school){if(f.satiety>=94||(f.mealCooldownUntil??0)>now)continue;const d=Math.hypot((p.x-f.x)*metric,p.y-f.y),depth=Math.abs((p.depth??.22)-f.depth);if(d<.037&&depth<.185&&d+depth*.025<best){best=d+depth*.025;nearest=f;}}
+ return nearest;
+}
 export function stepSchool(school,dt,time,food,call,aspect=1,pointer=null){
  dt=clamp(dt,0,.066);if(!dt)return;const metric=Math.max(.5,aspect);
  // Snapshot positions: no ordering advantage for earlier fish in the array.
- const snapshot=school.map(f=>({x:f.x,y:f.y,angle:f.angle,v:f.v,depth:f.depth}));
+ const snapshot=school.map(f=>({x:f.x,y:f.y,angle:f.angle,v:f.v,depth:f.depth}));const assigned=feedingAssignments(school,food,metric);
  for(let i=0;i<school.length;i++){
   const f=school[i];f.size+=(f.targetSize-f.size)*(1-Math.exp(-dt*1.4));f.wander+=dt*(.19+f.personality*.035);f.remaining-=dt;
   if(f.remaining<0||Math.hypot((f.wx-f.x)*metric,f.wy-f.y)<.055)chooseWaypoint(f);
-  const target=(f.satiety<94?food:[]).reduce((near,p)=>!near||Math.hypot((p.x-f.x)*metric,p.y-f.y)<Math.hypot((near.x-f.x)*metric,near.y-f.y)?p:near,null)||(call&&(f.companion||f.affinity>.2||f.personality!==3)?call:null)||(pointer&&(f.companion||f.affinity>.42||f.personality<2)?pointer:null);
+  const pellet=assigned.get(f.id);f.foodTarget=pellet??null;
+  // Callers converge towards different points on a small ring, not one point.
+  const callTarget=call&&(f.companion||f.affinity>.2||f.personality!==3)?{...call,x:call.x+Math.cos(f.seed*2.399)*.055/metric,y:call.y+Math.sin(f.seed*2.399)*.055}:null;
+  const target=pellet||callTarget||(pointer&&(f.companion||f.affinity>.42||f.personality<2)?pointer:null);
+  f.activity=pellet?'feeding':callTarget?'approaching':target?'curious':'cruising';
   let tx=f.wx,ty=f.wy;
   if(target){tx=target.x;ty=target.y;}
   else if(f.feedingSpot&&f.affinity>.25){tx=tx*.88+f.feedingSpot.x*.12;ty=ty*.88+f.feedingSpot.y*.12;}

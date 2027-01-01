@@ -107,8 +107,9 @@ export function fishLength(f,s){const m=s.viewMix??0;const surface=Math.min(s.w*
  const near=underwaterNear(f),range=.26+.74*Math.pow(near,1.6)+.28*Math.pow(Math.max(0,(near-.70)/.30),1.5);
  const underwater=Math.min(s.w*.30,s.h*.31,300)*range*(1-f.depth*.08);
  // Only the actively followed koi receives an additional close-up gain.
- const close=s.followed===f.id?1.42:1;
- return (surface+(underwater*close-surface)*m)*f.size*s.zoom;
+ const focus=s.followed===f.id?clamp(s.focusMix??1,0,1):0;
+ const close=Math.max(underwater*1.42,Math.min(s.w*.34,s.h*.33,300));
+ return (surface+(underwater+(close-underwater)*focus-surface)*m)*f.size*s.zoom;
 }
 export function decorSize(d,s){const a=ASSETS.find(a=>a.id===d.kind);return Math.min(s.w,s.h)*((a?.size??.15))*d.scale*s.zoom;}
 function create2d(canvas,pond,atlas,extras={}){const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('Canvas unavailable');
@@ -123,10 +124,23 @@ function create2d(canvas,pond,atlas,extras={}){const ctx=canvas.getContext('2d',
  }}}
  return {kind:'Canvas 2D',draw(s){const {w,h,zoom,camera,tint,light}=s,m=s.viewMix??0;ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);if(m<.999)bg(pond,s,1,zoom,camera);bg(extras.underwater||pond,s,m>=.999?1:m,1/(1-Math.abs(s.cameraDepth-.43)*.13),{x:.5,y:.5+(s.cameraDepth-.43)*.055});if(light<1){ctx.fillStyle='rgba(0,10,18,'+Math.min(.45,1-light)+')';ctx.fillRect(0,0,w,h);}ctx.fillStyle=`rgba(${Math.round(tint[0]*30)},${Math.round(tint[1]*35)},${Math.round(tint[2]*60)},${light<.9?.25:.065})`;ctx.fillRect(0,0,w,h);decorations(s,false);koi(s,false,1-m);koi(s,true,m);decorations(s,true);},dispose(){}};}
 export function makeRenderer(canvas,pond,atlas,replaceCanvas,{force2D=false,extras={}}={}){if(force2D)return create2d(canvas,pond,atlas,extras);try{return createGL(canvas,pond,atlas,extras)}catch{const next=replaceCanvas();return create2d(next,pond,atlas,extras);}}
-const effectsActive=new WeakMap();
-export function drawEffects(canvas,s){const active=!!(s.ripples.length||s.food.length||s.selected||s.decorSelection);if(!active&&!effectsActive.get(canvas))return;effectsActive.set(canvas,active);const c=canvas.getContext('2d');if(!c)return;c.setTransform(canvas.width/s.w,0,0,canvas.height/s.h,0,0);c.clearRect(0,0,s.w,s.h);
+// Small V-shaped wakes for only the shallowest swimming koi. Never draw
+// them through underwater/Zen reduced-motion views, and cap GPU/2D workload.
+export function surfaceWakes(s){
+ if(s.reduced||(s.viewMix??0)>.55)return [];
+ return (s.fish??[]).map(f=>({f,strength:clamp((.30-f.depth)/.20,0,1)*clamp((f.v??0)/.055,0,1)*(1-(s.viewMix??0))})).filter(x=>x.strength>.045).sort((a,b)=>b.strength-a.strength).slice(0,s.quality==='eco'?3:5);
+}
+function paintWakes(c,s,wakes){for(const {f,strength} of wakes){
+ const p=surfaceProjection(f,s),len=fishLength(f,{...s,viewMix:0}),a=f.angle;
+ // Negative local y is the nose; wake begins behind the tail.
+ c.save();c.translate(p.x,p.y);c.scale(1,.78);c.rotate(a);c.lineCap='round';
+ for(let j=0;j<2;j++){const start=len*(.40+j*.20),end=len*(.96+j*.25),width=len*(.20+j*.12);c.strokeStyle='rgba(224,245,231,'+(strength*(j?.14:.22)).toFixed(3)+')';c.lineWidth=Math.max(.65,len*.008);c.beginPath();c.moveTo(-width,end);c.quadraticCurveTo(-width*.40,start+len*.12,0,start);c.quadraticCurveTo(width*.40,start+len*.12,width,end);c.stroke();}
+ c.restore();
+}}
+const effectsActive=new WeakMap(),lastWakePaint=new WeakMap();
+export function drawEffects(canvas,s){const wakes=surfaceWakes(s);const interactive=!!(s.ripples.length||s.food.length||s.selected||s.decorSelection);const active=interactive||wakes.length>0;if(!interactive&&wakes.length&&Number.isFinite(s.time)){const last=lastWakePaint.get(canvas)??-1;if(s.time-last<.033&&s.time>=last)return;lastWakePaint.set(canvas,s.time);}if(!active&&!effectsActive.get(canvas))return;effectsActive.set(canvas,active);const c=canvas.getContext('2d');if(!c)return;c.setTransform(canvas.width/s.w,0,0,canvas.height/s.h,0,0);c.clearRect(0,0,s.w,s.h);paintWakes(c,s,wakes);
  for(const r of s.ripples){if((s.viewMix??0)>.6)continue;const p=project(r,s),age=r.age,circle=(12+age*50)*s.zoom;c.strokeStyle=`rgba(220,240,224,${Math.max(0,(1-age/2.3)*.33)})`;c.lineWidth=1.2;c.beginPath();c.ellipse(p.x,p.y,circle,circle*.83,0,0,TAU);c.stroke();}
- for(const p of s.food){const q=project(p,s);c.fillStyle='#c8a36e';c.beginPath();c.arc(q.x,q.y,2.5*s.zoom,0,TAU);c.fill();}
+ for(const p of s.food){const q=project(p,s);const radius=2.5*s.zoom*(1-(p.depth??.22)*.35);c.globalAlpha=clamp(1-(p.age??0)/23,.20,1);c.fillStyle='#c8a36e';c.beginPath();c.arc(q.x,q.y,radius,0,TAU);c.fill();c.fillStyle='rgba(255,235,183,.55)';c.beginPath();c.arc(q.x-radius*.25,q.y-radius*.28,radius*.35,0,TAU);c.fill();c.globalAlpha=1;}
  if(s.decorSelection){const d=s.decor?.find(d=>d.id===s.decorSelection);if(d){const p=surfaceProjection(d,s),len=decorSize(d,s);c.strokeStyle='#f7d99b';c.lineWidth=1.5;c.setLineDash([5,4]);c.beginPath();c.ellipse(p.x,p.y,len*.43,len*.28,0,0,TAU);c.stroke();c.setLineDash([]);}}
  if(s.selected){const f=s.fish.find(f=>f.id===s.selected);if(f){const p=project(f,s);c.save();c.translate(p.x,p.y);c.rotate((s.viewMix??0)>.5?f.sideAngle:f.angle);c.strokeStyle='rgba(237,220,174,.8)';c.lineWidth=1;c.beginPath();c.ellipse(0,0,fishLength(f,s)*.32,fishLength(f,s)*.56,0,0,TAU);c.stroke();c.restore();}}
 }
