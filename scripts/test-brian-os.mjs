@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {canUseBrianOS,BRIAN_OS_PREVIEW_HOST,isBrianOS4kCapture} from '../src/features/brian-os/access.mjs';
+import {canUseBrianOS,BRIAN_OS_PREVIEW_HOST,BRIAN_OS_EDITORIAL_PREVIEW_HOST,isBrianOS4kCapture} from '../src/features/brian-os/access.mjs';
 import {localWeather,calendarDays,localDate,vietnamTime} from '../src/features/brian-os/local.mjs';
 const admin={id:'qa-admin',provider:'supabase',role:'admin',approved:true};
 assert(canUseBrianOS(admin,'esl-brian.vercel.app'));
 assert(canUseBrianOS(admin,BRIAN_OS_PREVIEW_HOST));
-for(const user of [null,{...admin,approved:false},{...admin,approved:undefined},{...admin,provider:'offline-demo'},{...admin,role:'teacher'}])assert(!canUseBrianOS(user,BRIAN_OS_PREVIEW_HOST));
-for(const host of ['evil.example','esl-brian.vercel.app.evil.example','augustverse-admin-sandbox.vercel.app'])assert(!canUseBrianOS(admin,host));
+assert(canUseBrianOS(admin,BRIAN_OS_EDITORIAL_PREVIEW_HOST));
+assert(isBrianOS4kCapture(BRIAN_OS_EDITORIAL_PREVIEW_HOST,'?bos-qa=4k'));
+for(const user of [null,{...admin,approved:false},{...admin,approved:undefined},{...admin,provider:'offline-demo'},{...admin,role:'teacher'}]){assert(!canUseBrianOS(user,BRIAN_OS_PREVIEW_HOST));assert(!canUseBrianOS(user,BRIAN_OS_EDITORIAL_PREVIEW_HOST));}
+for(const host of ['evil.example','esl-brian.vercel.app.evil.example','augustverse-admin-sandbox.vercel.app',BRIAN_OS_EDITORIAL_PREVIEW_HOST+'.evil.example'])assert(!canUseBrianOS(admin,host));
 const now=Date.UTC(2026,11,31,17,30);
 assert.deepEqual(localDate(now),{year:2027,month:0,day:1});
 assert.equal(vietnamTime(now),'00:30');

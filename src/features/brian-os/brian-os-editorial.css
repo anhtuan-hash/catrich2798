@@ -1,0 +1,434 @@
+/* Brian OS · Augustophile Editorial Glass
+   A scoped workspace refresh. Header, hero, backdrop, routes and other modules
+   retain their existing implementation. No external visual assets or requests. */
+.bos.bos-v4 {
+  --bos-panel: #102d2a;
+  --bos-soft: #e9dbc2;
+  --bos-gold: #f3dca9;
+  --bos-stroke: rgba(241,222,183,.25);
+  --bos-radius: clamp(16px,1.4cqw,54px);
+  --bos-gap: clamp(10px,1.05cqw,40px);
+}
+.bos-v4 .bos-grid {
+  grid-template-columns: minmax(0, 2.55fr) minmax(0, 1fr);
+  gap: var(--bos-gap);
+  align-items: stretch;
+}
+.bos-v4 .bos-workspace, .bos-v4 .bos-widget {
+  border: 1px solid var(--bos-stroke);
+  border-radius: var(--bos-radius);
+  background: linear-gradient(150deg,rgba(23,58,50,.92),rgba(12,35,35,.94));
+  box-shadow: 0 14px 42px #10242045, inset 0 1px 0 #fcf1d014;
+  backdrop-filter: blur(12px);
+}
+.bos-v4 .bos-workspace {
+  height: auto;
+  min-height: 0;
+  padding: clamp(14px,1.35cqw,52px);
+  gap: var(--bos-gap);
+}
+.bos-v4 .bos-section-title {
+  font-size: clamp(16px,1.4cqw,54px);
+  font-weight: 650;
+  letter-spacing: -.035em;
+  color: #fff7e6;
+}
+.bos-v4 .bos-main-cards {
+  display: grid;
+  grid-template-columns: minmax(0,1.08fr) minmax(0,1fr);
+  gap: var(--bos-gap);
+  flex: 1 0 auto;
+}
+.bos-v4 .bos-main-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  position: relative;
+  text-align: left;
+  min-height: clamp(142px,12.6cqw,484px);
+  min-width: 0;
+  padding: clamp(16px,1.65cqw,63px);
+  gap: .6em;
+  border-radius: calc(var(--bos-radius) * .8);
+  border: 1px solid rgba(242,218,173,.23);
+  background: linear-gradient(125deg,#284e45,#193b38 76%);
+  color: #fff6e4;
+  box-shadow: inset 0 1px 0 #fff1d51c;
+  overflow: hidden;
+  isolation: isolate;
+}
+.bos-v4 .bos-main-dashboard {
+  background: linear-gradient(124deg,#f8edce,#e4cc9b 77%,#d8ba87);
+  color: #173b34;
+  border-color: #ffedc4;
+  box-shadow: 0 5px 16px #071d2166,inset 0 1px 0 #fffdf0;
+}
+.bos-v4 .bos-main-card .bos-card-icon {
+  width: clamp(28px,2.55cqw,98px);
+  height: clamp(28px,2.55cqw,98px);
+  margin: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: inherit;
+}
+.bos-v4 .bos-main-dashboard .bos-chart-glyph i {
+  background: #28554b;
+  box-shadow: none;
+}
+.bos-v4 .bos-main-timetable .bos-card-icon {
+  color: var(--bos-gold);
+}
+.bos-v4 .bos-main-card .bos-card-icon svg {
+  width: 100%;
+  height: 100%;
+}
+.bos-v4 .bos-main-title {
+  font-size: clamp(19px,2.05cqw,79px);
+  line-height: 1.12;
+  letter-spacing: -.055em;
+  font-weight: 650;
+  color: inherit;
+  text-wrap: balance;
+  max-width: 83%;
+}
+.bos-v4 .bos-main-card > .bos-card-art {
+  bottom: 6%;
+  right: 2%;
+  width: 38%;
+  height: 75%;
+  opacity: .33;
+  border: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+.bos-v4 .bos-main-dashboard .bos-chart-art i {
+  background: linear-gradient(180deg,#2854499c,#28544932);
+  border-color: #1d534942;
+}
+.bos-v4 .bos-main-dashboard .bos-chart-art svg { color: #224e43; }
+.bos-v4 .bos-main-card .bos-gold-button {
+  display: inline-flex;
+  gap: .7em;
+  align-items: center;
+  min-width: 0;
+  width: max-content;
+  margin: .2em 0 0;
+  padding: .6em .85em;
+  border-radius: 7px;
+  border: 1px solid #e9d9b248;
+  background: #eee1c91a;
+  color: #fdf0d3;
+  box-shadow: none;
+  font-size: clamp(11px,.95cqw,37px);
+  line-height: 1.2;
+  font-weight: 650;
+}
+.bos-v4 .bos-main-dashboard .bos-gold-button {
+  background: #204439;
+  border-color: #204439;
+  color: #fff7e1;
+}
+.bos-v4 .bos-main-card .bos-gold-button svg {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+.bos-v4 .bos-secondary {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: var(--bos-gap);
+  flex: 1 0 auto;
+}
+.bos-v4 .bos-small-card {
+  min-width: 0;
+  min-height: clamp(98px,8.2cqw,315px);
+  padding: clamp(12px,1.15cqw,44px);
+  border-radius: calc(var(--bos-radius) * .74);
+  border: 1px solid #f5e3c421;
+  background: linear-gradient(145deg,#294741,#1a3534);
+  box-shadow: inset 0 1px 0 #fff6da13;
+  color: #f9efd9;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .5em;
+}
+.bos-v4 .bos-small-knowledge { background: linear-gradient(145deg,#2f494d,#20363e); }
+.bos-v4 .bos-small-focus { background: linear-gradient(145deg,#4d4b3d,#313a32); }
+.bos-v4 .bos-small-koi {
+  background: linear-gradient(90deg,#132f2dee 0%,#132f2dc2 48%,#132f2d24 100%),url('../koi-garden/assets/pond.webp') right 35%/cover;
+}
+.bos-v4 .bos-small-symbol, .bos-v4 .bos-small-koi .bos-lotus {
+  width: clamp(26px,2.15cqw,83px);
+  height: clamp(26px,2.15cqw,83px);
+  margin: 0;
+  color: #e6cda1;
+}
+.bos-v4 .bos-small-card b {
+  margin: 0;
+  font-size: clamp(13px,1.25cqw,48px);
+  line-height: 1.16;
+  font-weight: 650;
+  letter-spacing: -.025em;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding-right: 1em;
+}
+.bos-v4 .bos-small-arrow { display: block; width: .95em; height: .95em; right: 9%;bottom: 12%;opacity: .85; }
+.bos-v4 .bos-widgets {
+  display: grid;
+  grid-template-rows: minmax(0,1fr) auto;
+  gap: var(--bos-gap);
+  min-width: 0;
+}
+.bos-v4 .bos-widget {
+  height: auto;
+  min-width: 0;
+  padding: clamp(13px,1.22cqw,47px);
+}
+.bos-v4 .bos-widget-heading {
+  align-items: baseline;
+  gap: .45em;
+  margin: 0 0 .6em;
+}
+.bos-v4 .bos-widget-heading h2 {
+  font: 650 clamp(16px,1.35cqw,52px)/1.2 Inter,"Segoe UI",Arial,sans-serif;
+  letter-spacing: -.035em;
+  color: #fff7e6;
+}
+.bos-v4 .bos-date-label { font-size: clamp(10px,.85cqw,33px); font-weight: 500; color: #dfd7c4; white-space: normal; text-align: right; }
+.bos-v4 .bos-month {
+  display: flex;
+  justify-content: space-between;
+  gap: .3em;
+  border: 0;
+  margin: 0 0 .4em;
+  padding: 0;
+  font-size: clamp(11px,.91cqw,35px);
+  color: #f1e3c8;
+}
+.bos-v4 .bos-month button {
+  display: grid;
+  place-items: center;
+  border: 1px solid #e9d9b22b;
+  border-radius: 8px;
+  min-width: clamp(32px,2.2cqw,84px);
+  height: clamp(32px,2.2cqw,84px);
+  color: #f7e8c9;
+}
+.bos-v4 .bos-month button svg { width: 1em; height: 1em; }
+.bos-v4 .bos-calendar-grid {
+  gap: .14em;
+  font-size: clamp(11px,.91cqw,35px);
+  font-weight: 450;
+}
+.bos-v4 .bos-calendar-grid span {
+  min-height: clamp(23px,1.59cqw,61px);
+  border-radius: 6px;
+  line-height: 1;
+}
+.bos-v4 .bos-calendar-grid span.bos-weekday { color: #cfccb8; font-size: .78em; font-weight: 600; }
+.bos-v4 .bos-calendar-grid span:nth-child(7n) { color: #f0cf91; }
+.bos-v4 .bos-calendar-grid .bos-today {
+  background: #f0daaa;
+  box-shadow: none;
+  color: #124033!important;
+  font-weight: 750;
+}
+.bos-v4 .bos-calendar-footer {
+  border-top: 1px solid #d4c2a62b;
+  margin-top: auto;
+  padding-top: .55em;
+  justify-content: space-between;
+  gap: .2em;
+  min-height: 2em;
+}
+.bos-v4 .bos-calendar-footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  font-size: clamp(11px,.86cqw,33px);
+  min-height: clamp(32px,2.1cqw,80px);
+  color: #f5e4c3;
+  font-weight: 550;
+  border-radius: 7px;
+}
+.bos-v4 .bos-calendar-footer svg { width: 1em; height: 1em; flex-shrink: 0; }
+.bos-v4 .bos-calendar-today-reset { margin-left: auto; padding-inline: .5em; }
+.bos-v4 .bos-dynamic .bos-widget-heading { margin-bottom: .25em; }
+.bos-v4 .bos-weather-clock {
+  align-items: center;
+  padding: .4em 0 .7em;
+  gap: .7em;
+}
+.bos-v4 .bos-weather-clock > div { flex-wrap: nowrap; gap: .4em; }
+.bos-v4 .bos-weather-clock > div:first-child > svg { width: 2em; height: 2em; flex-shrink: 0; color: #e5c88f; margin: 0; }
+.bos-v4 .bos-weather-clock > div:first-child > span { display: flex; flex-direction: column; align-items: flex-start; }
+.bos-v4 .bos-weather-clock > div + div { display: flex; flex-direction: column; }
+.bos-v4 .bos-weather-clock strong {
+  font: 600 clamp(22px,1.95cqw,75px)/1.1 Inter,"Segoe UI",Arial,sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em;
+  color: #fff6e0;
+}
+.bos-v4 .bos-weather-clock small, .bos-v4 .bos-weather-clock > div+div small {
+  display: block;
+  font-size: .77em;
+  color: #d6ccb5;
+}
+.bos-v4 .bos-focus-timer {
+  padding: .55em .65em;
+  border: 1px solid #ebd5a92e;
+  background: #ffffff09;
+  border-radius: calc(var(--bos-radius) * .55);
+  gap: .5em;
+  justify-content: space-between;
+  min-height: clamp(42px,3.2cqw,123px);
+}
+.bos-v4 .bos-focus-timer > svg { color: #e9d1a1; width: 1.4em; height: 1.4em; flex-shrink: 0; }
+.bos-v4 .bos-focus-timer small { font-size: .82em; margin: 0; white-space: nowrap; }
+.bos-v4 .bos-focus-timer b {
+  margin-left: auto;
+  font-size: 1.07em;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bos-v4 .bos-play { width: 1.9em; height: 1.9em; margin: 0; flex-shrink: 0; color: #153e32; background: #e9d2a2; border: 0; }
+.bos-v4 .bos-play svg { width: .85em; height: .85em; }
+.bos-v4 .bos-dock {
+  width: max-content;
+  max-width: 100%;
+  padding: .45em .55em;
+  gap: .3em;
+  margin: clamp(14px,1.65cqw,63px) auto 0;
+  border-radius: clamp(18px,1.6cqw,62px);
+  border: 1px solid #ebd5ac45;
+  background: #183832e8;
+  box-shadow: 0 10px 30px #1429265e,inset 0 1px 0 #ffebbf1f;
+  transform: none;
+}
+.bos-v4 .bos-dock button {
+  display: flex;
+  flex-direction: column;
+  gap: .3em;
+  flex: 0 1 auto;
+  padding: .5em .75em;
+  min-width: clamp(49px,4.7cqw,180px);
+  min-height: 44px;
+  border: 0;
+  border-radius: .8em;
+  font-size: clamp(10px,.88cqw,34px);
+  line-height: 1.2;
+}
+.bos-v4 .bos-dock button+button { border-left: 0; }
+.bos-v4 .bos-dock svg { width: 1.7em;height: 1.7em;color:#ebd8b4; }
+.bos-v4 .bos-account-menu {
+  border: 1px solid #a39172;
+  padding: 5px;
+  border-radius: 12px;
+}
+.bos-v4 .bos-account-menu button { min-height: 40px; border-radius: 8px; }
+.bos-v4 .bos-focus-timer:focus-visible, .bos-v4 .bos-main-card:focus-visible,
+.bos-v4 .bos-small-card:focus-visible, .bos-v4 .bos-dock button:focus-visible {
+  outline: 2px solid #ffe6aa;
+  outline-offset: 3px;
+}
+.bos-v4 .bos-main-card, .bos-v4 .bos-small-card, .bos-v4 .bos-dock button,
+.bos-v4 .bos-focus-timer, .bos-v4 .bos-month button, .bos-v4 .bos-calendar-footer button {
+  transition: transform 190ms cubic-bezier(.2,.7,.25,1),background-color 190ms ease,border-color 190ms ease,box-shadow 190ms ease;
+}
+.bos-v4 .bos-main-card:hover,.bos-v4 .bos-small-card:hover,.bos-v4 .bos-dock button:hover,
+.bos-v4 .bos-focus-timer:hover,.bos-v4 .bos-month button:hover,.bos-v4 .bos-calendar-footer button:hover { filter:none; }
+@media (hover:hover) and (pointer:fine) {
+  .bos-v4 .bos-main-card:hover, .bos-v4 .bos-small-card:hover {
+    transform: translateY(-3px);
+    border-color: #eed7a5a6;
+    box-shadow: 0 7px 20px #09252066;
+  }
+  .bos-v4 .bos-dock button:hover, .bos-v4 .bos-focus-timer:hover,
+  .bos-v4 .bos-month button:hover, .bos-v4 .bos-calendar-footer button:hover {
+    background-color: #f7e0b51c;
+  }
+}
+.bos-v4 .bos-main-card:active,.bos-v4 .bos-small-card:active,.bos-v4 .bos-dock button:active,
+.bos-v4 .bos-focus-timer:active { transform: scale(.985); }
+@media (max-width: 1150px) {
+  .bos-v4 .bos-grid { grid-template-columns: minmax(0,1.8fr) minmax(242px,1fr); }
+  .bos-v4 .bos-secondary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .bos-v4 .bos-small-card { min-height: 85px; }
+  .bos-v4 .bos-main-card .bos-card-art { opacity: .22; }
+}
+@media (max-width:760px) {
+  .bos-v4 .bos-grid { grid-template-columns: minmax(0,1fr); }
+  .bos-v4 .bos-widgets { grid-template-rows: auto auto; }
+  .bos-v4 .bos-main-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .bos-v4 .bos-dock { width: 100%; flex-wrap: nowrap; gap: 0; padding: .35em; justify-content: space-between; }
+  .bos-v4 .bos-dock button { flex: 1 1 0; min-width: 0; padding: .45em .13em; font-size: 10px; min-height: 46px; }
+  .bos-v4 .bos-dock button span { white-space: normal; overflow-wrap: anywhere; }
+  .bos-v4 .bos-calendar-grid span { min-height: 31px; }
+  .bos-v4 .bos-calendar-footer { margin-top: .65em; }
+  .bos-v4 .bos-main-card .bos-main-title { max-width: 100%; font-size: clamp(15px,4.7cqw,21px); }
+  .bos-v4 .bos-main-card { min-height: 137px; padding: 12px; }
+  .bos-v4 .bos-main-card .bos-gold-button { font-size: 11px; padding: .65em .55em; gap: .3em; }
+  .bos-v4 .bos-main-card .bos-card-art { width: 49%; height: 54%;opacity: .17; }
+  .bos-v4 .bos-small-card { min-height: 90px; }
+  .bos-v4 .bos-weather-clock strong { font-size: 26px; }
+  .bos-v4 .bos-widget-heading h2 { font-size: 20px; }
+}
+@media (max-width: 365px) {
+  .bos-v4 .bos-main-cards { grid-template-columns: minmax(0,1fr); }
+  .bos-v4 .bos-main-card { min-height: 120px; }
+  .bos-v4 .bos-main-card .bos-main-title { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bos-v4 .bos-main-card,.bos-v4 .bos-small-card,.bos-v4 .bos-dock button,
+  .bos-v4 .bos-focus-timer,.bos-v4 .bos-month button,.bos-v4 .bos-calendar-footer button {
+    transition: none!important; transform: none!important;
+  }
+}
+.bos-v4 .bos-main-cards:has(> :only-child) { grid-template-columns: minmax(0,1fr); }
+.bos-v4 .bos-main-cards:empty,.bos-v4 .bos-secondary:empty { display: none; }
+/* Keep the workspace and dock above the fold on wide desktop displays.
+   Shorter calendar cells are static, while interactive controls remain roomy. */
+@media (min-width:1151px) and (min-aspect-ratio:16/10) {
+  .bos.bos-v4 { --bos-gap: clamp(10px,.85cqw,33px); }
+  .bos-v4 .bos-workspace { padding: clamp(14px,1.14cqw,44px); }
+  .bos-v4 .bos-widget { padding: clamp(12px,.88cqw,34px) clamp(13px,1.1cqw,42px); }
+  .bos-v4 .bos-main-card { min-height:11.4cqw; padding:1.4cqw; }
+  .bos-v4 .bos-small-card { min-height:7.5cqw; padding:1.08cqw; }
+  .bos-v4 .bos-widget-heading { margin-bottom:.35em; }
+  .bos-v4 .bos-month { margin-bottom:.22em; }
+  .bos-v4 .bos-month button { min-width:clamp(32px,1.98cqw,76px); height:clamp(32px,1.98cqw,76px); }
+  .bos-v4 .bos-calendar-grid { gap:.05em; }
+  .bos-v4 .bos-calendar-grid span { min-height:clamp(19px,1.43cqw,55px); }
+  .bos-v4 .bos-calendar-footer { padding-top:.3em; }
+  .bos-v4 .bos-weather-clock { padding:.2em 0 .45em; }
+  .bos-v4 .bos-focus-timer { min-height:clamp(42px,2.85cqw,109px); padding:.4em .55em; }
+  .bos-v4 .bos-dock { margin-top:1.35cqw; }
+  .bos-v4 .bos-dock button { min-width:5.5cqw; padding:.43em .65em; }
+}
+.bos-v4 .bos-grid { flex: 0 0 auto; }
+@media (min-width:1151px) and (max-height:780px) {
+  .bos-v4 .bos-widget { padding-block:9px; }
+  .bos-v4 .bos-calendar-grid span { min-height:18px; }
+  .bos-v4 .bos-dock { margin-top:.85cqw; }
+  .bos-v4 .bos-main-card { min-height:10.7cqw; }
+  .bos-v4 .bos-small-card { min-height:6.8cqw; }
+}
+@media (min-width:761px) and (max-width:900px) {
+  .bos-v4 .bos-grid { grid-template-columns:minmax(0,1fr); }
+  .bos-v4 .bos-secondary { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .bos-v4 .bos-widgets { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto;align-items:start; }
+  .bos-v4 .bos-main-cards,.bos-v4 .bos-secondary { flex:0 0 auto; }
+  .bos-v4 .bos-small-card { min-height:95px; }
+}
+@media (max-width:365px) {
+  .bos-v4 .bos-dock { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px; }
+  .bos-v4 .bos-dock button span { overflow-wrap:normal; }
+}
