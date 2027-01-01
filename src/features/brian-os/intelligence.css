@@ -15,3 +15,4 @@
 .bos .bos-intel-dock{display:flex;gap:6px;align-items:center}.bos .bos-intel-dock span{flex:1}.bos .bos-intel-dock button{min-width:38px;min-height:38px;background:#e9dff8;border-radius:10px}.bos .bos-intel-dock button:disabled{opacity:.45;cursor:default}
 .bos .bos-intel-dialog footer{font-size:12px;color:#67557d;min-height:18px}
 @media(max-width:500px){.bos .bos-intel-dialog{padding:15px;border-radius:20px}.bos .bos-intel-times{grid-template-columns:1fr}}
+.bos .bos-intel-body input[type=checkbox]{appearance:auto;accent-color:#8763c1;min-width:17px;width:17px;height:17px;flex:0 0 auto;cursor:pointer}

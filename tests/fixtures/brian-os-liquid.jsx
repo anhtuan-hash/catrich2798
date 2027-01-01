@@ -48,11 +48,11 @@ if(params.has('theme'))writeBrianOSTheme(user.id,{theme:params.get('theme'),moti
 if(params.has('font'))applyRegionalFontSettings({brianOs:params.get('font')},{persist:false,broadcast:false});
 const activate=(id)=>{document.documentElement.dataset.lastAction=id;};
 function Fixture(){
- const [preference]=useBrianOSTheme(user.id);
+ const [preference,setTheme]=useBrianOSTheme(user.id);
  return <div className="app-shell metro-shell metro-clean-system" data-route="brian-os" data-brian-os-active="true" data-page-flow="specialized">
   {params.has('font')?<p data-font-probe style={{fontFamily:'monospace'}}>Unrelated text</p>:null}
   {params.has('settings')?<BrianOSThemeSettings currentUser={user} language={language}/>:null}
-  <main id="bes-main-content" className="wp8-page-stage"><div className="bqa-content-safe-frame"><BrianOSSurface currentUser={user} preference={preference} language={language} now={Date.UTC(2027,0,1,2,33)} weather={{city:'Huế',temp:params.has('noWeather')?null:24}} allowed={allowed} activate={activate} onLogout={()=>activate('logout')}/></div></main>
+  <main id="bes-main-content" className="wp8-page-stage"><div className="bqa-content-safe-frame"><BrianOSSurface currentUser={user} setTheme={setTheme} loadSnapshot={async()=>({generatedAt:"2027-01-01T02:33:00Z",timeline:[{id:"event",mine:true,route:"work-hub",title:"Họp chuyên môn",date:"2027-01-01T10:00:00+07:00"}],attention:[{id:"task",mine:true,route:"work-hub",title:"Báo cáo tổ tháng 1",date:"2027-01-01T12:00:00+07:00",priority:"high"},{id:"other",mine:false,route:"work-hub",title:"Other account task",date:"2027-01-01"}],notifications:[{id:"note",user_id:user.id,item_id:"task",title:"Nhắc báo cáo",body:"Nguồn thử nghiệm",created_at:"2027-01-01T02:00:00Z"},{id:"private",user_id:"other-private",title:"Other account notification"}],continueItems:[{id:"continue",target:"#/homeroom",title:"Bản nháp chủ nhiệm"}]})} canOpenItem={item=>item.route==="work-hub"?allowed("team"):item.target==="#/homeroom"?allowed("homeroom"):false} openItem={item=>activate(item.route||item.target)} preference={preference} language={language} now={Date.UTC(2027,0,1,2,33)} weather={{city:'Huế',temp:params.has('noWeather')?null:24}} allowed={allowed} activate={activate} onLogout={()=>activate('logout')}/></div></main>
  </div>
 }
 createRoot(document.getElementById('root')).render(<Fixture/>);
