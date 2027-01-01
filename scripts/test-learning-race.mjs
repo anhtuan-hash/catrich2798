@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {newRoom,transition,publicRoom,SAMPLE,validateQuestions} from '../src/features/learning-race/model.mjs';
+let s=newRoom(SAMPLE,4,25);assert.equal(s.phase,'lobby');s.host='PRIVATE';
+s=transition(s,'join',{team:0,token:'TOKEN'},0);
+assert.throws(()=>transition(s,'join',{team:0,token:'B'},0));
+s=transition(s,'start',{},1000);
+assert.equal(publicRoom(s).question.correct,undefined);
+assert(!JSON.stringify(publicRoom(s)).includes('PRIVATE'));assert(!JSON.stringify(publicRoom(s)).includes('TOKEN'));
+s=transition(s,'answer',{team:0,index:0,answer:0},2000);assert.equal(s.teams[0].score,100);assert.equal(publicRoom(s).teams[0].score,0);
+assert.throws(()=>transition(s,'answer',{team:0,index:0,answer:0},3000));assert.throws(()=>transition(s,'answer',{team:1,index:0,answer:0},27000));
+assert.throws(()=>transition(s,'answer',{team:1,index:1,answer:0},3000));
+s=transition(s,'pause',{},3000);assert.throws(()=>transition(s,'answer',{team:1,index:0,answer:0},3001));s=transition(s,'resume',{},8000);
+s=transition(s,'reveal');assert.equal(publicRoom(s).question.correct,0);assert.equal(publicRoom(s).teams[0].score,100);
+s=transition(s,'next',{},9000);assert.equal(s.index,1);assert.equal(publicRoom(s).question.correct,undefined);
+s=transition(s,'answer',{team:1,index:1,answer:0},10000);assert.equal(s.teams[1].score,0);s=transition(s,'reveal');s=transition(s,'finish');assert.equal(s.phase,'finished');
+assert.throws(()=>newRoom(SAMPLE,11));assert.throws(()=>validateQuestions([{stem:'a',options:['b'],correct:0}]));
+assert.equal(newRoom(SAMPLE,10).teams.length,10);console.log('Learning Race: room lifecycle, secrecy, stale/late/duplicate answers, pause/resume, validation PASS');

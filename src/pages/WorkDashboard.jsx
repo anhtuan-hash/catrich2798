@@ -17,6 +17,7 @@ import DashboardNewsHub from '../components/DashboardNewsHub.jsx';
 import AccountAvatar from '../components/AccountAvatar.jsx';
 import DashboardWorkPlanner, { category as plannerCategory } from '../components/DashboardWorkPlanner.jsx';
 import DashboardKoiGarden from '../features/koi-garden/DashboardKoiGarden.jsx';
+const DashboardLearningRace = React.lazy(() => import('../features/learning-race/DashboardLearningRace.jsx'));
 const DashboardTimetable = React.lazy(() => import('../features/timetable/TimetablePage.jsx'));
 // Newsroom owns its compact presentation after the six original October 10 design layers.
 import '../styles/dashboard-newsroom-editorial-20261023.css';
@@ -741,6 +742,7 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
         <React.Suspense fallback={<section aria-busy="true">{language === 'vi' ? 'Đang tải thời khóa biểu…' : 'Loading timetable…'}</section>}><DashboardTimetable key={currentUser.id} currentUser={currentUser} language={language} embedded /></React.Suspense>
       </>}
       <DashboardKoiGarden key={currentUser?.id || 'guest'} currentUser={currentUser} language={language} />
+      <React.Suspense fallback={null}><DashboardLearningRace key={'race-'+(currentUser?.id || 'guest')} currentUser={currentUser} /></React.Suspense>
       <DashboardNewsHub language={language} />
     </div>
   </section>;

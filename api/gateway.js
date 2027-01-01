@@ -20,7 +20,10 @@ import museumArtwork from '../serverless-handlers/museum-artwork.js';
 import pekTimetableSync from '../serverless-handlers/_pek-timetable-sync.js';
 import pekTimetable from '../serverless-handlers/pek-timetable-sync.js';
 
+import learningRace from '../serverless-handlers/_learning-race.js';
+
 const handlers = Object.freeze({
+  'learning-race': learningRace,
   'pek-timetable': pekTimetable,
   'pek-timetable-sync': pekTimetableSync,
   'briefing-weather': briefingWeather,
