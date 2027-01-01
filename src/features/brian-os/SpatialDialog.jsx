@@ -36,7 +36,16 @@ export default function SpatialDialog({open,onClose,onClosed,children,language='
     const d=dialog.current;if(!d)return;
     // Reversals can cancel a native transition. Ignore an old endpoint until
     // the requested transform actually targets the current state.
-    if(closing.current){if(!d.hasAttribute('data-spatial-visible'))finish()}
+    if(closing.current){
+      if(!d.hasAttribute('data-spatial-visible')){
+        cancel();
+        // Let the final offscreen transform paint before removing the dialog.
+        // A fast reopen cancels this deferred cleanup.
+        frame.current=window.requestAnimationFrame(()=>{
+          frame.current=window.requestAnimationFrame(finish);
+        });
+      }
+    }
     else if(d.hasAttribute('data-spatial-visible')){cancel();d.removeAttribute('data-spatial-moving')}
   };
   useLayoutEffect(()=>{
@@ -68,10 +77,10 @@ export default function SpatialDialog({open,onClose,onClosed,children,language='
     const start=()=>{
       if(!d.open||closing.current===open)return;
       d.toggleAttribute('data-spatial-visible',open);
-      if(reduced){settle();return}
+      if(reduced){if(open)settle();else finish();return}
       // Native transform is the only animated property; keep the compositor
       // layer in place until transitionend, with a background-tab fallback.
-      timer.current=window.setTimeout(settle,(open?420:360)+120);
+      timer.current=window.setTimeout(settle,(open?420:360)+1000);
     };
     if(reduced){start();return}
     d.setAttribute('data-spatial-moving',open?'enter':'exit');
