@@ -15,3 +15,15 @@ s=transition(s,'next',{},9000);assert.equal(s.index,1);assert.equal(publicRoom(s
 s=transition(s,'answer',{team:1,index:1,answer:0},10000);assert.equal(s.teams[1].score,0);s=transition(s,'reveal');s=transition(s,'finish');assert.equal(s.phase,'finished');
 assert.throws(()=>newRoom(SAMPLE,11));assert.throws(()=>validateQuestions([{stem:'a',options:['b'],correct:0}]));
 assert.equal(newRoom(SAMPLE,10).teams.length,10);console.log('Learning Race: room lifecycle, secrecy, stale/late/duplicate answers, pause/resume, validation PASS');
+
+import {stageTeams,rankedTeams,questionStats,parseQuestionTSV} from '../src/features/learning-race/model.mjs';
+let v=transition(newRoom(SAMPLE,4,25),'start',{},1000);
+v=transition(v,'answer',{team:0,index:0,answer:0},2000);
+v=transition(v,'answer',{team:1,index:0,answer:1},2000);
+assert.equal(stageTeams(publicRoom(v,true))[0].score,0,'projector hides answer correctness during race');
+assert.equal(stageTeams(publicRoom(transition(v,'reveal'),true))[0].score,100);
+assert.deepEqual(rankedTeams([{id:0,score:100},{id:1,score:100},{id:2,score:0}]).map(t=>t.rank),[1,1,3]);
+assert.deepEqual(questionStats(v.teams,1),[{index:0,answered:2,correct:1,wrong:1,missing:2}]);
+assert.equal(parseQuestionTSV('Question\tA\tB\tC\tD\tCorrect\tExplanation\nHello?\tAye\tBye\tHi\tNo\tC\tGreeting')[0].correct,2);
+assert.throws(()=>parseQuestionTSV('bad\trow'));assert.throws(()=>validateQuestions([null]));
+console.log('1.1: delayed reveal, tie ranks, response analysis, spreadsheet paste PASS');
