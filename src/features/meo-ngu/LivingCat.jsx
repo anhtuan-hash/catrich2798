@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState,useImperativeHandle,forwardRef} from 'react';
 import {createMotion,advance,command,limits,spriteSample,catSize,attend} from './living-motion.mjs';
 import {makeBlend,stepBlend,poseKey,turnWeights} from './fluid-pose.mjs';
+import {createRigRenderer} from './rig-renderer.mjs';
 const BASE='/meo-ngu-living/';
 const atlasUrl=BASE+'cat-atlas.webp',idleUrl=BASE+'cat-idle-atlas.webp';
 function loadImage(url){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=url})}
@@ -12,7 +13,7 @@ const LivingCat=forwardRef(function LivingCat({active,scene,onPet,onStatus,onCom
   const N=320,baseline=276;
   function buffer(){const el=document.createElement('canvas');el.width=el.height=N;return el.getContext('2d',{alpha:true})}
   const target=buffer(),shown=buffer(),previous=buffer(),blend=makeBlend();
-  let propVisual=null,propAlpha=0,bobEnvelope=0;
+  let propVisual=null,propAlpha=0,bobEnvelope=0,rigRenderer=null,rigAttempted=false;
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   function resize(){const box=c.getBoundingClientRect();w=Math.max(1,box.width);h=Math.max(1,box.height);dpr=Math.min(devicePixelRatio||1,1.5);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(art)draw()}
   const ro=new ResizeObserver(resize);ro.observe(c);resize();
@@ -76,10 +77,14 @@ const LivingCat=forwardRef(function LivingCat({active,scene,onPet,onStatus,onCom
    ctx.save();ctx.translate(px,py+bob);ctx.scale(1,breathing);
    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
    const left=-dw/2,top=-dh*baseline/N;
-   // Tail articulation uses a localized, gradually changing displacement. During a
-   // turn/pose morph it eases out, so the anatomy is never warped on the wrong side.
+   // Photographic 3-D skin: the original texture and environment are unchanged.
+   // A fixed GPU surface renders articulated 3D joints; the existing Canvas path
+   // remains available if WebGL is unsupported or its context is lost.
+   if(!rigAttempted&&activeRef.current&&!motion.matches){rigAttempted=true;rigRenderer=createRigRenderer()}
    const tailGain=trans.mix*tw.side;
-   if(!motion.matches&&tailGain>.02&&(s.pose==='walk'||s.pose==='idle'||s.pose==='pet')){
+   const useRig=rigRenderer&&!motion.matches&&rigRenderer.render(shown.canvas,s,poseKey(s),dt,tailGain,tw.face===1,false);
+   if(useRig){ctx.drawImage(rigRenderer.canvas,left,top,dw,dh)}
+   else if(!motion.matches&&tailGain>.02&&(s.pose==='walk'||s.pose==='idle'||s.pose==='pet')){
     const cut=.39,split=.68,mirror=tw.face===1;
     const start=mirror?0:split,wide=1-split,body=mirror?wide:0;
     ctx.drawImage(shown.canvas,body*N,0,split*N,N,left+body*dw,top,split*dw,dh);
@@ -90,6 +95,7 @@ const LivingCat=forwardRef(function LivingCat({active,scene,onPet,onStatus,onCom
      ctx.drawImage(shown.canvas,start*N,a*N,wide*N,(b-a)*N,left+start*dw+dx,top+a*dh,wide*dw,(b-a)*dh+.15);
     }
    }else ctx.drawImage(shown.canvas,left,top,dw,dh);
+   c.dataset.rig=useRig?'webgl-3d':'canvas-fallback';c.dataset.rigJoints=useRig?String(rigRenderer.joints):'0';
    ctx.restore();
    projection.current={w,h,x:px,y:py,dw,dh};c.dataset.catX=s.x.toFixed(4);c.dataset.catY=s.y.toFixed(4);c.dataset.pose=s.pose;c.dataset.frame=String(frame);c.dataset.atlas=source===idleArt?'idle':'walk';c.dataset.tailPhase=s.tailPhase.toFixed(3);c.dataset.ballX=s.prop?.type==='play'?s.prop.x.toFixed(4):'';c.dataset.attention=s.attention.toFixed(2);c.dataset.poseMix=trans.mix.toFixed(3);c.dataset.turnMix=tw.front.toFixed(3);
    const label=s.order?.stage==='approach'?'walk':s.pose;if(label!==last.current){last.current=label;callbacks.current.onStatus?.(label)}
@@ -101,7 +107,7 @@ const LivingCat=forwardRef(function LivingCat({active,scene,onPet,onStatus,onCom
   document.addEventListener('visibilitychange',wake.current);
   loadImage(atlasUrl).then(i=>{if(!alive)return;art=i;setReady(true);draw();resume()}).catch(()=>alive&&setFailed(true));
   loadImage(idleUrl).then(i=>{if(!alive)return;idleArt=i;if(art&&activeRef.current)draw()}).catch(()=>{});
-  return()=>{alive=false;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('visibilitychange',wake.current);wake.current=null}
+  return()=>{alive=false;cancelAnimationFrame(raf);rigRenderer?.dispose();ro.disconnect();document.removeEventListener('visibilitychange',wake.current);wake.current=null}
  },[]);
  useEffect(()=>{wake.current?.()},[active]);
  function point(e){const g=gesture.current;gesture.current=null;if(!g||g.id!==e.pointerId||Math.hypot(e.clientX-g.x,e.clientY-g.y)>12)return;const p=projection.current;if(!p)return;const b=e.currentTarget.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
