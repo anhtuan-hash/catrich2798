@@ -287,29 +287,51 @@ export function canUseCloudHomeroomStore() {
 }
 
 
+// The catalog needs only these fields, not attendance, records, attachments or backups.
+// JSON intersections are selected by PostgREST under the existing owner filter and RLS.
+export const HOMEROOM_CATALOG_COLUMNS = [
+  'workspace_id,class_name,school_year,status,semester,archived_at,updated_at',
+  'catalog_class_profile:payload->classProfile', 'catalog_students:payload->students',
+  'catalog_status:payload->status', 'catalog_semester:payload->semester',
+  'catalog_archived_at:payload->archivedAt', 'catalog_updated_at:payload->updatedAt',
+].join(',');
+
+export function homeroomCatalogItem(row, user) {
+  const projected = {
+    id: row.workspace_id,
+    classProfile: row.catalog_class_profile,
+    students: row.catalog_students,
+    status: row.catalog_status,
+    semester: row.catalog_semester,
+    archivedAt: row.catalog_archived_at,
+    ...(row.catalog_updated_at == null ? {} : { updatedAt: row.catalog_updated_at }),
+  };
+  const payload = normalizeHomeroomWorkspace(projected, user);
+  return {
+    ...workspaceMeta(payload),
+    id: row.workspace_id,
+    className: safeText(row.class_name, payload.classProfile.className),
+    schoolYear: safeText(row.school_year, payload.classProfile.schoolYear),
+    status: safeText(row.status, payload.status),
+    semester: safeText(row.semester, payload.semester),
+    archivedAt: row.archived_at || payload.archivedAt,
+    updatedAt: row.updated_at || payload.updatedAt,
+    source: 'cloud',
+  };
+}
+
 export async function listHomeroomWorkspaces(user) {
   const localItems = listLocalHomeroomWorkspaces(user);
   if (!canUseCloudHomeroomStore() || !user?.id) return { ok: true, offline: true, items: localItems };
   const { data, error } = await supabase
     .from(TABLE)
-    .select('workspace_id,class_name,school_year,status,semester,archived_at,payload,updated_at')
+    .select(HOMEROOM_CATALOG_COLUMNS)
     .eq('owner_id', user.id)
     .order('updated_at', { ascending: false });
   if (error) return { ok: false, offline: true, message: error.message, items: localItems };
   const merged = new Map(localItems.map((item) => [item.id, item]));
   (data || []).forEach((row) => {
-    const payload = normalizeHomeroomWorkspace(row.payload || { id: row.workspace_id }, user);
-    merged.set(row.workspace_id, {
-      ...workspaceMeta(payload),
-      id: row.workspace_id,
-      className: safeText(row.class_name, payload.classProfile.className),
-      schoolYear: safeText(row.school_year, payload.classProfile.schoolYear),
-      status: safeText(row.status, payload.status),
-      semester: safeText(row.semester, payload.semester),
-      archivedAt: row.archived_at || payload.archivedAt,
-      updatedAt: row.updated_at || payload.updatedAt,
-      source: 'cloud',
-    });
+    merged.set(row.workspace_id, homeroomCatalogItem(row, user));
   });
   const items = [...merged.values()].sort((a, b) => (a.status === 'archived') - (b.status === 'archived') || String(b.updatedAt).localeCompare(String(a.updatedAt)));
   writeLocalIndex(user, items);

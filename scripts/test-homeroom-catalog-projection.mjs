@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { HOMEROOM_CATALOG_COLUMNS, homeroomCatalogItem } from '../src/utils/homeroomStore.js';
+const source = readFileSync(new URL('../src/utils/homeroomStore.js', import.meta.url),'utf8');
+const section = source.slice(source.indexOf('export async function listHomeroomWorkspaces'),source.indexOf('export async function createHomeroomWorkspace'));
+assert.match(section,/\.select\(HOMEROOM_CATALOG_COLUMNS\)\s*\.eq\('owner_id', user\.id\)/);
+assert(!HOMEROOM_CATALOG_COLUMNS.split(',').includes('payload'));
+for(const field of ['attendance','studentRecords','attachments','backups','portalConfig','auditLogs']) assert(!HOMEROOM_CATALOG_COLUMNS.includes(field));
+const row = {workspace_id:'test',class_name:'Test 12',school_year:'2026-2027',status:'active',semester:'HK2',archived_at:null,updated_at:'2026-12-30T01:00:00Z',catalog_class_profile:{className:'old',schoolYear:'old',grade:'12'},catalog_students:[{active:true},{active:false},{},null],catalog_status:'archived',catalog_semester:'HK1',catalog_archived_at:'',catalog_updated_at:'2026-12-29T01:00:00Z'};
+const item=homeroomCatalogItem(row,{id:'synthetic-test'});
+assert.deepEqual(item,{id:'test',className:'Test 12',schoolYear:'2026-2027',semester:'HK2',grade:'12',status:'active',archivedAt:'',studentCount:3,updatedAt:'2026-12-30T01:00:00Z',source:'cloud'});
+const fallback=homeroomCatalogItem({...row,class_name:'',school_year:'',status:'',semester:'',updated_at:null,catalog_students:null});
+assert.equal(fallback.className,'old');assert.equal(fallback.schoolYear,'old');assert.equal(fallback.status,'archived');assert.equal(fallback.semester,'HK1');assert.equal(fallback.studentCount,0);assert.equal(fallback.updatedAt,'2026-12-29T01:00:00Z');
+console.log('PASS: owner-scoped catalog projection, metadata precedence, active count and legacy fallback.');

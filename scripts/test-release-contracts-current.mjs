@@ -24,6 +24,7 @@ const scripts = [
   'test-egress-resource-refresh.mjs',
   'test-work-schedule-week-bulk-delete.mjs',
   'test-homeroom-production-safety.mjs',
+  'test-homeroom-catalog-projection.mjs',
   'test-homeroom-cross-device-cloud-hydration.mjs',
   'test-homeroom-student-conflict-merge.mjs',
   'test-brian-public-preview.mjs',
