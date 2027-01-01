@@ -29,6 +29,7 @@ import '../styles/SettingsLauncherPortalCompat.css';
 import '../styles/SettingsAccountDrawerRefinement.css';
 import SettingsLauncherHome, { SETTINGS_LAUNCHER_TILES } from '../components/settings/SettingsLauncherHome.jsx';
 const HomeMusicSettings = lazy(() => import('../components/settings/HomeMusicSettings.jsx'));
+const HeritageStudio=lazy(()=>import('../features/hidden-heritage/HeritageHost.jsx').then(m=>({default:m.HeritageStudio})));
 const SettingsHeroManager = lazy(() => import('../components/settings/SettingsHeroManager.jsx'));
 const SettingsTeacherManagement = lazy(() => import('../components/settings/SettingsTeacherManagement.jsx'));
 const EventManagerPage = lazy(() => import('../features/events/admin/EventManagerPage.jsx'));
@@ -411,6 +412,7 @@ export default function Settings({
                         </section>
                         <section className="settings-appearance-panel" role="tabpanel" hidden={appearanceTab !== 'motion'}>
                           <div className="settings-motion-admin-hub">
+                            <Suspense fallback={null}><HeritageStudio currentUser={currentUser} language={language}/></Suspense>
                             <GlobalMotionAdminPanel currentUser={currentUser} language={language} onDirtyChange={setMotionDirty} />
                           </div>
                         </section>

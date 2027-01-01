@@ -2,6 +2,7 @@ import React,{lazy,Suspense,useCallback,useEffect,useRef,useState} from 'react';
 import {Fish,Sprout,Maximize2,Minimize2,Sun,Moon,Coffee,Gift,CloudSun,Footprints,Flower2,Droplets,Scissors,MousePointer2,X,ChevronLeft,ChevronRight} from 'lucide-react';
 import AppErrorBoundary from '../../components/AppErrorBoundary.jsx';
 import {canUseKoiGarden} from './access.mjs';
+import {signal,rare} from '../hidden-heritage/model.mjs';
 import {dailyJourney,readWorld,saveWorld,advanceWorld,readHueWeather} from './world-model.mjs';
 import {createLiving,readLiving,saveLiving,stepLiving,addRipple,plantAt,plantHit,waterPlant,harvestPlant,onWater,clamp} from './living-model.mjs';
 import {loadLivingArt,renderLiving} from './living-renderer.mjs';
@@ -44,7 +45,7 @@ function World({currentUser,language='vi',todayEvents=[],now=new Date(),loading=
    ctx.setTransform(dpr,0,0,dpr,0,0);
    projection.current=renderLiving(ctx,art,s,w,h,{camera:camera.current,zoom,night:L.state.night,reduced:reduce.matches,selectedPlant:L.selected,lantern:L.state.ornament});
    for(const ev of s.events.splice(0)){
-    if(ev.type==='harvest'){setState(old=>({...old,harvest:{...old.harvest,[ev.kind]:Math.min(Number.MAX_SAFE_INTEGER,old.harvest[ev.kind]+1)}}));say('Đã thu hoạch cây.','Plant harvested.')}
+    if(ev.type==='harvest'){if(rare(Math.random,.04))signal('artifact');setState(old=>({...old,harvest:{...old.harvest,[ev.kind]:Math.min(Number.MAX_SAFE_INTEGER,old.harvest[ev.kind]+1)}}));say('Đã thu hoạch cây.','Plant harvested.')}
    }
    if(s.dirty||t-lastSave>3500){saveLiving(globalThis.localStorage,lk,s);s.dirty=false;lastSave=t}
    if(t-lastUI>180){lastUI=t;setSnapshot({plants:s.plants.length,selected:s.plants.find(p=>p.id===L.selected)?.stage});
@@ -67,7 +68,7 @@ function World({currentUser,language='vi',todayEvents=[],now=new Date(),loading=
   }
   if(mode==='lotus'||mode==='bamboo'){const p=plantAt(s,mode,x,y);if(!p)return say('Chọn vị trí trống phù hợp: sen dưới hồ, trúc trên bờ.','Choose an empty spot: lotus in water, bamboo on land.');setSelected(p.id);choose('water');setSelected(p.id);say('Cây đã được trồng. Chạm cây để tưới.','Planted. Tap the plant to water it.');return}
   const p=plantHit(s,x,y);if(!p)return say('Chạm vào cây bạn đã trồng.','Tap a plant you planted.');setSelected(p.id);
-  if(mode==='water'){if(waterPlant(s,p))say('Cây đang lớn lên.','Your plant is growing.');else say(p.stage>=3?'Cây đã trưởng thành.':'Cây đang hấp thụ nước.',p.stage>=3?'Ready to harvest.':'Already growing.')}
+  if(mode==='water'){if(waterPlant(s,p)){if(p.kind==='lotus'&&rare(Math.random,.04))signal('lotus');say('Cây đang lớn lên.','Your plant is growing.');}else say(p.stage>=3?'Cây đã trưởng thành.':'Cây đang hấp thụ nước.',p.stage>=3?'Ready to harvest.':'Already growing.')}
   if(mode==='harvest'){if(harvestPlant(s,p))setSelected(null);else say('Cây chưa trưởng thành.','This plant is not mature yet.')}
  };
  const pointerDown=e=>{if(!projection.current)return;const b=e.currentTarget.getBoundingClientRect();gesture.current={x:e.clientX,y:e.clientY,camera:camera.current,rect:b};e.currentTarget.setPointerCapture?.(e.pointerId)};

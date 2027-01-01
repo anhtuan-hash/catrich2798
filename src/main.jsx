@@ -1,6 +1,7 @@
 import { loginScrapbook } from './features/login-scrapbook/theme.js';
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+const HiddenHeritageHost=lazy(()=>import('./features/hidden-heritage/HeritageHost.jsx'));
 import { useAssessmentScrapbookActive } from './features/assessment-scrapbook/theme.js';
 import './index.css';
 import './styles/GlobalDocumentFlow.css';
@@ -668,6 +669,7 @@ function App() {
     <GlobalDriveMusicProvider currentUser={currentUser} route={currentRoute}>
     <ChristmasDisplay.Provider value={christmas}>
       <Suspense fallback={null}><GlobalAccessibilityAnnouncer /></Suspense>
+      {authReady && currentUser?.approved === true && ['dashboard','settings'].includes(currentRoute) && <Suspense fallback={null}><HiddenHeritageHost currentUser={currentUser} language={language}/></Suspense>}
       <GlobalLegacyI18nBridge language={language} />
       <div
         className="app-shell metro-shell metro-clean-system"

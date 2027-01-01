@@ -4,6 +4,8 @@ import {teachersFor} from './model.mjs';
 import {dateAt} from './syncClient.mjs';
 import {DAYS,tone,shortSubject,teacherLabel,mergePeriods,periodLabel,countPeriods,teamGroups,freePeriods} from './week-focus.mjs';
 import './week-focus.css';
+import {clickTrigger} from '../hidden-heritage/model.mjs';
+const heritageClicks=new Map();
 
 export default function WeekFocus({data,kind,current,slots,mode,day,setDay,todayDay,language='vi',modal=false}){
  const vi=language==='vi',t=(a,b)=>vi?a:b;
@@ -44,7 +46,7 @@ export default function WeekFocus({data,kind,current,slots,mode,day,setDay,today
    </div>
   </div>:daysNav}
   <div className="wf-detail">
-   <div className="wf-focus-date">{modal&&selectedDate?<><strong>{String(selectedDate.getUTCDate()).padStart(2,'0')}</strong><b>{fullDay(day)} · {t('Tháng','Month')} {selectedDate.getUTCMonth()+1}</b></>:<><strong>{dayName(day)}</strong><b>{date(day)}</b></>}<span>{t('Chi tiết ngày','Day detail')}</span></div>
+   <div className="wf-focus-date" onClick={()=>{if(kind==='teacher'&&total(day,'S')+total(day,'C')===0)clickTrigger('free-day',heritageClicks)}}>{modal&&selectedDate?<><strong>{String(selectedDate.getUTCDate()).padStart(2,'0')}</strong><b>{fullDay(day)} · {t('Tháng','Month')} {selectedDate.getUTCMonth()+1}</b></>:<><strong>{dayName(day)}</strong><b>{date(day)}</b></>}<span>{t('Chi tiết ngày','Day detail')}</span></div>
    <div className="wf-detail-body">
     {kind==='team'&&<div className="wf-team-filter"><strong>{current?.name}</strong><select aria-label={t('Lọc giáo viên','Filter teacher')} value={teacherFilter} onChange={e=>setTeacherFilter(e.target.value)}><option value="">{t('Tất cả giáo viên','All teachers')}</option>{current?.columns.map((name,i)=><option key={i} value={String(i)}>{name}</option>)}</select></div>}
     <div className="wf-detail-sessions">
