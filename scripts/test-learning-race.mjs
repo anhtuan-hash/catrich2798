@@ -29,7 +29,7 @@ assert.throws(()=>parseQuestionTSV('bad\trow'));assert.throws(()=>validateQuesti
 console.log('1.1: delayed reveal, tie ranks, response analysis, spreadsheet paste PASS');
 
 import {strokePose,strokeSpeed,advancePhase,WATER_Y,FRAME_COUNT} from '../src/features/learning-race/rowing-motion.mjs';
-assert.equal(FRAME_COUNT,40);
+assert.equal(FRAME_COUNT,48);
 assert.equal(strokePose(0).lean,strokePose(1).lean);
 assert(strokePose(.13).contact>.9);
 assert(strokePose(.79).bladeY<WATER_Y&&strokePose(.79).contact===0);
@@ -37,3 +37,15 @@ for(let i=0;i<1000;i++){const x=strokePose(i/1000);assert(Number.isFinite(x.lowe
 assert.equal(strokeSpeed('paused',true,true),0);assert.equal(strokeSpeed('active',true,false),0);assert.equal(strokeSpeed('active',true,true,true),0);assert(strokeSpeed('reveal',true,true)>strokeSpeed('active',false,true));
 assert(advancePhase(.99,1,.05)<.1);assert(Math.abs(advancePhase(.5,0,10)-.5)<1e-8);
 console.log('1.2: continuous posture, shared grip geometry, water contact, pause/offscreen/reduced motion PASS');
+
+import {elbowPoint,wakeSamples,CREW_OFFSETS} from '../src/features/learning-race/rowing-motion.mjs';
+assert.equal(CREW_OFFSETS.length,8);assert.equal(new Set(CREW_OFFSETS).size,8);
+const elbow=elbowPoint(0,0,35,0,21,24);
+assert(Math.abs(Math.hypot(elbow.x,elbow.y)-21)<1e-8);
+assert(Math.abs(Math.hypot(elbow.x-35,elbow.y)-24)<1e-8);
+assert(strokePose(.65).contact===0&&wakeSamples(.65).length>0,'ripples persist after blade extraction');
+assert(wakeSamples(.65).every(w=>w.alpha>0&&w.alpha<1));
+for(let i=0;i<1500;i++){const t=i/1500,p=strokePose(t),q=strokePose(t+1/1500);const len=Math.hypot(p.bladeX-p.gripX,p.bladeY-p.gripY);assert(len>=88-1e-7&&len<=108+1e-7);assert(Math.hypot(p.bladeX-q.bladeX,p.bladeY-q.bladeY)<1);assert(Math.abs(p.lean-q.lean)<.01);if(p.contact>0)assert(p.waterX>=Math.min(p.gripX,p.bladeX)&&p.waterX<=Math.max(p.gripX,p.bladeX));}
+const l=strokePose(1-1e-5),z=strokePose(0),r=strokePose(1e-5);
+assert(Math.abs((z.bladeY-l.bladeY)-(r.bladeY-z.bladeY))<.001,'wrap has continuous velocity');
+console.log('1.3: smooth cyclic velocity, projected shaft length, linked elbows, persistent water trails, crew variation PASS');
