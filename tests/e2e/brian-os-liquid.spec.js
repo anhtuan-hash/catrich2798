@@ -66,6 +66,7 @@ test('greeting uses account identity, light font and fits narrow screens',async(
  const heading=page.locator('.bos-greeting h1');
  await expect(heading).toHaveText('Chào Nguyễn Thị Minh Anh.');
  await expect(heading).toHaveCSS('font-weight','350');
+ await expect(heading).toHaveCSS('font-family',/Brian OS Inter/);
  const visible=await heading.evaluate(el=>{const r=el.getBoundingClientRect(),button=el.closest('.bos-greeting').querySelector('.bos-legacy').getBoundingClientRect();return r.right<=button.left+1&&el.scrollWidth<=el.clientWidth+1;});
  expect(visible).toBe(true);
  await page.goto(fixture+'?theme=liquid&user=second&name='+encodeURIComponent('Trần Văn Bình'));
