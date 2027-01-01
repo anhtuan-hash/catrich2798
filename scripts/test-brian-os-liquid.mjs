@@ -29,3 +29,31 @@ for(const path of ['src/pages/Settings.jsx','src/pages/AdminPage.jsx'])assert(fs
 const assets=fs.readdirSync('src/features/brian-os/liquid-assets');
 assert.equal(assets.length,6);assert(assets.reduce((sum,name)=>sum+fs.statSync('src/features/brian-os/liquid-assets/'+name).size,0)<400000);
 console.log('PASS: default/isolated preferences, Liquid Night, storage failures, exact preview auth, existing action/permission bridges, no network calls, asset budget.');
+
+const {normalizeIntelligence,loadIntelligence,saveIntelligence,agendaSummary}=await import('../src/features/brian-os/intelligence.mjs');
+const {createSharedCache,LIST_TTL}=await import('../src/features/timetable/sharedCache.mjs');
+const baseline=normalizeIntelligence(null);assert.deepEqual(baseline.dock,['apps','command','timetable','board','focus','admin']);assert.equal(baseline.privacy,false);assert.deepEqual(baseline.typography,{});
+const v=normalizeIntelligence({dock:['evil','apps','apps','focus'],typography:{greeting:{family:'<bad>',weight:999,spacing:999}},times:{S1:'07:30',C2:'99:99'},privacy:true});
+assert.deepEqual(v.dock,['apps','focus']);assert.deepEqual(v.typography,{});assert.deepEqual(v.times,{S1:'07:30'});
+assert(saveIntelligence('a',v,storage));assert.equal(loadIntelligence('a',storage).privacy,true);assert.equal(loadIntelligence('b',storage).privacy,false);
+const date='2027-01-01',now=Date.parse(date+'T07:00:00+07:00'),agenda={covered:[date],slots:[{date,session:'S',period:1,title:'English'}]};
+assert.equal(agendaSummary(agenda,date,{},now).next,null);assert.equal(agendaSummary(agenda,date,{S1:'07:30'},now).next.minutes,30);assert.equal(agendaSummary(null,date,{},now).known,false);
+let clock=0,calls=0;const cache=createSharedCache({now:()=>clock,lock:async(_owner,_id,work)=>work()});
+const request=async body=>{calls++;return body.action==='shared-list'?{rows:[{id:'r'}]}:{id:'r',payload:{test:true}}};
+assert.deepEqual(cache.peek('a'),[]);await cache.read('a','r',request);assert.deepEqual(cache.peek('a'),[{test:true}]);assert.deepEqual(cache.peek('b'),[]);assert.equal(calls,2);
+clock=LIST_TTL;assert.deepEqual(cache.peek('a'),[]);assert.equal(calls,2);await cache.clear();assert.deepEqual(cache.peek('a'),[]);
+for(const p of ['intelligence.mjs','IntelligencePanel.jsx','../timetable/sharedInstance.mjs'])assert(!/\bfetch\s*\(|\bsupabase\.(from|rpc|storage|channel)\b/.test(fs.readFileSync('src/features/brian-os/'+p,'utf8')));
+console.log('PASS: Liquid Intelligence preference validation, account isolation, verified bell countdown, read-only RAM cache expiry, no additional network calls.');
+
+const {sharedCache,personalAgenda}=await import('../src/features/timetable/sharedInstance.mjs');
+const {SCHEMA,SOURCE}=await import('../src/features/timetable/model.mjs');
+const week={id:'w',name:'28/12/2026'},entities=[{kind:'teacher',id:'t1',name:'Nguyễn Minh An'},{kind:'teacher',id:'t2',name:'Nguyễn Bình'}],records=entities.flatMap(e=>Array.from({length:60},(_,i)=>({kind:e.kind,entityId:e.id,entityName:e.name,weekId:week.id,weekLabel:week.name,day:Math.floor(i/10)+2,session:i%10<5?'S':'C',period:i%5+1,raw:i===40?e.name+' lesson':'',empty:i!==40})));
+const snapshot={schema:SCHEMA,source:SOURCE,week,exportedAt:'2027-01-01T00:00:00Z',scope:['teacher'],complete:true,errors:[],entities,expected:entities,records};
+await sharedCache.read('a','r',async body=>body.action==='shared-list'?{rows:[{id:'r'}]}:{id:'r',payload:snapshot});
+assert.equal(personalAgenda({id:'a',name:'An Nguyễn Minh'},date).slots[0].title,'Nguyễn Minh An lesson');
+assert.equal(personalAgenda({id:'b',name:'An Nguyễn Minh'},date),null);
+assert.equal(personalAgenda({id:'a',name:'Unmatched'},date),null);
+assert.equal(personalAgenda({id:'a',name:'An Nguyễn Minh'},'2027-01-08'),null);
+sharedCache.invalidate('a');assert.equal(personalAgenda({id:'a',name:'An Nguyễn Minh'},date),null);
+await sharedCache.clear().catch(()=>{});
+console.log('PASS: personal agenda projects only exact matching teacher from current authorized catalog; no other account/week; invalidation hides data.');

@@ -19,7 +19,7 @@ function tilt(event,motion){
 function untilt(event){
  for(const key of ['--liquid-rx','--liquid-ry','--liquid-x','--liquid-y'])event.currentTarget.style.removeProperty(key);
 }
-function LiquidObject({id,en,run,motion}){
+function LiquidObject({id,en,run,motion,quickLabel}){
  const labels={dashboard:'Dashboard',timetable:en?'Schedule':'Thời khóa biểu',command:'Command Center',knowledge:'Knowledge Hub',focus:'Brian Focus',koi:'Koi Garden'};
  const Icon=ICONS[id];
  const label=labels[id];
@@ -32,13 +32,14 @@ function LiquidObject({id,en,run,motion}){
    {id==='dashboard'?<span className="bos-liquid-bars" aria-hidden="true"><i/><i/><i/><i/></span>:<Icon aria-hidden="true" className="bos-liquid-symbol" strokeWidth={1.5}/>}
    <strong>{['command','knowledge','focus','koi'].includes(id)?<>{label.split(' ')[0]}<br/>{label.split(' ').slice(1).join(' ')}</>:label}</strong>
   </span>
+  {quickLabel&&['dashboard','timetable'].includes(id)&&<span className="bos-intel-glass-preview" aria-hidden="true">{quickLabel}</span>}
  </button>;
 }
-export default function LiquidWorkspace({en,allowed,run,motion}){
+export default function LiquidWorkspace({en,allowed,run,motion,quickLabel}){
  const primary=LIQUID_MAIN_IDS.filter(allowed),secondary=LIQUID_SECONDARY_IDS.filter(allowed);
  return <section className="bos-liquid-workspace" aria-label={en?'Workspace':'Không gian làm việc'} data-primary-count={primary.length} data-secondary-count={secondary.length} data-motion-managed="">
-  {primary.includes('dashboard')&&<LiquidObject id="dashboard" en={en} run={run} motion={motion}/>}
-  {primary.includes('timetable')&&<LiquidObject id="timetable" en={en} run={run} motion={motion}/>}
-  {secondary.length>0&&<div className="bos-liquid-secondary" style={{'--liquid-count':secondary.length}}>{secondary.map(id=><LiquidObject key={id} id={id} en={en} run={run} motion={motion}/>)}</div>}
+  {primary.includes('dashboard')&&<LiquidObject id="dashboard" en={en} run={run} motion={motion} quickLabel={quickLabel}/>}
+  {primary.includes('timetable')&&<LiquidObject id="timetable" en={en} run={run} motion={motion} quickLabel={quickLabel}/>}
+  {secondary.length>0&&<div className="bos-liquid-secondary" style={{'--liquid-count':secondary.length}}>{secondary.map(id=><LiquidObject key={id} id={id} en={en} run={run} motion={motion} quickLabel={quickLabel}/>)}</div>}
  </section>;
 }

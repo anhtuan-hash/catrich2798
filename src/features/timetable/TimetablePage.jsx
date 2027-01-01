@@ -3,7 +3,7 @@ import {CalendarDays,CalendarCheck,RefreshCw,ChevronLeft,ChevronRight,ChevronDow
 import {supabase} from '../../utils/supabase.js';
 import {validateSnapshot,slotsFor,SOURCE} from './model.mjs';
 import {syncFromPek,fingerprint,dateAt,dateKey,todayKey,preferredEntity,sharedHistoryOrder,nextSharedVersion} from './syncClient.mjs';
-import {createSharedCache,indexedSnapshotStorage} from './sharedCache.mjs';
+import {sharedCache} from './sharedInstance.mjs';
 import './timetable.css';
 import '../../components/GlobalTimetableApprovedLight.css';
 import WeekFocus from './WeekFocus.jsx';
@@ -11,7 +11,6 @@ import WeekFocus from './WeekFocus.jsx';
 const DAYS=[2,3,4,5,6,7];
 const dateTime=(v,language)=>new Date(v).toLocaleString(language==='vi'?'vi-VN':'en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Ho_Chi_Minh'});
 const historyOrder=sharedHistoryOrder;
-const sharedCache=createSharedCache({storage:indexedSnapshotStorage,validate:validateSnapshot});
 let cacheOwner=null;
 let sharedChannel=null;
 try{
