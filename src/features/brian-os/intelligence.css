@@ -1,18 +1,19 @@
-.bos .bos-intel-dialog{position:fixed;inset:0;margin:auto;background:#faf6ff;color:#30243f;border:1px solid #fff;border-radius:28px;padding:24px;width:min(600px,calc(100% - 28px));max-height:85dvh;overflow:auto;box-shadow:0 24px 90px #3f285b66;font:inherit;font-size:15px;z-index:100}
+.bos .bos-intel-dialog{position:fixed;inset:0;margin:auto;background:radial-gradient(ellipse at 10% 0%,#fff,transparent 54%),linear-gradient(145deg,#f5effc,#e8ddf5);color:#30243f;border:1px solid #fff;border-radius:28px;padding:24px;width:min(690px,calc(100% - 28px));max-height:85dvh;overflow:auto;box-shadow:0 24px 90px #3f285b66;font:inherit;font-size:15px;z-index:100}
 .bos .bos-intel-dialog::backdrop{background:#221b3455;backdrop-filter:blur(5px)}
 .bos .bos-intel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.bos .bos-intel-head h2{font:600 25px/1.2 system-ui;margin:0}.bos .bos-intel-head small{color:#67557d}
+.bos .bos-intel-head h2{font:450 28px/1.2 system-ui;margin:0}.bos .bos-intel-head small{color:#67557d}
 .bos .bos-intel-head button{font-size:28px;min-width:44px;min-height:44px}
 .bos .bos-intel-tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid #d9c9ea;padding-bottom:12px}
-.bos .bos-intel-tabs button,.bos .bos-intel-action{background:#e9dff8;border:1px solid #d9c8ed;border-radius:12px;padding:10px;min-height:40px;color:#392850}
-.bos .bos-intel-tabs [aria-pressed=true]{background:#724eac;color:white}
+.bos .bos-intel-tabs button,.bos .bos-intel-action{background:linear-gradient(145deg,#fff9,#e6d9f6);border:1px solid #fff9;border-radius:18px;padding:10px;min-height:40px;color:#392850}
+.bos .bos-intel-tabs [aria-pressed=true]{background:linear-gradient(145deg,#926cc3,#6e49a5);color:white}
 .bos .bos-intel-body{display:grid;gap:12px;padding:15px 0}.bos .bos-intel-body p{margin:0;line-height:1.5}.bos .bos-intel-body h3{margin:0}
 .bos .bos-intel-body label{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:42px}.bos .bos-intel-body label small{display:block;font-size:12px;color:#68577b}
 .bos .bos-intel-body :is(select,input[type=time]){border:1px solid #cbb7e3;border-radius:9px;padding:7px;color:#30243f;background:white;max-width:55%}
-.bos .bos-intel-body fieldset{border:1px solid #e1d4ef;border-radius:13px;padding:10px;min-width:0}.bos .bos-intel-body legend{font-weight:600}
+.bos .bos-intel-body fieldset{border:1px solid #ffffffb0;border-radius:18px;padding:14px;background:#ffffff50;min-width:0}.bos .bos-intel-body legend{font-weight:600}
 .bos .bos-intel-body ul{display:grid;gap:7px;padding:0;margin:0;list-style:none}.bos .bos-intel-body li{display:grid;gap:3px;border:1px solid #ddd0ee;border-radius:12px;padding:10px;overflow-wrap:anywhere}
 .bos .bos-intel-next{background:#e5dbf6;padding:10px;border-radius:12px}.bos .bos-intel-times{display:grid;grid-template-columns:1fr 1fr;gap:5px}.bos .bos-intel-times input{max-width:80%}
 .bos .bos-intel-dock{display:flex;gap:6px;align-items:center}.bos .bos-intel-dock span{flex:1}.bos .bos-intel-dock button{min-width:38px;min-height:38px;background:#e9dff8;border-radius:10px}.bos .bos-intel-dock button:disabled{opacity:.45;cursor:default}
 .bos .bos-intel-dialog footer{font-size:12px;color:#67557d;min-height:18px}
 @media(max-width:500px){.bos .bos-intel-dialog{padding:15px;border-radius:20px}.bos .bos-intel-times{grid-template-columns:1fr}}
 .bos .bos-intel-body input[type=checkbox]{appearance:auto;accent-color:#8763c1;min-width:17px;width:17px;height:17px;flex:0 0 auto;cursor:pointer}
+
