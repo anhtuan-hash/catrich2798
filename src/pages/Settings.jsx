@@ -1,3 +1,5 @@
+import BrianOSThemeSettings from '../features/brian-os/BrianOSThemeSettings.jsx';
+import {canUseBrianOS} from '../features/brian-os/access.mjs';
 import { readMotionDuration } from '../utils/globalMotionSystem.js';
 import { CompactSwitch, UiverseDownloadButton } from '../components/ui/AugustverseUI.jsx';
 import LoginScrapbookSetting from '../features/login-scrapbook/LoginScrapbookSetting.jsx';
@@ -391,6 +393,7 @@ export default function Settings({
                           ['regional-font', vi ? 'Font từng khu vực' : 'Regional fonts'],
                           ['motion', vi ? 'Hiệu ứng' : 'Motion']
                         ] : []),
+                        ...(canUseBrianOS(currentUser) ? [['brian-os', 'Brian OS']] : []),
                         ['language', vi ? 'Ngôn ngữ' : 'Language'],
                       ].map(([id,label]) => (
                         <button key={id} type="button" role="tab" aria-selected={appearanceTab === id}
@@ -413,6 +416,7 @@ export default function Settings({
                         </section>
                       </Suspense>
                     ) : null}
+                    {canUseBrianOS(currentUser) && <section className="settings-appearance-panel" role="tabpanel" hidden={appearanceTab !== 'brian-os'}><BrianOSThemeSettings currentUser={currentUser} language={language}/></section>}
                     <section className="settings-appearance-panel" role="tabpanel" hidden={appearanceTab !== 'language'}>
                       <div className="settings-appearance-language">
                         <CardHeader icon="globe" tone="orange" title={vi ? 'Ngôn ngữ hiển thị' : 'Display language'}

@@ -1,0 +1,57 @@
+import {test,expect} from '@playwright/test';
+const fixture='/tests/fixtures/brian-os-liquid.html';
+const acted=async(page,id)=>expect(page.locator('html')).toHaveAttribute('data-last-action',id);
+test('default Hue, switch both Liquid themes, persist per account and reset',async({page})=>{
+ await page.goto(fixture+'?settings=1');
+ const os=page.locator('.bos');await expect(os).toHaveAttribute('data-bos-theme','hue');
+ await page.locator('label[data-theme-option=liquid]').click();await expect(page.locator('input[value=liquid]')).toBeChecked();
+ await expect(os).toHaveAttribute('data-bos-theme','liquid');
+ await page.reload();await expect(os).toHaveAttribute('data-bos-theme','liquid');
+ await page.locator('label[data-theme-option=liquid-night]').click();await expect(os).toHaveAttribute('data-bos-theme','liquid-night');
+ await page.getByLabel('Chuyển động kính 3D').uncheck();await expect(os).toHaveAttribute('data-liquid-motion','off');
+ await page.reload();await expect(os).toHaveAttribute('data-liquid-motion','off');
+ await page.goto(fixture+'?settings=1&user=other');await expect(os).toHaveAttribute('data-bos-theme','hue');
+ await page.goto(fixture+'?settings=1');await expect(os).toHaveAttribute('data-bos-theme','liquid-night');
+ await page.locator('label[data-theme-option=hue]').click();await expect(os).toHaveAttribute('data-bos-theme','hue');
+});
+test('all workspace, header, dock, calendar and account bridges preserved',async({page})=>{
+ await page.goto(fixture+'?theme=liquid');const os=page.locator('.bos');
+ for(const id of ['dashboard','timetable','command','knowledge','focus','koi']){await os.locator('[data-liquid-id="'+id+'"]').click();await acted(page,id)}
+ const nav=os.locator('.bos-nav');for(const [id,label] of [['dashboard','Dashboard'],['timetable','TKB'],['homeroom','Chủ nhiệm'],['gradebook','Sổ điểm'],['assessment','Kiểm tra'],['reports','Báo cáo'],['team','Tổ trưởng'],['admin','Cài đặt']]){await nav.getByRole('button',{name:label,exact:true}).click();await acted(page,id)}
+ const dock=os.locator('.bos-dock');for(const [id,label] of [['apps','Ứng dụng'],['command','Command'],['timetable','TKB'],['board','Board'],['focus','Focus'],['admin','Cài đặt']]){await dock.getByRole('button',{name:label,exact:true}).click();await acted(page,id)}
+ await os.locator('.bos-focus-timer').click();await acted(page,'focus');
+ await os.locator('.bos-calendar-footer button').click();await acted(page,'timetable');
+ await expect(os.locator('[aria-current=date]')).toHaveText('1');
+ await os.getByRole('button',{name:'Tháng sau'}).click();await expect(os.locator('[aria-current=date]')).toHaveCount(0);
+ await os.getByRole('button',{name:'Tháng trước'}).click();await expect(os.locator('[aria-current=date]')).toHaveText('1');
+ const avatar=os.getByRole('button',{name:'Tài khoản',exact:true});await avatar.click();await os.locator('.bos-account-menu').getByRole('button',{name:'Hồ sơ'}).click();await acted(page,'profile');
+ await os.locator('.bos-legacy').click();await acted(page,'home');
+ await avatar.click();await os.locator('.bos-account-menu').getByRole('button',{name:'Đăng xuất'}).click();await acted(page,'logout');
+});
+test('restricted modules hidden and English layout remains readable',async({page})=>{
+ await page.goto(fixture+'?theme=liquid&hide=timetable,koi,admin,dashboard&lang=en&noWeather=1');const os=page.locator('.bos');
+ await expect(os.locator('[data-liquid-id]')).toHaveCount(3);
+ await expect(os.locator('[data-liquid-id=timetable]')).toHaveCount(0);
+ await expect(os.locator('.bos-nav').getByRole('button',{name:'Settings',exact:true})).toHaveCount(0);
+ await expect(os.locator('.bos-weather-clock')).toContainText('—');
+ await expect(os.locator('h1')).toHaveText('Hello, Brian.');
+});
+test('motion preference and reduced motion disable tilting',async({page})=>{
+ await page.goto(fixture+'?theme=liquid&motion=off');await expect(page.locator('[data-liquid-id=dashboard]')).toHaveCSS('transform','none');
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto(fixture+'?theme=liquid&motion=on');const el=page.locator('[data-liquid-id=dashboard]');await el.hover();await expect(el).toHaveCSS('transform','none');
+});
+for(const [width,height,theme] of [[1920,1080,'liquid'],[1440,900,'liquid'],[1280,720,'liquid'],[1024,768,'liquid'],[768,1024,'liquid'],[390,844,'liquid'],[320,700,'liquid'],[1440,900,'liquid-night'],[1440,900,'hue']]){
+ test(`responsive ${theme} ${width}x${height}`,async({page})=>{
+ await page.setViewportSize({width,height});await page.goto(fixture+'?theme='+theme);
+ const os=page.locator('.bos');await expect(os).toHaveAttribute('data-bos-theme',theme);
+ await expect(os.locator('.bos-dock')).toBeVisible();
+ const sizes=await os.evaluate(root=>{
+  const r=root.getBoundingClientRect();
+  const elements=[...root.querySelectorAll('.bos-liquid-object,.bos-widget,.bos-dock,.bos-main-card,.bos-small-card')];
+  return {scroll:document.documentElement.scrollWidth,width:innerWidth,invalid:elements.filter(el=>{const x=el.getBoundingClientRect();return x.width<30||x.height<30||x.left<r.left-1||x.right>r.right+1}).map(el=>el.className),dockBottom:root.querySelector('.bos-dock').getBoundingClientRect().bottom};
+ });
+ expect(sizes.scroll).toBeLessThanOrEqual(sizes.width+1);expect(sizes.invalid).toEqual([]);
+ await page.screenshot({path:test.info().outputPath('workspace.png'),animations:'disabled',fullPage:true});
+ if(width>=1280&&theme!=='hue')expect(sizes.dockBottom).toBeLessThanOrEqual(height+3);
+ });
+}

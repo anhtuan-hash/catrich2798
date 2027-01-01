@@ -9,6 +9,10 @@ import {isBrianOS4kCapture} from './access.mjs';
 import {canUseKoiGarden} from '../koi-garden/access.mjs';
 import {calendarDays,localDate,localWeather,vietnamTime} from './local.mjs';
 import './brian-os.css';
+import './brian-os-liquid.css';
+import LiquidWorkspace from './LiquidWorkspace.jsx';
+import {useBrianOSTheme} from './useBrianOSTheme.js';
+import {normalizeBrianOSTheme} from './theme.mjs';
 
 function LotusMark(){return <span className="bos-lotus" aria-hidden="true"><i/><i/><i/><i/><i/></span>;}
 const ITEMS = {
@@ -22,7 +26,8 @@ const NAV=['dashboard','timetable','homeroom','gradebook','assessment','reports'
 const DOCK=[['apps',LayoutGrid],['command',Terminal],['timetable',CalendarDays],['board',PanelTop],['focus',Crosshair],['admin',Settings]];
 const CARDS=[['command',SquareTerminal,'Command Center','Điều phối công việc','Find tools and actions'],['knowledge',BookOpen,'Knowledge Hub','Kho tri thức của bạn','Your knowledge library'],['focus',Crosshair,'Brian Focus','Tập trung sâu','Deep focus'],['koi',Flower2,'Koi Garden','Khoảnh khắc bình yên','A moment of calm']];
 
-export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLogout,capture=false}) {
+export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLogout,capture=false,preference}) {
+ const theme=normalizeBrianOSTheme(preference), liquid=theme.theme!=='hue';
  const en=language==='en', today=localDate(now), [month,setMonth]=useState(null), [menu,setMenu]=useState(false);
  const shown=month||{year:today.year,month:today.month};
  const label=id=>ITEMS[id][en?1:0];
@@ -32,7 +37,7 @@ export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLog
  const dateText=new Intl.DateTimeFormat(en?'en-US':'vi-VN',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Ho_Chi_Minh'}).format(now);
  const time=vietnamTime(now,language);
  const temperature=weather.temp==null?'—':weather.temp+'°';
- return <div className="bos-stage" data-bos-capture={capture?'4k':undefined}><section className="bos" data-i18n-ignore="" aria-label="Brian OS">
+ return <div className="bos-stage" data-bos-capture={capture?'4k':undefined}><section className={liquid?"bos bos-liquid":"bos"} data-bos-theme={theme.theme} data-liquid-motion={theme.motion?"on":"off"} data-i18n-ignore="" aria-label="Brian OS">
   <header className="bos-header">
    <button className="bos-brand" onClick={e=>run('home',e)} aria-label={label('home')}><LotusMark/><span><b>BRIAN OS</b><small>@augustophile</small></span></button>
    <nav className="bos-nav" aria-label={en?'Main navigation':'Điều hướng chính'}>{NAV.filter(allowed).map(id=><button key={id} className={id==='dashboard'?'bos-nav-primary':''} onClick={e=>run(id,e)}>{label(id)}</button>)}</nav>
@@ -41,14 +46,14 @@ export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLog
   <div className="bos-content">
    <div className="bos-greeting"><div><h1>{en?'Hello, Brian.':'Chào Brian.'}</h1><p className="bos-subtitle" data-bes-subtitle-keep="true">{en?'Your personal workspace':'Không gian làm việc của bạn'}</p></div><button className="bos-legacy" onClick={e=>run('home',e)}><ArrowLeft size={16}/>{label('home')}</button></div>
    <div className="bos-grid">
-    <section className="bos-workspace" aria-label={en?'Workspace':'Không gian làm việc'}>
+    {liquid?<LiquidWorkspace en={en} allowed={allowed} run={run} motion={theme.motion}/>:<section className="bos-workspace" aria-label={en?'Workspace':'Không gian làm việc'}>
      <div className="bos-section-title"><span>{en?'Workspace':'Không gian làm việc'}</span></div>
      <div className="bos-main-cards">
       {[['dashboard',ChartNoAxesColumnIncreasing,'Dashboard',en?'Manage teaching and work':'Quản lý giảng dạy & công việc',en?'Open Dashboard':'Mở Dashboard'],['timetable',CalendarDays,en?'Schedule':'Thời khóa biểu',en?'Your teaching schedule':'Thời khóa biểu giảng dạy',en?'Open schedule':'Mở TKB']].filter(([id])=>allowed(id)).map(([id,Icon,title,desc,cta])=><article className={'bos-main-card bos-main-'+id} key={id}><div className="bos-card-icon">{id==='dashboard'?<span className="bos-chart-glyph" aria-hidden="true"><i/><i/><i/><i/></span>:<Icon/>}</div><div className="bos-card-art" aria-hidden="true">{id==='dashboard'?<span className="bos-chart-art"><i/><i/><i/><i/><i/><i/><ChartSpline strokeWidth={.65}/></span>:<span className="bos-table-art"/>}</div><h2>{title}</h2><button className="bos-gold-button" onClick={e=>run(id,e)}>{cta}<ArrowRight size={16}/></button></article>)}
      </div>
 
      <div className="bos-secondary">{CARDS.filter(([id])=>allowed(id)).map(([id,Icon,title,vi,eng])=><button className={'bos-small-card bos-small-'+id} key={id} onClick={e=>run(id,e)}>{id==='koi'?<LotusMark/>:<Icon className="bos-small-symbol"/>}<b>{id==='focus'?<>Brian<br/>Focus</>:id==='koi'?<>Koi<br/>Garden</>:title}</b><ArrowRight className="bos-small-arrow" size={16}/></button>)}</div>
-    </section>
+    </section>}
     <aside className="bos-widgets" aria-label={en?'Today and dynamic hub':'Hôm nay và Dynamic Hub'}>
      <section className="bos-widget bos-calendar"><div className="bos-widget-heading"><h2>{en?'Today':'Hôm nay'}</h2><span className="bos-date-label" data-bes-subtitle-keep="true">{dateText}</span></div><div className="bos-month"><button onClick={()=>shift(-1)} aria-label={en?'Previous month':'Tháng trước'}><ChevronLeft size={18}/></button><span>{monthText}</span><button onClick={()=>shift(1)} aria-label={en?'Next month':'Tháng sau'}><ChevronRight size={18}/></button></div><div className="bos-calendar-grid">{(en?['M','T','W','T','F','S','S']:['T2','T3','T4','T5','T6','T7','CN']).map((v,i)=><span className="bos-weekday" key={'w'+i}>{v}</span>)}{calendarDays(shown.year,shown.month).map((day,i)=><span key={i} className={day&&shown.year===today.year&&shown.month===today.month&&day===today.day?'bos-today':''} aria-current={day&&shown.year===today.year&&shown.month===today.month&&day===today.day?'date':undefined}>{day||''}</span>)}</div><div className="bos-calendar-footer">{allowed('timetable')&&<button onClick={e=>run('timetable',e)}><CalendarDays size={15}/>{en?'View schedule':'Xem lịch làm việc'}<ArrowRight size={16}/></button>}</div></section>
      <section className="bos-widget bos-dynamic"><div className="bos-widget-heading"><h2>Dynamic Hub</h2><span className="bos-live-dot"/></div><div className="bos-weather-clock"><div><CloudSun size={30}/><span><strong>{temperature}{weather.temp!=null?'C':''}</strong><small>{weather.city}</small></span></div><div><strong>{time}</strong><small>ICT · UTC+7</small></div></div>{allowed('focus')&&<button className="bos-focus-timer" onClick={e=>run('focus',e)}><Crosshair size={24}/><small>Focus Timer</small><b>25:00</b><span className="bos-play"><Play size={17} fill="currentColor"/></span></button>}</section>
@@ -60,6 +65,7 @@ export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLog
 }
 export default function BrianOS({currentUser,language,appVisibility,onLogout}) {
  const [now,setNow]=useState(()=>Date.now());
+ const [preference]=useBrianOSTheme(currentUser?.id);
  useEffect(()=>{const tick=()=>setNow(Date.now());const id=setInterval(tick,15000);window.addEventListener('focus',tick);return()=>{clearInterval(id);window.removeEventListener('focus',tick);};},[]);
  const allowed=id=>{
   if(id==='koi')return canUseKoiGarden(currentUser);
@@ -79,5 +85,5 @@ export default function BrianOS({currentUser,language,appVisibility,onLogout}) {
  let weather={city:'Huế',temp:null};
  try {weather=localWeather(currentUser.id,window.localStorage,now);}catch{/* storage can be restricted */}
  const capture=typeof window!=='undefined'&&isBrianOS4kCapture(window.location.hostname,window.location.search);
- return <BrianOSSurface capture={capture} language={language} now={now} weather={weather} allowed={allowed} activate={activate} onLogout={onLogout}/>;
+ return <BrianOSSurface preference={preference} capture={capture} language={language} now={now} weather={weather} allowed={allowed} activate={activate} onLogout={onLogout}/>;
 }

@@ -5,6 +5,8 @@ import {resolve} from 'node:path';
 // regression suite remains in GitHub Actions instead of blocking static bundling.
 const checks=[
   ['node',['scripts/test-koi-garden.mjs']],
+  ['node',['scripts/test-brian-os.mjs']],
+  ['node',['scripts/test-brian-os-liquid.mjs']],
   ['node',['scripts/test-early-warning.mjs']],
   ['node',['scripts/test-field-pilot.mjs']],
   ['node',['scripts/test-pek-timetable.mjs']],

@@ -1,3 +1,5 @@
+import BrianOSThemeSettings from '../features/brian-os/BrianOSThemeSettings.jsx';
+import {canUseBrianOS} from '../features/brian-os/access.mjs';
 import { mainSiteModulesDisabled } from '../data/mainSiteModulePolicy.js';
 import EgressGuardianPanel from '../components/admin/EgressGuardianPanel.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -26,6 +28,7 @@ const ADMIN_V41_NAV = [
   { id: 'accounts', icon: '👤', labelVi: 'Tài khoản hệ thống', label: 'System accounts' },
   ...(mainSiteModulesDisabled ? [{ id: 'egress', icon: '▥', labelVi: 'Egress Guardian', label: 'Egress Guardian' }] : []),
   { id: 'security', icon: '◔', labelVi: 'Nhật ký & bảo mật', label: 'Security & logs' },
+  { id: 'brian-os-theme', icon: '◈', labelVi: 'Giao diện Brian OS', label: 'Brian OS appearance' },
   { id: 'config', icon: '⚙', labelVi: 'Cấu hình hệ thống', label: 'System config' },
   { id: 'reports', icon: '▥', labelVi: 'Báo cáo & thống kê', label: 'Reports & analytics' },
   { id: 'assistant', icon: '🤖', labelVi: 'AI Admin Assistant', label: 'AI Admin Assistant' },
@@ -39,6 +42,7 @@ function goToAdminSection(id) {
     accounts: '#admin-v41-accounts',
     egress: '#admin-egress-guardian',
     security: '#admin-v41-security',
+    'brian-os-theme': '#admin-brian-os-theme',
     config: '#admin-global-motion',
     reports: '#admin-v41-security',
     assistant: '.admin-v41-ai-card',
@@ -59,7 +63,7 @@ function AdminV41Sidebar({ language, currentUser }) {
       </div>
 
       <nav className="admin-v41-side-nav">
-        {ADMIN_V41_NAV.map((item, index) => (
+        {ADMIN_V41_NAV.filter(item=>item.id!=='brian-os-theme'||canUseBrianOS(currentUser)).map((item, index) => (
           <button
             key={item.id}
             type="button"
@@ -395,6 +399,7 @@ export default function AdminPage({ language, currentUser }) {
             onSync={syncAuthProfiles}
           />
 
+          {canUseBrianOS(currentUser) && <div id="admin-brian-os-theme"><BrianOSThemeSettings currentUser={currentUser} language={language}/></div>}
           <GalleryAdminToggle currentUser={currentUser} language={language} />
           {mainSiteModulesDisabled && <EgressGuardianPanel language={language} />}
           <section className="admin-v41-summary-strip">
