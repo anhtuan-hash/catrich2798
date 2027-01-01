@@ -26,7 +26,7 @@ function petalGeometry(white){
     if(i<N&&j<M){let k=i*(M+1)+j;ix.push(k,k+M+1,k+1,k+1,k+M+1,k+M+2)}
   }return geometry(p,c,ix)
 }
-export function addHueLotus(scene){
+export function addHueLotus(scene,pondX=3.8,pondZ=2.85){
   const leafMat=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.48,clearcoat:.24,clearcoatRoughness:.38,side:T.DoubleSide,envMapIntensity:.48});
   const petals=[0,1].map(i=>new T.MeshPhysicalMaterial({vertexColors:true,roughness:.73,side:T.DoubleSide,envMapIntensity:.35,emissive:i?'#5b4033':'#4b2330',emissiveIntensity:.06}));
   const stemMat=new T.MeshStandardMaterial({color:'#718742',roughness:.78}),centerMat=new T.MeshStandardMaterial({color:'#e1b952',roughness:.75});
@@ -36,9 +36,9 @@ export function addHueLotus(scene){
   const obj=(x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>{const o=new T.Object3D();o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.set(rx,ry,rz);return o};
   // The ornamental lotus is confined to four shoreline clusters, leaving the central swim zone clear.
   for(const angle of [.25,1.04,2.45,3.73,4.89,5.68]){
-    for(let j=0;j<4;j++){const a=angle+(r()-.5)*.24,rr=.83+r()*.115,x=Math.cos(a)*3.8*rr,z=Math.sin(a)*2.85*rr,h=.035+r()*.25,sz=.19+r()*.20;
+    for(let j=0;j<4;j++){const a=angle+(r()-.5)*.24,rr=.83+r()*.115,x=Math.cos(a)*pondX*rr,z=Math.sin(a)*pondZ*rr,h=.035+r()*.25,sz=.19+r()*.20;
       draw(leaf,leafMat,obj(x,h,z,sz,sz,sz,(r()-.5)*.29,r()*TAU,(r()-.5)*.28));draw(stem,stemMat,obj(x,(h-.20)/2,z,1,h+.20,1))}
-    const a=angle+.10,x=Math.cos(a)*3.8*.86,z=Math.sin(a)*2.85*.86,h=.30+r()*.18,white=r()>.65;
+    const a=angle+.10,x=Math.cos(a)*pondX*.86,z=Math.sin(a)*pondZ*.86,h=.30+r()*.18,white=r()>.65;
     draw(stem,stemMat,obj(x,(h-.2)/2,z,1,h+.2,1));
     for(let ring=0;ring<3;ring++){const n=ring===0?9:ring===1?7:5;for(let j=0;j<n;j++){
       let angle=TAU*j/n+ring*.43,sz=.16-ring*.027+r()*.01,o=obj(x,h+ring*.021,z,sz,sz,sz,.65-ring*.32,angle,0);
