@@ -35,6 +35,11 @@ test('restricted modules hidden and English layout remains readable',async({page
  await expect(os.locator('.bos-nav').getByRole('button',{name:'Settings',exact:true})).toHaveCount(0);
  await expect(os.locator('.bos-weather-clock')).toContainText('—');
  await expect(os.locator('h1')).toHaveText('Hello, Nguyễn Minh An.');
+ await os.locator('.bos-v2-launch').click();
+ const center=page.getByRole('dialog',{name:'Brian OS Control Center'});
+ await center.getByRole('button',{name:'Personalize',exact:true}).click();
+ await expect(center.getByRole('option',{name:'Hue Original',exact:true})).toHaveCount(1);
+ await expect(center.getByRole('option',{name:'Huế Original',exact:true})).toHaveCount(0);
 });
 test('motion preference and reduced motion disable tilting',async({page})=>{
  await page.goto(fixture+'?theme=liquid&motion=off');await expect(page.locator('[data-liquid-id=dashboard]')).toHaveCSS('transform','none');
