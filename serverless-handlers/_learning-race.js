@@ -6,7 +6,7 @@ const token=()=>randomBytes(32).toString('hex');
 const validCode=c=>/^[A-F0-9]{10}$/.test(c);
 const teacherRoles=new Set(['admin','administrator','teacher','editor','department_head','ttcm','leader','department_leader']);
 const budgets=new Map();
-function rate(k){const now=Date.now();if(budgets.size>2000)budgets.clear();const b=budgets.get(k)||{until:0,n:0};if(now>b.until){b.until=now+60000;b.n=0;}b.n++;budgets.set(k,b);return b.n<=90;}
+function rate(k,limit=90){const now=Date.now();if(budgets.size>2000)budgets.clear();const b=budgets.get(k)||{until:0,n:0};if(now>b.until){b.until=now+60000;b.n=0;}b.n++;budgets.set(k,b);return b.n<=limit;}
 async function verifiedTeacher(req){
  const auth=String(req.headers.authorization||'').replace(/^Bearer /i,'');
  const url=process.env.SUPABASE_URL||process.env.VITE_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -29,8 +29,9 @@ export default async function handler(req,res){
  if(req.method!=='POST')return send(405,{error:'POST only'});
  const c=config();if(!c)return send(503,{error:'Phòng trực tuyến chỉ được bật trên Preview riêng.'});
  if(req.headers.origin&&req.headers.origin!=='https://'+req.headers.host)return send(403,{error:'Nguồn không hợp lệ.'});
- if(!rate(String(req.headers['x-vercel-forwarded-for']||req.headers['x-forwarded-for']||'unknown').split(',')[0]))return send(429,{error:'Thao tác quá nhanh.'});
+ const ip=String(req.headers['x-vercel-forwarded-for']||req.headers['x-forwarded-for']||'unknown').split(',')[0];if(!rate('ip:'+ip,600))return send(429,{error:'Thao tác quá nhanh.'});
  let b;try{b=typeof req.body==='string'?JSON.parse(req.body):req.body;if(!b||JSON.stringify(b).length>100000)throw Error();}catch{return send(400,{error:'Yêu cầu không hợp lệ.'});}
+ if(!rate('action:'+ip+':'+(b.token?digest(b.token):String(b.action)),b.token?100:90))return send(429,{error:'Thao tác quá nhanh.'});
  try{
  if(b.action==='create'){
  if(!await verifiedTeacher(req))return send(403,{error:'Cần tài khoản giáo viên đã được duyệt.'});
