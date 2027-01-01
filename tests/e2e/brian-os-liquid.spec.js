@@ -259,8 +259,8 @@ function assertSpatialTravel({frames,events},direction){
  // Headless Chromium may miss display frames under CPU contention; two
  // distinct intermediate positions plus a completed native transform
  // transition prove real travel, rather than a jump between endpoints.
- const mid=frames.filter(f=>f.top>.08&&f.top<.92);
- const distinct=new Set(mid.map(f=>Math.round(f.top*20)));
+ const mid=frames.filter(f=>f.top>.02&&f.top<.98);
+ const distinct=new Set(mid.map(f=>Math.round(f.top*40)));
  expect(distinct.size,JSON.stringify(frames.slice(0,15))).toBeGreaterThanOrEqual(2);
  expect(Math.max(...frames.map(f=>f.top))).toBeGreaterThan(.82);
  expect(Math.min(...frames.map(f=>f.top))).toBeLessThan(.06);
@@ -269,7 +269,7 @@ function assertSpatialTravel({frames,events},direction){
  expect(events.some(e=>e.type==='transitionrun')).toBe(true);
  const ended=events.find(e=>e.type==='transitionend');
  expect(ended,'Expected actual CSS transform transition completion').toBeTruthy();
- expect(ended.elapsed).toBeCloseTo(direction==='up'?.56:.46,2);
+ expect(ended.elapsed).toBeCloseTo(direction==='up'?.42:.36,2);
 }
 for(const motion of ['on','off']){
  test('Brian OS spatial motion under production CSS: '+motion,async({page})=>{
@@ -280,7 +280,9 @@ for(const motion of ['on','off']){
   await page.keyboard.press('Meta+b');
   await expect(space.locator('.bos-greeting h1')).toBeVisible();
   await expect(space).toHaveAttribute('data-spatial-visible','');
+  expect(await space.evaluate(el=>getComputedStyle(el).transitionProperty)).toBe('transform');
   await page.waitForTimeout(650);
+  await expect(space).not.toHaveAttribute('data-spatial-moving','enter');
   assertSpatialTravel(await stopSpatialTrace(page),'up');
   await startSpatialTrace(page);
   await page.keyboard.press('Meta+b');

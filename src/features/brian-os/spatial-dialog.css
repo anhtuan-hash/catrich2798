@@ -1,17 +1,36 @@
-/* A top-layer workspace, independent of the mounted page route below. */
+/* Own one composited layer. Never animate radius, layout, scale or filter. */
 html body #root dialog.bos-spatial-dialog,html body dialog.bos-spatial-dialog{
  position:fixed!important;inset:0!important;margin:0!important;padding:0!important;border:0!important;
  width:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;min-height:0!important;
  overflow:auto!important;overscroll-behavior:contain;box-sizing:border-box;background:transparent!important;
- transform:translate3d(0,102%,0) scale(.985);transform-origin:50% 100%;border-radius:26px 26px 0 0;
- transition:transform 460ms cubic-bezier(.42,.04,.8,.4),border-radius 460ms cubic-bezier(.42,.04,.8,.4)!important;will-change:transform;
+ transform:translate3d(0,102%,0);transform-origin:50% 100%;border-radius:0;
+ transition:transform 360ms cubic-bezier(.38,.04,.68,.55)!important;
 }
-html body #root dialog.bos-spatial-dialog[data-spatial-visible],html body dialog.bos-spatial-dialog[data-spatial-visible]{transform:translate3d(0,0,0) scale(1);border-radius:0;transition:transform 560ms cubic-bezier(.22,.68,.2,1),border-radius 560ms cubic-bezier(.22,.68,.2,1)!important}
-html body dialog.bos-spatial-dialog::backdrop{background:rgba(32,23,46,0);transition:background-color 460ms ease!important}
-html body dialog.bos-spatial-dialog[data-spatial-visible]::backdrop{background:rgba(32,23,46,.23);transition-duration:560ms!important}
+html body #root dialog.bos-spatial-dialog[data-spatial-visible],html body dialog.bos-spatial-dialog[data-spatial-visible]{
+ transform:translate3d(0,0,0);transition:transform 420ms cubic-bezier(.22,.61,.36,1)!important;
+}
+html body #root dialog.bos-spatial-dialog[data-spatial-moving],html body dialog.bos-spatial-dialog[data-spatial-moving]{
+ will-change:transform!important;contain:paint;pointer-events:none;
+}
+/* Pause expensive independent layers during travel, then restore the exact
+   original glass material and interactions when the workspace settles. */
+html body #root .bos-spatial-dialog[data-spatial-moving] .bos,
+html body #root .bos-spatial-dialog[data-spatial-moving] .bos *,
+html body #root .bos-spatial-dialog[data-spatial-moving] .bos *::before,
+html body #root .bos-spatial-dialog[data-spatial-moving] .bos *::after{
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ animation-play-state:paused!important;transition:none!important;will-change:auto!important;
+}
+html body #root .bos-spatial-dialog[data-spatial-moving] .bos :is(.bos-liquid-object,.bos-liquid-material,.bos-liquid-symbol,.bos-card-art svg){
+ filter:none!important;transform:none!important;transform-style:flat!important;
+}
+html body #root .bos-spatial-dialog[data-spatial-moving] .bos .bos-liquid-reflection{opacity:0!important;mix-blend-mode:normal!important}
+html body #root dialog.bos-spatial-dialog::backdrop,html body dialog.bos-spatial-dialog::backdrop{
+ background:#20172e;opacity:0;transition:opacity 360ms ease!important;
+}
+html body #root dialog.bos-spatial-dialog[data-spatial-visible]::backdrop,html body dialog.bos-spatial-dialog[data-spatial-visible]::backdrop{opacity:.23;transition-duration:420ms!important}
 .bos-spatial-dialog:not([open]){display:none!important}
 .bos-spatial-dialog .bos-stage{min-height:100dvh}
-.bos-spatial-loading{display:grid;place-items:center;min-height:100dvh;background:#eee8fa;color:#36274d;font:500 16px system-ui}
 @media(prefers-reduced-motion:reduce){
- html body #root dialog.bos-spatial-dialog,html body #root dialog.bos-spatial-dialog[data-spatial-visible],html body dialog.bos-spatial-dialog,html body dialog.bos-spatial-dialog[data-spatial-visible],html body dialog.bos-spatial-dialog::backdrop,html body dialog.bos-spatial-dialog[data-spatial-visible]::backdrop{transition:none!important;transform:none!important}
+ html body #root dialog.bos-spatial-dialog,html body #root dialog.bos-spatial-dialog[data-spatial-visible],html body dialog.bos-spatial-dialog,html body dialog.bos-spatial-dialog[data-spatial-visible],html body #root dialog.bos-spatial-dialog::backdrop,html body #root dialog.bos-spatial-dialog[data-spatial-visible]::backdrop{transition:none!important;transform:none!important}
 }

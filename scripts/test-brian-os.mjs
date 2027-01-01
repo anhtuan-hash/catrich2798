@@ -71,8 +71,10 @@ assert(spatial.includes('saved.hash!==window.location.hash'));
 const motion=fs.readFileSync('src/features/brian-os/spatial-dialog.css','utf8');
 assert(motion.includes('translate3d(0,102%,0)'));assert(motion.includes('prefers-reduced-motion'));
 assert(spatial.includes('data-motion-managed=""'));
-assert(spatial.includes('window.requestAnimationFrame(reveal)'));
-assert(motion.includes('transform 560ms')&&motion.includes('transform 460ms'));
+assert(spatial.includes('window.requestAnimationFrame(start)'));
+assert(motion.includes('transform 420ms')&&motion.includes('transform 360ms'));
+assert(!/transition:[^;]*border-radius/.test(motion));
+assert(motion.includes('data-spatial-moving')&&motion.includes('backdrop-filter:none!important'));
 const legacyMotion=fs.readFileSync('src/styles/v1159.css','utf8');
 for(const selector of ['html:not([data-motion-enabled="true"]) body','html[data-motion-enabled="true"] body']){
   const rule=legacyMotion.split('\n').find(line=>line.startsWith(selector));

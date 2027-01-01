@@ -160,7 +160,8 @@ const WorkspaceStudio = lazy(() => import('./features/workspace/WorkspaceStudio.
 const WorkDashboard = lazy(() => import('./pages/WorkDashboard.jsx'));
 const GuestPreview = lazy(() => import('./pages/GuestPreview.jsx'));
 const BrianOS = lazy(() => import('./features/brian-os/BrianOS.jsx'));
-const BrianOSOverlay = lazy(() => import('./features/brian-os/BrianOSOverlay.jsx'));
+const loadBrianOSOverlay = () => import('./features/brian-os/BrianOSOverlay.jsx');
+const BrianOSOverlay = lazy(loadBrianOSOverlay);
 const KoiGarden = lazy(() => import('./features/koi-garden/Garden.jsx'));
 const BrianFocus = lazy(() => import('./components/BrianFocus/BrianFocus.jsx'));
 const BrianBoard = lazy(() => import('./components/BrianBoard/BrianBoard.jsx'));
@@ -514,6 +515,14 @@ function App() {
     && !isAppHiddenForUser(appVisibility.snapshot, currentUser, visibilityIdForRoute('brian-os'));
   const bosOverlay = useBrianOSOverlay({allowed:brianOSShortcutAllowed,owner:currentUser?.id,route:currentRoute,
     navigate:target=>launchRoute({target,label:'BRIAN OS'})});
+  useEffect(() => {
+    if (!brianOSShortcutAllowed || navigator.connection?.saveData) return;
+    let cancelled=false;
+    const warm=()=>{if(!cancelled&&document.visibilityState==='visible')loadBrianOSOverlay().then(m=>{if(!cancelled)return m.prewarmBrianOS(currentUser.id)}).catch(()=>{})};
+    const idle=typeof window.requestIdleCallback==='function';
+    const ticket=idle?window.requestIdleCallback(warm):window.setTimeout(warm,1500);
+    return()=>{cancelled=true;if(idle)window.cancelIdleCallback(ticket);else window.clearTimeout(ticket)};
+  },[brianOSShortcutAllowed,currentUser?.id]);
 
   useEffect(() => {
     if (authReady && mainGuestBlocked) {

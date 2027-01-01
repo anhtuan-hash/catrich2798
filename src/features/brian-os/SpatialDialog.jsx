@@ -20,57 +20,75 @@ function restoreFocus(saved){
   if(window.scrollX!==x||window.scrollY!==y)window.scrollTo({left:x,top:y,behavior:'instant'});
 }
 export default function SpatialDialog({open,onClose,onClosed,children,language='vi'}){
-  const dialog=useRef(null),saved=useRef(null),closing=useRef(false),done=useRef(false),timer=useRef(0),frame=useRef(0);
+  const dialog=useRef(null),saved=useRef(null),closing=useRef(false),done=useRef(false),timer=useRef(0),frame=useRef(0),idle=useRef(0);
   const callbacks=useRef({onClose,onClosed});callbacks.current={onClose,onClosed};
+  const cancel=()=>{
+    window.clearTimeout(timer.current);window.cancelAnimationFrame(frame.current);
+    if(idle.current&&window.cancelIdleCallback)window.cancelIdleCallback(idle.current);
+    idle.current=0;
+  };
   const finish=()=>{
     if(done.current||!closing.current)return;
     done.current=true;
     callbacks.current.onClosed();
+  };
+  const settle=()=>{
+    const d=dialog.current;if(!d)return;
+    // Reversals can cancel a native transition. Ignore an old endpoint until
+    // the requested transform actually targets the current state.
+    if(closing.current){if(!d.hasAttribute('data-spatial-visible'))finish()}
+    else if(d.hasAttribute('data-spatial-visible')){cancel();d.removeAttribute('data-spatial-moving')}
   };
   useLayoutEffect(()=>{
     const d=dialog.current;
     if(!d)return;
     if(!open){closing.current=true;finish();return;}
     saved.current=rememberFocus(document);
+    d.setAttribute('data-spatial-moving','enter');
     d.showModal();document.body.style.overflow='hidden';
-    // Keep the first frame offscreen. Reveal only after the browser has painted
-    // the real workspace, rather than coalescing both styles into one frame.
-    d.getBoundingClientRect();
     return()=>{
-      window.clearTimeout(timer.current);window.cancelAnimationFrame(frame.current);
+      cancel();
       if(d.open)d.close();
       if(document.body.style.overflow==='hidden'&&saved.current)document.body.style.overflow=saved.current.overflow;
       restoreFocus(saved.current);
     };
-    // Only mount/unmount acquires and releases the modal + background lock.
   },[]);
   useLayoutEffect(()=>{
     const d=dialog.current;if(!d?.open)return;
-    window.clearTimeout(timer.current);window.cancelAnimationFrame(frame.current);
-    closing.current=!open;done.current=false;
+    cancel();closing.current=!open;done.current=false;
     const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if(open){
-      const reveal=()=>{if(d.open&&!closing.current)d.setAttribute('data-spatial-visible','')};
-      if(reduced)reveal();
-      else frame.current=window.requestAnimationFrame(()=>{frame.current=window.requestAnimationFrame(reveal)});
-      return()=>window.cancelAnimationFrame(frame.current);
-    }
-    // Nested Brian OS dialogs belong to the closing space, not the page below.
-    for(const child of d.querySelectorAll('dialog[open]')){
-      child.dispatchEvent(new Event('cancel',{cancelable:true}));
-      if(child.open)child.close();
-    }
     const wasVisible=d.hasAttribute('data-spatial-visible');
-    d.removeAttribute('data-spatial-visible');
-    if(!wasVisible||reduced){finish();return}
-    const duration=getComputedStyle(d).transitionDuration.split(',')[0].trim();
-    const ms=parseFloat(duration)*(duration.endsWith('ms')?1:1000);
-    timer.current=window.setTimeout(finish,(Number.isFinite(ms)?ms:460)+80);
-    return()=>window.clearTimeout(timer.current);
+    if(!open){
+      for(const child of d.querySelectorAll('dialog[open]')){
+        child.dispatchEvent(new Event('cancel',{cancelable:true}));
+        if(child.open)child.close();
+      }
+      if(!wasVisible){finish();return}
+    }
+    const start=()=>{
+      if(!d.open||closing.current===open)return;
+      d.toggleAttribute('data-spatial-visible',open);
+      if(reduced){settle();return}
+      // Native transform is the only animated property; keep the compositor
+      // layer in place until transitionend, with a background-tab fallback.
+      timer.current=window.setTimeout(settle,(open?420:360)+120);
+    };
+    if(reduced){start();return}
+    d.setAttribute('data-spatial-moving',open?'enter':'exit');
+    // Apply paint-free travel styling BEFORE the transform begins. The first
+    // paint of a cold workspace is allowed to settle at the hidden position.
+    frame.current=window.requestAnimationFrame(()=>{
+      frame.current=window.requestAnimationFrame(()=>{
+        if(open&&!wasVisible&&window.requestIdleCallback){
+          idle.current=window.requestIdleCallback(()=>{idle.current=0;frame.current=window.requestAnimationFrame(start)},{timeout:90});
+        }else start();
+      });
+    });
+    return cancel;
   },[open]);
   return createPortal(<dialog ref={dialog} className="app-shell bos-spatial-dialog" data-route="brian-os" data-bos-spatial="" data-global-motion-isolate="true" data-motion-managed=""
     aria-label="Brian OS" aria-modal="true" onCancel={e=>{e.preventDefault();callbacks.current.onClose()}}
-    onTransitionEnd={e=>{if(e.target===e.currentTarget&&e.propertyName==='transform')finish()}}>
+    onTransitionEnd={e=>{if(e.target===e.currentTarget&&e.propertyName==='transform')settle()}}>
     {children}
   </dialog>,document.getElementById('root')||document.body);
 }

@@ -2,7 +2,32 @@ import React,{lazy,useEffect,useState} from 'react';
 import SpatialDialog from './SpatialDialog.jsx';
 import AppErrorBoundary from '../../components/AppErrorBoundary.jsx';
 import {TimetableDialog} from '../../components/GlobalTimetableNavigationTab.jsx';
-const BrianOS=lazy(()=>import('./BrianOS.jsx'));
+import {readBrianOSTheme} from './theme.mjs';
+const loadBrianOS=()=>import('./BrianOS.jsx');
+const BrianOS=lazy(loadBrianOS);
+const liquidImages=[
+  new URL('./liquid-assets/background.webp',import.meta.url).href,
+  new URL('./liquid-assets/dashboard.webp',import.meta.url).href,
+  new URL('./liquid-assets/timetable.webp',import.meta.url).href,
+  new URL('./liquid-assets/command.webp',import.meta.url).href,
+  new URL('./liquid-assets/knowledge.webp',import.meta.url).href,
+  new URL('./liquid-assets/focus.webp',import.meta.url).href,
+];
+let decodedImages=null;
+// Idle-only static warmup: no mounted workspace, data read or backend call.
+// Retain the small decoded textures for rapid subsequent activations.
+export function prewarmBrianOS(userId){
+  const loaded=loadBrianOS();
+  let liquid=false;try{liquid=readBrianOSTheme(userId,window.localStorage).theme.startsWith('liquid')}catch{}
+  if(liquid&&!decodedImages){
+    decodedImages=liquidImages.map(src=>{
+      const img=new Image();img.decoding='async';img.src=src;
+      img.decode?.().catch(()=>{});
+      return img;
+    });
+  }
+  return loaded;
+}
 
 export default function BrianOSOverlay({state,onClose,onClosed,currentUser,language,appVisibility,onLogout}){
   const [timetable,setTimetable]=useState('closed');

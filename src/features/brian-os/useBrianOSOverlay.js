@@ -28,7 +28,7 @@ export function useBrianOSOverlay({allowed,owner,route,navigate}){
     if(ref.current.open)return;
     if(!ref.current.present)origin.current=hash();
     pending.current=null;
-    update({present:true,open:true,panel:panel==='widgets'?'widgets':null,revision:ref.current.revision+1});
+    update({present:true,open:true,panel:panel==='widgets'?'widgets':null,revision:ref.current.revision+(ref.current.present&&panel!=='widgets'?0:1)});
   },[update]);
   const toggle=useCallback(()=>{
     if(!latest.current.allowed||securityGate())return;
