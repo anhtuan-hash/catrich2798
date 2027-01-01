@@ -18,12 +18,12 @@ function paddle(ctx,x,p){
 }
 function body(ctx,img,x,p,variation){
  // The photographic torso tilts around the seated hip. Hull masks the thighs.
- ctx.save();ctx.translate(x,113);ctx.rotate(p.lean);
+ ctx.save();ctx.translate(x,127);ctx.rotate(p.lean);
  // Retain the photographic head, shirt and hip; mask the original seated arms.
  ctx.beginPath();ctx.moveTo(-24,-83);ctx.lineTo(32,-83);ctx.lineTo(32,-24);ctx.lineTo(0,-24);ctx.lineTo(0,12);ctx.lineTo(-24,12);ctx.closePath();ctx.clip();
  ctx.drawImage(img,-20,-78,49,77);ctx.restore();
  // Calculate near-side shoulder by rotating its offset around the same joint.
- const shoulderX=x+Math.sin(p.lean)*36+3,shoulderY=113-Math.cos(p.lean)*36;
+ const shoulderX=x+Math.sin(p.lean)*43+3,shoulderY=127-Math.cos(p.lean)*43;
  const handX=x+p.lowerX,handY=p.lowerY;
  const elbowX=(shoulderX+handX)*.5-4,elbowY=(shoulderY+handY)*.5+9;
  // Short cream sleeve, shaded forearm, fingers close around the actual shaft.
