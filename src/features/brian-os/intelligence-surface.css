@@ -26,3 +26,8 @@ html body #root .app-shell[data-route='brian-os'] .bos[data-bos-type-dock-spacin
 #root .app-shell[data-route="brian-os"] .bos.bos-liquid[data-bos-type-scale] .bos-greeting h1{font-size:clamp(calc(32px * var(--bos-v11-greeting-scale)),calc(4.65cqw * var(--bos-v11-greeting-scale)),calc(96px * var(--bos-v11-greeting-scale)))!important}
 #root .app-shell[data-route="brian-os"] .bos:not(.bos-liquid)[data-bos-type-scale] .bos-greeting h1{font-size:clamp(calc(45px * var(--bos-v11-greeting-scale)),calc(4.9cqw * var(--bos-v11-greeting-scale)),calc(118px * var(--bos-v11-greeting-scale)))!important}
 @media(max-width:760px){#root .app-shell[data-route="brian-os"] .bos[data-bos-type-scale] .bos-greeting h1{font-size:clamp(calc(26px * var(--bos-v11-greeting-scale)),calc(6cqw * var(--bos-v11-greeting-scale)),calc(46px * var(--bos-v11-greeting-scale)))!important}}
+
+/* An opt-in entry point preserves existing glass card sizes and navigation. */
+.bos .bos-greeting-actions{display:grid;justify-items:end;align-self:center;gap:6px;flex:none;min-width:0}
+.bos .bos-greeting-actions .bos-studio-launch{margin:0;min-height:36px;font-weight:500}
+@media(max-width:760px){.bos .bos-greeting-actions{gap:4px}.bos .bos-greeting-actions .bos-studio-launch{white-space:normal;min-height:34px}}

@@ -10,6 +10,7 @@ const scripts = [
   'test-permission-driven-access-v11.9.4.mjs',
   'test-canonical-leader-guards-v11.9.5.mjs',
   'test-brian-os.mjs',
+  'test-brian-teaching-studio.mjs',
   'test-global-timetable-navigation.mjs',
   'test-pek-timetable-sync.mjs',
   'test-pek-timetable.mjs',

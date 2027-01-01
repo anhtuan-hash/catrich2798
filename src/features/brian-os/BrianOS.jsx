@@ -16,6 +16,7 @@ import {normalizeBrianOSTheme} from './theme.mjs';
 import {loadIntelligence,saveIntelligence,normalizeIntelligence,typeStyle,dateString,agendaSummary} from './intelligence.mjs';
 import {personalAgenda} from '../timetable/sharedInstance.mjs';
 import './intelligence-surface.css';
+const TeachingStudio=lazy(()=>import('./TeachingStudio.jsx'));
 const IntelligencePanel=lazy(()=>import('./IntelligencePanel.jsx'));
 
 function LotusMark(){return <span className="bos-lotus" aria-hidden="true"><i/><i/><i/><i/><i/></span>;}
@@ -58,10 +59,10 @@ export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLog
   <header className="bos-header">
    <button className="bos-brand" onClick={e=>run('home',e)} aria-label={label('home')}><LotusMark/><span><b>BRIAN OS</b><small>@augustophile</small></span></button>
    <nav className="bos-nav" aria-label={en?'Main navigation':'Điều hướng chính'}>{NAV.filter(allowed).map(id=><button key={id} className={id==='dashboard'?'bos-nav-primary':''} onClick={e=>run(id,e)}>{label(id)}</button>)}</nav>
-   <div className="bos-header-side"><span className="bos-header-weather"><CloudSun/><span><small>{weather.city}</small> {temperature}{weather.temp!=null?'C':''}</span></span><div className="bos-account"><button className="bos-avatar" aria-label={en?'Account':'Tài khoản'} aria-expanded={menu} onClick={()=>setMenu(v=>!v)} onKeyDown={e=>{if(e.key==='Escape')setMenu(false);}}><UserRound/><ChevronDown size={13}/></button>{menu&&<div className="bos-account-menu">{['profile','apps','admin','home'].filter(allowed).map(id=><button key={id} onClick={e=>run(id,e)}>{label(id)}</button>)}<button type="button" onClick={()=>openPanel('workspace')}>Liquid Intelligence</button><button onClick={onLogout}><LogOut size={15}/>{en?'Sign out':'Đăng xuất'}</button></div>}</div></div>
+   <div className="bos-header-side"><span className="bos-header-weather"><CloudSun/><span><small>{weather.city}</small> {temperature}{weather.temp!=null?'C':''}</span></span><div className="bos-account"><button className="bos-avatar" aria-label={en?'Account':'Tài khoản'} aria-expanded={menu} onClick={()=>setMenu(v=>!v)} onKeyDown={e=>{if(e.key==='Escape')setMenu(false);}}><UserRound/><ChevronDown size={13}/></button>{menu&&<div className="bos-account-menu">{['profile','apps','admin','home'].filter(allowed).map(id=><button key={id} onClick={e=>run(id,e)}>{label(id)}</button>)}<button type="button" onClick={()=>openPanel('workspace')}>Liquid Intelligence</button><button type="button" onClick={()=>openPanel('teaching')}>Teaching Studio</button><button onClick={onLogout}><LogOut size={15}/>{en?'Sign out':'Đăng xuất'}</button></div>}</div></div>
   </header>
   <div className="bos-content">
-   <div className="bos-greeting"><div><h1>{brianOSGreeting(prefs.privacy?null:currentUser,language)}</h1><p className="bos-subtitle" data-bes-subtitle-keep="true">{en?'Your personal workspace':'Không gian làm việc của bạn'}</p></div><button className="bos-legacy" onClick={e=>run('home',e)}><ArrowLeft size={16}/>{label('home')}</button></div>
+   <div className="bos-greeting"><div><h1>{brianOSGreeting(prefs.privacy?null:currentUser,language)}</h1><p className="bos-subtitle" data-bes-subtitle-keep="true">{en?'Your personal workspace':'Không gian làm việc của bạn'}</p></div><span className="bos-greeting-actions"><button className="bos-legacy" onClick={e=>run('home',e)}><ArrowLeft size={16}/>{label('home')}</button><button type="button" className="bos-legacy bos-studio-launch" onClick={()=>openPanel('teaching')}><BookOpen size={16}/>Teaching Studio</button></span></div>
    <div className="bos-grid">
     {liquid?<LiquidWorkspace en={en} allowed={allowed} run={run} motion={theme.motion} quickLabel={quickLabel}/>:<section className="bos-workspace" aria-label={en?'Workspace':'Không gian làm việc'}>
      <div className="bos-section-title"><span>{en?'Workspace':'Không gian làm việc'}</span></div>
@@ -78,7 +79,7 @@ export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLog
    </div>
    <nav className="bos-dock" aria-label={en?'Quick shortcuts':'Lối tắt'}>{prefs.dock.filter(id=>allowed(id)&&DOCK_ICONS[id]).map(id=>{const Icon=DOCK_ICONS[id];return <button key={id} onClick={e=>run(id,e)}><Icon/><span>{label(id)}</span></button>})}</nav>
   </div>
- {panel&&<Suspense fallback={null}><IntelligencePanel en={en} kind={panel.kind} date={activeDate} now={now} agenda={agenda} prefs={prefs} save={save} allowed={allowed} label={label} run={run} close={()=>setPanel(null)}/></Suspense>}
+ {panel?.kind==='teaching'?<Suspense fallback={null}><TeachingStudio en={en} owner={currentUser?.id} close={()=>setPanel(null)}/></Suspense>:panel&&<Suspense fallback={null}><IntelligencePanel en={en} kind={panel.kind} date={activeDate} now={now} agenda={agenda} prefs={prefs} save={save} allowed={allowed} label={label} run={run} close={()=>setPanel(null)}/></Suspense>}
  </section></div>;
 }
 export default function BrianOS({currentUser,language,appVisibility,onLogout}) {
