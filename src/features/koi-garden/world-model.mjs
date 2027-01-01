@@ -1,7 +1,6 @@
 export const WORLD_PLACES=['citadel','bridge','pavilion','lotus'];
 export const WORLD_SEEDS=['lotus','bamboo'];
 const count=(n)=>Number.isSafeInteger(n)&&n>=0?n:0;
-const bounded=(n)=>Number.isFinite(n)?Math.max(0,Math.min(100,n)):0;
 const emptyPlot=()=>({kind:null,stage:0});
 export function dailyJourney(events=[],loading=false){
  const tasks=(Array.isArray(events)?events:[]).filter(x=>x&&typeof x.done==='boolean');
@@ -10,8 +9,7 @@ export function dailyJourney(events=[],loading=false){
 }
 export function normalizeWorld(s={}){
  const raw=s&&typeof s==='object'?s:{};
- return {night:raw.night===true,lantern:raw.lantern===true,pets:count(raw.pets),
-  cat:{meals:count(raw.cat?.meals),plays:count(raw.cat?.plays),naps:count(raw.cat?.naps),energy:raw.cat?.energy==null?80:bounded(raw.cat.energy),fullness:raw.cat?.fullness==null?65:bounded(raw.cat.fullness)},
+ return {night:raw.night===true,lantern:raw.lantern===true,
   visits:WORLD_PLACES.filter(p=>Array.isArray(raw.visits)&&raw.visits.includes(p)),
   plots:Array.from({length:3},(_,i)=>{const plot=raw.plots?.[i];return WORLD_SEEDS.includes(plot?.kind)?{kind:plot.kind,stage:Math.min(3,count(plot.stage))}:emptyPlot()}),
   harvest:{lotus:count(raw.harvest?.lotus),bamboo:count(raw.harvest?.bamboo)},ornament:raw.lantern===true&&raw.ornament===true,
@@ -27,10 +25,6 @@ export function advanceWorld(state,action){
  switch(a.type){
   case 'day':return {...state,night:false};
   case 'night':return {...state,night:true};
-  case 'pet':return {...state,pets:nextCount(state.pets)};
-  case 'feed-cat':return state.cat.fullness>=100?state:{...state,cat:{...state.cat,meals:nextCount(state.cat.meals),fullness:bounded(state.cat.fullness+25),energy:bounded(state.cat.energy+5)}};
-  case 'play-cat':return state.cat.energy<15||state.cat.fullness<10?state:{...state,cat:{...state.cat,plays:nextCount(state.cat.plays),energy:bounded(state.cat.energy-15),fullness:bounded(state.cat.fullness-10)}};
-  case 'rest-cat':return state.cat.energy>=100?state:{...state,cat:{...state.cat,naps:nextCount(state.cat.naps),energy:bounded(state.cat.energy+30)}};
   case 'visit':return WORLD_PLACES.includes(a.place)&&!state.visits.includes(a.place)?{...state,visits:[...state.visits,a.place]}:state;
   case 'plant':case 'water':case 'harvest':{
    if(!Number.isInteger(a.index)||a.index<0||a.index>=state.plots.length)return state;

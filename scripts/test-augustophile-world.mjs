@@ -7,19 +7,15 @@ assert.equal(dailyJourney([{done:true}],true).eligible,false);
 assert.equal(dailyJourney([{done:true}]).eligible,true);
 const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
 let state=readWorld('one',storage);
-for(const action of ['pet','pet','night','unlock'])state=advanceWorld(state,action);
-assert(saveWorld('one',state,storage));assert.deepEqual(readWorld('one',storage),normalizeWorld({night:true,lantern:true,pets:2}));assert.equal(readWorld('two',storage).pets,0);assert.equal(advanceWorld(state,'day').night,false);
+for(const action of ['night','unlock'])state=advanceWorld(state,action);
+assert(saveWorld('one',state,storage));assert.deepEqual(readWorld('one',storage),normalizeWorld({night:true,lantern:true}));assert.equal(readWorld('two',storage).night,false);assert.equal(advanceWorld(state,'day').night,false);
 storage.setItem('broken','{');assert.equal(readWorld('broken',storage).lantern,false);
 storage.setItem('av-hub-weather-v1:hue',JSON.stringify({city:'hue',temp:25,at:1000}));assert.equal(readHueWeather(storage,2000).temp,25);assert.equal(readHueWeather(storage,8000000),null);
 const dashboard=readFileSync(new URL('../src/pages/WorkDashboard.jsx',import.meta.url),'utf8');
 assert(dashboard.indexOf('<DashboardTimetable')<dashboard.indexOf('<AugustophileWorld')&&dashboard.indexOf('<AugustophileWorld')<dashboard.indexOf('<DashboardNewsHub'));
 const ui=readFileSync(new URL('../src/features/koi-garden/AugustophileWorld.jsx',import.meta.url),'utf8');assert(ui.includes('canUseKoiGarden(props.currentUser)'));assert(ui.includes('initialAction={garden}'));
-const old=normalizeWorld({night:true,pets:5,lantern:true});assert.equal(old.pets,5);assert.equal(old.plots.length,3);
+const old=normalizeWorld({night:true,lantern:true});assert.equal(old.night,true);assert.equal(old.plots.length,3);
 let world=normalizeWorld();
-world=advanceWorld(world,'feed-cat');assert.equal(world.cat.fullness,90);assert.equal(world.cat.meals,1);
-world=advanceWorld(world,'play-cat');assert.equal(world.cat.plays,1);assert.equal(world.cat.energy,70);
-world=advanceWorld(world,'rest-cat');assert.equal(world.cat.energy,100);
-assert.equal(advanceWorld(world,'rest-cat'),world);
 for(const place of WORLD_PLACES)world=advanceWorld(world,{type:'visit',place});
 assert.equal(world.visits.length,4);assert.equal(advanceWorld(world,{type:'visit',place:WORLD_PLACES[0]}),world);
 world=advanceWorld(world,{type:'plant',index:0,kind:'lotus'});assert.equal(world.plots[0].kind,'lotus');assert.equal(advanceWorld(world,{type:'harvest',index:0}),world);
@@ -29,11 +25,16 @@ assert.equal(advanceWorld(world,'ornament'),world);world=advanceWorld(world,'unl
 world=advanceWorld(world,'relax-complete');assert.equal(world.relaxation,1);saveWorld('live',world,storage);assert.deepEqual(readWorld('live',storage),normalizeWorld(world));
 assert.equal(advanceWorld(world,{type:'plant',index:4,kind:'lotus'}),world);
 console.log('Augustophile World: real task progress, account-local persistence, weather cache, permissions and Dashboard insertion passed.');
-const {createLiving,commandCat,stepLiving,catFrame,plantAt,waterPlant,harvestPlant,addRipple,readLiving,saveLiving,GROW_MS,makeProjection}=await import('../src/features/koi-garden/living-model.mjs');
-const live=createLiving({plants:[],catX:.72});assert(commandCat(live,'feed',.45));assert(live.food);assert.equal(live.events.length,0);
-const frames=new Set();for(let i=0;i<350;i++){stepLiving(live,.02,1000+i*20,{autonomous:false});frames.add(catFrame(live.cat))}
-assert(frames.size>=6);assert.equal(live.cat.x,.45);assert.equal(live.events[0].type,'feed');assert.equal(live.food,null);
+const {createLiving,stepLiving,plantAt,waterPlant,harvestPlant,addRipple,readLiving,saveLiving,GROW_MS,makeProjection}=await import('../src/features/koi-garden/living-model.mjs');
+const live=createLiving({plants:[]});
 const plant=plantAt(live,'lotus',.42,.66,1000);assert(plant);assert.equal(plant.stage,0);assert(!plantAt(live,'bamboo',.42,.66));assert(!harvestPlant(live,plant));for(let i=0;i<3;i++){const start=1000+i*GROW_MS;assert(waterPlant(live,plant,start));assert(!waterPlant(live,plant,start));stepLiving(live,.1,start+GROW_MS-1);assert.equal(plant.stage,i);stepLiving(live,.1,start+GROW_MS);assert.equal(plant.stage,i+1)}assert(harvestPlant(live,plant));assert.equal(live.plants.length,0);
-const fishX=live.fish[0].x;addRipple(live,.52,.66);for(let i=0;i<20;i++)stepLiving(live,.05);assert.notEqual(live.fish[0].x,fishX);assert(live.ripples.length>0);assert(saveLiving(storage,'living',live));assert.equal(readLiving(storage,'living').catX,live.cat.x);
+const fishX=live.fish[0].x;addRipple(live,.52,.66);for(let i=0;i<20;i++)stepLiving(live,.05);assert.notEqual(live.fish[0].x,fishX);assert(live.ripples.length>0);assert(saveLiving(storage,'living',live));assert.deepEqual(readLiving(storage,'living').plants,live.plants);
 const proj=makeProjection(390,570,1800,820,.5);const point=proj.point(.5,.8);const back=proj.unpoint(point.x,point.y);assert(Math.abs(back.x-.5)<1e-8&&Math.abs(back.y-.8)<1e-8);
-console.log('PASS: real-time motion, delayed cat actions, spatial planting and timed growth, pond motion, persistence and cover projection');
+console.log('PASS: spatial planting and timed growth, pond motion, persistence and cover projection');
+
+// Retired companion data is dropped on normal save; garden progress survives migration.
+const migrated=normalizeWorld({cat:{meals:9},pets:8,night:true,visits:['bridge'],harvest:{lotus:3}});assert(!('cat' in migrated));assert(!('pets' in migrated));assert.equal(migrated.harvest.lotus,3);assert.deepEqual(migrated.visits,['bridge']);
+assert(!('cat' in live));assert(!('catX' in readLiving(storage,'living')));assert(!('food' in live));assert(!('ball' in live));
+assert(!/commandCat|PawPrint|Vuốt ve mèo|Cho mèo ăn|catFrame/.test(ui));
+const renderer=readFileSync(new URL('../src/features/koi-garden/living-renderer.mjs',import.meta.url),'utf8');assert(!/living-cat-atlas|sim\.cat|catFrame/.test(renderer));
+console.log('PASS: cat retired, existing plant and landmark progress preserved');
