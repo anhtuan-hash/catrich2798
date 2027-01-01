@@ -1,3 +1,4 @@
+import {ID_COLS,ID_ROWS} from './identity.mjs';
 import {clamp} from './model.mjs';
 import {ASSETS,projection,surfaceProjection,underwaterNear,sidePose} from './ecosystem.mjs';
 const TAU=Math.PI*2;
@@ -35,8 +36,8 @@ float caustic=pow(max(0.,sin(v.x*58.+sin(v.y*24.+time*.7))*sin(v.y*69.+sin(v.x*1
 float shimmer=(w1*.004+w2*.003)*intensity*mix(mask,1.,viewMix);
 float shade=1.-length(uv-.5)*.20;vec3 cinematic=mix(c,c*vec3(.89,.95,.90),.8*(1.-viewMix));
 gl_FragColor=vec4(cinematic*tint*light*shade+caustic+shimmer+touchLight*(1.-viewMix),1.);}`;
-const fishVert=`attribute vec2 a;varying vec2 uv;varying vec2 screenUV;uniform vec2 pos;uniform vec2 viewport;uniform float angle;uniform float lengthPx;uniform float flatten;uniform float phase;uniform float index;uniform float bend;uniform float mirror;uniform float stroke;uniform float turn;uniform float longitudinal;
-void main(){uv=vec2((index+(a.x*mirror+1.)*.5)/5.,(a.y+1.)*.5);float tail=(a.y+1.)*.5;float envelope=pow(smoothstep(.10,1.,tail),1.65);float flex=sin(phase-tail*4.2)*envelope*.126*stroke-turn*.020*tail*tail;vec2 p=vec2(a.x*lengthPx*.25+flex*lengthPx*bend,a.y*lengthPx*.5*longitudinal);float s=sin(angle),c=cos(angle);p=mat2(c,s,-s,c)*p;p.y*=flatten;vec2 screen=pos+p;screenUV=screen/viewport;gl_Position=vec4(screen.x/viewport.x*2.-1.,1.-screen.y/viewport.y*2.,0.,1.);}`;
+const fishVert=`attribute vec2 a;varying vec2 uv;varying vec2 screenUV;uniform vec2 pos;uniform vec2 viewport;uniform float angle;uniform float lengthPx;uniform float flatten;uniform float phase;uniform float index;uniform float bend;uniform float mirror;uniform float stroke;uniform float turn;uniform float longitudinal;uniform float grid;
+void main(){vec2 cell=vec2(mod(index,grid),floor(index/grid));uv=(cell+vec2((a.x*mirror+1.)*.5,(a.y+1.)*.5))/grid;float tail=(a.y+1.)*.5;float envelope=pow(smoothstep(.10,1.,tail),1.65);float flex=sin(phase-tail*4.2)*envelope*.126*stroke-turn*.020*tail*tail;vec2 p=vec2(a.x*lengthPx*.25+flex*lengthPx*bend,a.y*lengthPx*.5*longitudinal);float s=sin(angle),c=cos(angle);p=mat2(c,s,-s,c)*p;p.y*=flatten;vec2 screen=pos+p;screenUV=screen/viewport;gl_Position=vec4(screen.x/viewport.x*2.-1.,1.-screen.y/viewport.y*2.,0.,1.);}`;
 const fishFrag=`precision mediump float;
 varying vec2 uv;varying vec2 screenUV;
 uniform sampler2D tex;uniform sampler2D waterTex;uniform vec2 waterCover;uniform vec2 waterOffset;uniform float cameraZoom;uniform vec3 tint;uniform float light;uniform float depth;uniform float time;uniform float shadow;uniform float opacity;uniform float underwater;uniform float rangeNear;
@@ -51,7 +52,7 @@ void main(){
  vec3 pigment=c.rgb*tint*light;
  float surface=1.-underwater;
  float reflection=smoothstep(.17,.72,dot(water,vec3(.299,.587,.114)));
- float absorption=surface*(.13+depth*.29)+underwater*(.10+depth*.08+(1.-rangeNear)*.38);
+ float absorption=surface*(.13+depth*.29)+underwater*(.065+depth*.06+(1.-rangeNear)*.28);
  pigment=mix(pigment,water*tint*light,absorption);
  pigment*=mix(vec3(.75,.88,.82),vec3(.93,.98,.93),underwater);
  float caustic=pow(max(0.,sin(screenUV.x*91.+sin(screenUV.y*42.+time*.6))*sin(screenUV.y*104.+sin(screenUV.x*28.-time*.5))),6.);
@@ -72,7 +73,7 @@ function program(gl,vs,fs){const compile=(kind,src)=>{const s=gl.createShader(ki
 function texture(gl,im){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);return t;}
 function createGL(canvas,pond,atlas,extras={}){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:false});if(!gl)throw Error('WebGL unavailable');
- const pp=program(gl,vertex,pondFrag),fp=program(gl,fishVert,fishFrag),dp=program(gl,decorVert,decorFrag),pt=texture(gl,pond),ft=texture(gl,atlas),ut=texture(gl,extras.underwater||pond),st=texture(gl,extras.side||atlas),dt=extras.decor?texture(gl,extras.decor):null;
+ const pp=program(gl,vertex,pondFrag),fp=program(gl,fishVert,fishFrag),dp=program(gl,decorVert,decorFrag),pt=texture(gl,pond),ft=texture(gl,atlas),ut=texture(gl,extras.underwater||pond),st=texture(gl,extras.side||atlas),lt=texture(gl,extras.left||extras.side||atlas),dt=extras.decor?texture(gl,extras.decor):null;
  const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
  const mesh=gl.createBuffer(),coords=[];for(let i=0;i<=24;i++){const y=-1+i/12;coords.push(-1,y,1,y);}gl.bindBuffer(gl.ARRAY_BUFFER,mesh);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(coords),gl.STATIC_DRAW);
  const attrs=new Map([[pp,gl.getAttribLocation(pp,'a')],[fp,gl.getAttribLocation(fp,'a')],[dp,gl.getAttribLocation(dp,'a')]]);
@@ -85,11 +86,11 @@ function createGL(canvas,pond,atlas,extras={}){
  function fishPass(scene,side,opacity){if(opacity<.002)return;const {w,h,time,tint,light,fish,quality,reduced}=scene;bind(fp,mesh,side?st:ft);v2(fp,'viewport',w,h);v3(fp,'tint',tint);f(fp,'light',light);f(fp,'time',time);f(fp,'bend',reduced?.16:side?.63:1);f(fp,'opacity',opacity);f(fp,'underwater',side?1:0);const waterImage=side?(extras.underwater||pond):pond,ratio=waterImage.width/waterImage.height,aspect=w/h;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,side?ut:pt);gl.uniform1i(u(fp,'waterTex'),1);gl.activeTexture(gl.TEXTURE0);const overscan=side?1-Math.abs(scene.cameraDepth-.43)*.13:1;v2(fp,'waterCover',Math.min(1,aspect/ratio)*overscan,Math.min(1,ratio/aspect)*overscan);v2(fp,'waterOffset',side?.5:scene.camera.x,side?.5+(scene.cameraDepth-.43)*.055:scene.camera.y);f(fp,'cameraZoom',side?1:scene.zoom);
  order.length=0;for(const a of fish)order.push(a);if(side)order.sort((a,b)=>a.y-b.y);else order.sort((a,b)=>b.depth-a.depth);
  for(const a of order){const p=project(a,scene),len=fishLength(a,scene);if(p.x<-len||p.x>w+len||p.y<-len||p.y>h+len)continue;
- f(fp,'flatten',side?1:.72+a.y*.2);f(fp,'lengthPx',len);f(fp,'phase',a.phase);f(fp,'stroke',a.stroke??.82);f(fp,'turn',a.turn??0);f(fp,'index',a.sprite);f(fp,'depth',a.depth);f(fp,'rangeNear',underwaterNear(a));f(fp,'longitudinal',1);
+ f(fp,'flatten',side?1:.72+a.y*.2);f(fp,'lengthPx',len);f(fp,'phase',a.phase);f(fp,'stroke',a.stroke??.82);f(fp,'turn',a.turn??0);f(fp,'index',a.identity??a.sprite);f(fp,'grid',ID_COLS);f(fp,'depth',a.depth);f(fp,'rangeNear',underwaterNear(a));f(fp,'longitudinal',1);
  if(side){
    const pose=sidePose(a);f(fp,'longitudinal',pose.longitudinal);v2(fp,'pos',p.x,p.y);f(fp,'shadow',0);
-   // Stable horizontal silhouettes; blend only in the short head-on interval.
-   for(const facing of [-1,1]){const weight=facing===1?pose.mix:1-pose.mix;if(weight<.005)continue;f(fp,'opacity',opacity*weight);f(fp,'angle',facing*(Math.PI/2+pose.pitch));f(fp,'mirror',facing);gl.drawArrays(gl.TRIANGLE_STRIP,0,50);}
+   // Select one flank near head-on at minimum length, rather than double-exposing two fish.
+   for(const facing of [pose.mix>=.5?1:-1]){const weight=1;gl.bindTexture(gl.TEXTURE_2D,facing===1?st:lt);f(fp,'opacity',opacity*weight);f(fp,'angle',facing*(Math.PI/2+pose.pitch));f(fp,'mirror',facing);gl.drawArrays(gl.TRIANGLE_STRIP,0,50);}
  }else{
    f(fp,'angle',a.angle);f(fp,'mirror',1);f(fp,'opacity',opacity);
    if(quality!=='eco'){v2(fp,'pos',p.x+len*.035,p.y+len*.065);f(fp,'shadow',1);gl.drawArrays(gl.TRIANGLE_STRIP,0,50);}
@@ -100,7 +101,7 @@ function createGL(canvas,pond,atlas,extras={}){
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ut);gl.uniform1i(u(pp,'tex2'),1);gl.activeTexture(gl.TEXTURE0);
  v2(pp,'cover',Math.min(1,aspect/source),Math.min(1,source/aspect));v2(pp,'cover2',Math.min(1,aspect/under),Math.min(1,under/aspect));v2(pp,'offset',camera.x,camera.y);v3(pp,'tint',tint);f(pp,'time',time);f(pp,'light',light);f(pp,'intensity',reduced?0:quality==='eco'?.38:1);f(pp,'zoom',zoom);f(pp,'aspect',aspect);f(pp,'viewMix',m);f(pp,'depthCam',scene.cameraDepth??.43);
  for(let i=0;i<3;i++){const r=scene.ripples[scene.ripples.length-1-i];waves[i*3]=r?.x??0;waves[i*3+1]=r?.y??0;waves[i*3+2]=r?.age??3;}gl.uniform3fv(u(pp,'ripple[0]'),waves);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);paintDecor(scene,false);fishPass(scene,false,1-m);fishPass(scene,true,m);paintDecor(scene,true);
- },dispose(){gl.deleteBuffer(quad);gl.deleteBuffer(mesh);for(const t of [pt,ft,ut,st,dt])if(t)gl.deleteTexture(t);for(const p of [pp,fp,dp])gl.deleteProgram(p);gl.getExtension('WEBGL_lose_context')?.loseContext();}};
+ },dispose(){gl.deleteBuffer(quad);gl.deleteBuffer(mesh);for(const t of [pt,ft,ut,st,lt,dt])if(t)gl.deleteTexture(t);for(const p of [pp,fp,dp])gl.deleteProgram(p);gl.getExtension('WEBGL_lose_context')?.loseContext();}};
 }
 export const project=projection;
 export function fishLength(f,s){const m=s.viewMix??0;const surface=Math.min(s.w*.225,s.h*.23,170)*(.69+f.y*.48)*(1-f.depth*.26);
@@ -115,12 +116,13 @@ export function decorSize(d,s){const a=ASSETS.find(a=>a.id===d.kind);return Math
 function create2d(canvas,pond,atlas,extras={}){const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('Canvas unavailable');
  function bg(im,s,opacity,zoom=1,camera={x:.5,y:.5}){if(opacity<.002)return;const{w,h}=s,scale=Math.max(w/im.width,h/im.height)*zoom;ctx.globalAlpha=opacity;ctx.drawImage(im,w*.5-(camera.x-.5)*w*zoom-im.width*scale*.5,h*.5-(camera.y-.5)*h*zoom-im.height*scale*.5,im.width*scale,im.height*scale);ctx.globalAlpha=1;}
  function decorations(s,water){if(!extras.decor||!s.decor?.length)return;const im=extras.decor,cw=im.width/2,ch=im.height/2;for(const d of s.decor){const i=ASSETS.findIndex(a=>a.id===d.kind);if(i<0||ASSETS[i].water!==water)continue;const p=surfaceProjection(d,s),len=decorSize(d,s);ctx.save();ctx.globalAlpha=1-(s.viewMix??0);ctx.translate(p.x,p.y);ctx.rotate(d.rotation*Math.PI/180);ctx.drawImage(im,(i%2)*cw,Math.floor(i/2)*ch,cw,ch,-len*.5,-len*.5,len,len);ctx.restore();}}
- function koi(s,side,opacity){if(opacity<.002)return;const atex=side?(extras.side||atlas):atlas,sw=atex.width/5,group=[...s.fish].sort((a,b)=>side?a.y-b.y:b.depth-a.depth);
+ function koi(s,side,opacity){if(opacity<.002)return;const group=[...s.fish].sort((a,b)=>side?a.y-b.y:b.depth-a.depth);
  for(const a of group){const p=project(a,s),len=fishLength(a,s);if(p.x<-len||p.x>s.w+len||p.y<-len||p.y>s.h+len)continue;
- const pose=sidePose(a);const facingList=side?[-1,1]:[1];for(const facing of facingList){const weight=side?(facing===1?pose.mix:1-pose.mix):1;if(weight<.005)continue;
+ const pose=sidePose(a);const facingList=side?[pose.mix>=.5?1:-1]:[1];for(const facing of facingList){const weight=1;
+ const atex=side?(facing===1?extras.side:extras.left)||atlas:atlas,sw=atex.width/ID_COLS,sh=atex.height/ID_ROWS,idx=a.identity??a.sprite;
  ctx.save();ctx.translate(p.x,p.y);if(!side)ctx.scale(1,.72+a.y*.2);ctx.rotate(side?facing*(Math.PI/2+pose.pitch):a.angle);if(side)ctx.scale(facing,pose.longitudinal);
  ctx.globalAlpha=(side?.55+underwaterNear(a)*.35-a.depth*.08:.76-a.depth*.30)*opacity*weight;
- const slices=s.quality==='eco'?5:9;for(let i=0;i<slices;i++){const t=i/slices,dy=t*len-len*.5,dx=(Math.sin(a.phase-t*4.2)*Math.pow(Math.max(0,(t-.10)/.90),1.65)*.126*(a.stroke??.82)-(a.turn??0)*.020*t*t)*len*(s.reduced?.18:side?.65:1);ctx.drawImage(atex,a.sprite*sw,t*atex.height,sw,atex.height/slices,dx-len*.25,dy,len*.5,len/slices+1);}ctx.restore();
+ const slices=s.quality==='eco'?5:9;for(let i=0;i<slices;i++){const t=i/slices,dy=t*len-len*.5,dx=(Math.sin(a.phase-t*4.2)*Math.pow(Math.max(0,(t-.10)/.90),1.65)*.126*(a.stroke??.82)-(a.turn??0)*.020*t*t)*len*(s.reduced?.18:side?.65:1);ctx.drawImage(atex,(idx%ID_COLS)*sw,(Math.floor(idx/ID_COLS)+t)*sh,sw,sh/slices,dx-len*.25,dy,len*.5,len/slices+1);}ctx.restore();
  }}}
  return {kind:'Canvas 2D',draw(s){const {w,h,zoom,camera,tint,light}=s,m=s.viewMix??0;ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);if(m<.999)bg(pond,s,1,zoom,camera);bg(extras.underwater||pond,s,m>=.999?1:m,1/(1-Math.abs(s.cameraDepth-.43)*.13),{x:.5,y:.5+(s.cameraDepth-.43)*.055});if(light<1){ctx.fillStyle='rgba(0,10,18,'+Math.min(.45,1-light)+')';ctx.fillRect(0,0,w,h);}ctx.fillStyle=`rgba(${Math.round(tint[0]*30)},${Math.round(tint[1]*35)},${Math.round(tint[2]*60)},${light<.9?.25:.065})`;ctx.fillRect(0,0,w,h);decorations(s,false);koi(s,false,1-m);koi(s,true,m);decorations(s,true);},dispose(){}};}
 export function makeRenderer(canvas,pond,atlas,replaceCanvas,{force2D=false,extras={}}={}){if(force2D)return create2d(canvas,pond,atlas,extras);try{return createGL(canvas,pond,atlas,extras)}catch{const next=replaceCanvas();return create2d(next,pond,atlas,extras);}}
@@ -142,5 +144,5 @@ export function drawEffects(canvas,s){const wakes=surfaceWakes(s);const interact
  for(const r of s.ripples){if((s.viewMix??0)>.6)continue;const p=project(r,s),age=r.age,circle=(12+age*50)*s.zoom;c.strokeStyle=`rgba(220,240,224,${Math.max(0,(1-age/2.3)*.33)})`;c.lineWidth=1.2;c.beginPath();c.ellipse(p.x,p.y,circle,circle*.83,0,0,TAU);c.stroke();}
  for(const p of s.food){const q=project(p,s);const radius=2.5*s.zoom*(1-(p.depth??.22)*.35);c.globalAlpha=clamp(1-(p.age??0)/23,.20,1);c.fillStyle='#c8a36e';c.beginPath();c.arc(q.x,q.y,radius,0,TAU);c.fill();c.fillStyle='rgba(255,235,183,.55)';c.beginPath();c.arc(q.x-radius*.25,q.y-radius*.28,radius*.35,0,TAU);c.fill();c.globalAlpha=1;}
  if(s.decorSelection){const d=s.decor?.find(d=>d.id===s.decorSelection);if(d){const p=surfaceProjection(d,s),len=decorSize(d,s);c.strokeStyle='#f7d99b';c.lineWidth=1.5;c.setLineDash([5,4]);c.beginPath();c.ellipse(p.x,p.y,len*.43,len*.28,0,0,TAU);c.stroke();c.setLineDash([]);}}
- if(s.selected){const f=s.fish.find(f=>f.id===s.selected);if(f){const p=project(f,s);c.save();c.translate(p.x,p.y);c.rotate((s.viewMix??0)>.5?f.sideAngle:f.angle);c.strokeStyle='rgba(237,220,174,.8)';c.lineWidth=1;c.beginPath();c.ellipse(0,0,fishLength(f,s)*.32,fishLength(f,s)*.56,0,0,TAU);c.stroke();c.restore();}}
+ if(s.selected&&!s.followed){const f=s.fish.find(f=>f.id===s.selected);if(f){const p=project(f,s);c.save();c.translate(p.x,p.y);c.rotate((s.viewMix??0)>.5?f.sideAngle:f.angle);c.strokeStyle='rgba(237,220,174,.8)';c.lineWidth=1;c.beginPath();c.ellipse(0,0,fishLength(f,s)*.32,fishLength(f,s)*.56,0,0,TAU);c.stroke();c.restore();}}
 }

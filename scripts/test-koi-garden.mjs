@@ -103,3 +103,11 @@ for(const aspect of [1.8,1.33,.55]){
  assert(consumed>=2,'feeding reachability '+aspect+' '+consumed);console.log('Living Water feeding simulation:',aspect,consumed,'of 4 consumed');
 }
 console.log('Living Water: assignment, sinking, depth, wake caps, companion interpolation passed.');
+// Identity remains stable across simulation, rename, and view. Each fish gets
+// its own atlas cell and a deterministic shared, monotonic skin coordinate.
+const {identitySpec,identitySlot,identityY,identityBackground}=await import('../src/features/koi-garden/identity.mjs');
+const ids=makeSchool();assert.equal(new Set(ids.map(f=>f.identity)).size,16);
+assert.equal(new Set(ids.map(f=>identityBackground(f.identity))).size,16);
+for(const f of ids){const s=identitySpec(f.identity,f.sprite);assert.deepEqual(s,identitySpec(f.identity,f.sprite));assert.equal(identityY(0,s),0);assert(Math.abs(identityY(1,s)-1)<1e-8);let prev=-1;for(let i=0;i<=100;i++){const v=identityY(i/100,s);assert(v>prev);prev=v;}const cell=identitySlot(f.identity);assert(cell.column>=0&&cell.column<4&&cell.row>=0&&cell.row<4);}
+assert.equal(new Set(ids.map(f=>JSON.stringify(identitySpec(f.identity,f.sprite)))).size,16);
+console.log('Koi Identity: stable 16 cells, deterministic common skin mapping, monotonic anatomy coordinates passed.');

@@ -62,7 +62,7 @@ function chooseWaypoint(f){
 }
 export function makeSchool(){return FISH.map(([id,name,variety,trait,sprite,size],i)=>{
  const theta=i*2.399963,r=.16+.80*Math.sqrt((i+.5)/FISH.length);
- const f={id,name,variety,trait,sprite,size,baseSize:size,targetSize:size,satiety:0,affinity:0,personality:i%5,energy:1,x:CX+Math.cos(theta)*RX*r,y:CY+Math.sin(theta)*RY*r,angle:(theta+Math.PI/2)%TAU,phase:i*1.47,speed:.035+hash(i+1)*.022,depth:.18+hash(i+80)*.58,targetDepth:.34,sideAngle:Math.PI/2,sideFacing:1,sideDirection:Math.sin((theta+Math.PI/2)%TAU),feedingSpot:null,wander:i*.77,seed:i+1,leg:0,remaining:0,v:.04,turn:0,stroke:.82};chooseWaypoint(f);return f;
+ const f={id,name,variety,trait,sprite,identity:i,size,baseSize:size,targetSize:size,satiety:0,affinity:0,personality:i%5,energy:1,x:CX+Math.cos(theta)*RX*r,y:CY+Math.sin(theta)*RY*r,angle:(theta+Math.PI/2)%TAU,phase:i*1.47,speed:.035+hash(i+1)*.022,depth:.18+hash(i+80)*.58,targetDepth:.34,sideAngle:Math.PI/2,sideFacing:1,sideDirection:Math.sin((theta+Math.PI/2)%TAU),feedingSpot:null,wander:i*.77,seed:i+1,leg:0,remaining:0,v:.04,turn:0,stroke:.82};chooseWaypoint(f);return f;
 });}
 // Greedy feeding assignments with at most two responders per pellet. Stable
 // preference prevents fish switching between nearly identical pellets each frame.

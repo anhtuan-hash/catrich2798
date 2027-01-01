@@ -63,7 +63,7 @@ export function underwaterProjection(f,s){
 // than rotating a flat fish image through 180 degrees.
 export function sidePose(f){
  const direction=bound(f.sideDirection??Math.sin(f.angle??0),-1,1),blend=bound((direction+.24)/.48,0,1),mix=blend*blend*(3-2*blend);
- return{mix,longitudinal:.61+.39*Math.pow(Math.abs(direction),.68),pitch:bound(((f.targetDepth??.43)-(f.depth??.43))*.26,-.12,.12)};
+ return{mix,longitudinal:.38+.62*Math.pow(Math.abs(direction),.58),pitch:bound(((f.targetDepth??.43)-(f.depth??.43))*.26,-.12,.12)};
 }
 export function projection(f,s){
  const a=surfaceProjection(f,s),b=underwaterProjection(f,s),m=bound(s.viewMix??0,0,1);
