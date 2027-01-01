@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Brian OS keyboard QA</title></head><body>
+<button id="outside">Workspace</button><input id="input" aria-label="Input"><div id="rich" contenteditable="true" role="textbox" aria-label="Rich editor">Text</div>
+<dialog id="modal"><button id="dialogButton">Modal action</button></dialog>
+<output id="count">0</output>
+<script type="module">
+import {installBrianOSShortcut} from '../../src/features/brian-os/shortcut.mjs';
+let count=0;
+const remove=installBrianOSShortcut(window,()=>{document.querySelector('#count').textContent=String(++count)});
+window.testShortcut={openModal:()=>document.querySelector('#modal').showModal(),closeModal:()=>document.querySelector('#modal').close(),remove};
+</script>
+</body></html>

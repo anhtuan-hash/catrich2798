@@ -69,6 +69,8 @@ import { installPwaEventCapture, registerBrianPwa } from './utils/pwa.js';
 import { APP_VERSION } from './config/version.js';
 import { isAdminRole } from './utils/roles.js';
 import { canUseBrianOS } from './features/brian-os/access.mjs';
+import { installBrianOSShortcut } from './features/brian-os/shortcut.mjs';
+import { launchRoute } from './utils/navigation.js';
 import { canUseKoiGarden } from './features/koi-garden/access.mjs';
 import { useGlobalChromeSettings } from './utils/globalChromeSettings.js';
 import { isAppHiddenForUser, useAppVisibility } from './utils/appVisibility.js';
@@ -505,6 +507,16 @@ function App() {
     currentRoute,
     selectedTool,
   )));
+
+  // Same account, host and visibility guard as the actual protected route.
+  const brianOSShortcutAllowed = authReady && visibilityReady && canUseBrianOS(currentUser)
+    && !isAppHiddenForUser(appVisibility.snapshot, currentUser, visibilityIdForRoute('brian-os'));
+  useEffect(() => {
+    if (!brianOSShortcutAllowed) return;
+    return installBrianOSShortcut(window, () => {
+      if (currentRoute !== 'brian-os') launchRoute({ target: '#/brian-os', label: 'BRIAN OS' });
+    });
+  }, [brianOSShortcutAllowed, currentRoute]);
 
   useEffect(() => {
     if (authReady && mainGuestBlocked) {

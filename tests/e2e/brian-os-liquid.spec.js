@@ -169,3 +169,19 @@ test('Brian OS 2.0 does not expose hidden source data or commands',async({page})
  await page.keyboard.press('Escape');await page.locator('.bos-avatar').click();await page.getByRole('button',{name:'Liquid Intelligence',exact:true}).click();
  await page.getByRole('checkbox',{name:/Chế độ riêng tư/}).check();await page.keyboard.press('Escape');await page.locator('.bos-v2-launch').click();await expect(center).toContainText('Đang bật chế độ riêng tư');
 });
+
+test('Brian OS global keyboard entry supports Windows and Mac without taking over editing or modals',async({page})=>{
+ await page.goto('/tests/fixtures/brian-os-shortcut.html');
+ await page.waitForFunction(()=>!!window.testShortcut);
+ const count=page.locator('#count');
+ await page.locator('#outside').focus();
+ await page.keyboard.press('Control+b');await expect(count).toHaveText('1');
+ await page.keyboard.press('Meta+b');await expect(count).toHaveText('2');
+ await page.keyboard.press('Control+Shift+b');await expect(count).toHaveText('2');
+ await page.locator('#input').focus();await page.keyboard.press('Control+b');await expect(count).toHaveText('2');
+ await page.locator('#rich').focus();await page.keyboard.press('Meta+b');await expect(count).toHaveText('2');
+ await page.evaluate(()=>window.testShortcut.openModal());await page.locator('#dialogButton').focus();
+ await page.keyboard.press('Control+b');await expect(count).toHaveText('2');
+ await page.evaluate(()=>window.testShortcut.closeModal());await page.locator('#outside').focus();await page.keyboard.press('Control+b');await expect(count).toHaveText('3');
+ await page.evaluate(()=>window.testShortcut.remove());await page.keyboard.press('Control+b');await expect(count).toHaveText('3');
+});
