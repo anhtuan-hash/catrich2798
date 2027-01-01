@@ -1,54 +1,110 @@
 export const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const random=(min,max,rng)=>min+(max-min)*rng();
-export function createMotion({x=.72,y=.84}={}){
- return {x,y,tx:x,ty:y,vx:0,vy:0,facing:-1,phase:0,clock:0,pose:'idle',order:null,prop:null,idleFor:1.5,completed:null,attention:0}
-}
-export function limits(w,h){
+export function catSize(w,h,y=.82){
  const mobile=w/h<1.6;
- return {minX:mobile?.22:.39,maxX:mobile?.78:.87,minY:.72,maxY:.88}
+ const depth=clamp(.93+(y-.72)*.78,.92,1.10);
+ return Math.min(h*(mobile?.60:.76),w*(mobile?.75:.32))*depth;
+}
+export function createMotion({x=.72,y=.82}={}){
+ return {x,y,tx:x,ty:y,vx:0,vy:0,facing:-1,turn:1,heading:-1,phase:0,gait:0,tailPhase:0,tailPower:.28,clock:0,pose:'idle',idleKind:'sit',order:null,prop:null,idleFor:2.4,completed:null,attention:0,attendX:null,scene:'veranda',poseTime:0}
+}
+export function limits(w,h,scene='veranda'){
+ const mobile=w/h<1.6,edge=catSize(w,h)*.49/w+.025;
+ return {minX:mobile?Math.max(.24,edge):Math.max(.39,edge),maxX:mobile?Math.min(.76,1-edge):Math.min(.87,1-edge),minY:scene==='pond'?.80:mobile?.72:.74,maxY:mobile?.82:.88,reach:catSize(w,h)*.32/w}
 }
 export function target(s,x,y,b){s.tx=clamp(x,b.minX,b.maxX);s.ty=clamp(y,b.minY,b.maxY)}
-export function command(s,type,b,{x,y}={}){
- s.completed=null;s.clock=0;s.idleFor=0;
- if(type==='pet'){s.order={type,stage:'act',remaining:2.4};s.tx=s.x;s.ty=s.y;s.vx=s.vy=0;s.pose='pet';s.prop=null;return}
- const px=clamp(Number.isFinite(x)?x:s.x+(s.x>(b.minX+b.maxX)/2?-.23:.23),b.minX,b.maxX),py=clamp(Number.isFinite(y)?y:s.y,b.minY,b.maxY);
- s.order={type,stage:'approach',remaining:type==='feed'?3.8:4.3};
- s.prop=type==='feed'||type==='play'?{type,x:px,y:py}:null;
- const offset=s.prop?(px<s.x? .075:-.075):0;
- target(s,px+offset,py,b);s.pose='walk';
+function pose(s,p){if(s.pose!==p){s.pose=p;s.poseTime=0}}
+export function attend(s,x){
+ if(s.order||s.pose==='walk')return false;
+ s.attention=1.85;s.attendX=x;s.idleFor=Math.max(s.idleFor,2.3);
+ return true;
 }
+function approachProp(s,b){
+ const q=s.prop;const dir=q.x<s.x?-1:1;switchHeading(s,dir);
+ target(s,q.x-dir*(b.reach||.075),q.y,b);
+}
+export function command(s,type,b,{x,y}={}){
+ s.completed=null;s.clock=0;s.idleFor=0;s.attention=0;
+ if(type==='pet'){
+  s.order={type,stage:'act',remaining:2.8};s.tx=s.x;s.ty=s.y;s.vx=s.vy=0;pose(s,'pet');s.phase=0;s.prop=null;return
+ }
+ const px=clamp(Number.isFinite(x)?x:s.x+(s.x>(b.minX+b.maxX)/2?-.23:.23),b.minX,b.maxX),py=clamp(Number.isFinite(y)?y:s.y,b.minY,b.maxY);
+ s.order={type,stage:'approach',remaining:type==='feed'?4.2:2.1,bats:0};
+ s.prop=type==='feed'||type==='play'?{type,x:px,y:py,bob:0,spin:0,roll:null}:null;
+ if(s.prop)approachProp(s,b);else target(s,px,py,b);
+ pose(s,'walk');
+}
+function finish(s,type){s.completed=type;s.order=null;s.prop=null;pose(s,'idle');s.idleKind='sit';s.idleFor=2.6;s.phase=0;}
+function switchHeading(s,dir){if(s.heading!==dir){s.heading=dir;s.turn=0}}
 export function advance(s,delta,w,h,{reduced=false,rng=Math.random}={}){
- const dt=clamp(delta,0,.08),b=limits(w,h);s.clock+=dt;s.x=clamp(s.x,b.minX,b.maxX);s.y=clamp(s.y,b.minY,b.maxY);target(s,s.tx,s.ty,b);
+ const dt=clamp(delta,0,.08),b=limits(w,h,s.scene);s.clock+=dt;s.poseTime+=dt;
+ s.x=clamp(s.x,b.minX,b.maxX);s.y=clamp(s.y,b.minY,b.maxY);target(s,s.tx,s.ty,b);
+ s.attention=Math.max(0,s.attention-dt);
+ s.turn=Math.min(1,s.turn+dt*5);if(s.turn>=.48)s.facing=s.heading;
+ const targetTail=s.pose==='play'?.78:s.pose==='walk'?.42:s.pose==='pet'?.55:s.attention>0?.65:.27;
+ s.tailPower+=(targetTail-s.tailPower)*(1-Math.exp(-dt*3));
+ s.tailPhase+=dt*(s.pose==='play'?2.8:s.pose==='walk'?1.65:s.attention>0?1.9:.83);
+ if(s.order?.stage==='roll'){
+  const q=s.prop,r=q.roll;r.elapsed+=dt;const u=clamp(r.elapsed/.8,0,1),ease=1-(1-u)**3;
+  q.x=r.from+(r.to-r.from)*ease;q.bob=Math.sin(u*Math.PI)*.055;q.spin+=dt*10;
+  if(u===1){q.roll=null;q.bob=0;s.order.stage='approach';approachProp(s,b);pose(s,'walk')}
+  return s;
+ }
  if(s.order?.stage==='act'){
   s.vx=s.vy=0;s.phase+=dt;s.order.remaining-=dt;
-  if(s.order.type==='play'&&s.prop){s.prop.bob=Math.max(0,Math.sin(s.phase*5))*.016;s.prop.spin=(s.prop.spin||0)+dt*2.4}
-  if(s.order.remaining<=0){s.completed=s.order.type;s.order=null;s.prop=null;s.pose='idle';s.idleFor=1.8}
-  return s
+  if(s.order.type==='play'&&s.prop){s.prop.bob=Math.max(0,Math.sin(s.phase*7))*.009;s.prop.spin+=dt*.8}
+  if(s.order.remaining<=0){
+   if(s.order.type==='play'&&s.order.bats<2){
+    const q=s.prop;let direction=s.facing;
+    let end=clamp(q.x+direction*.15,b.minX,b.maxX);
+    if(Math.abs(end-q.x)<.065)end=clamp(q.x-direction*.17,b.minX,b.maxX);
+    q.roll={from:q.x,to:end,elapsed:0};s.order.bats++;s.order.stage='roll';s.order.remaining=1.8;pose(s,'play');
+   }else finish(s,s.order.type);
+  }
+  return s;
  }
- let dx=(s.tx-s.x)*w,dy=(s.ty-s.y)*h,dist=Math.hypot(dx,dy);
- if(dist<3.5){
+ const dx=(s.tx-s.x)*w,dy=(s.ty-s.y)*h,dist=Math.hypot(dx,dy);
+ const currentSpeed=Math.hypot(s.vx,s.vy);
+ if(dist<3.2&&currentSpeed<h*.15){
   s.vx=s.vy=0;s.x=s.tx;s.y=s.ty;
   if(s.order?.stage==='approach'){
-   if(s.order.type==='call'){s.completed='call';s.order=null;s.idleFor=2.2;s.pose='idle';return s}
-   if(s.prop)s.facing=s.prop.x<s.x?-1:1;
-   s.order.stage='act';s.pose=s.order.type;s.phase=0;return s
+   if(s.order.type==='call'){finish(s,'call');return s}
+   if(s.prop)switchHeading(s,s.prop.x<s.x?-1:1);
+   s.order.stage='act';pose(s,s.order.type);s.phase=0;return s
   }
-  s.pose='idle';s.phase+=dt;s.idleFor-=dt;
-  if(!reduced&&s.idleFor<=0){target(s,random(b.minX,b.maxX,rng),random(b.minY,b.maxY,rng),b);s.idleFor=random(2.6,5,rng)}
-  return s
+  if(s.pose!=='idle'){pose(s,'idle');s.idleKind='stand';s.phase=0}
+  s.phase+=dt;s.idleFor-=dt;
+  if(s.attention>0&&s.attendX!==null&&Math.abs(s.attendX-s.x)>.045)switchHeading(s,s.attendX<s.x?-1:1);
+  if(s.poseTime>2.1)s.idleKind='sit';
+  if(!reduced&&s.idleFor<=0&&s.attention===0){
+   target(s,random(b.minX,b.maxX,rng),random(b.minY,b.maxY,rng),b);s.idleFor=random(3.8,7,rng);s.idleKind='stand';
+  }
+  return s;
  }
- const speed=Math.min(h*.42,dist*2.7+12),ix=dx/dist*speed,iy=dy/dist*speed,k=1-Math.exp(-dt*12);
- s.vx+=(ix-s.vx)*k;s.vy+=(iy-s.vy)*k;
- const stepX=clamp(s.vx*dt,-Math.abs(dx),Math.abs(dx)),stepY=clamp(s.vy*dt,-Math.abs(dy),Math.abs(dy));
- s.x=clamp(s.x+stepX/w,b.minX,b.maxX);s.y=clamp(s.y+stepY/h,b.minY,b.maxY);
- if(Math.abs(s.vx)>7)s.facing=s.vx<0?-1:1;
- s.phase+=dt*Math.max(.55,Math.hypot(s.vx,s.vy)/(h*.42));s.pose='walk';
- return s
+ const maxSpeed=h*(s.order?.type==='play'?.57:s.order?.type==='call'?.49:.34),accel=h*1.7;
+ const speed=Math.min(maxSpeed,Math.sqrt(Math.max(0,2*accel*dist)))*Math.min(1,dist/12+.32);
+ const ix=dist?dx/dist*speed:0,iy=dist?dy/dist*speed:0;
+ const avx=ix-s.vx,avy=iy-s.vy,mag=Math.hypot(avx,avy),gain=Math.min(1,accel*dt/Math.max(.001,mag));
+ s.vx+=avx*gain;s.vy+=avy*gain;
+ let mx=s.vx*dt,my=s.vy*dt;
+ if(Math.abs(mx)>Math.abs(dx)&&Math.sign(mx)===Math.sign(dx)){mx=dx;s.vx=0}
+ if(Math.abs(my)>Math.abs(dy)&&Math.sign(my)===Math.sign(dy)){my=dy;s.vy=0}
+ s.x=clamp(s.x+mx/w,b.minX,b.maxX);s.y=clamp(s.y+my/h,b.minY,b.maxY);
+ if(Math.abs(s.vx)>h*.035)switchHeading(s,s.vx<0?-1:1);
+ s.gait+=Math.hypot(mx,my)/Math.max(24,catSize(w,h,s.y)*.42);
+ s.phase+=dt;pose(s,'walk');return s
 }
-export function spriteFrame(s,reduced=false){
- if(s.pose==='walk')return reduced?0:Math.floor(s.phase*10)%8;
- if(s.pose==='feed')return 12+(reduced?0:Math.floor(s.phase*3)%2);
- if(s.pose==='play')return 14+(reduced?0:Math.floor(s.phase*3.8)%2);
- if(s.pose==='pet')return 10;
- return reduced?9:s.phase%12>10.7?11:s.phase%8>6.7&&s.phase%8<7.4?10:s.phase%8>3?9:8;
+export function spriteSample(s,reduced=false){
+ if(s.pose==='walk'){
+  const f=s.gait*8,idx=Math.floor(f)%8;
+  return {atlas:'walk',frame:reduced?0:idx,next:(idx+1)%8,mix:reduced?0:clamp((f%1-.73)/.27,0,1)*.36}
+ }
+ if(s.pose==='feed'){const f=s.phase*2.8;return {atlas:'walk',frame:12+(reduced?0:Math.floor(f)%2),mix:0}}
+ if(s.pose==='play'){const f=s.phase*4.8;return {atlas:'walk',frame:14+(reduced?0:Math.floor(f)%2),mix:0}}
+ if(s.pose==='pet')return {atlas:'idle',frame:reduced?6:Math.floor(s.tailPhase*4)%8,mix:0};
+ const base=s.idleKind==='stand'?8:0;
+ const f=s.tailPhase*4,idx=Math.floor(f)%8;
+ if(!reduced&&s.idleKind==='sit'&&s.poseTime>9&&s.poseTime<10.1)return {atlas:'walk',frame:11,mix:0}
+ return {atlas:'idle',frame:base+(reduced?0:idx),next:base+(idx+1)%8,mix:reduced?0:clamp((f%1-.65)/.35,0,1)*.24};
 }
+export const spriteFrame=(s,reduced=false)=>spriteSample(s,reduced).frame;
