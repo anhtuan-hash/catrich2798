@@ -1,0 +1,11 @@
+# Brian OS V3 – release-test maintenance
+
+No production JS/JSX/CSS, assets, permissions, SQL, or API behavior is changed by this test-maintenance patch.
+
+- Historical `scripts/smoke-test.mjs` is preserved byte for byte. Its `npm run test:legacy-smoke` entry is **diagnostic only**, and is known to fail on 16 references to obsolete paths (e.g. the intentionally removed specialized engine). Its old static markup expectations are not represented as passed.
+- The default `npm test` executes `scripts/smoke-test-current.mjs`, retaining behavioral fixtures for parsing, Question Bank export, conduct lifecycle, school calendar, audit trail, lock password rotation, and launcher preferences. The Week 0 policy is explicitly loaded and tested (43 standard/47 Grade 12 average weeks). Reopen/reset now assert rejection without a reason and exercise audited reasons with synthetic records.
+- Maintained release contracts cover retired-module and AI removal, auth, canonical roles, public routes, account scope, homeroom reconciliation, TKB navigation, cache and storage privacy/authorization, signed requests, Egress, and existing E2E contracts. The existing 84 build test commands are preserved. Board brand and authenticated chrome regex are updated to the current baseline while preserving all other assertions.
+- The historical linked-app-launcher audit expected a mount no longer present on the current baseline, and the historical content-app-removal audit expected two paths that no longer exist (the assessment route uses QuestionBank; Content Ecosystem is intentionally unavailable). These remain visible in their own scripts; they are not represented as passed.
+- Current local test success is not equivalent to full live E2E coverage or exact measured per-action Supabase billed bytes. Release approval requires independent staging, privacy/access tests, and usage verification. No tests create or delete production rows.
+
+- The historical budget expected retired WorksheetFactory chunks and an obsolete index chunk name. The current budget measures the main CSS/JS raw and gzip growth against the reproducibly built production baseline (maximum +1%), lazy V3 chunks, responsive backgrounds, and absence from entry HTML. The absolute 1.5 MB historical CSS target remains an acknowledged debt; `npm run audit:budget:legacy` remains available.

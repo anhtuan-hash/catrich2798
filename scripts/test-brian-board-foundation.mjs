@@ -101,7 +101,7 @@ assert.match(script,/BroadcastChannel/);
 assert.match(script,/createElementNS/);
 assert.match(script,/textContent/);
 assert.ok(!script.includes('innerHTML'),'Student viewer should not inject untrusted HTML');
-assert.match(html,/BRIAN BOARD/);
+assert.match(html,/<span class="brand">AUGUSTVERSE BOARD · STUDENT VIEW<\/span>/);
 const cloud=read('boardCloud.js');
 assert.match(cloud,/auth.getUser/);
 assert.match(cloud,/owner_id/);
