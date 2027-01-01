@@ -1,0 +1,7 @@
+/* Only the embedded Dashboard instance; standalone Koi Garden is unchanged. */
+.dashboard-koi-section{display:block;width:100%;min-width:0;margin:0;padding:0;isolation:isolate}
+.dashboard-koi-section .dashboard-koi-placeholder{height:min(850px,calc(100dvh - 90px));min-height:520px;width:100%;border-radius:16px;background:#0b211d;color:#f5ecd7;display:grid;place-items:center;text-align:center;font:500 14px/1.45 system-ui,sans-serif}
+.dashboard-koi-section .dashboard-koi-placeholder button{padding:12px 20px;border:1px solid #c6b08a;border-radius:999px;background:#c6b08a;color:#132923;font:600 14px/1.4 system-ui,sans-serif;cursor:pointer}
+.dashboard-koi-section .dashboard-koi-placeholder button:focus-visible{outline:2px solid #f5ecd7;outline-offset:4px}
+.bk-dashboard-embedded .bk-back svg{transform:rotate(180deg)}
+@media(max-width:700px){.dashboard-koi-section .dashboard-koi-placeholder{min-height:560px;height:calc(100dvh - 92px);border-radius:9px}}
