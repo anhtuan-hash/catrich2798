@@ -9,3 +9,7 @@ const holidays={2027:{tet:'2-6',mid:'9-15'}};
 export function seasonal(date){const p=hueTime(date),ids=[];const h=holidays[p.year];if(h?.tet===p.month+'-'+p.day)ids.push('tet');if(h?.mid===p.month+'-'+p.day)ids.push('mid-autumn');if(p.month===11&&p.day===20)ids.push('teachers');if((p.hour===11&&p.minute===11)||(p.hour===22&&p.minute===22))ids.push('clock');return ids;}
 export function artZone(kind,x,y,night=false){if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>1||y<0||y>1)return null;if(kind==='city'){if(x<.59)return null;if(y<.25)return 'sun';if(y<.51)return x>.83?'petals':night?'palace-lanterns':'cranes';return 'emperor';}if(kind==='river'){if(x<.48)return null;if(y<.28)return x>.78?'sunset':'rain';if(y<.59)return 'bell';return x>.75?'wish':'boat';}return null;}
 export function anchorFor(id){const e=eggs.find(x=>x.id===id);if(!e)return null;if(e.chapter===0)return '.editorial-hero.av-hue-panorama';if(e.chapter===1)return '.pek-title-group';if(e.chapter===2)return '.lw-world';if(id==='royal-avatar')return '.av-panorama-avatar';return null;}
+
+
+// Option + Shift on macOS may change event.key (e.g. Ó); identify the physical H key.
+export function isHeritageShortcut(e){return !e.defaultPrevented&&!e.repeat&&!e.isComposing&&e.altKey&&e.shiftKey&&!e.ctrlKey&&!e.metaKey&&(e.code==='KeyH'||((!e.code||e.code==='Unidentified')&&String(e.key||'').toLowerCase()==='h'))&&!e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])');}
