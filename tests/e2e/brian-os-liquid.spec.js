@@ -72,3 +72,17 @@ test('greeting uses account identity, light font and fits narrow screens',async(
  await page.goto(fixture+'?theme=liquid&user=second&name='+encodeURIComponent('Trần Văn Bình'));
  await expect(heading).toHaveText('Chào Trần Văn Bình.');
 });
+
+for (const theme of ['hue','liquid','liquid-night']) {
+ test(`regional font overrides only Brian OS in ${theme}`, async ({page}) => {
+  await page.goto(fixture+'?theme='+theme+'&font=be-vietnam-pro');
+  await expect(page.locator('html')).toHaveAttribute('data-font-region-brian-os','be-vietnam-pro');
+  for (const selector of ['.bos-greeting h1','.bos-nav button','.bos-widget-heading h2','.bos-dock button span']) {
+   await expect(page.locator(selector).first()).toHaveCSS('font-family',/Be Vietnam Pro/);
+  }
+  await expect(page.locator('[data-font-probe]')).not.toHaveCSS('font-family',/Be Vietnam Pro/);
+  await page.goto(fixture+'?theme='+theme+'&font=inherit');
+  await expect(page.locator('html')).not.toHaveAttribute('data-font-region-brian-os', /.+/);
+  await expect(page.locator('.bos-greeting h1')).not.toHaveCSS('font-family',/Be Vietnam Pro/);
+ });
+}

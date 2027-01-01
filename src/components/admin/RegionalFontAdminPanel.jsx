@@ -304,8 +304,8 @@ export default function RegionalFontAdminPanel({ currentUser, language = 'vi', o
           <span className="eyebrow">{vi ? 'Typography theo khu vực' : 'Regional typography'}</span>
           <h3 id="regional-font-admin-title">{vi ? 'Mỗi khu vực có thể dùng font riêng' : 'Give every region its own font'}</h3>
           <p>{vi
-            ? 'Mỗi thẻ bên dưới có bộ chọn font, cỡ chữ và nút tải font cá nhân độc lập. Mọi khu vực đều xem thử trực tiếp trước khi lưu.'
-            : 'Every card has its own font selector, text size and custom upload with live preview before saving.'}</p>
+            ? 'Mỗi thẻ có bộ chọn font và tải font cá nhân độc lập. Cỡ chữ có thể tùy chỉnh ở các khu vực phù hợp; Brian OS giữ tỷ lệ chữ riêng. Xem thử trước khi lưu.'
+            : 'Every card has its own font selector and custom upload. Text size can be adjusted where appropriate; Brian OS retains its own type scale. Preview before saving.'}</p>
         </div>
         <div className="regional-font-admin__head-status">
           <span className="regional-font-admin__live"><i />{vi ? 'Xem thử trực tiếp' : 'Live preview'}</span>
@@ -330,7 +330,7 @@ export default function RegionalFontAdminPanel({ currentUser, language = 'vi', o
           const fontSizeCustomized = Boolean(regionFontSize);
           const regionCustomized = choice !== 'inherit' || fontSizeCustomized;
           return (
-            <article key={region.id} className={`regional-font-card ${regionCustomized ? 'is-customized' : ''} ${customActive ? 'has-custom-font' : ''}`}>
+            <article key={region.id} data-region-id={region.id} className={`regional-font-card ${regionCustomized ? 'is-customized' : ''} ${customActive ? 'has-custom-font' : ''}`}>
               <div className="regional-font-card__title">
                 <div>
                   <strong>{vi ? region.labelVi : region.label}</strong>
@@ -343,14 +343,14 @@ export default function RegionalFontAdminPanel({ currentUser, language = 'vi', o
                 ) : fontSizeCustomized ? (
                   <span className="is-font-size">{vi ? 'Cỡ chữ riêng' : 'Custom size'}</span>
                 ) : (
-                  <span className="is-inherit">{vi ? 'Kế thừa' : 'Inherit'}</span>
+                  <span className="is-inherit">{region.familyOnly ? (vi ? 'Mặc định' : 'Default') : (vi ? 'Kế thừa' : 'Inherit')}</span>
                 )}
               </div>
 
               <label className="regional-font-card__select">
                 <span>{vi ? 'Font chữ' : 'Font family'}</span>
                 <select value={choice} onChange={(event) => setRegionChoice(region.id, event.target.value)}>
-                  <option value="inherit">{vi ? 'Kế thừa font toàn hệ thống' : 'Inherit global font'}</option>
+                  <option value="inherit">{region.familyOnly ? (vi ? 'Mặc định Brian OS' : 'Brian OS default') : (vi ? 'Kế thừa font toàn hệ thống' : 'Inherit global font')}</option>
                   {REGION_FONT_OPTIONS.map((font) => (
                     <option key={font.id} value={font.id}>{font.label}</option>
                   ))}
@@ -368,7 +368,7 @@ export default function RegionalFontAdminPanel({ currentUser, language = 'vi', o
                 {region.sample}
               </div>
 
-              <div className={`regional-font-card__font-size ${fontSizeCustomized ? 'is-active' : ''}`}>
+              {!region.familyOnly && <div className={`regional-font-card__font-size ${fontSizeCustomized ? 'is-active' : ''}`}>
                 <div className="regional-font-card__font-size-head">
                   <div>
                     <strong>{vi ? `Cỡ chữ · ${region.labelVi}` : `${region.label} text size`}</strong>
@@ -412,7 +412,7 @@ export default function RegionalFontAdminPanel({ currentUser, language = 'vi', o
                     {vi ? 'Mặc định' : 'Default'}
                   </button>
                 </div>
-              </div>
+              </div>}
 
               <div className={`regional-font-card__custom-upload ${customActive ? 'is-active' : ''}`}>
                 <div className="regional-font-card__custom-head">
@@ -463,7 +463,7 @@ export default function RegionalFontAdminPanel({ currentUser, language = 'vi', o
 
               {regionCustomized ? (
                 <button type="button" className="regional-font-card__reset" onClick={() => resetRegion(region.id)}>
-                  {vi ? 'Khôi phục kế thừa & mặc định' : 'Restore inheritance & default'}
+                  {region.familyOnly ? (vi ? 'Khôi phục font mặc định' : 'Restore default font') : (vi ? 'Khôi phục kế thừa & mặc định' : 'Restore inheritance & default')}
                 </button>
               ) : null}
             </article>

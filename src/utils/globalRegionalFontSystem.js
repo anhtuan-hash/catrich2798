@@ -52,6 +52,7 @@ export const GLOBAL_FONT_REGIONS = Object.freeze([
   { id: 'controls', labelVi: 'Nút & biểu mẫu', label: 'Controls & forms', descriptionVi: 'Button, input, select, textarea, tab và control tương tác.', description: 'Buttons, inputs, selects, textareas, tabs and interactive controls.', sample: 'Làm mới · Lưu thay đổi · Tìm kiếm' },
   { id: 'data', labelVi: 'Bảng & dữ liệu', label: 'Tables & data', descriptionVi: 'Bảng, số liệu, thống kê, metadata và các vùng dữ liệu dày.', description: 'Tables, metrics, statistics, metadata and dense data surfaces.', sample: '12.6 · 28 học sinh · 97.5%' },
   { id: 'dashboard', labelVi: 'Dashboard', label: 'Dashboard', descriptionVi: 'Font nền riêng cho toàn bộ khu vực Dashboard; các mục semantic tùy chỉnh vẫn được ưu tiên.', description: 'Route-level Dashboard font; semantic overrides can still take priority.', sample: 'Dashboard · Tổng quan hôm nay' },
+  { id: 'brianOs', familyOnly: true, labelVi: 'Brian OS · Không gian làm việc', label: 'Brian OS workspace', descriptionVi: 'Font riêng cho lời chào, điều hướng, thẻ kính, lịch, Dynamic Hub và dock trong Huế, Liquid Dimension và Liquid Night.', description: 'Font for greetings, navigation, glass cards, calendar, Dynamic Hub and dock in Hue, Liquid Dimension and Liquid Night.', sample: 'Chào bạn · Dashboard · Thời khóa biểu' },
   { id: 'admin', labelVi: 'Admin & Cài đặt', label: 'Admin & Settings', descriptionVi: 'Font nền riêng cho trang quản trị và cài đặt hệ thống.', description: 'Route-level font for administration and settings.', sample: 'Cài đặt hệ thống · Quản trị tài khoản' },
 ]);
 
@@ -359,7 +360,7 @@ export function getRegionalFontFamily(regionId, value) {
     return `'${getRegionalCustomFontFamily(regionId)}', Arial, sans-serif`;
   }
   const preset = typeof value === 'string' ? value : value?.preset;
-  return definitionFor(preset)?.family || 'var(--bes-global-font-family)';
+  return definitionFor(preset)?.family || (regionId === 'brianOs' ? 'Inter, system-ui, sans-serif' : 'var(--bes-global-font-family)');
 }
 
 function injectRegionalCustomFontFace(regionId, config, activeConfigs) {

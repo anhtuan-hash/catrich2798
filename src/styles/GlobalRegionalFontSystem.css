@@ -150,3 +150,17 @@ html[data-regional-fonts-enabled='true'] body :not(#bes-regional-icon-a#bes-regi
 html[data-regional-fonts-enabled='true'] body :not(#bes-regional-code-a#bes-regional-code-b#bes-regional-code-c):is(code, pre, kbd, samp) {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace !important;
 }
+
+/* Brian OS owns its typography by default. An explicit admin selection is the
+   only override, shared by all three workspace themes; preserve size/weight,
+   icons and code. Three specificity anchors match the regional authority and
+   outrank theme-specific important heading styles. */
+html[data-font-region-brian-os] body .app-shell[data-route='brian-os'] .bos,
+html[data-font-region-brian-os] body .app-shell[data-route='brian-os'] .bos :not(#bes-regional-a#bes-regional-b#bes-regional-c):is(
+  div, section, article, main, aside, header, footer, nav,
+  h1, h2, h3, h4, h5, h6, p, span, strong, b, em, small, time,
+  label, legend, li, dt, dd, blockquote, figcaption, th, td,
+  button, a, input, textarea, select, option, summary
+):where(:not(.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons, code *, pre *, kbd *, samp *)) {
+  font-family: var(--bes-font-brianOs) !important;
+}
