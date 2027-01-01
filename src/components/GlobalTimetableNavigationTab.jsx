@@ -11,7 +11,7 @@ import './GlobalTimetableApprovedLight.css';
 const TimetablePage = lazy(() => import('../features/timetable/TimetablePage.jsx'));
 const DIALOG_ID = 'brian-global-timetable';
 
-function TimetableDialog({ currentUser, language, closing, onClose, onClosed, mobile, origin }) {
+export function TimetableDialog({ currentUser, language, closing, onClose, onClosed, mobile, origin }) {
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
   const vi = language === 'vi';

@@ -37,7 +37,7 @@ const DOCK=[['apps',LayoutGrid],['command',Terminal],['timetable',CalendarDays],
 const DOCK_ICONS={...Object.fromEntries(DOCK),dashboard:ChartNoAxesColumnIncreasing,homeroom:UserRound,gradebook:BookOpen,assessment:BookOpen,reports:PanelTop,team:LayoutGrid,knowledge:BookOpen,koi:Flower2,profile:UserRound};
 const CARDS=[['command',SquareTerminal,'Command Center','Điều phối công việc','Find tools and actions'],['knowledge',BookOpen,'Knowledge Hub','Kho tri thức của bạn','Your knowledge library'],['focus',Crosshair,'Brian Focus','Tập trung sâu','Deep focus'],['koi',Flower2,'Koi Garden','Khoảnh khắc bình yên','A moment of calm']];
 
-export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLogout,capture=false,preference,currentUser,initialPanel,setTheme,loadSnapshot,canOpenItem=()=>false,openItem=()=>{}}) {
+export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLogout,capture=false,preference,currentUser,initialPanel,setTheme,loadSnapshot,overlay=false,canOpenItem=()=>false,openItem=()=>{}}) {
  const theme=normalizeBrianOSTheme(preference), liquid=theme.theme!=='hue';
  const en=language==='en', today=localDate(now), [month,setMonth]=useState(null), [menu,setMenu]=useState(false);
  const [panel,setPanel]=useState(initialPanel==="widgets"?{kind:"control",tab:"widgets"}:null);
@@ -65,7 +65,7 @@ export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLog
  const quickLabel=todayInfo.next?(en?'Next class in '+todayInfo.next.minutes+' min':'Tiết tiếp theo · '+todayInfo.next.minutes+' phút'):todayInfo.known?(en?todayInfo.slots.length+' periods today':todayInfo.slots.length+' tiết hôm nay'):'';
  const openPanel=(kind,date=todaysDate)=>{setMenu(false);setPanel({kind,date});};
  const shown=month||{year:today.year,month:today.month};
- const label=id=>ITEMS[id][en?1:0];
+ const label=id=>overlay&&id==='home'?(en?'Minimize Brian OS':'Thu Brian OS'):ITEMS[id][en?1:0];
  const run=(id,e)=>{if(!allowed(id))return;setMenu(false);saveV2(trackRecent(v2,id));activate(id,e);};
  const shift=delta=>{const next=new Date(Date.UTC(shown.year,shown.month+delta,1));setMonth({year:next.getUTCFullYear(),month:next.getUTCMonth()});};
  const monthText=new Intl.DateTimeFormat(en?'en-US':'vi-VN',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(shown.year,shown.month,1)));
@@ -104,7 +104,7 @@ export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLog
  {panel?.kind==='control'?<Suspense fallback={null}><ControlCenter en={en} kind={panel.tab} owner={currentUser?.id} currentUser={currentUser} now={now} state={v2} save={saveV2} persisted={persisted} prefs={prefs} savePrefs={save} allowed={allowed} label={label} run={run} openLegacy={kind=>openPanel(kind)} close={()=>setPanel(null)} snapshot={snapshotVisible} status={sourceStatus} refresh={refresh} openItem={(item,e)=>{if(!prefs.privacy&&canOpenItem(item))openItem(item,e)}} agenda={agendaSummary(agenda,todaysDate,prefs.times,now)} theme={theme} setTheme={setTheme||(()=>{})}/></Suspense>:panel?.kind==='teaching'?<Suspense fallback={null}><TeachingStudio en={en} owner={currentUser?.id} close={()=>setPanel(null)}/></Suspense>:panel&&<Suspense fallback={null}><IntelligencePanel en={en} kind={panel.kind} date={activeDate} now={now} agenda={agenda} prefs={prefs} save={save} allowed={allowed} label={label} run={run} close={()=>setPanel(null)}/></Suspense>}
  </section></div>;
 }
-export default function BrianOS({currentUser,language,appVisibility,onLogout}) {
+export default function BrianOS({currentUser,language,appVisibility,onLogout,overlayPanel,onOverlayAction}) {
  const [now,setNow]=useState(()=>Date.now());
  const [preference,setTheme]=useBrianOSTheme(currentUser?.id);
  useEffect(()=>{let running=false;const tick=()=>{const stamp=Date.now();let active=false;try{const timer=JSON.parse(window.localStorage.getItem('bfc-timer-v4:'+currentUser?.id)||'null');active=timer?.running===true&&timer.deadline>stamp}catch{};setNow(old=>active||running||Math.floor(old/15000)!==Math.floor(stamp/15000)?stamp:old);running=active;};const id=setInterval(tick,1000);window.addEventListener('focus',tick);return()=>{clearInterval(id);window.removeEventListener('focus',tick);};},[currentUser?.id]);
@@ -118,10 +118,14 @@ export default function BrianOS({currentUser,language,appVisibility,onLogout}) {
  };
  const activate=(id,event)=>{
   if(!allowed(id))return;
-  if(id==='timetable')window.dispatchEvent(new CustomEvent('bes:brian-os-open-timetable'));
-  else if(id==='command')window.dispatchEvent(new CustomEvent('bes-command-palette-open'));
-  else if(id==='board'||id==='focus')openUnifiedFloatingAction(id);
-  else launchRoute({target:ITEMS[id][2],label:ITEMS[id][0],sourceEl:event?.currentTarget});
+  const sourceEl=event?.currentTarget;
+  const action=()=>{
+   if(id==='timetable')window.dispatchEvent(new CustomEvent('bes:brian-os-open-timetable'));
+   else if(id==='command')window.dispatchEvent(new CustomEvent('bes-command-palette-open'));
+   else if(id==='board'||id==='focus')openUnifiedFloatingAction(id);
+   else launchRoute({target:ITEMS[id][2],label:ITEMS[id][0],sourceEl:sourceEl?.isConnected?sourceEl:null});
+  };
+  if(onOverlayAction)onOverlayAction(id,action);else action();
  };
  const canOpenItem=item=>{
   const target=item?.target||(item?.route?'#/'+item.route:'');
@@ -130,9 +134,9 @@ export default function BrianOS({currentUser,language,appVisibility,onLogout}) {
   return (!path.startsWith('tool/')||!!tool)&&hasRouteAccess(currentUser,tool?'tool':path,tool)&&!isAppHiddenForUser(appVisibility?.snapshot,currentUser,tool?'tool:'+tool.slug:path==='apps'?'section:apps':'route:'+path);
  };
  const loadSnapshot=()=>import('../../utils/dashboardAggregator.js').then(m=>m.loadDashboardSnapshot(currentUser));
- const openItem=(item)=>{if(canOpenItem(item))import('../../utils/dashboardAggregator.js').then(m=>{if(canOpenItem(item))m.openDashboardTarget(item)})};
+ const openItem=(item)=>{if(!canOpenItem(item))return;const action=()=>import('../../utils/dashboardAggregator.js').then(m=>{if(canOpenItem(item))m.openDashboardTarget(item)});if(onOverlayAction)onOverlayAction('route',action);else action()};
  let weather={city:'Huế',temp:null};
  try {weather=localWeather(currentUser.id,window.localStorage,now);}catch{/* storage can be restricted */}
- const capture=typeof window!=='undefined'&&isBrianOS4kCapture(window.location.hostname,window.location.search);
- return <BrianOSSurface key={currentUser?.id||'signed-out'} currentUser={currentUser} preference={preference} initialPanel={new URLSearchParams(typeof window!=="undefined"?window.location.hash.split("?")[1]||"":"").get("panel")} setTheme={setTheme} loadSnapshot={loadSnapshot} canOpenItem={canOpenItem} openItem={openItem} capture={capture} language={language} now={now} weather={weather} allowed={allowed} activate={activate} onLogout={onLogout}/>;
+ const capture=!onOverlayAction&&typeof window!=='undefined'&&isBrianOS4kCapture(window.location.hostname,window.location.search);
+ return <BrianOSSurface key={currentUser?.id||'signed-out'} currentUser={currentUser} preference={preference} overlay={!!onOverlayAction} initialPanel={onOverlayAction?overlayPanel:new URLSearchParams(typeof window!=="undefined"?window.location.hash.split("?")[1]||"":"").get("panel")} setTheme={setTheme} loadSnapshot={loadSnapshot} canOpenItem={canOpenItem} openItem={openItem} capture={capture} language={language} now={now} weather={weather} allowed={allowed} activate={activate} onLogout={onLogout}/>;
 }

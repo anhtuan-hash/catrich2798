@@ -69,7 +69,7 @@ import { installPwaEventCapture, registerBrianPwa } from './utils/pwa.js';
 import { APP_VERSION } from './config/version.js';
 import { isAdminRole } from './utils/roles.js';
 import { canUseBrianOS } from './features/brian-os/access.mjs';
-import { installBrianOSShortcut } from './features/brian-os/shortcut.mjs';
+import { useBrianOSOverlay } from './features/brian-os/useBrianOSOverlay.js';
 import { launchRoute } from './utils/navigation.js';
 import { canUseKoiGarden } from './features/koi-garden/access.mjs';
 import { useGlobalChromeSettings } from './utils/globalChromeSettings.js';
@@ -160,6 +160,7 @@ const WorkspaceStudio = lazy(() => import('./features/workspace/WorkspaceStudio.
 const WorkDashboard = lazy(() => import('./pages/WorkDashboard.jsx'));
 const GuestPreview = lazy(() => import('./pages/GuestPreview.jsx'));
 const BrianOS = lazy(() => import('./features/brian-os/BrianOS.jsx'));
+const BrianOSOverlay = lazy(() => import('./features/brian-os/BrianOSOverlay.jsx'));
 const KoiGarden = lazy(() => import('./features/koi-garden/Garden.jsx'));
 const BrianFocus = lazy(() => import('./components/BrianFocus/BrianFocus.jsx'));
 const BrianBoard = lazy(() => import('./components/BrianBoard/BrianBoard.jsx'));
@@ -511,12 +512,8 @@ function App() {
   // Same account, host and visibility guard as the actual protected route.
   const brianOSShortcutAllowed = authReady && visibilityReady && canUseBrianOS(currentUser)
     && !isAppHiddenForUser(appVisibility.snapshot, currentUser, visibilityIdForRoute('brian-os'));
-  useEffect(() => {
-    if (!brianOSShortcutAllowed) return;
-    return installBrianOSShortcut(window, () => {
-      if (currentRoute !== 'brian-os') launchRoute({ target: '#/brian-os', label: 'BRIAN OS' });
-    });
-  }, [brianOSShortcutAllowed, currentRoute]);
+  const bosOverlay = useBrianOSOverlay({allowed:brianOSShortcutAllowed,owner:currentUser?.id,route:currentRoute,
+    navigate:target=>launchRoute({target,label:'BRIAN OS'})});
 
   useEffect(() => {
     if (authReady && mainGuestBlocked) {
@@ -913,6 +910,10 @@ function App() {
         </> : null}
         <Footer language={language} home={currentRoute === 'home'} interactive={Boolean(currentUser) && !['login','register','setup','auth'].includes(currentRoute)} routeKey={`${currentRoute}:${selectedTool?.slug || 'root'}`} />
       </div>
+      {bosOverlay.state.present && brianOSShortcutAllowed && <Suspense fallback={null}>
+        <BrianOSOverlay key={currentUser.id} state={bosOverlay.state} onClose={bosOverlay.close} onClosed={bosOverlay.finish}
+          currentUser={currentUser} language={language} appVisibility={appVisibility} onLogout={handleLogout}/>
+      </Suspense>}
     </ChristmasDisplay.Provider>
     </GlobalDriveMusicProvider>
   );
@@ -995,5 +996,4 @@ createRoot(document.getElementById('root')).render(
     {SandboxEntry ? <Suspense fallback={<RouteFallback language="vi" />}><SandboxEntry><App /></SandboxEntry></Suspense> : <App />}
   </AppErrorBoundary>,
 );
-
 
