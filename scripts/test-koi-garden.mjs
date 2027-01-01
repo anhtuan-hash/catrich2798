@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import { FISH, MOODS, makeSchool, stepSchool, defaultState, rename, loadState, log, ensureCare, fishVitals, recordMeal, applyLife } from '../src/features/koi-garden/model.mjs';
 import { canUseKoiGarden, isKoiGardenHost } from '../src/features/koi-garden/access.mjs';
 import { makeRenderer, drawEffects } from '../src/features/koi-garden/render.mjs';
-assert.equal(FISH.length,10);assert.equal(new Set(FISH.map(f=>f[0])).size,10);assert.equal(MOODS.length,6);
+assert.equal(FISH.length,16);assert.equal(new Set(FISH.map(f=>f[0])).size,16);assert.equal(MOODS.length,6);
 let school=makeSchool();for(let i=0;i<1800;i++)stepSchool(school,.016,i*.016,[{x:.5,y:.5}],null,1.5);
 assert(school.every(f=>Number.isFinite(f.angle)&&f.x>=.06&&f.x<=.94&&f.y>=.07&&f.y<=.93));
 const state=defaultState();assert(rename(state,'august','Lotus'));assert(!rename(state,'missing','Bad'));assert(!rename(state,'august','   '));
@@ -46,3 +46,22 @@ assert.equal(calendarMood(new Date('2026-12-31T18:00:00Z')),'moon');assert.equal
 for(let i=0;i<1000;i++)stepSchool(school,.016,i*.016,[],null,1.5,{x:.5,y:.5,depth:.5});assert(school.every(f=>Number.isFinite(f.sideAngle)&&f.depth>=.08&&f.depth<=.92));
 console.log('Living Ecosystem: builder undo, placement, migration, camera inverse, calendar, depth and social movement passed.');
 const dirtyDraft=makeBuilder([]);assert(!dirtyDraft.dirty);dirtyDraft.place('lotus',.4,.3,'test');assert(dirtyDraft.dirty);dirtyDraft.undo();assert(!dirtyDraft.dirty);
+// Cinematic Remastered: all original identity keys survive and new fish are persistent.
+const original=['august','sakura','aurelia','luna','sumi','ren','mika','amber','yuki','kaede'];
+assert.deepEqual(FISH.slice(0,10).map(f=>f[0]),original);assert.equal(FISH.length,16);
+assert.equal(Object.keys(legacy.care).length,16);assert(rename(legacy,'haru','Haru Test'));
+assert.equal(loadState({getItem:()=>JSON.stringify(legacy)},'x').names.haru,'Haru Test');
+const {pondPoint}=await import('../src/features/koi-garden/model.mjs');
+for(const aspect of [1.8,1.33,.55]){
+ const fish=makeSchool();let closest=1;
+ const target=pondPoint(.75,.65);const edge=pondPoint(.99,.98);
+ assert(Math.hypot((edge.x-.5)/.405,(edge.y-.55)/.325)<=.90000001);
+ for(let k=0;k<9000;k++){
+  const t=k/30;const food=t>30&&t<45?[target]:[];
+  const before=fish.map(f=>({angle:f.angle,phase:f.phase}));
+  stepSchool(fish,1/30,t,food,t>150&&t<155?{x:.3,y:.35}:null,aspect);
+  for(let i=0;i<fish.length;i++){const f=fish[i];assert(Number.isFinite(f.phase)&&f.phase>before[i].phase);assert(Math.abs(f.angle-before[i].angle)<=1.66/30);assert(Math.hypot((f.x-.5)/.405,(f.y-.55)/.325)<=1.00000001);if(food.length)closest=Math.min(closest,Math.hypot((f.x-target.x)*aspect,f.y-target.y));}
+ }
+ assert(closest<.037,'food must be reachable');
+}
+console.log('Cinematic Remastered: 16 identities, legacy data, 5-minute bank/steering and feeding across 3 aspect ratios passed.');
