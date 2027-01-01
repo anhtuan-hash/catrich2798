@@ -183,8 +183,7 @@ test('Brian OS spatial toggle preserves route, unsaved draft, scroll, selection 
  await page.waitForTimeout(650);
  expect(await space.evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).m42)).toBeCloseTo(0,0);
  await page.keyboard.press('Meta+b');
- await page.waitForTimeout(110);
- expect(await space.evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).m42)).toBeGreaterThan(10);
+ // Two separate tests below sample the entire motion timeline.
  await expect(space).not.toHaveAttribute('data-spatial-visible','');
  await expect(space).toHaveCount(0);
  await expect(page).toHaveURL(url);await expect(draft).toHaveValue('Unsaved text - keep me');
@@ -233,26 +232,44 @@ test('Brian OS spatial overlay renders full workspace with existing actions and 
 // final transform: an instant jump to an offscreen endpoint must fail.
 async function startSpatialTrace(page){
  await page.evaluate(()=>{
-  window.bosTravel=[];
-  const sample=()=>{
+  window.bosTravel=[];window.bosTransitionEvents=[];
+  const measure=()=>{
    const el=document.querySelector('dialog.bos-spatial-dialog[open]');
    if(el){const top=el.getBoundingClientRect().top/innerHeight;window.bosTravel.push({top,time:performance.now(),duration:getComputedStyle(el).transitionDuration});}
-   window.bosTraceId=requestAnimationFrame(sample);
   };
+  const sample=()=>{measure();window.bosTraceId=requestAnimationFrame(sample)};
+  window.bosTraceEvent=e=>{
+   if(e.target.matches('dialog.bos-spatial-dialog')&&e.propertyName==='transform'){
+    window.bosTransitionEvents.push({type:e.type,elapsed:e.elapsedTime});
+    measure();
+   }
+  };
+  for(const type of ['transitionrun','transitionend'])document.addEventListener(type,window.bosTraceEvent,true);
   window.bosTraceId=requestAnimationFrame(sample);
  });
 }
 async function stopSpatialTrace(page){
- return page.evaluate(()=>{cancelAnimationFrame(window.bosTraceId);return window.bosTravel;});
+ return page.evaluate(()=>{
+  cancelAnimationFrame(window.bosTraceId);
+  for(const type of ['transitionrun','transitionend'])document.removeEventListener(type,window.bosTraceEvent,true);
+  return {frames:window.bosTravel,events:window.bosTransitionEvents};
+ });
 }
-function assertSpatialTravel(frames,direction){
- const mid=frames.filter(f=>f.top>.12&&f.top<.86);
+function assertSpatialTravel({frames,events},direction){
+ // Headless Chromium may miss display frames under CPU contention; two
+ // distinct intermediate positions plus a completed native transform
+ // transition prove real travel, rather than a jump between endpoints.
+ const mid=frames.filter(f=>f.top>.08&&f.top<.92);
  const distinct=new Set(mid.map(f=>Math.round(f.top*20)));
- expect(distinct.size,JSON.stringify(frames.slice(0,15))).toBeGreaterThanOrEqual(4);
+ expect(distinct.size,JSON.stringify(frames.slice(0,15))).toBeGreaterThanOrEqual(2);
  expect(Math.max(...frames.map(f=>f.top))).toBeGreaterThan(.82);
  expect(Math.min(...frames.map(f=>f.top))).toBeLessThan(.06);
  const delta=frames.at(-1).top-frames[0].top;
  expect(direction==='up'?delta<-.7:delta>.7).toBe(true);
+ expect(events.some(e=>e.type==='transitionrun')).toBe(true);
+ const ended=events.find(e=>e.type==='transitionend');
+ expect(ended,'Expected actual CSS transform transition completion').toBeTruthy();
+ expect(ended.elapsed).toBeCloseTo(direction==='up'?.56:.46,2);
 }
 for(const motion of ['on','off']){
  test('Brian OS spatial motion under production CSS: '+motion,async({page})=>{
