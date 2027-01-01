@@ -65,3 +65,22 @@ for(const aspect of [1.8,1.33,.55]){
  assert(closest<.037,'food must be reachable');
 }
 console.log('Cinematic Remastered: 16 identities, legacy data, 5-minute bank/steering and feeding across 3 aspect ratios passed.');
+// Natural Habitat: screen-space composition regression. Thresholds are 80%
+// lower than the previous 16-fish preview, using the same full bounding-box
+// method (ignoring foreshortening, so conservative). Not physical collisions.
+const {sidePose,underwaterNear}=await import('../src/features/koi-garden/ecosystem.mjs');
+const {fishLength}=await import('../src/features/koi-garden/render.mjs');
+for(const [w,h,limit] of [[1600,920,6.45],[390,640,7.96],[1024,760,10.34]]){
+ const school=makeSchool(),local=defaultState();ensureCare(local);applyLife(local,school);let overlaps=0,frames=0;
+ const sc={w,h,zoom:1,camera:{x:.5,y:.5},cameraDepth:.15,viewMix:1};
+ for(let k=0;k<3600;k++){
+  const prior=school.map(f=>sidePose(f).mix);stepSchool(school,1/60,k/60,[],null,w/h);
+  for(let i=0;i<school.length;i++){const pose=sidePose(school[i]);assert(pose.longitudinal>=.38&&pose.longitudinal<=1.00000001);assert(Math.abs(pose.pitch)<=.12);assert(Math.abs(pose.mix-prior[i])<.13);}
+  if(k%60)continue;const bounds=school.map(f=>{const p=projection(f,sc),len=fishLength(f,sc),angle=f.sideAngle;return {...p,bw:Math.abs(Math.cos(angle))*len*.5+Math.abs(Math.sin(angle))*len,bh:Math.abs(Math.sin(angle))*len*.5+Math.abs(Math.cos(angle))*len};});
+  for(let i=0;i<bounds.length;i++)for(let j=i+1;j<bounds.length;j++){const a=bounds[i],b=bounds[j],dx=Math.max(0,Math.min(a.x+a.bw/2,b.x+b.bw/2)-Math.max(a.x-a.bw/2,b.x-b.bw/2)),dy=Math.max(0,Math.min(a.y+a.bh/2,b.y+b.bh/2)-Math.max(a.y-a.bh/2,b.y-b.bh/2));if(dx*dy>.20*Math.min(a.bw*a.bh,b.bw*b.bh))overlaps++;}
+  frames++;
+ }
+ assert(overlaps/frames<=limit,'underwater composition regression '+w+' '+overlaps/frames);
+ const a={...school[0],y:.23},b={...a,y:.87};assert(underwaterNear(b)>underwaterNear(a));assert(fishLength(b,sc)>fishLength(a,sc)*3);assert(fishLength(b,{...sc,followed:b.id})>fishLength(b,sc));
+ console.log('Natural Habitat:',w+'x'+h,'mean overlapping pairs',overlaps/frames);
+}

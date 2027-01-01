@@ -51,10 +51,19 @@ export function surfaceProjection(f,s){
  const x=(f.x-s.camera.x)*s.zoom+.5,y=(f.y-s.camera.y)*s.zoom+.5;
  return{x:x*s.w,y:(.14+.82*y)*s.h};
 }
+// y represents range through the pond; depth represents vertical immersion.
+export const underwaterNear=f=>bound(((f.y??.55)-.225)/.65,0,1);
 export function underwaterProjection(f,s){
- const distance=bound(f.y??.5,0,1),depth=bound(f.depth??.5,0,1),camDepth=bound(s.cameraDepth??.43,.12,.9);
- const k=.77+distance*.34;
- return {x:((f.x-s.camera.x)*s.zoom*k+.5)*s.w,y:(.48+(depth-camDepth)*.67+(distance-.5)*.22)*s.h};
+ const near=underwaterNear(f),depth=bound(f.depth??.5,0,1),camDepth=bound(s.cameraDepth??.43,.12,.9);
+ const k=.94+near*.27;
+ const vertical=.18+depth*.64+near*.16-(camDepth-.43)*.25;
+ return{x:((f.x-s.camera.x)*s.zoom*k+.5)*s.w,y:vertical*s.h};
+}
+// Foreshorten near head-on; blend the two horizontal orientations rather
+// than rotating a flat fish image through 180 degrees.
+export function sidePose(f){
+ const direction=bound(f.sideDirection??Math.sin(f.angle??0),-1,1),blend=bound((direction+.24)/.48,0,1),mix=blend*blend*(3-2*blend);
+ return{mix,longitudinal:.38+.62*Math.pow(Math.abs(direction),.68),pitch:bound(((f.targetDepth??.43)-(f.depth??.43))*.26,-.12,.12)};
 }
 export function projection(f,s){
  const a=surfaceProjection(f,s),b=underwaterProjection(f,s),m=bound(s.viewMix??0,0,1);
@@ -66,7 +75,7 @@ export function surfaceUnproject(px,py,s){
 export function viewUnproject(px,py,s){
  const a=surfaceUnproject(px,py,s);if((s.viewMix??0)<.5)return a;
  // Horizontal view selects a swim destination in the shared pond.
- return{x:bound((px/s.w-.5)/s.zoom+s.camera.x,.06,.94),y:bound(.5+(py/s.h-.5)*.65,.08,.92),depth:bound((s.cameraDepth??.43)+(py/s.h-.48)/.67,.06,.96)};
+ const near=.54,k=.94+near*.27;return{x:bound((px/s.w-.5)/(s.zoom*k)+s.camera.x,.06,.94),y:.225+.65*near,depth:bound((py/s.h-.18-near*.16+((s.cameraDepth??.43)-.43)*.25)/.64,.06,.96)};
 }
 export function calendarMood(now=new Date()){
  const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',hourCycle:'h23'}).format(now));

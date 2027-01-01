@@ -61,8 +61,8 @@ function chooseWaypoint(f){
  f.wx=CX+Math.cos(theta)*RX*r;f.wy=CY+Math.sin(theta)*RY*r;f.remaining=5+hash(seed+2)*8;
 }
 export function makeSchool(){return FISH.map(([id,name,variety,trait,sprite,size],i)=>{
- const theta=i*2.399963,r=.29+.65*Math.sqrt((i+.5)/FISH.length);
- const f={id,name,variety,trait,sprite,size,baseSize:size,targetSize:size,satiety:0,affinity:0,personality:i%5,energy:1,x:CX+Math.cos(theta)*RX*r,y:CY+Math.sin(theta)*RY*r,angle:(theta+Math.PI/2)%TAU,phase:i*1.47,speed:.035+hash(i+1)*.022,depth:.18+hash(i+80)*.58,targetDepth:.34,sideAngle:Math.PI/2,sideFacing:1,feedingSpot:null,wander:i*.77,seed:i+1,leg:0,remaining:0,v:.04,turn:0,stroke:.82};chooseWaypoint(f);return f;
+ const theta=i*2.399963,r=.16+.80*Math.sqrt((i+.5)/FISH.length);
+ const f={id,name,variety,trait,sprite,size,baseSize:size,targetSize:size,satiety:0,affinity:0,personality:i%5,energy:1,x:CX+Math.cos(theta)*RX*r,y:CY+Math.sin(theta)*RY*r,angle:(theta+Math.PI/2)%TAU,phase:i*1.47,speed:.035+hash(i+1)*.022,depth:.18+hash(i+80)*.58,targetDepth:.34,sideAngle:Math.PI/2,sideFacing:1,sideDirection:Math.sin((theta+Math.PI/2)%TAU),feedingSpot:null,wander:i*.77,seed:i+1,leg:0,remaining:0,v:.04,turn:0,stroke:.82};chooseWaypoint(f);return f;
 });}
 export function stepSchool(school,dt,time,food,call,aspect=1,pointer=null){
  dt=clamp(dt,0,.066);if(!dt)return;const metric=Math.max(.5,aspect);
@@ -83,12 +83,12 @@ export function stepSchool(school,dt,time,food,call,aspect=1,pointer=null){
   let crowd=0,alignX=0,alignY=0,neighbors=0;
   for(let j=0;j<snapshot.length;j++){
    if(j===i)continue;const g=snapshot[j],depthDelta=Math.abs(g.depth-f.depth);
-   const ax=(f.x-g.x)*metric,ay=f.y-g.y,dist=Math.hypot(ax,ay),reach=.105+(f.size+school[j].size)*.027;
+   const ax=(f.x-g.x)*metric,ay=f.y-g.y,dist=Math.hypot(ax,ay),reach=.135+(f.size+school[j].size)*.035;
    const ahead=Math.sin(f.angle)*(-ax)-Math.cos(f.angle)*(-ay);
-   if(dist<reach&&dist>.00001){const force=(1-dist/reach)*(1-depthDelta*.65)*1.9;vx+=ax/dist*force;vy+=ay/dist*force;if(ahead>0)crowd=Math.max(crowd,force);}
+   if(dist<reach&&dist>.00001){const force=(1-dist/reach)*(1-depthDelta*.65)*2.35;vx+=ax/dist*force;vy+=ay/dist*force;if(ahead>0)crowd=Math.max(crowd,force);}
    if(!target&&f.personality!==3&&dist>.10&&dist<.28&&depthDelta<.35){alignX+=Math.sin(g.angle);alignY-=Math.cos(g.angle);neighbors++;}
   }
-  if(neighbors){vx+=alignX/neighbors*.18;vy+=alignY/neighbors*.18;}
+  if(neighbors){vx+=alignX/neighbors*.11;vy+=alignY/neighbors*.11;}
   // Anticipate the shoreline and turn before reaching it, not at a hard edge.
   const px=f.x+Math.sin(f.angle)*.12/metric,py=f.y-Math.cos(f.angle)*.12;
   const near=Math.max(Math.hypot((f.x-CX)/RX,(f.y-CY)/RY),Math.hypot((px-CX)/RX,(py-CY)/RY));
@@ -101,10 +101,9 @@ export function stepSchool(school,dt,time,food,call,aspect=1,pointer=null){
   f.v+=(desiredSpeed-f.v)*(1-Math.exp(-dt*1.9));f.energy=f.v/f.speed;
   f.stroke+=(clamp(.43+f.energy*.45+Math.abs(f.turn)*.08,.40,1.16)-f.stroke)*(1-Math.exp(-dt*2.4));
   f.phase+=dt*(2.3+f.energy*3.5);
-  f.targetDepth=target?clamp(target.depth??.23,.10,.88):clamp(.40+.24*Math.sin(f.wander*.55+f.seed),.12,.80);
+  const lane=.17+hash(f.seed*23+81)*.60;f.targetDepth=target?clamp((target.depth??.23)+(hash(f.seed+193)-.5)*.19,.10,.88):clamp(lane+.14*Math.sin(f.wander*.55+f.seed),.10,.90);
   f.depth+=(f.targetDepth-f.depth)*(1-Math.exp(-dt*.43));
-  const dir=Math.sin(f.angle);if(Math.abs(dir)>.30)f.sideFacing=dir>0?1:-1;
-  const sideTarget=f.sideFacing*Math.PI/2+(f.targetDepth-f.depth)*.20;f.sideAngle+=deltaAngle(f.sideAngle,sideTarget)*(1-Math.exp(-dt*2.8));
+  const dir=Math.sin(f.angle);f.sideDirection+=(dir-f.sideDirection)*(1-Math.exp(-dt*3.5));f.sideFacing=f.sideDirection>=0?1:-1;f.sideAngle=f.sideFacing*Math.PI/2+f.sideFacing*clamp((f.targetDepth-f.depth)*.26,-.12,.12);
   const velocity=f.v*(.97+.03*Math.cos(f.phase));
   f.x+=Math.sin(f.angle)*velocity*dt/metric;f.y-=Math.cos(f.angle)*velocity*dt;
   // Safety only, never teleport to a rectangular edge.
