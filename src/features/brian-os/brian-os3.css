@@ -9,7 +9,7 @@
 .bos3-top button:hover,.bos3-widget button:hover,.bos3-titlebar button:hover{background:#bba8dc33}.bos3-brand{text-align:left;gap:10px!important}.bos3-brand svg{color:var(--bos3-accent)}.bos3-brand span{display:flex;flex-direction:column;line-height:1.08}.bos3-brand strong{font-size:18px;font-weight:850;letter-spacing:-.045em}.bos3-brand small{font-size:10px;letter-spacing:.17em;color:var(--bos3-muted);margin-top:4px}
 .bos3-top nav{display:flex;gap:5px;border:1px solid #a8a3c64d;padding:4px;border-radius:15px}.bos3-top nav button{padding:9px 13px;font-weight:650}.bos3-top nav button.selected{background:var(--bos3-surface);box-shadow:0 3px 6px #67537828,inset 0 1px 0 #ffffff88}.bos3-top-right{display:flex;gap:8px;align-items:center}.bos3-top-right button{padding:6px}
 .bos3-desktop{flex:1;min-height:0;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,25%);gap:20px;padding:4px 12px}.bos3-main{min-height:0;min-width:0;position:relative;display:flex;flex-direction:column;gap:4px}.bos3-greeting{padding:8px 10px 0}.bos3-greeting small{letter-spacing:.14em;text-transform:uppercase;color:var(--bos3-muted);font-weight:700}.bos3-greeting h1{font:400 clamp(34px,4.6vw,66px)/1.04 Georgia,serif;color:var(--bos3-ink);margin:5px 0}.bos3-greeting p{margin:6px 0;color:var(--bos3-muted)}
-.bos3-crystals{flex:1;min-height:320px;position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1.6fr 1fr;gap:12px;align-items:stretch}.bos3-crystals .sculpture{border:0;isolation:auto;background:none;position:relative;min-height:0;min-width:0;padding:0;cursor:pointer;touch-action:pan-y;color:var(--bos3-ink)}.bos3-crystal-main{grid-column:span 2}.bos3-crystals .crystal-art{position:absolute;inset:0;display:block;overflow:visible}.bos3-crystals .crystal-caption{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;z-index:2;pointer-events:none;transform:translate(var(--label-x,0px),var(--label-y,0px));text-align:center;text-shadow:0 1px 5px #ffffffaa}.bos3-crystal-main .crystal-caption strong{font-size:clamp(16px,1.8vw,27px)}.bos3-crystal-mini .crystal-caption strong{font-size:clamp(11px,1.1vw,15px)}.bos3-crystal-caption small{color:var(--bos3-muted)}.bos3-crystal-main .crystal-caption small{font-size:12px}.bos3-crystals .webgl-stage{position:absolute;inset:-10px;z-index:1;pointer-events:none;width:calc(100% + 20px);height:calc(100% + 20px);filter:drop-shadow(0 15px 10px #8266b842)}.bos3-glass-fallback{position:absolute;inset:10%;border-radius:38%;background:linear-gradient(135deg,#fffb,#bcb3e6aa 40%,#eee4ff7a 72%,#f7f7ffb0);box-shadow:inset 2px 3px 7px #fff,0 13px 30px #8171b64a;opacity:0}.no-webgl .bos3-glass-fallback{opacity:1}
+.bos3-crystals{flex:1;min-height:320px;position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1.6fr 1fr;gap:12px;align-items:stretch}.bos3-crystals .bos3-sculpture{border:0;isolation:auto;background:none;position:relative;min-height:0;min-width:0;padding:0;cursor:pointer;touch-action:pan-y;color:var(--bos3-ink)}.bos3-crystal-main{grid-column:span 2}.bos3-crystals .crystal-art{position:absolute;inset:0;display:block;overflow:visible}.bos3-crystals .crystal-caption{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;z-index:2;pointer-events:none;transform:translate(var(--label-x,0px),var(--label-y,0px));text-align:center;text-shadow:0 1px 5px #ffffffaa}.bos3-crystal-main .crystal-caption strong{font-size:clamp(16px,1.8vw,27px)}.bos3-crystal-mini .crystal-caption strong{font-size:clamp(11px,1.1vw,15px)}.crystal-caption small{color:var(--bos3-muted)}.bos3-crystal-main .crystal-caption small{font-size:12px}.bos3-crystals .webgl-stage{position:absolute;inset:-10px;z-index:1;pointer-events:none;width:calc(100% + 20px);height:calc(100% + 20px);filter:drop-shadow(0 15px 10px #8266b842)}.bos3-glass-fallback{position:absolute;inset:10%;border-radius:38%;background:linear-gradient(135deg,#fffb,#bcb3e6aa 40%,#eee4ff7a 72%,#f7f7ffb0);box-shadow:inset 2px 3px 7px #fff,0 13px 30px #8171b64a;opacity:0}.no-webgl .bos3-glass-fallback{opacity:1}
 .bos3-renderer,.bos3-classic{font-size:11px!important;color:var(--bos3-muted)!important;align-self:flex-start}.bos3-classic{margin-top:5px}
 .bos3-widgets{min-width:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:3px}.bos3-widget{padding:15px;display:flex;flex-direction:column;gap:9px}.bos3-widget-head,.bos3-calendar-head,.bos3-weather{display:flex;align-items:center;justify-content:space-between;gap:7px}.bos3-widget-head b{font-size:17px}.bos3-widget-head span{color:var(--bos3-muted);font-size:12px}.bos3-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.bos3-calendar small{font-size:10px;color:var(--bos3-muted)}.bos3-calendar button{padding:7px 0;font-size:12px}.bos3-calendar button.today{background:var(--bos3-accent);color:white}.bos3-widget>button{justify-content:flex-start;padding:10px;background:#9d88c31a}.bos3-weather strong{font-size:22px}.bos3-gallery{padding:10px!important;background:var(--bos3-surface)!important}
 .bos3-dock{z-index:10000;display:flex;flex-shrink:0;max-width:100%;align-self:center;padding:8px;gap:6px;overflow-x:auto;border-radius:26px}.bos3-dock button{flex:none;position:relative;width:49px;height:49px;border:1px solid #ffffffa3;background:linear-gradient(135deg,#fff9,#b8a6e86b);box-shadow:inset 0 1px 2px #fff9,0 3px 8px #725aab24;color:#504485;transition:transform .16s}.bos3-dock button:nth-child(3n){background:linear-gradient(135deg,#fff9,#9bd4d8a0);color:#326d73}.bos3-dock button:nth-child(4n){background:linear-gradient(135deg,#fff9,#e7d29ba0);color:#896a2e}.bos3-dock button:hover{transform:translateY(-4px)}.bos3-dock i{position:absolute;bottom:3px;height:4px;width:4px;border-radius:50%;background:#5c468d}
@@ -20,3 +20,78 @@
 .bos3-return{position:relative;z-index:1;margin:6px 12px;padding:9px 14px;border:1px solid #a797c7;border-radius:12px;background:#f5efff;color:#514577;cursor:pointer}
 /* The desktop Dock owns the Board launcher while 3.0 is mounted; its real portal stays intact. */
 body:has(.bos3) .bbd-board-fab{display:none!important}
+
+
+/* Spatial 3.0: production Liquid Glass visual system, with a live 3D renderer.
+   Backplates live below the shared canvas; labels remain above it. */
+.bos3{--bos3-ink:#2c203c;--bos3-muted:#625174;--bos3-accent:#8866b8;--bos3-surface:rgba(250,246,255,.68);--bos3-border:rgba(255,255,255,.9);--bos3-bg:radial-gradient(ellipse at 14% 14%,#fff8,transparent 50%),radial-gradient(ellipse at 85% 83%,#aacfe218,transparent 52%),#e8e2f6 url('./liquid-assets/background.webp') center/cover no-repeat;container-type:inline-size;border-radius:clamp(10px,1.3vw,24px);padding:clamp(10px,1.05vw,22px);gap:clamp(10px,1vw,18px);font:500 14px/1.35 Inter,'Segoe UI',Arial,sans-serif;min-height:min(650px,calc(100dvh - 24px))}
+.bos3[data-wall=blue]{--bos3-bg:linear-gradient(140deg,#b6d9fd45,#d9edff26),#c9daf4 url('./liquid-assets/background.webp') center/cover no-repeat}
+.bos3[data-wall=pearl]{--bos3-bg:linear-gradient(140deg,#fff7de55,#f4e6db33),#e5dae4 url('./liquid-assets/background.webp') center/cover no-repeat}
+.bos3[data-theme=dark]{--bos3-ink:#f6edff;--bos3-muted:#dac9ef;--bos3-accent:#d1b5fa;--bos3-surface:#493a60c2;--bos3-border:#ffffff45;--bos3-bg:linear-gradient(135deg,#2a203acc,#332441b8 55%,#3f2c5bcc),#2a203a url('./liquid-assets/background.webp') center/cover no-repeat}
+.bos3-top{min-height:clamp(56px,4.45vw,84px);padding:8px clamp(15px,1.5vw,30px);border-radius:100px;background:linear-gradient(130deg,#ffffffed,#f4edffb3 72%,#ffffffde);box-shadow:0 8px 27px #65479915,inset 0 1px 2px #fff,inset 0 -2px 4px #a38bc51e}
+.bos3[data-theme=dark] .bos3-top{background:var(--bos3-surface)}
+.bos3-brand>.bos-lotus{display:inline-block;color:var(--bos3-ink);width:clamp(34px,3vw,52px);height:clamp(29px,2.35vw,43px);margin:0}
+.bos3-brand>span:last-child{padding-right:clamp(9px,1.2vw,24px);border-right:1px solid #9985b14d}
+.bos3-brand strong{font:740 clamp(17px,1.46vw,28px)/1.08 Inter,'Segoe UI',Arial,sans-serif;letter-spacing:-.04em}
+.bos3-brand small{font-size:clamp(10px,.84vw,14px);letter-spacing:0}
+.bos3-top nav{border-radius:100px;padding:4px;gap:3px;background:#c3a8eb15}
+.bos3-top nav button{border-radius:100px;color:var(--bos3-ink);font-weight:550;white-space:nowrap}
+.bos3-top nav button.selected{background:linear-gradient(140deg,#ffffffc9,#e7d9f8b8)}
+.bos3[data-theme=dark] .bos3-top nav button.selected{background:#ffffff25}
+.bos3-desktop{grid-template-columns:minmax(0,3.24fr) minmax(235px,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1vw,20px);padding:clamp(4px,.8vw,13px) clamp(9px,1.2vw,24px) 0;min-height:0}
+.bos3-main{display:contents}
+.bos3-greeting{grid-column:1/-1;grid-row:1;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:clamp(15px,2.5vh,34px) clamp(3px,.75vw,15px) clamp(6px,1vh,16px)}
+#root .app-shell[data-route="brian-os"] .bos3 .bos3-greeting h1,.bos3 .bos3-greeting h1{font-family:Georgia,'Times New Roman',serif!important;font-weight:400!important;font-size:clamp(35px,3.8vw,74px)!important;line-height:1.1!important;letter-spacing:-.052em!important;color:var(--bos3-ink);margin:0;max-width:100%;text-wrap:balance;overflow-wrap:anywhere}
+.bos3-greeting .bos3-classic{flex:none;align-self:center;padding:8px 14px;border:1px solid var(--bos3-border);border-radius:100px;background:var(--bos3-surface);font-size:clamp(11px,.9vw,16px)!important;box-shadow:0 3px 14px #8364a613;color:var(--bos3-muted)!important}
+.bos3-crystals{grid-column:1;grid-row:2;align-self:stretch;grid-template-rows:minmax(0,1.65fr) minmax(0,1fr);gap:clamp(9px,1vw,18px);min-height:0;isolation:isolate}
+.bos3-crystals .bos3-sculpture{isolation:auto!important;z-index:auto!important;transform:none!important;filter:none!important;opacity:1!important;min-width:0;min-height:0;outline-offset:2px;border:0!important;border-radius:clamp(22px,2.8vw,48px);background:none!important;box-shadow:none!important;position:relative}
+.bos3-crystals .bos3-sculpture::before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;border:1.5px solid #ffffffb8;background:linear-gradient(140deg,#fff7,#ffffff16 49%,#c4a5ed22);box-shadow:inset 0 2px 2px #fff9,inset 0 -2px 7px #8d6ab31b,0 7px 20px #765caa0e;pointer-events:none;transition:background .25s,border-color .25s}
+.bos3-crystals .bos3-sculpture:hover::before{background:linear-gradient(140deg,#fffa,#ffffff25 49%,#c4a5ed30);border-color:#fff}
+.bos3-crystals .crystal-art{inset:3% 3%;overflow:visible}
+.bos3-crystals .webgl-stage{z-index:1;filter:drop-shadow(0 11px 10px #8364b035)}
+.bos3-crystals .crystal-caption{position:absolute;inset:8% 10%;z-index:3;display:flex!important;visibility:visible!important;opacity:1!important;justify-content:center;align-items:center;gap:clamp(4px,.68vw,12px);font-family:Inter,'Segoe UI',Arial,sans-serif!important;color:#332040;text-shadow:0 1px 1px #fff8;max-width:100%}
+.bos3-crystals .crystal-caption strong{display:block!important;visibility:visible!important;opacity:1!important;font-family:Inter,'Segoe UI',Arial,sans-serif!important;max-width:100%;font-weight:600;line-height:1.14;letter-spacing:-.025em;white-space:normal!important;text-wrap:balance;overflow-wrap:break-word}
+.bos3-crystal-main .crystal-caption strong{font-size:clamp(18px,2.05vw,39px)}
+.bos3-crystal-mini .crystal-caption strong{font-size:clamp(12px,1.16vw,23px)}
+.bos3-crystals .crystal-caption svg{color:#805eaf;flex:none;width:clamp(27px,2.8vw,52px);height:auto;stroke-width:1.45;filter:drop-shadow(0 1px 0 #fff8)}
+.bos3-crystal-main .crystal-caption svg{width:clamp(38px,4.15vw,83px)}
+.bos3[data-theme=dark] .crystal-caption{color:#251b3c}
+.bos3[data-theme=dark] .bos3-sculpture::before{background:linear-gradient(145deg,#fff2,#a38bc52e);border-color:#ffffff45}
+.bos3-glass-fallback{inset:3%;opacity:0;border-radius:0;background:transparent url('./liquid-assets/focus.webp') center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 11px 10px #8364b035)}
+.bos3-crystal-main[data-crystal-id=planner] .bos3-glass-fallback{background-image:url('./liquid-assets/dashboard.webp')}
+.bos3-crystal-main[data-crystal-id=timetable] .bos3-glass-fallback{background-image:url('./liquid-assets/timetable.webp')}
+.bos3-sculpture[data-crystal-id=knowledge] .bos3-glass-fallback{background-image:url('./liquid-assets/knowledge.webp')}
+.bos3-sculpture[data-crystal-id=world] .bos3-glass-fallback{filter:drop-shadow(0 11px 10px #8364b035) hue-rotate(-30deg)}
+.bos3-renderer{grid-column:1;grid-row:3;justify-self:start;align-self:center;color:var(--bos3-muted);font-size:10px!important;padding-left:4px}
+.bos3-widgets{grid-column:2;grid-row:2;align-self:stretch;border:1.5px solid var(--bos3-border);border-radius:clamp(25px,2.75vw,50px);padding:clamp(9px,1vw,17px);gap:clamp(7px,.65vw,13px);background:linear-gradient(150deg,#ffffff9e,#f7efff40 70%,#c8b0ed47);box-shadow:inset 0 0 0 5px #ffffff26,inset 0 2px 4px #fff7,0 12px 38px #7554ac15;backdrop-filter:blur(12px);scrollbar-width:thin}
+.bos3[data-theme=dark] .bos3-widgets{background:#38284760}
+.bos3-widget{flex:none;gap:7px;padding:clamp(10px,1vw,18px);border-radius:clamp(18px,1.95vw,32px);box-shadow:inset 0 1px 3px #fff4,0 3px 12px #9473b707;backdrop-filter:none}
+.bos3-widget-head b{font:650 clamp(18px,1.55vw,30px)/1.1 Inter,'Segoe UI',Arial,sans-serif;letter-spacing:-.035em}
+.bos3-calendar{gap:2px}.bos3-calendar button{padding:clamp(3px,.45vh,8px) 0;font-size:clamp(11px,.85vw,16px);min-height:23px}
+.bos3-calendar button.today{background:linear-gradient(145deg,#a98add,#8464c0);box-shadow:0 3px 8px #9674c54a}
+.bos3-calendar-head button{width:29px;height:29px;border-radius:50%}
+.bos3-weather strong{font-size:clamp(19px,1.8vw,34px);letter-spacing:-.035em;font-weight:600}
+.bos3-widget>button{background:#fff4;border:1px solid #fff9;border-radius:15px;padding:7px 10px}
+.bos3-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.bos3-shortcuts>b{grid-column:1/-1}.bos3-shortcuts>button{justify-content:flex-start;text-align:left;min-width:0;font-size:clamp(10px,.74vw,14px);line-height:1.2;white-space:normal;gap:5px;padding:6px}
+.bos3-shortcuts>button svg{flex:none;width:17px;height:17px}
+.bos3-gallery{flex:none;border-radius:100px;font-size:12px;padding:7px!important}
+.bos3-dock{padding:7px clamp(9px,1vw,16px);gap:clamp(4px,.5vw,10px);border-radius:100px;box-shadow:0 8px 27px #65479918,inset 0 1px 2px #fff;background:linear-gradient(140deg,#ffffffda,#f5efffbd)}
+.bos3[data-theme=dark] .bos3-dock{background:var(--bos3-surface)}
+.bos3-dock button{border-radius:18px;width:clamp(40px,3.35vw,58px);height:clamp(40px,3.35vw,58px)}
+@media(max-width:760px){
+ .bos3{height:calc(100dvh - 8px);min-height:560px;padding:8px;gap:8px}
+ .bos3-top{border-radius:22px;padding:9px;flex-wrap:wrap}
+ .bos3-brand>span:last-child{border:0;padding-right:0}
+ .bos3-desktop{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding:0;gap:8px}
+ .bos3-greeting{grid-column:1;grid-row:1;padding:3px 4px;gap:8px;flex-wrap:wrap}
+ #root .app-shell[data-route="brian-os"] .bos3 .bos3-greeting h1,.bos3 .bos3-greeting h1{font-size:clamp(26px,5.9vw,44px)!important}
+ .bos3-greeting .bos3-classic{padding:4px 9px}
+ .bos3-crystals{grid-column:1;grid-row:2;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.2fr 1fr 1fr;gap:7px}
+ .bos3-crystal-main{grid-column:span 1}
+ .bos3-crystals .bos3-sculpture{border-radius:21px}
+ .bos3-crystals .crystal-caption strong{font-size:clamp(11px,3.1vw,16px)}
+ .bos3-crystals .crystal-caption svg,.bos3-crystal-main .crystal-caption svg{width:clamp(22px,6vw,36px)}
+ .bos3-widgets{display:none}
+ .bos3-dock{border-radius:24px;padding:5px}
+}
