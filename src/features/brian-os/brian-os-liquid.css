@@ -221,3 +221,38 @@ html[data-performance=low] .bos.bos-liquid .bos-header,html[data-performance=low
 .bos-stage[data-bos-capture="4k"] .bos.bos-liquid[data-bos-theme=liquid-night]{background-image:linear-gradient(135deg,#2a203ab5,#332441b8 55%,#3f2c5bb5),url('./liquid-assets/background.webp')}
 .bos-stage[data-bos-capture="4k"] .bos.bos-liquid .bos-content{min-height:0}
 .bos-stage[data-bos-capture="4k"] .bos-liquid-workspace{height:1420px}
+/* The stage, not the outer browser viewport, determines 4K scaling.
+   This also makes the authenticated 4K QA canvas representative of native UHD. */
+@container brian-os (min-width:2500px){
+ .bos.bos-liquid .bos-header{height:clamp(88px,3.2cqw,124px);gap:1.2cqw}
+ .bos.bos-liquid .bos-brand b{font-size:clamp(30px,1.02cqw,40px)}
+ .bos.bos-liquid .bos-brand small{font-size:clamp(16px,.55cqw,22px)}
+ .bos.bos-liquid .bos-brand>.bos-lotus{width:clamp(58px,2.2cqw,84px);height:auto}
+ .bos.bos-liquid .bos-nav button{font-size:clamp(20px,.76cqw,29px)}
+ .bos.bos-liquid .bos-avatar{min-width:58px;min-height:58px}
+ .bos.bos-liquid .bos-greeting-actions .bos-legacy{font-size:clamp(19px,.66cqw,26px);min-height:52px}
+ .bos.bos-liquid .bos-grid{grid-template-columns:minmax(0,3.25fr) minmax(430px,1fr)}
+ .bos.bos-liquid .bos-grid:has(.bos-widgets[data-empty=true]){grid-template-columns:1fr}
+ .bos.bos-liquid .bos-widget{padding:clamp(22px,.8cqw,31px);border-radius:clamp(30px,1.1cqw,42px)}
+ .bos.bos-liquid .bos-widget-heading h2{font-size:clamp(32px,1.18cqw,45px)}
+ .bos.bos-liquid .bos-date-label{font-size:clamp(17px,.53cqw,21px)}
+ .bos.bos-liquid .bos-month{font-size:clamp(20px,.66cqw,25px)}
+ .bos.bos-liquid .bos-month button{width:44px;min-width:44px;height:44px}
+ .bos.bos-liquid .bos-calendar-grid{font-size:clamp(19px,.68cqw,26px)}
+ .bos.bos-liquid .bos-calendar-grid span{min-height:clamp(39px,1.29cqw,50px)}
+ .bos.bos-liquid .bos-calendar-footer button{font-size:clamp(18px,.55cqw,22px)}
+ .bos.bos-liquid .bos-weather-clock strong{font-size:clamp(37px,1.48cqw,57px)}
+ .bos.bos-liquid .bos-weather-clock small,.bos.bos-liquid .bos-weather-clock>div+div small{font-size:clamp(15px,.5cqw,19px)}
+ .bos.bos-liquid .bos-focus-timer small{font-size:clamp(17px,.63cqw,24px)}
+ .bos.bos-liquid .bos-focus-timer b{font-size:clamp(26px,.9cqw,34px)}
+ .bos.bos-liquid .bos-v2-mini h2{font-size:clamp(25px,.8cqw,31px)}
+ .bos.bos-liquid .bos-v2-mini p{font-size:clamp(16px,.52cqw,20px)}
+ .bos.bos-liquid .bos-v2-mini-open{font-size:clamp(17px,.58cqw,22px);min-height:44px}
+ .bos.bos-liquid .bos-dock{width:min(100%,1280px);padding:.65em 1.25em}
+ .bos.bos-liquid .bos-dock button{font-size:clamp(19px,.68cqw,26px);padding:.4em .75em}
+ .bos-liquid-content strong{font-size:clamp(25px,.92cqw,35px)}
+ .bos-liquid-dashboard .bos-liquid-content strong,.bos-liquid-timetable .bos-liquid-content strong{font-size:clamp(46px,1.8cqw,68px)}
+ .bos-liquid-symbol{width:clamp(64px,2.5cqw,96px)}
+ .bos-liquid-timetable .bos-liquid-symbol{width:clamp(90px,3.1cqw,119px)}
+ .bos-liquid-bars{width:clamp(155px,5.8cqw,222px);height:clamp(108px,4.2cqw,160px)}
+}
