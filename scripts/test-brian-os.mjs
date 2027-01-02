@@ -69,13 +69,16 @@ const spatial=fs.readFileSync('src/features/brian-os/SpatialDialog.jsx','utf8');
 assert(spatial.includes('d.showModal()'));assert(spatial.includes('restoreFocus(saved.current)'));
 assert(spatial.includes('saved.hash!==window.location.hash'));
 const motion=fs.readFileSync('src/features/brian-os/spatial-dialog.css','utf8');
-assert(motion.includes('translate3d(0,26dvh,0) perspective(1200px) rotateX(-42deg) scale3d(.035,.245,1)'));
+assert(motion.includes('translate3d(0,12dvh,0) scale3d(.035,.26,1)'));
 assert(motion.includes('transform-origin:50% 100%'));assert(motion.includes('prefers-reduced-motion'));
 assert(spatial.includes('data-motion-managed=""'));
 assert(spatial.includes('window.requestAnimationFrame(start)'));
 assert(motion.includes('transform 480ms')&&motion.includes('transform 420ms'));
 assert(!/transition:[^;]*border-radius/.test(motion));
-assert(motion.includes('data-spatial-moving')&&motion.includes('backdrop-filter:none!important'));
+assert(motion.includes('data-spatial-moving')&&motion.includes('animation-play-state:paused!important'));
+assert(motion.includes('will-change:transform!important;contain:paint;isolation:isolate'));
+assert(!/perspective\(|rotateX\(|backdrop-filter:none!important|filter:none!important/.test(motion),'Keep the fold flat and the glass material stable');
+assert(!spatial.includes('requestIdleCallback'),'Shortcut travel must not wait for an idle callback');
 const legacyMotion=fs.readFileSync('src/styles/v1159.css','utf8');
 for(const selector of ['html:not([data-motion-enabled="true"]) body','html[data-motion-enabled="true"] body']){
   const rule=legacyMotion.split('\n').find(line=>line.startsWith(selector));
