@@ -95,3 +95,15 @@ body:has(.bos3) .bbd-board-fab{display:none!important}
  .bos3-widgets{display:none}
  .bos3-dock{border-radius:24px;padding:5px}
 }
+
+/* A restored desktop is not a approximation of the approved design. It mounts
+   BrianOSSurface itself, keeping its native fonts, artwork, labels and layout.
+   Only 3.0 floating windows are layered above it. */
+.bos3.bos3-original-shell{height:auto;min-height:0;max-height:none;display:block;padding:0;gap:0;border-radius:0;background:none;overflow:visible;container-type:normal}
+.bos3-original-desktop{position:relative;display:block;min-width:0}
+.bos3-original-desktop>.bos-stage{width:100%;max-width:none}
+.bos3-original-desktop>.bos3-windows{z-index:30}
+.bos3-original-desktop>.bos3-windows .bos3-window{max-height:calc(100dvh - 20px)}
+.bos3-control-apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.bos3-control-apps button{display:flex;align-items:center;gap:7px;text-align:left}
+.bos3-tools button[aria-pressed=true]{background:#c8b3f147;border-color:#a38bc5}

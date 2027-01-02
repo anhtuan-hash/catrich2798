@@ -29,3 +29,14 @@ assert.match(css,/liquid-assets\/background\.webp/);
 assert.match(css,/bos3-sculpture::before/);
 assert.match(src,/className="crystal-caption" data-i18n-ignore/);
 console.log('Crystal projection, production artwork and independent label layer passed.');
+
+const parent=readFileSync(new URL('../src/features/brian-os/BrianOS.jsx',import.meta.url),'utf8');
+assert.match(src,/renderer:v.renderer==='webgl'\?'webgl':'original'/);
+assert.match(src,/renderer:'original'/);
+assert.match(src,/renderOriginal\(\{activate:originalActivate,onOpenWorkspace:/);
+assert.match(parent,/renderOriginal=\{\(\{activate:desktopActivate,onOpenWorkspace\}\)=><BrianOSSurface/);
+assert.match(parent,/onOpenWorkspace\|\|\(\(\)=>openControl\(\)\)/);
+assert.match(src,/koi:'world'/);
+assert.match(src,/config\.renderer!=='webgl'/);
+assert.match(src,/disabled=\{windows.some\(w=>w.id!=='studio'\)\}/);
+console.log('Production surface mounted by default, native windows preserved, experimental mode explicit.');
