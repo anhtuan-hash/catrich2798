@@ -10,6 +10,6 @@ export function canUseBrianOS(user, host = typeof window !== 'undefined' ? windo
 
 // Presentation-only QA surface: never enabled on the production hostname.
 export function isBrianOS4kCapture(host, search) {
-  return String(host).toLowerCase() === BRIAN_OS_PREVIEW_HOST &&
+  return [BRIAN_OS_PREVIEW_HOST, BRIAN_OS_LIQUID_PREVIEW_HOST].includes(String(host).toLowerCase()) &&
     new URLSearchParams(search || '').get('bos-qa') === '4k';
 }
