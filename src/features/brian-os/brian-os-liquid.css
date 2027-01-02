@@ -256,3 +256,56 @@ html[data-performance=low] .bos.bos-liquid .bos-header,html[data-performance=low
  .bos-liquid-timetable .bos-liquid-symbol{width:clamp(90px,3.1cqw,119px)}
  .bos-liquid-bars{width:clamp(155px,5.8cqw,222px);height:clamp(108px,4.2cqw,160px)}
 }
+
+/* Adaptive Workspace: preserve the visible dock on desktop/Retina laptops.
+   The workspace is the only scroll area on short screens, never the sidebar
+   itself; widgets and their contents retain their intrinsic sizes. UHD and
+   phone surfaces keep their established natural flow. No data requests. */
+@media(min-width:900px) and (max-height:1500px){
+ @container brian-os (min-width:880px) and (max-width:2499px){
+  .bos.bos-liquid{height:100svh;min-height:100svh;padding-bottom:10px}
+  .bos.bos-liquid .bos-content{flex:1 1 0;min-height:0;gap:clamp(7px,.55cqw,12px);padding-top:clamp(12px,1.25cqw,25px)}
+  .bos.bos-liquid .bos-greeting{flex:0 0 auto}
+  #root .app-shell[data-route="brian-os"] .bos.bos-liquid .bos-greeting h1{font-size:clamp(31px,3.38cqw,76px)}
+  .bos.bos-liquid .bos-grid{flex:1 1 0;min-height:0;align-items:start;overflow:auto;scrollbar-width:thin;scrollbar-color:#9978c574 transparent;overscroll-behavior:contain;padding:9px 10px 12px;scroll-padding:12px}
+  .bos.bos-liquid .bos-liquid-workspace{align-self:start;height:clamp(300px,42cqw,calc(100svh - 210px));max-height:none;min-width:0}
+  .bos.bos-liquid .bos-liquid-workspace[data-primary-count="0"]{height:auto;min-height:260px}
+  .bos.bos-liquid .bos-widgets{align-self:start;gap:clamp(6px,.55cqw,11px);padding:clamp(8px,.72cqw,15px);max-height:none;overflow:visible}
+  .bos.bos-liquid .bos-widget{padding:clamp(9px,.72cqw,15px);border-radius:clamp(18px,1.65cqw,30px);flex:0 0 auto}
+  .bos.bos-liquid .bos-widget-heading{margin-bottom:.28em}
+  .bos.bos-liquid .bos-widget-heading h2{font-size:clamp(19px,1.48cqw,29px)}
+  .bos.bos-liquid .bos-date-label{font-size:clamp(10px,.7cqw,14px)}
+  .bos.bos-liquid .bos-month{margin:0 0 .24em;font-size:clamp(12px,.85cqw,17px)}
+  .bos.bos-liquid .bos-month button{width:28px;min-width:28px;height:28px}
+  .bos.bos-liquid .bos-calendar-grid{gap:.09em;font-size:clamp(12px,.86cqw,17px)}
+  .bos.bos-liquid .bos-calendar-grid span{min-height:clamp(21px,1.45cqw,30px)}
+  .bos.bos-liquid .bos-calendar-footer{padding-top:.25em;margin-top:.3em;min-height:26px}
+  .bos.bos-liquid .bos-calendar-footer button{min-height:26px}
+  .bos.bos-liquid .bos-weather-clock{padding:.3em 0 .42em}
+  .bos.bos-liquid .bos-weather-clock strong{font-size:clamp(22px,1.85cqw,38px)}
+  .bos.bos-liquid .bos-focus-timer{padding:.4em .55em;min-height:40px}
+  .bos.bos-liquid .bos-play{width:2em;height:2em}
+  .bos.bos-liquid .bos-widgets .bos-v2-mini{gap:2px 7px;padding:clamp(6px,.47cqw,10px) clamp(10px,.72cqw,15px)}
+  .bos.bos-liquid .bos-v2-mini h2{font-size:clamp(14px,1.12cqw,22px);line-height:1.2}
+  .bos.bos-liquid .bos-v2-mini p{font-size:clamp(11px,.69cqw,14px);line-height:1.3}
+  .bos.bos-liquid .bos-v2-mini-open{min-height:32px}
+  .bos.bos-liquid .bos-dock{flex:0 0 auto;width:min(100%,clamp(580px,48cqw,900px));padding:.32em .75em;gap:clamp(4px,.7cqw,14px)}
+  .bos.bos-liquid .bos-dock button{min-height:42px;padding:.16em .38em}
+ }
+}
+@media(min-width:900px) and (max-height:780px){
+ @container brian-os (min-width:880px) and (max-width:2499px){
+  .bos.bos-liquid .bos-content{padding-top:8px;gap:6px}
+  .bos.bos-liquid .bos-header{height:54px;min-height:54px}
+  .bos.bos-liquid .bos-greeting{gap:7px}
+  .bos.bos-liquid .bos-greeting-actions .bos-legacy{min-height:34px;padding:.45em .65em}
+  .bos.bos-liquid .bos-grid{padding:6px 8px 9px}
+  .bos.bos-liquid .bos-widget{padding:8px}
+  .bos.bos-liquid .bos-widgets{padding:7px;gap:6px}
+  .bos.bos-liquid .bos-widget-heading h2{font-size:18px}
+  .bos.bos-liquid .bos-calendar-grid span{min-height:20px}
+  .bos.bos-liquid .bos-month button{height:24px}
+  .bos.bos-liquid .bos-focus-timer{min-height:36px}
+  .bos.bos-liquid .bos-dock button{min-height:40px}
+ }
+}

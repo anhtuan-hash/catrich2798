@@ -302,7 +302,7 @@ for(const motion of ['on','off']){
 }
 
 
-for (const [width,height] of [[3840,2160],[2048,1280],[1366,768],[390,844]]) {
+for (const [width,height] of [[3840,2160],[2048,1280],[1363,936],[1366,768],[1024,640],[390,844]]) {
  test(`refinement all widgets ${width}x${height}`,async({page})=>{
   await page.setViewportSize({width,height});
   await page.goto(fixture+'?theme=liquid');
@@ -322,8 +322,21 @@ for (const [width,height] of [[3840,2160],[2048,1280],[1366,768],[390,844]]) {
    return {outside,overlap:widgets.some((w,i)=>widgets.slice(i+1).some(v=>overlap(rect(w),rect(v)))),clipped:root.querySelector('.bos-widgets').scrollHeight>root.querySelector('.bos-widgets').clientHeight+2,horizontal:document.documentElement.scrollWidth>innerWidth+1};
   });
   expect(layout).toEqual({outside:[],overlap:false,clipped:false,horizontal:false});
-  await os.locator('.bos-dock').scrollIntoViewIfNeeded();
-  await expect(os.locator('.bos-dock')).toBeInViewport();
+  if(width>=900&&width<2500&&height<=1500){
+   const dock=await os.locator('.bos-dock').boundingBox();
+   expect(dock.y+dock.height).toBeLessThanOrEqual(height+2);
+   const work=await os.locator('.bos-liquid-workspace').boundingBox();
+   const column=await os.locator('.bos-widgets').boundingBox();
+   expect(Math.abs(work.y-column.y)).toBeLessThanOrEqual(2);
+   // With five widgets enabled, even the last card remains reachable.
+   await os.locator('.bos-v2-mini').last().scrollIntoViewIfNeeded();
+   await expect(os.locator('.bos-v2-mini').last()).toBeInViewport();
+   await expect(os.locator('.bos-dock')).toBeInViewport();
+  }else{
+   await os.locator('.bos-dock').scrollIntoViewIfNeeded();
+   await expect(os.locator('.bos-dock')).toBeInViewport();
+  }
   await page.screenshot({path:test.info().outputPath('all-widgets.png'),fullPage:true,animations:'disabled'});
  });
 }
+
