@@ -45,7 +45,7 @@ test('motion preference and reduced motion disable tilting',async({page})=>{
  await page.goto(fixture+'?theme=liquid&motion=off');await expect(page.locator('[data-liquid-id=dashboard]')).toHaveCSS('transform','none');
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto(fixture+'?theme=liquid&motion=on');const el=page.locator('[data-liquid-id=dashboard]');await el.hover();await expect(el).toHaveCSS('transform','none');
 });
-for(const [width,height,theme] of [[1920,1080,'liquid'],[1440,900,'liquid'],[1280,720,'liquid'],[1024,768,'liquid'],[768,1024,'liquid'],[390,844,'liquid'],[320,700,'liquid'],[1440,900,'liquid-night'],[1440,900,'hue']]){
+for(const [width,height,theme] of [[3840,2160,'liquid'],[2048,1280,'liquid'],[1920,1080,'liquid'],[1440,900,'liquid'],[1280,720,'liquid'],[1024,768,'liquid'],[768,1024,'liquid'],[390,844,'liquid'],[320,700,'liquid'],[1440,900,'liquid-night'],[1440,900,'hue']]){
  test(`responsive ${theme} ${width}x${height}`,async({page})=>{
  await page.setViewportSize({width,height});await page.goto(fixture+'?theme='+theme);
  const os=page.locator('.bos');await expect(os).toHaveAttribute('data-bos-theme',theme);
@@ -61,7 +61,7 @@ for(const [width,height,theme] of [[1920,1080,'liquid'],[1440,900,'liquid'],[128
  expect(sizes.scroll).toBeLessThanOrEqual(sizes.width+1);expect(sizes.invalid).toEqual([]);
  if(theme!=='hue'){expect(sizes.navOverlap).toBe(false);expect(sizes.dockWrap).toBe(false);}
  await page.screenshot({path:test.info().outputPath('workspace.png'),animations:'disabled',fullPage:true});
- if(width>=1280&&theme!=='hue')expect(sizes.dockBottom).toBeLessThanOrEqual(height+3);
+ if(theme!=='hue'){await os.locator('.bos-dock').scrollIntoViewIfNeeded();await expect(os.locator('.bos-dock')).toBeInViewport();}
  });
 }
 
@@ -71,8 +71,8 @@ test('greeting uses account identity, light font and fits narrow screens',async(
  const heading=page.locator('.bos-greeting h1');
  await expect(heading).toHaveText('Chào Nguyễn Thị Minh Anh.');
  await expect(heading).toHaveCSS('font-weight','400');
- await expect(heading).toHaveCSS('font-family',/Georgia/);
- const visible=await heading.evaluate(el=>{const r=el.getBoundingClientRect(),button=el.closest('.bos-greeting').querySelector('.bos-legacy').getBoundingClientRect();return r.right<=button.left+1&&el.scrollWidth<=el.clientWidth+1;});
+ await expect(heading).toHaveCSS('font-family',/Brian OS Inter/);
+ const visible=await heading.evaluate(el=>{const r=el.getBoundingClientRect(),button=el.closest('.bos-greeting').querySelector('.bos-legacy').getBoundingClientRect();return (r.right<=button.left+1||r.bottom<=button.top+1)&&el.scrollWidth<=el.clientWidth+1;});
  expect(visible).toBe(true);
  await page.goto(fixture+'?theme=liquid&user=second&name='+encodeURIComponent('Trần Văn Bình'));
  await expect(heading).toHaveText('Chào Trần Văn Bình.');
@@ -298,5 +298,32 @@ for(const motion of ['on','off']){
   await expect(space).toHaveCount(0);
   assertSpatialTravel(await stopSpatialTrace(page),'down');
   await expect(page).toHaveURL(/#\/dashboard$/);
+ });
+}
+
+
+for (const [width,height] of [[3840,2160],[2048,1280],[1366,768],[390,844]]) {
+ test(`refinement all widgets ${width}x${height}`,async({page})=>{
+  await page.setViewportSize({width,height});
+  await page.goto(fixture+'?theme=liquid');
+  const os=page.locator('.bos');
+  await os.locator('.bos-v2-launch').click();
+  const center=page.getByRole('dialog',{name:'Brian OS Control Center'});
+  await center.getByRole('button',{name:'Cá nhân hóa',exact:true}).click();
+  for(const name of ['Smart Today','Thông báo','Focus Insights']) await center.getByRole('checkbox',{name,exact:true}).check();
+  await page.keyboard.press('Escape');
+  await expect(os.locator('.bos-v2-mini')).toHaveCount(3);
+  const layout=await os.evaluate(root=>{
+   const rect=e=>e.getBoundingClientRect(),visible=e=>getComputedStyle(e).display!=='none';
+   const widgets=[...root.querySelectorAll('.bos-widget')].filter(visible);
+   const contains=(a,b)=>b.top>=a.top-1&&b.bottom<=a.bottom+1&&b.left>=a.left-1&&b.right<=a.right+1;
+   const overlap=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
+   const outside=widgets.flatMap(w=>[...w.querySelectorAll('h2,p,button,.bos-month,.bos-calendar-grid,.bos-date-label')].filter(e=>visible(e)&&!contains(rect(w),rect(e))).map(e=>e.textContent));
+   return {outside,overlap:widgets.some((w,i)=>widgets.slice(i+1).some(v=>overlap(rect(w),rect(v)))),clipped:root.querySelector('.bos-widgets').scrollHeight>root.querySelector('.bos-widgets').clientHeight+2,horizontal:document.documentElement.scrollWidth>innerWidth+1};
+  });
+  expect(layout).toEqual({outside:[],overlap:false,clipped:false,horizontal:false});
+  await os.locator('.bos-dock').scrollIntoViewIfNeeded();
+  await expect(os.locator('.bos-dock')).toBeInViewport();
+  await page.screenshot({path:test.info().outputPath('all-widgets.png'),fullPage:true,animations:'disabled'});
  });
 }

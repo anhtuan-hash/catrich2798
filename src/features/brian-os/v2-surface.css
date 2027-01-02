@@ -6,7 +6,8 @@
 .bos-calendar[data-bos-widget-size=compact] .bos-calendar-grid span{min-height:20px!important;font-size:.8em}
 .bos-dynamic[data-bos-widget-size=compact] .bos-weather-clock strong{font-size:22px!important}
 .bos-v2-mini[data-bos-widget-size=compact] p{display:none}
-.bos-liquid .bos-widgets:has(.bos-v2-mini){max-height:100%;overflow:auto;align-self:stretch;align-content:start}
+.bos-liquid .bos-widgets:has(.bos-v2-mini){max-height:none;overflow:visible;align-self:start;align-content:start}
 .bos-widgets[data-empty=true]{display:none}
 .bos-grid:has(.bos-widgets[data-empty=true]){grid-template-columns:1fr}
 @media(max-width:760px){.bos-greeting-actions{max-width:118px}.bos-liquid .bos-widgets:has(.bos-v2-mini){overflow:visible}}
+
