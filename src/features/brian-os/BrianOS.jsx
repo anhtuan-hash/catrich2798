@@ -11,6 +11,7 @@ import {brianOSGreeting,calendarDays,localDate,localWeather,vietnamTime} from '.
 import './brian-os.css';
 import './brian-os-liquid.css';
 import LiquidWorkspace from './LiquidWorkspace.jsx';
+import BrianOS3Workspace from './BrianOS3Workspace.jsx';
 import {useBrianOSTheme} from './useBrianOSTheme.js';
 import {normalizeBrianOSTheme} from './theme.mjs';
 import {loadIntelligence,saveIntelligence,normalizeIntelligence,typeStyle,dateString,agendaSummary} from './intelligence.mjs';
@@ -106,6 +107,7 @@ export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLog
 }
 export default function BrianOS({currentUser,language,appVisibility,onLogout,overlayPanel,onOverlayAction}) {
  const [now,setNow]=useState(()=>Date.now());
+ const [classic,setClassic]=useState(false);
  const [preference,setTheme]=useBrianOSTheme(currentUser?.id);
  useEffect(()=>{let running=false;const tick=()=>{const stamp=Date.now();let active=false;try{const timer=JSON.parse(window.localStorage.getItem('bfc-timer-v4:'+currentUser?.id)||'null');active=timer?.running===true&&timer.deadline>stamp}catch{};setNow(old=>active||running||Math.floor(old/15000)!==Math.floor(stamp/15000)?stamp:old);running=active;};const id=setInterval(tick,1000);window.addEventListener('focus',tick);return()=>{clearInterval(id);window.removeEventListener('focus',tick);};},[currentUser?.id]);
  const allowed=id=>{
@@ -138,5 +140,6 @@ export default function BrianOS({currentUser,language,appVisibility,onLogout,ove
  let weather={city:'Huế',temp:null};
  try {weather=localWeather(currentUser.id,window.localStorage,now);}catch{/* storage can be restricted */}
  const capture=!onOverlayAction&&typeof window!=='undefined'&&isBrianOS4kCapture(window.location.hostname,window.location.search);
- return <BrianOSSurface key={currentUser?.id||'signed-out'} currentUser={currentUser} preference={preference} overlay={!!onOverlayAction} initialPanel={onOverlayAction?overlayPanel:new URLSearchParams(typeof window!=="undefined"?window.location.hash.split("?")[1]||"":"").get("panel")} setTheme={setTheme} loadSnapshot={loadSnapshot} canOpenItem={canOpenItem} openItem={openItem} capture={capture} language={language} now={now} weather={weather} allowed={allowed} activate={activate} onLogout={onLogout}/>;
+ if(!capture&&!onOverlayAction&&!classic)return <BrianOS3Workspace key={currentUser.id} currentUser={currentUser} language={language} appVisibility={appVisibility} onLogout={onLogout} now={now} weather={weather} onClassic={()=>setClassic(true)}/>;
+ return <>{!capture&&!onOverlayAction&&<button type="button" className="bos3-return" onClick={()=>setClassic(false)}>Brian OS 3.0</button>}<BrianOSSurface key={currentUser?.id||'signed-out'} currentUser={currentUser} preference={preference} overlay={!!onOverlayAction} initialPanel={onOverlayAction?overlayPanel:new URLSearchParams(typeof window!=="undefined"?window.location.hash.split("?")[1]||"":"").get("panel")} setTheme={setTheme} loadSnapshot={loadSnapshot} canOpenItem={canOpenItem} openItem={openItem} capture={capture} language={language} now={now} weather={weather} allowed={allowed} activate={activate} onLogout={onLogout}/></>;
 }

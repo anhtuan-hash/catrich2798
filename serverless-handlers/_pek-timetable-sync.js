@@ -45,13 +45,15 @@ export default async function handler(req,res){
     // forwarded to the upstream source; the adapter only uses school IDs.
     const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
     if(!body||!['catalog','batch','team-batch','published-weeks','shared-list','shared-read','shared-publish'].includes(body.action))return sendJson(res,400,{error:'Thao tác không hợp lệ.'});
+    const readOnlyPreview = process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'preview/bos3-native';
+    if(readOnlyPreview && !['shared-list','shared-read'].includes(body.action))return sendJson(res,403,{error:'Preview chỉ đọc.'});
     if(body.action==='shared-list'||body.action==='shared-read'){
       stage='shared-read';
       secret(); // require the configured service role; do not silently read a private subset
       limit(context.user.id,body.action);
       const ids=await authorizedPublishers(context.adminClient,normalizeRole);
-      if(body.action==='shared-list')return sendJson(res,200,{rows:await sharedList(context.adminClient,ids),canPublish:isPublisher(context.role)});
-      return sendJson(res,200,await sharedRead(context.adminClient,ids,body.id,await driveCache(),await runtimeSnapshotCache()));
+      if(body.action==='shared-list')return sendJson(res,200,{rows:await sharedList(context.adminClient,ids),canPublish:!readOnlyPreview&&isPublisher(context.role)});
+      return sendJson(res,200,await sharedRead(context.adminClient,ids,body.id,readOnlyPreview?null:await driveCache(),readOnlyPreview?null:await runtimeSnapshotCache()));
     }
     // The shared copy is published only by Admin/TTCM. Teacher accounts read
     // the same snapshot and never contact the school site.

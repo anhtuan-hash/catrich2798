@@ -39,7 +39,36 @@
         root.style.colorScheme = resolved;
       })();
     </script>
-    <script id="bes-native-fetch-capture">window.__BES_NATIVE_FETCH__=typeof window.fetch==='function'?window.fetch.bind(window):null;</script>
+    <script id="bos3-private-preview-read-only">
+  // Private QA branch: allow real login and read-only requests in the browser.
+  // This is a browser safeguard, not a substitute for server authorization.
+  (() => {
+    if (location.hostname === "esl-brian.vercel.app" || location.hostname === "esl-pek.vercel.app") return;
+    const original = window.fetch.bind(window);
+    const readRPC = new Set(["bes_dashboard_work_hub_v2"]);
+    window.fetch = async (input, init) => {
+      const req = new Request(input, init);
+      const u = new URL(req.url, location.origin);
+      const method = req.method.toUpperCase();
+      const isBrian = u.hostname === "xpkbgqdlfonsinriggmj.supabase.co";
+      const login = isBrian && method === "POST" && (u.pathname === "/auth/v1/token" || u.pathname === "/auth/v1/logout");
+      const readRpc = isBrian && method === "POST" && u.pathname.startsWith("/rest/v1/rpc/") && readRPC.has(u.pathname.split("/").pop());
+      let readTimetable = false;
+      if (method === "POST" && u.origin === location.origin && u.pathname === "/api/gateway" && u.searchParams.get("handler") === "pek-timetable-sync") {
+        try { readTimetable = ["shared-list","shared-read"].includes((await req.clone().json())?.action); } catch {}
+      }
+      if (!["GET","HEAD","OPTIONS"].includes(method) && !login && !readRpc && !readTimetable) return Promise.resolve(new Response(JSON.stringify({code:"PREVIEW_READ_ONLY",message:"Preview chỉ đọc: thay đổi dữ liệu chưa được phép."}),{status:403,headers:{"Content-Type":"application/json"}}));
+      return original(req);
+    };
+    document.addEventListener("DOMContentLoaded", () => {
+      const tag = document.createElement("div");
+      tag.textContent="BRIAN OS 3.0 · PREVIEW RIÊNG · DỮ LIỆU CLOUD CHỈ ĐỌC";
+      tag.style.cssText="position:fixed;bottom:1px;right:8px;font:10px system-ui;z-index:2147483647;background:#402a65;color:#fff;padding:3px 8px;border-radius:6px;pointer-events:none";
+      document.body.append(tag);
+    });
+  })();
+</script>
+<script id="bes-native-fetch-capture">window.__BES_NATIVE_FETCH__=typeof window.fetch==='function'?window.fetch.bind(window):null;</script>
     <script src="/bes-egress-guard.js?v=1"></script>
     <script src="/bes-fetch-router-v2.js?v=2"></script>
     <script src="/bes-resource-egress-guard-v2.js?v=3"></script>
