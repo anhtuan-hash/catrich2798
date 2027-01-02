@@ -4,6 +4,34 @@ import { GALLERY_CREATOR_EN } from './galleryCreatorTranslations.js';
 import { JUDGING_UI_EN } from './judgingTranslations.js';
 import { FIELD_PILOT_EN } from './fieldPilotTranslations.js';
 
+const BRIAN_OS3_EN = Object.freeze({
+  "Âm thanh môi trường từ bộ trộn gốc Brian Focus. Dừng âm thanh khi đóng cửa sổ.": "Ambient sounds from the original Brian Focus mixer. Audio stops when the window closes.",
+  "Âm lượng tổng": "Master volume",
+  "Chưa có cửa sổ khác.": "No other windows.",
+  "Lưu nhóm đang mở": "Save open window group",
+  "Giao diện": "Appearance",
+  "Huế": "Huế",
+  "Nền kính": "Glass wallpaper",
+  "Chuyển động WebGL": "WebGL motion",
+  "Khôi phục ghim mặc định": "Restore default pins",
+  "Quy trình giao diện chạy khi chuyển Space. Không tạo lịch chạy máy chủ hay thay đổi dữ liệu Brian.": "Interface workflows run when switching Spaces. They do not schedule server jobs or modify Brian data.",
+  "Chạy": "Run",
+  "Hoạt động desktop": "Desktop activity",
+  "Xóa lịch sử phiên": "Clear session history",
+  "Đổi sáng / tối": "Toggle light / dark",
+  "Brian OS hiện tại": "Current Brian OS",
+  "Danh mục ứng dụng Brian": "Brian app catalog",
+  "Không gian làm việc của bạn": "Your workspace",
+  "Mở Brian Focus": "Open Brian Focus",
+  "Ứng dụng nhanh": "Quick apps",
+  "Chia đôi": "Split",
+  "Tên nhóm cửa sổ": "Window group name",
+  "Tên quy trình": "Workflow name",
+  "Tìm ứng dụng": "Find apps",
+  "Tìm ứng dụng…": "Find apps…",
+  "Về Brian OS hiện tại": "Return to current Brian OS"
+});
+
 const WEEKLY_DAILY_EN = Object.freeze({
   "Đối chiếu kế hoạch tự động": "Automatic plan reconciliation",
   "Thời gian thực tế": "Actual submission time",
@@ -416,6 +444,7 @@ export function lookupLegacyUiEnglish(source) {
   if (Object.hasOwn(LEGACY_SITE_EN, source)) return LEGACY_SITE_EN[source];
   if (Object.hasOwn(GALLERY_CREATOR_EN, source)) return GALLERY_CREATOR_EN[source];
   if (Object.hasOwn(FIELD_PILOT_EN, source)) return FIELD_PILOT_EN[source];
+  if (Object.hasOwn(BRIAN_OS3_EN, source)) return BRIAN_OS3_EN[source];
   const fieldClass = /^Sĩ số thực tế lớp (10\.(?:[1-9]|1[0-2])|11\.[1-6])$/.exec(source);
   if (fieldClass) return 'Actual approved headcount for class ' + fieldClass[1];
   // JSX source contains HTML entities; browser DOM exposes decoded text.

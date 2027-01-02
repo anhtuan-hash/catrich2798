@@ -11,6 +11,7 @@ import {brianOSGreeting,calendarDays,localDate,localWeather,vietnamTime} from '.
 import './brian-os.css';
 import './brian-os-liquid.css';
 import LiquidWorkspace from './LiquidWorkspace.jsx';
+import BrianOS3Workspace from './BrianOS3Workspace.jsx';
 import {useBrianOSTheme} from './useBrianOSTheme.js';
 import {normalizeBrianOSTheme} from './theme.mjs';
 import {loadIntelligence,saveIntelligence,normalizeIntelligence,typeStyle,dateString,agendaSummary} from './intelligence.mjs';
@@ -37,7 +38,7 @@ const DOCK=[['apps',LayoutGrid],['command',Terminal],['timetable',CalendarDays],
 const DOCK_ICONS={...Object.fromEntries(DOCK),dashboard:ChartNoAxesColumnIncreasing,homeroom:UserRound,gradebook:BookOpen,assessment:BookOpen,reports:PanelTop,team:LayoutGrid,knowledge:BookOpen,koi:Flower2,profile:UserRound};
 const CARDS=[['command',SquareTerminal,'Command Center','Điều phối công việc','Find tools and actions'],['knowledge',BookOpen,'Knowledge Hub','Kho tri thức của bạn','Your knowledge library'],['focus',Crosshair,'Brian Focus','Tập trung sâu','Deep focus'],['koi',Flower2,'Koi Garden','Khoảnh khắc bình yên','A moment of calm']];
 
-export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLogout,capture=false,preference,currentUser,initialPanel,setTheme,loadSnapshot,overlay=false,canOpenItem=()=>false,openItem=()=>{}}) {
+export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLogout,capture=false,preference,currentUser,initialPanel,setTheme,loadSnapshot,overlay=false,canOpenItem=()=>false,openItem=()=>{},onOpenWorkspace}) {
  const theme=normalizeBrianOSTheme(preference), liquid=theme.theme!=='hue';
  const en=language==='en', today=localDate(now), [month,setMonth]=useState(null), [menu,setMenu]=useState(false);
  const [panel,setPanel]=useState(initialPanel==="widgets"?{kind:"control",tab:"widgets"}:null);
@@ -79,7 +80,7 @@ export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLog
    <div className="bos-header-side"><span className="bos-header-weather"><CloudSun/><span><small>{weather.city}</small> {temperature}{weather.temp!=null?'C':''}</span></span><div className="bos-account"><button className="bos-avatar" aria-label={en?'Account':'Tài khoản'} aria-expanded={menu} onClick={()=>setMenu(v=>!v)} onKeyDown={e=>{if(e.key==='Escape')setMenu(false);}}><UserRound/><ChevronDown size={13}/></button>{menu&&<div className="bos-account-menu">{['profile','apps','admin','home'].filter(allowed).map(id=><button key={id} onClick={e=>run(id,e)}>{label(id)}</button>)}<button type="button" onClick={()=>openControl()}>Brian OS 2.0</button><button type="button" onClick={()=>openPanel('workspace')}>Liquid Intelligence</button><button type="button" onClick={()=>openPanel('teaching')}>Teaching Studio</button><button onClick={onLogout}><LogOut size={15}/>{en?'Sign out':'Đăng xuất'}</button></div>}</div></div>
   </header>
   <div className="bos-content">
-   <div className="bos-greeting" data-name-length={greeting.length>30?"long":"normal"}><div><h1>{greeting}</h1><p className="bos-subtitle" data-bes-subtitle-keep="true">{en?'Your personal workspace':'Không gian làm việc của bạn'}</p></div><span className="bos-greeting-actions"><button type="button" className="bos-legacy bos-v2-launch" onClick={()=>openControl()}><LayoutGrid size={16}/>{en?"Control Center":"Điều hành"}{unread>0?" · "+unread:""}</button><button className="bos-legacy" onClick={e=>run('home',e)}><ArrowLeft size={16}/>{label('home')}</button><button type="button" className="bos-legacy bos-studio-launch" onClick={()=>openPanel('teaching')}><BookOpen size={16}/>Teaching Studio</button></span></div>
+   <div className="bos-greeting" data-name-length={greeting.length>30?"long":"normal"}><div><h1>{greeting}</h1><p className="bos-subtitle" data-bes-subtitle-keep="true">{en?'Your personal workspace':'Không gian làm việc của bạn'}</p></div><span className="bos-greeting-actions"><button type="button" className="bos-legacy bos-v2-launch" onClick={onOpenWorkspace||(()=>openControl())}><LayoutGrid size={16}/>{onOpenWorkspace?"Brian OS 3.0":en?"Control Center":"Điều hành"}{unread>0&&!onOpenWorkspace?" · "+unread:""}</button><button className="bos-legacy" onClick={e=>run('home',e)}><ArrowLeft size={16}/>{label('home')}</button><button type="button" className="bos-legacy bos-studio-launch" onClick={()=>openPanel('teaching')}><BookOpen size={16}/>Teaching Studio</button></span></div>
    <div className="bos-grid">
     {liquid?<LiquidWorkspace en={en} allowed={allowed} run={run} motion={theme.motion} quickLabel={quickLabel}/>:<section className="bos-workspace" aria-label={en?'Workspace':'Không gian làm việc'}>
      <div className="bos-section-title"><span>{en?'Workspace':'Không gian làm việc'}</span></div>
@@ -106,6 +107,7 @@ export function BrianOSSurface({language='vi',now,weather,allowed,activate,onLog
 }
 export default function BrianOS({currentUser,language,appVisibility,onLogout,overlayPanel,onOverlayAction}) {
  const [now,setNow]=useState(()=>Date.now());
+ const [classic,setClassic]=useState(false);
  const [preference,setTheme]=useBrianOSTheme(currentUser?.id);
  useEffect(()=>{let running=false;const tick=()=>{const stamp=Date.now();let active=false;try{const timer=JSON.parse(window.localStorage.getItem('bfc-timer-v4:'+currentUser?.id)||'null');active=timer?.running===true&&timer.deadline>stamp}catch{};setNow(old=>active||running||Math.floor(old/15000)!==Math.floor(stamp/15000)?stamp:old);running=active;};const id=setInterval(tick,1000);window.addEventListener('focus',tick);return()=>{clearInterval(id);window.removeEventListener('focus',tick);};},[currentUser?.id]);
  const allowed=id=>{
@@ -138,5 +140,6 @@ export default function BrianOS({currentUser,language,appVisibility,onLogout,ove
  let weather={city:'Huế',temp:null};
  try {weather=localWeather(currentUser.id,window.localStorage,now);}catch{/* storage can be restricted */}
  const capture=!onOverlayAction&&typeof window!=='undefined'&&isBrianOS4kCapture(window.location.hostname,window.location.search);
- return <BrianOSSurface key={currentUser?.id||'signed-out'} currentUser={currentUser} preference={preference} overlay={!!onOverlayAction} initialPanel={onOverlayAction?overlayPanel:new URLSearchParams(typeof window!=="undefined"?window.location.hash.split("?")[1]||"":"").get("panel")} setTheme={setTheme} loadSnapshot={loadSnapshot} canOpenItem={canOpenItem} openItem={openItem} capture={capture} language={language} now={now} weather={weather} allowed={allowed} activate={activate} onLogout={onLogout}/>;
+ if(!capture&&!onOverlayAction&&!classic)return <BrianOS3Workspace key={currentUser.id} currentUser={currentUser} language={language} appVisibility={appVisibility} onLogout={onLogout} now={now} weather={weather} onClassic={()=>setClassic(true)} onOriginalActivate={activate} renderOriginal={({activate:desktopActivate,onOpenWorkspace})=><BrianOSSurface key={currentUser.id} currentUser={currentUser} preference={{...preference,theme:preference.theme==='liquid-night'?'liquid-night':'liquid'}} overlay={false} setTheme={setTheme} loadSnapshot={loadSnapshot} canOpenItem={canOpenItem} openItem={openItem} language={language} now={now} weather={weather} allowed={allowed} activate={desktopActivate} onLogout={onLogout} onOpenWorkspace={onOpenWorkspace}/>}/>;
+ return <>{!capture&&!onOverlayAction&&<button type="button" className="bos3-return" onClick={()=>setClassic(false)}>Brian OS 3.0</button>}<BrianOSSurface key={currentUser?.id||'signed-out'} currentUser={currentUser} preference={preference} overlay={!!onOverlayAction} initialPanel={onOverlayAction?overlayPanel:new URLSearchParams(typeof window!=="undefined"?window.location.hash.split("?")[1]||"":"").get("panel")} setTheme={setTheme} loadSnapshot={loadSnapshot} canOpenItem={canOpenItem} openItem={openItem} capture={capture} language={language} now={now} weather={weather} allowed={allowed} activate={activate} onLogout={onLogout}/></>;
 }

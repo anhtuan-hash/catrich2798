@@ -460,7 +460,7 @@ function DashboardCalendarDoodle({ language }) {
   </span>;
 }
 
-export default function WorkDashboard({ currentUser, language = 'vi', hueEditorial = false, thptPracticeAllowed = false }) {
+export default function WorkDashboard({ currentUser, language = 'vi', hueEditorial = false, thptPracticeAllowed = false, plannerOnly = false }) {
   const t = COPY[language] || COPY.vi;
   const [snapshot, setSnapshot] = useState(() => createEmptyDashboardSnapshot(currentUser));
   const [loading, setLoading] = useState(true);
@@ -669,6 +669,11 @@ export default function WorkDashboard({ currentUser, language = 'vi', hueEditori
     scrollToCalendar();
   };
   const focusToday = () => scrollToCalendar();
+
+  if (plannerOnly) return <section className="gd-page" aria-label={t.pageTitle} aria-busy={loading}>
+      {error ? <div className="gd-alert"><Icon name="warning" size={22}/><div><strong>{t.partial}</strong><small>{error}</small></div><button type="button" className="gd-text-button" onClick={() => refresh()}>{t.retry}</button></div> : null}
+      <DashboardWorkPlanner timeline={timeline} now={now} language={language} loading={initialLoading} coverage={snapshot.calendarCoverage} onOpenFull={() => openTtcm('schedule')} onOpenItem={openDashboardTarget}/>
+    </section>;
 
   return <section className={`gd-page${hueEditorial ? ' gd-hue-editorial' : ''}${initialLoading ? ' is-loading' : ''}`} aria-label={t.pageTitle} aria-busy={loading}>
     <React.Suspense fallback={null}><EventPopupHost currentUser={currentUser}/></React.Suspense>
