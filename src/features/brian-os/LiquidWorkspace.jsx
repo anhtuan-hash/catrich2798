@@ -1,5 +1,4 @@
-import React,{useEffect,useRef} from 'react';
-import {attachLiquidOptics} from './liquidOptics.mjs';
+import React from 'react';
 import {BookOpen,CalendarDays,Crosshair,Flower2,Network} from 'lucide-react';
 
 export const LIQUID_MAIN_IDS = ['dashboard','timetable'];
@@ -36,11 +35,9 @@ function LiquidObject({id,en,run,motion,quickLabel}){
   {quickLabel&&['dashboard','timetable'].includes(id)&&<span className="bos-intel-glass-preview" aria-hidden="true">{quickLabel}</span>}
  </button>;
 }
-export default function LiquidWorkspace({en,allowed,run,motion,quickLabel,liveGlass=false}){
- const section=useRef(null);
- useEffect(()=>{if(liveGlass&&motion&&section.current)return attachLiquidOptics(section.current);},[liveGlass,motion]);
+export default function LiquidWorkspace({en,allowed,run,motion,quickLabel}){
  const primary=LIQUID_MAIN_IDS.filter(allowed),secondary=LIQUID_SECONDARY_IDS.filter(allowed);
- return <section ref={section} className="bos-liquid-workspace" aria-label={en?'Workspace':'Không gian làm việc'} data-primary-count={primary.length} data-secondary-count={secondary.length} data-motion-managed="">
+ return <section className="bos-liquid-workspace" aria-label={en?'Workspace':'Không gian làm việc'} data-primary-count={primary.length} data-secondary-count={secondary.length} data-motion-managed="">
   {primary.includes('dashboard')&&<LiquidObject id="dashboard" en={en} run={run} motion={motion} quickLabel={quickLabel}/>}
   {primary.includes('timetable')&&<LiquidObject id="timetable" en={en} run={run} motion={motion} quickLabel={quickLabel}/>}
   {secondary.length>0&&<div className="bos-liquid-secondary" style={{'--liquid-count':secondary.length}}>{secondary.map(id=><LiquidObject key={id} id={id} en={en} run={run} motion={motion} quickLabel={quickLabel}/>)}</div>}
