@@ -20,12 +20,10 @@ function restoreFocus(saved){
   if(window.scrollX!==x||window.scrollY!==y)window.scrollTo({left:x,top:y,behavior:'instant'});
 }
 export default function SpatialDialog({open,onClose,onClosed,children,language='vi'}){
-  const dialog=useRef(null),saved=useRef(null),closing=useRef(false),done=useRef(false),timer=useRef(0),frame=useRef(0),idle=useRef(0);
+  const dialog=useRef(null),saved=useRef(null),closing=useRef(false),done=useRef(false),timer=useRef(0),frame=useRef(0),started=useRef(false);
   const callbacks=useRef({onClose,onClosed});callbacks.current={onClose,onClosed};
   const cancel=()=>{
     window.clearTimeout(timer.current);window.cancelAnimationFrame(frame.current);
-    if(idle.current&&window.cancelIdleCallback)window.cancelIdleCallback(idle.current);
-    idle.current=0;
   };
   const finish=()=>{
     if(done.current||!closing.current)return;
@@ -72,11 +70,12 @@ export default function SpatialDialog({open,onClose,onClosed,children,language='
         child.dispatchEvent(new Event('cancel',{cancelable:true}));
         if(child.open)child.close();
       }
-      if(!wasVisible){finish();return}
+      if(!wasVisible&&!started.current){finish();return}
     }
     const start=()=>{
       if(!d.open||closing.current===open)return;
       d.toggleAttribute('data-spatial-visible',open);
+      if(open)started.current=true;
       if(reduced){if(open)settle();else finish();return}
       // Native transform is the only animated property; keep the compositor
       // layer in place until transitionend, with a background-tab fallback.
@@ -84,15 +83,14 @@ export default function SpatialDialog({open,onClose,onClosed,children,language='
     };
     if(reduced){start();return}
     d.setAttribute('data-spatial-moving',open?'enter':'exit');
-    // Apply paint-free travel styling BEFORE the transform begins. The first
-    // paint of a cold workspace is allowed to settle at the hidden position.
-    frame.current=window.requestAnimationFrame(()=>{
+    // Cold mount: give the compositor one paint at the hidden transform.
+    // No idle callback; on reversals or close retarget the running
+    // transition immediately from its current interpolated transform.
+    if(open&&!started.current){
       frame.current=window.requestAnimationFrame(()=>{
-        if(open&&!wasVisible&&window.requestIdleCallback){
-          idle.current=window.requestIdleCallback(()=>{idle.current=0;frame.current=window.requestAnimationFrame(start)},{timeout:90});
-        }else start();
+        frame.current=window.requestAnimationFrame(start);
       });
-    });
+    }else start();
     return cancel;
   },[open]);
   return createPortal(<dialog ref={dialog} className="app-shell bos-spatial-dialog" data-route="brian-os" data-bos-spatial="" data-global-motion-isolate="true" data-motion-managed=""

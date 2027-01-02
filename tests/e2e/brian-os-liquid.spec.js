@@ -340,3 +340,29 @@ for (const [width,height] of [[3840,2160],[2048,1280],[1363,936],[1366,768],[102
  });
 }
 
+
+test('Spatial fold retains glass material and retargets without replacing the workspace',async({page})=>{
+ await page.goto('/tests/fixtures/brian-os-shortcut.html?real=1#/dashboard');
+ await page.waitForFunction(()=>!!window.testShortcut);
+ const space=page.locator('dialog.bos-spatial-dialog');
+ await page.keyboard.press('Meta+b');
+ await expect(space).toHaveAttribute('data-spatial-visible','');
+ await expect(space).not.toHaveAttribute('data-spatial-moving','enter');
+ const material=()=>space.evaluate(el=>{
+  const style=selector=>getComputedStyle(el.querySelector(selector));
+  return {filter:style('.bos-liquid-koi .bos-liquid-material').filter,
+   backdrop:style('.bos-header').backdropFilter,
+   layer:getComputedStyle(el).willChange,contain:getComputedStyle(el).contain};
+ });
+ const settled=await material();
+ await page.keyboard.press('Meta+b');
+ await expect(space).toHaveAttribute('data-spatial-moving','exit');
+ expect(await material()).toEqual(settled);
+ await page.keyboard.press('Meta+b');
+ await expect(space).toHaveAttribute('data-spatial-visible','');
+ await expect(space).not.toHaveAttribute('data-spatial-moving','enter');
+ expect(await material()).toEqual(settled);
+ await page.keyboard.press('Meta+b');
+ await expect(space).toHaveCount(0);
+ await expect(page).toHaveURL(/#\/dashboard$/);
+});
