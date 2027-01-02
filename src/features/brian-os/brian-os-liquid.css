@@ -227,7 +227,7 @@ html[data-performance=low] .bos.bos-liquid .bos-header,html[data-performance=low
  .bos.bos-liquid .bos-header{height:clamp(88px,3.2cqw,124px);gap:1.2cqw}
  .bos.bos-liquid .bos-brand b{font-size:clamp(30px,1.02cqw,40px)}
  .bos.bos-liquid .bos-brand small{font-size:clamp(16px,.55cqw,22px)}
- .bos.bos-liquid .bos-brand>.bos-lotus{width:clamp(58px,2.2cqw,84px);height:auto}
+ .bos.bos-liquid .bos-brand>.bos-lotus{width:clamp(58px,2.2cqw,84px);height:clamp(46px,1.72cqw,66px)}
  .bos.bos-liquid .bos-nav button{font-size:clamp(20px,.76cqw,29px)}
  .bos.bos-liquid .bos-avatar{min-width:58px;min-height:58px}
  .bos.bos-liquid .bos-greeting-actions .bos-legacy{font-size:clamp(19px,.66cqw,26px);min-height:52px}
