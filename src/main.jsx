@@ -1,3 +1,4 @@
+import { claimPreloadRecovery } from './utils/preloadRecovery.mjs';
 import { loginScrapbook } from './features/login-scrapbook/theme.js';
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -103,21 +104,14 @@ registerBrianPwa().catch((error) => console.warn('[PWA] registration failed', er
 collectWebVitals();
 bootRuntimeCore().catch((error) => console.warn('[RuntimeCore] boot failed', error));
 
-const PRELOAD_RECOVERY_KEY = 'bes-vite-preload-recovery-v1086';
 if (typeof window !== 'undefined') {
-  window.addEventListener('vite:preloadError', (event) => {
-    event.preventDefault();
-    let shouldReload = true;
+  window.addEventListener('vite:preloadError', () => {
+    // Do not preventDefault(): Vite must reject with the original import error.
+    // Otherwise React.lazy may receive undefined after the retry is throttled.
     try {
-      const lastReload = Number(window.sessionStorage.getItem(PRELOAD_RECOVERY_KEY) || 0);
-      shouldReload = !lastReload || Date.now() - lastReload > 30000;
-      if (shouldReload) window.sessionStorage.setItem(PRELOAD_RECOVERY_KEY, String(Date.now()));
-    } catch { /* reload once even when storage is unavailable */ }
-    if (shouldReload) window.location.reload();
+      if (claimPreloadRecovery(window.sessionStorage)) window.location.reload();
+    } catch { /* React's error boundary handles the original failure. */ }
   });
-  window.setTimeout(() => {
-    try { window.sessionStorage.removeItem(PRELOAD_RECOVERY_KEY); } catch { /* optional */ }
-  }, 8000);
 }
 
 const Home = lazy(() => import('./pages/Home.jsx'));
@@ -846,7 +840,7 @@ function App() {
             {canAccessRoute && currentRoute === 'resource-library' && currentUser && <ResourceLibrary {...context} />}
             {canAccessRoute && currentRoute === 'knowledge-hub' && currentUser && <KnowledgeHub {...context} />}
             {authReady && canAccessRoute && currentRoute === 'workspace' && currentUser && <AppErrorBoundary scope="workspace-studio" label="Workspace Studio"><WorkspaceStudio key={currentUser.id||currentUser.email} {...context}/></AppErrorBoundary>}
-            {canAccessRoute && currentRoute === 'dashboard' && currentUser && <WorkDashboard {...context} thptPracticeAllowed={Boolean(allTools.find(item => item.slug === 'thpt-practice-hub' && visibleForCurrentUser(item) && hasRouteAccess(currentUser, 'tool', item)))} />}
+            {canAccessRoute && currentRoute === 'dashboard' && currentUser && <AppErrorBoundary scope="work-dashboard" label="Dashboard"><WorkDashboard key={currentUser.id||currentUser.email} {...context} thptPracticeAllowed={Boolean(allTools.find(item => item.slug === 'thpt-practice-hub' && visibleForCurrentUser(item) && hasRouteAccess(currentUser, 'tool', item)))} /></AppErrorBoundary>}
             {authReady && canAccessRoute && currentRoute === 'work-hub' && currentUser && <div id="ttcm-app-host" className="ttcm-app-host" />}
             {canAccessRoute && currentRoute === 'student-support' && currentUser && <StudentSupportCenter {...context} />}
             {authReady && canAccessRoute && currentRoute === 'early-warning' && currentUser && <AppErrorBoundary scope="early-warning" label="Cảnh báo sớm & Can thiệp"><EarlyWarningPage key={currentUser.id||currentUser.email} {...context}/></AppErrorBoundary>}
@@ -1005,4 +999,5 @@ createRoot(document.getElementById('root')).render(
     {SandboxEntry ? <Suspense fallback={<RouteFallback language="vi" />}><SandboxEntry><App /></SandboxEntry></Suspense> : <App />}
   </AppErrorBoundary>,
 );
+
 

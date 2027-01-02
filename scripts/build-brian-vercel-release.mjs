@@ -9,6 +9,7 @@ const checks=[
   ['node',['scripts/test-brian-os.mjs']],
   ['node',['scripts/test-brian-os-liquid.mjs']],
   ['node',['scripts/test-brian-os-v2.mjs']],
+  ['node',['--test','scripts/test-brian-os-stability.mjs']],
   ['node',['scripts/test-early-warning.mjs']],
   ['node',['scripts/test-field-pilot.mjs']],
   ['node',['scripts/test-pek-timetable.mjs']],

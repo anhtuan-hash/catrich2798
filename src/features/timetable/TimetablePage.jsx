@@ -44,7 +44,7 @@ function TimetablePanel({currentUser,language='vi',embedded=false,modal=false}){
   const [data,setData]=useState(null),[kind,setKind]=useState('teacher'),[entity,setEntity]=useState(''),[mode,setMode]=useState('week'),[day,setDay]=useState(2);
   const [history,setHistory]=useState([]),[selectedId,setSelectedId]=useState(''),[busy,setBusy]=useState('loading'),[progress,setProgress]=useState(null),[notice,setNotice]=useState(''),[failed,setFailed]=useState(false),[collapsed,setCollapsed]=useState(false),[lastCheck,setLastCheck]=useState('');
   const [canPublish,setCanPublish]=useState(false),[refreshFailed,setRefreshFailed]=useState(false);
-  const input=useRef(null),operation=useRef(null),alive=useRef(false),view=useRef({});
+  const input=useRef(null),operation=useRef(null),alive=useRef(false),view=useRef({}),retryRefresh=useRef(null);
   view.current={data,history,selectedId,kind,day};
   const today=todayKey();
   const entities=useMemo(()=>kind==='team'?(data?.teams||[]):(data?.entities.filter(e=>e.kind===kind)||[]),[data,kind]);
@@ -66,6 +66,7 @@ function TimetablePanel({currentUser,language='vi',embedded=false,modal=false}){
   async function request(body,signal){
     const {data:auth,error}=await supabase.auth.getSession();
     if(error||auth.session?.user?.id!==owner||!auth.session?.access_token)throw new Error(t('Phiên đăng nhập đã hết hạn.','Session expired.'));
+    if(signal?.aborted)throw signal.reason;
     const res=await fetch('/api/gateway?handler=pek-timetable-sync',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth.session.access_token},body:JSON.stringify(body),signal,cache:'no-store'});
     const result=await res.json().catch(()=>null);
     if(!res.ok||!result)throw new Error(result?.error||t('Không thể kết nối Brian.','Could not connect to Brian.'));
@@ -113,11 +114,12 @@ function TimetablePanel({currentUser,language='vi',embedded=false,modal=false}){
       }catch{if(!ctl.signal.aborted&&alive.current)setRefreshFailed(true);}
       finally{if(!ctl.signal.aborted&&alive.current){if(initial)setBusy('');if(operation.current===ctl)operation.current=null;}}
     }
+    retryRefresh.current=()=>refresh(true);
     refresh(true);
     const interval=window.setInterval(()=>refresh(),30000);
     const visible=()=>{if(document.visibilityState==='visible')refresh();};
     window.addEventListener('focus',visible);document.addEventListener('visibilitychange',visible);
-    return()=>{alive.current=false;window.clearInterval(interval);window.removeEventListener('focus',visible);document.removeEventListener('visibilitychange',visible);operation.current?.abort();operation.current=null;};
+    return()=>{alive.current=false;retryRefresh.current=null;window.clearInterval(interval);window.removeEventListener('focus',visible);document.removeEventListener('visibilitychange',visible);operation.current?.abort();operation.current=null;};
   },[owner]);
   async function verifyUser(){
     const {data:auth,error}=await supabase.auth.getUser();if(error||!auth?.user||auth.user.id!==owner)throw new Error(t('Phiên đăng nhập thay đổi. Vui lòng tải lại trang.','Your session changed. Reload the page.'));
@@ -217,7 +219,7 @@ function TimetablePanel({currentUser,language='vi',embedded=false,modal=false}){
       </div>
     </header>
     {(busy==='sync'||busy==='archive')&&<div className="pek-sync-progress" role="status"><span>{progress?.week&&(`[${progress.week}/${progress.weekCount}] ${progress.label} · `)}{progress?t('Đang tải','Loading')+' '+progress.done+'/'+progress.total+' '+t('bảng','tables'):t('Đang kết nối PEK…','Connecting to PEK…')}</span>{progress&&<progress value={progress.done} max={progress.total}/>}<button onClick={()=>operation.current?.abort()}>{t('Dừng','Cancel')}</button></div>}
-    {refreshFailed&&<p className="pek-timetable-notice is-error" role="status"><AlertCircle size={15} aria-hidden="true"/>{t('Chưa tải được lịch chung. Brian sẽ tự thử lại, giữ nguyên lịch đang xem.','Shared timetable unavailable. Brian will retry automatically and keep the displayed schedule.')}</p>}
+    {refreshFailed&&<p className="pek-timetable-notice is-error" role="status"><AlertCircle size={15} aria-hidden="true"/>{t('Chưa tải được lịch chung. Brian sẽ tự thử lại, giữ nguyên lịch đang xem.','Shared timetable unavailable. Brian will retry automatically and keep the displayed schedule.')} <button type="button" className="pek-control" disabled={!!busy} onClick={()=>retryRefresh.current?.()}>{t('Thử lại','Retry')}</button></p>}
     {notice&&<p className={'pek-timetable-notice'+(failed?' is-error':'')} role="status">{failed?<AlertCircle size={15} aria-hidden="true"/>:<CheckCircle2 size={15} aria-hidden="true"/>}{notice}</p>}
     {!collapsed&&<>
       {data?<><div className="pek-timetable-toolbar">
@@ -233,6 +235,7 @@ function TimetablePanel({currentUser,language='vi',embedded=false,modal=false}){
     </>}
   </section>;
 }
+
 
 
 

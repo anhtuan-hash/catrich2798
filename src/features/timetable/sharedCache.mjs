@@ -1,6 +1,7 @@
 // Shared by Dashboard, modal and full-page timetable. The catalog is the
 // server's authorization check; persistent snapshots are never read before it.
 export const LIST_TTL = 120_000;
+export const SHARED_REQUEST_TIMEOUT = 15000;
 const SNAPSHOT_TTL = 24 * 60 * 60_000;
 const LIMIT = 16;
 const revision=row=>JSON.stringify([row.id,row.week_id??null,row.week_label??null,row.exported_at?Date.parse(row.exported_at):null,row.teams_complete??null]);
@@ -16,7 +17,22 @@ export async function crossTabSnapshotLock(owner,id,work){
 function abortCheck(signal) {
   if (signal?.aborted) throw signal.reason || new Error('Cancelled');
 }
-export function createSharedCache({storage, now=Date.now, validate=x=>x,lock=crossTabSnapshotLock}={}) {
+export function createSharedCache({storage, now=Date.now, validate=x=>x,lock=crossTabSnapshotLock,requestTimeout=SHARED_REQUEST_TIMEOUT}={}) {
+  // Shared flights have their own lifetime: a closed modal must not cancel the
+  // Dashboard's coalesced request. Bound even a stuck auth/session promise.
+  async function boundedRequest(request,body) {
+    const controller=new AbortController();
+    let timer;
+    try {
+      return await Promise.race([
+        Promise.resolve().then(()=>request(body,controller.signal)),
+        new Promise((_,reject)=>{timer=setTimeout(()=>{
+          const error=new Error('Shared timetable request timed out.');
+          controller.abort(error);reject(error);
+        },requestTimeout);}),
+      ]);
+    } finally {clearTimeout(timer);}
+  }
   const accounts = new Map();
   function account(owner) {
     if (!owner) throw new Error('Session expired');
@@ -33,7 +49,7 @@ export function createSharedCache({storage, now=Date.now, validate=x=>x,lock=cro
     const a=account(owner);
     if (!a.listFlight && (force || !a.catalog || now()-a.catalog.at>=LIST_TTL)) {
       a.listFlight=(async()=>{
-        const result=await request({action:'shared-list'});
+        const result=await boundedRequest(request,{action:'shared-list'});
         if(!Array.isArray(result.rows)) throw new Error('Invalid shared timetable list.');
         if(accounts.get(owner)!==a) throw new Error('Session changed');
         a.catalog={rows:result.rows,canPublish:result.canPublish===true,at:now()};
@@ -67,7 +83,7 @@ export function createSharedCache({storage, now=Date.now, validate=x=>x,lock=cro
           }
         }catch{/* Cache failures never prevent reading the server. */}
         if(!payload){
-          const row=await request({action:'shared-read',id});
+          const row=await boundedRequest(request,{action:'shared-read',id});
           if(row.id!==id) throw new Error('Invalid shared timetable version.');
           payload=validate(row.payload);
           if(!agrees(payload,meta))throw new Error('Shared timetable version changed.');
@@ -126,3 +142,4 @@ export const indexedSnapshotStorage={
   }),
   clear:()=>transaction('readwrite',store=>store.clear()),
 };
+
